@@ -1,0 +1,4 @@
+compiler_type = "gcc"
+
+[decompme.compilers]
+"tools/gcc-2.8.1/cc1" = "gcc2.8.1-psx"

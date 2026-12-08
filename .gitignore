@@ -1,0 +1,21 @@
+# Copyrighted game data - never commit
+disks/*
+!disks/.gitkeep
+asm/
+assets/
+
+# User-supplied PsyQ SDK
+include/psyq/*
+!include/psyq/README.md
+
+# Build outputs / generated
+build/
+expected/
+nonmatchings/
+config/symbol_addrs_ld.txt
+*.pyc
+__pycache__/
+
+# Local toolchain
+.venv/
+tools/gcc-*/
