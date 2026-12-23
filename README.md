@@ -3,6 +3,45 @@
 Matching decompilation of **Omega Boost (USA)**: the main executable `SCUS_944.49`
 (sha1 `8d58f627e0335721a4a3b72fc6b6d42f3c167849`) plus its 25 code overlays (`*.BIN`).
 
+## Progress
+
+[![Publish Progress Report](https://github.com/fmil95/omegaboost-decomp/actions/workflows/progress_report.yml/badge.svg)](https://github.com/fmil95/omegaboost-decomp/actions/workflows/progress_report.yml)
+[![Code](https://fmil95.github.io/omegaboost-decomp/badges/all_code.svg)](https://fmil95.github.io/omegaboost-decomp/)
+[![Functions](https://fmil95.github.io/omegaboost-decomp/badges/all_functions.svg)](https://fmil95.github.io/omegaboost-decomp/)
+
+| Name | Purpose | Status |
+| ---- | ------- | ------ |
+| SCUS_944.49 | Main executable: engine and shared game code | ![code](https://fmil95.github.io/omegaboost-decomp/badges/main_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/main_functions.svg) |
+| BRI1.BIN | Mission briefing (part 1) | ![code](https://fmil95.github.io/omegaboost-decomp/badges/bri1_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/bri1_functions.svg) |
+| BRI2.BIN | Mission briefing (part 2) | ![code](https://fmil95.github.io/omegaboost-decomp/badges/bri2_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/bri2_functions.svg) |
+| LOGO.BIN | Boot logos and language select | ![code](https://fmil95.github.io/omegaboost-decomp/badges/logo_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/logo_functions.svg) |
+| MOVIE.BIN | Movie player and staff roll | ![code](https://fmil95.github.io/omegaboost-decomp/badges/movie_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/movie_functions.svg) |
+| S1.BIN | Stage 1 | ![code](https://fmil95.github.io/omegaboost-decomp/badges/s1_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/s1_functions.svg) |
+| S2.BIN | Stage 2 | ![code](https://fmil95.github.io/omegaboost-decomp/badges/s2_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/s2_functions.svg) |
+| S3.BIN | Stage 3 | ![code](https://fmil95.github.io/omegaboost-decomp/badges/s3_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/s3_functions.svg) |
+| S4.BIN | Stage 4 | ![code](https://fmil95.github.io/omegaboost-decomp/badges/s4_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/s4_functions.svg) |
+| S5.BIN | Stage 5 | ![code](https://fmil95.github.io/omegaboost-decomp/badges/s5_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/s5_functions.svg) |
+| S6.BIN | Stage 6 | ![code](https://fmil95.github.io/omegaboost-decomp/badges/s6_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/s6_functions.svg) |
+| S8.BIN | Stage 8 | ![code](https://fmil95.github.io/omegaboost-decomp/badges/s8_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/s8_functions.svg) |
+| S9.BIN | Stage 9 | ![code](https://fmil95.github.io/omegaboost-decomp/badges/s9_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/s9_functions.svg) |
+| S10.BIN | Stage 10 | ![code](https://fmil95.github.io/omegaboost-decomp/badges/s10_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/s10_functions.svg) |
+| TITLE.BIN | Title screen, menus and memory card | ![code](https://fmil95.github.io/omegaboost-decomp/badges/title_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/title_functions.svg) |
+| TU.BIN | Not identified yet | ![code](https://fmil95.github.io/omegaboost-decomp/badges/tu_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/tu_functions.svg) |
+| U1.BIN | Not identified yet | ![code](https://fmil95.github.io/omegaboost-decomp/badges/u1_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/u1_functions.svg) |
+| U2.BIN | Not identified yet | ![code](https://fmil95.github.io/omegaboost-decomp/badges/u2_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/u2_functions.svg) |
+| U3.BIN | Not identified yet | ![code](https://fmil95.github.io/omegaboost-decomp/badges/u3_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/u3_functions.svg) |
+| U4.BIN | Not identified yet | ![code](https://fmil95.github.io/omegaboost-decomp/badges/u4_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/u4_functions.svg) |
+| U5.BIN | Not identified yet | ![code](https://fmil95.github.io/omegaboost-decomp/badges/u5_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/u5_functions.svg) |
+| U6.BIN | Not identified yet | ![code](https://fmil95.github.io/omegaboost-decomp/badges/u6_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/u6_functions.svg) |
+| U7.BIN | Not identified yet | ![code](https://fmil95.github.io/omegaboost-decomp/badges/u7_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/u7_functions.svg) |
+| U8.BIN | Not identified yet | ![code](https://fmil95.github.io/omegaboost-decomp/badges/u8_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/u8_functions.svg) |
+| U9.BIN | Not identified yet | ![code](https://fmil95.github.io/omegaboost-decomp/badges/u9_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/u9_functions.svg) |
+| V5.BIN | Not identified yet | ![code](https://fmil95.github.io/omegaboost-decomp/badges/v5_code.svg) ![functions](https://fmil95.github.io/omegaboost-decomp/badges/v5_functions.svg) |
+
+[Chart and details](https://fmil95.github.io/omegaboost-decomp/). PsyQ library code is not counted. The numbers come from the sources
+(`tools/progress_report.py`): a function counts once it is C instead of `INCLUDE_ASM`, so only commit
+C that passes `make`. `make progress` builds the same page locally in `build/site/`.
+
 ## Setup
 
 ```bash

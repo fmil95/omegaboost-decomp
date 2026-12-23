@@ -4,6 +4,7 @@
 #   make main         build only SCUS_944.49
 #   make s1 title ... build individual overlays (lower-case name of the .BIN)
 #   make split        (re)run splat for the main EXE and every overlay
+#   make progress     measure progress and build the progress page in build/site
 
 # Compile errors happen in the middle of a pipeline; without pipefail make would not notice them.
 SHELL := /bin/bash
@@ -64,7 +65,7 @@ MAIN_BIN    := $(shell find assets -name '*.bin' 2>/dev/null)
 MAIN_O      := $(MAIN_C:%.c=$(BUILD_DIR)/%.c.o) $(MAIN_S:%.s=$(BUILD_DIR)/%.s.o) \
                $(MAIN_BIN:%.bin=$(BUILD_DIR)/%.bin.o)
 
-.PHONY: all check main overlays split clean distclean setup diff psyq-version $(OVERLAYS)
+.PHONY: all check main overlays split progress clean distclean setup diff psyq-version $(OVERLAYS)
 .DEFAULT_GOAL := all
 
 all: check
@@ -126,6 +127,15 @@ split:
 # symbol_addrs files use splat syntax; strip the "// ..." comments for ld
 %symbol_addrs_ld.txt: %symbol_addrs.txt
 	sed -e 's#//.*##' $< > $@
+
+# ---- Progress page (same as the one GitHub Actions publishes) ----
+progress:
+	@mkdir -p $(BUILD_DIR)
+	python3 tools/progress_report.py report > $(BUILD_DIR)/progress.json
+	python3 tools/progress_report.py history > $(BUILD_DIR)/history.json
+	python3 tools/progress_site.py site $(BUILD_DIR)/progress.json $(BUILD_DIR)/history.json $(BUILD_DIR)/site \
+	    --commit "$$(git rev-parse HEAD)" --repo fmil95/omegaboost-decomp
+	@python3 tools/progress_site.py summary $(BUILD_DIR)/progress.json
 
 # ---- Compilation ----
 # (objects also depend on the headers next to their source, e.g. src/s2/s2.h)
