@@ -58,10 +58,6 @@ typedef struct {
 extern u8 *D_8009C058;
 extern u8 *D_8009C08C;
 
-/* Write part of a GPU packet through a plain pointer, like PsyQ's *(u_long *)&prim->r0 = ... */
-typedef struct { u8 b[0x40]; } Packet;
-#define PACKET(prim, type_ptr, offset) (*(type_ptr)&((Packet *)(prim))->b[offset])
-
 /*
  * Links a GPU primitive into an ordering table entry: sets its length, then swaps the 24-bit
  * addresses with single unaligned accesses instead of masking.

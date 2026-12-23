@@ -38,7 +38,7 @@ void func_80120D84(void) {
 }
 
 static __inline__ void drawBorder(void) {
-    Obj10 *prim = D_8009C08C;
+    TILE *prim = (TILE *) D_8009C08C;
     u8 *ot;
     s32 x;
     s32 y;
@@ -46,11 +46,11 @@ static __inline__ void drawBorder(void) {
     for (y = 0; y < 0xE4; y += 0x13) {
         for (x = 0; x < 0x140; x += 0x14) {
             if (x == 0 || x == 0x12C || y == 0 || y == 0xD1) {
-                prim->unkA = y - 1;
-                PACKET(prim, s32 *, 4) = 0x60202020;
-                prim->unk8 = x + 1;
-                prim->unkC = 0x13;
-                prim->unkE = 0x12;
+                prim->y0 = y - 1;
+                *(s32 *) &prim->r0 = 0x60202020;
+                prim->x0 = x + 1;
+                prim->w = 0x13;
+                prim->h = 0x12;
                 {
                     u8 *ot = D_8009C058;
                     addPrimFast(ot + 0x70, prim, 3);
@@ -63,27 +63,27 @@ static __inline__ void drawBorder(void) {
 }
 
 static __inline__ void drawGrid(void) {
-    Obj10 *prim = D_8009C08C;
+    LINE_F2 *prim = (LINE_F2 *) D_8009C08C;
     u8 *ot;
     s32 x;
     s32 y;
 
     for (x = 0x28; x < 0x12C; x += 0x14) {
-        PACKET(prim, s32 *, 4) = 0x40202020;
-        prim->unk8 = x;
-        prim->unkC = x;
-        prim->unkA = 0x11;
-        prim->unkE = 0xCF;
+        *(s32 *) &prim->r0 = 0x40202020;
+        prim->x0 = x;
+        prim->x1 = x;
+        prim->y0 = 0x11;
+        prim->y1 = 0xCF;
         ot = D_8009C058;
         addPrimFast(ot + 0x78, prim, 3);
         prim++;
     }
     for (y = 0x26; y < 0xD1; y += 0x13) {
-        PACKET(prim, s32 *, 4) = 0x40202020;
-        prim->unk8 = 0x14;
-        prim->unkA = y - 2;
-        prim->unkC = 0x12C;
-        prim->unkE = y - 2;
+        *(s32 *) &prim->r0 = 0x40202020;
+        prim->x0 = 0x14;
+        prim->y0 = y - 2;
+        prim->x1 = 0x12C;
+        prim->y1 = y - 2;
         {
             u8 *ot = D_8009C058;
             addPrimFast(ot + 0x78, prim, 3);
@@ -119,14 +119,14 @@ void func_80120DE4(void) {
 
 
 void func_80120F70(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    PolyF3 *prim;
+    POLY_F3 *prim;
     u8 *ot;
 
-    prim = (PolyF3 *) D_8009C08C;
-    prim->color = (arg2 & 0xFFFFFF) | 0x20000000;
+    prim = (POLY_F3 *) D_8009C08C;
+    *(s32 *) &prim->r0 = (arg2 & 0xFFFFFF) | 0x20000000;
     prim->x0 = D_801200DC[arg3][0] + arg0;
     prim->y0 = D_801200DC[arg3][1] + arg1;
-    PACKET(prim, s16 *, 0xC) = D_801200DC[arg3][2] + arg0;
+    prim->x1 = D_801200DC[arg3][2] + arg0;
     prim->y1 = D_801200DC[arg3][3] + arg1;
     prim->x2 = D_801200DC[arg3][4] + arg0;
     prim->y2 = D_801200DC[arg3][5] + arg1;
@@ -217,62 +217,62 @@ void func_80121154(s32 arg0) {
 
 void func_801211C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *ot;
-    Obj10 *prim;
+    LINE_F2 *prim;
 
-    prim = D_8009C08C;
-    PACKET(prim, s32 *, 4) = (s32) ((arg3 & 0xFFFFFF) | 0x40000000);
-    PACKET(prim, s16 *, 8) = arg0;
-    PACKET(prim, s16 *, 0xA) = arg1;
-    prim->unkC = (s16) (arg0 + arg2);
-    PACKET(prim, s16 *, 0xE) = arg1;
+    prim = (LINE_F2 *) D_8009C08C;
+    *(s32 *) &prim->r0 = (s32) ((arg3 & 0xFFFFFF) | 0x40000000);
+    prim->x0 = arg0;
+    prim->y0 = arg1;
+    prim->x1 = (s16) (arg0 + arg2);
+    prim->y1 = arg1;
     ot = D_8009C058;
     addPrimFast(ot + 0x78, prim, 3);
-    D_8009C08C = (u8 *) prim + 0x10;
+    D_8009C08C = (u8 *) (prim + 1);
 }
 
 void func_80121220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *ot;
-    Obj10 *prim;
+    LINE_F2 *prim;
 
-    prim = D_8009C08C;
-    PACKET(prim, s32 *, 4) = (s32) ((arg3 & 0xFFFFFF) | 0x40000000);
-    prim->unk8 = arg0;
-    prim->unkA = arg1;
-    prim->unkC = arg0;
-    prim->unkE = (s16) (arg1 + arg2);
+    prim = (LINE_F2 *) D_8009C08C;
+    *(s32 *) &prim->r0 = (s32) ((arg3 & 0xFFFFFF) | 0x40000000);
+    prim->x0 = arg0;
+    prim->y0 = arg1;
+    prim->x1 = arg0;
+    prim->y1 = (s16) (arg1 + arg2);
     ot = D_8009C058;
     addPrimFast(ot + 0x78, prim, 3);
-    D_8009C08C = (u8 *) prim + 0x10;
+    D_8009C08C = (u8 *) (prim + 1);
 }
 
 void func_80121280(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *ot;
-    Obj10 *prim;
+    TILE *prim;
 
-    prim = D_8009C08C;
-    PACKET(prim, s32 *, 4) = (s32) ((arg2 & 0xFFFFFF) | 0x60000000);
-    PACKET(prim, s32 *, 8) = arg0;
-    PACKET(prim, s32 *, 0xC) = arg1;
+    prim = (TILE *) D_8009C08C;
+    *(s32 *) &prim->r0 = (s32) ((arg2 & 0xFFFFFF) | 0x60000000);
+    *(s32 *) &prim->x0 = arg0;
+    *(s32 *) &prim->w = arg1;
     ot = D_8009C058 + ((arg3 * 4) + 0x70);
     addPrimFast(ot, prim, 3);
-    D_8009C08C = (u8 *) prim + 0x10;
+    D_8009C08C = (u8 *) (prim + 1);
 }
 
 void func_801212E0(s32 arg0) {
     u8 *ot;
-    Obj10 *prim;
+    LINE_F2 *prim;
 
     func_80036F18((arg0 * 0xC) + D_8012011C, 0x15001A, 1, 0x737373);
     func_8012101C();
-    prim = D_8009C08C;
-    PACKET(prim, s32 *, 4) = 0x400048C9;
-    PACKET(prim, s16 *, 8) = 0x14;
-    PACKET(prim, s16 *, 0xC) = 0x12C;
-    PACKET(prim, s16 *, 0xA) = 0x29;
-    PACKET(prim, s16 *, 0xE) = 0x29;
+    prim = (LINE_F2 *) D_8009C08C;
+    *(s32 *) &prim->r0 = 0x400048C9;
+    prim->x0 = 0x14;
+    prim->x1 = 0x12C;
+    prim->y0 = 0x29;
+    prim->y1 = 0x29;
     ot = D_8009C058;
     addPrimFast(ot + 0x78, prim, 3);
-    D_8009C08C = (u8 *) prim + 0x10;
+    D_8009C08C = (u8 *) (prim + 1);
 }
 
 void func_80121384(s32 arg0) {
@@ -1419,17 +1419,17 @@ void func_80125B10(TuObj_80125B10 *arg0) {
 
 void func_80125BB8(s32 arg0) {
     u8 *ot;
-    Obj10 *prim;
+    ModeSprt *prim;
 
-    prim = D_8009C08C;
-    PACKET(prim, s32 *, 4) = (s32) *(s32 *) ((arg0 * 0x10) + D_80120990);
-    PACKET(prim, s32 *, 8) = 0x66808080;
-    PACKET(prim, s32 *, 0xC) = (s32) *(s32 *) (D_80120990 + (arg0 * 0x10) + 4);
-    PACKET(prim, s32 *, 0x10) = (s32) *(s32 *) (D_80120990 + (arg0 * 0x10) + 8);
-    PACKET(prim, s32 *, 0x14) = (s32) *(s32 *) (D_80120990 + (arg0 * 0x10) + 0xC);
+    prim = (ModeSprt *) D_8009C08C;
+    prim->tpage = (s32) *(s32 *) ((arg0 * 0x10) + D_80120990);
+    *(s32 *) &prim->r0 = 0x66808080;
+    *(s32 *) &prim->x0 = (s32) *(s32 *) (D_80120990 + (arg0 * 0x10) + 4);
+    *(s32 *) &prim->u0 = (s32) *(s32 *) (D_80120990 + (arg0 * 0x10) + 8);
+    *(s32 *) &prim->w = (s32) *(s32 *) (D_80120990 + (arg0 * 0x10) + 0xC);
     ot = D_8009C058;
     addPrimFast(ot + 0x70, prim, 5);
-    D_8009C08C = (u8 *) prim + 0x18;
+    D_8009C08C = (u8 *) (prim + 1);
 }
 
 void func_80125C3C(void *arg0) {
@@ -1658,15 +1658,15 @@ void func_801274E4(void) {
 
 void func_80127520(s32 arg0) {
     u8 *ot;
-    Obj10 *prim;
+    TILE *prim;
 
-    prim = D_8009C08C;
-    PACKET(prim, s32 *, 4) = 0x60000000;
-    PACKET(prim, s32 *, 8) = 0;
-    PACKET(prim, s32 *, 0xC) = 0xE00140;
+    prim = (TILE *) D_8009C08C;
+    *(s32 *) &prim->r0 = 0x60000000;
+    *(s32 *) &prim->x0 = 0;
+    *(s32 *) &prim->w = 0xE00140;
     ot = D_8009C058 + ((arg0 * 4) + 0x70);
     addPrimFast(ot, prim, 3);
-    D_8009C08C = (u8 *) prim + 0x10;
+    D_8009C08C = (u8 *) (prim + 1);
 }
 
 void func_80127578(s32 *arg0) {

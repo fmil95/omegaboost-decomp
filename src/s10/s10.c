@@ -2275,20 +2275,20 @@ void func_80139640(s32 arg0) {
 
 void func_80139668(Obj4C_3 *arg0) {
     u8 *ot;
-    Obj10 *prim;
+    ModeTile *prim;
 
     if (arg0->unk48 != 0) {
         arg0->unk44 = func_80079AF4(0x62304040, 0x62403040U, (*(s16 **) 0x1F80039C)[((u32) arg0->unk40 >> 0x13)]);
         arg0->unk40 = (u32) (arg0->unk40 + 0x02222222);
     }
-    prim = D_8009C08C;
-    PACKET(prim, s32 *, 8) = arg0->unk44;
-    PACKET(prim, s32 *, 0xC) = 0;
-    PACKET(prim, s32 *, 0x10) = 0xE00140;
-    prim->unk4 = 0xE1000240;
+    prim = (ModeTile *) D_8009C08C;
+    *(s32 *) &prim->r0 = arg0->unk44;
+    *(s32 *) &prim->x0 = 0;
+    *(s32 *) &prim->w = 0xE00140;
+    prim->tpage = 0xE1000240;
     ot = D_8009C058;
     addPrimFast(ot + 0x8C, prim, 4);
-    D_8009C08C = (u8 *) prim + 0x14;
+    D_8009C08C = (u8 *) (prim + 1);
 }
 
 void func_80139730(Obj4C_3 *arg0) {

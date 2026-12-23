@@ -230,18 +230,6 @@ typedef struct {
 } TitleObj_80132358; /* size 0x18? */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x4];
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ u8 pad8[0x4];
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ s16 unkE;
-    /* 0x10 */ u8 pad10[0x2];
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s16 unk16;
-} TitleObj_8012F0DC; /* size 0x18 */
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;

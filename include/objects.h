@@ -32,38 +32,24 @@ typedef struct {
 } Callout;
 
 /* GPU packets as stored in the ordering tables: tag, then the words sent to the GPU */
+/* A TILE and a SPRT with a drawing mode command (as in DR_TPAGE) in front, sent as one packet */
 typedef struct {
-    u32 tag;
-    u32 color;
-    s16 x0, y0;
-    s16 x1, y1;
-} LineF2; /* size 0x10 */
+    u_long tag;
+    u_long tpage;
+    u_char r0, g0, b0, code;
+    short x0, y0;
+    short w, h;
+} ModeTile; /* size 0x14 */
 
 typedef struct {
-    u32 tag;
-    u32 color;
-    s16 x0, y0;
-    s16 x1, y1;
-    s16 x2, y2;
-} PolyF3; /* size 0x14 */
-
-typedef struct {
-    u32 tag;
-    u32 tpage;
-    u32 color;
-    u32 xy;
-    u32 wh;
-} ModeTile; /* size 0x14: texture page setting + rectangle */
-
-typedef struct {
-    u32 tag;
-    u32 tpage;
-    u32 color;
-    s16 x, y;
-    u8 u, v;
-    s16 clut;
-    s16 w, h;
-} ModeSprt; /* size 0x18: texture page setting + sprite */
+    u_long tag;
+    u_long tpage;
+    u_char r0, g0, b0, code;
+    short x0, y0;
+    u_char u0, v0;
+    u_short clut;
+    short w, h;
+} ModeSprt; /* size 0x18 */
 
 /* entry of a stage script: func runs once the player has moved `distance` further (0 = end, < 0 = wait) */
 typedef struct {

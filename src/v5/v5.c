@@ -796,10 +796,10 @@ void func_801243A8(Obj40 *arg0) {
     func_80070EA8((u8 *) arg0 + 0x14);
     if (arg0->unk38 != 0) {
         prim = (ModeTile *) D_8009C08C;
-        PACKET(prim, s32 *, 0xC) = 0;
-        PACKET(prim, s32 *, 0x10) = 0xE00140;
+        *(s32 *) &prim->x0 = 0;
+        *(s32 *) &prim->w = 0xE00140;
         prim->tpage = 0xE1000240;
-        PACKET(prim, s32 *, 8) = 0x620B1616;
+        *(s32 *) &prim->r0 = 0x620B1616;
         ot = D_8009C058;
         addPrimFast(ot + 0x8C, prim, 4);
         D_8009C08C = (u8 *) (prim + 1);
