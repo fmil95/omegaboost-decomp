@@ -528,8 +528,10 @@ typedef struct {
     /* 0x64 */ Trail trail;
     /* 0x78 */ s32 life;
     /* 0x7C */ s32 dead;
-} S3Seeker; /* size 0x80 */
+    /* 0x80 */ s32 aimed; /* starts out flying towards the player */
+} S3Seeker; /* size 0x84 */
 void func_801249D4(S3Seeker *obj);
+extern u8 D_801209B4[];
 typedef struct {
     /* 0x00 */ u8 pad0[0x1C];
     /* 0x1C */ Shadow shadow;
@@ -699,5 +701,6 @@ void func_801256EC(void *arg0, Vec3 *pos);
 void func_80125C88();
 extern S3TrailDef D_80120B08;
 extern SVec4 D_80120B10[2];
+void func_80124534(void *arg0, Vec3 *pos);
 
 #endif /* S3_H */
