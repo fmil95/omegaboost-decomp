@@ -3,6 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "missile.h"
 
 /* S8.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -623,7 +624,6 @@ void func_8013592C(s32 arg0);
 void func_801359B0(S8Obj_801359B0 *arg0);
 void func_801359BC(S8Body_801359BC *arg0);
 void func_80135A58(void *arg0, Vec3 *arg1, Vec3 *arg2);
-extern void func_80135CA8();
 void func_801365B4(S8Obj_80135CA8 *arg0);
 void func_80136850(S8Obj_80136850 *arg0);
 void func_80136874(void *arg0, Vec3 *arg1, Vec3 *arg2);
@@ -879,5 +879,6 @@ typedef struct {
 } S8Boss;
 void func_80125804(void *arg0, Vec3 *pos, Vec3 *angle, s32 arg3);
 void func_80125C3C();
+void func_80135CA8(Missile *obj);
 
 #endif /* S8_H */

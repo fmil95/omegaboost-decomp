@@ -3,6 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "missile.h"
 
 /* S6.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -852,7 +853,6 @@ void func_801253D4(Obj14_3 *arg0);
 void func_8012543C(S6Obj_8012543C *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);
 void func_801264FC(S6Obj_801264FC *arg0);
 void func_80126538(void *arg0, Vec3 *arg1);
-extern void func_80126748();
 void func_80126F14(S6Obj_80126748 *arg0);
 void func_801271AC(S6Obj_801271AC *arg0);
 void func_80129ACC(void *arg0, Vec3 *arg1, S6Obj_80129ACC *arg2);
@@ -870,7 +870,6 @@ void func_8012B264(S6Obj_8012B264_2 *arg0);
 void func_8012B570(S6Obj_8012B264_2 *arg0);
 void func_8012B5E8(S6Obj_8012B5E8 *arg0);
 void func_8012B60C(void *arg0, Vec3 *arg1, Vec3 *arg2);
-extern void func_8012B85C();
 void func_8012C0D4(S6Obj_8012B85C *arg0);
 void func_8012C36C(S6Obj_8012C36C *arg0);
 void func_8012C390(void *arg0, Vec3 *arg1, s32 arg2);
@@ -993,5 +992,7 @@ void func_8012954C();
 extern u8 D_80120C10[];
 void func_80079BD0();
 void func_80124DE4(S6Bolt *obj);
+void func_80126748(Missile *obj);
+void func_8012B85C(Missile *obj);
 
 #endif /* S6_H */

@@ -2370,7 +2370,62 @@ void func_80135A58(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->unk78 = (s32) (((s32) ((temp_v1_2 >> 0x10) * 0xF) >> 0xF) + 0x3C);
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80135CA8);
+void func_80135CA8(Missile *obj) {
+    Vec3 angle;
+    Vec3 turn;
+    Vec3 *pos;
+
+    if (obj->dead == 0) {
+        u8 hit = obj->glow.unk1;
+
+        if (hit) {
+            explodeMissile(obj);
+        }
+        if (--obj->life > 0) {
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            turnMissile(obj, &angle, 0x51);
+        } else if (obj->life < -0x1E) {
+            explodeMissile(obj);
+        }
+        pos = &obj->motion.pos;
+        if (obj->motion.pos.y < 0) {
+            obj->motion.pos.y = 0;
+            func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
+            playSoundCycleB(pos, 2, 3);
+            obj->dead = 1;
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            obj->spin.accel.x += randomSwerve();
+            obj->spin.accel.y += randomSwerve();
+        }
+        {
+            func_8007897C(&turn, 0x71C71, obj->spin.pos.x, obj->spin.pos.y);
+            obj->motion.accel.x += turn.x;
+            obj->motion.accel.y += turn.y;
+            obj->motion.accel.z += turn.z;
+        }
+        updateMotion(&obj->motion, 0x199);
+        updateSpin(&obj->spin, 0x199);
+        moveTrail(obj);
+        {
+            Glow *glow = &obj->glow;
+            obj->glow.unk1 = 0;
+            if (!(obj->glow.unk2 & 2)) {
+                Obj20 *list = &D_800A7EF8;
+
+                obj->glow.unkC = list->unk14;
+                list->unk14 = (s32) glow;
+            }
+        }
+    } else {
+        Vec3 unused; /* only takes up room on the stack */
+
+        moveTrail(obj);
+        if (isPast(++obj->trail.age, obj->trail.count - 1)) {
+            TASK(obj)->update = 0;
+        }
+    }
+}
 
 void func_801365B4(S8Obj_80135CA8 *arg0) {
     func_8004B9D8(&arg0->unk64, 0x10, *arg0->unk64);

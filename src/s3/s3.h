@@ -4,6 +4,7 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "stars.h"
+#include "missile.h"
 
 /* S3.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -454,7 +455,6 @@ extern S3Obj_801344F4 *D_80137880;
 
 void func_80122F94(void);
 void func_80122FF4(void *arg0, Vec3 *arg1, Vec3 *arg2);
-extern void func_80123254();
 void func_801239B8(S3Obj_80123254 *arg0);
 void func_80123C50(S3Obj_80123C50 *arg0);
 void func_80123C74(void *arg0, Vec3 *arg1, Vec3 *arg2);
@@ -469,7 +469,6 @@ void func_801256C8(S3Obj_801256C8 *arg0);
 void func_80127C60(S3Body_80127C60 *arg0);
 void func_801280A4(S3Obj_801280A4 *arg0);
 void func_801280DC(void *arg0, Vec3 *arg1, Vec3 *arg2);
-extern void func_8012832C();
 void func_80128BA4(S3Obj_80123254 *arg0);
 void func_80128E3C(S3Obj_80128E3C *arg0);
 void func_80128E60(void *arg0, Vec3 *arg1, Vec3 *arg2);
@@ -726,5 +725,7 @@ typedef struct {
 #define SMALL_STAR_WIDTH (((Vec3 *) 0x1F800030)->x)
 #define SMALL_STAR_HEIGHT (((Vec3 *) 0x1F800034)->x)
 extern StarColors D_80121EEC;
+void func_80123254(Missile *obj);
+void func_8012832C(Missile *obj);
 
 #endif /* S3_H */
