@@ -7,11 +7,6 @@
 /* TU.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x4];
-    /* 0x04 */ s32 unk4;
-} TuObj_80121910; /* size 0x8? */
-
-typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -27,16 +22,9 @@ typedef struct {
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
-} TuObj_80123514; /* size 0x18 */
-
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-} TuObj_80124AB4; /* size 0x18 */
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+} TuObj_80121F40; /* size 0x20 */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -47,7 +35,19 @@ typedef struct {
     /* 0x14 */ s32 unk14;
     /* 0x18 */ s32 unk18;
     /* 0x1C */ s32 unk1C;
-} TuObj_80121F40; /* size 0x20 */
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s8 unk24;
+    /* 0x25 */ u8 unk25;
+    /* 0x26 */ u8 unk26;
+    /* 0x27 */ s8 unk27;
+    /* 0x28 */ s16 unk28;
+    /* 0x2A */ s16 unk2A;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ void *unk34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ s32 unk3C;
+} TuObj_80121524; /* size 0x40 */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -319,21 +319,13 @@ typedef struct {
     /* 0xE0 */ s32 unkE0;
 } TuObj_80123F20; /* size 0xE4 */
 
-typedef struct {
-    /* 0x00 */ u8 pad0[0x34];
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ u8 pad40[0x1E0];
-    /* 0x220 */ s32 unk220;
-    /* 0x224 */ s32 unk224;
-    /* 0x228 */ s32 unk228;
-    /* 0x22C */ u8 pad22C[0x4];
-    /* 0x230 */ s32 unk230;
-} TuObj_80122564; /* size 0x234? */
-
 extern s32 D_80120088;
+extern const u16 D_801200DC[][6];
+extern u8 D_8012010C[];
 extern u8 D_8012011C[];
+extern Vec3 D_80120164[];
+extern s32 D_801201AC[];
+extern u8 D_80120248[];
 extern u8 D_801202E0[];
 extern u8 D_801202F0[];
 extern u8 D_80120378[];
@@ -350,27 +342,38 @@ extern u8 D_801204C8[];
 extern u8 D_801204E0[];
 extern u8 D_801204F8[];
 extern u8 D_80120510[];
-extern u8 D_80120700[];
+extern u8 D_80120648[];
+extern u8 D_801206D8[];
+extern Vec3 D_80120700;
+extern u8 D_80120790[];
 extern u8 D_801207A4[];
-extern u8 D_8012083C[];
+extern Vec3 D_8012083C;
 extern u8 D_80120848[];
+extern u8 D_801208D8[];
+extern u8 D_801208EC[];
+extern u8 D_80120990[];
 extern u8 D_80120A94[];
+extern u8 D_80120AA4[];
 extern TuObj_80121F40 *D_8012764C;
 extern TuObj_80122264 *D_80127650;
-extern TuObj_80123514 *D_80127654;
-extern TuObj_80124AB4 *D_80127658;
+extern TuObj_80122264 *D_80127654;
+extern TuObj_80122264 *D_80127658;
 extern s32 D_8012765C;
 extern TuObj_80127578 *D_80127660;
 
 void func_80120C10(s32 arg0);
 void func_80120D84(void);
+void func_80120DE4(void);
+void func_80120F70(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8012101C(void);
 void func_80121154(s32 arg0);
 void func_801211C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80121220(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80121280(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801212E0(s32 arg0);
-void func_801213DC(void *arg0, void *arg1);
+void func_80121384(s32 arg0);
+void func_801213DC(void *arg0, Vec3 *arg1);
+void func_80121524(TuObj_80121524 *arg0);
 void func_801217FC(s32 arg0);
 void func_80121830(TuObj_80121F40 *arg0);
 void func_80121910(Obj38 *arg0);
@@ -390,46 +393,48 @@ void func_80121E18(void *arg0);
 void func_80121E70(void *arg0);
 void func_80121EC8(void *arg0);
 void func_80121F20(void);
-void func_80121F40(void *arg0);
-void func_801220C4(void *arg0);
+void func_80121F40(TuObj_80121F40 *arg0);
+void func_801220C4(Obj7F4 *arg0);
 void func_80122128(void);
 void func_8012213C(void);
 void func_8012215C(void);
-void func_8012217C(void *arg0);
+void func_8012217C(TuObj_80121F40 *arg0);
 void func_80122264(TuObj_80122264 *arg0);
-void func_801223D4(void *arg0);
+void func_801223D4(TuObj_80122264 *arg0);
 void func_80122564(void *arg0);
 extern void func_801226EC();
-void func_801230A4(void *arg0);
-void func_8012341C(void *arg0);
+void func_801230A4(TuObj_801226EC *arg0);
+void func_8012341C(Obj7F4 *arg0);
 void func_8012346C(TuObj_8012346C *arg0);
-void func_80123514(TuObj_80123514 *arg0);
-void func_80123680(void *arg0);
+void func_80123514(TuObj_80122264 *arg0);
+void func_80123680(TuObj_80122264 *arg0);
 void func_80123810();
 void func_80123954(TuObj_80123954 *arg0);
-void func_80123A4C(void *arg0);
+void func_80123A4C(TuObj_80123954 *arg0);
 void func_80123D78(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);
 extern void func_80123F20();
-void func_80124660(void *arg0);
-void func_801249B8(void *arg0);
+void func_80124660(TuObj_80123F20 *arg0);
+void func_801249B8(Obj7F4 *arg0);
 void func_80124A10(void *arg0);
 void func_80124A70(TuObj_80124A70 *arg0);
-void func_80124AB4(void *arg0);
-void func_80124C7C(void *arg0);
-void func_80124E0C(void *arg0, Vec3 *arg1);
+void func_80124AB4(TuObj_80122264 *arg0);
+void func_80124C7C(TuObj_80122264 *arg0);
+void func_80124E0C(TuObj_80122264 *arg0, Vec3 *arg1);
 extern void func_80124F88();
-void func_80125740(void *arg0);
-void func_80125AB8(void *arg0);
+void func_80125740(TuObj_80124F88 *arg0);
+void func_80125AB8(Obj7F4 *arg0);
 void func_80125B10(TuObj_80125B10 *arg0);
+void func_80125BB8(s32 arg0);
 void func_80125C3C(void *arg0);
 s32 func_80125D10();
-s32 func_801267B0();
+void func_801267B0(TuObj_80127578 *arg0);
 void func_80126B0C(void *arg0);
+void func_80127388(s32 *arg0);
 s32 func_80127490(void);
 void func_801274A0(void);
 void func_801274B0(void);
 void func_801274C4(void);
-void func_801274E4(void);
+void func_801274E4();
 void func_80127520(s32 arg0);
 void func_80127578(s32 *arg0);
 void func_801275C8(void *arg0);

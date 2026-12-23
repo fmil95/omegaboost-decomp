@@ -8,18 +8,28 @@
 
 /* sound: state shared by all the helpers below; the "B" versions use the second bank */
 typedef struct {
-    s32 unk0;
+    s16 unk0;
+    s16 unk2;
     s16 bankB;
     s16 bank;
     s32 disabled;
 } SoundState;
-extern u8 D_800A7C20[];
+extern SoundState D_800A7C20;
+typedef struct ListNode {
+    u8 pad0[0xC];
+    struct ListNode *next;
+} ListNode;
 typedef struct {
     u8 pad0[0x34];
-    void *unk34;    /* linked list, next at 0xC */
-    u8 pad38[0x10];
+    ListNode *unk34;
+    u8 pad38[8];
+    s32 unk40;
+    u8 pad44[4];
     void *unk48;
     s32 unk4C;      /* scroll speed? */
+    s32 unk50;
+    s32 unk54;
+    s32 unk58;
 } GameState;
 extern GameState *D_8009C030;
 s16 func_8008B910(s32, s32, s32);
@@ -27,7 +37,7 @@ s32 func_8008B978();
 void func_80028400();
 
 static __inline__ s16 playSound(s32 arg1, s32 arg2) {
-    SoundState *snd = (SoundState *) D_800A7C20;
+    SoundState *snd = &D_800A7C20;
 
     if (snd->disabled != 0) {
         return -1;
@@ -36,7 +46,7 @@ static __inline__ s16 playSound(s32 arg1, s32 arg2) {
 }
 
 static __inline__ s16 playSoundB(s32 arg1, s32 arg2) {
-    SoundState *snd = (SoundState *) D_800A7C20;
+    SoundState *snd = &D_800A7C20;
 
     if (snd->disabled != 0) {
         return -1;
@@ -45,7 +55,7 @@ static __inline__ s16 playSoundB(s32 arg1, s32 arg2) {
 }
 
 static __inline__ s16 playSoundDir(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
-    SoundState *snd = (SoundState *) D_800A7C20;
+    SoundState *snd = &D_800A7C20;
 
     if (snd->disabled != 0) {
         return -1;
@@ -54,7 +64,7 @@ static __inline__ s16 playSoundDir(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
 }
 
 static __inline__ s16 playSoundDirB(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
-    SoundState *snd = (SoundState *) D_800A7C20;
+    SoundState *snd = &D_800A7C20;
 
     if (snd->disabled != 0) {
         return -1;
@@ -77,9 +87,9 @@ static __inline__ s16 playSoundAtB(void *pos, s32 arg1, s16 arg2) {
 }
 
 static __inline__ s32 isLinked(void *node) {
-    void *p;
+    ListNode *p;
 
-    for (p = D_8009C030->unk34; p != NULL; p = FIELD(p, void **, 0xC)) {
+    for (p = D_8009C030->unk34; p != NULL; p = p->next) {
         if (p == node) {
             return 1;
         }
@@ -100,6 +110,494 @@ static __inline__ void playSoundCycle(void *pos, s32 arg1, s32 base) {
     if (++D_8009C018 >= 3) {
         D_8009C018 = 0;
     }
+}
+/* render state: a stack of what the model code uses to build primitives */
+extern s32 D_8009C084;
+s32 func_80065B0C();
+typedef struct {
+    s32 unk0;
+    s32 unk4[8];
+    s32 stage; /* index into the stage name tables */
+} StageState;
+extern StageState D_800A7D90;
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC[4];
+    s32 unk1C;
+} Settings;
+extern Settings D_800A7E90;
+/* GTE register moves missing from inline_c.h */
+#define gte_ldVXY0(r0) __asm__ volatile("mtc2 %0, $0" : : "r"(r0))
+#define gte_ldVZ0(r0) __asm__ volatile("mtc2 %0, $1" : : "r"(r0))
+#define gte_read(r0, reg) __asm__ volatile("mfc2 %0, $" #reg : "=r"(r0) : "r"(0) : "memory")
+#define gte_nop() __asm__ volatile("nop")
+
+/* how far a vector has to be shifted right to fit in 16 bits, from the leading zeros of its components */
+
+static __inline__ s32 getFarShift(s32 zeros) {
+    if (zeros < 0x13) {
+        return 0x13 - zeros;
+    }
+    return 0;
+}
+
+static __inline__ s32 readMac1(void) {
+    s32 r;
+
+    gte_read(r, 25);
+    return r;
+}
+
+static __inline__ s32 readMac2(void) {
+    s32 r;
+
+    gte_read(r, 26);
+    return r;
+}
+
+static __inline__ s32 readMac3(void) {
+    s32 r;
+
+    gte_read(r, 27);
+    return r;
+}
+
+/* object position relative to the current matrix, in the scratchpad */
+#define REL_X (((Vec3 *) 0x1F80036C)->x)
+#define REL_Y (((Vec3 *) 0x1F800370)->x)
+#define REL_Z (((Vec3 *) 0x1F800374)->x)
+
+/* translateMatrix without the old translation, for a vector shifted right by shift */
+
+static __inline__ void translateFar(Matrix *dst, Matrix *src, s32 shift) {
+    s32 a, b, c, d;
+    s32 x, y, z;
+
+    gte_SetRotMatrix(src);
+    gte_rtv0();
+    a = src->m[0];
+    b = src->m[1];
+    c = src->m[2];
+    d = src->m[3];
+    dst->m[0] = a;
+    dst->m[1] = b;
+    dst->m[2] = c;
+    dst->m[3] = d;
+    dst->m[4] = src->m[4];
+    x = readMac1() << shift;
+    y = readMac2() << shift;
+    z = readMac3() << shift;
+    dst->t[0] = x;
+    dst->t[1] = y;
+    dst->t[2] = z;
+}
+
+static __inline__ void pushShifted(s32 shift) {
+    Matrix *old;
+    s32 v;
+
+    v = (REL_X >> shift) & 0xFFFF;
+    gte_ldVXY0(((REL_Y >> shift) << 0x10) | v);
+    v = REL_Z >> shift;
+    gte_ldVZ0(v);
+    old = D_8009C010;
+    setMatrixDepth(D_8009C02C + 1);
+    translateFar(D_8009C010, old, shift);
+}
+
+/* pushTranslate for positions too far away for the 16-bit input of the GTE */
+#define pushTranslateFar(pos) \
+    { \
+        s32 _a, _b, _zeros; \
+        Matrix *_m = D_8009C010; \
+\
+        REL_X = (pos)->x - _m->t[0]; \
+        REL_Y = (pos)->y - _m->t[1]; \
+        REL_Z = (pos)->z - _m->t[2]; \
+        _a = REL_X; \
+        if (_a < 0) { \
+            _a = -_a; \
+        } \
+        _b = REL_Y; \
+        if (_b < 0) { \
+            _b = -_b; \
+        } \
+        _a |= _b; \
+        _b = REL_Z; \
+        if (_b < 0) { \
+            _b = -_b; \
+        } \
+        _a |= _b; \
+        gte_ldlzc(_a); \
+        gte_nop(); \
+        gte_nop(); \
+        gte_read(_zeros, 31); \
+        pushShifted(getFarShift(_zeros)); \
+    }
+
+/* whether a sphere at the current matrix position is outside of the screen */
+
+static __inline__ s32 isOutOfView(s32 radius) {
+    s32 x, y, z;
+
+    z = D_8009C010->t[2] + radius;
+    if ((D_8009C084 >> 1) >= z) {
+        return 1;
+    }
+    y = D_8009C010->t[1];
+    if ((y - radius) * -D_8009C084 + z * 0x70 < 0) {
+        return 1;
+    }
+    if ((y + radius) * D_8009C084 + z * 0x70 < 0) {
+        return 1;
+    }
+    x = D_8009C010->t[0];
+    if ((x - radius) * -D_8009C084 + z * 0xA0 < 0) {
+        return 1;
+    }
+    return (x + radius) * D_8009C084 + z * 0xA0 < 0;
+}
+
+typedef struct {
+    RenderState states[4];
+    s32 top;
+} RenderStack;
+
+extern RenderStack D_800A7CD0;
+
+static __inline__ void copyRenderState(RenderState *dst, RenderState *src) {
+    s32 a, b, c, d;
+
+    a = ((s32 *) src)[0];
+    b = ((s32 *) src)[1];
+    c = ((s32 *) src)[2];
+    d = ((s32 *) src)[3];
+    ((s32 *) dst)[0] = a;
+    ((s32 *) dst)[1] = b;
+    ((s32 *) dst)[2] = c;
+    ((s32 *) dst)[3] = d;
+}
+
+static __inline__ void pushRenderState(void) {
+    RenderStack *stack = &D_800A7CD0;
+
+    copyRenderState(&stack->states[stack->top] + 1, &stack->states[stack->top]);
+    if (stack->top < 3) {
+        stack->top++;
+    }
+}
+
+static __inline__ void pushRenderMode(s32 mode, s32 arg1, s32 arg2, s32 arg3) {
+    RenderStack *stack = &D_800A7CD0;
+    RenderState *state;
+
+    stack->top++;
+    stack->states[stack->top].mode = mode;
+    stack->states[stack->top].unk2 = arg1;
+    state = &stack->states[stack->top];
+    state->unk4 = arg2;
+    state->unk6 = arg3;
+}
+
+static __inline__ void popRenderState(void) {
+    RenderStack *stack = &D_800A7CD0;
+
+    if (stack->top > 0) {
+        stack->top--;
+    }
+}
+
+static __inline__ void setRenderColor(s32 r, s32 g, s32 b) {
+    RenderStack *stack = &D_800A7CD0;
+    RenderState *state = &stack->states[stack->top];
+    s32 color = ((b & 0xFF) << 16) | ((g & 0xFF) << 8) | (r & 0xFF);
+
+    state->triColor = color | 0x24000000;
+    state->quadColor = color | 0x2C000000;
+}
+
+static __inline__ void setRenderColorSemi(s32 r, s32 g, s32 b) {
+    RenderStack *stack = &D_800A7CD0;
+    RenderState *state = &stack->states[stack->top];
+    s32 color = ((b & 0xFF) << 16) | ((g & 0xFF) << 8) | (r & 0xFF);
+
+    state->triColor = color | 0x26000000;
+    state->quadColor = color | 0x2E000000;
+}
+
+/* draws one of the 0x40-byte shadow entries of an object */
+typedef struct {
+    u8 pad0[0x10];
+    s32 model;
+    u8 pad14[0x10];
+    s32 unk24;
+    u8 pad28[0xC];
+    s32 unk34[3];
+} Shadow;
+
+static __inline__ void drawShadow(void *shadow) {
+    Shadow *s = shadow;
+
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (s->unk24 > 0)) {
+        func_80065B0C(s->model, s->unk34);
+    }
+}
+
+typedef struct {
+    Vec3 accel;
+    Vec3 speed;
+    Vec3 pos;
+} Motion;
+
+#define gte_ldIR1(r0) __asm__ volatile("mtc2 %0, $9" : : "r"(r0))
+#define gte_ldIR2(r0) __asm__ volatile("mtc2 %0, $10" : : "r"(r0))
+#define gte_ldIR3(r0) __asm__ volatile("mtc2 %0, $11" : : "r"(r0))
+
+static __inline__ s32 countZeros(s32 v) {
+    s32 zeros;
+
+    gte_ldlzc(v);
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    return zeros;
+}
+
+/* out = in * factor / 0x1000, each component shifted to fit in the 16-bit input of the GTE */
+
+static __inline__ void scaleFar(Vec3 *out, Vec3 *in, s32 factor) {
+    Vec3 shift;
+    SVec4 v;
+
+    shift.x = getFarShift(countZeros(in->x));
+    v.x = in->x >> shift.x;
+    shift.y = getFarShift(countZeros(in->y));
+    v.y = in->y >> shift.y;
+    shift.z = getFarShift(countZeros(in->z));
+    v.z = in->z >> shift.z;
+    gte_lddp(factor);
+    gte_ldIR1(v.x);
+    gte_ldIR2(v.y);
+    gte_ldIR3(v.z);
+    gte_gpf12();
+    gte_stlvnl0(&out->x);
+    gte_stlvnl1(&out->y);
+    gte_stlvnl2(&out->z);
+    out->x <<= shift.x;
+    out->y <<= shift.y;
+    out->z <<= shift.z;
+}
+
+/* takes away a part of the speed of an object, then moves it */
+
+static __inline__ void applyDrag(Motion *m, s32 factor) {
+    Vec3 drag;
+
+    scaleFar(&drag, &m->speed, factor);
+    m->speed.x -= drag.x;
+    m->speed.y -= drag.y;
+    m->speed.z -= drag.z;
+    m->pos.x += m->speed.x >> 12;
+    m->pos.y += m->speed.y >> 12;
+    m->pos.z += m->speed.z >> 12;
+    m->accel.x = 0;
+    m->accel.y = 0;
+    m->accel.z = 0;
+}
+
+#define updateMotion(m, factor) \
+    { \
+        (m)->speed.x += (m)->accel.x; \
+        (m)->speed.y += (m)->accel.y; \
+        (m)->speed.z += (m)->accel.z; \
+        applyDrag(m, factor); \
+    }
+
+static __inline__ s32 scaleFixed(s32 v, s32 factor) {
+    return (v >> 12) * factor;
+}
+
+#define updateSpin(m, factor) \
+    { \
+        Vec3 _drag; \
+    \
+        (m)->speed.x += (m)->accel.x; \
+        (m)->speed.y += (m)->accel.y; \
+        (m)->speed.z += (m)->accel.z; \
+        _drag.x = scaleFixed((m)->speed.x, factor); \
+        _drag.y = scaleFixed((m)->speed.y, factor); \
+        _drag.z = scaleFixed((m)->speed.z, factor); \
+        (m)->speed.x -= _drag.x; \
+        (m)->speed.y -= _drag.y; \
+        (m)->speed.z -= _drag.z; \
+        (m)->pos.x += (m)->speed.x; \
+        (m)->pos.y += (m)->speed.y; \
+        (m)->pos.z += (m)->speed.z; \
+        (m)->accel.x = 0; \
+        (m)->accel.y = 0; \
+        (m)->accel.z = 0; \
+    }
+
+/* part of the way from an angle to another */
+
+static __inline__ s32 getTurn(s32 target, s32 angle, s32 factor) {
+    s32 turn = target - angle;
+
+    turn = (turn >> 12) * factor;
+    return turn;
+}
+
+static __inline__ s32 isPast(s32 a, s32 b) {
+    return a >= b;
+}
+
+void func_8007A030(SVec4 *out, s16 length, s32 rx, s32 ry);
+/* sine of an angle (0x100000000 = full turn), from the table that the game keeps in the scratchpad */
+
+static __inline__ s16 getSine(u32 angle) {
+    return (*(s16 **) 0x1F80039C)[angle >> 0x13];
+}
+
+static __inline__ s16 getCosine(u32 angle) {
+    return (*(s16 **) 0x1F80039C)[(angle >> 0x13) + 0x800];
+}
+
+/* vector of the given length that points backwards along a direction */
+
+static __inline__ void getVectorBehind(SVec4 *out, s32 length, s32 rx, s32 ry) {
+    func_8007A030(out, -length, rx, ry);
+}
+
+/* flame of an engine, two layers: a small white one and a larger red one */
+#define drawFlame(pos, dir, size) \
+    { \
+        func_8005A5A4(pos, dir, size, 0x3A808080); \
+        func_8005A5A4(pos, dir, size * 2, 0x3A8080FF); \
+    }
+
+#define ABS(x) (((x) < 0) ? -(x) : (x))
+
+static __inline__ s32 isNear(Vec3 *a, Vec3 *b, s32 range) {
+    return ABS(a->x - b->x) <= range && ABS(a->y - b->y) <= range && ABS(a->z - b->z) <= range;
+}
+
+#define drawBlueFlame(pos, dir, size) \
+    { \
+        func_8005A5A4(pos, dir, size, 0x3A808080); \
+        func_8005A5A4(pos, dir, size * 2, 0x3AFF8080); \
+    }
+
+/* GPU packet that copies a rectangle of VRAM; used to animate textures */
+typedef struct {
+    s32 pos;
+    s32 size;
+} MoveRect;
+
+static __inline__ void addMoveImage(MoveRect *rect, s32 dest) {
+    DR_MOVE *prim = (DR_MOVE *) D_8009C08C;
+    u8 *ot;
+    s32 pos, size;
+
+    prim->code[0] = 0x01000000;
+    pos = rect->pos;
+    size = rect->size;
+    prim->code[1] = 0x80000000;
+    prim->code[2] = pos;
+    prim->code[3] = dest;
+    prim->code[4] = size;
+    ot = D_8009C058;
+    addPrimFast(ot + 0x8C, prim, 5);
+    D_8009C08C = (u8 *) (prim + 1);
+}
+
+/* trail of points left behind by a moving object */
+typedef struct {
+    s32 unk0;
+    s32 count;
+    Vec3 *points;
+    s32 index;
+    u16 shift;
+    s16 age;
+} Trail;
+
+#define fadeTrail(trail) isPast(++(trail)->age, (trail)->count - 1)
+
+/* depth of the ordering table the model functions draw into */
+extern s32 D_8009C068;
+
+static __inline__ void setModelDepth(s32 depth) {
+    D_8009C068 = depth;
+}
+
+/* bump the counters that sit behind the main task */
+
+static __inline__ void countSpawn(void) {
+    MainTask *task = &D_800A7940;
+
+    task->unkA++;
+}
+
+static __inline__ void countKill(void) {
+    MainTask *task = &D_800A7940;
+
+    task->unkC++;
+}
+
+/* sine and cosine of an angle into two separate variables */
+
+static __inline__ void sinCos(s32 *s, s32 *c, s32 angle) {
+    u32 i = (u32) angle >> 19;
+
+    *s = D_80018338[i];
+    *c = D_80018338[i + 0x800];
+}
+
+typedef struct {
+    s32 unk0;
+    u32 bit0 : 1;
+    u32 bit1 : 1;
+    u32 rest : 30;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+} Flags7DC0;
+
+/* packed s16 x, y in one word, then z */
+typedef struct {
+    s32 xy;
+    s16 z;
+    s16 pad;
+} PackedVec;
+
+/* glow around a position: size it is drawn with and strength (?) */
+typedef struct {
+    s8 type;
+    s8 unk1;
+    s8 unk2;
+    s8 unk3;
+    s16 strength;
+    s16 unk6;
+    s32 unk8;
+    s32 unkC;
+    void *pos;
+    s32 size;
+    s32 unk18;
+} Glow;
+
+static __inline__ void setupGlow(Glow *glow, void *pos, s32 size, s32 strength) {
+    glow->type = 1;
+    glow->unk1 = 0;
+    glow->unk2 = 0;
+    glow->unk3 = 0;
+    glow->strength = strength;
+    glow->unk6 = 0;
+    glow->unk8 = 0;
+    glow->unkC = 0;
+    glow->pos = pos;
+    glow->size = size;
+    glow->unk18 = 1;
 }
 
 #endif /* INLINES_H */

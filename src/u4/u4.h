@@ -6,22 +6,91 @@
 
 /* U4.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
+typedef struct {
+    /* 0x0 */ s16 x;
+    /* 0x2 */ s16 y;
+    /* 0x4 */ s16 z;
+    /* 0x6 */ s16 unk6;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} U4Star; /* size 0x10 */
+
+typedef struct {
+    /* 0x000 */ s32 unk0[3];
+    /* 0x00C */ U4Star stars[0x100];
+} U4Body_80126534; /* size 0x100C */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x2C];
+    /* 0x2C */ s32 unk2C;
+} U4Obj_80121624; /* size 0x30? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0xB4];
+    /* 0xB4 */ s32 *unkB4;
+    /* 0xB8 */ u8 padB8[0x10];
+    /* 0xC8 */ s32 unkC8;
+} U4Obj_80122664; /* size 0xCC? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x28];
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ u8 pad34[0x38];
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ s32 unk70;
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ u8 pad78[0x11];
+    /* 0x89 */ u8 unk89;
+    /* 0x8A */ u8 unk8A;
+    /* 0x8B */ u8 pad8B[0x3];
+    /* 0x8E */ s16 unk8E;
+    /* 0x90 */ u8 pad90[0x4];
+    /* 0x94 */ s32 unk94;
+    /* 0x98 */ u8 pad98[0xD];
+    /* 0xA5 */ u8 unkA5;
+    /* 0xA6 */ u8 unkA6;
+    /* 0xA7 */ u8 padA7[0x3];
+    /* 0xAA */ s16 unkAA;
+    /* 0xAC */ u8 padAC[0x4];
+    /* 0xB0 */ s32 unkB0;
+    /* 0xB4 */ u8 padB4[0x14];
+    /* 0xC8 */ s32 unkC8;
+    /* 0xCC */ s32 unkCC;
+    /* 0xD0 */ s32 unkD0;
+    /* 0xD4 */ s32 unkD4;
+    /* 0xD8 */ u8 padD8[0x18];
+    /* 0xF0 */ s32 unkF0;
+    /* 0xF4 */ s32 unkF4;
+} U4Obj_80121624_2; /* size 0xF8? */
+
 extern s32 D_801206C8;
+extern u8 D_80120778[];
 extern u8 D_80120FBC[];
 extern u8 D_801210F0[];
 extern s32 D_80127020;
 
 void func_80121198(void *arg0);
 void func_8012137C(void);
+void func_80121624(U4Obj_80121624_2 *arg0);
+void func_801219F8(void *arg0);
+void func_80122064(void *arg0);
+void func_80122664(U4Obj_80122664 *arg0);
 void func_801229B0(void);
 s32 func_801229BC(void);
 void func_801229CC(void *arg0);
 extern void func_80125ADC();
 void func_80126254(void *arg0, Vec3 *arg1);
 void func_801262E8(Obj14_4 *arg0);
+void func_80126310(void *arg0, Vec3 *arg1);
+void func_80126460(Obj28_3 *arg0);
 void func_8012650C(s32 arg0);
+void func_80126534(void *arg0);
+extern void func_80126644();
+void func_80126F18(void);
 void func_80126F6C(void);
-void func_80126FA4(void *arg0, ObjC_9 *arg1);
+void func_80126FA4(void *arg0, ObjC_11 *arg1);
 void func_80126FE0(void *arg0);
 void func_80127000(void *arg0);
 

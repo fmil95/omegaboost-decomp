@@ -7,13 +7,72 @@
 /* BRI1.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
+    s32 x;
+    s32 y;
+    s32 trailX[4];
+    s32 unk18[4];
+    s32 unk28;
+    s32 unk2C;
+    u8 unk30;
+    s8 unk31;
+    s8 unk32;
+} Bri1Cursor; /* size 0x34 */
+
+typedef struct {
+    /* 0x00 */ s32 x;
+    /* 0x04 */ s32 y;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
-    /* 0x14 */ u8 pad14[0x4];
-} Bri1Obj_8012612C; /* size 0x18 */
+    /* 0x14 */ u8 r[3];
+    /* 0x17 */ u8 g[3];
+    /* 0x1A */ u8 b[3];
+} Bri1Body_80126C64; /* size 0x20 */
+
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 texturePage;
+    /* 0x08 */ s32 color0;
+    /* 0x0C */ s16 x0;
+    /* 0x0E */ s16 y0;
+    /* 0x10 */ s32 color1;
+    /* 0x14 */ s16 x1;
+    /* 0x16 */ s16 y1;
+    /* 0x18 */ s32 color2;
+    /* 0x1C */ s16 x2;
+    /* 0x1E */ s16 y2;
+    /* 0x20 */ s32 color3;
+    /* 0x24 */ s16 x3;
+    /* 0x26 */ s16 y3;
+} Bri1Gradient; /* size 0x28 */
+typedef struct {
+    s32 y;
+} Bri1ScratchY;
+typedef struct {
+    s32 y;
+    s32 state;
+} Bri1Body_8012675C;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x6];
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s32 unk8;
+} Bri1Obj_801268EC; /* size 0xC? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+} Bri1Obj_801268EC_2; /* size 0x14? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+} Bri1Obj_80126CFC_2; /* size 0x18? */
 
 typedef struct {
     /* 0x00 */ s16 unk0;
@@ -45,18 +104,6 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
-    /* 0x08 */ u8 pad8[0x20];
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ u8 unk30;
-    /* 0x31 */ s8 unk31;
-    /* 0x32 */ s8 unk32;
-    /* 0x33 */ u8 pad33[0x1];
-} Bri1Obj_80124E7C; /* size 0x34 */
-
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
@@ -69,11 +116,41 @@ typedef struct {
     /* 0x2C */ u8 pad2C[0x6C];
 } Bri1Obj_8012560C; /* size 0x98 */
 
+typedef struct {
+    /* 0x00 */ u8 pad0[8];
+    /* 0x08 */ s32 state;
+    /* 0x0C */ s32 timer;
+    /* 0x10 */ s32 frame;
+    /* 0x14 */ s8 levels[3];
+} Bri1Alarm; /* size 0x18 */
+
+typedef struct {
+    /* 0x00 */ s32 accelX;
+    /* 0x04 */ s32 velX;
+    /* 0x08 */ s32 x;
+    /* 0x0C */ s32 accelY;
+    /* 0x10 */ s32 velY;
+    /* 0x14 */ s32 y;
+    /* 0x18 */ u8 pad18[0x8];
+    /* 0x20 */ s32 state;
+} Bri1Crosshair; /* size 0x24? */
+
 extern s32 D_80120088;
+extern u8 D_80120748[];
+extern u8 D_80120754[];
+extern u8 D_80120760[];
+extern u8 D_80120808[];
+extern u8 D_80120814[];
+extern u8 D_80120820[];
+extern u8 D_80120C34[];
+extern u8 D_80120C40[];
+extern u8 D_80120CD8[];
+extern u8 D_80120CE4[];
 extern u8 D_80120E40[];
+extern s32 D_80127CE4;
 
 void func_80120E4C(void);
-void func_80120EAC(s32 arg0);
+void func_80120EAC(void *arg0);
 extern void func_80120F24();
 extern void func_8012134C();
 void func_8012158C(void *arg0);
@@ -81,7 +158,7 @@ void *func_80121600(void *arg0);
 extern void func_80121704();
 void func_80121F4C(void);
 void func_80124A70(void *arg0);
-void func_80124CCC(void *arg0);
+void func_80124CCC(Bri1Crosshair *arg0);
 void func_80124E00(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80124E7C(void *arg0);
 s32 func_801251A0(void *arg0);
@@ -89,27 +166,30 @@ void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8012560C(void *arg0);
 extern void func_801259B0();
 void func_80126058(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-extern void func_8012612C();
-void func_8012627C(void *arg0);
+void func_8012612C(Obj18_3 *arg0);
+void func_8012627C(Obj18_3 *arg0);
 void *func_801263D8(void *arg0, s32 arg1);
-extern void func_80126468();
-void func_801265B0(void *arg0);
+void func_80126468(Obj18_4 *arg0);
+void func_801265B0(Obj18_4 *arg0);
 void func_80126704(void *arg0, s32 arg1);
-void func_8012675C(void *arg0);
+void func_8012675C(Bri1Body_8012675C *arg0);
 void func_80126830(void *arg0, s32 arg1);
-void func_8012687C(ObjC_8 *arg0);
-extern void func_80126CFC();
+void func_8012687C(ObjC_10 *arg0);
+void func_801268EC(Bri1Alarm *arg0);
+void func_80126A38(void *arg0);
+void *func_80126C64(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80126CFC(Bri1Obj_80126CFC_2 *arg0);
 void func_80126E30(void *arg0);
 void func_801271D0(void *arg0, s32 arg1);
-void func_80127230(void *arg0);
-void func_80127398(void *arg0, s32 arg1);
+void func_80127230(Callout *arg0);
+void func_80127398(Obj28_4 *arg0, s32 arg1);
 void func_801273EC(Obj10_4 *arg0);
-void func_80127428(void *arg0);
-void func_80127590(void *arg0, s32 arg1);
+void func_80127428(Callout *arg0);
+void func_80127590(Obj28_4 *arg0, s32 arg1);
 void func_801275E4(Obj10_4 *arg0);
-void func_80127620(void *arg0);
+void func_80127620(Obj14_5 *arg0);
 extern void func_801276F0();
-void func_80127B60(void *arg0, Obj8_3 *arg1, s32 arg2, s32 arg3);
+void func_80127B60(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3);
 void func_80127BE0(void *arg0, s32 arg1);
 void func_80127C34(Obj10_4 *arg0);
 void func_80127C70(Obj10_4 *arg0);

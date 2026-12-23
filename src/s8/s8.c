@@ -12,12 +12,12 @@ void func_80123188(void *arg0) {
     S8Obj_80123258 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(S8Obj_80123258), func_80123258, func_801233C4, 0);
-    ((Vec3 *) temp_v0)->x = (s32) FIELD(D_8009C064, s32 *, 0x34);
-    temp_v0->unk4 = (s32) FIELD(D_8009C064, s32 *, 0x38);
-    temp_v0->unk8 = (s32) FIELD(D_8009C064, s32 *, 0x3C);
-    ((Vec3 *) temp_v0)->x = (s32) FIELD(D_8009C064, s32 *, 0x34);
+    ((Vec3 *) temp_v0)->x = D_8009C064->unk34;
+    temp_v0->unk4 = D_8009C064->unk38;
+    temp_v0->unk8 = D_8009C064->unk3C;
+    ((Vec3 *) temp_v0)->x = D_8009C064->unk34;
     temp_v0->unk4 = 0;
-    temp_v0->unk8 = (s32) (FIELD(D_8009C064, s32 *, 0x3C) + 0x4000);
+    temp_v0->unk8 = (s32) (D_8009C064->unk3C + 0x4000);
     func_8003B7A8((u8 *) temp_v0 + 0xC, (s32) temp_v0, 0x3000);
     temp_v0->unk1C = 0;
     temp_v0->unk20 = 0;
@@ -32,7 +32,76 @@ void func_80123188(void *arg0) {
     func_80133268();
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80123258);
+static __inline__ void updateScale(s32 *s, s32 drag) {
+    s32 d;
+
+    s[1] += s[0];
+    d = (s[1] >> 12) * drag;
+    s[1] -= d;
+    s[2] += s[1] >> 12;
+    s[0] = 0;
+}
+
+static __inline__ void springTo(s32 *s, s32 target, s32 k) {
+    s[0] += (target - s[2]) * k;
+}
+
+static __inline__ s32 scale(s32 v, s32 k) {
+    return v * k;
+}
+
+static __inline__ s32 spring(s32 target, s32 v, s32 k) {
+    s32 d = target - v;
+
+    d = d * k;
+    return d;
+}
+
+static __inline__ s32 spring2(s32 target, s32 v, s32 k) {
+    v = target - v;
+    v *= k;
+    return v;
+}
+
+void func_80123258(S8Obj_80123258 *arg0) {
+    switch (arg0->unk34) {
+    case 0:
+        arg0->unk34 = 1;
+        arg0->unk38 = 0x96;
+    case 1:
+        arg0->unk1C += spring(0x1000, arg0->unk24, 0xA);
+        arg0->unk20 += arg0->unk1C;
+        arg0->unk20 -= scaleFixed(arg0->unk20, 0x199);
+        arg0->unk24 += arg0->unk20 >> 12;
+        arg0->unk1C = 0;
+        if (--arg0->unk38 < 0) {
+            arg0->unk38 = 0xF0;
+            arg0->unk34++;
+        }
+        break;
+    case 2:
+        arg0->unk28 += 0x1234;
+        arg0->unk2C += arg0->unk28;
+        arg0->unk2C -= scaleFixed(arg0->unk2C, 0x199);
+        arg0->unk30 += arg0->unk2C >> 12;
+        arg0->unk28 = 0;
+        if (--arg0->unk38 < 0) {
+            arg0->unk38 = 0x2D;
+            arg0->unk34++;
+        }
+        break;
+    case 3:
+        if (--arg0->unk38 < 0) {
+            func_8003B7D8((u8 *) arg0 + 0xC);
+            arg0->unk34++;
+        }
+        break;
+    }
+}
+
+
+
+
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801233C4);
 
@@ -104,9 +173,6 @@ void func_801243F8(S8Obj_80123EA0 *arg0) {
 }
 
 void func_80124560(void *arg0, Vec3 *arg1, Vec3 *arg2) {
-    s32 temp_a0;
-    s32 temp_a1;
-    s32 temp_v1;
     Obj4C *temp_v0;
 
     temp_v0 = func_8007A104(arg0, sizeof(Obj4C), func_80124670, func_801247F8, 0);
@@ -139,7 +205,70 @@ void func_80124560(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->unk2C = 0x5A;
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80124670);
+static __inline__ void playHitSound(u32 pos, s32 id) {
+    SoundState *snd = (SoundState *) &D_800A7C20;
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
+
+    if (snd->disabled == 0) {
+        func_8008B978(snd->bankB, 1, id, (s16) x, (s16) y, 0x1000);
+    }
+}
+
+static __inline__ void killTask(void *obj) {
+    TASK(obj)->update = 0;
+}
+
+void func_80124670(Obj4C *arg0) {
+    void *box;
+    Obj20 *list;
+    u32 screenPos;
+    void *pos;
+
+    arg0->vel.x += arg0->accel.x;
+    arg0->vel.y += arg0->accel.y;
+    arg0->vel.z += arg0->accel.z;
+    arg0->pos.x += arg0->vel.x >> 0xC;
+    pos = &arg0->pos;
+    arg0->pos.y += arg0->vel.y >> 0xC;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+    arg0->pos.z += arg0->vel.z >> 0xC;
+    box = &arg0->unk30;
+    if (arg0->unk31 != 0) {
+        func_800735E0(arg0, pos, (s32) &D_8012099C);
+        func_80028400(pos, &screenPos);
+        playHitSound(screenPos, 0xF);
+        killTask(arg0);
+        return;
+    }
+    if (arg0->pos.y <= 0) {
+        func_80073720(arg0, pos, (s32) &D_8012099C);
+        killTask(arg0);
+        return;
+    }
+    if (--arg0->unk2C < 0) {
+        killTask(arg0);
+        return;
+    }
+    arg0->unk31 = 0;
+    if (!(arg0->unk32 & 2)) {
+        list = &D_800A7EF8;
+        arg0->unk3C = list->unk10;
+        list->unk10 = (s32) box;
+    }
+}
+
+
+
+
+
+
+
+
+
+
 
 void func_801247F8(s32 arg0) {
     s32 temp_s0;
@@ -163,7 +292,48 @@ void func_80124F18(S8Obj_80124F18 *arg0) {
     func_8007A6BC(arg0->unk34);
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80124F3C);
+void func_80124F3C(S8Obj_80124F3C_2 *arg0, Vec3 *arg1, s32 arg2) {
+    S8Obj_80124F3C *t;
+    s32 i;
+    s32 j;
+
+    arg0->unk0 = 0;
+    arg0->unk4 = 0;
+    arg0->unk8 = 0;
+    arg0->unkC = 0;
+    arg0->unk10 = 0;
+    arg0->unk14 = 0;
+    arg0->unk18 = arg1->x;
+    arg0->unk1C = arg1->y;
+    arg0->unk20 = arg1->z;
+    arg0->unk24 = arg1;
+    arg0->unk28 = &D_80120B4C;
+    arg0->unk2C = 8;
+    arg0->unk34 = 0;
+    arg0->unk38 = D_80120B4C.unk4;
+    arg0->unk3A = 0;
+    t = &arg0->unk28;
+    arg0->unk30 = func_8007A53C((8 << arg0->unk38) * 0xC);
+    i = 0;
+    if (i < (arg0->unk2C << arg0->unk38)) {
+        do {
+            Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
+            p->x = ((Vec3 *) (arg1))->x;
+            p->y = ((Vec3 *) (arg1))->y;
+            p->z = ((Vec3 *) (arg1))->z;
+            i++;
+        } while (i < (t->unk4 << t->unk10));
+    }
+    for (j = 0; j < 8; j++) {
+        Vec3 *pos = (Vec3 *) (arg0->unk30 + j * 0xC);
+        setupGlow((Glow *) (j * 0x1C + (u8 *) arg0 + 0x3C), pos, 0x300, 0x14);
+    }
+    arg0->unk120 = 0;
+    arg0->unk124 = 0;
+    arg0->unk11C = 0;
+    arg0->unk128 = arg2;
+    arg0->unk12C = 0;
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801250D0);
 
@@ -175,9 +345,93 @@ INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80126428);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80126AF4);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80127234);
+static __inline__ void clearFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012739C);
+    p->unk10 = 0;
+    p->bit0 = 0;
+}
+
+static __inline__ void clearFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 0;
+}
+
+void func_80127234(S8Obj_80127234 *arg0) {
+    void *temp_s0;
+
+    switch (arg0->unk1E4) {
+    case 0:
+        arg0->unk1E4 = 1;
+        clearFlag0();
+        clearFlag1();
+    case 1:
+        temp_s0 = (u8 *) arg0 + 0x28;
+        func_8005E340(arg0, temp_s0, (s32) D_80120B6C);
+        func_800733D0(arg0, temp_s0, (s32) D_80016FD0);
+        func_8005ECA4(arg0, arg0, temp_s0, (s32) ((u8 *) arg0 + 0x4C), 0x3C);
+        playSoundAtB(temp_s0, 1, 0xB);
+        func_8003B7D8((u8 *) arg0 + 0x1C4);
+        arg0->unk1E8 = 0x1E;
+        arg0->unk1DC = 0;
+        arg0->unk1E4++;
+        break;
+    case 2:
+        if (--arg0->unk1E8 < 0) {
+            TASK(arg0)->update = 0;
+        }
+        break;
+    }
+}
+
+void func_8012739C(S8Body_8012739C *arg0) {
+    s32 i;
+
+    if (arg0->unk1DC != 0) {
+        pushTranslateFar(&arg0->pos);
+        if (!isOutOfView(0x800)) {
+            func_80077CE0(D_8009C010, arg0->unk88);
+            if (arg0->unk1F0 != 0) {
+                func_80068FEC(D_8009C03C + 0x159D0);
+            } else {
+                func_80066718(arg0);
+            }
+        }
+        popMatrix();
+        for (i = 0; i < 4; i++) {
+            drawShadow(&arg0->shadows[i]);
+        }
+        if (arg0->unk310 != 0) {
+            func_8004B9D8(&arg0->unk21C, 0x10, *arg0->unk21C);
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void func_80127780(S8Obj_80127780 *arg0) {
     func_8007A6BC(arg0->unk224);
@@ -213,7 +467,22 @@ void func_80127B1C(S8Obj_80127B1C *arg0, s32 arg1, s32 arg2) {
     arg0->unk50 = arg2;
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80127B98);
+void func_80127B98(S8Obj_80127B98 *arg0, Vec3 *arg1) {
+    PackedVec sp10;
+    PackedVec *sp10_p;
+    s16 d10;
+    void *temp_s1;
+
+    if (arg0->unk8 >= 0x401) {
+        temp_s1 = &arg0->unkC;
+        d10 = arg1->z - arg0->unk14;
+        sp10.xy = ((arg1->y - arg0->unk10) << 0x10) | ((arg1->x - arg0->unkC) & 0xFFFF);
+        sp10.z = d10;
+        sp10_p = &sp10;
+        func_8005911C(D_80120C14, (s32) temp_s1, (s32) sp10_p, 0x01800180);
+        func_8005911C(D_80120C1C, (s32) temp_s1, (s32) sp10_p, 0x140);
+    }
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80127C48);
 
@@ -283,9 +552,107 @@ void func_80128438(S8Obj_80128438 *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
     arg0->unkCC = 1;
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80128564);
+static __inline__ s32 pull(s32 v, s32 factor) {
+    v = -v;
+    v = (v >> 12) * factor;
+    return v;
+}
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801287AC);
+static __inline__ void scaleVec(Vec3 *v, s32 factor) {
+    v->x = (v->x >> 12) * factor;
+    v->y = (v->y >> 12) * factor;
+    v->z = (v->z >> 12) * factor;
+}
+
+static __inline__ void setVec(Vec3 *p, s32 x, s32 y, s32 z) {
+    p->x = x;
+    p->y = y;
+    p->z = z;
+}
+
+static __inline__ void copyVec(Vec3 *p, Vec3 *v) {
+    p->x = v->x;
+    p->y = v->y;
+    p->z = v->z;
+}
+
+static __inline__ void setTilt(Vec3 *p, s32 x, s32 y) {
+    p->y = y;
+    p->x = x;
+}
+
+void func_80128564(S8Obj_80128564_2 *arg0, Vec3 *arg1, Vec3 *arg2) {
+    S8Obj_80128564 *box2;
+    Obj20 *list2;
+    void *box;
+    Obj20 *list;
+    s32 temp_v0_4;
+    S8Obj_80128564 *temp_a1;
+    s32 y;
+
+    arg0->unk0 = 0;
+    arg0->unk4 = 0;
+    arg0->unk8 = 0;
+    arg0->unkC = 0;
+    arg0->unk10 = 0;
+    arg0->unk14 = 0;
+    arg0->unk18 = arg1->x;
+    arg0->unk1C = arg1->y;
+    arg0->unk20 = arg1->z;
+    arg0->unk40 = arg2->y + 0x40000000;
+    arg0->unk3C = -arg2->z;
+    updateSpin(((Motion *) ((u8 *) arg0 + 0x24)), 0x199);
+    func_80078014((u8 *) arg0 + 0xA4, &arg0->unk3C);
+    arg0->unkB8 = ((Vec3 *) (&arg0->unk18))->x;
+    arg0->unkBC = ((Vec3 *) (&arg0->unk18))->y;
+    arg0->unkC0 = ((Vec3 *) (&arg0->unk18))->z;
+    if (arg0->unkC8 > 0) {
+        box = (u8 *) arg0 + 0x48;
+        arg0->unk49 = 0U;
+        if (!(arg0->unk4A & 2)) {
+            list = &D_800A7EF8;
+            arg0->unk54 = list->unkC;
+            list->unkC = (s32) box;
+        }
+        temp_a1 = (u8 *) arg0 + 0x64;
+        box2 = temp_a1;
+        arg0->unk65 = 0U;
+        if (!(arg0->unk66 & 2)) {
+            list2 = &D_800A7EF8;
+            arg0->unk70 = list2->unk1C;
+            list2->unk1C = (s32) box2;
+            if (((arg0->unk88 > 0) && (arg0->unk94 <= 0)) && (--arg0->unk8C < 0)) {
+                {
+                    ((Obj18 *) D_800A7EF8.unk4)->unk14 -= arg0->unk88;
+                    arg0->unk88 = 0;
+                    arg0->unk90 = 0;
+                }
+            }
+            temp_v0_4 = temp_a1->unk2C;
+            if (temp_v0_4 > 0) {
+                temp_a1->unk2C = (s32) (temp_v0_4 - 1);
+            }
+        }
+    }
+}
+
+
+
+
+
+void func_801287AC(S8Obj_801287AC *arg0) {
+    if (arg0->unkCC != 0) {
+        pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x18));
+        if (!isOutOfView(0x1000)) {
+            func_80077CE0(D_8009C010, (u8 *) arg0 + 0xA4);
+            func_80068FEC(D_8009C03C + 0x159D0);
+        }
+        popMatrix();
+        if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk88 > 0)) {
+            func_80065B0C(arg0->unk74, (s32) ((u8 *) arg0 + 0x98));
+        }
+    }
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80128B14);
 
@@ -295,13 +662,71 @@ INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80129DB0);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012A3D8);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012A8EC);
+void func_8012A8EC(void *arg0) {
+    s32 var_s0;
+
+    pushTranslateFar((Vec3 *) (arg0 + 0x18));
+    func_80028658(arg0 + 0x5D4);
+    if (!isOutOfView(0x1000)) {
+        func_80077CE0(D_8009C010, arg0 + 0x34C);
+        func_80068FEC(D_8009C03C + 0x163BC);
+    }
+    popMatrix();
+    for (var_s0 = 0; var_s0 < 9; var_s0++) {
+        drawShadow(arg0 + var_s0 * 0x40 + 0x64);
+    }
+    func_801287AC(arg0 + 0x38C);
+    func_801287AC(arg0 + 0x45C);
+    func_80127B98(arg0 + 0x52C, arg0 + 0x334);
+    func_80127B98(arg0 + 0x580, arg0 + 0x340);
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012ACB0);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012B374);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012B754);
+void func_8012B754(void *arg0) {
+    s32 i;
+
+    pushTranslateFar((Vec3 *) (arg0 + 0x38));
+    if (!isOutOfView(0x1000)) {
+        func_80077CE0(D_8009C010, arg0 + 0x74);
+        pushRenderState();
+        setRenderColorSemi(0x80, 0x80, 0x80);
+        func_80066AD0(arg0);
+        func_80066AD0(arg0 + 0x10);
+        popRenderState();
+    }
+    popMatrix();
+    for (i = 0; i < 5; i++) {
+        drawShadow(arg0 + i * 0x40 + 0xB0);
+    }
+    func_8012F7A4(arg0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012BB7C);
 
@@ -313,12 +738,10 @@ INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012E230);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012F04C);
 
-void func_8012F7A4(S8Obj_8012F7A4 *arg0) {
-    s32 **temp_a0;
+void func_8012F7A4(S8Obj_8012B754 *arg0) {
     s32 temp_v0;
     s32 var_s0;
     s32 var_s1;
-    void *var_a0;
 
     if (arg0->unk294 == 2) {
         temp_v0 = arg0->unk298;
@@ -356,11 +779,156 @@ void func_8012F8CC(S8Obj_8012F8CC *arg0) {
     func_8007A6BC(arg0->unk238);
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012F91C);
+static __inline__ void initGlow(S8Obj_8012FBD8 *obj, s32 size, s32 strength) {
+    obj->unk90 = 1;
+    obj->unk91 = 0;
+    obj->unk92 = 0;
+    obj->unk93 = 0;
+    obj->unk94 = strength;
+    obj->unk96 = 0;
+    obj->unk98 = 0;
+    obj->unk9C = 0;
+    obj->unkA0 = &obj->unk28;
+    obj->unkA4 = size;
+    obj->unkA8 = 1;
+}
+
+static __inline__ void setupLock(void *lock, void *pos, s32 size, s32 on, void *owner) {
+    *(s8 *) lock = 4;
+    *(s8 *) ((u8 *) lock + 0x1) = 0;
+    *(s8 *) ((u8 *) lock + 0x2) = 0;
+    *(s8 *) ((u8 *) lock + 0x3) = 0;
+    *(s32 *) ((u8 *) lock + 0xC) = 0;
+    *(void * *) ((u8 *) lock + 0x10) = pos;
+    *(s32 *) ((u8 *) lock + 0x14) = size;
+    *(s32 *) ((u8 *) lock + 0x18) = -0x424;
+    *(s32 *) ((u8 *) lock + 0x1C) = on;
+    *(void * *) ((u8 *) lock + 0x20) = owner;
+    *(s32 *) ((u8 *) lock + 0x28) = 0;
+    *(s32 *) ((u8 *) lock + 0x24) = 0;
+    *(s32 *) ((u8 *) lock + 0x2C) = 0;
+    *(s32 *) ((u8 *) lock + 0x30) = 0;
+    *(s32 *) ((u8 *) lock + 0x38) = on;
+    *(s32 *) ((u8 *) lock + 0x3C) = on;
+}
+
+static __inline__ s32 playDir32(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bank, arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
+}
+
+static __inline__ s32 playAt32(void *pos, s32 arg1, s16 arg2) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playDir32(arg1, arg2, dir & 0xFFFF, dir >> 0x10);
+}
+
+static __inline__ void startSound(S8SoundHandle *h, void *pos, s32 kind, s32 id) {
+    h->id = playAt32(pos, kind, id);
+    if (h->id >= 0) {
+        h->unk2 = 0;
+    }
+}
+
+void func_8012F91C(void *arg0, Vec3 *arg1) {
+    Vec3 rot;
+    s32 i;
+    S8Obj_8012FBD8 *obj = func_8007A198(arg0, sizeof(S8Obj_8012FBD8), func_8012FBD8, func_80130E94, 0);
+
+    func_8006730C(obj, D_8009C03C + 0x2E1C);
+    initGlow(obj, 0x800, 0xA);
+    for (i = 0; i < 2; i++) {
+        setupLock(i * 0x40 + (u8 *) obj + 0xAC, i * 0xC + (u8 *) obj + 0x78, 0x7000, 1, obj);
+    }
+    obj->unk10 = 0;
+    obj->unk14 = 0;
+    obj->unk18 = 0;
+    obj->unk1C = 0;
+    obj->unk20 = 0;
+    obj->unk24 = 0;
+    obj->unk28 = arg1->x;
+    obj->unk2C = arg1->y;
+    obj->unk30 = arg1->z;
+    obj->unk28 += D_8009C064->unk34;
+    obj->unk30 += D_8009C064->unk3C;
+    rot.y = func_8007A858(D_8009C064->unk34 - obj->unk28, D_8009C064->unk3C - obj->unk30);
+    rot.x = 0;
+    rot.z = 0;
+    obj->unk34 = 0;
+    obj->unk38 = 0;
+    obj->unk3C = 0;
+    obj->unk40 = 0;
+    obj->unk44 = 0;
+    obj->unk48 = 0;
+    obj->unk4C = rot.x;
+    obj->unk50 = rot.y;
+    obj->unk54 = rot.z;
+    obj->unk58 = 0x1000;
+    obj->unk5C = 0;
+    obj->unk60 = 0x1000;
+    obj->unk64 = 0;
+    obj->unk68 = 0x1000;
+    obj->unk6C = 0;
+    obj->unk70 = 0;
+    obj->unk74 = 0;
+    func_8003B7A8((u8 *) obj + 0x12C, (s32) (&obj->unk28), 0x800);
+    obj->unk148 = 0x2AAAAAAA;
+    obj->unk140 = 0;
+    obj->unk144 = 0;
+    obj->unk13C = 0x64;
+    obj->unk14C = 0;
+    obj->unk150 = 0;
+    obj->unk154 = 0;
+    startSound((u8 *) obj + 0x160, &obj->unk28, 0, 3);
+    countSpawn();
+}
+
+
+
+
+
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012FBD8);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80130480);
+static __inline__ s32 dist(Vec3 *a, Vec3 *b) {
+    return abs(a->x - b->x) + abs(a->y - b->y) + abs(a->z - b->z);
+}
+
+void func_80130480(S8Obj_80130480 *arg0) {
+    Vec3 push;
+
+    switch (arg0->unk150) {
+    case 0:
+        arg0->unk150 = 1;
+    case 1:
+        arg0->unk38 += getTurn(func_8007A858(D_8009C064->unk34 - arg0->unk28, D_8009C064->unk3C - arg0->unk30), arg0->unk50, 8);
+        arg0->unk3C = -arg0->unk38 >> 2;
+        if (abs(D_8009C064->unk34 - arg0->unk28) + abs(D_8009C064->unk38 - arg0->unk2C) + abs(D_8009C064->unk3C - arg0->unk30) <= 0x6000) {
+            arg0->unk14C = 1;
+            arg0->unk150 = 0;
+        }
+        break;
+    }
+    func_8007897C(&push, 0xE38E, arg0->unk4C, arg0->unk50);
+    arg0->unk10 += push.x;
+    arg0->unk14 += push.y;
+    arg0->unk18 += push.z;
+}
+
+
+
+
+
+
+
+
+
+
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801305D0);
 
@@ -368,7 +936,20 @@ INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801309C4);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80130B18);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80130E94);
+void func_80130E94(void *arg0) {
+    s32 var_s0;
+
+    pushTranslateFar((Vec3 *) (arg0 + 0x28));
+    func_80028658(arg0 + 0x160);
+    if (!isOutOfView(0x1000)) {
+        func_80077CE0(D_8009C010, arg0 + 0x58);
+        func_80066718(arg0);
+    }
+    popMatrix();
+    for (var_s0 = 0; var_s0 < 2; var_s0++) {
+        drawShadow(arg0 + var_s0 * 0x40 + 0xAC);
+    }
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80131220);
 
@@ -376,52 +957,228 @@ INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80131560);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80131EFC);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801322F4);
+void func_801322F4(S8Body_801322F4 *arg0) {
+    Vec3 delta;
+    s32 i;
+    s32 j;
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8013250C);
+    switch (arg0->step) {
+    case 0:
+        arg0->step = 1;
+        arg0->timer = 0x1E;
+        /* fallthrough */
+    case 1:
+        arg0->timer--;
+        if (!((nextRandom() >> 0x10) & 7)) {
+            s32 n = (s32) ((nextRandom() >> 0x10) * 3) >> 0x10;
+            if (arg0->parts[n] != NULL) {
+                func_801358F4(arg0->parts[n]);
+                arg0->parts[n] = NULL;
+            }
+        }
+        for (i = 0; i < 3; i++) {
+            if (arg0->parts[i] != NULL) {
+                break;
+            }
+        }
+        if (i == 3) {
+            arg0->state = 2;
+            arg0->step = 0;
+        }
+        if (arg0->timer < 0) {
+            for (j = 0; j < 3; j++) {
+                if (arg0->parts[j] != NULL) {
+                    func_801358F4(arg0->parts[j]);
+                    arg0->parts[j] = NULL;
+                }
+            }
+            playSoundAt(&arg0->unk28, 0, 5);
+            arg0->state = 2;
+            arg0->step = 0;
+        }
+        break;
+    }
+    func_8007897C(&delta, 0x16C1, arg0->unk4C, arg0->unk50);
+    arg0->pos.x += delta.x;
+    arg0->pos.y += delta.y;
+    arg0->pos.z += delta.z;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static __inline__ s32 isNearPlayer(void *obj, s32 range) {
+    s32 d;
+
+    d = *(s32 *) ((u8 *) obj + 0x28) - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = *(s32 *) ((u8 *) obj + 0x2C) - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = *(s32 *) ((u8 *) obj + 0x30) - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+void func_8013250C(S8Obj_8013250C *arg0) {
+    Vec3 push;
+
+    func_8007897C(&push, 0x5B05, arg0->unk4C, arg0->unk50);
+    arg0->unk10 += push.x;
+    arg0->unk14 += push.y;
+    arg0->unk18 += push.z;
+    if (!isNearPlayer(arg0, 0x8000)) {
+        func_8003B7D8((u8 *) arg0 + 0x1C4);
+        TASK(arg0)->update = 0;
+    }
+}
+
+
+
+
+
+
+
+
+
+
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8013260C);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801329A8);
+void func_801329A8(S8Body_801329A8 *arg0) {
+    SVec4 sp10;
+    s32 i;
+
+    pushTranslateFar(&arg0->pos);
+    func_80028658(&arg0->unk210);
+    if (!isOutOfView(0x1000)) {
+        func_80077CE0(D_8009C010, arg0->unk58);
+        func_80068FEC(arg0->unk0);
+        func_80068FEC(arg0->unk4);
+        func_80068FEC(arg0->unk8);
+        func_80068FEC(arg0->unkC);
+    }
+    popMatrix();
+    if (arg0->unk1E8 != 0) {
+        func_8007A030(&sp10, 0x2000, arg0->unk1F4, arg0->unk200);
+        func_80058558(D_80122948, &arg0->unk90, &sp10, 0x08000200);
+    }
+    for (i = 0; i < 4; i++) {
+        drawShadow(&arg0->shadows[i]);
+    }
+}
 
 void func_80132D98(void) {
 }
 
 void func_80132DA0(void *arg0) {
-    s32 var_t3;
+    DebrisField *temp_v0;
+    s32 i;
     u32 temp_a0;
     u32 temp_a0_2;
     u32 temp_a1;
     u32 temp_a2;
     u32 temp_v0_2;
-    void *temp_v0;
 
-    temp_v0 = func_8007A104(arg0, 0x288, (s32) func_80132EF4, (s32) func_80133158, 0);
+    temp_v0 = func_8007A104(arg0, sizeof(DebrisField), func_80132EF4, func_80133158, 0);
     D_80136B94 = temp_v0;
-    for (var_t3 = 0; var_t3 < 0x10; var_t3++) {
+    for (i = 0; i < 16; i++) {
         temp_a1 = nextRandom();
         temp_a2 = nextRandom();
-        FIELD((temp_v0 + var_t3 * 0x28), s32 *, 0xC) = 0;
-        FIELD((temp_v0 + var_t3 * 0x28), s32 *, 0x10) = 0;
-        FIELD((temp_v0 + var_t3 * 0x28), s32 *, 0x14) = 0;
-        FIELD((temp_v0 + var_t3 * 0x28), s32 *, 0x18) = 0;
-        FIELD((temp_v0 + var_t3 * 0x28), s32 *, 0x1C) = 0;
+        temp_v0->items[i].unkC = 0;
+        temp_v0->items[i].unk10 = 0;
+        temp_v0->items[i].unk14 = 0;
+        temp_v0->items[i].unk18 = 0;
+        temp_v0->items[i].unk1C = 0;
         temp_a0 = nextRandom();
-        FIELD((temp_v0 + var_t3 * 0x28), u32 *, 0) = (u32) (temp_a1 >> 0x12);
+        temp_v0->items[i].x = temp_a1 >> 0x12;
         temp_v0_2 = nextRandom();
-        FIELD((temp_v0 + var_t3 * 0x28), u32 *, 4) = (u32) (temp_a2 >> 0x12);
-        FIELD((temp_v0 + var_t3 * 0x28), s32 *, 8) = (s32) ((temp_a0 >> 0x15) + 0x1400);
-        FIELD((temp_v0 + var_t3 * 0x28), s32 *, 0x20) = (s32) ((temp_v0_2 >> 0x10) << 0x10);
+        temp_v0->items[i].z = temp_a2 >> 0x12;
+        temp_v0->items[i].speed = (temp_a0 >> 0x15) + 0x1400;
+        temp_v0->items[i].angle = (temp_v0_2 >> 0x10) << 0x10;
         temp_a0_2 = nextRandom();
-        FIELD((temp_v0 + var_t3 * 0x28), s32 *, 0x24) = (s32) ((s32) ((temp_a0_2 >> 0x10) * 0x2D) >> 0xF);
+        temp_v0->items[i].timer = (s32) ((temp_a0_2 >> 0x10) * 45) >> 0xF;
     }
-    FIELD(temp_v0, s32 *, 0x280) = 0;
-    FIELD(temp_v0, s32 *, 0x284) = 0;
+    temp_v0->unk280 = 0;
+    temp_v0->unk284 = 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80132EF4);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80133158);
+static __inline__ void drawModel(void *model, Vec3 *pos, s16 radius, s32 rotX, s32 rotY, s32 color) {
+    SVec4 rot;
+
+    func_8007A030(&rot, radius, rotX, rotY);
+    func_80058558(model, pos, &rot, color);
+}
+
+void func_80133158(S8Body_80133158 *arg0) {
+    Vec3 sp10;
+    Vec3 sp20;
+    s32 i;
+
+    Vec3 *view = (Vec3 *) D_800A7D24; /* angles, with the position just before them */
+
+    func_8007897C(&sp10, 0x2000, view->x, view->y);
+    sp10.x += view[-1].x;
+    sp10.y += view[-1].y;
+    sp10.z += view[-1].z;
+    for (i = 0; i < 0x10; i++) {
+        if (arg0[i].timer <= 0) {
+            sp20.x = (sp10.x + ((arg0[i].x - sp10.x) & 0x3FFF)) - 0x2000;
+            sp20.y = 0;
+            sp20.z = (sp10.z + ((arg0[i].z - sp10.z) & 0x3FFF)) - 0x2000;
+            drawModel(D_801229E4, &sp20, arg0[i].radius, arg0[i].rotX, arg0[i].rotY, 0x04000100);
+        }
+    }
+}
 
 void func_80133268(void) {
     if (D_80136B94 != NULL) {
@@ -429,14 +1186,26 @@ void func_80133268(void) {
     }
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80133288);
+void func_80133288(s32 *arg0) {
+    s32 temp_v0;
+
+    temp_v0 = *arg0 + 1;
+    *arg0 = temp_v0;
+    if (temp_v0 >= 0x1C) {
+        *arg0 = 0;
+    }
+    addMoveImage(&((MoveRect *) D_80122A8C)[*arg0], 0xFA028B);
+    func_8006F448(D_8009C03C + 0x131F4, 0, 0, 0);
+    func_8004EEC0(D_8009C03C + 0x28EA0, 0x3EA8, 0x1D);
+    func_80074B90(0x60000000);
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80133380);
 
 void func_801333C4(void) {
 }
 
-void func_801333CC(void *arg0, ObjC_9 *arg1) {
+void func_801333CC(void *arg0, ObjC_11 *arg1) {
     Vec3 sp10;
 
     sp10.x = arg1->unk0;
@@ -546,7 +1315,7 @@ void func_8013592C(s32 arg0) {
     func_8005ECA4(arg0, (void *) arg0, temp_s1, arg0 + 0xB8, 0x3C);
     t = &D_800A7940;
     t->unkC++;
-    FIELD(&D_8009C048, s32 *, 0) += 0x320;
+    D_8009C048.unk0 += 0x320;
     TASK(arg0)->update = 0;
 }
 
@@ -554,13 +1323,139 @@ void func_801359B0(S8Obj_801359B0 *arg0) {
     arg0->unk108 = 0xA;
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801359BC);
+static __inline__ void removeChild(S8Parent *parent, void *child) {
+    s32 i;
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80135A58);
+    for (i = 0; i < 3; i++) {
+        if (parent->children[i] == child) {
+            parent->children[i] = NULL;
+            return;
+        }
+    }
+}
+
+void func_801359BC(S8Body_801359BC *arg0) {
+    if (isLinked(arg0->unk6C)) {
+        func_8003B7D8(arg0->unk6C);
+    }
+    removeChild(arg0->parent, arg0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+void func_80135A58(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+    S8Obj_80135A58 *t;
+    s32 i;
+    Vec3 *pos;
+    Vec3 sp18;
+    Vec3 *sp18_p;
+    u32 temp_v1_2;
+    S8Obj_80135CA8 *temp_v0;
+
+    temp_v0 = func_8007A104(arg0, sizeof(S8Obj_80135CA8), func_80135CA8, func_801365B4, func_80136850);
+    temp_v0->unk0 = 0;
+    temp_v0->unk4 = 0;
+    temp_v0->unk8 = 0;
+    temp_v0->unkC = 0;
+    temp_v0->unk10 = 0;
+    temp_v0->unk14 = 0;
+    temp_v0->unk18 = arg1->x;
+    temp_v0->unk1C = arg1->y;
+    temp_v0->unk20 = arg1->z;
+    temp_v0->unk24 = 0;
+    temp_v0->unk28 = 0;
+    temp_v0->unk2C = 0;
+    temp_v0->unk30 = 0;
+    temp_v0->unk34 = 0;
+    temp_v0->unk38 = 0;
+    temp_v0->unk3C = arg2->x;
+    temp_v0->unk40 = arg2->y;
+    temp_v0->unk44 = arg2->z;
+    temp_v0->unk48 = 1;
+    temp_v0->unk49 = 0;
+    temp_v0->unk4A = 0;
+    temp_v0->unk4B = 0;
+    temp_v0->unk4C = 5;
+    temp_v0->unk4E = 0;
+    temp_v0->unk50 = 0;
+    temp_v0->unk54 = 0;
+    temp_v0->unk58 = (void *) (&temp_v0->unk18);
+    temp_v0->unk5C = 0x100;
+    temp_v0->unk60 = 1;
+    sp18_p = &sp18;
+    func_8007897C(sp18_p, -0x280, temp_v0->unk3C, temp_v0->unk40);
+    sp18.x += arg1->x;
+    sp18.y += arg1->y;
+    sp18.z += arg1->z;
+    temp_v0->unk64 = &D_80122EBC;
+    temp_v0->unk68 = 8;
+    temp_v0->unk70 = 0;
+    temp_v0->unk74 = D_80122EBC.unk4;
+    temp_v0->unk76 = 0;
+    pos = (Vec3 *) sp18_p;
+    t = &temp_v0->unk64;
+    temp_v0->unk6C = func_8007A53C((8 << temp_v0->unk74) * 0xC);
+    i = 0;
+    if (i < (temp_v0->unk68 << temp_v0->unk74)) {
+        do {
+            Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
+            p->x = pos->x;
+            p->y = pos->y;
+            p->z = pos->z;
+            i++;
+        } while (i < (t->unk4 << t->unk10));
+    }
+    temp_v0->unk7C = 0;
+    D_8009C05C += 1;
+    temp_v1_2 = (D_8009C020 * 0x5D588B65) + 1;
+    D_8009C020 = temp_v1_2;
+    temp_v0->unk78 = (s32) (((s32) ((temp_v1_2 >> 0x10) * 0xF) >> 0xF) + 0x3C);
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80135CA8);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801365B4);
+void func_801365B4(S8Obj_80135CA8 *arg0) {
+    func_8004B9D8(&arg0->unk64, 0x10, *arg0->unk64);
+    if (arg0->unk7C == 0) {
+        pushTranslateFar((Vec3 *) (&arg0->unk18));
+        rotateMatrix(&arg0->unk3C);
+        func_80068FEC(D_8009C03C + 0x171BC);
+        popMatrix();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void func_80136850(S8Obj_80136850 *arg0) {
     func_8007A6BC(arg0->unk6C);
@@ -599,7 +1494,56 @@ void func_80136874(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->unk2C = 0x5A;
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801369A0);
+void func_801369A0(Obj4C *arg0) {
+    void *box;
+    Obj20 *list;
+    u32 screenPos;
+    void *pos;
+
+    arg0->vel.x += arg0->accel.x;
+    arg0->vel.y += arg0->accel.y;
+    arg0->vel.z += arg0->accel.z;
+    arg0->pos.x += arg0->vel.x >> 0xC;
+    pos = &arg0->pos;
+    arg0->pos.y += arg0->vel.y >> 0xC;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+    arg0->pos.z += arg0->vel.z >> 0xC;
+    box = &arg0->unk30;
+    if (arg0->unk31 != 0) {
+        func_800735E0(arg0, pos, (s32) &D_80122F48);
+        func_80028400(pos, &screenPos);
+        playHitSound(screenPos, 0xF);
+        killTask(arg0);
+        return;
+    }
+    if (arg0->pos.y <= 0) {
+        func_80073720(arg0, pos, (s32) &D_80122F48);
+        killTask(arg0);
+        return;
+    }
+    if (--arg0->unk2C < 0) {
+        killTask(arg0);
+        return;
+    }
+    arg0->unk31 = 0;
+    if (!(arg0->unk32 & 2)) {
+        list = &D_800A7EF8;
+        arg0->unk3C = list->unk10;
+        list->unk10 = (s32) box;
+    }
+}
+
+
+
+
+
+
+
+
+
+
 
 void func_80136B28(Obj4C *arg0) {
     Vec3 sp10;

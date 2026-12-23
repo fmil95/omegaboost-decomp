@@ -1,19 +1,103 @@
 #include "common.h"
 #include "movie.h"
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120190);
+void func_80120190(void) {
+    MovieObj_80120190 *ptr;
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120214);
+    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120298);
+    func_8007A518(D_8009C07C, 0x801F7F00);
+    ptr = &D_80122D1C;
+    DsSearchFile(&sp10, ptr->unk14);
+    ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
+    func_80074B08();
+    func_80074484(3);
+    func_801217F0(&D_80122D1C, (s32) D_80122BCC, 0x1F);
+}
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120310);
+void func_80120214(void) {
+    MovieObj_80120190 *ptr;
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120390);
+    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120410);
+    func_8007A518(D_8009C07C, 0x801F7F00);
+    ptr = &D_80122D34;
+    DsSearchFile(&sp10, ptr->unk14);
+    ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
+    func_80074B08();
+    func_80074484(3);
+    func_801217F0(&D_80122D34, (s32) D_80122CC4, 0xB);
+}
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120490);
+void func_80120298(void) {
+    MovieObj_80120298 *ptr;
+
+    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
+
+    func_8007A518(D_8009C07C, 0x801F7F00);
+    ptr = &D_80122DAC;
+    DsSearchFile(&sp10, ptr->unk14);
+    ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
+    func_80074B08();
+    func_80074484(0);
+    func_80120A8C(&D_80122DAC);
+}
+
+void func_80120310(void) {
+    MovieObj_80120190 *ptr;
+
+    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
+
+    func_8007A518(D_8009C07C, 0x801F7F00);
+    ptr = &D_80122D4C;
+    DsSearchFile(&sp10, ptr->unk14);
+    ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
+    func_80074B08();
+    func_80074484(3);
+    func_801217F0(&D_80122D4C, 0, 0);
+}
+
+void func_80120390(void) {
+    MovieObj_80120190 *ptr;
+
+    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
+
+    func_8007A518(D_8009C07C, 0x801F7F00);
+    ptr = &D_80122D64;
+    DsSearchFile(&sp10, ptr->unk14);
+    ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
+    func_80074B08();
+    func_80074484(3);
+    func_801217F0(&D_80122D64, 0, 0);
+}
+
+void func_80120410(void) {
+    MovieObj_80120190 *ptr;
+
+    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
+
+    func_8007A518(D_8009C07C, 0x801F7F00);
+    ptr = &D_80122D7C;
+    DsSearchFile(&sp10, ptr->unk14);
+    ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
+    func_80074B08();
+    func_80074484(3);
+    func_801217F0(&D_80122D7C, 0, 0);
+}
+
+void func_80120490(void) {
+    MovieObj_80120190 *ptr;
+
+    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
+
+    func_8007A518(D_8009C07C, 0x801F7F00);
+    ptr = &D_80122D94;
+    DsSearchFile(&sp10, ptr->unk14);
+    ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
+    func_80074B08();
+    func_80074484(3);
+    func_801217F0(&D_80122D94, 0, 0);
+}
 
 INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120510);
 
@@ -21,25 +105,67 @@ INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120A8C);
 
 INCLUDE_ASM("asm/movie/nonmatchings/movie", func_801213D0);
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80121500);
+void func_80121500(void) {
+    s32 id = D_80125048.imgid;
+    Rect16 rect = D_80125048.slice;
+
+    D_80125048.imgid = D_80125048.imgid == 0;
+    D_80125048.slice.x += D_80125048.slice.w;
+    if (D_80125048.slice.x < D_80125048.rect[D_80125048.rectid].x + D_80125048.rect[D_80125048.rectid].w) {
+        DecDCTout(D_80125048.imgbuf[D_80125048.imgid], D_80125048.slice.w * (((D_80125048.slice.h) + 0xF) & ~0xF) / 2);
+    } else {
+        D_80125048.done = 1;
+        D_80125048.rectid = D_80125048.rectid == 0;
+        D_80125048.slice.x = D_80125048.rect[D_80125048.rectid].x;
+        D_80125048.slice.y = D_80125048.rect[D_80125048.rectid].y;
+    }
+    LoadImage(&rect, D_80125048.imgbuf[id]);
+}
+
 
 INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80121614);
 
-void func_801217F0(void *arg0, s32 arg1, s32 arg2) {
+void func_801217F0(MovieObj_80120190 *arg0, s32 arg1, s32 arg2) {
     func_80120510(arg0, func_80121A6C, arg1, arg2);
 }
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80121820);
+void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    arg0->unk0 = func_8007A53C(0x28000);
+    arg0->unk4 = func_8007A53C(0x28000);
+    arg0->unk28 = 0;
+    arg0->unk8 = func_8007A53C(0x2D00);
+    arg0->unkC = func_8007A53C(0x2D00);
+    arg0->unk2A = 0;
+    if ((arg0->unk0 == NULL) || (arg0->unk4 == NULL) || (arg0->unk8 == NULL) || (arg0->unkC == NULL)) {
+        exit(0);
+    }
+    arg0->unk10 = arg1;
+    arg0->unk12 = arg2;
+    arg0->unk18 = arg3;
+    arg0->unk1A = arg4;
+    arg0->unk2C = 0;
+    arg0->unk20 = arg1;
+    arg0->unk22 = arg2;
+    if (arg5 != 0) {
+        arg0->unk24 = 0x18;
+    } else {
+        arg0->unk24 = 0x10;
+    }
+    arg0->unk26 = 0xF0;
+    arg0->unk2E = 0;
+    arg0->unk30 = 0;
+}
 
 INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80121934);
 
 void func_801219D4(void) {
-    MovieObj_801219D4 *ptr = D_80125048;
+    DecEnv *ptr = &D_80125048;
+
     func_8007A6BC(D_80125080);
-    func_8007A6BC(ptr->unk4);
-    func_8007A6BC(ptr->unk0);
-    func_8007A6BC(ptr->unkC);
-    func_8007A6BC(ptr->unk8);
+    func_8007A6BC(ptr->vlcbuf[1]);
+    func_8007A6BC(ptr->vlcbuf[0]);
+    func_8007A6BC(ptr->imgbuf[1]);
+    func_8007A6BC(ptr->imgbuf[0]);
     DecDCToutCallback(0);
     DecDCTinCallback(0);
     StUnSetRing();
@@ -47,9 +173,70 @@ void func_801219D4(void) {
     } while (DsControlB(8, 0, 0) == 0);
 }
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80121A6C);
+s32 func_80121A6C(MovieDecEnv *arg0, void *arg1) {
+    s32 frame;
+    s32 timeout = 0x7D0;
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80121B04);
+    while ((frame = func_80121614(arg0, arg1)) == 0) {
+        if (--timeout == 0) {
+            return -1;
+        }
+    }
+    arg0->id = arg0->id == 0;
+    func_80121CEC((void *) frame, arg0->buffers[arg0->id]);
+    StFreeRing(frame);
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
+/* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
+/* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
+/* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
+/* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
+/* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
+/* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
+/* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
+/* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
+/* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
+/* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
+/* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
+void func_80121B04(MovieDecodeState *dec) {
+    volatile u32 timeout = 0x800000;
+    while (dec->done == 0) {
+        if (--timeout == 0) {
+            dec->done = 1;
+            dec->rectId = dec->rectId == 0;
+            dec->sliceX = dec->rect[dec->rectId].x;
+            dec->sliceY = dec->rect[dec->rectId].y;
+        }
+    }
+    dec->done = 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
 void func_80121B98(s32 arg0) {
     u8 sp10;
@@ -78,9 +265,51 @@ INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80121CEC);
 
 INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80121F74);
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80122208);
+void func_80122208(ShapeTask *arg0) {
+    ShapeBody *p = &arg0->body;
+    Shape36 *s = &p->s;
+    s32 x;
+    s32 y;
+    s32 h;
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80122354);
+    p->s = D_801238D8[D_80124904++];
+    x = s->v[2];
+    y = s->v[3];
+    h = s->v[7] - s->v[5];
+    p->pts[0][2] = p->pts[2][0] = p->pts[1][2] = -0x8000;
+    p->pts[0][3] = -1;
+    p->pts[0][0] = 1;
+    p->pts[0][1] = -1;
+    p->pts[2][2] = x;
+    p->pts[2][3] = y;
+    p->pts[1][0] = x;
+    p->pts[1][1] = y;
+    p->pts[1][3] = (0xF0 - h) / 2;
+    p->pts[2][1] = -h;
+}
+
+
+void func_80122354(ShapeTask *arg0) {
+    ShapeBody *p = &arg0->body;
+    Shape36 *s = &p->s;
+    s32 x;
+    s32 y;
+    s32 h;
+
+    p->s = D_801238D8[D_80124904++];
+    x = s->v[2];
+    y = s->v[3];
+    h = s->v[7] - s->v[5];
+    p->pts[0][2] = p->pts[2][0] = p->pts[1][2] = -0x8000;
+    p->pts[0][3] = -1;
+    p->pts[0][0] = 1;
+    p->pts[0][1] = -2;
+    p->pts[1][0] = p->pts[2][2] = x;
+    p->pts[1][1] = p->pts[2][3] = y;
+    p->pts[1][3] = (0xF0 - h) / 2;
+    p->pts[2][1] = -h;
+}
+
 
 void func_801224A4(void) {
 }
@@ -93,73 +322,227 @@ u32 func_801224AC(MovieObj_801224AC *arg0) {
     return (u32) (temp_v0 << 0x10) >> 0x1F;
 }
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_801224C8);
+s32 func_801224C8(void *arg0, MovieObj_801224C8 *arg1) {
+    Vec4 *step;
+    MovieObj_801224C8_2 *task;
+    s32 next;
+
+    arg1->unk0++;
+    task = func_80122698(arg0, 0x14);
+    if (task == NULL) {
+        exit(-1);
+    }
+    step = (Vec4 *) (arg1->unk0 * 0x10 + (s32) D_801255E0);
+    if (step->y != 0) {
+        ((s32 (*)()) step->y)(task, step);
+    }
+    next = ((Vec4 *) D_801255E0)[arg1->unk0].x;
+    if (next != 0) {
+        task->unk4 = next;
+    }
+    return arg1->unk2 - arg1->unk0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
 void func_80122578(s32 arg0, s16 arg1) {
     s32 i;
-    void *p;
+    MovieTask *p;
 
     D_801255E0 = arg0;
-    FIELD(D_801255D4, s16 *, 0) = -1;
-    FIELD(D_801255D4, s16 *, 2) = arg1;
-    FIELD(D_801255D4, u8 **, 4) = D_80125084;
+    D_801255D4.current = -1;
+    D_801255D4.count = arg1;
+    D_801255D4.tasks = D_80125084;
     p = D_80125084;
-    for (i = 0; i < 0x14; i++) {
-        FIELD(p + i * 0x44, s32 *, 4) = 0;
+    for (i = 0; i < 20; i++) {
+        p[i].func = 0;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void func_801225C0(void) {
 }
 
 void func_801225C8(void) {
-    s32 (*temp_v0)(u8 *);
-    u8 *var_s0;
-    s32 var_s1;
-    var_s0 = D_80125084;
-    if (func_801226D0((s32) D_80125084, D_801255D4) != 0) {
-        func_801224C8(D_80125084, D_801255D4);
+    s32 (*func)(MovieTask *);
+    MovieTask *task;
+    s32 i;
+    task = D_80125084;
+    if (func_801226D0(D_80125084, &D_801255D4) != 0) {
+        func_801224C8(D_80125084, &D_801255D4);
     }
-    var_s1 = 0;
-    do {
-        temp_v0 = FIELD(var_s0, s32 (**)(u8 *), 4);
-        if (temp_v0 != NULL) {
-            temp_v0(var_s0);
+    for (i = 0; i < 20; i++) {
+        func = task->func;
+        if (func != NULL) {
+            func(task);
         }
-        var_s1 += 1;
-        var_s0 += 0x44;
-    } while (var_s1 < 0x14);
-    func_80122658(D_80125084, D_801255D4);
+        task++;
+    }
+    func_80122658(D_80125084, &D_801255D4);
 }
 
-s32 func_80122658(void *arg0, s16 *arg1) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+s32 func_80122658(MovieTask *arg0, MovieList *arg1) {
     s32 i;
 
-    if (arg1[0] != arg1[1]) {
+    if (arg1->current != arg1->count) {
         return 1;
     }
-    for (i = 0; i < 0x14; i++) {
-        if (FIELD(arg0, s32 *, 4) != 0) {
+    for (i = 0; i < 20; i++) {
+        if (arg0->func != 0) {
             return 1;
         }
-        arg0 += 0x44;
+        arg0++;
     }
     return 0;
 }
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80122698);
 
-s32 func_801226D0(s32 arg0, MovieObj_801226D0 *arg1) {
-    s16 temp_a2;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void *func_80122698(void *arg0, s32 arg1) {
+    MovieSlot *slots = arg0;
+    s32 i;
+
+    for (i = 0; i < arg1; i++) {
+        if (slots[i].unk4 == 0) {
+            return &slots[i];
+        }
+    }
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+s32 func_801226D0(MovieTask *arg0, MovieList *arg1) {
+    s16 current;
     s32 var_v0;
-    void *temp_a0;
+    MovieStep *step;
 
-    temp_a2 = arg1->unk0;
-    temp_a0 = D_801255E0 + (temp_a2 * 0x10);
+    current = arg1->current;
+    step = &D_801255E0[current];
     var_v0 = 1;
-    if (temp_a2 != -1) {
-        if (temp_a2 != (arg1->unk2 - 1)) {
-            return FIELD(temp_a0, s32 (**)(), 8)(temp_a0, arg1, temp_a2) == 1;
+    if (current != -1) {
+        if (current != (arg1->count - 1)) {
+            return step->start(step, arg1, current) == 1;
         }
         var_v0 = 0;
         return var_v0;
@@ -167,26 +550,57 @@ s32 func_801226D0(s32 arg0, MovieObj_801226D0 *arg1) {
     return var_v0;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 INCLUDE_ASM("asm/movie/nonmatchings/movie", func_8012273C);
 
 void func_8012287C(s32 arg0, s32 arg1) {
     if (arg1 != 0) {
-        FIELD(D_80134634, s32 *, 0) = 0;
-        FIELD(D_80134634, s16 *, 4) = arg1;
-        FIELD(D_80134634, s16 *, 6) = 0;
-        FIELD(D_80134634, s32 *, 8) = arg0;
-        FIELD(((u8 *) &D_801255E4), s32 *, 0) = 1;
-        FIELD(((u8 *) &D_801255E4), s16 *, 6) = 0xC8;
-        FIELD(((u8 *) &D_801255E4), s16 *, 4) = 0;
-        FIELD(((u8 *) &D_801255E4), s16 *, 8) = 0x3C0;
-        FIELD(((u8 *) &D_801255E4), s16 *, 0xA) = 0x10;
-        FIELD(((u8 *) &D_801255E4), s16 *, 0xC) = 0;
-        FIELD(((u8 *) &D_801255E4), s16 *, 0xE) = 0x1B8;
-        FIELD(((u8 *) &D_801255E4), s16 *, 0x10) = 0x3C0;
-        FIELD(((u8 *) &D_801255E4), s16 *, 0x12) = 0x10;
-        FIELD(((u8 *) &D_801255E4), s32 *, 0x14) = 0;
-        FIELD(((u8 *) &D_801255E4), s32 *, 0x18) = 0;
-        FIELD(D_80134634, s32 *, 0xC) = (s32) (D_8009C03C + 4);
+        D_80134634.unk0 = 0;
+        D_80134634.unk4 = arg1;
+        D_80134634.unk6 = 0;
+        D_80134634.unk8 = arg0;
+        D_801255E4.current = 1;
+        D_801255E4.rects[0].y = 0xC8;
+        D_801255E4.rects[0].x = 0;
+        D_801255E4.rects[0].w = 0x3C0;
+        D_801255E4.rects[0].h = 0x10;
+        D_801255E4.rects[1].x = 0;
+        D_801255E4.rects[1].y = 0x1B8;
+        D_801255E4.rects[1].w = 0x3C0;
+        D_801255E4.rects[1].h = 0x10;
+        D_801255E4.unk14 = 0;
+        D_801255E4.unk18 = 0;
+        D_80134634.unkC = (s32) (D_8009C03C + 4);
         func_8012273C();
         return;
     }
@@ -197,7 +611,7 @@ void func_80122920(void) {
 }
 
 void func_80122928(s32 arg0) {
-    FIELD(D_80134634, s32 *, 0) = arg0;
+    D_80134634.unk0 = arg0;
     func_80122B74();
     if (func_801229A0() == 0) {
         if (func_80122AB4() != 0) {
@@ -213,12 +627,38 @@ block_5:
     func_80122B8C();
 }
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_801229A0);
+s32 func_801229A0(void) {
+    MovieObj_801229A0 *p = &D_80134634;
+
+    if (p->unk4 != 0 && (func_80122A04() != 2 || p->unk6 < p->unk4)) {
+        return 0;
+    }
+    return 1;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 s32 func_80122A04(void) {
-    MovieObj_80122A04 *ptr = D_80134634;
+    MovieObj_801229A0 *ptr = &D_80134634;
     s32 *e = (s32 *) (ptr->unk8 + ptr->unk6 * 8);
     s32 t = ptr->unk0;
+
     if (t < e[0]) {
         return 0;
     }
@@ -229,23 +669,94 @@ s32 func_80122A04(void) {
 }
 
 void func_80122A58(void) {
-    LoadImage((s32) ((FIELD(((u8 *) &D_801255E4), s32 *, 0) * 8) + (((u8 *) &D_801255E4) + 4)), (FIELD(((u8 *) &D_801255E4), s32 *, 0x18) * 0x7814) + (((u8 *) &D_801255E4) + 0x1C));
+    LoadImage(&D_801255E4.rects[D_801255E4.current], D_801255E4.data[D_801255E4.unk18]);
 }
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80122AB4);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static __inline__ s32 getState(void) {
+    MovieObj_801229A0 *p = &D_80134634;
+    MovieObj_80122AB4 *q = p->unk8 + p->unk6 * 8;
+
+    if (p->unk0 < q->unk0) {
+        return 0;
+    }
+    if (p->unk0 >= q->unk4) {
+        return 2;
+    }
+    return 1;
+}
+
+static __inline__ s32 hasNext(void) {
+    MovieObj_801229A0 *p = &D_80134634;
+
+    if (p->unk6 < p->unk4 - 1) {
+        return 1;
+    }
+    return 0;
+}
+
+s32 func_80122AB4(void) {
+    if (getState() == 2 && hasNext()) {
+        return 1;
+    }
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void func_80122B3C(void) {
-    MovieObj_80122B3C *ptr;
+    MovieObj_801229A0 *ptr;
 
     func_8012273C();
-    ptr = D_80134634;
+    ptr = &D_80134634;
     ptr->unk6++;
 }
 
 void func_80122B74(void) {
-    D_801255E4 = !D_801255E4;
+    D_801255E4.current = !D_801255E4.current;
 }
 
 void func_80122B8C(void) {
-    ClearImage((u8 *) &D_801255E4 + 4 + D_801255E4 * 8, 0, 0, 0);
+    ClearImage(&D_801255E4.rects[D_801255E4.current], 0, 0, 0);
 }

@@ -7,13 +7,48 @@
 /* U6.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x24];
-    /* 0x24 */ s32 *unk24;
-    /* 0x28 */ u8 pad28[0x10];
-    /* 0x38 */ s32 *unk38;
-    /* 0x3C */ u8 pad3C[0x10];
-    /* 0x4C */ s32 *unk4C;
-} U6Obj_8012309C; /* size 0x50? */
+    /* 0x000 */ u8 pad0[0x4];
+    /* 0x004 */ Vec3 *unk4;
+    /* 0x008 */ u8 pad8[0x28];
+    /* 0x030 */ s32 unk30[8];
+    /* 0x050 */ u8 pad50[0xC8];
+    /* 0x118 */ Shadow shadows[10];
+} U6Body_80126218_Part;
+typedef struct {
+    /* 0x000 */ u8 pad0[0x28];
+    /* 0x028 */ Vec3 pos;
+    /* 0x034 */ u8 pad34[0x24];
+    /* 0x058 */ s32 unk58[8];
+    /* 0x078 */ u8 pad78[0x4C];
+    /* 0x0C4 */ Shadow shadows[4];
+    /* 0x1C4 */ u8 pad1C4[0x14];
+    /* 0x1D8 */ s32 unk1D8;
+    /* 0x1DC */ u8 pad1DC[0x10];
+    /* 0x1EC */ U6Body_80126218_Part part;
+} U6Body_80126218;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ u8 unk4;
+} U6Obj_801208FC; /* size 0x5? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ void *unk8;
+} U6Obj_80121000; /* size 0xC? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ u8 padC[0x4];
+    /* 0x10 */ u16 unk10;
+} U6Obj_80122960; /* size 0x12? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x2C];
+    /* 0x2C */ s32 unk2C;
+} U6Obj_80121000_2; /* size 0x30? */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x2C];
@@ -28,60 +63,42 @@ typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ u32 unk10;
     /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
+    /* 0x18 */ u8 pad18[0xC];
+    /* 0x24 */ s32 *unk24;
     /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
+    /* 0x2C */ void *unk2C;
     /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
+    /* 0x34 */ u16 unk34;
+    /* 0x36 */ s16 unk36;
+    /* 0x38 */ s32 *unk38;
     /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
+    /* 0x40 */ void *unk40;
     /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
+    /* 0x48 */ u16 unk48;
+    /* 0x4A */ s16 unk4A;
+    /* 0x4C */ s32 *unk4C;
     /* 0x50 */ s32 unk50;
-    /* 0x54 */ u8 pad54[0x10];
-    /* 0x64 */ s8 unk64;
-    /* 0x65 */ s8 unk65;
-    /* 0x66 */ s8 unk66;
-    /* 0x67 */ s8 unk67;
-    /* 0x68 */ s16 unk68;
-    /* 0x6A */ s16 unk6A;
+    /* 0x54 */ void *unk54;
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ u16 unk5C;
+    /* 0x5E */ s16 unk5E;
+    /* 0x60 */ s8 unk60;
+    /* 0x61 */ s8 unk61;
+    /* 0x62 */ s8 unk62;
+    /* 0x63 */ s8 unk63;
+    /* 0x64 */ s16 unk64;
+    /* 0x66 */ s16 unk66;
+    /* 0x68 */ s32 unk68;
     /* 0x6C */ s32 unk6C;
-    /* 0x70 */ s32 unk70;
-    /* 0x74 */ void *unk74;
+    /* 0x70 */ void *unk70;
+    /* 0x74 */ s32 unk74;
     /* 0x78 */ s32 unk78;
     /* 0x7C */ s32 unk7C;
-    /* 0x80 */ s8 unk80;
-    /* 0x81 */ s8 unk81;
-    /* 0x82 */ s8 unk82;
-    /* 0x83 */ s8 unk83;
-    /* 0x84 */ u8 pad84[0x8];
-    /* 0x8C */ s32 unk8C;
-    /* 0x90 */ void *unk90;
-    /* 0x94 */ s32 unk94;
-    /* 0x98 */ s32 unk98;
-    /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ void *unkA0;
-    /* 0xA4 */ s32 unkA4;
-    /* 0xA8 */ s32 unkA8;
-    /* 0xAC */ s32 unkAC;
-    /* 0xB0 */ s32 unkB0;
-    /* 0xB4 */ u8 padB4[0x4];
-    /* 0xB8 */ s32 unkB8;
-    /* 0xBC */ s32 unkBC;
-    /* 0xC0 */ u8 padC0[0x14];
-    /* 0xD4 */ s32 unkD4;
-    /* 0xD8 */ s32 unkD8;
-    /* 0xDC */ s32 unkDC;
-    /* 0xE0 */ s32 unkE0;
-} U6Obj_80121000; /* size 0xE4 */
+    /* 0x80 */ s32 unk80;
+} U6Obj_80122C3C; /* size 0x84 */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x1D4];
@@ -92,6 +109,7 @@ extern s32 D_801206C8;
 extern u8 D_80120834[];
 extern u8 D_80120840[];
 extern u8 D_80120848[];
+extern U6Obj_801208FC D_801208FC;
 extern u8 D_80120B74[];
 extern s32 D_80126A68;
 extern U6Obj_8012690C *D_80126A6C;
@@ -99,20 +117,24 @@ extern U6Obj_8012690C *D_80126A6C;
 void func_80120C1C(void *arg0);
 void func_80120DDC(void);
 void func_80120E3C(void *arg0, Vec3 *arg1, Vec3 *arg2);
-void func_80121000(void *arg0);
-void func_801222CC(void *arg0);
+void func_80121000(ObjE4 *arg0);
+void func_80121350(void *arg0);
+void func_801222CC(ObjE4 *arg0);
 void func_801226AC(void);
 s32 func_801226B8(void);
 void func_801226C8(void);
 void func_801226E0(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_801227F0(Obj4C *arg0);
 void func_801228F8(s32 arg0);
-void func_8012309C(U6Obj_8012309C *arg0);
+void func_80122960(void *arg0, Vec3 *arg1, Vec3 *arg2);
+extern void func_80122C3C();
+void func_8012309C(U6Obj_80122C3C *arg0);
 void func_8012310C(U6Obj_8012310C *arg0);
 s32 func_80123150();
+void func_80126218(U6Body_80126218 *arg0);
 void func_8012690C(s32 arg0);
 void func_8012697C(void *arg0);
-void func_801269BC(ObjC_6 *arg0);
+void func_801269BC(ObjC_8 *arg0);
 void func_801269D4(s32 arg0);
 void func_80126A28(void *arg0);
 void func_80126A48(void);

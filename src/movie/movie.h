@@ -7,21 +7,81 @@
 /* MOVIE.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
 typedef struct {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} MovieRect; /* same as RECT */
+
+/* double buffer for the picture strips */
+typedef struct {
+    s32 current;
+    MovieRect rects[2];
+    s32 unk14;
+    s32 unk18;
+    u8 data[2][0x7814];
+} MovieBuffers;
+
+typedef struct MovieTask {
+    s32 unk0;
+    s32 (*func)(struct MovieTask *);
+    u8 pad8[0x3C];
+} MovieTask; /* size 0x44 */
+
+typedef struct {
+    s16 current;
+    s16 count;
+    MovieTask *tasks;
+} MovieList;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 (*start)();
+    s32 unkC;
+} MovieStep; /* size 0x10 */
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    u8 pad8[0x3C];
+} MovieSlot; /* size 0x44 */
+
+typedef struct {
+    /* 0x00 */ s32 buffers[10];
+    /* 0x28 */ s16 id;
+} MovieDecEnv;
+
+typedef struct {
+    /* 0x00 */ void *vlc[2];
+    /* 0x08 */ void *image[2];
+    /* 0x10 */ struct {
+        s16 x, y, w, h;
+    } rect[2];
+    /* 0x20 */ s16 sliceX;
+    /* 0x22 */ s16 sliceY;
+    /* 0x24 */ s16 sliceW;
+    /* 0x26 */ s16 sliceH;
+    /* 0x28 */ s16 vlcId;
+    /* 0x2A */ s16 imageId;
+    /* 0x2C */ s16 rectId;
+    /* 0x2E */ s16 done;
+} MovieDecodeState;
+
+typedef struct {
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
-} MovieObj_801226D0; /* size 0x4? */
+} MovieObj_801224C8; /* size 0x4? */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
-} MovieObj_80122578; /* size 0x8? */
+} MovieObj_801224C8_2; /* size 0x8? */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
-    /* 0x04 */ u8 pad4[0x2];
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s32 unk8;
-} MovieObj_80122A04; /* size 0xC? */
+    /* 0x04 */ s32 unk4;
+} MovieObj_80122AB4; /* size 0x8? */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -39,32 +99,129 @@ typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s16 unk4;
     /* 0x06 */ s16 unk6;
-    /* 0x08 */ s32 unk8;
+    /* 0x08 */ void *unk8;
     /* 0x0C */ s32 unkC;
-} MovieObj_80122B3C; /* size 0x10? */
+} MovieObj_801229A0; /* size 0x10? */
 
-extern u8 D_80125048[];
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ s32 unk10;
+} MovieObj_80121934; /* size 0x14? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u8 pad8[0xC];
+    /* 0x14 */ s8 *unk14;
+} MovieObj_80120190; /* size 0x18? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u8 pad8[0xC];
+    /* 0x14 */ s8 *unk14;
+} MovieObj_80120298; /* size 0x18? */
+
+typedef struct {
+    /* 0x00 */ void *unk0;
+    /* 0x04 */ void *unk4;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ void *unkC;
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ u8 pad14[0x4];
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ s16 unk1A;
+    /* 0x1C */ u8 pad1C[0x4];
+    /* 0x20 */ s16 unk20;
+    /* 0x22 */ s16 unk22;
+    /* 0x24 */ s16 unk24;
+    /* 0x26 */ s16 unk26;
+    /* 0x28 */ s16 unk28;
+    /* 0x2A */ s16 unk2A;
+    /* 0x2C */ s16 unk2C;
+    /* 0x2E */ s16 unk2E;
+    /* 0x30 */ s32 unk30;
+} MovieObj_80121820; /* size 0x34? */
+
+typedef struct {
+    s16 x, y, w, h;
+} Rect16;
+
+typedef struct {
+    u32 *vlcbuf[2];
+    u16 *imgbuf[2];
+    Rect16 rect[2];
+    Rect16 slice;
+    s16 vlcid;
+    s16 imgid;
+    s16 rectid;
+    s16 done;
+} DecEnv;
+
+typedef struct {
+    s16 v[18];
+} Shape36;
+
+typedef struct {
+    Shape36 s;
+    s16 pts[3][4];
+} ShapeBody;
+
+typedef struct {
+    s32 pad[2];
+    ShapeBody body;
+} ShapeTask;
+
+extern u8 D_80122BCC[];
+extern u8 D_80122CC4[];
+extern MovieObj_80120190 D_80122D1C;
+extern MovieObj_80120190 D_80122D34;
+extern MovieObj_80120190 D_80122D4C;
+extern MovieObj_80120190 D_80122D64;
+extern MovieObj_80120190 D_80122D7C;
+extern MovieObj_80120190 D_80122D94;
+extern MovieObj_80120298 D_80122DAC;
+extern Shape36 D_801238D8[];
+extern s32 D_80124904;
+extern DecEnv D_80125048;
 extern s32 D_80125078;
 extern s32 D_80125080;
-extern u8 D_80125084[];
-extern u8 D_801255D4[];
-extern s32 D_801255E0;
-extern s32 D_801255E4;
-extern u8 D_80134634[];
+extern MovieTask D_80125084[];
+extern MovieList D_801255D4;
+extern MovieStep *D_801255E0;
+extern MovieBuffers D_801255E4;
+extern MovieObj_801229A0 D_80134634;
 extern s16 D_80134638;
 
+void func_80120190(void);
+void func_80120214(void);
+void func_80120298(void);
+void func_80120310(void);
+void func_80120390(void);
+void func_80120410(void);
+void func_80120490(void);
 void func_80120510(void *arg0, void (*arg1)(), s32 arg2, s32 arg3);
-void func_801217F0(void *arg0, s32 arg1, s32 arg2);
+void func_80120A8C(void *arg0);
+void func_80121500(void);
+s32 func_80121614(void *arg0, void *arg1);
+void func_801217F0(MovieObj_80120190 *arg0, s32 arg1, s32 arg2);
+void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void func_801219D4(void);
-void func_80121A6C();
+s32 func_80121A6C(MovieDecEnv *arg0, void *arg1);
+void func_80121B04(MovieDecodeState *dec);
 void func_80121B98(s32 arg0);
 void func_80121C0C(void);
+void func_80121CEC(void *arg0, void *arg1);
+void func_80122208(ShapeTask *arg0);
+void func_80122354(ShapeTask *arg0);
 u32 func_801224AC(MovieObj_801224AC *arg0);
-s32 func_801224C8(void *arg0, void *arg1);
+s32 func_801224C8(void *arg0, MovieObj_801224C8 *arg1);
 void func_80122578(s32 arg0, s16 arg1);
 void func_801225C8(void);
-s32 func_80122658(void *arg0, s16 *arg1);
-s32 func_801226D0(s32 arg0, MovieObj_801226D0 *arg1);
+s32 func_80122658(MovieTask *arg0, MovieList *arg1);
+void *func_80122698(void *arg0, s32 arg1);
+s32 func_801226D0(MovieTask *arg0, MovieList *arg1);
 void func_8012273C();
 void func_8012287C(s32 arg0, s32 arg1);
 void func_80122928(s32 arg0);

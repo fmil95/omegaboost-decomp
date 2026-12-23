@@ -127,8 +127,7 @@ make diff OVL=s1 FUNC=func_80126D04   # diff an overlay function
 
 ### Overlay code conventions
 
-- `include/overlay.h`: `FIELD(ptr, type *, offset)` for the few places still without a struct, plus
-  small shared types and the game's inline helpers: `setMainTask()`, `nextRandom()`, the matrix
+- `include/overlay.h`: small shared types and the game's inline helpers: `setMainTask()`, `nextRandom()`, the matrix
   stack (`pushTranslate()`, `rotateMatrix()`, `popMatrix()`) and `addPrimFast()`.
 - `include/objects.h`: the `Task` header (0x18 bytes) that precedes every game object, `TASK(data)` to
   reach it, and object types shared by several overlays. Overlay-specific object types are in that

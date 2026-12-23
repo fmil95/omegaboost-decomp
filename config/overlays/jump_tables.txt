@@ -1,0 +1,23 @@
+# Jump tables that the compiler generates from C, one per line: overlay start end
+# (offsets in the .BIN). tools/gen_overlay_configs.py cuts them out of the .rodata.
+bri1 0x734 0x748   # func_8012612C
+bri1 0x7F4 0x808   # func_80126468
+bri1 0x9C0 0x9D4   # func_80126CFC
+bri2 0x2B4 0x2C8   # func_80122CB4
+bri2 0x7EC 0x800   # func_8012648C
+bri2 0x8AC 0x8C0   # func_80126790
+bri2 0xBAC 0xBC0   # func_801273D0
+bri2 0xC60 0xC74   # func_8012783C
+bri2 0xD08 0xD34   # func_80127B90
+bri2 0xD50 0xD7C   # func_80127D28
+bri2 0xEDC 0xF0C   # func_801286F4
+s10 0x386C 0x3884   # func_801342A4
+s5 0xEE8 0xEFC   # func_801266F8
+title 0xF1C 0xF40   # func_8012E61C
+title 0xFBC 0xFE0   # func_8012EE4C
+title 0x1004 0x1028   # func_8012EFE0
+title 0x11C4 0x11D8   # func_8012F6B0
+title 0x14AC 0x14FC   # func_801307FC
+title 0x1F3C 0x1F58   # func_80135EA0
+tu 0xB60 0xB74   # func_801267B0
+tu 0xB78 0xB8C   # func_80127388

@@ -4,13 +4,6 @@
 #include "common.h"
 #include "gte.h"
 
-/*
- * Access a field of a struct whose layout isn't known yet. The access goes through a struct member
- * so that GCC's alias analysis treats it the way it treats a real field.
- */
-#define FIELD(expr, type_ptr, offset) \
-    (((struct { __typeof__(*(type_ptr)0) v; } *)((s8 *)(expr) + (offset)))->v)
-
 typedef struct { s32 x, y, z; } Vec3;
 typedef struct { s32 x, y, z, w; } Vec4;
 typedef struct { s16 x, y, z, w; } SVec4;
@@ -51,6 +44,16 @@ static __inline__ u32 nextRandom(void) {
     return D_8009C020;
 }
 
+/* stack of render states: fog, colours and so on for the model functions */
+typedef struct {
+    s16 mode;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s32 triColor;
+    s32 quadColor;
+} RenderState;
+
 /* Ordering table, and the next free byte of the GPU packet buffer. */
 extern u8 *D_8009C058;
 extern u8 *D_8009C08C;
@@ -63,8 +66,8 @@ typedef struct { u8 b[0x40]; } Packet;
  * Links a GPU primitive into an ordering table entry: sets its length, then swaps the 24-bit
  * addresses with single unaligned accesses instead of masking.
  */
-#define LWL(dst, mem) __asm__("lwl %0,%1" : "=r"(dst) : "m"(mem))
-#define SWL(src, mem) __asm__("swl %1,%0" : "=m"(mem) : "r"(src))
+#define LWL(dst, mem) __asm__ volatile("lwl %0,%1" : "=r"(dst) : "m"(mem))
+#define SWL(src, mem) __asm__ volatile("swl %1,%0" : "=m"(mem) : "r"(src))
 #define addPrimFast(ot, prim, words) \
     { \
         u32 _new, _old; \
@@ -148,5 +151,16 @@ static __inline__ void rotateMatrix(void *angles) {
 static __inline__ void popMatrix(void) {
     setMatrixDepth(D_8009C02C - 1);
 }
+
+/*
+ * .rodata that is still assembly but sits between the jump tables of functions written in C.
+ * See config/overlays/jump_tables.txt.
+ */
+#define RODATA(FOLDER, NAME) \
+    __asm__( \
+        ".set _MACRO_INC_GUARD, 1 # maspsx-keep\n" \
+        "    .include \"" FOLDER "/" #NAME ".rodata.s\" # maspsx-keep\n" \
+        ".section .text # maspsx-keep\n" \
+    )
 
 #endif /* OVERLAY_H */

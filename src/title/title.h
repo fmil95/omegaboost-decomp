@@ -7,20 +7,109 @@
 /* TITLE.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-} TitleObj_801265B0; /* size 0x10? */
+    s32 a;
+    s32 b;
+    s32 c;
+} TitleName;
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 y;
+    s32 index;
+    s32 unk10;
+    s32 unk14;
+} TitleItem; /* size 0x18 */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-} TitleObj_80123114; /* size 0x14? */
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    TitleItem items[10];
+} TitleObj_80123114; /* size 0x104 */
 
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10[0x13];
+} TitleObj_801265B0; /* size 0x5C */
+
+typedef struct {
+    s16 glyph;
+    s16 pad[3];
+} TitleGlyph;
+
+typedef struct {
+    u8 pad0[0x64];
+    TitleGlyph glyphs[8];
+} TitleObj_80133294;
+
+typedef struct {
+    s32 kind;
+    u8 pad4[0x50];
+} TitlePage; /* size 0x54 */
+
+typedef struct {
+    u8 pad0[0x1B4];
+    s32 page;
+} TitlePager;
+
+typedef struct {
+    /* 0x000 */ u8 pad0[0x28];
+    /* 0x028 */ u8 names[4][0x54];
+    /* 0x178 */ u8 pad178[0x3C];
+    /* 0x1B4 */ s32 current;
+} TitleNames;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x60];
+    /* 0x60 */ s16 x;
+    /* 0x62 */ s16 y;
+    /* 0x64 */ s32 unk64;
+} TitleBody_80132650_Item; /* size 0x68 */
+
+typedef struct {
+    /* 0x000 */ u8 pad0[0xC];
+    /* 0x00C */ u16 unkC;
+    /* 0x00E */ u16 unkE;
+    /* 0x010 */ s16 unk10;
+    /* 0x012 */ u8 pad12[0xE];
+    /* 0x020 */ s32 count;
+    /* 0x024 */ s32 unk24;
+    /* 0x028 */ s32 unk28;
+    /* 0x02C */ u8 pad2C[0x10];
+    /* 0x03C */ TitleBody_80132650_Item items[5];
+    /* 0x244 */ s32 unk244;
+    /* 0x248 */ s32 unk248[8];
+} TitleBody_80132650;
+
+typedef struct {
+    /* 0x0 */ s16 x;
+    /* 0x2 */ s16 y;
+    /* 0x4 */ s16 z;
+    /* 0x6 */ s16 unk6;
+    /* 0x8 */ s32 unk8;
+} TitleStar; /* size 0xC */
+
+typedef struct {
+    /* 0x0000 */ Vec3 view;
+    /* 0x000C */ TitleStar stars[0x400];
+    /* 0x300C */ Vec3 unk300C;
+    /* 0x3018 */ Vec3 unk3018;
+    /* 0x3024 */ Vec3 pos;
+    /* 0x3030 */ Vec3 unk3030;
+    /* 0x303C */ Vec3 unk303C;
+    /* 0x3048 */ s32 rot[3];
+    /* 0x3054 */ s32 unk3054;
+} TitleBody_801245F8;
+
+typedef struct {
+    s32 id;
+    u8 unk4;
+} TitleBody_80129D04_Item;
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
@@ -28,7 +117,94 @@ typedef struct {
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
-} TitleObj_80123114b; /* size 0x18? */
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ TitleBody_80129D04_Item items[14];
+    /* 0x9C */ s32 unk9C[19];
+} TitleBody_80129D04;
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s32 unk4;
+} TitleBody_80133360_Item;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x60];
+    /* 0x60 */ TitleBody_80133360_Item items[8];
+    /* 0xA0 */ u8 padA0[0x10];
+    /* 0xB0 */ s32 selected;
+    /* 0xB4 */ u8 padB4[0x14];
+    /* 0xC8 */ s32 unkC8;
+} TitleBody_80133360;
+
+typedef struct {
+    s16 *sine;
+} TitleSineTable;
+typedef struct {
+    s32 value;
+    s32 id;
+} TitleBody_8012745C_Item;
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ TitleBody_8012745C_Item unk10[4];
+    /* 0x30 */ TitleBody_8012745C_Item unk30[9];
+    /* 0x78 */ s32 unk78;
+    /* 0x7C */ s32 unk7C;
+} TitleBody_8012745C;
+
+typedef struct {
+    s32 unk0[0x10D];
+} TitleSnapshot; /* size 0x434 */
+
+typedef struct {
+    s32 unk0[0x44];
+} TitleSaveHead;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x40];
+    /* 0x40 */ TitleName name;
+    /* 0x4C */ s16 x;
+    /* 0x4E */ s16 y;
+    /* 0x50 */ s16 width;
+    /* 0x52 */ s16 unk52;
+} TitleSlot;
+typedef struct {
+    /* 0x000 */ TitleSlot slots[5];
+    /* 0x1A4 */ u8 pad1A4[8];
+    /* 0x1AC */ s32 count;
+    /* 0x1B0 */ s32 unk1B0;
+    /* 0x1B4 */ s32 selected;
+    /* 0x1B8 */ u8 pad1B8[0x14];
+    /* 0x1CC */ s32 hidden;
+    /* 0x1D0 */ s32 colors[2];
+} TitleSlotMenu;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+} TitleObj_801323EC; /* size 0x8? */
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ s16 unk4;
+} TitleObj_8013343C; /* size 0x6? */
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+} TitleObj_80139330; /* size 0x8? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ s16 unk8;
+} TitleObj_80137C24; /* size 0xA? */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -54,8 +230,19 @@ typedef struct {
 } TitleObj_80132358; /* size 0x18? */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
+    /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
+    /* 0x08 */ u8 pad8[0x4];
+    /* 0x0C */ s16 unkC;
+    /* 0x0E */ s16 unkE;
+    /* 0x10 */ u8 pad10[0x2];
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ s16 unk14;
+    /* 0x16 */ s16 unk16;
+} TitleObj_8012F0DC; /* size 0x18 */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
@@ -64,7 +251,7 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
     /* 0x24 */ s32 unk24;
-} TitleObj_801322E8; /* size 0x28? */
+} TitleObj_801321EC; /* size 0x28? */
 
 typedef struct {
     /* 0x00 */ u16 unk0;
@@ -90,6 +277,27 @@ typedef struct {
 } TitleObj_8012FB6C; /* size 0x2A? */
 
 typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+} TitleObj_801322E8; /* size 0x2C? */
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ u8 pad4[0x28];
+    /* 0x2C */ u32 unk2C;
+    /* 0x30 */ s32 unk30;
+} TitleObj_8012E61C; /* size 0x34? */
+
+typedef struct {
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
     /* 0x30 */ s32 unk30;
@@ -110,20 +318,49 @@ typedef struct {
 } TitleObj_801330EC; /* size 0x3C? */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x1B4];
-    /* 0x1B4 */ s32 unk1B4;
-} TitleObj_80137238; /* size 0x1B8? */
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ u8 pad4[0x50];
+    /* 0x54 */ s32 unk54;
+} TitleObj_8013120C; /* size 0x58? */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x1CC];
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ u8 pad10[0x68];
+    /* 0x78 */ s32 unk78;
+    /* 0x7C */ u32 unk7C;
+} TitleObj_801275D0; /* size 0x80? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x1D0];
+    /* 0x1D0 */ s32 unk1D0;
+    /* 0x1D4 */ s32 unk1D4;
+} TitleObj_80137CDC; /* size 0x1D8? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x1AC];
+    /* 0x1AC */ s32 unk1AC;
+    /* 0x1B0 */ u8 pad1B0[0x4];
+    /* 0x1B4 */ s32 unk1B4;
+    /* 0x1B8 */ u8 pad1B8[0x14];
     /* 0x1CC */ s32 unk1CC;
-} TitleObj_801380A0; /* size 0x1D0? */
+    /* 0x1D0 */ s32 unk1D0;
+    /* 0x1D4 */ s32 unk1D4;
+} TitleObj_80137DF8; /* size 0x1D8? */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x1F4];
     /* 0x1F4 */ s32 unk1F4;
     /* 0x1F8 */ s32 unk1F8;
-} TitleObj_80136E74; /* size 0x1FC? */
+} TitleObj_80136DFC; /* size 0x1FC? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x1F4];
+    /* 0x1F4 */ s32 unk1F4;
+    /* 0x1F8 */ s32 unk1F8;
+} TitleObj_80136EE0; /* size 0x1FC? */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x248];
@@ -132,50 +369,197 @@ typedef struct {
 } TitleObj_80132740; /* size 0x250? */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0xC];
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ u8 pad10[0x30C];
-    /* 0x31C */ s32 unk31C;
-} TitleObj_80134F28; /* size 0x320? */
+    /* 0x00 */ u8 pad0[0x260];
+    /* 0x260 */ s32 unk260;
+    /* 0x264 */ s32 unk264;
+    /* 0x268 */ s32 unk268;
+} TitleObj_8013471C; /* size 0x26C? */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ u8 pad14[0x300];
-    /* 0x314 */ u8 *unk314;
-    /* 0x318 */ u8 pad318[0x8];
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ u8 pad4[0x310];
+    /* 0x314 */ s32 unk314;
+} TitleObj_80135F48; /* size 0x318? */
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u8 pad8[0x34];
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ u8 pad40[0x14];
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ u8 pad58[0xD4];
+    /* 0x12C */ s32 unk12C;
+    /* 0x130 */ u8 pad130[0x60];
+    /* 0x190 */ s32 unk190;
+    /* 0x194 */ u8 pad194[0x188];
+    /* 0x31C */ s32 unk31C;
     /* 0x320 */ s32 unk320;
     /* 0x324 */ s32 unk324;
-} TitleObj_801301F4; /* size 0x328? */
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x8];
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ u8 padC[0x324];
-    /* 0x330 */ s32 unk330;
-} TitleObj_80135080; /* size 0x334? */
+    /* 0x328 */ s32 unk328;
+} TitleObj_8012EFE0; /* size 0x32C? */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
-    /* 0x0C */ u8 padC[0x310];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ u8 pad14[0x300];
+    /* 0x314 */ u8 *unk314;
+    /* 0x318 */ s32 unk318;
     /* 0x31C */ s32 unk31C;
-    /* 0x320 */ u8 pad320[0x14];
+    /* 0x320 */ s32 unk320;
+    /* 0x324 */ s32 unk324;
+    /* 0x328 */ s32 unk328;
+    /* 0x32C */ u8 pad32C[0x4];
+    /* 0x330 */ s32 unk330;
     /* 0x334 */ u16 unk334;
-} TitleObj_801348E4; /* size 0x336? */
+} TitleObj_801301F4; /* size 0x336? */
+
+typedef struct {
+    s32 words[16];
+} TitleIcon;
+
+typedef struct {
+    s16 x;
+    s16 y;
+} TilePos;
+
+typedef struct {
+    s32 unk0;
+    s16 unk4;
+    s16 clut;
+    s32 unk8;
+    u16 x;
+    u16 y;
+    s16 width;
+} MenuSprite;
+
+typedef struct {
+    s16 cluts[2];
+    MenuSprite normal;
+    MenuSprite selected;
+    s32 unk2C;
+} MenuEntry;
+
+typedef struct {
+    MenuSprite title;
+    s32 cursor[2];
+    s32 cols;
+    s32 rows;
+    s32 unk10[6];
+    MenuEntry entries[8];
+} SpriteMenu;
+
+typedef struct {
+    s32 unk0;
+    u8 pad4[0x50];
+    s32 unk54;
+    s32 unk58;
+} CardMenu;
+
+typedef struct {
+    char name[0x20];
+    s16 x;
+    s16 y;
+    s32 color;
+    s16 unk28;
+    s16 unk2A;
+    s16 unk2C;
+    s16 unk2E;
+} MenuText;
+
+typedef struct {
+    MenuText label;
+    MenuText value;
+} MenuLine;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 cols;
+    s32 rows;
+    s32 col;
+    s32 row;
+    s32 unk18[4];
+} MenuCursor;
+
+typedef struct {
+    s32 unk0;
+    MenuLine lines[5];
+    MenuCursor cursor;
+    s32 hidden;
+    s32 colorA;
+    s32 colorB;
+    s32 unk218;
+} TextMenu;
+
+typedef struct {
+    MenuLine lines[2];
+} MenuDef;
+
+typedef struct {
+    char c[2];
+} SaveMagic;
+
+typedef struct {
+    u16 colors[16];
+} IconClut;
+
+typedef struct {
+    u16 pixels[0x40];
+} IconFrame;
+
+typedef struct {
+    SaveMagic magic;
+    u8 type;
+    u8 blocks;
+    char title[0x40];
+    u8 reserved[0x1C];
+    IconClut clut;
+    IconFrame frames[3];
+} SaveHeader;
+
+typedef struct {
+    MenuLine lines[4];
+} MenuDef4;
+
+typedef struct {
+    TitleName names[5];
+} TitleNameList;
 
 extern s32 D_80120088;
+extern s32 D_80120B58[];
+extern s32 D_80120B78[];
 extern u8 D_80120FE0[];
 extern u8 D_80120FF0[];
+extern const TilePos D_8012106C[4];
+extern const u16 D_801210C0[][6];
+extern u8 D_801210F0[];
 extern u8 D_80121100[];
+extern u8 D_80121260[];
+extern u8 D_80121298[];
 extern u8 D_801213D0[];
 extern u8 D_80121428[];
 extern u8 D_80121440[];
 extern u8 D_80121454[];
 extern u8 D_8012146C[];
+extern u8 D_80121480[];
+extern char D_801215D4[];
+extern u8 D_80121640[];
+extern u8 D_801216B8[];
+extern SaveMagic D_80121700;
 extern u16 D_80121AF8;
 extern u8 D_80121B04;
+extern u8 D_80121B18[];
+extern u8 D_80121B24[];
+extern u8 D_80121B34[];
+extern char D_80121BC0[];
+extern char D_80121BE8[];
+extern MenuDef4 D_80121C30;
+extern MenuDef D_80121DB0;
+extern MenuDef D_80121E70;
 extern u8 D_80121F30[];
 extern u8 D_80121F58[];
 extern u8 D_80121F64[];
@@ -183,6 +567,8 @@ extern u8 D_80121F70[];
 extern u8 D_80121F7C[];
 extern u8 D_80121F88[];
 extern u8 D_80121F94[];
+extern u8 D_80121FA0[];
+extern MenuDef D_80121FA8;
 extern u8 D_80122078[];
 extern u8 D_80122084[];
 extern u8 D_80122090[];
@@ -190,6 +576,9 @@ extern u8 D_8012209C[];
 extern u8 D_801220A8[];
 extern u8 D_801220B4[];
 extern u8 D_801220C0[];
+extern u8 D_801220CC[];
+extern u8 D_801220D8[];
+extern u8 D_801220E4[];
 extern u8 D_801220F0[];
 extern u8 D_801220FC[];
 extern u8 D_80122108[];
@@ -201,54 +590,113 @@ extern u8 D_80122144[];
 extern u8 D_80122150[];
 extern u8 D_8012215C[];
 extern u8 D_80122168[];
+extern u8 D_801221B8[];
+extern s32 D_80138168;
+extern s32 D_8013816C;
+extern s32 D_80138174;
+extern s32 D_80138178;
+extern s32 D_80138188;
+extern s32 D_8013818C;
 extern s32 D_80138190;
+extern s32 D_80138198[];
 extern u8 D_801381AC[];
+extern IconClut D_801381D4;
+extern IconFrame D_801381F4;
+extern IconFrame D_80138274;
+extern IconFrame D_801382F4;
 extern s32 D_801386B4;
+extern s32 D_801386B8;
+extern s32 D_801386BC;
+extern s32 D_801386C0;
 extern TitleObj_80138800 *D_80138800;
+extern u8 D_80138808[];
 extern u8 D_80138C40[];
-extern u8 D_80138E98[];
+extern TitleObj_801301F4 D_80138E98;
+extern void *D_80138EA8;
 extern u8 D_801390AC;
 extern s32 D_801391B4;
-extern u8 D_801392D0[];
+extern s32 D_801391B8;
+extern s32 D_801391BC;
+extern s32 D_801391C0;
+extern s32 D_801391C4;
+extern CardMenu D_801392D0;
 extern s32 D_80139324;
-extern u8 D_80139330[];
+extern TitleObj_80139330 D_80139330;
 extern s32 D_80139348;
 extern u8 D_80139350[];
 extern u8 D_80139550[];
-extern s8 D_801396E8;
+extern u8 D_801396E8[];
 extern u8 D_801398E8[];
 extern s32 D_8013F268;
-extern u8 D_8013F270[];
-extern u8 D_8013F454[];
-extern u8 D_8013F490[];
-extern u8 D_8013F6B0[];
+extern TextMenu D_8013F270;
+extern TitleObj_80132358 D_8013F454;
+extern s32 D_8013F47C;
+extern TextMenu D_8013F490;
+extern s32 D_8013F69C;
+extern TextMenu D_8013F6B0;
 extern s32 D_8013F8A8;
 extern s32 D_8013F8BC;
-extern u8 D_8013F8D0[];
+extern TextMenu D_8013F8D0;
+extern s32 D_8013FADC;
 extern u8 D_8013FAF0[];
 extern s32 D_8013FBB8;
 extern u8 D_8013FBC0[];
+extern TitleObj_801322E8 D_8013FD64;
+extern s32 D_8013FD74;
 extern s32 D_8013FD8C;
 extern u8 D_8013FDA0[];
+extern u8 D_8013FFA0[];
 extern s32 D_80140134;
 
 void func_801221F4(void);
 void func_801222C4(void);
-void func_80123114(void *arg0);
+void func_80122324();
+void func_80122B60();
+void func_80123114(TitleObj_80123114 *arg0);
 void func_801231CC(TitleObj_801231CC *arg0, s32 arg1);
-void func_801245F8(void *arg0);
+void func_8012324C();
+void func_80123D10();
+void func_801245F8(TitleBody_801245F8 *arg0);
 extern void func_801247C4();
 extern void func_80124C40();
 void func_80125490(void *arg0);
-void func_801265B0(void *arg0);
+void func_801254CC(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80125830();
+void func_80125F28();
+void func_801265B0(TitleObj_801265B0 *arg0);
 void func_80126608(s32 *arg0, s32 arg1);
+void func_80126610();
+void func_80126D5C();
 void func_80127368(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 func_801273B8(s32 arg0);
+void func_8012745C(TitleBody_8012745C *arg0);
+void func_801275D0(TitleObj_801275D0 *arg0);
+void func_80127704(void *arg0);
+void func_80128064(void *arg0);
+void func_80128D90();
+void func_80129D04(TitleBody_80129D04 *arg0);
+void func_80129DEC();
+void func_8012B170();
+void func_8012BB78();
+void func_8012CB0C();
+void func_8012D2F0(s32 arg0, s32 arg1, void *arg2);
+void func_8012D640();
+void func_8012D9E8();
+void func_8012E61C(TitleObj_8012E61C *arg0);
+void func_8012E718();
+void func_8012E9BC();
+void func_8012EE4C(TitleObj_8012E61C *arg0);
 void func_8012EF88(void);
 void func_8012EFB4(void);
+void func_8012EFE0(s32 arg0);
 s32 func_8012F09C(void);
 s32 func_8012F0B4(void);
 s32 func_8012F0CC(void);
+void func_8012F0DC(s32 arg0, s32 arg1, s16 arg2, s32 arg3);
+void func_8012F190(s32 arg0, s32 arg1, s16 arg2, s32 arg3);
+void func_8012F244(s32 arg0, s32 arg1, s16 arg2, s32 arg3);
 void func_8012F340(void);
+void func_8012F4CC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8012F578(void);
 void func_8012F6B0(s32 arg0);
 void func_8012F7B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -261,6 +709,9 @@ void func_8012FBFC(TitleObj_8012FB6C *arg0);
 s32 func_8012FC28();
 void func_801301D4(void);
 void func_801301F4(u8 *arg0, u8 *arg1, s32 arg2);
+s32 func_80130258(void);
+void func_801302C4(void);
+void func_8013037C(void);
 void func_80130420(void);
 void func_80130448(void);
 void func_80130478(void);
@@ -273,8 +724,11 @@ void func_801305B4(s32 arg0);
 s32 func_80130610(void);
 s32 func_8013064C(void);
 void func_80130684(void);
-s32 func_801307FC();
+s32 func_80130698(void);
+void func_801307FC(void);
 s32 func_80130964();
+void func_80131010(void);
+s32 func_8013120C(s32 (*arg0)(), s32 (*arg1)(), s32 (*arg2)());
 void func_80131380(s32 (*arg0)(), s32 (*arg1)(), s32 (*arg2)());
 void func_80131764(void);
 void func_801317EC(void);
@@ -285,35 +739,49 @@ void func_80131A04(void);
 s32 func_80131A8C(void);
 s32 func_80131A9C(void);
 void func_80131AC4(void);
+void func_80131B28(void);
 s32 func_80131B30(void);
 s32 func_80131B48(void);
 s32 func_80131B60(void);
 s32 func_80131B78(void);
-void func_80131B94(void *arg0);
+s32 func_80131B94(void *arg0);
+s32 func_801321EC(TitleObj_801321EC *arg0, s32 arg1);
 void func_801322E8(TitleObj_801322E8 *arg0, s32 arg1, s32 arg2);
 s32 func_8013232C(TitleObj_8013232C *arg0, s32 arg1, s32 arg2);
 s32 func_80132358(TitleObj_80132358 *arg0, s32 arg1, s32 arg2);
 void func_801323A4(TitleObj_801322E8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA);
+s32 func_801323EC(TitleObj_801323EC *arg0, s32 arg1);
+void func_8013244C(SpriteMenu *menu);
 void func_801325FC(s32 arg0);
 void func_8013261C(s16 *arg0, s32 arg1, s32 arg2);
+void func_80132650(TitleBody_80132650 *arg0);
 void func_80132720(s32 arg0);
 void func_80132740(TitleObj_80132740 *arg0);
+s32 *func_8013275C(s32 arg0);
 void func_801327A0(s32 arg0);
 void func_801327F8(void *arg0);
-void func_80133158(void *arg0);
-void func_801331E0(TitleObj_801330EC *arg0, s16 arg1, s16 arg2);
-void func_80133294(void *arg0, u8 *arg1, s32 arg2);
+void func_801330EC(TitleObj_801330EC *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void func_80133158(TitleObj_801330EC *arg0, s32 arg1, s32 arg2);
+u8 *func_80133178();
+void func_801331E0(TitleObj_801330EC *arg0, s32 arg1, s32 arg2);
+void func_80133294(TitleObj_80133294 *arg0, u8 *arg1, s32 arg2);
 void func_8013330C(TitleObj_801330EC *arg0);
 void func_80133344(TitleObj_801330EC *arg0);
-void func_80133360(void *arg0);
+void func_80133360(TitleBody_80133360 *arg0);
+void func_8013343C(TitleObj_8013343C *arg0);
 s32 func_80133494(u8 arg0);
 u8 func_801334D0(s32 arg0);
+s32 func_801334E8(s32 arg0);
 s32 func_8013355C(s32 arg0);
-void func_801335B4(s8 *arg0, s8 arg1);
+void func_801335B4(SaveHeader *header, s32 blocks);
 void func_8013387C(void *arg0, s32 arg1);
-void func_8013471C(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801348E4(TitleObj_801348E4 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 *arg5, u8 *arg6);
+void func_80134028(void *arg0, void *arg1);
+void func_801345F0(void);
+void func_8013471C(TitleObj_8013471C *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_801348E4(TitleObj_801301F4 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 *arg5, u8 *arg6);
 s32 func_80134930(void);
+s32 func_80134960(void);
+s32 func_80134B14(void);
 void func_80134CC0(void);
 void func_80134D00(void);
 void func_80134D40(void);
@@ -329,9 +797,9 @@ void func_80134E88(void);
 void func_80134EA8(void);
 void func_80134EC8(void);
 void func_80134EE8(void);
-void func_80134F08(void);
+s32 func_80134F08(void);
 s32 func_80134F28(void);
-void func_80134F54(void);
+s32 func_80134F54(void);
 void func_80134F74(void);
 void func_80134F94(void);
 void func_80134FB4(void);
@@ -359,12 +827,12 @@ void func_80135240(void);
 void func_80135260(void);
 void func_80135280(void);
 void func_801352A0(void);
-void func_80135354(void *arg0);
-void func_801354B4(void *arg0);
+void func_80135354(TextMenu *menu);
+void func_801354B4(TextMenu *menu);
 void func_80135760(void);
 void func_80135A08(void);
 void func_80135C54(void);
-void func_80135EA0(s32 arg0);
+void func_80135EA0(u32 arg0);
 s32 func_80135F48(void);
 s32 func_801360D8(void);
 void func_80136334(void);
@@ -396,7 +864,7 @@ void func_801373BC(void);
 void func_80137454(void);
 void func_80137480(void);
 s16 func_801374AC(s32 arg0);
-void func_801374C8(void);
+s32 func_801374C8(void);
 void func_801374F8(void);
 s32 func_80137524(void);
 void func_80137554(void);
@@ -419,11 +887,11 @@ void func_80137A18(void);
 void func_80137A7C(s32 arg0);
 void func_80137B08(void);
 void func_80137B98(void);
-void func_80137C24(void *arg0);
-void func_80137C70(void *arg0);
-void func_80137CDC(s8 *arg0);
-void func_80137DF8(void *arg0);
-void func_80137F78(void *arg0);
-void func_801380A0(TitleObj_801380A0 *arg0);
+void func_80137C24(TitleObj_80137C24 *arg0);
+void func_80137C70(TitleObj_80137C24 *arg0);
+void func_80137CDC(TitleSlotMenu *menu);
+void func_80137DF8(TitleSlotMenu *menu);
+void func_80137F78(TitleSlotMenu *menu);
+void func_801380A0(TitleObj_80137DF8 *arg0);
 
 #endif /* TITLE_H */

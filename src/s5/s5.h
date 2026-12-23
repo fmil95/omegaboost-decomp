@@ -7,10 +7,123 @@
 /* S5.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
 typedef struct {
+    /* 0x00 */ Vec3 unk0;
+    /* 0x0C */ Vec3 vel;
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ Vec3 start;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s8 unk34;
+    /* 0x35 */ s8 unk35;
+    /* 0x36 */ s8 unk36;
+    /* 0x37 */ s8 unk37;
+    /* 0x38 */ s16 unk38;
+    /* 0x3A */ s16 unk3A;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ Vec3 *unk44;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ s32 unk50;
+} S5Body_8012BCBC;
+
+/* seen as a structure member here */
+typedef struct {
+    s32 unk0;
+} Unk800A7C34;
+
+typedef struct {
+    /* 0x00 */ s8 unk0;
+    /* 0x01 */ s8 active;
+    /* 0x02 */ u8 flags;
+    /* 0x03 */ u8 pad3[0x21];
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ u8 pad34[0xC];
+} S5Box; /* size 0x40 */
+
+typedef struct {
+    /* 0x000 */ u8 pad0[0x20];
+    /* 0x020 */ s32 unk20;
+    /* 0x024 */ u8 pad24[0x180];
+    /* 0x1A4 */ S5Box boxes[6];
+    /* 0x324 */ u8 pad324[0x150];
+    /* 0x474 */ s16 voiceA;
+    /* 0x476 */ u8 pad476[0xE];
+    /* 0x484 */ s32 unk484;
+    /* 0x488 */ u8 pad488[0x8C];
+    /* 0x514 */ s16 voiceB;
+    /* 0x516 */ u8 pad516[0xE];
+    /* 0x524 */ s32 unk524;
+    /* 0x528 */ u8 pad528[0xFC];
+    /* 0x624 */ s32 unk624;
+    /* 0x628 */ u8 pad628[0x14];
+    /* 0x63C */ s32 unk63C;
+} S5Body_80126D24;
+
+typedef struct {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ s32 unk4;
+    /* 0x008 */ s32 depth;
+    /* 0x00C */ s32 unkC;
+    /* 0x010 */ s32 unk10;
+    /* 0x014 */ s32 unk14;
+    /* 0x018 */ s32 timer;
+    /* 0x01C */ Glow glows[16];
+    /* 0x1DC */ Vec3 points[16];
+} S5Body_8012B138; /* size 0x29C */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ u8 unk4;
+} S5Obj_80120CF4; /* size 0x5? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ u8 unk4;
+} S5Obj_80120FC4; /* size 0x5? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ u8 unk4;
+} S5Obj_801212A4; /* size 0x5? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ s32 unkC;
+} S5Obj_80129E7C; /* size 0x10? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ u8 padC[0x4];
+    /* 0x10 */ u16 unk10;
+} S5Obj_80123D64; /* size 0x12? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ u8 padC[0x4];
+    /* 0x10 */ u16 unk10;
+} S5Obj_8012761C; /* size 0x12? */
+
+typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 pad4[0xC];
     /* 0x10 */ s32 unk10;
 } S5Obj_8012A5B0; /* size 0x14? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ u8 padC[0x4];
+    /* 0x10 */ u16 unk10;
+} S5Obj_8012A7D0; /* size 0x12? */
 
 typedef struct {
     /* 0x00 */ void *unk0;
@@ -39,29 +152,165 @@ typedef struct {
 } S5Obj_8012BB7C; /* size 0x30 */
 
 typedef struct {
-    /* 0x00 */ s8 unk0;
-    /* 0x01 */ s8 unk1;
-    /* 0x02 */ s8 unk2;
-    /* 0x03 */ s8 unk3;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 vel;
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ u8 pad34[0x1];
+    /* 0x35 */ u8 unk35;
+    /* 0x36 */ u8 unk36;
+    /* 0x37 */ u8 pad37[0x9];
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ u8 pad44[0xC];
+    /* 0x50 */ s32 unk50;
+} S5Obj_8012BE38; /* size 0x54? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x70];
+    /* 0x70 */ s32 unk70;
+} S5Obj_8012B114; /* size 0x74? */
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
-    /* 0x10 */ void *unk10;
-    /* 0x14 */ u8 pad14[0x10];
-    /* 0x24 */ u8 *unk24;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
     /* 0x28 */ s32 unk28;
     /* 0x2C */ s32 unk2C;
     /* 0x30 */ s32 unk30;
     /* 0x34 */ s32 unk34;
     /* 0x38 */ s32 unk38;
     /* 0x3C */ s32 unk3C;
-} S5Obj_80132668; /* size 0x40 */
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ s32 unk44;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s8 unk4C;
+    /* 0x4D */ s8 unk4D;
+    /* 0x4E */ s8 unk4E;
+    /* 0x4F */ s8 unk4F;
+    /* 0x50 */ s16 unk50;
+    /* 0x52 */ s16 unk52;
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ void *unk5C;
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ s32 unk64;
+    /* 0x68 */ s32 *unk68;
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ void *unk70;
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ u16 unk78;
+    /* 0x7A */ s16 unk7A;
+    /* 0x7C */ s32 unk7C;
+    /* 0x80 */ s32 unk80;
+} S5Obj_8012AA00; /* size 0x84 */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x70];
+    /* 0x00 */ u8 pad0[0x4C];
+    /* 0x4C */ s32 *unk4C;
+    /* 0x50 */ u8 pad50[0x40];
+    /* 0x90 */ s32 unk90;
+} S5Obj_80124708; /* size 0x94? */
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ u8 *unk18;
+    /* 0x1C */ u8 pad1C[0x4];
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s8 unk28;
+    /* 0x29 */ s8 unk29;
+    /* 0x2A */ s8 unk2A;
+    /* 0x2B */ s8 unk2B;
+    /* 0x2C */ s16 unk2C;
+    /* 0x2E */ s16 unk2E;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ void *unk38;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ s8 unk44;
+    /* 0x45 */ s8 unk45;
+    /* 0x46 */ s8 unk46;
+    /* 0x47 */ s8 unk47;
+    /* 0x48 */ u8 pad48[0x8];
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ s32 *unk54;
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ void *unk64;
+    /* 0x68 */ s32 unk68;
+    /* 0x6C */ s32 unk6C;
     /* 0x70 */ s32 unk70;
-} S5Obj_8012B114; /* size 0x74? */
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ u8 pad78[0x4];
+    /* 0x7C */ s32 unk7C;
+    /* 0x80 */ s32 unk80;
+    /* 0x84 */ s32 unk84;
+    /* 0x88 */ s32 unk88;
+    /* 0x8C */ s32 unk8C;
+} S5Obj_801295DC; /* size 0x90 */
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ s32 unk44;
+    /* 0x48 */ void *unk48;
+    /* 0x4C */ u8 *unk4C;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ void *unk54;
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ u16 unk5C;
+    /* 0x5E */ s16 unk5E;
+    /* 0x60 */ s8 unk60;
+    /* 0x61 */ s8 unk61;
+    /* 0x62 */ s8 unk62;
+    /* 0x63 */ s8 unk63;
+    /* 0x64 */ s16 unk64;
+    /* 0x66 */ s16 unk66;
+    /* 0x68 */ s32 unk68;
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ void *unk70;
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ s32 unk78;
+    /* 0x7C */ u8 pad7C[0xC];
+    /* 0x88 */ s32 unk88;
+    /* 0x8C */ s32 unk8C;
+    /* 0x90 */ s32 unk90;
+    /* 0x94 */ s32 unk94;
+    /* 0x98 */ s32 unk98;
+    /* 0x9C */ s32 unk9C;
+} S5Obj_80123D64_2; /* size 0xA0? */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -79,6 +328,172 @@ typedef struct {
 } S5Obj_80128A50; /* size 0xD0? */
 
 typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ u8 pad14[0xC8];
+    /* 0xDC */ s32 unkDC;
+    /* 0xE0 */ s32 unkE0;
+    /* 0xE4 */ s32 unkE4;
+} S5Obj_80123C10; /* size 0xE8? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ u8 pad20[0x24];
+    /* 0x44 */ s32 unk44;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ u8 pad50[0x94];
+    /* 0xE4 */ s32 unkE4;
+} S5Obj_80123CB8; /* size 0xE8? */
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ s32 unk44;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ u32 unk4C;
+    /* 0x50 */ u32 unk50;
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ s8 unk58;
+    /* 0x59 */ s8 unk59;
+    /* 0x5A */ s8 unk5A;
+    /* 0x5B */ s8 unk5B;
+    /* 0x5C */ s16 unk5C;
+    /* 0x5E */ s16 unk5E;
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ s32 unk64;
+    /* 0x68 */ void *unk68;
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ s32 unk70;
+    /* 0x74 */ s8 unk74;
+    /* 0x75 */ s8 unk75;
+    /* 0x76 */ s8 unk76;
+    /* 0x77 */ s8 unk77;
+    /* 0x78 */ u8 pad78[0x8];
+    /* 0x80 */ s32 unk80;
+    /* 0x84 */ s32 *unk84;
+    /* 0x88 */ s32 unk88;
+    /* 0x8C */ s32 unk8C;
+    /* 0x90 */ s32 unk90;
+    /* 0x94 */ void *unk94;
+    /* 0x98 */ s32 unk98;
+    /* 0x9C */ s32 unk9C;
+    /* 0xA0 */ s32 unkA0;
+    /* 0xA4 */ s32 unkA4;
+    /* 0xA8 */ u8 padA8[0x4];
+    /* 0xAC */ s32 unkAC;
+    /* 0xB0 */ s32 unkB0;
+    /* 0xB4 */ s32 *unkB4;
+    /* 0xB8 */ s32 unkB8;
+    /* 0xBC */ void *unkBC;
+    /* 0xC0 */ s32 unkC0;
+    /* 0xC4 */ u16 unkC4;
+    /* 0xC6 */ s16 unkC6;
+    /* 0xC8 */ s32 unkC8;
+    /* 0xCC */ s32 unkCC;
+    /* 0xD0 */ s32 unkD0;
+    /* 0xD4 */ s32 unkD4;
+    /* 0xD8 */ s32 unkD8;
+    /* 0xDC */ s32 unkDC;
+    /* 0xE0 */ u32 unkE0;
+} S5Obj_80127914; /* size 0xE4 */
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ s32 unk44;
+    /* 0x48 */ void *unk48;
+    /* 0x4C */ u8 pad4C[0xA0];
+    /* 0xEC */ s32 unkEC;
+} S5Obj_8012A014; /* size 0xF0 */
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ u8 pad1C[0x30];
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ u8 pad64[0x70];
+    /* 0xD4 */ s8 unkD4;
+    /* 0xD5 */ s8 unkD5;
+    /* 0xD6 */ s8 unkD6;
+    /* 0xD7 */ s8 unkD7;
+    /* 0xD8 */ u8 padD8[0x8];
+    /* 0xE0 */ s32 unkE0;
+    /* 0xE4 */ s32 *unkE4;
+    /* 0xE8 */ s32 unkE8;
+    /* 0xEC */ s32 unkEC;
+    /* 0xF0 */ s32 unkF0;
+    /* 0xF4 */ void *unkF4;
+    /* 0xF8 */ s32 unkF8;
+    /* 0xFC */ s32 unkFC;
+    /* 0x100 */ s32 unk100;
+    /* 0x104 */ s32 unk104;
+    /* 0x108 */ u8 pad108[0x4];
+    /* 0x10C */ s32 unk10C;
+    /* 0x110 */ s32 unk110;
+} S5Obj_80128D44; /* size 0x114 */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ u8 padC[0x14];
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ u8 pad24[0x8];
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ u8 pad30[0x5EC];
+    /* 0x61C */ s32 unk61C;
+    /* 0x620 */ u8 pad620[0x4];
+    /* 0x624 */ s32 unk624;
+    /* 0x628 */ s32 unk628;
+} S5Obj_801266F8; /* size 0x62C? */
+
+typedef struct {
     /* 0x00 */ u8 pad0[0x20];
     /* 0x20 */ s32 unk20;
     /* 0x24 */ u8 pad24[0x5FC];
@@ -94,9 +509,61 @@ typedef struct {
     /* 0x734 */ s32 unk734;
 } S5Obj_80132984; /* size 0x738? */
 
+typedef struct {
+    /* 0x000 */ Vec3 pos;
+    /* 0x00C */ Vec3 prev;
+    /* 0x018 */ u8 pad18[0x60];
+    /* 0x078 */ Glow boxes[8];
+    /* 0x158 */ u8 pad158[8];
+    /* 0x160 */ s32 unk160;
+    /* 0x164 */ u8 pad164[0x10];
+    /* 0x174 */ s32 unk174;
+} S5Barrier; /* size 0x178? */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x1C];
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 count;
+    /* 0x24 */ u8 pad24[8];
+    /* 0x2C */ Glow *boxes;
+} S5Wall; /* size 0x30? */
+
+typedef struct {
+    s32 unk0;
+    RenderState *colors;
+    s32 count;
+    u8 *map;
+} FogTable;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 depth;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 timer;
+    Glow glows[16];
+    Vec3 points[16];
+} RingBody;
+
 extern s32 D_80120808;
+extern u8 D_8012097C[];
+extern u8 D_80120B94[];
+extern u8 D_80120C38[];
+extern u8 D_80120C40[];
+extern S5Obj_80120CF4 D_80120CF4;
+extern S5Obj_80120FC4 D_80120FC4;
+extern u8 D_80121064[];
+extern u8 D_8012106C[];
+extern u8 D_8012117C[];
+extern u8 D_80121188[];
+extern s32 D_80121194[];
+extern S5Obj_801212A4 D_801212A4;
+extern u8 D_80121338[];
 extern u8 D_801213FC[];
 extern u8 D_80121404[];
+extern u8 D_80121490[];
 extern u8 D_801217E4[];
 extern s32 D_8012182C;
 extern u8 D_80121844[];
@@ -120,32 +587,59 @@ extern S5Obj_80132984 *D_80132984;
 void func_80121F14(s32 arg0);
 void func_801220C0(void);
 void func_80122120(void *arg0, void *arg1, void *arg2);
+void func_801224F4(S5Barrier *arg0);
 void func_8012275C(Obj170 *arg0);
-void func_801227C8(void *arg0);
+void func_801227C8(Obj40 *arg0);
 extern void func_801228CC();
 void func_80123190(void);
 void func_80123198(void *arg0, s32 arg1, s32 arg2, u32 arg3);
-void func_80123890(Obj30 *arg0);
+void func_801233E4(S5Wall *arg0);
+void func_80123638(Obj28 *arg0);
+void func_80123890(Obj30_2 *arg0);
+void func_80123C10(S5Obj_80123C10 *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80123CB8(S5Obj_80123CB8 *arg0);
+void func_80123D64(S5Obj_80123D64_2 *arg0, Vec3 *arg1, s32 arg2);
+void func_80124708(S5Obj_80124708 *arg0);
 void func_80124D58(void *arg0);
 void func_801261E8(S5Obj_801261E8 *arg0);
-void func_8012761C(void *arg0, void *arg1, s32 arg2);
+void func_801266F8(S5Obj_801266F8 *arg0);
+void func_80126D24(S5Body_80126D24 *arg0);
+void func_80127588(void *arg0);
+void func_8012761C(void *arg0, Vec3 *arg1, s32 arg2);
+extern void func_80127914();
+void func_801285A8(S5Obj_80127914 *arg0);
 void func_80128A44(void);
 void func_80128A50(S5Obj_80128A50 *arg0);
 void func_80128AA4(void);
 void func_80128ABC(void);
 void func_80128AF0(S5Obj_80128AF0 *arg0);
-void func_80128B48(void *arg0, void *arg1, s32 arg2);
-void func_801293F8(void *arg0, void *arg1, s32 arg2, s32 arg3);
+void func_80128B48(void *arg0, Vec3 *arg1, s32 arg2);
+extern void func_80128D44();
+void func_801292FC(S5Obj_80128D44 *arg0);
+void func_801293F8(void *arg0, Vec3 *arg1, s32 arg2, s32 arg3);
+void func_801295DC();
+void func_80129AC0(S5Obj_801295DC *arg0);
+void func_80129E7C(void *arg0, Vec3 *arg1);
+extern void func_8012A014();
+void func_8012A46C(S5Obj_8012A014 *arg0);
 void func_8012A594(Obj14_2 *arg0, s32 arg1);
 void func_8012A5B0(S5Obj_8012A5B0 *arg0);
 void func_8012A64C(Obj14_3 *arg0);
 void func_8012A6B4(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8012A780(void);
 void func_8012A788(S5Obj_8012A780 *arg0);
+void func_8012A7D0(void *arg0, Vec3 *arg1, s32 arg2);
+extern void func_8012AA00();
+void func_8012AE7C(S5Obj_8012AA00 *arg0);
 void func_8012B114(S5Obj_8012B114 *arg0);
+void func_8012B138(void *arg0, s32 arg1);
+void func_8012B248(RingBody *arg0);
+extern void func_8012B38C();
 void func_8012BAD8(void *arg0, Vec3 *arg1);
 void func_8012BB7C(S5Obj_8012BB7C *arg0);
 void func_8012BC48(s32 arg0);
+void func_8012BCBC(void *arg0, Vec3 *arg1, u32 *arg2);
+void func_8012BE38(S5Obj_8012BE38 *arg0);
 void func_8012C054(s32 arg0);
 void func_8012C088(void *arg0);
 s32 func_80131B5C(void);
@@ -172,7 +666,7 @@ void func_801323FC(void *arg0);
 void func_8013254C(void *arg0);
 void func_8013256C(void *arg0);
 void func_8013258C(void *arg0);
-void func_80132668(void *arg0);
-void func_801328E8(void *arg0);
+void func_80132668(Obj40 *arg0);
+void func_801328E8(Obj40 *arg0);
 
 #endif /* S5_H */

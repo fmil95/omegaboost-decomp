@@ -7,6 +7,7 @@ void func_80120370(void) {
 
 void func_801203A4(void) {
     s32 v = 1;
+
     D_8009C5CC = v;
     func_8012175C();
 }
@@ -15,7 +16,34 @@ INCLUDE_ASM("asm/logo/nonmatchings/logo", func_801203CC);
 
 INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80120668);
 
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80120838);
+static __inline__ void initQuad(LOGOQuad4 *q, s32 owner) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        q->pos[i].x = 0;
+        q->pos[i].y = 0;
+        q->pos[i].z = 0;
+        q->colors[i] = 0x38202020;
+    }
+    q->owner = owner;
+}
+
+LOGOQuads *func_80120838(LogoObj_80120BA4 *arg0, s32 arg1) {
+    LOGOQuads *obj = func_8007A198(arg0, 0x90, func_801203CC, func_80120668, 0);
+
+    initQuad(&obj->a, arg1);
+    initQuad(&obj->b, arg1);
+    obj->timer = 0;
+    obj->state = 0;
+    return obj;
+}
+
+
+
+
+
+
+
 
 INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80120900);
 
@@ -36,9 +64,88 @@ void func_80121398(void) {
 
 INCLUDE_ASM("asm/logo/nonmatchings/logo", func_801213FC);
 
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_8012150C);
+static __inline__ s32 padBytes(u8 *pad) {
+    return (pad[2] << 8) | pad[3];
+}
 
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_8012165C);
+static __inline__ void setMode(s32 mode) {
+    MainTask *task = &D_800A7940;
+
+    task->unk14 = mode;
+    task->unk4 = 1;
+}
+
+static __inline__ void setScene(s32 id) {
+    SceneRef *scene = (SceneRef *) &D_8009C5B0;
+    s32 old = scene->current;
+
+    scene->current = id;
+    scene->previous = old;
+    scene->next = -1;
+    scene->unkC = 0;
+}
+
+void func_8012150C(LogoTask_8012150C *arg0) {
+    switch (arg0->state) {
+    case 0:
+        func_800579BC(arg0, D_801202AC);
+        arg0->state++;
+        arg0->timer = 0xB4;
+    case 1:
+        if (arg0->timer < 0x96 && (padBytes(D_8009C590) & 0x860)) {
+            arg0->timer = 0;
+        }
+        if (--arg0->timer < 0) {
+            arg0->timer = 0x1E;
+            arg0->state++;
+            func_800579BC(arg0, D_801202BC);
+        }
+        break;
+    case 2:
+        if (--arg0->timer < 0) {
+            arg0->state++;
+            ((Obj4 *) &D_800A7DAC)->unk0 = 0;
+            setMode(5);
+            setScene(2);
+        }
+        break;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+void func_8012165C(s32 *arg0) {
+    s32 var_a1;
+    void *var_a0;
+
+    switch (*arg0) {
+    case 0:
+        func_80036F18(D_801202CC, 0xCF0024, 2, 0x5A5A5A);
+        func_80036F18(D_801202CC + 0xC, 0xCF0124, 2, 0x5A5A5A);
+        var_a0 = D_801202CC + 0x18;
+        var_a1 = 0xCF0224;
+        func_80036F18(var_a0, var_a1, 2, 0x5A5A5A);
+        break;
+    case 1:
+        func_80036F18(D_801202F0, 0x4C00C8, 2, 0x5A5A5A);
+        func_80036F18(D_801202F0 + 0xC, 0x4C0148, 2, 0x5A5A5A);
+        func_80036F18(D_801202F0 + 0x18, 0x014C00C8, 2, 0x5A5A5A);
+        var_a0 = D_801202F0 + 0x24;
+        var_a1 = 0x014C0148;
+        func_80036F18(var_a0, var_a1, 2, 0x5A5A5A);
+        break;
+    }
+}
 
 void func_8012175C(void) {
     LogoObj_801217C8 *temp_v0;
@@ -59,11 +166,11 @@ void func_801217C8(LogoObj_801217C8 *arg0) {
     s32 temp_v1;
 
     if ((D_8009C593 & 0xC) == 0xC) {
-        temp_a0 = FIELD(D_8009C5B0, s32 *, 0);
-        FIELD(D_8009C5B0, s32 *, 0) = 3;
-        FIELD(D_8009C5B0, s32 *, 8) = -1;
-        FIELD(D_8009C5B0, s32 *, 0xC) = 0;
-        FIELD(D_8009C5B0, s32 *, 4) = temp_a0;
+        temp_a0 = D_8009C5B0.unk0;
+        D_8009C5B0.unk0 = 3;
+        D_8009C5B0.unk8 = -1;
+        D_8009C5B0.unkC = 0;
+        D_8009C5B0.unk4 = temp_a0;
         TASK(arg0)->update = 0;
         D_800A7940.unk14 = 7;
         D_800A7940.unk4 = 1;
@@ -79,15 +186,3 @@ void func_801217C8(LogoObj_801217C8 *arg0) {
         return;
     }
 }
-
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80121874);
-
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80121A20);
-
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80121C4C);
-
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80121D94);
-
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80121ED4);
-
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80121F48);

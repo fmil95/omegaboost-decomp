@@ -1,0 +1,79 @@
+#include "common.h"
+#include "logo.h"
+
+/* Built with GCC 2.7.2, unlike the rest of the overlay (see the Makefile). */
+
+INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121874);
+
+INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121A20);
+
+void func_80121C4C(void) {
+    DrawEnv draw;
+    DispEnv disp;
+    DrStp stp;
+    Rect rect;
+    s32 i;
+    s32 mode;
+
+    ResetGraph(3);
+    StopCallback();
+    ResetGraph(0);
+    SetDefDrawEnv(&draw, 0, 0, 0x140, 0xF0);
+    SetDefDispEnv(&disp, 0, 0, 0x140, 0xF0);
+    if ((s32) GetVideoMode() == (mode = 1)) {
+        disp.screen.y = 0x11;
+    }
+    draw.isbg = mode;
+    draw.r0 = 0;
+    draw.g0 = 0;
+    draw.b0 = 0;
+    PutDrawEnv(&draw);
+    PutDispEnv(&disp);
+    stp.tag = 0x02000000;
+    stp.code[0] = 0xE6000002;
+    stp.code[1] = 0;
+    DrawPrim(&stp);
+    D_80122154 = 0xFFFF;
+    for (i = 0; i < 2; i++) {
+        rect.x = i + 0x50;
+        rect.h = 0xF;
+        rect.w = 0x10;
+        rect.y = i + 0x5C;
+        func_80121D94(D_80120320, &rect);
+        D_80122154 = 0x8000;
+    }
+    func_80121F48();
+    SetDispMask(1);
+    exit();
+}
+
+
+INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121D94);
+
+INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121ED4);
+
+void func_80121F48(void) {
+    PolyF4 poly;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    poly.tag = 0x05000000;
+    poly.color = 0x280000FF;
+    for (i = 0; i < 0x10; i++) {
+        for (j = 0; j < 4; j++) {
+            Dirs dirs = D_8012035C;
+            for (k = 0; k < 4; k++) {
+                s32 m = (k + 2) >> 2;
+                s32 n = i + (k & 1);
+                poly.xy[k] = ((dirs.dirs[j].y * D_80122124[0x10 - n][m] + 0x78) << 16) | (dirs.dirs[j].x * D_80122124[n][m] + 0xA0);
+            }
+            DrawPrim(&poly);
+        }
+    }
+    poly.xy[0] = 0x500070;
+    poly.xy[1] = 0x480078;
+    poly.xy[2] = 0xA800C8;
+    poly.xy[3] = 0xA000D0;
+    DrawPrim(&poly);
+}

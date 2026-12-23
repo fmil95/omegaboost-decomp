@@ -45,9 +45,6 @@ void func_80121B84(Obj24 *arg0) {
 INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80121C0C);
 
 void func_801223F8(void *arg0, Vec3 *arg1, Vec3 *arg2) {
-    s32 temp_a0;
-    s32 temp_a1;
-    s32 temp_v1;
     Obj4C *temp_v0;
 
     temp_v0 = func_8007A104(arg0, sizeof(Obj4C), func_80122508, func_80122610, 0);
@@ -83,7 +80,8 @@ void func_801223F8(void *arg0, Vec3 *arg1, Vec3 *arg2) {
 void func_80122508(Obj4C *arg0) {
     void *pos = &arg0->pos;
     void *box = &arg0->unk30;
-    Obj14 *list;
+    Obj20 *list;
+
     arg0->vel.x += arg0->accel.x;
     arg0->vel.y += arg0->accel.y;
     arg0->vel.z += arg0->accel.z;
@@ -104,7 +102,7 @@ void func_80122508(Obj4C *arg0) {
     }
     arg0->unk31 = 0;
     if (!(arg0->unk32 & 2)) {
-        list = D_800A7EF8;
+        list = &D_800A7EF8;
         arg0->unk3C = list->unk10;
         list->unk10 = box;
     }
@@ -124,7 +122,51 @@ INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80122678);
 
 INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80122B5C);
 
-INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80122FB0);
+void func_80122FB0(U2Body_80122FB0 *arg0) {
+    SVec4 sp10;
+    s32 state;
+    s32 i;
+    s32 size;
+    s32 far;
+
+    far = 0;
+    if (arg0->unk244 != 0) {
+        pushTranslateFar(&arg0->pos);
+        if (!isOutOfView(0x1000)) {
+            if (D_8009C010->t[2] > 0x16800) {
+                far = 1;
+                func_80072520(&arg0->unk22C);
+            } else {
+                func_80077CE0(D_8009C010, arg0->unk80);
+                pushRenderState();
+                setRenderColorSemi(0x80, 0x80, 0x80);
+                func_80066AD0(arg0);
+                func_80066AD0(&arg0->unk10);
+                popRenderState();
+            }
+        }
+        popMatrix();
+        for (i = 0; i < 5; i++) {
+            drawShadow(&arg0->shadows[i]);
+        }
+        state = arg0->unk338;
+        if ((state != 0) && (far == 0)) {
+            switch (state) {
+            case 1:
+                size = (getSine(arg0->unk33C) >> 5) + 0x800;
+                getVectorBehind(&sp10, size, arg0->unk5C, arg0->unk60);
+                size = ((s32) (getSine(arg0->unk33C) * 0x19) >> 0xC) + 0x200;
+                drawFlame(&arg0->unk74, &sp10, size);
+                break;
+            case 2:
+                size = (getSine(arg0->unk33C) >> 4) + 0x1000;
+                getVectorBehind(&sp10, size, arg0->unk5C, arg0->unk60);
+                size = ((s32) (getSine(arg0->unk33C) * 0x33) >> 0xC) + 0x400;
+                drawFlame(&arg0->unk74, &sp10, size);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/u2/nonmatchings/u2", func_8012356C);
 

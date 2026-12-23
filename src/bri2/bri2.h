@@ -7,6 +7,107 @@
 /* BRI2.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
 typedef struct {
+    /* 0x000 */ s16 unk0;
+    /* 0x002 */ s16 unk2;
+    /* 0x004 */ s32 unk4;
+    /* 0x008 */ u8 pad8[0x4];
+    /* 0x00C */ s32 unkC;
+    /* 0x010 */ s32 unk10;
+    /* 0x014 */ u8 pad14[0x4];
+    /* 0x018 */ s32 unk18;
+    /* 0x01C */ u8 pad1C[0x4];
+    /* 0x020 */ s32 unk20;
+} BRI2Body_801275DC;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10[5];
+} Bri2Body_80127EC8; /* size 0x24 */
+
+typedef struct {
+    /* 0x00 */ s32 x;
+    /* 0x04 */ s32 y;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ u8 r[3];
+    /* 0x13 */ u8 g[3];
+    /* 0x16 */ u8 b[3];
+} Bri2Body_80126F18; /* size 0x1C */
+
+typedef struct {
+    /* 0x00 */ s32 parts[4][6];
+    /* 0x60 */ s32 x;
+    /* 0x64 */ s32 y;
+    /* 0x68 */ s32 unk68;
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ s32 unk70;
+} Bri2Body_80129B90; /* size 0x74 */
+
+typedef struct {
+    /* 0x00 */ s32 parts[4][6];
+    /* 0x60 */ s32 x;
+    /* 0x64 */ s32 y;
+    /* 0x68 */ s32 unk68;
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ s32 unk70;
+} Bri2Body_8012A400; /* size 0x74 */
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8[4];
+    /* 0x18 */ s32 unk18[4];
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ u8 unk30;
+    /* 0x31 */ s8 unk31;
+    /* 0x32 */ s8 unk32;
+} Bri2Body_801263F0;
+
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 texturePage;
+    /* 0x08 */ s32 color0;
+    /* 0x0C */ s16 x0;
+    /* 0x0E */ s16 y0;
+    /* 0x10 */ s32 color1;
+    /* 0x14 */ s16 x1;
+    /* 0x16 */ s16 y1;
+    /* 0x18 */ s32 color2;
+    /* 0x1C */ s16 x2;
+    /* 0x1E */ s16 y2;
+    /* 0x20 */ s32 color3;
+    /* 0x24 */ s16 x3;
+    /* 0x26 */ s16 y3;
+} Bri2Gradient; /* size 0x28 */
+typedef struct {
+    s32 y;
+} Bri2ScratchY;
+typedef struct {
+    s32 y;
+    s32 state;
+} Bri2Body_80126A84;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 state;
+    /* 0x0C */ s32 timer;
+    /* 0x10 */ s8 colour[3];
+} Bri2Body_80126C14;
+typedef struct {
+    s16 *sine;
+} Bri2SineTable;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ s32 unk4;
+} Bri2Obj_80120E48; /* size 0x8? */
+
+typedef struct {
     /* 0x00 */ u16 unk0;
     /* 0x02 */ u16 unk2;
     /* 0x04 */ s32 unk4;
@@ -24,36 +125,49 @@ typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 unk8;
-    /* 0x09 */ s8 unk9;
-    /* 0x0A */ s8 unkA;
+    /* 0x09 */ u8 unk9;
+    /* 0x0A */ u8 unkA;
     /* 0x0B */ u8 padB[0x1];
     /* 0x0C */ s32 unkC;
 } Bri2Obj_8012783C; /* size 0x10 */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ u8 pad14[0x4];
-} Bri2Obj_8012648C; /* size 0x18 */
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
+    /* 0x04 */ void *unk4;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ void *unkC;
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
     /* 0x18 */ s32 unk18;
 } Bri2Obj_80122D90; /* size 0x1C */
 
 typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+} Bri2Obj_80127B90; /* size 0x20? */
+
+typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
-    /* 0x0C */ u16 unkC;
-    /* 0x0E */ u8 padE[0x2];
-    /* 0x10 */ u16 unk10;
-    /* 0x12 */ u8 pad12[0x2];
+    /* 0x0C */ u8 padC[0x4];
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+} Bri2Obj_80127D28; /* size 0x20? */
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
     /* 0x18 */ s32 unk18;
     /* 0x1C */ u8 pad1C[0x4];
@@ -71,19 +185,6 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
 } Bri2Obj_801273D0; /* size 0x24 */
-
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ u8 pad1C[0x4];
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-} Bri2Obj_801286F4; /* size 0x28 */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -134,18 +235,119 @@ typedef struct {
     /* 0x3C */ s32 unk3C;
 } Bri2Obj_801226A4; /* size 0x40 */
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ u8 padC[0x8];
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ u8 pad18[0x8];
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ u8 pad24[0x8];
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ u8 pad30[0x8];
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ u8 pad3C[0x8];
+    /* 0x44 */ s32 unk44;
+    /* 0x48 */ u8 pad48[0x8];
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ u8 pad54[0x8];
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ s32 unk64;
+    /* 0x68 */ s32 unk68;
+} Bri2Obj_801299DC; /* size 0x6C? */
+
+typedef struct {
+    s32 words[3];
+} Bri2Text;
+typedef struct {
+    s32 mode;
+    s32 color;
+    s32 size;
+} Bri2Prim;
+typedef struct {
+    /* 0x0 */ s32 state;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ u8 r;
+    /* 0x9 */ u8 g;
+    /* 0xA */ u8 b;
+} Bri2Caption; /* size 0xC */
+
+typedef struct {
+    /* 0x00 */ s32 accelX;
+    /* 0x04 */ s32 velX;
+    /* 0x08 */ s32 x;
+    /* 0x0C */ s32 accelY;
+    /* 0x10 */ s32 velY;
+    /* 0x14 */ s32 y;
+    /* 0x18 */ u8 pad18[0x8];
+    /* 0x20 */ s32 state;
+} Bri2Crosshair; /* size 0x24? */
+
+typedef struct {
+    s32 unk0;
+    s32 color;
+    s32 unk8;
+} Clip;
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad1;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad2;
+} PolyFT4; /* size 0x28 */
+
 extern s32 D_80120088;
+extern u8 D_8012034C[];
+extern u8 D_8012035C[];
+extern u8 D_8012036C[];
+extern u8 D_8012037C[];
+extern u8 D_80120800[];
+extern u8 D_8012080C[];
+extern u8 D_80120818[];
+extern u8 D_801208C0[];
+extern u8 D_801208CC[];
+extern u8 D_801208D8[];
+extern u8 D_80120A74[];
+extern u8 D_80120A80[];
+extern u8 D_80120B10[];
+extern u8 D_80120B1C[];
+extern u8 D_80120BC0[];
+extern u8 D_80120BCC[];
+extern u8 D_80120BD0[];
+extern u8 D_80120C74[];
+extern u8 D_80120D34[];
+extern u8 D_80120D3C[];
+extern u8 D_80120D40[];
+extern u8 D_80120D44[];
+extern u8 D_80120D7C[];
+extern u8 D_80120D88[];
+extern u8 D_80120D94[];
+extern u8 D_80120DA0[];
+extern u8 D_80120E3C[];
+extern Bri2Obj_80120E48 D_80120E48;
 extern u8 D_801211BC[];
 extern u8 D_801211C8[];
 extern u8 D_801211DC[];
 extern u8 D_801211F0[];
 extern u8 D_80121204[];
 extern u8 D_80121368[];
+extern Clip D_801213F8;
 extern u8 D_80121488[];
 extern u8 D_80121494[];
+extern s32 D_8012A494;
 
 void func_80121524(void);
-void func_80121584(s32 arg0);
+void func_80121584(void *arg0);
 extern void func_801215FC();
 extern void func_80121AA0();
 void func_80121CE4(void *arg0);
@@ -154,51 +356,70 @@ extern void func_80121E54();
 void func_8012269C(void);
 extern void func_801226A4();
 void func_80122C34(void *arg0);
-extern void func_80122CB4();
-void func_80122D90(void *arg0);
+void func_80122CB4(Bri2Obj_801226A4 *arg0);
+void func_80122D90(Bri2Obj_80122D90 *arg0);
 void func_80122F08(void *arg0, s32 arg1);
 void func_80122F68(void);
 void func_801258CC(void *arg0);
-void func_80125B20(void *arg0);
+void func_80125B20(Bri2Crosshair *arg0);
 void func_80125C54(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void func_8012648C();
-void func_801265DC(void *arg0);
+void func_80125CD0(void *arg0);
+s32 func_8012601C(void *arg0);
+void *func_801263F0(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_8012648C(Obj18_3 *arg0);
+void func_801265DC(Obj18_3 *arg0);
 void func_80126738(void *arg0, s32 arg1);
-extern void func_80126790();
-void func_801268D8(void *arg0);
+void func_80126790(Obj18_4 *arg0);
+void func_801268D8(Obj18_4 *arg0);
 void func_80126A2C(void *arg0, s32 arg1);
-void func_80126A84(void *arg0);
+void func_80126A84(Bri2Body_80126A84 *arg0);
 void func_80126B58(void *arg0, s32 arg1);
-void func_80126BA4(ObjC_8 *arg0);
-void func_80126FAC(void *arg0);
-void func_80127114(void *arg0, s32 arg1);
+void func_80126BA4(ObjC_10 *arg0);
+void func_80126C14(Bri2Body_80126C14 *arg0);
+void func_80126CEC(void *arg0);
+void *func_80126F18(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80126FAC(Callout *arg0);
+void *func_80127114(Obj28_4 *arg0, s32 arg1);
 void func_80127168(Obj10_4 *arg0);
-void func_801271D8(void *arg0);
-void func_80127340(void *arg0, s32 arg1);
+void func_801271D8(Callout *arg0);
+void *func_80127340(Obj28_4 *arg0, s32 arg1);
 void func_80127394(Obj10_4 *arg0);
-extern void func_801273D0();
-void func_801275DC(void *arg0);
-void func_801277A4(void *arg0, Bri2Obj_801277A4 *arg1, s32 arg2);
-extern void func_8012783C();
-void func_80127A10(void *arg0);
+void func_801273D0(Bri2Obj_801273D0 *arg0);
+void func_801275DC(BRI2Body_801275DC *arg0);
+void *func_801277A4(Bri2Obj_80122D90 *arg0, Bri2Obj_801277A4 *arg1, s32 arg2);
+void func_8012783C(Bri2Obj_8012783C *arg0);
+void func_80127A10(Bri2Caption *arg0);
 void func_80127B34(void *arg0, s32 arg1);
+void func_80127B90(Bri2Obj_80127B90 *arg0);
+void func_80127D28(Bri2Obj_80127D28 *arg0);
+void *func_80127EC8(Bri2Obj_80122D90 *arg0, s32 arg1);
+void func_80127F3C(s32 arg0, s32 arg1, s32 arg2);
+void func_80128000(s32 arg0, s32 arg1, s32 arg2);
+void func_801280C4(s32 arg0, s32 arg1, s32 arg2);
+void func_80128188(s32 arg0, s32 arg1, s32 arg2);
 void func_80128264(void *arg0);
-void func_80128534(void *arg0);
+void func_80128534(Bri2Obj_80128264 *arg0);
 void func_80128670(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void func_801286F4();
+void func_801286F4(Obj28_4 *arg0);
 extern void func_801289C4();
 void func_80128DD8(void *arg0, s32 arg1);
 void func_80128E3C(s32 *arg0);
 void func_80128F40(void *arg0, s32 arg1);
 void func_80128F84(Bri2Obj_80128F84 *arg0);
-void func_80129040(void *arg0);
+void func_80129040(Obj14_5 *arg0);
 extern void func_80129110();
-void func_80129580(void *arg0, Obj8_3 *arg1, s32 arg2, s32 arg3);
+void func_80129580(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3);
 void func_80129600(void *arg0, s32 arg1);
 void func_80129654(Obj10_4 *arg0);
 void func_80129690(Obj10_4 *arg0);
+void func_80129700(void *arg0);
+void func_801299DC(Bri2Body_80129B90 *arg0);
+void *func_80129B90(void *arg0, s32 arg1);
 void func_80129C1C(void *arg0);
 void func_80129D50(Bri2Obj_80129C1C *arg0);
 void func_80129E18(void *arg0, s32 arg1);
+void func_80129E78(void *arg0);
+s32 func_8012A1A4(void *arg0);
+void *func_8012A400(void *arg0, s32 arg1);
 
 #endif /* BRI2_H */

@@ -6,6 +6,28 @@
 
 /* U2.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
+typedef struct {
+    /* 0x000 */ u8 pad0[0x10];
+    /* 0x010 */ s32 unk10;
+    /* 0x014 */ u8 pad14[0x24];
+    /* 0x038 */ Vec3 pos;
+    /* 0x044 */ u8 pad44[0x18];
+    /* 0x05C */ u32 unk5C;
+    /* 0x060 */ u32 unk60;
+    /* 0x064 */ u8 pad64[0x10];
+    /* 0x074 */ Vec3 unk74;
+    /* 0x080 */ s32 unk80[8];
+    /* 0x0A0 */ u8 padA0[0x1C];
+    /* 0x0BC */ Shadow shadows[5];
+    /* 0x1FC */ u8 pad1FC[0x30];
+    /* 0x22C */ s32 unk22C;
+    /* 0x230 */ u8 pad230[0x14];
+    /* 0x244 */ s32 unk244;
+    /* 0x248 */ u8 pad248[0xF0];
+    /* 0x338 */ s32 unk338;
+    /* 0x33C */ u32 unk33C;
+} U2Body_80122FB0;
+
 extern s32 D_801206C8;
 extern u8 D_80120890[];
 extern u8 D_8012089C[];
@@ -22,6 +44,7 @@ void func_801223F8(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80122508(Obj4C *arg0);
 void func_80122610(s32 arg0);
 void func_80122678(void *arg0, void *arg1, s32 arg2);
+void func_80122FB0(U2Body_80122FB0 *arg0);
 void func_80126DE0(void *arg0);
 void func_80126E00(void *arg0);
 

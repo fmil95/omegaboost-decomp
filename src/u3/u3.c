@@ -38,7 +38,104 @@ INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80120D1C);
 void func_8012155C(void) {
 }
 
-INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80121564);
+void func_80121564(Obj8_2 *arg0, Vec3 *arg1) {
+    s32 temp2;
+    u32 temp1;
+    U3Obj_80121564 *t;
+    s32 i;
+    Vec3 *pos;
+    Vec3 sp18;
+    Vec3 *sp18_p;
+    u32 temp_a2;
+    void *temp_s0;
+    U3Obj_80121844 *temp_v0;
+
+    temp_v0 = func_8007A104(arg0, sizeof(U3Obj_80121844), func_80121844, func_80122A44, func_80122FF4);
+    temp_v0->unk0 = 1;
+    temp_s0 = &temp_v0->unk8C;
+    temp_v0->unk1 = 0;
+    temp_v0->unk4 = 0x64;
+    temp_v0->unk2 = 0;
+    temp_v0->unk3 = 0;
+    temp_v0->unk6 = 0;
+    temp_v0->unk8 = 0;
+    temp_v0->unkC = 0;
+    temp_v0->unk10 = temp_s0;
+    temp_v0->unk14 = 0x400;
+    temp_v0->unk18 = 1;
+    temp_v0->unk1C = 4;
+    temp_v0->unk1D = 0;
+    temp_v0->unk1E = 0;
+    temp_v0->unk1F = 0;
+    temp_v0->unk28 = 0;
+    temp_v0->unk2C = temp_s0;
+    temp_v0->unk30 = 0xA000;
+    temp_v0->unk34 = -0x424;
+    temp_v0->unk38 = 1;
+    temp_v0->unk3C = temp_v0;
+    temp_v0->unk44 = 0;
+    temp_v0->unk40 = 0;
+    temp_v0->unk48 = 0;
+    temp_v0->unk4C = 0;
+    temp_v0->unk54 = 1;
+    temp_v0->unk58 = 1;
+    func_80072A3C((u8 *) temp_v0 + 0x5C);
+    temp_v0->unk74 = 0;
+    temp_v0->unk78 = 0;
+    temp_v0->unk7C = 0;
+    temp_v0->unk80 = 0;
+    temp_v0->unk84 = 0;
+    temp_v0->unk88 = 0;
+    temp_v0->unk8C = (s32) (arg1->x + D_8009C064->unk34);
+    temp_v0->unk90 = (s32) (arg1->y + D_8009C064->unk38);
+    temp_v0->unk94 = (s32) (arg1->z + D_8009C064->unk3C);
+    temp_v0->unk98 = 0;
+    temp_v0->unk9C = 0;
+    temp_v0->unkA0 = 0;
+    temp_v0->unkA4 = 0;
+    temp_v0->unkA8 = 0;
+    temp_v0->unkAC = 0;
+    temp_v0->unkB0 = 0U;
+    temp_v0->unkB4 = 0U;
+    temp_v0->unkB8 = 0;
+    func_80078A9C(&temp_v0->unkB0, arg1, &D_8009C064->unk34);
+    sp18_p = &sp18;
+    func_8003B7A8((u8 *) temp_v0 + 0xBC, (s32) temp_s0, 0x1000);
+    func_8007897C(sp18_p, -0x480, temp_v0->unkB0, temp_v0->unkB4);
+    sp18.x += temp_v0->unk8C;
+    sp18.y += temp_v0->unk90;
+    sp18.z += temp_v0->unk94;
+    temp_v0->unk60 = &D_80120810;
+    temp_v0->unk64 = 5;
+    temp_v0->unk6C = 0;
+    temp_v0->unk70 = D_80120810.unk4;
+    temp_v0->unk72 = 0;
+    t = &temp_v0->unk60;
+    temp_v0->unk68 = func_8007A53C((5 << temp_v0->unk70) * 0xC);
+    pos = (Vec3 *) (sp18_p);
+    i = 0;
+    if (i < (temp_v0->unk64 << temp_v0->unk70)) {
+        do {
+            Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
+            p->x = pos->x;
+            temp2 = pos->y;
+            p->y = temp2;
+            temp1 = pos->z;
+            p->z = temp1;
+            i++;
+        } while (i < (t->unk4 << t->unk10));
+    }
+    temp_v0->unkD0 = 0;
+    temp_v0->unkCC = 5;
+    temp_v0->unkD4 = 0;
+    D_8009C05C += 1;
+    temp_v0->unkD8 = 0;
+    temp_a2 = (D_8009C020 * 0x5D588B65) + 1;
+    temp_v0->unkE0 = 0;
+    temp_v0->unkDC = (s32) ((temp_a2 >> 0x10) << 0x10);
+    D_8009C020 = temp_a2;
+    countSpawn();
+}
 
 INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80121844);
 
@@ -46,14 +143,70 @@ INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80121D60);
 
 INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80122474);
 
-INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80122A44);
+void func_80122A44(U3Obj_80121844 *arg0) {
+    s32 isFar = 0;
+    s32 visible = 0;
 
-INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80122EB8);
+    pushTranslateFar((Vec3 *) (&arg0->unk8C));
+    if (D_8009C010->t[2] > 0xA000) {
+        isFar = 1;
+        if (!isOutOfView(0x80)) {
+            func_80072520((u8 *) arg0 + 0x5C);
+        }
+    } else if (!isOutOfView(0x800)) {
+        rotateMatrix(&arg0->unkB0);
+        func_80068FEC(D_8009C03C + 0x10);
+        visible = 1;
+    }
+    popMatrix();
+    if (visible != 0 && arg0->unkD0 != 1 && (D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk40 > 0)) {
+        func_80065B0C(*(s32 **) &arg0->unk2C, (s32) ((u8 *) arg0 + 0x50));
+    }
+    if (isFar == 0) {
+        func_8004B9D8(&arg0->unk60, 0x18, **(s32 **) &arg0->unk60);
+    }
+}
+
+
+
+
+
+
+void func_80122EB8(Obj8_2 *arg0) {
+    Vec4 vel;
+    Vec4 rot;
+    Vec3 *p;
+
+    if (arg0->unk4 < 0x20) {
+        rot.x = ((nextRandom() >> 0x10) * 0xE39) + 0xF8E38E39;
+        rot.y = nextRandom();
+        rot.z = 0;
+        p = &vel;
+        func_8007897C(p, 0xB000, rot.x, rot.y);
+        func_80121564(arg0, p);
+        arg0->unk4++;
+        if (--arg0->unk0 < 0) {
+            TASK(arg0)->update = 0;
+            (*(s32 *) &D_8012358C) = 0;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
 
 void func_80122FB0(void *arg0) {
-    Obj8 *temp_v0;
+    Obj8_2 *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Obj8), func_80122EB8, 0, 0);
+    temp_v0 = func_8007A198(arg0, sizeof(Obj8_2), func_80122EB8, 0, 0);
     D_8012358C = temp_v0;
     temp_v0->unk0 = 0xC8;
     temp_v0->unk4 = 0;
@@ -77,16 +230,54 @@ void func_80122FF4(U3Obj_80122FF4 *arg0) {
 
 void func_8012306C(void) {
     if (D_8012358C != NULL) {
-        D_8012358C->unk4 = (s32) (D_8012358C->unk4 - 1);
+        *(s32 *) ((u8 *) D_8012358C + 0x4) = (s32) (*(s32 *) ((u8 *) D_8012358C + 0x4) - 1);
     }
 }
 
-INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80123098);
+void func_80123098(void *arg0, Vec3 *arg1, Obj8_4 *arg2, s16 arg3) {
+    s32 temp1;
+    Vec3 sp18;
+    Obj4C *temp_v0;
+
+    temp_v0 = func_8007A104(arg0, sizeof(Obj4C), func_801231E4, func_801232EC, 0);
+    temp_v0->unk30 = 1;
+    temp_v0->unk40 = (void *) (&temp_v0->pos);
+    temp_v0->unk31 = 0;
+    temp_v0->unk32 = 0;
+    temp_v0->unk33 = 0;
+    temp_v0->unk44 = 0x200;
+    temp_v0->unk34 = arg3;
+    temp_v0->unk36 = 0;
+    temp_v0->unk38 = 0;
+    temp_v0->unk3C = 0;
+    temp_v0->unk48 = 1;
+    temp_v0->accel.x = 0;
+    temp_v0->accel.y = 0;
+    temp_v0->accel.z = 0;
+    temp_v0->vel.x = 0;
+    temp_v0->vel.y = 0;
+    temp_v0->vel.z = 0;
+    temp_v0->pos.x = arg1->x;
+    temp_v0->pos.y = arg1->y;
+    temp1 = arg1->z;
+    temp_v0->pos.z = temp1;
+    func_8007A030((&temp_v0->unk24), -0x300, arg2->unk0, arg2->unk4);
+    if (D_800A7C34 != 0) {
+        func_8007897C(&sp18, 0x500000, arg2->unk0, arg2->unk4);
+    } else {
+        func_8007897C(&sp18, 0x355555, arg2->unk0, arg2->unk4);
+    }
+    temp_v0->vel.x = sp18.x;
+    temp_v0->vel.y = sp18.y;
+    temp_v0->vel.z = sp18.z;
+    temp_v0->unk2C = 0x3C;
+}
 
 void func_801231E4(Obj4C *arg0) {
     void *pos = &arg0->pos;
     void *box = &arg0->unk30;
-    Obj14 *list;
+    Obj20 *list;
+
     arg0->vel.x += arg0->accel.x;
     arg0->vel.y += arg0->accel.y;
     arg0->vel.z += arg0->accel.z;
@@ -107,19 +298,19 @@ void func_801231E4(Obj4C *arg0) {
     }
     arg0->unk31 = 0;
     if (!(arg0->unk32 & 2)) {
-        list = D_800A7EF8;
+        list = &D_800A7EF8;
         arg0->unk3C = list->unk10;
         list->unk10 = box;
     }
 }
 
-void func_801232EC(U3Obj_801232EC *arg0) {
+void func_801232EC(Obj4C *arg0) {
     Vec3 sp10;
 
-    sp10.x = arg0->unk18 + arg0->unk24;
-    sp10.y = arg0->unk1C + arg0->unk26;
-    sp10.z = arg0->unk20 + arg0->unk28;
-    func_800493BC(&arg0->unk18, &sp10, 0x80, 0x2E40C0C0);
+    sp10.x = arg0->pos.x + arg0->unk24;
+    sp10.y = arg0->pos.y + arg0->unk26;
+    sp10.z = arg0->pos.z + arg0->unk28;
+    func_800493BC(&arg0->pos, &sp10, 0x80, 0x2E40C0C0);
 }
 
 void func_8012334C(void *arg0) {
@@ -153,17 +344,17 @@ void func_801233AC(Obj1C *arg0) {
 
 void func_80123450(Obj1C *arg0) {
     Vec3 sp10;
-
     Vec3 *p = &sp10;
+
     func_8006F448(D_8009C03C + 0xF54, 0, 0, 0);
     func_80074B90(0x606878B0);
-    sp10.x = arg0->unk4 + FIELD(D_800A7D18, s32 *, 0);
-    sp10.y = arg0->unk8 + FIELD(D_800A7D18, s32 *, 4);
-    sp10.z = arg0->unkC + FIELD(D_800A7D18, s32 *, 8);
+    sp10.x = arg0->unk4 + D_800A7D18.unk0;
+    sp10.y = arg0->unk8 + D_800A7D18.unk4;
+    sp10.z = arg0->unkC + D_800A7D18.unk8;
     func_8005D88C(p, 0x3A4080FF, 0x3A000000, 0xC00);
-    sp10.x = arg0->unk10 + FIELD(D_800A7D18, s32 *, 0);
-    sp10.y = arg0->unk14 + FIELD(D_800A7D18, s32 *, 4);
-    sp10.z = arg0->unk18 + FIELD(D_800A7D18, s32 *, 8);
+    sp10.x = arg0->unk10 + D_800A7D18.unk0;
+    sp10.y = arg0->unk14 + D_800A7D18.unk4;
+    sp10.z = arg0->unk18 + D_800A7D18.unk8;
     func_8005D88C(p, 0x3A4080FF, 0x3A000000, 0xC00);
 }
 

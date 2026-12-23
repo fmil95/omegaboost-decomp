@@ -22,7 +22,7 @@ CPP         := cpp
 PYTHON      := .venv/bin/python
 
 GCC_VERSION ?= 2.8.1
-CC1         := tools/gcc-$(GCC_VERSION)/cc1
+CC1          = tools/gcc-$(GCC_VERSION)/cc1
 MASPSX      := $(PYTHON) tools/maspsx/maspsx.py
 # --disassemble-all also writes the asm of matched functions (asm/**/matchings), for reference only
 SPLAT       := $(PYTHON) -m splat split --disassemble-all
@@ -43,6 +43,10 @@ GVALUE      := 8
 CC_FLAGS     = -O2 -G$(GVALUE) -mips1 -mcpu=3000 -mgas -msoft-float -quiet -fgnu-linker -w
 AS_FLAGS    := -EL -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0 -Iinclude
 MASPSX_FLAGS = --aspsx-version=2.79 --expand-div $(if $(filter 0,$(GVALUE)),,-G$(GVALUE))
+# Jump tables of the overlays: see tools/jtbl_align.awk
+FIX_ALIGN    = $(if $(filter 0,$(GVALUE)),| awk -f tools/jtbl_align.awk)
+# GCC 2.7.2 leaves filling the delay slots to the assembler: see tools/fill_delay.awk
+FILL_DELAY   = $(if $(filter 2.7.2,$(GCC_VERSION)),| awk -f tools/fill_delay.awk )
 LD_FLAGS    := -EL --no-check-sections -nostdlib
 
 # ---- Targets ----
@@ -84,9 +88,10 @@ $(MAIN_ELF): $(MAIN_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt
 	    -T config/symbol_addrs_ld.txt -o $@
 
 # ---- Overlays (all load at 0x80120000) ----
+# (rodata_<offset>.rodata.s pieces are included by the .c files, see config/overlays/jump_tables.txt)
 define OVERLAY_template
 $(1)_C   := $$(shell find src/$(1) -name '*.c' 2>/dev/null)
-$(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/*matchings/*' 2>/dev/null)
+$(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/*matchings/*' -not -name 'rodata_*' 2>/dev/null)
 $(1)_O   := $$($(1)_C:%.c=$(BUILD_DIR)/%.c.o) $$($(1)_S:%.s=$(BUILD_DIR)/%.s.o)
 $(1)_BIN := $(BUILD_DIR)/$(call ovl_bin,$(1))
 
@@ -106,6 +111,9 @@ $(BUILD_DIR)/$(1).elf: $$($(1)_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt conf
 endef
 $(foreach o,$(OVERLAYS),$(eval $(call OVERLAY_template,$(o))))
 
+# The CD check at the end of LOGO.BIN was built with an older compiler than the rest of the game
+$(BUILD_DIR)/src/logo/cdcheck.c.o: GCC_VERSION := 2.7.2
+
 # ---- Splitting ----
 # splat writes the linker scripts and shared include/ files, so all splits run
 # sequentially behind one stamp (safe under make -j).
@@ -114,6 +122,8 @@ $(SPLIT_STAMP): config/scus_944.49.yaml $(OVL_CONFIGS) $(MAIN_SYMS_ABS) \
 	@mkdir -p $(BUILD_DIR)
 	$(SPLAT) config/scus_944.49.yaml
 	@for c in $(OVL_CONFIGS); do echo "$(SPLAT) $$c"; $(SPLAT) $$c > /dev/null || exit 1; done
+	@# the .align 3 lines are relative to the piece, but the .c files include it at another offset
+	@find asm -name 'rodata_*.rodata.s' -exec sed -i '/^\.align 3/d' {} +
 	@touch $@
 
 $(MAIN_SYMS_ABS): config/symbol_addrs.txt
@@ -140,11 +150,11 @@ progress:
 # ---- Compilation ----
 # (objects also depend on the headers next to their source, e.g. src/s2/s2.h)
 .SECONDEXPANSION:
-$(BUILD_DIR)/%.c.o: %.c $(wildcard include/*.h include/*.inc) $$(wildcard $$(dir $$*)*.h) | $(PSYQ_STAMP)
+$(BUILD_DIR)/%.c.o: %.c $(wildcard include/*.h include/*.inc) $$(wildcard $$(dir $$*)*.h) | $(PSYQ_STAMP) $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
-	$(CPP) $(CPP_FLAGS) $< | $(CC1) $(CC_FLAGS) | $(MASPSX) $(MASPSX_FLAGS) | $(AS) $(AS_FLAGS) -o $@
+	$(CPP) $(CPP_FLAGS) $< | $(CC1) $(CC_FLAGS) $(FIX_ALIGN) | $(MASPSX) $(MASPSX_FLAGS) | awk -f tools/cop2_delay.awk $(FILL_DELAY)| $(AS) $(AS_FLAGS) -o $@
 
-$(BUILD_DIR)/%.s.o: %.s
+$(BUILD_DIR)/%.s.o: %.s | $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
 	$(AS) $(AS_FLAGS) -o $@ $<
 

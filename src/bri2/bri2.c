@@ -6,7 +6,22 @@ void func_80121524(void) {
     setMainTask(func_80121584);
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80121584);
+static __inline__ void setFlag5CC(s32 v) {
+    D_8009C5CC = v;
+}
+
+void func_80121584(void *arg0) {
+    func_8008A8E0(0, 0);
+    func_8008A970(0);
+    func_8008AA18(0);
+    SetDispMask(0);
+    func_80074484(1);
+    func_800749D8();
+    SetDispMask(1);
+    setFlag5CC(1);
+    D_800A7A18 = 1;
+    func_80121CE4(arg0);
+}
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801215FC);
 
@@ -85,9 +100,97 @@ void func_80122C34(void *arg0) {
     temp_v0->unk34 = 0;
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80122CB4);
+void func_80122CB4(Bri2Obj_801226A4 *arg0) {
+    Obj10 *prim;
+    u8 *ot;
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80122D90);
+    switch (arg0->unk3C) {
+    case 1:
+        func_80074BE0(0x60404040);
+        break;
+    case 4:
+    case 5:
+        func_80074BE0(0x60000000);
+        break;
+    case 2:
+        func_80074BE0(0x60D0D0D0);
+        break;
+    case 3:
+        prim = D_8009C08C;
+        PACKET(prim, s32 *, 8) = 0x62202020;
+        PACKET(prim, s32 *, 0xC) = 0;
+        PACKET(prim, s32 *, 0x10) = 0x01E00280;
+        prim->unk4 = 0xE1000340;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x8C, prim, 4);
+        D_8009C08C = (u8 *) prim + 0x14;
+        break;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void func_80122D90(Bri2Obj_80122D90 *arg0) {
+    switch (arg0->unk18) {
+    case 0:
+        if (--arg0->unk14 <= 0) {
+            arg0->unk14 = 0;
+            arg0->unk18++;
+        }
+        break;
+    case 1:
+        if (--arg0->unk14 <= 0) {
+            arg0->unk0 = func_801277A4(arg0, D_8012034C, 0x30);
+            arg0->unk4 = func_801277A4(arg0, D_8012035C, 0x6C);
+            arg0->unk8 = func_801277A4(arg0, D_8012036C, 0xA8);
+            arg0->unkC = func_801277A4(arg0, D_8012037C, 0xE4);
+            func_80127EC8(arg0, 0);
+            arg0->unk14 = 0xEA24;
+            arg0->unk18++;
+            playSound(0, 1);
+        }
+        break;
+    case 2:
+        if (--arg0->unk14 <= 0) {
+            arg0->unk18++;
+        }
+        break;
+    case 3:
+        if (arg0 != 0) {
+            TASK(arg0)->update = 0;
+        }
+        break;
+    }
+}
+
+
+
+
 
 void func_80122F08(void *arg0, s32 arg1) {
     s32 *var_v1;
@@ -96,7 +199,7 @@ void func_80122F08(void *arg0, s32 arg1) {
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri2Obj_80122D90), func_80122D90, func_80122F68, 0);
     var_a0 = 3;
-    var_v1 = (u8 *) temp_v0 + 0xC;
+    var_v1 = &temp_v0->unkC;
     do {
         *var_v1 = 0;
         var_a0 -= 1;
@@ -120,12 +223,70 @@ INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80125034);
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801258CC);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80125B20);
+static __inline__ void drawCross(s32 x, s32 y) {
+    LineF2 *prim = (LineF2 *) D_8009C08C;
+
+    prim->x0 = x;
+    prim->y0 = 0;
+    prim->x1 = x;
+    prim->y1 = 0x1E0;
+    PACKET(prim, s32 *, 4) = 0x40208020;
+    {
+        u8 *ot = D_8009C058;
+        addPrimFast(ot + 0x74, prim, 3);
+    }
+    prim++;
+    x++;
+    prim->x0 = x;
+    prim->y0 = 0;
+    prim->x1 = x;
+    prim->y1 = 0x1E0;
+    PACKET(prim, s32 *, 4) = 0x40208020;
+    {
+        u8 *ot = D_8009C058;
+        addPrimFast(ot + 0x74, prim, 3);
+    }
+    prim++;
+    prim->x0 = 0;
+    prim->y0 = y;
+    prim->x1 = 0x280;
+    prim->y1 = y;
+    PACKET(prim, s32 *, 4) = 0x40208020;
+    {
+        u8 *ot = D_8009C058;
+        addPrimFast(ot + 0x74, prim, 3);
+    }
+    prim++;
+    y++;
+    prim->x0 = 0;
+    prim->y0 = y;
+    prim->x1 = 0x280;
+    prim->y1 = y;
+    PACKET(prim, s32 *, 4) = 0x40208020;
+    {
+        u8 *ot = D_8009C058;
+        addPrimFast(ot + 0x74, prim, 3);
+    }
+    prim++;
+    D_8009C08C = (u8 *) prim;
+}
+
+void func_80125B20(Bri2Crosshair *arg0) {
+    if (arg0->state >= 3) {
+        return;
+    }
+    if (arg0->state > 0 && arg0->x > 0 && arg0->y > 0) {
+        drawCross(arg0->x >> 12, arg0->y >> 12);
+    }
+}
+
+
+
 
 void func_80125C54(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Obj28 *temp_v0;
+    Obj28_2 *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Obj28), func_801258CC, func_80125B20, 0);
+    temp_v0 = func_8007A198(arg0, sizeof(Obj28_2), func_801258CC, func_80125B20, 0);
     temp_v0->unk0 = 0;
     temp_v0->unk4 = 0;
     temp_v0->unk8 = 0;
@@ -142,16 +303,143 @@ INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80125CD0);
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_8012601C);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801263F0);
+void *func_801263F0(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 i;
+    Bri2Body_801263F0 *obj;
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_8012648C);
+    obj = func_8007A198(arg0, sizeof(Bri2Body_801263F0), func_80125CD0, func_8012601C, 0);
+    for (i = 0; i < 4; i++) {
+        obj->unk8[i] = arg1;
+        obj->unk18[i] = arg2;
+    }
+    obj->unk0 = arg1;
+    obj->unk4 = arg2;
+    obj->unk30 = 0x80;
+    obj->unk31 = 0;
+    obj->unk32 = 0;
+    obj->unk28 = 0;
+    obj->unk2C = arg3;
+    return obj;
+}
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801265DC);
+
+
+
+
+
+
+
+
+
+
+
+
+
+RODATA("asm/bri2/data", rodata_2C8);
+
+void func_8012648C(Obj18_3 *arg0) {
+    switch (arg0->unk8) {
+    case 0:
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 6;
+            arg0->unk8++;
+        }
+        break;
+    case 1:
+        if (--arg0->unkC <= 0) {
+            arg0->unk8 = 3;
+            arg0->unkC = 0x3C;
+        }
+        break;
+    case 2:
+        arg0->unk14 = (0x3C - arg0->unkC) * 0x80 / 0x3C;
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0x3C;
+            arg0->unk8++;
+        }
+        break;
+    case 3:
+        arg0->unk14 = 0x80;
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0x3C;
+        }
+        break;
+    case 4:
+        arg0->unk14 = arg0->unkC * 0x80 / 0x3C;
+        if (--arg0->unkC <= 0) {
+            arg0->unk8 = 0;
+            arg0->unkC = arg0->unk10;
+        }
+        break;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static __inline__ void drawBar(void *p, s32 x, s32 y, s32 w, s16 h) {
+    func_80037114(p, (x << 0x10) | (y & 0xFFFF), (w << 0x10) | h, *(s32 *) ((u8 *) p + 0x4));
+}
+
+void func_801265DC(Obj18_3 *arg0) {
+    if (arg0->unk8 == 1) {
+        s32 t = 6 - arg0->unkC;
+        s32 y = 0x66 - t * 0x34 / 6;
+        s32 x = 0x18A - t * 0xE / 6;
+        s16 h = (0x66 - y) * 2;
+        s32 w = (0x18A - x) * 2;
+        drawBar(D_80120800, 0x188, y, 4, h);
+        drawBar(D_8012080C, x, y, w, h);
+    } else if (arg0->unk8 >= 2) {
+        if (arg0->unk8 < 5) {
+            Vec3 pos = *(Vec3 *) D_80120818;
+            func_80036F18(&pos, ((u16) arg0->unk4 << 0x10) | (u16) arg0->unk0, 1, arg0->unk14 | 0x64000000);
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void func_80126738(void *arg0, s32 arg1) {
-    Bri2Obj_8012648C *temp_v0;
+    Obj18_3 *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Bri2Obj_8012648C), func_8012648C, func_801265DC, 0);
+    temp_v0 = func_8007A198(arg0, sizeof(Obj18_3), func_8012648C, func_801265DC, 0);
     temp_v0->unk0 = 0x32;
     temp_v0->unk4 = 0x17C;
     temp_v0->unk8 = 0;
@@ -159,14 +447,108 @@ void func_80126738(void *arg0, s32 arg1) {
     temp_v0->unk10 = arg1;
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80126790);
+RODATA("asm/bri2/data", rodata_800);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801268D8);
+void func_80126790(Obj18_4 *arg0) {
+    switch (arg0->unk8) {
+    case 0:
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 6;
+            arg0->unk8++;
+        }
+        break;
+    case 1:
+        if (--arg0->unkC <= 0) {
+            arg0->unk8 = 3;
+            arg0->unkC = 0x3C;
+        }
+        break;
+    case 2:
+        arg0->unk14 = (0x3C - arg0->unkC) * 0x80 / 0x3C;
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0x1E;
+            arg0->unk8++;
+        }
+        break;
+    case 3:
+        arg0->unk14 = 0x80;
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0x3C;
+            arg0->unk8++;
+        }
+        break;
+    case 4:
+        arg0->unk14 = arg0->unkC * 0x80 / 0x3C;
+        if (--arg0->unkC <= 0) {
+            arg0->unk8 = 2;
+            arg0->unkC = 0x3C;
+        }
+        break;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void func_801268D8(Obj18_4 *arg0) {
+    if (arg0->unk8 == 1) {
+        s32 t = 6 - arg0->unkC;
+        s32 y = 0xEE - t * 0x44 / 6;
+        s32 x = 0x18A - t * 0xE / 6;
+        s16 h = (0xEE - y) * 2;
+        s32 w = (0x18A - x) * 2;
+        drawBar(D_801208C0, 0x188, y, 4, h);
+        drawBar(D_801208CC, x, y, w, h);
+    } else if (arg0->unk8 >= 2) {
+        if (arg0->unk8 < 5) {
+            Vec3 pos = *(Vec3 *) D_801208D8;
+            func_80036F18(&pos, ((u16) arg0->unk4 << 0x10) | (u16) arg0->unk0, 1, arg0->unk14 | 0x64000000);
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void func_80126A2C(void *arg0, s32 arg1) {
-    Obj18_2 *temp_v0;
+    Obj18_4 *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Obj18_2), func_80126790, func_801268D8, 0);
+    temp_v0 = func_8007A198(arg0, sizeof(Obj18_4), func_80126790, func_801268D8, 0);
     temp_v0->unk0 = 0xAA;
     temp_v0->unk4 = 0x17C;
     temp_v0->unk8 = 0;
@@ -174,18 +556,62 @@ void func_80126A2C(void *arg0, s32 arg1) {
     temp_v0->unk10 = arg1;
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80126A84);
+void func_80126A84(Bri2Body_80126A84 *arg0) {
+    Bri2Gradient *prim;
+    s32 color;
+    u8 *ot;
+
+    ((Bri2ScratchY *) 0x1F800000)->y = arg0->y;
+    ((Bri2ScratchY *) 0x1F800004)->y = arg0->y + 0x8C;
+    switch (arg0->state) {
+    case 0:
+        break;
+    case 1:
+        color = 0x3A303030;
+        prim = (Bri2Gradient *) D_8009C08C;
+        prim->texturePage = 0xE1000220;
+        prim->color0 = 0x3A000000;
+        prim->color1 = 0x3A000000;
+        prim->color2 = color;
+        prim->color3 = color;
+        prim->x0 = 0;
+        prim->x1 = 0x280;
+        prim->x2 = 0;
+        prim->x3 = 0x280;
+        prim->y0 = ((Bri2ScratchY *) 0x1F800000)->y;
+        prim->y1 = ((Bri2ScratchY *) 0x1F800000)->y;
+        prim->y2 = ((Bri2ScratchY *) 0x1F800004)->y;
+        prim->y3 = ((Bri2ScratchY *) 0x1F800004)->y;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x74, prim, 9);
+        D_8009C08C = (u8 *) (prim + 1);
+        break;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void func_80126B58(void *arg0, s32 arg1) {
-    ObjC_8 *temp_v0;
+    ObjC_10 *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(ObjC_8), func_80126BA4, func_80126A84, 0);
+    temp_v0 = func_8007A198(arg0, sizeof(ObjC_10), func_80126BA4, func_80126A84, 0);
     temp_v0->unk0 = -0x8C;
     temp_v0->unk4 = 0;
     temp_v0->unk8 = arg1;
 }
 
-void func_80126BA4(ObjC_8 *arg0) {
+void func_80126BA4(ObjC_10 *arg0) {
     s32 temp_v0;
     s32 temp_v1;
     s32 temp_v1_2;
@@ -212,28 +638,172 @@ void func_80126BA4(ObjC_8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80126C14);
+static __inline__ u16 sineAt(u32 angle) {
+    return ((Bri2SineTable *) 0x1F80039C)->sine[angle >> 0x13];
+}
+
+void func_80126C14(Bri2Body_80126C14 *arg0) {
+    s32 i;
+
+    switch (arg0->state) {
+    case 0:
+        if (--arg0->timer <= 0) {
+            arg0->timer = 0x5A;
+            arg0->state++;
+        }
+        break;
+    case 1:
+        for (i = 0; i < 3; i++) {
+            u16 v = sineAt(D_8012A494 - (i << 0x1D));
+            D_8012A494 += 0x02222222;
+            arg0->colour[i] = ((s16) v >> 0xC) * 0x7F - 0x80;
+        }
+        if (--arg0->timer <= 0) {
+            arg0->timer = 0x5A;
+        }
+        break;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80126CEC);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80126F18);
+static __inline__ void initGlow(Bri2Body_80126F18 *p, s32 x, s32 y, s32 n) {
+    s32 i;
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80126FAC);
+    p->x = x;
+    p->y = y;
+    for (i = 0; i < 3; i++) {
+        p->r[i] = 0x80;
+        p->g[i] = 0;
+        p->b[i] = 0;
+    }
+    p->unk8 = 0;
+    p->unkC = n;
+}
 
-void func_80127114(void *arg0, s32 arg1) {
+void *func_80126F18(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    Bri2Body_80126F18 *obj = func_8007A198(arg0, sizeof(Bri2Body_80126F18), func_80126C14, func_80126CEC, 0);
+
+    initGlow(obj, arg1, arg2, arg3);
+    return obj;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void func_80126FAC(Callout *arg0) {
+    LineF2 *prim;
+    u8 *ot;
+    s32 x;
+    s32 y;
+
+    if (arg0->state == 1 && func_800799AC(D_80120A74, &arg0->x0) != 0) {
+        arg0->x1 = arg0->x0 + 130;
+        arg0->y1 = arg0->y0 - 70;
+        func_8003D3B8();
+        func_8003D22C(5, 0);
+        x = arg0->x1 + 24;
+        y = arg0->y1 - 16;
+        func_8003D2EC(0x2020E0);
+        func_8003D194(x, y);
+        func_8003CAE0(D_80120A80);
+        func_8003D410();
+        prim = (LineF2 *) D_8009C08C;
+        prim->x0 = arg0->x0;
+        PACKET(prim, s16 *, 0xA) = arg0->y0;
+        PACKET(prim, s16 *, 0xC) = arg0->x1;
+        prim->y1 = arg0->y1;
+        PACKET(prim, s32 *, 4) = 0x40208020;
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x74, prim, 3);
+        }
+        prim++;
+        PACKET(prim, s16 *, 8) = arg0->x1;
+        PACKET(prim, s16 *, 0xA) = arg0->y1;
+        PACKET(prim, s16 *, 0xC) = arg0->x1 + 150;
+        D_8009C08C = (u8 *) prim;
+        prim->y1 = arg0->y1;
+        PACKET(prim, s32 *, 4) = 0x40208020;
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x74, prim, 3);
+        }
+        D_8009C08C = (u8 *) (prim + 1);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void *func_80127114(Obj28_4 *arg0, s32 arg1) {
     Obj10_4 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj10_4), func_80127168, func_80126FAC, 0);
     temp_v0->unk8 = 0;
     temp_v0->unkC = arg1;
-    temp_v0->unk0 = 0;
-    temp_v0->unk2 = 0;
-    temp_v0->unk4 = 0;
-    temp_v0->unk6 = 0;
+    *(s16 *) &temp_v0->unk0 = 0;
+    *(s16 *) ((u8 *) temp_v0 + 2) = 0;
+    *(s16 *) &temp_v0->unk4 = 0;
+    *(s16 *) ((u8 *) temp_v0 + 6) = 0;
+    return temp_v0;
 }
 
 void func_80127168(Obj10_4 *arg0) {
-    ObjC_7 *ptr;
+    SoundState *ptr;
     s32 temp_v0;
 
     if (arg0->unk8 == 0) {
@@ -241,26 +811,96 @@ void func_80127168(Obj10_4 *arg0) {
         arg0->unkC = temp_v0;
         if (temp_v0 <= 0) {
             arg0->unk8 = (s32) (arg0->unk8 + 1);
-            ptr = D_800A7C20;
-            if (ptr->unk8 == 0) {
-                func_8008B910((s32) ptr->unk6, 1, 0xD);
+            ptr = &D_800A7C20;
+            if (ptr->disabled == 0) {
+                func_8008B910((s32) ptr->bank, 1, 0xD);
             }
         }
     }
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801271D8);
+void func_801271D8(Callout *arg0) {
+    LineF2 *prim;
+    u8 *ot;
+    s32 x;
+    s32 y;
 
-void func_80127340(void *arg0, s32 arg1) {
+    if (arg0->state == 1 && func_800799AC(D_80120B10, &arg0->x0) != 0) {
+        arg0->x1 = arg0->x0 + 130;
+        arg0->y1 = arg0->y0 - 70;
+        func_8003D3B8();
+        func_8003D22C(5, 0);
+        x = arg0->x1 + 24;
+        y = arg0->y1 - 16;
+        func_8003D2EC(0x2020E0);
+        func_8003D194(x, y);
+        func_8003CAE0(D_80120B1C);
+        func_8003D410();
+        prim = (LineF2 *) D_8009C08C;
+        prim->x0 = arg0->x0;
+        PACKET(prim, s16 *, 0xA) = arg0->y0;
+        PACKET(prim, s16 *, 0xC) = arg0->x1;
+        prim->y1 = arg0->y1;
+        PACKET(prim, s32 *, 4) = 0x40208020;
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x74, prim, 3);
+        }
+        prim++;
+        PACKET(prim, s16 *, 8) = arg0->x1;
+        PACKET(prim, s16 *, 0xA) = arg0->y1;
+        PACKET(prim, s16 *, 0xC) = arg0->x1 + 150;
+        D_8009C08C = (u8 *) prim;
+        prim->y1 = arg0->y1;
+        PACKET(prim, s32 *, 4) = 0x40208020;
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x74, prim, 3);
+        }
+        D_8009C08C = (u8 *) (prim + 1);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void *func_80127340(Obj28_4 *arg0, s32 arg1) {
     Obj10_4 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj10_4), func_80127394, func_801271D8, 0);
     temp_v0->unk8 = 0;
     temp_v0->unkC = arg1;
-    temp_v0->unk0 = 0;
-    temp_v0->unk2 = 0;
-    temp_v0->unk4 = 0;
-    temp_v0->unk6 = 0;
+    *(s16 *) &temp_v0->unk0 = 0;
+    *(s16 *) ((u8 *) temp_v0 + 2) = 0;
+    *(s16 *) &temp_v0->unk4 = 0;
+    *(s16 *) ((u8 *) temp_v0 + 6) = 0;
+    return temp_v0;
 }
 
 void func_80127394(Obj10_4 *arg0) {
@@ -275,11 +915,144 @@ void func_80127394(Obj10_4 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801273D0);
+RODATA("asm/bri2/data", rodata_8C0);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801275DC);
+void func_801273D0(Bri2Obj_801273D0 *arg0) {
+    switch (arg0->unk10) {
+    case 0:
+        if (--arg0->unk14 <= 0) {
+            arg0->unk14 = 0x1E;
+            arg0->unk10++;
+            playSound(1, 4);
+        }
+        break;
+    case 1:
+        arg0->unk18 = arg0->unk8 * (0x1E - arg0->unk14) / 30;
+        if (--arg0->unk14 <= 0) {
+            arg0->unk14 = 0xC;
+            arg0->unk10++;
+            if (arg0->unkC == 1) {
+                playSound(1, 5);
+            } else {
+                playSound(1, 6);
+                playSound(0, 2);
+            }
+        }
+        break;
+    case 2:
+        arg0->unk18 = arg0->unk8;
+        if (--arg0->unk14 <= 0) {
+            arg0->unk14 = 0xC;
+            arg0->unk20 = 0x80;
+            arg0->unk10++;
+        }
+        break;
+    case 3:
+        if (--arg0->unk14 <= 0) {
+            arg0->unk20 = 0xE0;
+            arg0->unk14 = 0xC;
+            arg0->unk10++;
+        }
+        break;
+    case 4:
+        if (--arg0->unk14 <= 0) {
+            arg0->unk20 = 0x80;
+            arg0->unk10 = 3;
+            arg0->unk14 = 0xC;
+        }
+        break;
+    }
+}
 
-void func_801277A4(void *arg0, Bri2Obj_801277A4 *arg1, s32 arg2) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static __inline__ void setText(s32 x, s32 y, s32 color) {
+    func_8003D2EC(color);
+    func_8003D194(x, y);
+}
+
+void func_801275DC(BRI2Body_801275DC *arg0) {
+    s32 state = arg0->unk10;
+
+    if (state == 1) {
+        func_8003D3B8();
+        func_8003D22C(4, 0);
+        setText(arg0->unk0 + 0x78, arg0->unk2, 0xE0E0E0);
+        func_8003CAE0(D_80120BC0, arg0->unk4, arg0->unk18);
+        func_8003D410();
+    } else if (state >= 2) {
+        if (state >= 5) {
+            return;
+        }
+        if (arg0->unkC == 1) {
+            func_8003D3B8();
+            func_8003D22C(4, 0);
+            setText(arg0->unk0 + 0x78, arg0->unk2, 0x20E020);
+            func_8003CAE0(D_80120BC0, arg0->unk4, arg0->unk18);
+            func_8003D22C(5, 0);
+            setText(arg0->unk0 + 0x118, arg0->unk2, 0x20E020);
+            func_8003CAE0(D_80120BCC);
+        } else {
+            func_8003D3B8();
+            func_8003D22C(4, 0);
+            setText(arg0->unk0 + 0x78, arg0->unk2, arg0->unk20);
+            func_8003CAE0(D_80120BC0, arg0->unk4, arg0->unk18);
+            func_8003D22C(5, 0);
+            setText(arg0->unk0 + 0x118, arg0->unk2, arg0->unk20);
+            func_8003CAE0(D_80120BD0);
+        }
+        func_8003D410();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void *func_801277A4(Bri2Obj_80122D90 *arg0, Bri2Obj_801277A4 *arg1, s32 arg2) {
     Bri2Obj_801273D0 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri2Obj_801273D0), func_801273D0, func_801275DC, 0);
@@ -293,11 +1066,111 @@ void func_801277A4(void *arg0, Bri2Obj_801277A4 *arg1, s32 arg2) {
     temp_v0->unk18 = 0;
     temp_v0->unk1C = 0;
     temp_v0->unk20 = 0xE0;
+    return temp_v0;
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_8012783C);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80127A10);
+
+
+
+RODATA("asm/bri2/data", rodata_BC0);
+
+void func_8012783C(Bri2Obj_8012783C *arg0) {
+    switch (arg0->unk0) {
+    case 0:
+        if (--arg0->unk4 <= 0) {
+            arg0->unk4 = 0x1E;
+            arg0->unk0++;
+        }
+        break;
+    case 1:
+        arg0->unk8 = arg0->unk4 * 0x70 / 30;
+        arg0->unk9 = arg0->unk4 * 0x70 / 30;
+        arg0->unkA = arg0->unk4 * 0x70 / 30;
+        if (--arg0->unk4 <= 0) {
+            arg0->unk4 = 0x3C;
+            arg0->unk0++;
+            playSound(0, 0);
+            arg0->unk8 = 0x80;
+        }
+        break;
+    case 2:
+        if (--arg0->unk4 <= 0) {
+            arg0->unk4 = 0x1E;
+            arg0->unk0++;
+        }
+        break;
+    case 3:
+        arg0->unk8 = arg0->unk4 * 0x80 / 30;
+        if (--arg0->unk4 <= 0) {
+            arg0->unk0++;
+        }
+        break;
+    case 4:
+        if (arg0 != NULL) {
+            TASK(arg0)->update = 0;
+        }
+        break;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static __inline__ u32 rgbPrim(u8 r, u8 g, u8 b, u32 code) {
+    return (b << 0x10) | ((g << 8) | code) | r;
+}
+
+void func_80127A10(Bri2Caption *arg0) {
+    if (arg0->state == 1) {
+        Bri2Prim copy;
+        Bri2Prim prim;
+        prim.mode = 0xE1000220;
+        prim.color = rgbPrim(arg0->r, arg0->g, arg0->b, 0x62000000);
+        prim.size = 2;
+        copy = prim;
+        func_80037114(&copy, 0, 0x01E00280, copy.color);
+        *(Bri2Text *) &prim = *(Bri2Text *) D_80120C74;
+        func_80036F18(&prim, 0xF00110, 1, 0x66000080);
+    } else if (arg0->state >= 2) {
+        if (arg0->state < 4) {
+            Bri2Text name;
+            name = *(Bri2Text *) D_80120C74;
+            func_80036F18(&name, 0xF00110, 1, arg0->r | 0x66000000);
+        }
+    }
+}
+
+
+
+
+
+
+
 
 void func_80127B34(void *arg0, s32 arg1) {
     Bri2Obj_8012783C *temp_v0;
@@ -311,23 +1184,445 @@ void func_80127B34(void *arg0, s32 arg1) {
     temp_v0->unkC = 1;
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80127B90);
+RODATA("asm/bri2/data", rodata_C74);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80127D28);
+void func_80127B90(Bri2Obj_80127B90 *arg0) {
+    switch (arg0->unk8) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0xC;
+            arg0->unk8++;
+        }
+        break;
+    case 4:
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0x1E;
+            arg0->unk8++;
+        }
+        break;
+    case 5:
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0x3C;
+            arg0->unk10 = 3;
+            arg0->unk8++;
+        }
+        break;
+    case 6:
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0x3C;
+            arg0->unk14 = 3;
+            arg0->unk8++;
+        }
+        break;
+    case 7:
+        if (--arg0->unkC <= 0) {
+            arg0->unk8 = 9;
+            arg0->unkC = 0x3C;
+            arg0->unk18 = 3;
+        }
+        break;
+    case 8:
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0x3C;
+            arg0->unk1C = 1;
+            arg0->unk8++;
+        }
+        break;
+    case 9:
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0xC;
+            arg0->unk1C = 2;
+            arg0->unk8++;
+        }
+        break;
+    case 10:
+        if (--arg0->unkC <= 0) {
+            arg0->unk8 = 9;
+            arg0->unkC = 0xC;
+            arg0->unk1C = 1;
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80127EC8);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80127F3C);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80128000);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801280C4);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80128188);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+RODATA("asm/bri2/data", rodata_D34);
+
+void func_80127D28(Bri2Obj_80127D28 *arg0) {
+    func_8003D3B8();
+    func_8003D22C(5, 0);
+    func_8003D2EC(0xE0E0E0);
+    func_8003D194(0x87, 0x7D);
+    func_8003CAE0(D_80120D34);
+    func_8003D2EC(0xE0E0E0);
+    func_8003D194(0x138, 0x7D);
+    func_8003CAE0(D_80120D3C);
+    func_8003D2EC(0xE0E0E0);
+    func_8003D194(0x186, 0x7D);
+    func_8003CAE0(D_80120D40);
+    func_8003D2EC(0xE0E0E0);
+    func_8003D194(0x1C7, 0x7D);
+    func_8003CAE0(D_80120D44);
+    func_8003D410();
+    switch (arg0->unk8) {
+    case 0:
+        break;
+    case 4:
+        func_80128188(arg0->unk0, arg0->unk4 + 0x5A, arg0->unk1C);
+    case 3:
+        func_801280C4(arg0->unk0, arg0->unk4 + 0x3C, arg0->unk18);
+    case 2:
+        func_80128000(arg0->unk0, arg0->unk4 + 0x1E, arg0->unk14);
+    case 1:
+        func_80127F3C(arg0->unk0, arg0->unk4, arg0->unk10);
+        break;
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        func_80127F3C(arg0->unk0, arg0->unk4, arg0->unk10);
+        func_80128000(arg0->unk0, arg0->unk4 + 0x1E, arg0->unk14);
+        func_801280C4(arg0->unk0, arg0->unk4 + 0x3C, arg0->unk18);
+        func_80128188(arg0->unk0, arg0->unk4 + 0x5A, arg0->unk1C);
+        break;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static __inline__ void initBox(Bri2Body_80127EC8 *p, s32 n) {
+    s32 i;
+
+    p->unk0 = 0x78;
+    p->unk4 = 0x94;
+    p->unk8 = 0;
+    p->unkC = n;
+    for (i = 4; i >= 0; i--) {
+        p->unk10[i] = 0;
+    }
+}
+
+void *func_80127EC8(Bri2Obj_80122D90 *arg0, s32 arg1) {
+    Bri2Body_80127EC8 *obj = func_8007A198(arg0, sizeof(Bri2Body_80127EC8), func_80127B90, func_80127D28, 0);
+
+    initBox(obj, arg1);
+    return obj;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static __inline__ void drawSprite(void *def, s16 x, s16 y, s32 arg3, s32 color) {
+    func_80036F18(def, (y << 0x10) | (x & 0xFFFF), arg3, color);
+}
+
+void func_80127F3C(s32 arg0, s32 arg1, s32 arg2) {
+    struct { u8 r, g, b; } color;
+    switch (arg2) {
+    case 0:
+        color.r = 0x80;
+        color.g = 0x80;
+        color.b = 0x80;
+        break;
+    case 1:
+        color.r = 0x80;
+        color.g = 0;
+        color.b = 0;
+        break;
+    case 3:
+        color.r = 0;
+        color.g = 0x80;
+        color.b = 0;
+        break;
+    }
+    drawSprite(D_80120D7C, arg0, arg1, 1, (color.b << 0x10) | 0x64000000 | (color.g << 8) | color.r);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void func_80128000(s32 arg0, s32 arg1, s32 arg2) {
+    struct { u8 r, g, b; } color;
+    switch (arg2) {
+    case 0:
+        color.r = 0x80;
+        color.g = 0x80;
+        color.b = 0x80;
+        break;
+    case 1:
+        color.r = 0x80;
+        color.g = 0;
+        color.b = 0;
+        break;
+    case 3:
+        color.r = 0;
+        color.g = 0x80;
+        color.b = 0;
+        break;
+    }
+    drawSprite(D_80120D88, arg0, arg1, 1, (color.b << 0x10) | 0x64000000 | (color.g << 8) | color.r);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void func_801280C4(s32 arg0, s32 arg1, s32 arg2) {
+    struct { u8 r, g, b; } color;
+    switch (arg2) {
+    case 0:
+        color.r = 0x80;
+        color.g = 0x80;
+        color.b = 0x80;
+        break;
+    case 1:
+        color.r = 0x80;
+        color.g = 0;
+        color.b = 0;
+        break;
+    case 3:
+        color.r = 0;
+        color.g = 0x80;
+        color.b = 0;
+        break;
+    }
+    drawSprite(D_80120D94, arg0, arg1, 1, (color.b << 0x10) | 0x64000000 | (color.g << 8) | color.r);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void func_80128188(s32 arg0, s32 arg1, s32 arg2) {
+    struct { u8 r, g, b; } color;
+    switch (arg2) {
+    case 0:
+        color.r = 0x80;
+        color.g = 0x80;
+        color.b = 0x80;
+        break;
+    case 1:
+        color.r = 0x80;
+        color.g = 0;
+        color.b = 0;
+        break;
+    case 2:
+        color.r = 0xE0;
+        color.g = 0;
+        color.b = 0;
+        break;
+    case 3:
+        color.r = 0;
+        color.g = 0x80;
+        color.b = 0;
+        break;
+    }
+    drawSprite(D_80120DA0, arg0, arg1, 1, (color.b << 0x10) | 0x64000000 | (color.g << 8) | color.r);
+}
+
+
+
+
+
+
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80128264);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80128534);
+static __inline__ s32 packSize(s16 w, s32 h) {
+    return (h << 0x10) | w;
+}
+
+static __inline__ s32 packPos(u16 x, s32 y) {
+    return x | (y << 0x10);
+}
+
+static __inline__ void fillBox(void *box, s32 color, s32 mode) {
+    u16 y = *(u16 *) ((u8 *) box + 0x10);
+    u16 x = *(u16 *) box;
+
+    func_80037080(packPos(x, y), packSize(*(u16 *) ((u8 *) box + 0x4) - x, *(u16 *) ((u8 *) box + 0x18) - y), color, mode);
+}
+
+static __inline__ void drawInBox(void *box, u8 *image) {
+    u16 y = *(u16 *) ((u8 *) box + 0x10);
+    u16 x = *(u16 *) box;
+
+    func_80037114(image, packPos(x, y), packSize(*(u16 *) ((u8 *) box + 0x4) - x, *(u16 *) ((u8 *) box + 0x18) - y), *(s32 *) ((u8 *) image + 0x4));
+}
+
+void func_80128534(Bri2Obj_80128264 *arg0) {
+    switch (arg0->unk28) {
+    case 1:
+        fillBox(arg0, 0x4C008000, 2);
+        break;
+    case 2:
+        fillBox(arg0, 0x4C008000, 2);
+        drawInBox(arg0, D_80120E3C);
+        break;
+    case 3:
+        func_80037114(&D_80120E48, 0, 0x01E00280, D_80120E48.unk4);
+        break;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
 void func_80128670(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     Bri2Obj_80128264 *temp_v0;
@@ -347,14 +1642,124 @@ void func_80128670(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_v0->unk2C = arg3;
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801286F4);
+RODATA("asm/bri2/data", rodata_D7C);
+
+void func_801286F4(Obj28_4 *arg0) {
+    switch (arg0->unk4) {
+    case 0:
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0xC;
+            arg0->unk4++;
+            arg0->unk24 = func_80127340(arg0, 0);
+        }
+        break;
+    case 1:
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0xB4;
+            arg0->unk4++;
+        }
+        break;
+    case 2:
+        arg0->unk0 = 0;
+        if (--arg0->unkC <= 0) {
+            playSound(0, 4);
+            arg0->unkC = 0x78;
+            arg0->unk4++;
+            if (arg0->unk24 != NULL) {
+                TASK(arg0->unk24)->update = 0;
+            }
+            arg0->unk20 = func_80127114(arg0, 0);
+        }
+        if (--arg0->unk10 <= 0) {
+            arg0->unk10 = 0x1E;
+            arg0->unk0 = 1;
+            arg0->unk14++;
+            playSound(1, 0xC);
+        }
+        break;
+    case 3:
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0x3C;
+            arg0->unk4++;
+        }
+        break;
+    case 4:
+        if (--arg0->unkC <= 0) {
+            if (arg0 != NULL) {
+                TASK(arg0)->update = 0;
+            }
+        }
+        break;
+    }
+    switch (arg0->unk8) {
+    case 0:
+        if (--arg0->unk18 <= 0) {
+            arg0->unk10 = 3;
+            arg0->unk8++;
+            playSound(1, 5);
+        }
+        break;
+    case 1:
+        if (--arg0->unk18 <= 0) {
+            arg0->unk10 = 3;
+            arg0->unk8++;
+        }
+        break;
+    case 2:
+        if (--arg0->unk18 <= 0) {
+            arg0->unk10 = 3;
+            arg0->unk8++;
+        }
+        break;
+    case 3:
+        if (--arg0->unk18 <= 0) {
+            arg0->unk10 = 3;
+            arg0->unk8++;
+        }
+        break;
+    case 4:
+        if (arg0->unk4 == 3) {
+            arg0->unk8++;
+        }
+        break;
+    case 5:
+        break;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801289C4);
 
 void func_80128DD8(void *arg0, s32 arg1) {
-    Bri2Obj_801286F4 *temp_v0;
+    Obj28_4 *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Bri2Obj_801286F4), func_801286F4, func_801289C4, 0);
+    temp_v0 = func_8007A198(arg0, sizeof(Obj28_4), func_801286F4, func_801289C4, 0);
     temp_v0->unk4 = 0;
     temp_v0->unkC = arg1;
     temp_v0->unk10 = 0x1E;
@@ -423,11 +1828,64 @@ void func_80128F84(Bri2Obj_80128F84 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80129040);
+void func_80129040(Obj14_5 *arg0) {
+    switch (arg0->unk10) {
+    case 0:
+        if (--arg0->unkC <= 0) {
+            arg0->unkC = 0x3C;
+            arg0->unk10++;
+        }
+        break;
+    case 1:
+        if (--arg0->unkC <= 0) {
+            arg0->unk10++;
+        }
+        break;
+    case 2:
+        if (--arg0->unkC <= 0) {
+            arg0->unk10++;
+        }
+        break;
+    case 3:
+        if (--arg0->unkC <= 0) {
+            arg0->unk10 = 1;
+        }
+        break;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80129110);
 
-void func_80129580(void *arg0, Obj8_3 *arg1, s32 arg2, s32 arg3) {
+void func_80129580(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3) {
     Obj14_5 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj14_5), func_80129040, func_80129110, 0);
@@ -443,8 +1901,8 @@ void func_80129600(void *arg0, s32 arg1) {
     Obj10_4 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj10_4), func_80129654, func_80129690, 0);
-    FIELD(temp_v0, s32 *, 0) = 0x32;
-    FIELD(temp_v0, s32 *, 4) = 0x14;
+    temp_v0->unk0 = 0x32;
+    temp_v0->unk4 = 0x14;
     temp_v0->unk8 = 0;
     temp_v0->unkC = arg1;
 }
@@ -467,7 +1925,7 @@ void func_80129690(Obj10_4 *arg0) {
         break;
     case 1: {
         Vec3 sp10 = *(Vec3 *) D_80121368;
-        func_80036F18(&sp10, (*(u16 *) &arg0->unk4 << 0x10) | *(u16 *) &arg0->unk0, 1, 0x64808080);
+        func_80036F18(&sp10, ((u16) arg0->unk4 << 0x10) | (u16) arg0->unk0, 1, 0x64808080);
         break;
     }
     }
@@ -475,9 +1933,94 @@ void func_80129690(Obj10_4 *arg0) {
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80129700);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801299DC);
+static __inline__ s32 offset(s32 v, s32 k) {
+    return (v >> 12) + k;
+}
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80129B90);
+void func_801299DC(Bri2Body_80129B90 *arg0) {
+    PolyFT4 *prim;
+    u8 *ot;
+
+    if (arg0->unk68 == 2) {
+        Clip clip = D_801213F8;
+        func_80037114(&clip, 0, 0x1E00280, clip.color);
+    }
+    if (arg0->unk68 == 0) {
+        return;
+    }
+    if (arg0->unk68 < 0) {
+        return;
+    }
+    if (arg0->unk68 < 4) {
+        prim = (PolyFT4 *) D_8009C08C;
+        prim->r = 0x40;
+        prim->g = 0;
+        prim->b = 0;
+        prim->code = 0x2E;
+        prim->x0 = arg0->x - (arg0->parts[0][5] >> 12);
+        prim->y0 = arg0->y - (arg0->parts[0][2] >> 12);
+        prim->x1 = arg0->x + offset(arg0->parts[1][5], 0x60);
+        prim->y1 = arg0->y - (arg0->parts[1][2] >> 12);
+        prim->x2 = arg0->x - (arg0->parts[2][5] >> 12);
+        prim->y2 = arg0->y + offset(arg0->parts[2][2], 0x1B);
+        prim->x3 = arg0->x + offset(arg0->parts[3][5], 0x60);
+        prim->y3 = arg0->y + offset(arg0->parts[3][2], 0x1B);
+        prim->u0 = 0;
+        prim->v0 = 0x8D;
+        prim->clut = 0x7F3B;
+        prim->u1 = 0x60;
+        prim->v1 = 0x8D;
+        prim->tpage = 0x3D;
+        prim->u2 = 0;
+        prim->v2 = 0xA8;
+        prim->u3 = 0x60;
+        prim->v3 = 0xA8;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x74, prim, 9);
+        D_8009C08C = (u8 *) (prim + 1);
+    }
+}
+
+
+
+
+static __inline__ void initParts(Bri2Body_80129B90 *p, s32 n) {
+    s32 i;
+
+    p->x = 0x110;
+    p->y = 0xF0;
+    p->unk68 = 0;
+    p->unk6C = n;
+    for (i = 0; i < 4; i++) {
+        p->parts[i][0] = 0;
+        p->parts[i][1] = 0;
+        p->parts[i][2] = 0;
+        p->parts[i][3] = 0;
+        p->parts[i][4] = 0;
+        p->parts[i][5] = 0;
+    }
+}
+
+void *func_80129B90(void *arg0, s32 arg1) {
+    Bri2Body_80129B90 *obj = func_8007A198(arg0, sizeof(Bri2Body_80129B90), func_80129700, func_801299DC, 0);
+
+    initParts(obj, arg1);
+    return obj;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80129C1C);
 
@@ -487,9 +2030,9 @@ void func_80129D50(Bri2Obj_80129C1C *arg0) {
 
     if (arg0->unk14 == 1) {
         sp10 = *(Vec3 *) D_80121488;
-        func_80036F18(&sp10, ((arg0->unk10 - ((s32) arg0->unk8 >> 0xC)) << 0x10) | arg0->unkC, 1, 0x64000080);
+        func_80036F18(&sp10, (((u16) arg0->unk10 - ((s32) arg0->unk8 >> 0xC)) << 0x10) | (u16) arg0->unkC, 1, 0x64000080);
         sp20 = *(Vec3 *) D_80121494;
-        func_80036F18(&sp20, ((arg0->unk10 - ((s32) arg0->unk8 >> 0xC)) << 0x10) | 0xAA, 1, 0x64000080);
+        func_80036F18(&sp20, (((u16) arg0->unk10 - ((s32) arg0->unk8 >> 0xC)) << 0x10) | 0xAA, 1, 0x64000080);
     }
 }
 
@@ -497,8 +2040,8 @@ void func_80129E18(void *arg0, s32 arg1) {
     Bri2Obj_80129C1C *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri2Obj_80129C1C), func_80129C1C, func_80129D50, 0);
-    FIELD(temp_v0, s32 *, 0xC) = 0x32;
-    FIELD(temp_v0, s32 *, 0x10) = 0x17C;
+    temp_v0->unkC = 0x32;
+    temp_v0->unk10 = 0x17C;
     temp_v0->unk14 = 0;
     temp_v0->unk18 = arg1;
     temp_v0->unk0 = 0;
@@ -510,4 +2053,28 @@ INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80129E78);
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_8012A1A4);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_8012A400);
+static __inline__ void initPartsB(Bri2Body_8012A400 *p, s32 n) {
+    s32 i;
+
+    p->x = 0x32;
+    p->y = 0x17C;
+    p->unk68 = 0;
+    p->unk6C = n;
+    for (i = 0; i < 4; i++) {
+        p->parts[i][0] = 0;
+        p->parts[i][1] = 0;
+        p->parts[i][2] = 0;
+        p->parts[i][3] = 0;
+        p->parts[i][4] = 0;
+        p->parts[i][5] = 0;
+    }
+}
+
+void *func_8012A400(void *arg0, s32 arg1) {
+    Bri2Body_8012A400 *obj = func_8007A198(arg0, sizeof(Bri2Body_8012A400), func_80129E78, func_8012A1A4, 0);
+
+    initPartsB(obj, arg1 - 0x30);
+    return obj;
+}
+
+RODATA("asm/bri2/data", rodata_F0C);
