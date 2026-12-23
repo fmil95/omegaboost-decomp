@@ -1357,7 +1357,132 @@ void func_801293D0(S1Obj_801293D0 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_801297A0);
+static __inline__ void setFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 1;
+}
+
+static __inline__ void placeAtObj(Matrix *m, S1Mothership *obj) {
+    m->t[0] = obj->motion.pos.x;
+    m->t[1] = obj->motion.pos.y;
+    m->t[2] = obj->motion.pos.z;
+}
+
+static __inline__ void resetSpin(Motion *m) {
+    m->accel.x = 0;
+    m->accel.y = 0;
+    m->accel.z = 0;
+    m->speed.x = 0;
+    m->speed.y = 0;
+    m->speed.z = 0;
+    m->pos.x = 0;
+    m->pos.y = 0;
+    m->pos.z = 0;
+}
+
+static __inline__ void transformPoints(Vec3 *out, void *in, s32 count, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(out, in, count);
+}
+
+static __inline__ void setRotation(Matrix *m, Vec3 *angle) {
+    func_80078014(m, angle);
+}
+
+static __inline__ void placeMothership(S1Mothership *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void initMainLock(S1Mothership *obj, Vec3 *pos) {
+    obj->lock.type = 4;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 = 0;
+    obj->lock.unk3 = 0;
+    obj->lock.unkC = 0;
+    obj->lock.pos = pos;
+    obj->lock.size = 0x6000;
+    obj->lock.unk18 = -0x424;
+    obj->lock.unk1C = 0x10;
+    obj->lock.owner = obj;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk38 = 1;
+    obj->lock.unk3C = 1;
+}
+
+void func_801297A0(void *arg0) {
+    S1Mothership *obj = func_8007A198(arg0, sizeof(S1Mothership), func_8012AB28, func_8012B920, 0);
+    Obj7F4 *player;
+    s32 i;
+    s32 j;
+
+    player = D_8009C064;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = D_80121B8C.x + player->unk34;
+    obj->motion.pos.y = D_80121B8C.y + player->unk38;
+    obj->motion.pos.z = D_80121B8C.z + player->unk3C;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    D_8012D234 = (void *) obj;
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeMothership(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, &obj->lock, D_80121B6C, D_80121B84, 3, 1, &obj->matrix);
+    for (i = 0; i < 2; i++) {
+        initBossGlow(&obj->glows[i], &obj->points[i], D_80121B64[i]);
+    }
+    obj->glows[0].unk18 = 0;
+    initMainLock(obj, &obj->points[2]);
+    obj->lock.unk38 = 8;
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x4800);
+    obj->frame = 0;
+    obj->unk118 = 0;
+    obj->model = D_8012D20C[obj->frame] + (s32) D_8009C03C;
+    obj->unk120 = 0;
+    obj->unk124 = 0;
+    obj->unk128 = 0;
+    obj->unk12C = 0;
+    for (i = 0; i < 2; i++) {
+        resetSpin(&obj->armSpins[i]);
+        obj->armSpins[i].pos.x = 0xC0000000;
+        setRotation(&obj->armMatrices[i], &obj->armSpins[i].pos);
+        placeAtObj(&obj->armMatrices[i], obj);
+        transformPoints(obj->armPoints[i], D_80121A64[i], 16, &obj->armMatrices[i]);
+        for (j = 0; j < 16; j++) {
+            func_80128960((void *) obj->pods[j][i], &obj->armPoints[i][j], i == 0, obj);
+        }
+    }
+    obj->health = 0x3E8;
+    obj->unk33C = 1;
+    obj->unk340 = 0;
+    obj->unk344 = 0;
+    obj->unk348 = 0;
+    obj->unk34C = 0;
+    func_8004EA58(obj, &obj->motion.pos, D_80121B98);
+    setFlag0();
+    setFlag1();
+    func_80049080((s32) obj, obj->health, 0);
+    playSoundB(4, 4);
+    countSpawn();
+}
 
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80129C68);
 
@@ -1658,8 +1783,8 @@ void func_8012D12C(void *arg0) {
     }
 }
 
-void func_8012D188(void) {
-    func_801297A0();
+void func_8012D188(void *arg0) {
+    func_801297A0(arg0);
 }
 
 void func_8012D1A8(void *arg0) {
