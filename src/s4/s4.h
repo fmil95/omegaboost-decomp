@@ -3,21 +3,13 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "stars.h"
 
 /* S4.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
 typedef struct {
-    /* 0x0 */ s16 x;
-    /* 0x2 */ s16 y;
-    /* 0x4 */ s16 z;
-    /* 0x6 */ s16 unk6;
-    /* 0x8 */ s32 unk8;
-    /* 0xC */ s32 unkC;
-} S4Star; /* size 0x10 */
-
-typedef struct {
-    /* 0x000 */ s32 unk0[3];
-    /* 0x00C */ S4Star stars[0x100];
+    /* 0x000 */ Vec3 center;
+    /* 0x00C */ Star stars[0x100];
 } S4Body_8013AD30; /* size 0x100C */
 
 typedef struct {
@@ -548,7 +540,6 @@ void *func_8013A920(S4Obj_8013B72C *arg0, SVec4 *from, SVec4 *to);
 void func_8013AAAC();
 void func_8013AD04(S4Obj_8013AD04 *arg0);
 void func_8013AD30(void *arg0);
-extern void func_8013AE40();
 void func_8013B724(void);
 void func_8013B72C(S4Obj_8013B72C *arg0);
 void func_8013BAF4(void *arg0);
@@ -774,5 +765,21 @@ void func_8012CB90();
 extern S4Worm *D_8013BE2C;
 void func_801257BC(S4Drone *obj);
 extern u8 D_80120A04[];
+typedef struct {
+    CVECTOR near;
+    CVECTOR far;
+} StarColors;
+extern StarColors D_80122C60;
+
+/* line of two colours with its own draw mode */
+typedef struct {
+    u32 tag;
+    u32 mode;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+} RainLine;
+void func_8013AE40(S4Body_8013AD30 *field);
 
 #endif /* S4_H */

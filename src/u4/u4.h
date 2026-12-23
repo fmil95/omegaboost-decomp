@@ -3,21 +3,13 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "stars.h"
 
 /* U4.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
 typedef struct {
-    /* 0x0 */ s16 x;
-    /* 0x2 */ s16 y;
-    /* 0x4 */ s16 z;
-    /* 0x6 */ s16 unk6;
-    /* 0x8 */ s32 unk8;
-    /* 0xC */ s32 unkC;
-} U4Star; /* size 0x10 */
-
-typedef struct {
-    /* 0x000 */ s32 unk0[3];
-    /* 0x00C */ U4Star stars[0x100];
+    /* 0x000 */ Vec3 center;
+    /* 0x00C */ Star stars[0x100];
 } U4Body_80126534; /* size 0x100C */
 
 typedef struct {
@@ -83,7 +75,6 @@ void func_80126310(void *arg0, Vec3 *arg1);
 void func_80126460(Obj28_3 *arg0);
 void func_8012650C(s32 arg0);
 void func_80126534(void *arg0);
-extern void func_80126644();
 void func_80126F18(void);
 void func_80126F6C(void);
 void func_80126FA4(void *arg0, ObjC_11 *arg1);
@@ -185,5 +176,21 @@ void func_801229CC(void *arg0);
 void func_80122CE8();
 void func_80125434();
 extern U4Worm *D_80127024;
+typedef struct {
+    CVECTOR near;
+    CVECTOR far;
+} StarColors;
+extern StarColors D_80121064;
+
+/* line of two colours with its own draw mode */
+typedef struct {
+    u32 tag;
+    u32 mode;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+} RainLine;
+void func_80126644(U4Body_80126534 *field);
 
 #endif /* U4_H */

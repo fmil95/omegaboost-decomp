@@ -3,6 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "stars.h"
 
 /* S3.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -483,7 +484,6 @@ s32 func_8012B9D0();
 void func_801344F4(s32 arg0);
 void func_80134564(void *arg0);
 void func_801345DC(void *arg0);
-extern void func_801346E0();
 void func_80134F30(void);
 void func_80134F38(S3Obj_80134F38_2 *arg0, s32 arg1);
 void func_80136BE4(S3Obj_80136BE4 *arg0);
@@ -702,5 +702,33 @@ void func_80125C88();
 extern S3TrailDef D_80120B08;
 extern SVec4 D_80120B10[2];
 void func_80124534(void *arg0, Vec3 *pos);
+typedef struct {
+    /* 0x0 */ Vec3 center;
+    /* 0xC */ Star stars[0x20];
+} StarField;
+void func_801346E0(StarField *field);
+/* the scratchpad while the stars are drawn; one word less than in the briefings */
+typedef struct {
+    /* 0x00 */ Vec3 center;
+    /* 0x0C */ SVECTOR moved;
+    /* 0x14 */ SVECTOR point;
+    /* 0x1C */ s32 shift;
+    /* 0x20 */ s32 size;
+    /* 0x24 */ s32 limit;
+    /* 0x28 */ DVECTOR screen;
+    /* 0x2C */ DVECTOR last;
+    /* 0x30 */ s32 width;
+    /* 0x34 */ s32 height;
+} SmallStarScratch;
+#define SMALL_STAR_SCRATCH ((SmallStarScratch *) 0x1F800000)
+#define SMALL_STAR_SIZE (((Vec3 *) 0x1F800020)->x)
+#define SMALL_STAR_LIMIT (((Vec3 *) 0x1F800024)->x)
+#define SMALL_STAR_WIDTH (((Vec3 *) 0x1F800030)->x)
+#define SMALL_STAR_HEIGHT (((Vec3 *) 0x1F800034)->x)
+typedef struct {
+    CVECTOR near;
+    CVECTOR far;
+} StarColors;
+extern StarColors D_80121EEC;
 
 #endif /* S3_H */

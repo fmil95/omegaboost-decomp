@@ -187,9 +187,9 @@ void func_80121704(StarField *field) {
     pushStarCenter(&STAR_SCRATCH->center);
     STAR_SCRATCH->shift = loadShiftedMatrix(D_8009C010);
     popMatrix();
-    STAR_COUNT = 0x80;
-    STAR_FIELD_SIZE = 0x3000;
-    STAR_FIELD_LIMIT = 0x1800;
+    STAR_FALL = 0x80;
+    STAR_SIZE = 0x3000;
+    STAR_LIMIT = 0x1800;
     STAR_SCREEN_WIDTH = 0x280;
     STAR_SCREEN_HEIGHT = 0x1E0;
     drawStars(STAR_SCRATCH, field->stars);

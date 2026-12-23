@@ -3,6 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "stars.h"
 
 /* TITLE.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -90,8 +91,8 @@ typedef struct {
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
     /* 0x4 */ s16 z;
-    /* 0x6 */ s16 unk6;
-    /* 0x8 */ s32 unk8;
+    /* 0x6 */ s16 hidden; /* not on the screen in the last frame */
+    /* 0x8 */ s32 screen; /* s16 x, y, where it was drawn last */
 } TitleStar; /* size 0xC */
 
 typedef struct {
@@ -644,7 +645,6 @@ void func_801231CC(TitleObj_801231CC *arg0, s32 arg1);
 void func_8012324C();
 void func_80123D10();
 void func_801245F8(TitleBody_801245F8 *arg0);
-extern void func_80124C40();
 void func_80125490(void *arg0);
 void func_801254CC(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80125830();
@@ -894,5 +894,6 @@ typedef struct {
 } TitleBackground; /* size 0x3058 */
 void func_801247C4();
 void func_801247C4(TitleBackground *obj);
+void func_80124C40(TitleBody_801245F8 *field);
 
 #endif /* TITLE_H */

@@ -22,23 +22,25 @@ typedef struct {
     /* 0x0C */ SVECTOR moved;
     /* 0x14 */ SVECTOR point;
     /* 0x1C */ s32 shift;
-    /* 0x20 */ s32 count;
+    /* 0x20 */ s32 fall; /* added to the height in each frame; the briefings ignore it */
     /* 0x24 */ s32 size;
     /* 0x28 */ s32 limit;
     /* 0x2C */ DVECTOR screen;
     /* 0x30 */ DVECTOR last;
     /* 0x34 */ s32 width;
     /* 0x38 */ s32 height;
+    /* 0x3C */ s32 mode; /* texture page word that goes with each line */
 } StarScratch;
 #define STAR_SCRATCH ((StarScratch *) 0x1F800000)
 #define STAR_CENTER_X (((Vec3 *) 0x1F800000)->x)
 #define STAR_CENTER_Y (((Vec3 *) 0x1F800004)->x)
 #define STAR_CENTER_Z (((Vec3 *) 0x1F800008)->x)
-#define STAR_COUNT (((Vec3 *) 0x1F800020)->x)
-#define STAR_FIELD_SIZE (((Vec3 *) 0x1F800024)->x)
-#define STAR_FIELD_LIMIT (((Vec3 *) 0x1F800028)->x)
+#define STAR_FALL (((Vec3 *) 0x1F800020)->x)
+#define STAR_SIZE (((Vec3 *) 0x1F800024)->x)
+#define STAR_LIMIT (((Vec3 *) 0x1F800028)->x)
 #define STAR_SCREEN_WIDTH (((Vec3 *) 0x1F800034)->x)
 #define STAR_SCREEN_HEIGHT (((Vec3 *) 0x1F800038)->x)
+#define STAR_MODE (((Vec3 *) 0x1F80003C)->x)
 
 /* gives the current matrix to the GTE, shifted right so that the translation fits; returns the shift */
 static __inline__ s32 loadShiftedMatrix(Matrix *m) {
