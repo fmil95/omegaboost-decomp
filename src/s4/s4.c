@@ -2330,18 +2330,6 @@ void func_8013AD30(void *arg0) {
 
 
 
-/* turns a distance into an entry of the ordering table: fine steps up close, coarse ones far away */
-#define toLineDepth(z) \
-    if ((z) < 0x4000) { \
-        (z) >>= 5; \
-    } else { \
-        (z) = (((z) - 0x4000) >> 8) + 0x200; \
-    } \
-    (z)++; \
-    if ((z) >= 0x400) { \
-        (z) = 0x3FF; \
-    }
-
 static __inline__ void drawStars(StarScratch *s, Star *stars) {
     s32 i;
     Star *star;

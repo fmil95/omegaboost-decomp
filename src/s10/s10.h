@@ -4,6 +4,7 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "sprites.h"
+#include "stars.h"
 
 /* S10.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -618,7 +619,6 @@ s32 func_80134284(void);
 void func_801342A4(S10Obj_801342A4 *arg0);
 void func_801344B4(void *arg0);
 void *func_80134500(S10Obj_801342A4 *arg0);
-void func_80134604(void *arg0);
 void func_80134EC8(void);
 void func_80134ED0(void *arg0, Vec3 *arg1, s32 arg2);
 extern void func_80134FFC();
@@ -821,5 +821,7 @@ typedef struct {
 void func_80128898(S10Debris *obj);
 void func_801253CC(S10Bolt *obj);
 void func_801240A0(FlatSprite *sprite, Vec3 *pos);
+extern CVECTOR D_80123908;
+void func_80134604(RainField *field);
 
 #endif /* S10_H */

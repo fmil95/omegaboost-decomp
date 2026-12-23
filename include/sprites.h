@@ -1,6 +1,8 @@
 #ifndef SPRITES_H
 #define SPRITES_H
 
+#include "screen.h"
+
 /* Pictures that always face the camera (S9 and S10). */
 
 typedef struct {

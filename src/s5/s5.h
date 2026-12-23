@@ -3,6 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "stars.h"
 
 /* S5.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -571,7 +572,6 @@ void func_801220C0(void);
 void func_801224F4(S5Barrier *arg0);
 void func_8012275C(Obj170 *arg0);
 void func_801227C8(Obj40 *arg0);
-extern void func_801228CC();
 void func_80123190(void);
 void func_80123198(void *arg0, s32 arg1, s32 arg2, u32 arg3);
 void func_801233E4(S5Wall *arg0);
@@ -717,5 +717,7 @@ typedef struct {
 } S5Shell;
 void func_8012AA00(S5Shell *obj);
 void func_8012A014(S5Bolt *obj);
+extern CVECTOR D_80120A0C;
+void func_801228CC(RainField *field);
 
 #endif /* S5_H */

@@ -176,21 +176,8 @@ void func_801229CC(void *arg0);
 void func_80122CE8();
 void func_80125434();
 extern U4Worm *D_80127024;
-typedef struct {
-    CVECTOR near;
-    CVECTOR far;
-} StarColors;
 extern StarColors D_80121064;
 
-/* line of two colours with its own draw mode */
-typedef struct {
-    u32 tag;
-    u32 mode;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-} RainLine;
 void func_80126644(U4Body_80126534 *field);
 
 #endif /* U4_H */

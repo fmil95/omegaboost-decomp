@@ -1,6 +1,8 @@
 #ifndef STARS_H
 #define STARS_H
 
+#include "screen.h"
+
 /*
  * Field of stars that wraps around the camera: each star leaves a line from the place on the screen
  * where it was in the last frame. Several overlays have a copy with small changes.
@@ -15,6 +17,21 @@ typedef struct {
     /* 0x8 */ s32 screen; /* s16 x, y */
     /* 0xC */ s32 hidden; /* not on the screen in the last frame */
 } Star;
+
+typedef struct {
+    CVECTOR near;
+    CVECTOR far;
+} StarColors;
+
+/* line of two colours with its own draw mode */
+typedef struct {
+    u32 tag;
+    u32 mode;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+} RainLine;
 
 /* the scratchpad while the stars are drawn */
 typedef struct {
@@ -97,5 +114,40 @@ static __inline__ void setMoved(StarScratch *s, s32 x, s32 y, s32 z) {
     *(s32 *) &s->moved.vx = (y << 0x10) | (x & 0xFFFF);
     s->moved.vz = z;
 }
+
+/* the scratchpad while the stars are drawn with a box test (S5, S10, U5 and V5) */
+typedef struct {
+    /* 0x00 */ Vec3 center;
+    /* 0x0C */ SVECTOR moved;
+    /* 0x14 */ SVECTOR point;
+    /* 0x1C */ s32 shift;
+    /* 0x20 */ s32 count;
+    /* 0x24 */ s32 size;
+    /* 0x28 */ s32 limit;
+    /* 0x2C */ DVECTOR screen;
+    /* 0x30 */ DVECTOR last;
+    /* 0x34 */ s32 depth;
+    /* 0x38 */ s32 width;
+    /* 0x3C */ s32 height;
+    /* 0x40 */ s32 code;
+} RainScratch;
+#define RAIN_SCRATCH ((RainScratch *) 0x1F800000)
+
+typedef struct {
+    /* 0x000 */ Vec3 center;
+    /* 0x00C */ Star stars[0x40];
+} RainField;
+
+/* turns a distance into an entry of the ordering table: fine steps up close, coarse ones far away */
+#define toLineDepth(z) \
+    if ((z) < 0x4000) { \
+        (z) >>= 5; \
+    } else { \
+        (z) = (((z) - 0x4000) >> 8) + 0x200; \
+    } \
+    (z)++; \
+    if ((z) >= 0x400) { \
+        (z) = 0x3FF; \
+    }
 
 #endif /* STARS_H */

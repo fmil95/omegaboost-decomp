@@ -127,81 +127,7 @@ void func_801240A0(FlatSprite *sprite, Vec3 *pos) {
     s->corners[1].vy = s->corners[0].vy;
     s->corners[2].vx = s->corners[0].vx;
     s->corners[2].vy = s->corners[3].vy;
-    /* nothing to do when all the corners are off the screen */
-    {
-        s32 min, max;
-        s32 x1, x2, x3;
-        s32 less, more;
-
-        min = max = s->corners[0].vx;
-        less = s->corners[1].vx < min;
-        x1 = s->corners[1].vx;
-        more = max < x1;
-        if (less) {
-            min = x1;
-        }
-        less = s->corners[2].vx < min;
-        if (more) {
-            max = x1;
-        }
-        x2 = s->corners[2].vx;
-        more = max < x2;
-        if (less) {
-            min = x2;
-        }
-        less = s->corners[3].vx < min;
-        if (more) {
-            max = x2;
-        }
-        x3 = s->corners[3].vx;
-        more = max < x3;
-        if (less) {
-            min = x3;
-        }
-        if (more) {
-            max = x3;
-        }
-        if (max <= 0 || min >= 0x140) {
-            return;
-        }
-    }
-    {
-        s32 min, max;
-        s32 y1, y2, y3;
-        s32 less, more;
-
-        min = max = s->corners[0].vy;
-        less = s->corners[1].vy < min;
-        y1 = s->corners[1].vy;
-        more = max < y1;
-        if (less) {
-            min = y1;
-        }
-        less = s->corners[2].vy < min;
-        if (more) {
-            max = y1;
-        }
-        y2 = s->corners[2].vy;
-        more = max < y2;
-        if (less) {
-            min = y2;
-        }
-        less = s->corners[3].vy < min;
-        if (more) {
-            max = y2;
-        }
-        y3 = s->corners[3].vy;
-        more = max < y3;
-        if (less) {
-            min = y3;
-        }
-        if (more) {
-            max = y3;
-        }
-        if (max <= 0 || min >= 0xE0) {
-            return;
-        }
-    }
+    rejectOffScreen(s->corners, 0x140, 0xE0, return);
     w0 = sprite->color;
     w1 = sprite->uv3;
     *(u32 *) &prim->r0 = w0;
@@ -2129,7 +2055,134 @@ void *func_80134500(S10Obj_801342A4 *arg0) {
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80134604);
+static __inline__ void loadStar(RainScratch *s, Star *star, SVECTOR *point) {
+    *(s32 *) &star->x = *(s32 *) &s->point.vx;
+    *(s32 *) &star->z = *(s32 *) &s->point.vz;
+    gte_ldv0(point);
+}
+
+static __inline__ void drawStars(Star *stars) {
+    RainScratch *s;
+    s32 i;
+    Star *star;
+    RainLine *prim;
+
+    gte_ldrgb(&D_80123908);
+    s = RAIN_SCRATCH;
+    prim = (RainLine *) D_8009C08C;
+    for (i = 0x3F; i >= 0; i--) {
+        s32 fade;
+        s32 depth;
+        s32 distance;
+        s32 here;
+        s32 there;
+        s32 old;
+        s32 code;
+
+        star = &stars[i];
+        s->point.vx = star->x + s->moved.vx;
+        if (s->point.vx > s->limit) {
+            s->point.vx = s->point.vx - s->size;
+            star->hidden = 1;
+        } else if (s->point.vx < -s->limit) {
+            s->point.vx = s->point.vx + s->size;
+            star->hidden = 1;
+        }
+        s->point.vy = star->y + s->moved.vy;
+        if (s->point.vy > s->limit) {
+            s->point.vy = s->point.vy - s->size;
+            star->hidden = 1;
+        } else if (s->point.vy < -s->limit) {
+            s->point.vy = s->point.vy + s->size;
+            star->hidden = 1;
+        }
+        s->point.vz = star->z + s->moved.vz;
+        if (s->point.vz > s->limit) {
+            s->point.vz = s->point.vz - s->size;
+            star->hidden = 1;
+        } else if (s->point.vz < -s->limit) {
+            s->point.vz = s->point.vz + s->size;
+            star->hidden = 1;
+        }
+        loadStar(s, star, &s->point);
+        code = s->code;
+        gte_nop();
+        gte_rtps_b();
+        old = star->screen;
+        *(s32 *) &prim->r1 = code;
+        *(s32 *) &s->last = old;
+        gte_stsxy(&s->screen);
+        rejectOffScreen(&s->screen, s->width, s->height, star->hidden = 1; continue);
+        if (star->hidden) {
+            here = *(s32 *) &s->screen;
+            *(s32 *) &prim->x0 = here;
+            *(s32 *) &prim->x1 = here;
+            star->screen = here;
+            star->hidden = 0;
+        } else {
+            if (s->last.vx < 0 || s->last.vx > s->width || s->last.vy < 0 || s->last.vy > s->height) {
+                star->hidden = 1;
+                continue;
+            }
+            here = *(s32 *) &s->screen;
+            there = *(s32 *) &s->last;
+            *(s32 *) &prim->x0 = here;
+            *(s32 *) &prim->x1 = there;
+            star->screen = here;
+        }
+        gte_stsz(&s->depth);
+        gte_read(fade, 19);
+        fade <<= s->shift;
+        depth = ((u32) fade >> 2) - ((u32) fade >> 4);
+        gte_lddp(depth);
+        gte_dpcs();
+        prim->mode = 0xE1000220;
+        distance = s->depth << s->shift;
+        toLineDepth(distance);
+        {
+            u8 *ot = D_8009C058;
+            ot += distance * 4 + 0x90;
+            addPrimFast(ot, prim, 5);
+        }
+        gte_strgb(&prim->r0);
+        prim++;
+    }
+    D_8009C08C = (u8 *) prim;
+}
+
+void func_80134604(RainField *field) {
+    RainScratch *s = (RainScratch *) 0x1F800000;
+    s32 x, y, z;
+    s32 i;
+    Vec3 *angle = (Vec3 *) D_800A7D24;
+
+    getStarCenter(&STAR_SCRATCH->center, 0x2000, angle);
+    STAR_CENTER_X += angle[-1].x;
+    STAR_CENTER_Y += angle[-1].y;
+    STAR_CENTER_Z += angle[-1].z;
+    x = field->center.x - STAR_CENTER_X;
+    y = field->center.y - STAR_CENTER_Y;
+    z = field->center.z - STAR_CENTER_Z;
+    if (!(abs(x) <= 0x4000 && abs(y) <= 0x4000 && abs(z) <= 0x4000)) {
+        for (i = 0; i < 0x40; i++) {
+            hideStar(&field->stars[i]);
+        }
+        clearMoved((StarScratch *) s);
+    } else {
+        setMoved(STAR_SCRATCH, x, y, z);
+    }
+    copyStarCenter(&field->center, &s->center);
+    pushStarCenter(&s->center);
+    s->shift = loadShiftedMatrix(D_8009C010);
+    popMatrix();
+    s->count = 0x80;
+    s->size = 0x3000;
+    s->limit = 0x1800;
+    s->width = 0x140;
+    s->height = 0xE0;
+    s->code = 0x52000000;
+    drawStars(field->stars);
+}
 
 void func_80134EC8(void) {
 }

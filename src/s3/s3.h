@@ -725,10 +725,6 @@ typedef struct {
 #define SMALL_STAR_LIMIT (((Vec3 *) 0x1F800024)->x)
 #define SMALL_STAR_WIDTH (((Vec3 *) 0x1F800030)->x)
 #define SMALL_STAR_HEIGHT (((Vec3 *) 0x1F800034)->x)
-typedef struct {
-    CVECTOR near;
-    CVECTOR far;
-} StarColors;
 extern StarColors D_80121EEC;
 
 #endif /* S3_H */
