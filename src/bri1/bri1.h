@@ -176,7 +176,6 @@ void func_8012675C(Bri1Body_8012675C *arg0);
 void func_80126830(void *arg0, s32 arg1);
 void func_8012687C(ObjC_10 *arg0);
 void func_801268EC(Bri1Alarm *arg0);
-void func_80126A38(void *arg0);
 void *func_80126C64(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80126CFC(Bri1Obj_80126CFC_2 *arg0);
 void func_80126E30(void *arg0);
@@ -214,5 +213,14 @@ extern Vec3 D_80120320;
 void func_80122A44();
 void func_80123BFC();
 Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1);
+/* corners and colours of a row of triangles, kept in the scratchpad */
+typedef struct {
+    s32 x[3];
+    s32 y[3];
+    u8 r[3];
+    u8 g[3];
+    u8 b[3];
+} TriangleScratch;
+void func_80126A38(Bri1Body_80126C64 *obj);
 
 #endif /* BRI1_H */

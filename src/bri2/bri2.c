@@ -794,7 +794,68 @@ void func_80126C14(Bri2Body_80126C14 *arg0) {
 
 
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80126CEC);
+/* colour and primitive code of a flat triangle */
+static __inline__ s32 packTriangle(s32 r, s32 g, s32 b) {
+    s32 high = ((b << 16) & 0xFF0000);
+    s32 low = ((g << 8) & 0xFF00) | 0x20000000;
+
+    return high | low | (r & 0xFF);
+}
+
+void func_80126CEC(Bri2Body_80126F18 *obj) {
+    TriangleScratch *tri = (TriangleScratch *) 0x1F800000;
+    POLY_F3 *prim;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 3; i++) {
+        tri->r[i] = obj->r[i];
+        tri->g[i] = obj->g[i];
+        tri->b[i] = obj->b[i];
+    }
+    if (obj->unk8 == 1) {
+        prim = (POLY_F3 *) D_8009C08C;
+        tri->x[0] = obj->x;
+        tri->y[0] = obj->y;
+        tri->x[1] = obj->x;
+        tri->y[1] = obj->y - 0xa;
+        tri->x[2] = obj->x - 0xa;
+        tri->y[2] = obj->y;
+        prim->x0 = tri->x[0];
+        prim->y0 = tri->y[0];
+        prim->x1 = tri->x[1];
+        prim->y1 = tri->y[1];
+        prim->x2 = tri->x[2];
+        prim->y2 = tri->y[2];
+        *(s32 *) &prim->r0 = packTriangle(tri->r[0], tri->g[0], tri->b[0]);
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x74, prim, 4);
+        }
+        prim++;
+        for (j = 1; j < 3; j++) {
+            tri->x[0] += 0x14;
+            tri->y[0] += 0x14;
+            tri->x[1] += 0x14;
+            tri->y[1] += 0x14;
+            tri->x[2] += 0x14;
+            tri->y[2] += 0x14;
+            prim->x0 = tri->x[0];
+            prim->y0 = tri->y[0];
+            prim->x1 = tri->x[1];
+            prim->y1 = tri->y[1];
+            prim->x2 = tri->x[2];
+            prim->y2 = tri->y[2];
+            *(s32 *) &prim->r0 = packTriangle(tri->r[j], tri->g[j], tri->b[j]);
+            {
+                u8 *ot = D_8009C058;
+                addPrimFast(ot + 0x74, prim, 4);
+            }
+            prim++;
+        }
+        D_8009C08C = (u8 *) prim;
+    }
+}
 
 static __inline__ void initGlow(Bri2Body_80126F18 *p, s32 x, s32 y, s32 n) {
     s32 i;

@@ -376,7 +376,6 @@ void func_80126A84(Bri2Body_80126A84 *arg0);
 void func_80126B58(void *arg0, s32 arg1);
 void func_80126BA4(ObjC_10 *arg0);
 void func_80126C14(Bri2Body_80126C14 *arg0);
-void func_80126CEC(void *arg0);
 void *func_80126F18(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80126FAC(Callout *arg0);
 void *func_80127114(Obj28_4 *arg0, s32 arg1);
@@ -481,5 +480,14 @@ typedef struct {
 void func_80124B0C(Bri2Wreck *obj);
 void func_8003721C();
 void func_800674D0();
+/* corners and colours of a row of triangles, kept in the scratchpad */
+typedef struct {
+    s32 x[3];
+    s32 y[3];
+    u8 r[3];
+    u8 g[3];
+    u8 b[3];
+} TriangleScratch;
+void func_80126CEC(Bri2Body_80126F18 *obj);
 
 #endif /* BRI2_H */
