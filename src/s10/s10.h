@@ -3,6 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "sprites.h"
 
 /* S10.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -707,9 +708,8 @@ typedef struct {
     /* 0x68 */ u8 pad68[0x14];
     /* 0x7C */ ColorChannel color[3];
 } S10Flare;
-extern u8 D_80121844[];
+extern FlatSprite D_80121844;
 void func_80128C20(S10Flare *obj);
-void func_801240A0();
 typedef struct {
     /* 0x000 */ u8 pad0[0x18];
     /* 0x018 */ Vec3 pos;
@@ -721,7 +721,7 @@ typedef struct {
     /* 0x4C4 */ ColorChannel color[3];
     /* 0x4E8 */ s32 visible;
 } S10FlareRing;
-extern u8 D_80123D08[];
+extern FlatSprite D_80123D08;
 void func_80138D8C(S10FlareRing *obj);
 typedef struct {
     /* 0x00 */ u8 pad0[0x18];
@@ -742,7 +742,7 @@ typedef struct {
 } S10Tile; /* one colour rectangle for the GPU */
 void func_80128140(S10Gate *obj);
 void func_80066E88();
-extern u8 D_8012179C[];
+extern FlatSprite D_8012179C;
 typedef struct {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ Motion motion;
@@ -820,5 +820,6 @@ typedef struct {
 } S10Debris;
 void func_80128898(S10Debris *obj);
 void func_801253CC(S10Bolt *obj);
+void func_801240A0(FlatSprite *sprite, Vec3 *pos);
 
 #endif /* S10_H */

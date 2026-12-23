@@ -30,7 +30,206 @@ void func_80124040(void) {
     setMainTask(func_80123E94);
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_801240A0);
+/* gives a matrix to the GTE, shifted right so that the translation fits */
+static __inline__ void loadShifted(Matrix *m) {
+    s32 far = m->t[2];
+    s32 zeros;
+    s32 shift;
+
+    gte_ldlzc(far);
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    shift = getFarShift(zeros);
+    gte_ldcontrol(((((s16 *) m)[1] >> shift) << 0x10) | ((((s16 *) m)[0] >> shift) & 0xFFFF), 0);
+    gte_ldcontrol(((((s16 *) m)[3] >> shift) << 0x10) | ((((s16 *) m)[2] >> shift) & 0xFFFF), 1);
+    gte_ldcontrol(((((s16 *) m)[5] >> shift) << 0x10) | ((((s16 *) m)[4] >> shift) & 0xFFFF), 2);
+    gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
+    gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
+    gte_ldcontrol(m->t[0] >> shift, 5);
+    gte_ldcontrol(m->t[1] >> shift, 6);
+    gte_ldcontrol(m->t[2] >> shift, 7);
+}
+
+static __inline__ void rotateSpritePos(s32 shift) {
+    ((SVECTOR *) 0x1F80036C)->vx = SPRITE_REL_X >> shift;
+    ((SVECTOR *) 0x1F80036C)->vy = SPRITE_REL_Y >> shift;
+    ((SVECTOR *) 0x1F80036C)->vz = SPRITE_REL_Z >> shift;
+    gte_SetRotMatrix(D_8009C010);
+    gte_ldv0(0x1F80036C);
+    gte_rtv0();
+}
+
+void func_801240A0(FlatSprite *sprite, Vec3 *pos) {
+    SpriteScratch *s = (SpriteScratch *) 0x1F800000;
+    Matrix *m = D_8009C010;
+    POLY_FT4 *prim;
+    s32 a, b;
+    s32 zeros;
+    s32 shift;
+    u32 uv0, uv1, uv2;
+    u32 w0, w1, w2, w3;
+    s32 z;
+    u8 *ot;
+
+    SPRITE_REL_X = pos->x - m->t[0];
+    SPRITE_REL_Y = pos->y - m->t[1];
+    SPRITE_REL_Z = pos->z - m->t[2];
+    a = SPRITE_REL_X;
+    if (a < 0) {
+        a = -a;
+    }
+    b = SPRITE_REL_Y;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    b = SPRITE_REL_Z;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    gte_ldlzc(a);
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    shift = getFarShift(zeros);
+    rotateSpritePos(shift);
+    s->matrix.m[0] = 0x1000;
+    s->matrix.m[1] = 0;
+    s->matrix.m[2] = 0x1000;
+    s->matrix.m[3] = 0;
+    s->matrix.m[4] = 0x1000;
+    gte_stlvnl(s->matrix.t);
+    s->matrix.t[0] <<= shift;
+    s->matrix.t[1] <<= shift;
+    s->matrix.t[2] <<= shift;
+    s->depth = s->matrix.t[2];
+    if (s->depth < D_8009C084 >> 1) {
+        return;
+    }
+    loadShifted(&s->matrix);
+    prim = (POLY_FT4 *) D_8009C08C;
+    gte_ldvxy0(&sprite->topLeft);
+    gte_ldVZ0(0);
+    gte_ldvxy1(&sprite->bottomRight);
+    gte_ldvz1(0);
+    gte_rtpt();
+    uv0 = sprite->uv0;
+    uv1 = sprite->uv1;
+    uv2 = sprite->uv2;
+    *(u32 *) &prim->u0 = uv0;
+    *(u32 *) &prim->u1 = uv1;
+    *(u32 *) &prim->u2 = uv2;
+    gte_stsxy0(&s->corners[0]);
+    gte_stsxy1(&s->corners[3]);
+    s->corners[1].vx = s->corners[3].vx;
+    s->corners[1].vy = s->corners[0].vy;
+    s->corners[2].vx = s->corners[0].vx;
+    s->corners[2].vy = s->corners[3].vy;
+    /* nothing to do when all the corners are off the screen */
+    {
+        s32 min, max;
+        s32 x1, x2, x3;
+        s32 less, more;
+
+        min = max = s->corners[0].vx;
+        less = s->corners[1].vx < min;
+        x1 = s->corners[1].vx;
+        more = max < x1;
+        if (less) {
+            min = x1;
+        }
+        less = s->corners[2].vx < min;
+        if (more) {
+            max = x1;
+        }
+        x2 = s->corners[2].vx;
+        more = max < x2;
+        if (less) {
+            min = x2;
+        }
+        less = s->corners[3].vx < min;
+        if (more) {
+            max = x2;
+        }
+        x3 = s->corners[3].vx;
+        more = max < x3;
+        if (less) {
+            min = x3;
+        }
+        if (more) {
+            max = x3;
+        }
+        if (max <= 0 || min >= 0x140) {
+            return;
+        }
+    }
+    {
+        s32 min, max;
+        s32 y1, y2, y3;
+        s32 less, more;
+
+        min = max = s->corners[0].vy;
+        less = s->corners[1].vy < min;
+        y1 = s->corners[1].vy;
+        more = max < y1;
+        if (less) {
+            min = y1;
+        }
+        less = s->corners[2].vy < min;
+        if (more) {
+            max = y1;
+        }
+        y2 = s->corners[2].vy;
+        more = max < y2;
+        if (less) {
+            min = y2;
+        }
+        less = s->corners[3].vy < min;
+        if (more) {
+            max = y2;
+        }
+        y3 = s->corners[3].vy;
+        more = max < y3;
+        if (less) {
+            min = y3;
+        }
+        if (more) {
+            max = y3;
+        }
+        if (max <= 0 || min >= 0xE0) {
+            return;
+        }
+    }
+    w0 = sprite->color;
+    w1 = sprite->uv3;
+    *(u32 *) &prim->r0 = w0;
+    *(u32 *) &prim->u3 = w1;
+    w0 = *(s32 *) &s->corners[0];
+    w1 = *(s32 *) &s->corners[1];
+    w2 = *(s32 *) &s->corners[2];
+    w3 = *(s32 *) &s->corners[3];
+    *(s32 *) &prim->x0 = w0;
+    *(s32 *) &prim->x1 = w1;
+    *(s32 *) &prim->x2 = w2;
+    *(s32 *) &prim->x3 = w3;
+    if (s->depth < 0) {
+        s->depth = 0;
+    }
+    z = s->depth >> 5;
+    if (s->depth >= 0x4000) {
+        z = ((s->depth - 0x4000) >> 8) + 0x200;
+    }
+    z++;
+    if (z >= 0x400) {
+        z = 0x3FF;
+    }
+    ot = D_8009C058;
+    ot += z * 4 + 0x90;
+    addPrimFast(ot, prim, 9);
+    D_8009C08C = (u8 *) (prim + 1);
+}
 
 void func_801245F0(void *arg0) {
     S10Obj_80124634 *temp_v0;
@@ -1206,7 +1405,7 @@ void func_80128140(S10Gate *obj) {
     }
     popMatrix();
     if (obj->unk8C == 0) {
-        func_801240A0(D_8012179C, &obj->from);
+        func_801240A0(&D_8012179C, &obj->from);
     }
 }
 
@@ -1415,7 +1614,7 @@ void func_80128C20(S10Flare *obj) {
         popRenderState();
     }
     popMatrix();
-    func_801240A0(D_80121844, &obj->pos);
+    func_801240A0(&D_80121844, &obj->pos);
 }
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80129014);
@@ -2456,7 +2655,7 @@ void func_80138D8C(S10FlareRing *obj) {
         for (i = 0; i < 14; i++) {
             drawShadow(&obj->shadows[i]);
         }
-        func_801240A0(D_80123D08, &obj->pos);
+        func_801240A0(&D_80123D08, &obj->pos);
     }
 }
 

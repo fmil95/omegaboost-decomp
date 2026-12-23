@@ -3,6 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "sprites.h"
 
 /* S9.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -574,9 +575,8 @@ typedef struct {
     /* 0x54 */ s32 unk54;
     /* 0x58 */ ColorChannel color[3];
 } S9SlotMark;
-extern u8 D_80124420[];
+extern FlatSprite D_80124420;
 void func_801361B4(S9SlotMark *obj);
-void func_80125C18();
 typedef struct {
     /* 0x000 */ Motion motion;
     /* 0x024 */ Vec3 *target;
@@ -737,5 +737,6 @@ extern u8 D_801214CC[];
 extern u8 D_801214D8[];
 void func_80050A54();
 void func_8007350C();
+void func_80125C18(FlatSprite *sprite, Vec3 *pos);
 
 #endif /* S9_H */
