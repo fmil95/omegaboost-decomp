@@ -58,7 +58,7 @@ extern Obj20_2 D_8009C5B0;
 extern s32 D_8009C5CC;
 extern s32 D_800A7A10;
 extern s32 D_800A7A18;
-extern Obj8 D_800A7C30;
+extern StageSelection D_800A7C30;
 extern s32 D_800A7C34;
 extern Obj18 D_800A7D18;
 extern u8 D_800A7D24[];

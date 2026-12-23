@@ -115,6 +115,13 @@ typedef struct {
 } Obj4_3; /* size 0x4? */
 
 typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u8 pad8[0x28];
+    /* 0x30 */ s32 unk30;
+} StageSelection; /* size 0x34? */
+
+typedef struct {
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
 } Obj8; /* size 0x8? */
