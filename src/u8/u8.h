@@ -79,10 +79,8 @@ extern u8 D_80128D48[];
 extern void *D_8012AF90;
 
 void func_80128F40(void);
-void func_80128FA0(void *arg0);
 void func_80129ABC(U8Obj_80129ABC *arg0);
 void func_8012A944(U8Body_8012A944 *arg0);
-void func_8012A9A4(s32 arg0);
 void func_8012A9DC(void *arg0);
 s32 func_8012AA10(void *arg0);
 void func_8012AAD4(void *arg0);
@@ -94,5 +92,47 @@ extern u8 D_80014DD4[];
 void func_80039128();
 void func_800769C0();
 void func_80128D84(void *arg0);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ u8 pad24[0x58];
+    /* 0x7C */ Lock lock;
+} U8Part; /* size 0xBC */
+typedef struct {
+    u16 unk0;
+    u16 count;
+} U8PartModel;
+typedef struct {
+    /* 0x0 */ U8PartModel *model;
+    /* 0x4 */ s32 index;
+    /* 0x8 */ U8Part *parts;
+    /* 0xC */ s32 unkC;
+} U8Group; /* size 0x10 */
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ U8Group groups[3];
+    /* 0x3C */ u8 node[0x10];
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ s32 unk64;
+    /* 0x68 */ s32 health;
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ s32 voice;
+    /* 0x74 */ Vec3 unk74;
+    /* 0x80 */ Vec3 unk80;
+    /* 0x8C */ Vec3 unk8C;
+} U8Boss; /* size 0x98 */
+extern Vec3 D_80128BF4;
+extern u8 D_80128C00[];
+extern u8 D_80122A8C[];
+extern u8 D_80125A30[];
+extern u8 D_80128BC8[];
+void func_80129234();
+void func_8012A9A4();
+void func_80128FA0(void *arg0);
 
 #endif /* U8_H */

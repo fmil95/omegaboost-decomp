@@ -657,7 +657,9 @@ typedef struct {
     /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 unk2;
     /* 0x03 */ s8 unk3;
-    /* 0x04 */ u8 pad4[0x8];
+    /* 0x04 */ u8 pad4[0x2];
+    /* 0x06 */ s16 damage;
+    /* 0x08 */ u8 pad8[0x4];
     /* 0x0C */ s32 unkC;
     /* 0x10 */ void *pos;
     /* 0x14 */ s32 size;

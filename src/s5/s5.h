@@ -601,7 +601,6 @@ void func_801266F8(S5Obj_801266F8 *arg0);
 void func_80126D24(S5Body_80126D24 *arg0);
 void func_80127588(void *arg0);
 void func_8012761C(void *arg0, Vec3 *arg1, s32 arg2);
-extern void func_80127914();
 void func_801285A8(S5Obj_80127914 *arg0);
 void func_80128A44(void);
 void func_80128A50(S5Obj_80128A50 *arg0);
@@ -612,7 +611,6 @@ void func_80128B48(void *arg0, Vec3 *arg1, s32 arg2);
 extern void func_80128D44();
 void func_801292FC(S5Obj_80128D44 *arg0);
 void func_801293F8(void *arg0, Vec3 *arg1, s32 arg2, s32 arg3);
-void func_801295DC();
 void func_80129AC0(S5Obj_801295DC *arg0);
 void func_80129E7C(void *arg0, Vec3 *arg1);
 extern void func_8012A014();
@@ -692,5 +690,37 @@ typedef struct {
     /* 0x000 */ u8 pad0[0x3F8];
     /* 0x3F8 */ S5Emitter emitters[2];
 } S5EmitterOwner;
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ Vec3 angle;
+    /* 0x18 */ ModelAnim anim;
+    /* 0x28 */ Glow glow;
+    /* 0x44 */ Lock lock;
+    /* 0x84 */ s32 range;
+    /* 0x88 */ s32 timer;
+    /* 0x8C */ s32 health;
+} S5Turret; /* size 0x90 */
+void func_801295DC(S5Turret *obj);
+void func_80065094();
+void func_801295DC(S5Turret *obj);
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Vec3 origin;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ Motion spin;
+    /* 0x58 */ Glow glow;
+    /* 0x74 */ Lock lock;
+    /* 0xB4 */ Trail trail;
+    /* 0xC8 */ s32 mode;
+    /* 0xCC */ s32 step;
+    /* 0xD0 */ u8 padD0[0x8];
+    /* 0xD8 */ s32 health;
+    /* 0xDC */ u8 padDC[0x4];
+    /* 0xE0 */ s32 phase;
+} S5Raider;
+void func_80127914(S5Raider *obj);
+void func_80127EAC();
+extern u8 D_80015208[];
+void func_80127914(S5Raider *obj);
 
 #endif /* S5_H */

@@ -700,7 +700,10 @@ typedef struct {
     /* 0x34 */ s32 unk34;
     /* 0x38 */ s32 unk38;
     /* 0x3C */ s32 unk3C;
-    /* 0x40 */ u8 pad40[0xFC];
+    /* 0x40 */ u8 pad40[0x4C];
+    /* 0x8C */ s32 unk8C; /* heading, as angles around x and y */
+    /* 0x90 */ s32 unk90;
+    /* 0x94 */ u8 pad94[0xA8];
     /* 0x13C */ s32 unk13C;
     /* 0x140 */ u8 pad140[0x4C];
     /* 0x18C */ s32 unk18C;
@@ -715,5 +718,17 @@ typedef struct {
     /* 0x730 */ u8 pad730[0xC0];
     /* 0x7F0 */ s32 unk7F0;
 } Obj7F4; /* size 0x7F4? */
+
+/* looping animation: steps through the vertex sets of a model */
+typedef struct {
+    u8 pad0[0x8];
+    u16 stride; /* vertices per frame */
+} AnimModel;
+typedef struct {
+    /* 0x0 */ AnimModel *model;
+    /* 0x4 */ Vec3 *start;
+    /* 0x8 */ Vec3 *frame;
+    /* 0xC */ Vec3 *end;
+} ModelAnim;
 
 #endif /* OBJECTS_H */

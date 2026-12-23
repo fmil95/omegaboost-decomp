@@ -835,7 +835,138 @@ void func_8012761C(void *arg0, Vec3 *arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80127914);
+static __inline__ void addBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void unlockRaider(S5Raider *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= damage;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+static __inline__ s32 isInField(GameState *view, void *pos) {
+    if (view->unk48 == NULL) {
+        return 0;
+    }
+    return func_800713B4(view->unk48, pos);
+}
+
+static __inline__ void explodeRaider(S5Raider *obj, void *pos) {
+    func_80064F04(obj, (s32) pos, (s32) D_8001567C, 0x1A);
+    func_800733D0(obj, pos, (s32) D_80016FD0);
+    unlockRaider(obj);
+}
+
+void func_80127914(S5Raider *obj) {
+    Glow *box;
+    Lock *lock;
+    Lock *lock2;
+    Lock *bonus;
+    Obj20 *list;
+    Obj20 *list2;
+    s32 time;
+    void *pos;
+    Trail *trail;
+    Vec3 *point;
+    Vec3 tip;
+
+    if (obj->health > 0) {
+        if ((u8) obj->glow.unk1 == 2) {
+            playSoundCycleB(&obj->motion.pos, 1, 4);
+            obj->health -= obj->glow.unk6;
+            if (obj->health <= 0) {
+                bonus = &obj->lock;
+                if (obj->lock.unk30 > 0) {
+                    addBonus(bonus);
+                }
+            }
+        }
+        if (obj->lock.unk1 != 0) {
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            obj->health -= obj->lock.damage;
+        }
+        if (obj->health <= 0) {
+            explodeRaider(obj, &obj->motion.pos);
+            countKill();
+            D_8009C048.unk0 += 0x3E8;
+            TASK(obj)->update = 0;
+            return;
+        }
+        if (D_8009C064->unk3C > obj->motion.pos.z + 0x10000) {
+            unlockRaider(obj);
+            TASK(obj)->update = 0;
+            return;
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        func_80128A50((S5Obj_80128A50 *) obj);
+        break;
+    case 1:
+        func_80127EAC(obj);
+        if (!isInField(D_8009C030, &obj->motion.pos)) {
+            obj->health = 0;
+            pos = &obj->motion.pos;
+            explodeRaider(obj, pos);
+            func_8005C0A4(obj, pos, (s32) D_80015208);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    if (obj->mode > 0 && obj->health > 0) {
+        func_8007897C(&tip, -0x500, obj->spin.pos.x, obj->spin.pos.y);
+        tip.x += obj->motion.pos.x;
+        tip.y += obj->motion.pos.y;
+        tip.z += obj->motion.pos.z;
+        trail = &obj->trail;
+        if (--obj->trail.index < 0) {
+            obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+        }
+        point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
+        point->x = tip.x;
+        point->y = tip.y;
+        point->z = tip.z;
+    }
+    if (obj->mode > 0 && obj->health > 0) {
+        box = &obj->glow;
+        obj->glow.unk1 = 0;
+        if (!(obj->glow.unk2 & 2)) {
+            list = &D_800A7EF8;
+            obj->glow.unkC = list->unkC;
+            list->unkC = (s32) box;
+        }
+        lock = &obj->lock;
+        lock2 = lock;
+        obj->lock.unk1 = 0;
+        if (!(obj->lock.unk2 & 2)) {
+            list2 = &D_800A7EF8;
+            obj->lock.unkC = list2->unk1C;
+            list2->unk1C = (s32) lock2;
+            if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+                ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
+                obj->lock.unk24 = 0;
+                obj->lock.unk2C = 0;
+            }
+            time = lock->unk2C;
+            if (time > 0) {
+                lock->unk2C = time - 1;
+            }
+        }
+    }
+    obj->phase += 0x55555555;
+}
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80127EAC);
 
@@ -1055,7 +1186,110 @@ void func_801293F8(void *arg0, Vec3 *arg1, s32 arg2, s32 arg3) {
 
 
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_801295DC);
+static __inline__ void unlockTurret(S5Turret *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= damage;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+static __inline__ void playAnim(S5Turret *obj) {
+    s32 size = obj->anim.model->stride * sizeof(Vec3);
+
+    if (obj->anim.frame < (Vec3 *) ((s32) obj->anim.end - size)) {
+        obj->anim.frame = (Vec3 *) ((s32) obj->anim.frame + size);
+    }
+}
+
+static __inline__ s32 isInFront(S5Turret *obj, Obj7F4 *player) {
+    return obj->pos.z < player->unk3C + 0xA000 && obj->pos.z > player->unk3C + 0x2000;
+}
+
+void func_801295DC(S5Turret *obj) {
+    Glow *box;
+    Lock *lock;
+    Lock *lock2;
+    Lock *bonus;
+    Obj20 *list;
+    Obj20 *list2;
+    s32 time;
+    Obj7F4 *player;
+    Vec3 *target;
+    Vec3 angle;
+
+    if (obj->health > 0) {
+        if ((u8) obj->glow.unk1 == 2) {
+            playSoundCycleB(&obj->pos, 1, 4);
+            obj->health -= obj->glow.unk6;
+            if (obj->health <= 0) {
+                bonus = &obj->lock;
+                if (obj->lock.unk30 > 0) {
+                    addBonus(bonus);
+                }
+            }
+        }
+        if (obj->lock.unk1 != 0) {
+            playSoundCycleB(&obj->pos, 2, 3);
+            obj->health -= obj->lock.damage;
+        }
+        if (obj->health <= 0) {
+            func_80065094(obj, obj, D_8001567C, 0x1A);
+            func_800733D0(obj, obj, (s32) D_80016FD0);
+            unlockTurret(obj);
+            countKill();
+            D_8009C048.unk0 += 0x1F4;
+            TASK(obj)->update = 0;
+            return;
+        }
+    }
+    if (D_8009C064->unk3C > obj->pos.z + 0xA000) {
+        unlockTurret(obj);
+        TASK(obj)->update = 0;
+        return;
+    }
+    if (obj->pos.z < D_8009C064->unk3C + obj->range) {
+        playAnim(obj);
+    }
+    if (--obj->timer < 0) {
+        player = D_8009C064;
+        target = &player->unk34;
+        if (obj->pos.z < player->unk3C + 0xA000 && obj->pos.z > player->unk3C + 0x2000) {
+            func_80078A9C(&angle, &obj->pos, target);
+            func_8012BCBC(obj, &obj->pos, (u32 *) &angle);
+            playSoundAtB(&obj->pos, 2, 0);
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x1E;
+        }
+    }
+    box = &obj->glow;
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        list = &D_800A7EF8;
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) box;
+    }
+    lock = &obj->lock;
+    lock2 = lock;
+    obj->lock.unk1 = 0;
+    if (!(obj->lock.unk2 & 2)) {
+        list2 = &D_800A7EF8;
+        obj->lock.unkC = list2->unk1C;
+        list2->unk1C = (s32) lock2;
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+            ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
+            obj->lock.unk24 = 0;
+            obj->lock.unk2C = 0;
+        }
+        time = lock->unk2C;
+        if (time > 0) {
+            lock->unk2C = time - 1;
+        }
+    }
+}
 
 void func_80129AC0(S5Obj_801295DC *arg0) {
     pushTranslateFar((Vec3 *) (&arg0->unk0));

@@ -1624,7 +1624,74 @@ INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80133AA4);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80134138);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801347C0);
+static __inline__ s32 isWalkerNear(S8Walker *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ void stepAnim(ModelAnim *anim) {
+    anim->frame += anim->model->stride;
+    if (anim->frame >= anim->end) {
+        anim->frame = anim->start;
+    }
+}
+
+static __inline__ s32 randomDelay(s32 min, s32 max) {
+    return ((s32) ((nextRandom() >> 0x10) * (max - min)) >> 0xF) + min;
+}
+
+void func_801347C0(S8Walker *obj) {
+    Vec3 dir;
+
+    obj->timer--;
+    switch (obj->step) {
+    case 0:
+        obj->awake = 1;
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x3C;
+        obj->step++;
+        obj->sway.accel.x = 0;
+        obj->sway.accel.y = 0;
+        obj->sway.accel.z = 0;
+        obj->sway.speed.x = 0;
+        obj->sway.speed.y = 0;
+        obj->sway.speed.z = 0;
+        obj->sway.pos.x = obj->spin.pos.x;
+        obj->sway.pos.y = obj->spin.pos.y;
+        obj->sway.pos.z = obj->spin.pos.z;
+    case 1:
+        obj->spin.accel.y += getTurn(func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z), obj->spin.pos.y, 0x20);
+        if (obj->timer < 0) {
+            obj->mode = 3;
+            obj->step = 0;
+        }
+        break;
+    }
+    func_8007897C(&dir, 0x71C7, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    if (!isWalkerNear(obj, 0x10000)) {
+        func_8003B7D8(&obj->node);
+        TASK(obj)->update = 0;
+        return;
+    }
+    stepAnim(&obj->anim);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x14);
+    updateMotion(&obj->motion, 0xCC);
+    updateSpin(&obj->spin, 0x333);
+    obj->motion.pos.y -= obj->motion.speed.y >> 12;
+    obj->motion.speed.y = 0;
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80134D44);
 

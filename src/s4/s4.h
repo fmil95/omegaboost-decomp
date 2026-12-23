@@ -501,7 +501,6 @@ extern S4Obj_8013B72C *D_8013BE34;
 
 void func_80123118(void);
 void func_80123178(void *arg0, Vec3 *arg1, s32 arg2);
-s32 func_801232A0();
 s32 func_801237C8();
 void func_80123BC8(S4Obj_80123BC8 *arg0);
 void func_80123C18(S4Obj_80123BC8 *arg0);
@@ -601,6 +600,13 @@ typedef struct {
     /* 0xFC */ s32 timer;
     /* 0x100 */ s32 life;
 } S4Diver;
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ ModelAnim anim;
+    /* 0x58 */ u8 pad58[0x70];
+    /* 0xC8 */ s32 step;
+} S4Swooper;
 void func_8012E1B0(S4Diver *obj);
 /* part that the player's lock-on can target */
 typedef struct {
@@ -628,5 +634,18 @@ extern u8 D_80122A94[];
 extern u8 D_80122AAC[];
 extern u8 D_80122AB8[];
 void func_8013A0CC(S4Homing *obj);
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ u8 pad48[0x48];
+    /* 0x90 */ s32 mode;
+    /* 0x94 */ s32 step;
+    /* 0x98 */ s32 timer;
+    /* 0x9C */ s32 soundTimer;
+} S4Walker;
+void func_801232A0(S4Walker *obj);
+void func_801232A0(S4Walker *obj);
+void func_8012BE84(S4Swooper *obj);
+void func_8012BE84(S4Swooper *obj);
 
 #endif /* S4_H */

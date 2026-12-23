@@ -774,7 +774,95 @@ void func_80128960(S1Obj_80128960 *arg0, Vec3 *arg1, s32 arg2, s32 arg3) {
     arg0->unkBC = 0;
 }
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80128A68);
+static __inline__ void unlockEscort(S1Escort *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= damage;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+void func_80128A68(S1Escort *obj) {
+    Glow *hit;
+    Glow *box;
+    Lock *lock;
+    Lock *lock2;
+    Obj20 *list;
+    Obj20 *list2;
+    s32 time;
+    void *pos;
+
+    if (obj->dead == 0) {
+    if (obj->health > 0 && obj->mode != 1) {
+        hit = &obj->glow;
+        switch ((u8) obj->glow.unk1) {
+        case 2:
+            func_800735E0(obj->lock.owner, (void *) obj->glow.unk8, (s32) D_80017058);
+            playSoundCycleB((void *) hit->unk8, 1, 4);
+            obj->health -= obj->glow.unk6;
+            break;
+        case 1:
+            playSoundCycle(&D_8009C064->unk34, 0, 3);
+            break;
+        }
+        if (obj->lock.unk1 != 0) {
+            obj->health -= obj->lock.damage;
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            if (obj->health > 0) {
+                func_80064F04(obj->lock.owner, (s32) &obj->motion.pos, (s32) D_80015A24, 0x34);
+            }
+        }
+        if (obj->health <= 0) {
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            pos = &obj->motion.pos;
+            func_80064F04(obj->lock.owner, (s32) pos, (s32) D_80015A24, 0x34);
+            unlockEscort(obj);
+            func_8005C0A4(obj->lock.owner, pos, (s32) D_80121A50);
+            D_8009C048.unk0 += 0xC8;
+            obj->dead = 1;
+            return;
+        }
+    }
+    switch (obj->mode) {
+        case 0:
+            func_80128F20((S1Obj_80128F20 *) obj);
+            break;
+        case 1:
+            func_80129100((S1Falling *) obj);
+            break;
+        }
+    if (obj->health > 0 && obj->mode != 1) {
+        box = &obj->glow;
+        obj->glow.unk1 = 0;
+        if (!(obj->glow.unk2 & 2)) {
+            list = &D_800A7EF8;
+            obj->glow.unkC = list->unkC;
+            list->unkC = (s32) box;
+        }
+        lock = &obj->lock;
+        lock2 = lock;
+        obj->lock.unk1 = 0;
+        if (!(obj->lock.unk2 & 2)) {
+            list2 = &D_800A7EF8;
+            obj->lock.unkC = list2->unk1C;
+            list2->unk1C = (s32) lock2;
+            if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+                ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
+                obj->lock.unk24 = 0;
+                obj->lock.unk2C = 0;
+            }
+            time = lock->unk2C;
+            if (time > 0) {
+                lock->unk2C = time - 1;
+            }
+        }
+    }
+    }
+}
 
 static __inline__ s32 pull(s32 v, s32 factor) {
     v = -v;

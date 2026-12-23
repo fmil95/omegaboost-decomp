@@ -396,7 +396,63 @@ INCLUDE_ASM("asm/u6/nonmatchings/u6", func_80123150);
 
 INCLUDE_ASM("asm/u6/nonmatchings/u6", func_801236B8);
 
-INCLUDE_ASM("asm/u6/nonmatchings/u6", func_80124510);
+static __inline__ s32 isHunterNear(U6Hunter *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ void stepAnim(ModelAnim *anim) {
+    anim->frame += anim->model->stride;
+    if (anim->frame >= anim->end) {
+        anim->frame = anim->start;
+    }
+}
+
+void func_80124510(U6Hunter *obj) {
+    Vec3 angle;
+    Vec3 dir;
+
+    switch (obj->step) {
+    case 0:
+        func_80067358(obj, D_8009C03C + 0x1938, 0x32);
+        obj->timer = 0x78;
+        obj->step++;
+    case 1:
+        obj->timer--;
+        if (isHunterNear(obj, 0x6000) && obj->timer < 0) {
+            obj->mode = 2;
+            obj->step = 0;
+        }
+        break;
+    }
+    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 0x28);
+    obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 0x28);
+    obj->spin.accel.z = -obj->spin.accel.y >> 2;
+    func_8007897C(&dir, 0x471C7, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    if (isHunterNear(obj, 0x4000)) {
+        obj->mode = 1;
+        obj->step = 0;
+    }
+    stepAnim(&obj->anim);
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    updateMotion(&obj->motion, 0xA3);
+    updateSpin(&obj->spin, 0x199);
+}
 
 INCLUDE_ASM("asm/u6/nonmatchings/u6", func_80124AF4);
 

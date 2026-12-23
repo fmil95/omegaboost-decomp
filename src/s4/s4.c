@@ -86,7 +86,52 @@ void func_80123178(void *arg0, Vec3 *arg1, s32 arg2) {
     temp_v0->unk9C = 0;
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801232A0);
+static __inline__ s32 isWalkerAbove(S4Walker *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+void func_801232A0(S4Walker *obj) {
+    Vec3 dir;
+    Vec3 *pos;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x3C;
+    case 1:
+        if (--obj->timer < 0) {
+            obj->mode = 1;
+            obj->step = 0;
+        }
+        break;
+    }
+    pos = &obj->motion.pos;
+    obj->spin.accel.y += getTurn(func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z), obj->spin.pos.y, 0x51);
+    func_8007897C(&dir, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    func_80131444(obj, pos, obj->spin.pos.y);
+    if (obj->soundTimer <= 0) {
+        playSoundAt(pos, 2, 4);
+        obj->soundTimer = 0xC;
+    } else {
+        obj->soundTimer--;
+    }
+    if (isWalkerAbove(obj, 0x1000)) {
+        obj->mode = 1;
+        obj->step = 0;
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801237C8);
 
@@ -96,7 +141,7 @@ void func_80123BC8(S4Obj_80123BC8 *arg0) {
     temp_v1 = arg0->unk90;
     switch (temp_v1) {
     case 0:
-        func_801232A0();
+        func_801232A0((S4Walker *) arg0);
         return;
     case 1:
         func_801237C8();
@@ -647,7 +692,74 @@ INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012A344);
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012A714);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012BE84);
+static __inline__ void playAnim(S4Swooper *obj) {
+    if (obj->anim.frame < obj->anim.end - obj->anim.model->stride) {
+        obj->anim.frame += obj->anim.model->stride;
+    }
+}
+
+static __inline__ void rewindAnim(S4Swooper *obj) {
+    if (obj->anim.frame > obj->anim.start) {
+        obj->anim.frame -= obj->anim.model->stride;
+    }
+}
+
+static __inline__ s32 getSwooperHeading(S4Swooper *obj) {
+    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+}
+
+static __inline__ void getSwooperStep(Vec3 *dir, S4Swooper *obj) {
+    if (D_800A7C34 != 0) {
+        func_8007897C(dir, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
+    } else {
+        func_8007897C(dir, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+    }
+}
+
+void func_8012BE84(S4Swooper *obj) {
+    Vec3 dir;
+    s32 heading;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+    case 1:
+        obj->spin.accel.x += -0x6522C3;
+        if (obj->motion.pos.y > 0) {
+            playAnim(obj);
+        }
+        if (obj->motion.pos.y > 0x2000) {
+            obj->step++;
+        }
+        break;
+    case 2:
+        obj->spin.accel.x += 0x6522C3;
+        rewindAnim(obj);
+        if (obj->motion.pos.y < -0x2000) {
+            obj->step--;
+        }
+        break;
+    }
+    heading = getSwooperHeading(obj);
+    if (obj->motion.pos.y < 0) {
+        if (D_800A7C34 != 0) {
+            obj->spin.accel.y += getTurn(heading, obj->spin.pos.y, 0xA3);
+        } else {
+            obj->spin.accel.y += getTurn(heading, obj->spin.pos.y, 0x51);
+        }
+    } else if (D_800A7C34 != 0) {
+        obj->spin.accel.y += getTurn(heading, obj->spin.pos.y, 0x28);
+    } else {
+        obj->spin.accel.y += getTurn(heading, obj->spin.pos.y, 0x14);
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x51);
+    getSwooperStep(&dir, obj);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012C40C);
 

@@ -150,7 +150,68 @@ INCLUDE_ASM("asm/u4/nonmatchings/u4", func_801229CC);
 
 INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80122CE8);
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80123844);
+static __inline__ void playAnim(U4Swooper *obj) {
+    if (obj->anim.frame < obj->anim.end - obj->anim.model->stride) {
+        obj->anim.frame += obj->anim.model->stride;
+    }
+}
+
+static __inline__ void rewindAnim(U4Swooper *obj) {
+    if (obj->anim.frame > obj->anim.start) {
+        obj->anim.frame -= obj->anim.model->stride;
+    }
+}
+
+static __inline__ s32 getSwooperHeading(U4Swooper *obj) {
+    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+}
+
+static __inline__ void getSwooperStep(Vec3 *dir, U4Swooper *obj) {
+    if (D_800A7C34 != 0) {
+        func_8007897C(dir, 0x55555, obj->spin.pos.x, obj->spin.pos.y);
+    } else {
+        func_8007897C(dir, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+    }
+}
+
+void func_80123844(U4Swooper *obj) {
+    Vec3 dir;
+    s32 heading;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+    case 1:
+        obj->spin.accel.x += -0x6522C3;
+        if (obj->motion.pos.y > 0) {
+            playAnim(obj);
+        }
+        if (obj->motion.pos.y > 0x2000) {
+            obj->step++;
+        }
+        break;
+    case 2:
+        obj->spin.accel.x += 0x6522C3;
+        rewindAnim(obj);
+        if (obj->motion.pos.y < -0x2000) {
+            obj->step--;
+        }
+        break;
+    }
+    heading = getSwooperHeading(obj);
+    if (obj->motion.pos.y < 0) {
+        obj->spin.accel.y += getTurn(heading, obj->spin.pos.y, 0x51);
+    } else {
+        obj->spin.accel.y += getTurn(heading, obj->spin.pos.y, 0x14);
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x51);
+    getSwooperStep(&dir, obj);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 static __inline__ s32 isPressed(s32 buttons) {
     return (buttons & D_800A7960.held) && !(buttons & D_800A7960.previous);

@@ -1371,7 +1371,88 @@ INCLUDE_ASM("asm/s9/nonmatchings/s9", func_801309FC);
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_801312E8);
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80131BDC);
+void func_80131BDC(S9Gunship *obj) {
+    Motion *motion;
+    Vec3 *aim;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x1E;
+    case 1:
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->guns[0].color = 0x3A10FFFF;
+            obj->guns[1].color = 0x3A10FFFF;
+            obj->firing = 1;
+            obj->step++;
+        }
+        break;
+    case 2: {
+        Vec3 dir;
+
+        aim = &obj->aim;
+        func_8007897C(aim, 0x1000, obj->pitch, obj->yaw);
+        obj->aim.x += obj->muzzle.x;
+        obj->aim.y += obj->muzzle.y;
+        obj->aim.z += obj->muzzle.z;
+        dir.x = obj->aim.x - obj->guns[0].pos.x;
+        dir.y = obj->aim.y - obj->guns[0].pos.y;
+        dir.z = obj->aim.z - obj->guns[0].pos.z;
+        func_80050244(obj, &obj->guns[0].pos, &dir, D_801213A0);
+        dir.x = obj->aim.x - obj->guns[1].pos.x;
+        dir.y = obj->aim.y - obj->guns[1].pos.y;
+        dir.z = obj->aim.z - obj->guns[1].pos.z;
+        func_80050244(obj, &obj->guns[1].pos, &dir, D_801213A0);
+        obj->frames++;
+        if (--obj->timer < 0) {
+            if (obj->frames > 0x96) {
+                obj->guns[0].color = 0x3A1010FF;
+                obj->guns[1].color = 0x3A1010FF;
+                obj->firing = 0;
+                obj->unk350 = 2;
+                obj->step = 0;
+            } else {
+                func_80126E68(obj, aim, &obj->spin.pos);
+                obj->timer = 0xB4;
+            }
+        }
+        break;
+    }
+    }
+    {
+        Vec3 angle;
+        Vec3 v;
+
+        motion = &obj->motion;
+        func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+        {
+            v.x = angle.x - obj->spin.pos.x;
+            v.y = angle.y - obj->spin.pos.y;
+            v.z = angle.z - obj->spin.pos.z;
+            scaleVec(&v, 8);
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
+        }
+        {
+            v.x = obj->home.x - obj->motion.pos.x;
+            v.y = obj->home.y - obj->motion.pos.y;
+            v.z = obj->home.z - obj->motion.pos.z;
+            scaleLead(&v, 4);
+    obj->motion.accel.x += v.x;
+    obj->motion.accel.y += v.y;
+    obj->motion.accel.z += v.z;
+        }
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 2);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 2);
+    obj->motion.speed.x += obj->motion.accel.x;
+    obj->motion.speed.y += obj->motion.accel.y;
+    obj->motion.speed.z += obj->motion.accel.z;
+    applyDrag(motion, 0x199);
+    updateSpin(&obj->spin, 0xCC);
+}
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80132214);
 

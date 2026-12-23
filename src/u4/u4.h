@@ -117,5 +117,14 @@ typedef struct {
 extern U4Pad D_800A7960;
 extern u8 D_8010A048[]; /* button assignment, two bytes per action */
 void func_80123D7C(U4Glider *obj);
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ ModelAnim anim;
+    /* 0x58 */ u8 pad58[0x50];
+    /* 0xA8 */ s32 step;
+} U4Swooper;
+void func_80123844(U4Swooper *obj);
+void func_80123844(U4Swooper *obj);
 
 #endif /* U4_H */

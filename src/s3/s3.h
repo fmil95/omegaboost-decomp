@@ -567,5 +567,18 @@ typedef struct {
     /* 0x190 */ s32 step;
 } S3Chaser;
 void func_80129918(S3Chaser *obj);
+typedef struct {
+    /* 0x000 */ ModelAnim anim;
+    /* 0x010 */ Motion motion;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ u8 pad58[0x20];
+    /* 0x078 */ Vec3 muzzles[2];
+    /* 0x090 */ u8 pad90[0xFC];
+    /* 0x18C */ s32 mode;
+    /* 0x190 */ s32 step;
+    /* 0x194 */ s32 timer;
+} S3Gunner;
+void func_80129DB0(S3Gunner *obj);
+void func_80129DB0(S3Gunner *obj);
 
 #endif /* S3_H */

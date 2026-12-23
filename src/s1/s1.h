@@ -412,7 +412,6 @@ extern u8 D_80120CF0[];
 extern u8 D_801217F0[];
 extern u8 D_80121938[];
 extern u8 D_80121940[];
-extern u8 D_80121A50[];
 extern u8 D_80121CB8[];
 extern u8 D_80121E6C[];
 extern u8 D_80121F18[];
@@ -489,5 +488,18 @@ typedef struct {
     /* 0x24 */ Vec3 *target;
     /* 0x28 */ Motion spin;
 } S1Follower;
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ u8 pad24[0x28];
+    /* 0x4C */ Glow glow;
+    /* 0x68 */ Lock lock;
+    /* 0xA8 */ u8 padA8[0x4];
+    /* 0xAC */ s32 health;
+    /* 0xB0 */ s32 dead;
+    /* 0xB4 */ s32 mode;
+} S1Escort;
+void func_80128A68(S1Escort *obj);
+extern u8 D_80121A50[];
+void func_80128A68(S1Escort *obj);
 
 #endif /* S1_H */

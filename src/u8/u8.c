@@ -33,7 +33,78 @@ void func_80128F40(void) {
     setMainTask(func_80128D84);
 }
 
-INCLUDE_ASM("asm/u8/nonmatchings/u8", func_80128FA0);
+static __inline__ void disablePart(U8Part *part) {
+    s32 damage = part->lock.unk24 - part->lock.unk30;
+
+    part->lock.unk1 = 0;
+    ((Obj18 *) D_800A7EF8.unk4)->unk14 -= damage;
+    part->lock.unk28 = 0;
+    part->lock.unk24 = 0;
+    part->lock.unk2C = 0;
+    part->lock.unk30 = 0;
+    part->lock.unk2 |= 2;
+}
+
+void func_80128FA0(void *arg0) {
+    U8Boss *obj;
+    Obj14 *ptr;
+    Vec3 *start;
+    s32 i;
+    s16 voice;
+    s32 n;
+    U8Part *part;
+
+    obj = func_8007A104(arg0, sizeof(U8Boss), func_80129234, func_8012A944, func_8012A9A4);
+    start = &D_80128BF4;
+    obj->pos.x = start->x;
+    obj->pos.y = start->y;
+    obj->pos.z = start->z;
+    func_8004CD58(&obj->groups[0], D_80122A8C, (s32) obj);
+    func_8004CD58(&obj->groups[1], D_80125A30, (s32) obj);
+    func_8004CD58(&obj->groups[2], D_80128BC8, (s32) obj);
+    for (i = 0; i < 3; i++) {
+        func_8004CBAC(&obj->groups[i], &D_80128BF4, D_80128C00);
+    }
+    part = obj->groups[1].parts;
+    n = 0;
+    while (1) {
+        if (n >= obj->groups[1].model->count) {
+            break;
+        }
+        n++;
+        disablePart(part);
+        part++;
+    }
+    func_8003B7A8(obj->node, (s32) &obj->groups[0].parts[obj->groups[0].index].pos, 0x4000);
+    obj->health = 0x4E20;
+    obj->unk6C = 1;
+    obj->unk4C = 0;
+    obj->unk50 = 0;
+    obj->unk54 = 0;
+    obj->unk58 = 0;
+    obj->unk5C = 0;
+    obj->unk60 = 0;
+    obj->unk64 = 0;
+    voice = playSound(2, 0);
+    obj->voice = voice;
+    obj->unk74.z = 0x90000;
+    obj->unk80.z = 0x80000;
+    obj->unk8C.z = 0x20000;
+    obj->unk74.x = 0;
+    obj->unk74.y = 0;
+    obj->unk80.x = 0;
+    obj->unk80.y = 0;
+    obj->unk8C.x = 0;
+    obj->unk8C.y = 0;
+    ptr = &D_800A7DC0;
+    ptr->unk10 = 0;
+    ptr->unk4 |= 1;
+    ptr->unk10 = 0;
+    ptr->unk4 |= 2;
+    func_80049080((s32) obj, obj->health, 0);
+    playSoundB(4, 4);
+    countSpawn();
+}
 
 INCLUDE_ASM("asm/u8/nonmatchings/u8", func_80129234);
 

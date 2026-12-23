@@ -834,7 +834,65 @@ void func_80129918(S3Chaser *obj) {
     updateSpin(&obj->spin, 0x51);
 }
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80129DB0);
+static __inline__ void playAnim(ModelAnim *anim) {
+    s32 size = anim->model->stride * sizeof(Vec3);
+
+    if (anim->frame < (Vec3 *) ((s32) anim->end - size)) {
+        anim->frame = (Vec3 *) ((s32) anim->frame + size);
+    }
+}
+
+static __inline__ void aimShot(Vec3 *dir, s32 speed, S3Gunner *obj) {
+    func_8007897C(dir, speed, obj->spin.pos.x, obj->spin.pos.y);
+}
+
+void func_80129DB0(S3Gunner *obj) {
+    Vec3 dir;
+    Vec3 shot;
+    Vec3 angle;
+    Motion *motion;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x3D;
+    case 1:
+        playAnim(&obj->anim);
+        func_8007897C(&dir, 0xE38E, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        if (--obj->timer < 0) {
+            obj->step++;
+            obj->timer = 0xF0;
+        }
+        break;
+    case 2:
+        if (((nextRandom() >> 0x10) & 0xF) == 0) {
+            aimShot(&shot, 0x222222, obj);
+            func_80128E60(obj, &obj->muzzles[0], &shot);
+            func_80128E60(obj, &obj->muzzles[1], &shot);
+            playSoundAtB(&obj->motion.pos, 2, 2);
+        }
+        if (--obj->timer < 0) {
+            obj->mode = 2;
+            obj->step = 0;
+        }
+        break;
+    }
+    motion = &obj->motion;
+    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 8);
+    obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 8);
+    obj->spin.accel.z = -obj->spin.accel.y >> 2;
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    obj->motion.speed.x += obj->motion.accel.x;
+    obj->motion.speed.y += obj->motion.accel.y;
+    obj->motion.speed.z += obj->motion.accel.z;
+    applyDrag(motion, 0xA3);
+    updateSpin(&obj->spin, 0x51);
+}
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012A34C);
 

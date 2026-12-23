@@ -146,5 +146,16 @@ void func_80039128();
 void func_800729F8();
 void func_800769C0();
 void func_80120C1C(void *arg0);
+typedef struct {
+    /* 0x000 */ ModelAnim anim;
+    /* 0x010 */ Motion motion;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ u8 pad58[0x184];
+    /* 0x1DC */ s32 mode;
+    /* 0x1E0 */ s32 step;
+    /* 0x1E4 */ s32 timer;
+} U6Hunter;
+void func_80124510(U6Hunter *obj);
+void func_80124510(U6Hunter *obj);
 
 #endif /* U6_H */

@@ -656,5 +656,36 @@ typedef struct {
 } S9Arm;
 void func_8012BE88(S9Arm *obj);
 void func_8012BE88(S9Arm *obj);
+typedef struct {
+    /* 0x000 */ Vec3 pos;
+    /* 0x00C */ u8 padC[0xDC];
+    /* 0x0E8 */ s32 color;
+    /* 0x0EC */ u8 padEC[0x28C];
+} S9Beam; /* size 0x378 */
+typedef struct {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ Motion motion;
+    /* 0x028 */ Vec3 home;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ u8 pad58[0x2F8];
+    /* 0x350 */ s32 unk350;
+    /* 0x354 */ u8 pad354[0x4];
+    /* 0x358 */ s32 step;
+    /* 0x35C */ s32 timer;
+    /* 0x360 */ u8 pad360[0x4];
+    /* 0x364 */ s32 frames;
+    /* 0x368 */ Vec3 aim;
+    /* 0x374 */ s32 firing;
+    /* 0x378 */ u8 pad378[0x1C];
+    /* 0x394 */ Vec3 muzzle;
+    /* 0x3A0 */ u8 pad3A0[0x1C];
+    /* 0x3BC */ s32 pitch;
+    /* 0x3C0 */ s32 yaw;
+    /* 0x3C4 */ u8 pad3C4[0x314];
+    /* 0x6D8 */ S9Beam guns[2];
+} S9Gunship;
+void func_80131BDC(S9Gunship *obj);
+extern u8 D_801213A0[];
+void func_80131BDC(S9Gunship *obj);
 
 #endif /* S9_H */

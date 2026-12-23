@@ -740,5 +740,22 @@ typedef struct {
     /* 0x00 */ u8 pad0[0x28];
     /* 0x28 */ Vec3 pos;
 } S8Placed;
+typedef struct {
+    /* 0x000 */ ModelAnim anim;
+    /* 0x010 */ u8 pad10[0x5C];
+    /* 0x06C */ u8 node[0x10];
+    /* 0x07C */ Motion motion;
+    /* 0x0A0 */ Motion spin;
+    /* 0x0C4 */ u8 padC4[0x8];
+    /* 0x0CC */ s32 awake;
+    /* 0x0D0 */ u8 padD0[0x14];
+    /* 0x0E4 */ Motion sway;
+    /* 0x108 */ s32 unk108;
+    /* 0x10C */ s32 mode;
+    /* 0x110 */ s32 step;
+    /* 0x114 */ s32 timer;
+} S8Walker;
+void func_801347C0(S8Walker *obj);
+void func_801347C0(S8Walker *obj);
 
 #endif /* S8_H */
