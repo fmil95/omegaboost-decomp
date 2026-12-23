@@ -335,5 +335,27 @@ extern u8 D_801214C8[];
 extern u8 D_801214DC[];
 extern u8 D_801214F4[];
 extern u8 D_8012150C[];
+typedef struct {
+    /* 0x000 */ u8 pad0[0x38];
+    /* 0x038 */ Vec3 pos;
+    /* 0x044 */ u8 pad44[0x30];
+    /* 0x074 */ Vec3 anchor;
+    /* 0x080 */ Matrix matrix;
+    /* 0x0A0 */ u8 padA0[0x1A0];
+    /* 0x240 */ s32 health;
+    /* 0x244 */ u8 pad244[0xF4];
+    /* 0x338 */ s32 angle;
+} S2Tank;
+void func_80128E6C(S2Tank *obj);
+extern u8 D_80122C0C[];
+extern u8 D_80122C14[];
+extern u8 D_80122C1C[];
+extern u8 D_80122C00[];
+extern s32 D_80121F9C[];
+extern u8 D_80122BF8[];
+extern s32 D_80132CFC;
+extern s32 D_80132D00;
+extern s32 D_80132D04;
+void func_8012987C();
 
 #endif /* S2_H */
