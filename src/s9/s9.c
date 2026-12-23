@@ -1276,7 +1276,110 @@ void func_8012C394(S9Obj_8012C394 *arg0) {
 
 
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012C5E0);
+static __inline__ void drawLink(void *owner, TrailNode *from, TrailNode *to) {
+    Vec3 dir;
+    Vec3 *pos = &from->pos;
+
+    dir.x = to->pos.x - from->pos.x;
+    dir.y = to->pos.y - from->pos.y;
+    dir.z = to->pos.z - from->pos.z;
+    func_80050244(owner, pos, &dir, D_80121394);
+}
+
+static __inline__ void diffVec(Vec3 *out, Vec3 *a, Vec3 *b) {
+    out->x = a->x - b->x;
+    out->y = a->y - b->y;
+    out->z = a->z - b->z;
+}
+
+static __inline__ void aimBelow(Vec3 *out, Vec3 *target) {
+    out->x = target->x;
+    out->y = target->y;
+    out->z = target->z;
+    out->z -= 0x2000;
+}
+
+static __inline__ void resetNodes(NodeTrail *trail) {
+    s32 i;
+
+    for (i = 15; i >= 0; i--) {
+        initTrailNode(&trail->nodes[i], trail->target);
+    }
+    trail->count = 0x10;
+    trail->unk24C = 1;
+}
+
+void func_8012C5E0(S9Leech *obj) {
+    NodeTrail *trail;
+    s32 i;
+
+    switch (obj->step) {
+        case 0:
+            obj->step = 1;
+            resetNodes(&obj->trail);
+            func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x1000);
+            obj->unkB4 = 0;
+            func_800733D0(obj->owner, obj->muzzle, (s32) D_8012137C);
+            obj->timer = 0x1E;
+            obj->motion.accel.z -= 0x238E38;
+            obj->lock.unk2 &= ~2;
+        case 1:
+            if (--obj->timer == 0) {
+                func_80050A54(obj->owner, &obj->motion.pos, D_801214CC);
+                obj->timer = 0;
+                obj->step++;
+            }
+            break;
+        case 2:
+            if (--obj->timer < 0) {
+                func_8007350C(obj->owner, &obj->motion.pos, D_801214D8, 0x1000);
+                obj->timer = 0xF;
+            }
+            break;
+    }
+    i = 0;
+    trail = &obj->trail;
+    for (; i < 14; i += 2) {
+        TrailNode *node = (TrailNode *) (i * sizeof(TrailNode) + (s32) trail);
+        TrailNode *next = (TrailNode *) ((i + 2) * sizeof(TrailNode) + (s32) trail);
+
+        drawLink(obj->owner, node, next);
+    }
+    {
+        Vec3 aim;
+        Vec3 move;
+        Vec3 *target;
+
+        target = obj->target;
+        aim.x = target->x;
+        aim.y = target->y;
+        aim.z = target->z - 0x2000;
+        move.x = aim.x - obj->motion.pos.x;
+        move.y = aim.y - obj->motion.pos.y;
+        move.z = aim.z - obj->motion.pos.z;
+        scaleLead(&move, 4);
+        obj->motion.accel.x += move.x;
+        obj->motion.accel.y += move.y;
+        obj->motion.accel.z += move.z;
+        obj->spin.accel.z += 0x0329161F;
+        updateMotion(&obj->motion, 0x199);
+        obj->spin.speed.x += obj->spin.accel.x;
+        obj->spin.speed.y += obj->spin.accel.y;
+        obj->spin.speed.z += obj->spin.accel.z;
+        move.x = scaleFixed(obj->spin.speed.x, 0x199);
+        move.y = scaleFixed(obj->spin.speed.y, 0x199);
+        move.z = scaleFixed(obj->spin.speed.z, 0x199);
+        obj->spin.speed.x -= move.x;
+        obj->spin.speed.y -= move.y;
+        obj->spin.speed.z -= move.z;
+        obj->spin.pos.x += obj->spin.speed.x;
+        obj->spin.pos.y += obj->spin.speed.y;
+        obj->spin.pos.z += obj->spin.speed.z;
+        obj->spin.accel.x = 0;
+        obj->spin.accel.y = 0;
+        obj->spin.accel.z = 0;
+    }
+}
 
 static __inline__ void wingTo(S9Wing *obj, Vec3 *to, s32 k) {
     Vec3 v;

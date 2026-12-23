@@ -335,6 +335,5 @@ extern u8 D_801214C8[];
 extern u8 D_801214DC[];
 extern u8 D_801214F4[];
 extern u8 D_8012150C[];
-void func_801278D4(S2Boss *obj);
 
 #endif /* S2_H */

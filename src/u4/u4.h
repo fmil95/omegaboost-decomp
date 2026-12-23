@@ -123,7 +123,6 @@ typedef struct {
     /* 0xA8 */ s32 step;
 } U4Swooper;
 void func_80123844(U4Swooper *obj);
-void func_80123844(U4Swooper *obj);
 typedef struct {
     /* 0x00 */ ModelAnim anim;
     /* 0x10 */ Motion motion;

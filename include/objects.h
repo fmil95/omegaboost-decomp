@@ -309,7 +309,8 @@ typedef struct {
     /* 0x08 */ u8 pad8[0x4];
     /* 0x0C */ s32 unkC;
     /* 0x10 */ void *unk10;
-    /* 0x14 */ u8 pad14[0x8];
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ u8 pad18[0x4];
     /* 0x1C */ s32 unk1C;
 } Obj20; /* size 0x20? */
 

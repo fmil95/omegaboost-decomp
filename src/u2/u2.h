@@ -80,6 +80,5 @@ typedef struct {
 void func_80126894(U2Boss *obj);
 extern u8 D_801217EC[];
 void func_8005EFC0();
-void func_80126894(U2Boss *obj);
 
 #endif /* U2_H */

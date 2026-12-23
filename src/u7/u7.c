@@ -535,9 +535,140 @@ INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80125838);
 
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80125AD4);
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80126308);
+static __inline__ void playPilotSound(s32 kind, s32 id) {
+    playSoundAtB(&func_80123B80()->unk34, kind, id);
+}
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80126958);
+/* keeps the pilot between the floor and the ceiling of the stage */
+static __inline__ void stopFall(U7Pilot *obj) {
+    if (obj->motion.speed.y < 0) {
+        obj->motion.pos.y -= obj->motion.speed.y >> 12;
+        obj->motion.speed.y = 0;
+    }
+}
+
+static __inline__ void stopRise(U7Pilot *obj) {
+    if (obj->motion.speed.y > 0) {
+        obj->motion.pos.y -= obj->motion.speed.y >> 12;
+        obj->motion.speed.y = 0;
+    }
+}
+
+void func_80126308(U7Pilot *obj) {
+    Motion *motion;
+
+    func_8012505C((U7Obj_8012505C *) obj);
+    func_801254A4(obj);
+    if (obj->thrust != 0) {
+        Vec3 dir;
+
+        func_8007897C(&dir, 0x238E3, obj->aim.x, obj->aim.y);
+        if (D_8009C030->unk4C != 0) {
+            dir.z = 0;
+        }
+        obj->force.x += dir.x;
+        obj->force.y += dir.y;
+        obj->force.z += dir.z;
+    }
+    if (obj->boostStarted != 0 && obj->muted == 0) {
+        playPilotSound(1, 0xA);
+    }
+    if (obj->dashStarted != 0) {
+        if (obj->muted == 0) {
+            playPilotSound(1, 0xA);
+        }
+        func_801271E0((U7Obj_801271E0 *) obj);
+    }
+    motion = &obj->motion;
+    obj->motion.accel.x += obj->force.x;
+    obj->motion.accel.y += obj->force.y;
+    obj->motion.accel.z += obj->force.z;
+    if (obj->hurtTime <= 0) {
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        applyDrag(motion, 0x199);
+    } else {
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        applyDrag(motion, 0xCC);
+    }
+    if (D_8009C030->unk40 != 0 && obj->motion.pos.y < 0x400) {
+        stopFall(obj);
+        obj->motion.pos.y = 0x400;
+    }
+    obj->motion.pos.z += D_8009C030->unk4C;
+    if (D_8009C030->unk50 != 0) {
+        if (obj->motion.pos.y < D_8009C030->unk54 + 0x400) {
+            stopFall(obj);
+        }
+        if (obj->motion.pos.y > D_8009C030->unk58 - 0x400) {
+            stopRise(obj);
+        }
+    }
+    obj->modelPos.x = obj->motion.pos.x;
+    obj->modelPos.y = obj->motion.pos.y;
+    obj->modelPos.z = obj->motion.pos.z;
+}
+
+void func_80126958(U7Pilot *obj) {
+    Motion *motion;
+
+    func_80125278(obj);
+    func_801254A4(obj);
+    if (obj->thrust != 0) {
+        Vec3 dir;
+
+        func_8007897C(&dir, 0x238E3, obj->heading.x, obj->heading.y);
+        if (D_8009C030->unk4C != 0) {
+            dir.z = 0;
+        }
+        obj->force.x += dir.x;
+        obj->force.y += dir.y;
+        obj->force.z += dir.z;
+    }
+    if (obj->boostStarted != 0 && obj->muted == 0) {
+        playPilotSound(1, 0xA);
+    }
+    if (obj->dashStarted != 0) {
+        if (obj->muted == 0) {
+            playPilotSound(1, 0xA);
+        }
+        func_801271E0((U7Obj_801271E0 *) obj);
+    }
+    motion = &obj->motion;
+    obj->motion.accel.x += obj->force.x;
+    obj->motion.accel.y += obj->force.y;
+    obj->motion.accel.z += obj->force.z;
+    if (obj->hurtTime <= 0) {
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        applyDrag(motion, 0x199);
+    } else {
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        applyDrag(motion, 0xCC);
+    }
+    if (D_8009C030->unk40 != 0 && obj->motion.pos.y < 0x400) {
+        stopFall(obj);
+        obj->motion.pos.y = 0x400;
+    }
+    obj->motion.pos.z += D_8009C030->unk4C;
+    if (D_8009C030->unk50 != 0) {
+        if (obj->motion.pos.y < D_8009C030->unk54 + 0x400) {
+            stopFall(obj);
+        }
+        if (obj->motion.pos.y > D_8009C030->unk58 - 0x400) {
+            stopRise(obj);
+        }
+    }
+    obj->modelPos.x = obj->motion.pos.x;
+    obj->modelPos.y = obj->motion.pos.y;
+    obj->modelPos.z = obj->motion.pos.z;
+}
 
 void func_80126FA8(U7Obj_80126FA8 *arg0) {
     U7Boss *temp_s0;

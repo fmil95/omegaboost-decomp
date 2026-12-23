@@ -161,7 +161,121 @@ void func_80121564(Obj8_2 *arg0, Vec3 *arg1) {
     countSpawn();
 }
 
-INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80121844);
+static __inline__ void unlockRaider(U3Raider *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= damage;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+void func_80121844(U3Raider *obj) {
+    Glow *box;
+    Lock *lock;
+    Lock *lock2;
+    Obj20 *list;
+    Obj20 *list2;
+    s32 time;
+    s32 falls;
+    void *pos;
+    Trail *trail;
+    Vec3 *point;
+    Vec3 tip;
+
+    if (obj->health > 0) {
+        falls = 0;
+        switch ((u8) obj->glow.unk1) {
+            case 2:
+                playSoundCycleB(&obj->motion.pos, 1, 4);
+                falls = 1;
+                obj->health -= obj->glow.unk6;
+                break;
+            case 1:
+                playSoundCycleB(&obj->motion.pos, 2, 3);
+                obj->health = 0;
+                func_8005E150((s32) obj, &obj->motion.pos, D_8012082C, 0x1E);
+                break;
+        }
+        if (obj->lock.unk1 != 0) {
+            obj->health -= obj->lock.damage;
+            D_8009C05C += 1;
+            D_8009C020 = D_8009C020 * 0x5D588B65 + 1;
+            if ((((u32) D_8009C020 >> 0x10) & 3) == 0) {
+                falls = 1;
+            }
+        }
+        if (obj->health <= 0) {
+            unlockRaider(obj);
+            countKill();
+            D_8009C048.unk0 += 0x12C;
+            if (falls) {
+                obj->mode = 1;
+                obj->step = 0;
+            } else {
+                pos = &obj->motion.pos;
+                func_80064F04((s32) obj, pos, (s32) D_8001567C, 0x1A);
+                playSoundCycleB(pos, 2, 3);
+                func_8005C0A4(obj, &obj->motion.pos, (s32) D_80120818);
+                TASK(obj)->update = 0;
+                return;
+            }
+        }
+    }
+    switch (obj->mode) {
+        case 0:
+            func_80121D60(obj);
+            break;
+        case 1:
+            func_80122474((U3Wreck *) obj);
+            if (TASK(obj)->update == 0) {
+                return;
+            }
+            break;
+    }
+    func_8007897C(&tip, -0x480, obj->spin.pos.x, obj->spin.pos.y);
+    tip.x += obj->motion.pos.x;
+    tip.y += obj->motion.pos.y;
+    tip.z += obj->motion.pos.z;
+    trail = &obj->trail;
+    if (--obj->trail.index < 0) {
+        obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+    }
+    point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
+    point->x = tip.x;
+    point->y = tip.y;
+    point->z = tip.z;
+    if (obj->health > 0) {
+        box = &obj->glow;
+        obj->glow.unk1 = 0;
+        if (!(obj->glow.unk2 & 2)) {
+            list = &D_800A7EF8;
+            obj->glow.unkC = list->unkC;
+            list->unkC = (s32) box;
+        }
+        lock = &obj->lock;
+        lock2 = lock;
+        obj->lock.unk1 = 0;
+        if (!(obj->lock.unk2 & 2)) {
+            list2 = &D_800A7EF8;
+            obj->lock.unkC = list2->unk1C;
+            list2->unk1C = (s32) lock2;
+            if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+                ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
+                obj->lock.unk24 = 0;
+                obj->lock.unk2C = 0;
+            }
+            time = lock->unk2C;
+            if (time > 0) {
+                lock->unk2C = time - 1;
+            }
+        }
+    }
+    obj->phase += 0x55555555;
+}
 
 INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80121D60);
 

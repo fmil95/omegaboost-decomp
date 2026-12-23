@@ -622,7 +622,6 @@ void func_8012A6B4(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8012A780(void);
 void func_8012A788(S5Obj_8012A780 *arg0);
 void func_8012A7D0(void *arg0, Vec3 *arg1, s32 arg2);
-extern void func_8012AA00();
 void func_8012AE7C(S5Obj_8012AA00 *arg0);
 void func_8012B114(S5Obj_8012B114 *arg0);
 void func_8012B138(void *arg0, s32 arg1);
@@ -702,7 +701,6 @@ typedef struct {
 } S5Turret; /* size 0x90 */
 void func_801295DC(S5Turret *obj);
 void func_80065094();
-void func_801295DC(S5Turret *obj);
 typedef struct {
     /* 0x00 */ Motion motion;
     /* 0x24 */ Vec3 origin;
@@ -721,6 +719,17 @@ typedef struct {
 void func_80127914(S5Raider *obj);
 void func_80127EAC();
 extern u8 D_80015208[];
-void func_80127914(S5Raider *obj);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ Vec3 speed;
+    /* 0x1C */ Vec3 pos;
+    /* 0x28 */ u8 pad28[0x18];
+    /* 0x40 */ Vec3 angle;
+    /* 0x4C */ Glow glow;
+    /* 0x68 */ Trail trail;
+    /* 0x7C */ s32 life;
+    /* 0x80 */ s32 exploded;
+} S5Shell;
+void func_8012AA00(S5Shell *obj);
 
 #endif /* S5_H */

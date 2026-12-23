@@ -116,7 +116,6 @@ void func_80120C18(void *arg0);
 extern void func_80120D1C();
 void func_8012155C(void);
 void func_80121564(Obj8_2 *arg0, Vec3 *arg1);
-extern void func_80121844();
 void func_80122A44(U3Obj_80121844 *arg0);
 void func_80122EB8(Obj8_2 *arg0);
 void func_80122FB0(void *arg0);
@@ -148,6 +147,23 @@ typedef struct {
     /* 0xD8 */ s32 timer;
 } U3Wreck;
 void func_80122474(U3Wreck *obj);
-void func_80122474(U3Wreck *obj);
+typedef struct {
+    /* 0x00 */ Glow glow;
+    /* 0x1C */ Lock lock;
+    /* 0x5C */ u8 pad5C[0x4];
+    /* 0x60 */ Trail trail;
+    /* 0x74 */ Motion motion;
+    /* 0x98 */ Motion spin;
+    /* 0xBC */ u8 padBC[0x10];
+    /* 0xCC */ s32 health;
+    /* 0xD0 */ s32 mode;
+    /* 0xD4 */ s32 step;
+    /* 0xD8 */ s32 timer;
+    /* 0xDC */ s32 phase;
+} U3Raider;
+void func_80121844(U3Raider *obj);
+void func_80121D60(U3Raider *obj);
+extern u8 D_80120818[];
+extern u8 D_8012082C[];
 
 #endif /* U3_H */

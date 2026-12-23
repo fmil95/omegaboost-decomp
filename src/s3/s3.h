@@ -487,7 +487,6 @@ void func_801345DC(void *arg0);
 extern void func_801346E0();
 void func_80134F30(void);
 void func_80134F38(S3Obj_80134F38_2 *arg0, s32 arg1);
-extern void func_80135258();
 void func_80136BE4(S3Obj_80136BE4 *arg0);
 void func_80136C48(void *arg0, Vec3 *arg1, Obj8_4 *arg2, s16 arg3);
 void func_80136D94(Obj4C *arg0);
@@ -579,7 +578,6 @@ typedef struct {
     /* 0x194 */ s32 timer;
 } S3Gunner;
 void func_80129DB0(S3Gunner *obj);
-void func_80129DB0(S3Gunner *obj);
 typedef struct {
     /* 0x00 */ u8 pad0[0x7C];
     /* 0x7C */ Motion motion;
@@ -589,6 +587,74 @@ typedef struct {
     /* 0xD4 */ s32 timer;
 } S3Wreck;
 void func_80136088(S3Wreck *obj);
-void func_80136088(S3Wreck *obj);
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ s32 alive;
+} S3Squad;
+
+typedef struct {
+    /* 0x00 */ Glow glow;
+    /* 0x1C */ Lock lock;
+    /* 0x5C */ u8 pad5C[0x4];
+    /* 0x60 */ Trail trail;
+    /* 0x74 */ S3Squad *squad;
+    /* 0x78 */ u8 pad78[0x4];
+    /* 0x7C */ Motion motion;
+    /* 0xA0 */ Motion spin;
+    /* 0xC4 */ s32 health;
+    /* 0xC8 */ u8 padC8[0x4];
+    /* 0xCC */ s32 mode;
+    /* 0xD0 */ s32 step;
+    /* 0xD4 */ s32 timer;
+    /* 0xD8 */ s32 phase;
+} S3Raider;
+void func_80135258(S3Raider *obj);
+void func_801357F0(S3Raider *obj);
+extern u8 D_80121FA0[];
+extern u8 D_80121FB4[];
+typedef struct {
+    /* 0x00 */ s32 model;
+    /* 0x04 */ u8 pad4[0xC];
+    /* 0x10 */ s32 width;
+    /* 0x14 */ u8 pad14[0x8];
+    /* 0x1C */ s32 broken;
+    /* 0x20 */ u8 pad20[0xC];
+    /* 0x2C */ s32 step;
+} S3BeamGun; /* size 0x30 */
+
+typedef struct {
+    /* 0x00 */ s32 model;
+    /* 0x04 */ u8 pad4[0xC];
+    /* 0x10 */ s32 broken;
+    /* 0x14 */ u8 pad14[0x14];
+    /* 0x28 */ s32 glow;
+} S3Core; /* size 0x2C */
+
+typedef struct {
+    /* 0x0000 */ u8 pad0[0x168];
+    /* 0x0168 */ Vec3 starts[4];
+    /* 0x0198 */ Vec3 corePos[2];
+    /* 0x01B0 */ u8 pad1B0[0x1E0];
+    /* 0x0390 */ Vec3 ends[4];
+    /* 0x03C0 */ u8 pad3C0[0x378];
+    /* 0x0738 */ Shadow shadows[39];
+    /* 0x10F8 */ u8 pad10F8[0x48];
+    /* 0x1140 */ Vec3 pos;
+    /* 0x114C */ u8 pad114C[0x24];
+    /* 0x1170 */ s32 matrix[8];
+    /* 0x1190 */ u8 pad1190[0x28];
+    /* 0x11B8 */ s32 visible;
+    /* 0x11BC */ u8 guns[2][0x18C];
+    /* 0x14D4 */ u8 leftArm[0x390];
+    /* 0x1864 */ s32 leftHealth;
+    /* 0x1868 */ u8 pad1868[0x10];
+    /* 0x1878 */ u8 rightArm[0x390];
+    /* 0x1C08 */ s32 rightHealth;
+    /* 0x1C0C */ u8 pad1C0C[0x10];
+    /* 0x1C1C */ S3BeamGun beams[4];
+    /* 0x1CDC */ S3Core cores[3];
+} S3Carrier;
+void func_80133F1C(S3Carrier *obj);
+extern u8 D_80121DD8[];
 
 #endif /* S3_H */

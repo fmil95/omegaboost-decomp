@@ -651,7 +651,6 @@ void func_80126A10(void *arg0);
 void func_80126C7C(S10Obj_80126A10 *arg0);
 void func_80126CA8(S10Obj_80126CA8 *arg0);
 void func_80126CCC(void *arg0, Vec3 *arg1);
-extern void func_80126ED0();
 void func_8012734C(S10Obj_80126ED0 *arg0);
 void func_801275E8(S10Obj_801275E8 *arg0);
 void func_8012760C(void *arg0, Vec3 *arg1, S10Obj_8012760C *arg2);
@@ -815,6 +814,17 @@ typedef struct {
 void func_80132A3C(S10Warper *obj);
 extern u8 D_8012371C[];
 void func_80050A54();
-void func_80132A3C(S10Warper *obj);
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ Vec3 speed;
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ u8 pad28[0x18];
+    /* 0x3C */ Vec3 angle;
+    /* 0x48 */ Glow glow;
+    /* 0x64 */ Trail trail;
+    /* 0x78 */ s32 life;
+    /* 0x7C */ s32 exploded;
+} S10Shell;
+void func_80126ED0(S10Shell *obj);
 
 #endif /* S10_H */

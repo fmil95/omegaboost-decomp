@@ -756,7 +756,6 @@ typedef struct {
     /* 0x114 */ s32 timer;
 } S8Walker;
 void func_801347C0(S8Walker *obj);
-void func_801347C0(S8Walker *obj);
 typedef struct {
     /* 0x00 */ Spring spring;
     /* 0x10 */ u8 pad10[0x44];
@@ -780,6 +779,5 @@ extern Vec3 D_80120E28[4];
 extern Vec3 D_80120E58[];
 void func_80079DA8();
 void func_80127C48();
-void func_80129DB0(S8Strider *obj);
 
 #endif /* S8_H */

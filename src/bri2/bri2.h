@@ -481,6 +481,5 @@ typedef struct {
 void func_80124B0C(Bri2Wreck *obj);
 void func_8003721C();
 void func_800674D0();
-void func_80124B0C(Bri2Wreck *obj);
 
 #endif /* BRI2_H */

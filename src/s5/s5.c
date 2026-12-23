@@ -1567,7 +1567,75 @@ void func_8012A7D0(void *arg0, Vec3 *arg1, s32 arg2) {
     temp_s1->unk7C = 0x3C;
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012AA00);
+static __inline__ void explodeShell(S5Shell *obj) {
+    void *pos = &obj->pos;
+
+    func_80064F04((s32) obj, pos, (s32) D_80015A24, 0x34);
+    playSoundCycleB(pos, 2, 3);
+    obj->exploded = 1;
+}
+
+void func_8012AA00(S5Shell *obj) {
+    Glow *box;
+    Obj20 *list;
+    void *pos;
+    Trail *trail;
+    Vec3 *point;
+    Vec3 *lastPoint;
+    Vec3 tip;
+    Vec3 last;
+
+    if (obj->exploded == 0) {
+        if ((u8) obj->glow.unk1 != 0) {
+            explodeShell(obj);
+        }
+        if (--obj->life < 0) {
+            explodeShell(obj);
+        }
+        obj->pos.x += obj->speed.x >> 12;
+        obj->pos.y += obj->speed.y >> 12;
+        obj->pos.z += obj->speed.z >> 12;
+        pos = &obj->pos;
+        func_8007897C(&tip, -0x280, obj->angle.x, obj->angle.y);
+        tip.x += obj->pos.x;
+        tip.y += obj->pos.y;
+        tip.z += obj->pos.z;
+        trail = &obj->trail;
+        if (--obj->trail.index < 0) {
+            obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+        }
+        point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
+        point->x = tip.x;
+        point->y = tip.y;
+        point->z = tip.z;
+        if (!isInField(D_8009C030, pos)) {
+            explodeShell(obj);
+        }
+        box = &obj->glow;
+        obj->glow.unk1 = 0;
+        if (!(obj->glow.unk2 & 2)) {
+            list = &D_800A7EF8;
+            obj->glow.unkC = list->unk14;
+            list->unk14 = (s32) box;
+        }
+    } else {
+        func_8007897C(&last, -0x280, obj->angle.x, obj->angle.y);
+        last.x += obj->pos.x;
+        last.y += obj->pos.y;
+        last.z += obj->pos.z;
+        trail = &obj->trail;
+        if (--obj->trail.index < 0) {
+            obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+        }
+        lastPoint = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
+        lastPoint->x = last.x;
+        lastPoint->y = last.y;
+        lastPoint->z = last.z;
+        if (isPast(++obj->trail.age, obj->trail.count - 1)) {
+            TASK(obj)->update = 0;
+        }
+    }
+}
 
 void func_8012AE7C(S5Obj_8012AA00 *arg0) {
     func_8004B9D8(&arg0->unk68, 0x10, *arg0->unk68);

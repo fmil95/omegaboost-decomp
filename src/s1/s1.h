@@ -500,6 +500,5 @@ typedef struct {
 } S1Escort;
 void func_80128A68(S1Escort *obj);
 extern u8 D_80121A50[];
-void func_80128A68(S1Escort *obj);
 
 #endif /* S1_H */

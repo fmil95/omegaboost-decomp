@@ -156,8 +156,6 @@ typedef struct {
     /* 0x1E4 */ s32 timer;
 } U6Hunter;
 void func_80124510(U6Hunter *obj);
-void func_80124510(U6Hunter *obj);
-void func_80124AF4(U6Hunter *obj);
 void func_80124AF4(U6Hunter *obj);
 
 #endif /* U6_H */

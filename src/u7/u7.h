@@ -895,5 +895,28 @@ typedef struct {
 } U7Rig; /* size 0x938 */
 void func_801236A4(U7Rig *obj);
 extern u8 D_801216DC[];
+typedef struct {
+    /* 0x000 */ u8 pad0[0x1C];
+    /* 0x01C */ Motion motion;
+    /* 0x040 */ u8 pad40[0x20];
+    /* 0x060 */ Vec3 heading;
+    /* 0x06C */ u8 pad6C[0x14];
+    /* 0x080 */ Vec3 modelPos;
+    /* 0x08C */ Vec3 aim;
+    /* 0x098 */ u8 pad98[0x30];
+    /* 0x0C8 */ Vec3 force;
+    /* 0x0D4 */ u8 padD4[0x64];
+    /* 0x138 */ s32 muted;
+    /* 0x13C */ s32 hurtTime;
+    /* 0x140 */ u8 pad140[0x18];
+    /* 0x158 */ s32 thrust;
+    /* 0x15C */ u8 pad15C[0x4];
+    /* 0x160 */ s32 boostStarted;
+    /* 0x164 */ s32 dashStarted;
+} U7Pilot;
+void func_80125278(U7Pilot *obj);
+void func_80126958(U7Pilot *obj);
+void func_801254A4(U7Pilot *obj);
+void func_80126308(U7Pilot *obj);
 
 #endif /* U7_H */

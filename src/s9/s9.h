@@ -495,7 +495,6 @@ extern u8 D_80120838[];
 extern u8 D_80120840[];
 extern u8 D_801208CC[];
 extern u8 D_80121388[];
-extern u8 D_80121394[];
 extern u8 D_80121420[];
 extern u8 D_80124368[];
 extern Vec3 D_801243A0;
@@ -607,7 +606,6 @@ typedef struct {
     /* 0x328 */ s32 part;
 } S9Wing;
 void func_8012CB94(S9Wing *obj);
-extern u8 D_8012137C[];
 
 /* the same layout with the motion moved by one word */
 typedef struct {
@@ -637,7 +635,6 @@ typedef struct {
     /* 0x334 */ s32 moving;
 } S9Pod;
 void func_8012A0E4(S9Pod *obj);
-void func_8012A0E4(S9Pod *obj);
 typedef struct {
     /* 0x000 */ s32 unk0;
     /* 0x004 */ Motion motion;
@@ -652,7 +649,6 @@ typedef struct {
     /* 0x328 */ s32 moving;
     /* 0x32C */ s32 part;
 } S9Arm;
-void func_8012BE88(S9Arm *obj);
 void func_8012BE88(S9Arm *obj);
 typedef struct {
     /* 0x000 */ Vec3 pos;
@@ -684,7 +680,6 @@ typedef struct {
 } S9Gunship;
 void func_80131BDC(S9Gunship *obj);
 extern u8 D_801213A0[];
-void func_80131BDC(S9Gunship *obj);
 typedef struct {
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
@@ -694,7 +689,6 @@ typedef struct {
     /* 0x64 */ s32 dying;
     /* 0x68 */ s32 life;
 } S9Spark;
-void func_80126358(S9Spark *obj);
 void func_80126358(S9Spark *obj);
 typedef struct S9Model {
     /* 0x00 */ u8 pad0[0x38];
@@ -719,6 +713,29 @@ typedef struct {
 } S9Limbs;
 void func_80124D10(S9Limbs *obj);
 void func_80078220();
-void func_80124D10(S9Limbs *obj);
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Vec3 *target;
+    /* 0x028 */ Motion spin;
+    /* 0x04C */ u8 pad4C[0x20];
+    /* 0x06C */ Lock lock;
+    /* 0x0AC */ u8 node[0x8];
+    /* 0x0B4 */ s16 unkB4;
+    /* 0x0B6 */ u8 padB6[0x6];
+    /* 0x0BC */ void *owner;
+    /* 0x0C0 */ s32 unkC0;
+    /* 0x0C4 */ s32 step;
+    /* 0x0C8 */ s32 timer;
+    /* 0x0CC */ u8 padCC[0x8];
+    /* 0x0D4 */ NodeTrail trail;
+    /* 0x328 */ Vec3 *muzzle;
+} S9Leech;
+void func_8012C5E0(S9Leech *obj);
+extern u8 D_8012137C[];
+extern u8 D_80121394[];
+extern u8 D_801214CC[];
+extern u8 D_801214D8[];
+void func_80050A54();
+void func_8007350C();
 
 #endif /* S9_H */

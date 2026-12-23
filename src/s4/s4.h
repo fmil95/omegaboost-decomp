@@ -643,8 +643,6 @@ typedef struct {
     /* 0x9C */ s32 soundTimer;
 } S4Walker;
 void func_801232A0(S4Walker *obj);
-void func_801232A0(S4Walker *obj);
-void func_8012BE84(S4Swooper *obj);
 void func_8012BE84(S4Swooper *obj);
 typedef struct {
     /* 0x00 */ Vec3 pos;
@@ -675,7 +673,6 @@ typedef struct {
 } S4Turret;
 void func_80128828(S4Turret *obj);
 extern u8 D_80120C20[];
-void func_80128828(S4Turret *obj);
 typedef struct {
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ Vec3 pos;
@@ -694,6 +691,5 @@ typedef struct {
 void func_80124DC0(S4Drone *obj);
 void func_80125278();
 void func_801257BC();
-void func_80124DC0(S4Drone *obj);
 
 #endif /* S4_H */
