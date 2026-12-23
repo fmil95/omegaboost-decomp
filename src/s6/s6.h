@@ -736,30 +736,16 @@ typedef struct {
     /* 0xE4 */ void *unkE4;
 } S6Obj_80122ED4_4; /* size 0xE8 */
 
+/* bolt of light: the head flies ahead, the tail waits at the source and then follows */
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ void *unk48;
-    /* 0x4C */ u8 pad4C[0xA0];
-    /* 0xEC */ s32 unkEC;
-    /* 0xF0 */ s32 unkF0;
-} S6Obj_80124DE4; /* size 0xF4 */
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion tail;
+    /* 0x48 */ Vec3 *source;
+    /* 0x4C */ Glow glows[4];
+    /* 0xBC */ Vec3 points[4];
+    /* 0xEC */ s32 timer;
+    /* 0xF0 */ s32 hits;
+} S6Bolt; /* size 0xF4 */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x218];
@@ -859,8 +845,7 @@ void func_80124B80(void *arg0);
 void func_80124BC0(ObjC_8 *arg0);
 void func_80124BD8(s32 arg0);
 void func_80124C30(void *arg0, Vec3 *arg1, S6Obj_80124C30 *arg2);
-extern void func_80124DE4();
-void func_801251F4(S6Obj_80124DE4 *arg0);
+void func_801251F4(S6Bolt *arg0);
 void func_8012531C(Obj14_2 *arg0, s32 arg1);
 void func_80125338(S6Obj_80125338 *arg0);
 void func_801253D4(Obj14_3 *arg0);
@@ -1007,5 +992,6 @@ void func_80129AA8();
 void func_8012954C();
 extern u8 D_80120C10[];
 void func_80079BD0();
+void func_80124DE4(S6Bolt *obj);
 
 #endif /* S6_H */

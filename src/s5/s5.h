@@ -419,29 +419,15 @@ typedef struct {
     /* 0xE0 */ u32 unkE0;
 } S5Obj_80127914; /* size 0xE4 */
 
+/* bolt of light: the head flies ahead, the tail waits at the source and then follows */
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ void *unk48;
-    /* 0x4C */ u8 pad4C[0xA0];
-    /* 0xEC */ s32 unkEC;
-} S5Obj_8012A014; /* size 0xF0 */
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion tail;
+    /* 0x48 */ Vec3 *source;
+    /* 0x4C */ Glow glows[4];
+    /* 0xBC */ Vec3 points[4];
+    /* 0xEC */ s32 timer;
+} S5Bolt; /* size 0xF0 */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -613,8 +599,7 @@ void func_801292FC(S5Obj_80128D44 *arg0);
 void func_801293F8(void *arg0, Vec3 *arg1, s32 arg2, s32 arg3);
 void func_80129AC0(S5Obj_801295DC *arg0);
 void func_80129E7C(void *arg0, Vec3 *arg1);
-extern void func_8012A014();
-void func_8012A46C(S5Obj_8012A014 *arg0);
+void func_8012A46C(S5Bolt *arg0);
 void func_8012A594(Obj14_2 *arg0, s32 arg1);
 void func_8012A5B0(S5Obj_8012A5B0 *arg0);
 void func_8012A64C(Obj14_3 *arg0);
@@ -731,5 +716,6 @@ typedef struct {
     /* 0x80 */ s32 exploded;
 } S5Shell;
 void func_8012AA00(S5Shell *obj);
+void func_8012A014(S5Bolt *obj);
 
 #endif /* S5_H */
