@@ -3,6 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "shot.h"
 #include "sprites.h"
 #include "stars.h"
 

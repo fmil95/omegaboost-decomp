@@ -534,7 +534,139 @@ void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_8012560C);
 
-INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_801259B0);
+static __inline__ void setTextAt(s32 x, s32 y, s32 color) {
+    func_8003D2EC(color);
+    func_8003D194(x, y);
+}
+
+static __inline__ s32 isBarUp(Vec3 *bar) {
+    return bar->z > 0;
+}
+
+static __inline__ void drawImage(Image *image, s16 x, s16 y, s16 w, s16 h) {
+    func_80037114(image, (y << 0x10) | (x & 0xFFFF), (h << 0x10) | w, image->uvClut);
+}
+
+static __inline__ void fillBox(s16 x, s16 y, s16 w, s16 h, s32 color) {
+    func_80037080((y << 0x10) | (x & 0xFFFF), (h << 0x10) | w, color, 1);
+}
+
+static __inline__ void drawTimeBar(s16 x, s16 y, Vec3 *bar) {
+    s32 height = bar->z >> 12;
+
+    fillBox(x, y - height, 8, height, 0x4C00FF00);
+}
+
+void func_801259B0(Bri1StageInfo *obj) {
+    LINE_F2 *prim;
+    DVECTOR pos;
+    s32 i;
+
+    if (obj->state == 1) {
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        setTextAt(obj->x + 8, obj->y + 0xA, 0x2020E0);
+        func_8003CAE0(D_80120528, obj->times[0] + 0x948);
+        setTextAt(obj->x + 8, obj->y + 0x1E, 0x2020E0);
+        func_8003CAE0(D_80120534, obj->times[1] + 0x948);
+        setTextAt(obj->x + 8, obj->y + 0x32, 0x2020E0);
+        func_8003CAE0(D_80120540, obj->times[2] + 0x948);
+        func_8003D410();
+        func_8003D3B8();
+        func_8003D22C(5, 0);
+        setTextAt(obj->x + 0x10, obj->y - 0x26, 0x2020E0);
+        func_8003CAE0(D_8012054C);
+        func_8003D22C(1, 0);
+        setTextAt(obj->x + 0x20, obj->y - 0x26, 0x2020E0);
+        func_8003CAE0(D_80120550);
+        func_8003D22C(5, 0);
+        setTextAt(obj->x + 0x10, obj->y - 0x12, 0x2020E0);
+        func_8003CAE0(D_8012055C);
+        func_8003D410();
+        switch (obj->page) {
+        case 3:
+            func_8003D3B8();
+            func_8003D22C(0, 0);
+            setTextAt(0x3C, 0x87, 0x20E020);
+            func_8003CAE0(D_80120568);
+            setTextAt(0x3C, 0x91, 0x20E020);
+            func_8003CAE0(D_80120570);
+            setTextAt(0x3C, 0x9B, 0x20E020);
+            func_8003CAE0(D_80120578);
+            setTextAt(0x3C, 0xA5, 0x20E020);
+            func_8003CAE0(D_80120594);
+            setTextAt(0x3C, 0xAF, 0x20E020);
+            func_8003CAE0(D_801205A0);
+            func_8003D410();
+            /* fallthrough */
+        case 2:
+            func_8003D3B8();
+            func_8003D22C(0, 0);
+            setTextAt(0x3C, 0x69, 0x20E020);
+            func_8003CAE0(D_801205B8);
+            setTextAt(0x3C, 0x73, 0x20E020);
+            func_8003CAE0(D_801205C0);
+            setTextAt(0x3C, 0x7D, 0x20E020);
+            func_8003CAE0(D_801205DC);
+            func_8003D410();
+            /* fallthrough */
+        case 1:
+            func_8003D3B8();
+            func_8003D22C(0, 0);
+            setTextAt(0x32, 0x4B, 0x20E020);
+            func_8003CAE0(D_801205F8);
+            setTextAt(0x3C, 0x55, 0x20E020);
+            func_8003CAE0(D_8012061C);
+            func_8003D410();
+            break;
+        }
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        setTextAt(obj->x + 8, obj->y + 0x55, 0x2020E0);
+        func_8003CAE0(D_8012063C);
+        setTextAt(obj->x + 8, obj->y + 0x64, 0x2020E0);
+        func_8003CAE0(D_80120650);
+        setTextAt(obj->x + 8, obj->y + 0x73, 0x2020E0);
+        func_8003CAE0(D_80120664);
+        setTextAt(obj->x + 8, obj->y + 0x82, 0x2020E0);
+        func_8003CAE0(D_80120678);
+        func_8003D410();
+        prim = (LINE_F2 *) D_8009C08C;
+        prim->x0 = obj->lineX;
+        prim->y0 = obj->lineY;
+        prim->x1 = obj->x;
+        prim->y1 = obj->y;
+        *(s32 *) &prim->r0 = 0x40208020;
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x74, prim, 3);
+        }
+        prim++;
+        prim->x0 = obj->x;
+        prim->y0 = obj->y;
+        prim->x1 = obj->x + 180;
+        D_8009C08C = (u8 *) prim;
+        prim->y1 = obj->y;
+        *(s32 *) &prim->r0 = 0x40208020;
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x74, prim, 3);
+        }
+        D_8009C08C = (u8 *) (prim + 1);
+        fillBox(obj->x, obj->y + 3, 0x82, 0x3E, 0x4C000080);
+        drawImage(&D_80120694, obj->x, obj->y + 3, 0x82, 0x3E);
+        fillBox(obj->x, obj->y + 0x50, 0xE6, 0x3E, 0x4C000080);
+        drawImage(&D_801206A0, obj->x, obj->y + 0x50, 0xE6, 0x3E);
+        pos.vx = 0x7D;
+        pos.vy = 0x12C;
+        for (i = 0; i < 9; i++) {
+            if (isBarUp(&obj->bars[i])) {
+                drawTimeBar(pos.vx, pos.vy, &obj->bars[i]);
+            }
+            pos.vx += 13;
+        }
+    }
+}
 
 void func_80126058(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     s32 var_a0;
@@ -1087,7 +1219,85 @@ void func_80126CFC(Bri1Obj_80126CFC_2 *arg0) {
 
 
 
-INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_80126E30);
+void func_80126E30(Bri1TextPage *obj) {
+    LINE_F2 *prim;
+
+    if (obj->state == 1 && func_800799AC(D_801209D4, &obj->x0) != 0) {
+        obj->x1 = obj->x0 + 90;
+        obj->y1 = obj->y0 - 35;
+        func_8003D3B8();
+        func_8003D22C(5, 0);
+        setTextAt(obj->x1 + 15, obj->y1 - 18, 0x2020E0);
+        func_8003CAE0(D_801209E0);
+        func_8003D410();
+        prim = (LINE_F2 *) D_8009C08C;
+        prim->x0 = obj->x0;
+        prim->y0 = obj->y0;
+        prim->x1 = obj->x1;
+        prim->y1 = obj->y1;
+        *(s32 *) &prim->r0 = 0x40208020;
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x74, prim, 3);
+        }
+        prim++;
+        prim->x0 = obj->x1;
+        prim->y0 = obj->y1;
+        prim->x1 = obj->x1 + 60;
+        D_8009C08C = (u8 *) prim;
+        prim->y1 = obj->y1;
+        *(s32 *) &prim->r0 = 0x40208020;
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x74, prim, 3);
+        }
+        D_8009C08C = (u8 *) (prim + 1);
+    }
+    switch (obj->page) {
+    case 4:
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        setTextAt(0x3C, 0x136, 0x20E020);
+        func_8003CAE0(D_801209E4);
+        setTextAt(0x3C, 0x140, 0x20E020);
+        func_8003CAE0(D_80120A14);
+        setTextAt(0x3C, 0x14A, 0x20E020);
+        func_8003CAE0(D_80120A48);
+        func_8003D410();
+        /* fallthrough */
+    case 3:
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        setTextAt(0x3C, 0x59, 0x20E020);
+        func_8003CAE0(D_80120A68);
+        setTextAt(0x3C, 0x63, 0x20E020);
+        func_8003CAE0(D_80120A8C);
+        setTextAt(0x3C, 0x6D, 0x20E020);
+        func_8003CAE0(D_80120ABC);
+        setTextAt(0x3C, 0x77, 0x20E020);
+        func_8003CAE0(D_80120AEC);
+        setTextAt(0x3C, 0x81, 0x20E020);
+        func_8003CAE0(D_80120B1C);
+        func_8003D410();
+        /* fallthrough */
+    case 2:
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        setTextAt(0x3C, 0x41, 0x20E020);
+        func_8003CAE0(D_80120B50);
+        setTextAt(0x3C, 0x4D, 0x20E020);
+        func_8003CAE0(D_80120B74);
+        func_8003D410();
+        /* fallthrough */
+    case 1:
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        setTextAt(0x3C, 0x33, 0x20E020);
+        func_8003CAE0(D_80120B9C);
+        func_8003D410();
+        break;
+    }
+}
 
 void func_801271D0(void *arg0, s32 arg1) {
     Bri1Obj_80126CFC *temp_v0;

@@ -2122,7 +2122,101 @@ void func_801286F4(Obj28_4 *arg0) {
 
 
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801289C4);
+static __inline__ void setTextAt(s32 x, s32 y, s32 color) {
+    func_8003D2EC(color);
+    func_8003D194(x, y);
+}
+
+RODATA("asm/bri2/data", rodata_F0C);
+
+void func_801289C4(Bri2TextPage *obj) {
+    s32 i;
+
+    switch (obj->page) {
+    case 3:
+    case 4:
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        setTextAt(0x3C, 0x59, 0x20E020);
+        func_8003CAE0(D_80120F0C);
+        setTextAt(0x3C, 0x63, 0x20E020);
+        func_8003CAE0(D_80120F30);
+        setTextAt(0x3C, 0x6D, 0x20E020);
+        func_8003CAE0(D_80120F5C);
+        setTextAt(0x3C, 0x77, 0x20E020);
+        func_8003CAE0(D_80120F88);
+        func_8003D410();
+        /* fallthrough */
+    case 2:
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        setTextAt(0x3C, 0x41, 0x20E020);
+        func_8003CAE0(D_80120FB4);
+        setTextAt(0x3C, 0x4D, 0x20E020);
+        func_8003CAE0(D_80120FD8);
+        func_8003D410();
+        goto last;
+    case 5:
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        setTextAt(0x3C, 0x136, 0x20E020);
+        func_8003CAE0(D_80121010);
+        func_8003D410();
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        setTextAt(0x3C, 0x59, 0x20E020);
+        func_8003CAE0(D_80121038);
+        setTextAt(0x3C, 0x63, 0x20E020);
+        func_8003CAE0(D_8012105C);
+        setTextAt(0x3C, 0x6D, 0x20E020);
+        func_8003CAE0(D_8012108C);
+        setTextAt(0x3C, 0x77, 0x20E020);
+        func_8003CAE0(D_80120F88);
+        func_8003D410();
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        setTextAt(0x3C, 0x41, 0x20E020);
+        func_8003CAE0(D_801210BC);
+        setTextAt(0x3C, 0x4D, 0x20E020);
+        func_8003CAE0(D_801210E0);
+        func_8003D410();
+        /* fallthrough */
+    case 1:
+    last:
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        setTextAt(0x3C, 0x33, 0x20E020);
+        func_8003CAE0(D_80120FFC);
+        func_8003D410();
+        break;
+    }
+    func_8003D3B8();
+    func_8003D22C(5, 0);
+    setTextAt(0x1E0, 0x96, 0x2020E0);
+    func_8003CAE0(D_80121108);
+    func_8003D410();
+    switch (obj->step) {
+    case 2:
+        func_8003D3B8();
+        func_8003D22C(5, 0);
+        for (i = 0; i < obj->dots; i++) {
+            setTextAt(0x1E0 + i * 10, 0xC8, 0x2020E0);
+            func_8003CAE0(D_80121114);
+        }
+        func_8003D410();
+        break;
+    case 3:
+    case 4:
+        func_8003D3B8();
+        func_8003D22C(5, 0);
+        setTextAt(0x1E0, 0xC8, 0x2020E0);
+        func_8003CAE0(D_80121118);
+        func_8003D410();
+        break;
+    }
+}
+
+RODATA("asm/bri2/data", rodata_1138);
 
 void func_80128DD8(void *arg0, s32 arg1) {
     Obj28_4 *temp_v0;
@@ -2598,5 +2692,3 @@ void *func_8012A400(void *arg0, s32 arg1) {
     initPartsB(obj, arg1 - 0x30);
     return obj;
 }
-
-RODATA("asm/bri2/data", rodata_F0C);

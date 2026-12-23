@@ -70,6 +70,8 @@ segments:
       - { start: 0xD7C, type: rodata, name: rodata_D7C, linker_entry: False }
       - [0xEDC, .rodata, bri2]
       - { start: 0xF0C, type: rodata, name: rodata_F0C, linker_entry: False }
+      - [0x1124, .rodata, bri2]
+      - { start: 0x1138, type: rodata, name: rodata_1138, linker_entry: False }
       - [0x1524, c, bri2]
       - [0xA490, data, data]
   - [0xA498]
