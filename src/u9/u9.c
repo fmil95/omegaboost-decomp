@@ -106,7 +106,161 @@ void func_8012226C(U9Obj_8012226C *arg0) {
     func_8007A6BC(arg0->unk70);
 }
 
-INCLUDE_ASM("asm/u9/nonmatchings/u9", func_80122290);
+static __inline__ void setLockKind(Lock *lock, s32 kind) {
+    lock->unk38 = kind;
+}
+
+static __inline__ void initLock(U9Tank *obj, Lock *lock, Vec3 *pos, s32 size, s32 kind) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = obj;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void initMainLock(U9Tank *obj, Vec3 *pos, s32 kind) {
+    obj->mainLock.type = 4;
+    obj->mainLock.unk1 = 0;
+    obj->mainLock.unk2 = 0;
+    obj->mainLock.unk3 = 0;
+    obj->mainLock.unkC = 0;
+    obj->mainLock.pos = pos;
+    obj->mainLock.size = 0xB400;
+    obj->mainLock.unk18 = -0x424;
+    obj->mainLock.unk1C = kind;
+    obj->mainLock.owner = obj;
+    obj->mainLock.unk28 = 0;
+    obj->mainLock.unk24 = 0;
+    obj->mainLock.unk2C = 0;
+    obj->mainLock.unk30 = 0;
+    obj->mainLock.unk38 = 1;
+    obj->mainLock.unk3C = 1;
+}
+
+static __inline__ void initGlow(U9Tank *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void transformPoint(Vec3 *out, void *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+static __inline__ void placeTank(U9Tank *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void setFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 1;
+}
+
+static __inline__ void setFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 1;
+}
+
+s32 func_80122290(void *arg0) {
+    U9Tank *obj = func_8007A198(arg0, sizeof(U9Tank), func_801226B0, func_80122BA4, func_80124DE0);
+    Vec3 rot;
+    Vec3 *center;
+    Vec3 *vertex;
+    s32 i;
+
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = D_80121650.x + D_8009C064->unk34;
+    obj->motion.pos.y = D_80121650.y + D_8009C064->unk38;
+    obj->motion.pos.z = D_80121650.z + D_8009C064->unk3C;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->pitch.accel = 0;
+    obj->pitch.speed = 0;
+    obj->pitch.value = 0;
+    func_8006730C(&obj->anim, D_8009C03C);
+    func_8006730C(&obj->turretAnim, D_8009C03C + 0x3E80);
+    rot.x = obj->spin.pos.x;
+    rot.y = obj->spin.pos.y;
+    rot.z = obj->spin.pos.z;
+    rot.x += obj->pitch.value;
+    func_80078014(&obj->matrix, &rot);
+    center = &obj->motion.pos;
+    placeTank(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    gte_SetRotMatrix(&obj->matrix);
+    gte_SetTransMatrix(&obj->matrix);
+    vertex = &obj->anim.frame[6];
+    transformPoint(&obj->points[0], vertex);
+    vertex = &obj->anim.frame[7];
+    transformPoint(&obj->points[1], vertex);
+    vertex = &obj->turretAnim.frame[0];
+    transformPoint(&obj->points[2], vertex);
+    vertex = &obj->turretAnim.frame[1];
+    transformPoint(&obj->points[3], vertex);
+    initGlow(obj, center, 0x600, 0);
+    for (i = 0; i < 4; i++) {
+        initLock(obj, &obj->locks[i], &obj->points[i], 0xB400, 3);
+        setLockKind(&obj->locks[i], 3);
+    }
+    initMainLock(obj, &obj->motion.pos, 4);
+    obj->mainLock.unk38 = 4;
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+    obj->health = 0x5DC0;
+    obj->unk234 = 0;
+    obj->visible = 1;
+    obj->unk23C = 0;
+    obj->unk240 = 0;
+    obj->unk244 = 0;
+    obj->unk248 = 0;
+    obj->unk24C = 0;
+    obj->unk250 = 0;
+    D_80125560 = 0;
+    D_80125564 = 0;
+    setFlag0();
+    setFlag1();
+    D_80125568 = D_80120840[0];
+    func_80049080((s32) obj, obj->health, 0);
+    playSoundB(4, 4);
+    countSpawn();
+}
 
 static __inline__ void applyCurrent(void *out, void *in) {
     gte_ldv0(in);
@@ -150,9 +304,9 @@ static __inline__ void placeWork(U9Tank *obj) {
     Matrix *m = WORK_MATRIX;
 
     resetWorkRotation();
-    m->t[0] = obj->pos.x;
-    m->t[1] = obj->pos.y;
-    m->t[2] = obj->pos.z;
+    m->t[0] = obj->motion.pos.x;
+    m->t[1] = obj->motion.pos.y;
+    m->t[2] = obj->motion.pos.z;
 }
 
 /* the more damage, the more often it gives off sparks */
@@ -183,16 +337,16 @@ void func_801226B0(U9Tank *obj) {
     radius = getTunnelRadius(D_8009C030);
     if (radius > 0) {
         radius -= 0x800;
-        over = getOverlap(&obj->pos, radius);
+        over = getOverlap(&obj->motion.pos, radius);
         if (over > 0) {
-            heading = func_8007A858(obj->pos.y, obj->pos.x);
+            heading = func_8007A858(obj->motion.pos.y, obj->motion.pos.x);
             sinCos(&sine, &cosine, heading);
-            obj->accel.y += (-over * sine) >> 3;
-            obj->accel.x += (-over * cosine) >> 3;
+            obj->motion.accel.y += (-over * sine) >> 3;
+            obj->motion.accel.x += (-over * cosine) >> 3;
             if (isSparkTurn()) {
-                angle.x = ((cosine * 0x400) >> 12) + obj->pos.x;
-                angle.y = ((sine * 0x400) >> 12) + obj->pos.y;
-                angle.z = obj->pos.z;
+                angle.x = ((cosine * 0x400) >> 12) + obj->motion.pos.x;
+                angle.y = ((sine * 0x400) >> 12) + obj->motion.pos.y;
+                angle.z = obj->motion.pos.z;
                 func_80073B30(obj, &angle, heading + 0x40000000, D_80017058);
             }
         }
@@ -378,8 +532,8 @@ void func_801250F0(s32 arg0) {
 void func_80125158(void) {
 }
 
-void func_80125160(void) {
-    func_80122290();
+void func_80125160(void *arg0) {
+    func_80122290(arg0);
 }
 
 void func_80125180(void *arg0) {

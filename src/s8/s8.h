@@ -857,5 +857,27 @@ extern s32 D_80136B88;
 extern s32 D_80136B8C;
 extern s32 D_80136B90;
 void func_8012BB7C();
+typedef struct {
+    /* 0x000 */ ModelAnim anim;
+    /* 0x010 */ Motion motion;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ Vec3 points[4];
+    /* 0x088 */ Matrix matrix;
+    /* 0x0A8 */ Glow glow;
+    /* 0x0C4 */ Lock locks[4];
+    /* 0x1C4 */ u8 node[0x10];
+    /* 0x1D4 */ s32 unk1D4;
+    /* 0x1D8 */ s32 health;
+    /* 0x1DC */ s32 unk1DC;
+    /* 0x1E0 */ s32 unk1E0;
+    /* 0x1E4 */ s32 unk1E4;
+    /* 0x1E8 */ s32 unk1E8;
+    /* 0x1EC */ s32 unk1EC;
+    /* 0x1F0 */ s32 unk1F0;
+    /* 0x1F4 */ u8 trail[0x130];
+    /* 0x324 */ void *gauge;
+} S8Boss;
+void func_80125804(void *arg0, Vec3 *pos, Vec3 *angle, s32 arg3);
+void func_80125C3C();
 
 #endif /* S8_H */

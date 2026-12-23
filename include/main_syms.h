@@ -98,7 +98,7 @@ void func_8003D22C();
 void func_8003D2EC(s32 arg0);
 void func_8003D3B8(void);
 void func_8003D410(void);
-void func_80049080(s32 arg0, s32 arg1, s32 arg2);
+void *func_80049080(s32 arg0, s32 arg1, s32 arg2);
 void func_800493BC(void *arg0, void *arg1, s32 arg2, s32 arg3);
 void func_8004A828(void *arg0, s32 arg1);
 void func_8004B9D8(void *arg0, s32 arg1, s32 arg2);

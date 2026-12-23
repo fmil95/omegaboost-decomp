@@ -70,11 +70,10 @@ void func_80121AE0(void *arg0, Vec3 *arg1);
 extern void func_80121C8C();
 void func_80122230(Obj8C *arg0);
 void func_8012226C(U9Obj_8012226C *arg0);
-s32 func_80122290();
 void func_80124DE8(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80124EFC(U9Obj_80124EFC_2 *arg0);
 void func_801250F0(s32 arg0);
-void func_80125160(void);
+void func_80125160(void *arg0);
 void func_80125180(void *arg0);
 void func_80125278(Obj4C_2 *arg0);
 void func_801253C4(void);
@@ -103,13 +102,34 @@ typedef struct {
 } U9Boss; /* size 0x23C? */
 void func_80122BA4(U9Boss *obj);
 void func_80066CAC();
+/* one axis: acceleration, speed and value */
 typedef struct {
-    /* 0x000 */ u8 pad0[0x20];
-    /* 0x020 */ Vec3 accel;
-    /* 0x02C */ Vec3 speed;
-    /* 0x038 */ Vec3 pos;
-    /* 0x044 */ u8 pad44[0x1EC];
+    s32 accel;
+    s32 speed;
+    s32 value;
+} U9Axis;
+
+typedef struct {
+    /* 0x000 */ ModelAnim anim;
+    /* 0x010 */ ModelAnim turretAnim;
+    /* 0x020 */ Motion motion;
+    /* 0x044 */ Motion spin;
+    /* 0x068 */ U9Axis pitch;
+    /* 0x074 */ Matrix matrix;
+    /* 0x094 */ Glow glow;
+    /* 0x0B0 */ Lock locks[4];
+    /* 0x1B0 */ Lock mainLock;
+    /* 0x1F0 */ Vec3 points[4];
+    /* 0x220 */ u8 node[0x10];
     /* 0x230 */ s32 health;
+    /* 0x234 */ s32 unk234;
+    /* 0x238 */ s32 visible;
+    /* 0x23C */ s32 unk23C;
+    /* 0x240 */ s32 unk240;
+    /* 0x244 */ s32 unk244;
+    /* 0x248 */ s32 unk248;
+    /* 0x24C */ s32 unk24C;
+    /* 0x250 */ s32 unk250;
 } U9Tank;
 void func_801226B0(U9Tank *obj);
 extern u8 D_80121668[];
@@ -122,5 +142,8 @@ extern s32 D_80125560;
 extern s32 D_80125564;
 extern s32 D_80125568;
 void func_80122FCC();
+void func_80124DE0();
+extern Vec3 D_80121650;
+s32 func_80122290(void *arg0);
 
 #endif /* U9_H */

@@ -496,7 +496,123 @@ void func_80124F3C(S8Obj_80124F3C_2 *arg0, Vec3 *arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801250D0);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80125804);
+static __inline__ void setLockKind(Lock *lock, s32 kind) {
+    lock->unk38 = kind;
+}
+
+static __inline__ void initLock(S8Boss *obj, Lock *lock, Vec3 *pos, s32 size, s32 kind) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = obj;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void initBossGlow(S8Boss *obj, Vec3 *pos) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = 0x28;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = 0x400;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void transformPoint(Vec3 *out, Matrix *m, void *in) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+static __inline__ void placeBoss(S8Boss *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void setFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 1;
+}
+
+static __inline__ void setFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 1;
+}
+
+void func_80125804(void *arg0, Vec3 *pos, Vec3 *angle, s32 arg3) {
+    S8Boss *obj = func_8007A104(arg0, sizeof(S8Boss), func_80125C3C, func_8012739C, func_80127780);
+    Vec3 *center;
+    s32 i;
+
+    func_8006730C(obj, D_8009C03C + 0x3AD8);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x;
+    obj->motion.pos.y = pos->y;
+    obj->motion.pos.z = pos->z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = angle->x;
+    obj->spin.pos.y = angle->y;
+    obj->spin.pos.z = angle->z;
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeBoss(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    center = &obj->motion.pos;
+    transformPoint(&obj->points[0], &obj->matrix, &obj->anim.frame[4]);
+    transformPoint(&obj->points[1], &obj->matrix, &obj->anim.frame[3]);
+    transformPoint(&obj->points[2], &obj->matrix, &obj->anim.frame[17]);
+    transformPoint(&obj->points[3], &obj->matrix, &obj->anim.frame[18]);
+    initBossGlow(obj, center);
+    for (i = 0; i < 4; i++) {
+        initLock(obj, &obj->locks[i], &obj->points[i], 0x7000, 4);
+        setLockKind(&obj->locks[i], 4);
+    }
+    obj->unk1E0 = 0;
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x1000);
+    obj->unk1D4 = arg3;
+    obj->health = 0x5DC;
+    obj->unk1DC = 1;
+    obj->unk1E4 = 0;
+    obj->unk1E8 = 0;
+    obj->unk1EC = 0;
+    obj->unk1F0 = 1;
+    func_80124F3C((void *) obj->trail, obj->points, (s32) obj);
+    countSpawn();
+    setFlag0();
+    setFlag1();
+    obj->gauge = func_80049080((s32) obj, obj->health, arg3);
+    playSoundB(4, 4);
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80125C3C);
 
@@ -811,20 +927,6 @@ void func_801287AC(S8Obj_801287AC *arg0) {
             func_80065B0C(arg0->unk74, (s32) ((u8 *) arg0 + 0x98));
         }
     }
-}
-
-static __inline__ void setFlag0(void) {
-    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
-
-    p->unk10 = 0;
-    p->bit0 = 1;
-}
-
-static __inline__ void setFlag1(void) {
-    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
-
-    p->unk10 = 0;
-    p->bit1 = 1;
 }
 
 static __inline__ void setupLock(Lock *lock, void *pos, s32 size, s32 on, void *owner) {
