@@ -259,7 +259,10 @@ typedef struct {
     /* 0x0C */ u32 unkC;
     /* 0x10 */ u32 unk10;
     /* 0x14 */ s32 unk14;
-} Obj18; /* size 0x18? */
+    /* 0x18 */ u8 pad18[0x58];
+    /* 0x70 */ s32 unk70;
+    /* 0x74 */ void *unk74;
+} Obj18; /* size 0x78? */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x14];
