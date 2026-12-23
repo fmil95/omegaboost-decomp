@@ -108,7 +108,110 @@ void func_8012226C(U9Obj_8012226C *arg0) {
 
 INCLUDE_ASM("asm/u9/nonmatchings/u9", func_80122290);
 
-INCLUDE_ASM("asm/u9/nonmatchings/u9", func_801226B0);
+static __inline__ void applyCurrent(void *out, void *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+/* loads one component of the vector to be squared */
+#define gte_lwIR1(r0) __asm__ volatile("lwc2 $9, 0(%0)" : : "r"(r0))
+#define gte_lwIR2(r0) __asm__ volatile("lwc2 $10, 0(%0)" : : "r"(r0))
+
+static __inline__ s32 isSparkTurn(void) {
+    if ((nextRandom() >> 0x10) & 3) {
+        return 0;
+    }
+    return 1;
+}
+
+static __inline__ s32 getTunnelRadius(GameState *state) {
+    if (state->unk48 == NULL) {
+        return -1;
+    }
+    return func_800714DC(state->unk48);
+}
+
+/* how far a point is out of a circle around the z axis, in squared units */
+static __inline__ s32 getOverlap(Vec3 *pos, s32 radius) {
+    s32 sum;
+
+    gte_lwIR1(&pos->x);
+    gte_lwIR2(&pos->y);
+    gte_ldIR3(radius);
+    gte_sqr12();
+    sum = readMac1();
+    sum += readMac2();
+    sum -= readMac3();
+    return sum;
+}
+
+static __inline__ void placeWork(U9Tank *obj) {
+    Matrix *m = WORK_MATRIX;
+
+    resetWorkRotation();
+    m->t[0] = obj->pos.x;
+    m->t[1] = obj->pos.y;
+    m->t[2] = obj->pos.z;
+}
+
+/* the more damage, the more often it gives off sparks */
+static __inline__ s32 hasSparks(s32 health) {
+    s32 result = 0;
+
+    if (health <= 14400) {
+        if (health > 7200) {
+            result = isZero((nextRandom() >> 0x10) & 0xF);
+        } else if (((nextRandom() >> 0x10) & 3) == 0) {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+void func_801226B0(U9Tank *obj) {
+    Vec3 angle;
+    Vec3 points[3];
+    Vec3 dir;
+    s32 sine;
+    s32 cosine;
+    s32 radius;
+    s32 over;
+    s32 heading;
+
+    func_80122FCC(obj);
+    radius = getTunnelRadius(D_8009C030);
+    if (radius > 0) {
+        radius -= 0x800;
+        over = getOverlap(&obj->pos, radius);
+        if (over > 0) {
+            heading = func_8007A858(obj->pos.y, obj->pos.x);
+            sinCos(&sine, &cosine, heading);
+            obj->accel.y += (-over * sine) >> 3;
+            obj->accel.x += (-over * cosine) >> 3;
+            if (isSparkTurn()) {
+                angle.x = ((cosine * 0x400) >> 12) + obj->pos.x;
+                angle.y = ((sine * 0x400) >> 12) + obj->pos.y;
+                angle.z = obj->pos.z;
+                func_80073B30(obj, &angle, heading + 0x40000000, D_80017058);
+            }
+        }
+    }
+    if (hasSparks(obj->health)) {
+        angle.x = nextRandom();
+        angle.y = nextRandom();
+        angle.z = 0;
+        placeWork(obj);
+        func_80078014(WORK_ROTATION, &angle);
+        func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+        applyMatrix(&points[0], D_80121668, WORK_MATRIX);
+        applyCurrent(&points[1], D_80121670);
+        applyCurrent(&points[2], D_80121678);
+        drawSpark(obj, points[0], points[1], dir, D_8012165C);
+        drawSpark(obj, points[1], points[2], dir, D_8012165C);
+    }
+    updateFlicker(D_80125560, D_80125564, D_80125568, D_80120840);
+}
 
 void func_80122BA4(U9Boss *obj) {
     s32 tpage = getTPage(0, 1, 0x340, 0);

@@ -696,4 +696,57 @@ static __inline__ void setupGlow(Glow *glow, void *pos, s32 size, s32 strength) 
     glow->unk18 = 1;
 }
 
+/* damage effects: sparks between three random points, and a light that flickers */
+
+static __inline__ s32 isZero(s32 v) {
+    return v == 0;
+}
+
+static __inline__ void randomAngle(Vec3 *angle) {
+    angle->x = nextRandom();
+    angle->y = nextRandom();
+    angle->z = 0;
+}
+
+void func_80050244();
+
+static __inline__ void emitSpark(void *obj, Vec3 *from, Vec3 *dir, void *color) {
+    func_80050244(obj, from, dir, color);
+}
+
+#define drawSpark(obj, from, to, dir, color) \
+    { \
+        s32 x = (to).x - (from).x; \
+        s32 fromY = (from).y; \
+        s32 fromZ = (from).z; \
+    \
+        (dir).x = x; \
+        (dir).y = (to).y - fromY; \
+        (dir).z = (to).z - fromZ; \
+        emitSpark(obj, &(from), &(dir), color); \
+    }
+
+/* waits a time taken from a table, then goes on to the next one */
+#define updateFlicker(index, stopped, wait, times) \
+    { \
+        if (wait < 0) { \
+            wait++; \
+        } else { \
+            { \
+                s32 next = (index) + 1; \
+                s32 time = (times)[next]; \
+    \
+                (index) = next; \
+                (wait) = time; \
+            } \
+            if (wait == 0x40000000) { \
+                index = 0; \
+                wait = 0; \
+            } \
+        } \
+        if (stopped != 0 || index >= 900) { \
+            index = 0; \
+        } \
+    }
+
 #endif /* INLINES_H */

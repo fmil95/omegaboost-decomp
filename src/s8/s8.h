@@ -841,5 +841,21 @@ typedef struct {
 void func_80134138(S8Lander *obj);
 extern SVec4 D_80122E00;
 extern SVec4 D_80122E08;
+typedef struct {
+    /* 0x000 */ u8 pad0[0x38];
+    /* 0x038 */ Vec3 pos;
+    /* 0x044 */ u8 pad44[0x23C];
+    /* 0x280 */ s32 health;
+} S8Tank;
+void func_8012B374(S8Tank *obj);
+extern u8 D_801226E8[];
+extern u8 D_801226F0[];
+extern u8 D_801226F8[];
+extern u8 D_801226DC[];
+extern s32 D_80121844[];
+extern s32 D_80136B88;
+extern s32 D_80136B8C;
+extern s32 D_80136B90;
+void func_8012BB7C();
 
 #endif /* S8_H */

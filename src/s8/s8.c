@@ -1074,7 +1074,57 @@ void func_8012A8EC(void *arg0) {
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012ACB0);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012B374);
+static __inline__ void applyCurrent(void *out, void *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+static __inline__ void placeWork(S8Tank *obj) {
+    Matrix *m = WORK_MATRIX;
+
+    resetWorkRotation();
+    m->t[0] = obj->pos.x;
+    m->t[1] = obj->pos.y;
+    m->t[2] = obj->pos.z;
+}
+
+/* the more damage, the more often it gives off sparks */
+static __inline__ s32 hasSparks(s32 health) {
+    s32 result = 0;
+
+    if (health <= 8400) {
+        if (health > 4200) {
+            result = isZero((nextRandom() >> 0x10) & 0xF);
+        } else if (((nextRandom() >> 0x10) & 3) == 0) {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+void func_8012B374(S8Tank *obj) {
+    Vec3 points[3];
+    Vec3 angle;
+    Vec3 dir;
+    Vec3 *pos;
+
+    func_8012BB7C(obj);
+    if (hasSparks(obj->health)) {
+        randomAngle(&angle);
+        placeWork(obj);
+        pos = &obj->pos;
+        func_80078014(WORK_ROTATION, &angle);
+        func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+        applyMatrix(&points[0], D_801226E8, WORK_MATRIX);
+        applyCurrent(&points[1], D_801226F0);
+        applyCurrent(&points[2], D_801226F8);
+        drawSpark(obj, points[0], points[1], dir, D_801226DC);
+        drawSpark(obj, points[1], points[2], dir, D_801226DC);
+        playSoundAt(pos, 2, 3);
+    }
+    updateFlicker(D_80136B88, D_80136B8C, D_80136B90, D_80121844);
+}
 
 void func_8012B754(void *arg0) {
     s32 i;
@@ -1810,12 +1860,6 @@ void func_801336B8(void) {
 
 static __inline__ s32 randomBelow(s32 n) {
     return (s32) ((nextRandom() >> 0x10) * n) >> 0x10;
-}
-
-static __inline__ void applyCurrent(void *out, void *in) {
-    gte_ldv0(in);
-    gte_rtv0tr();
-    gte_stlvnl(out);
 }
 
 static __inline__ void placeScaled(Matrix *m, s32 scale, S8Turret *obj) {

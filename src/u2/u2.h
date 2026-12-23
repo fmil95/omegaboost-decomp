@@ -80,5 +80,32 @@ typedef struct {
 void func_80126894(U2Boss *obj);
 extern u8 D_801217EC[];
 void func_8005EFC0();
+/* flicker of a damaged machine: waits a time taken from a table, then goes on to the next */
+typedef struct {
+    s32 index;
+    s32 stopped;
+    s32 wait;
+} Flicker;
+
+typedef struct {
+    /* 0x000 */ u8 pad0[0x38];
+    /* 0x038 */ Vec3 pos;
+    /* 0x044 */ u8 pad44[0x30];
+    /* 0x074 */ Vec3 anchor;
+    /* 0x080 */ Matrix matrix;
+    /* 0x0A0 */ u8 padA0[0x1A0];
+    /* 0x240 */ s32 health;
+    /* 0x244 */ u8 pad244[0xF8];
+    /* 0x33C */ s32 angle;
+    /* 0x340 */ Flicker flicker;
+} U2Tank;
+void func_80122B5C(U2Tank *obj);
+extern u8 D_80121754[];
+extern u8 D_8012175C[];
+extern u8 D_80121764[];
+extern u8 D_80121748[];
+extern s32 D_80120930[];
+extern u8 D_80121740[];
+void func_8012356C();
 
 #endif /* U2_H */

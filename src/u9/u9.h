@@ -103,5 +103,24 @@ typedef struct {
 } U9Boss; /* size 0x23C? */
 void func_80122BA4(U9Boss *obj);
 void func_80066CAC();
+typedef struct {
+    /* 0x000 */ u8 pad0[0x20];
+    /* 0x020 */ Vec3 accel;
+    /* 0x02C */ Vec3 speed;
+    /* 0x038 */ Vec3 pos;
+    /* 0x044 */ u8 pad44[0x1EC];
+    /* 0x230 */ s32 health;
+} U9Tank;
+void func_801226B0(U9Tank *obj);
+extern u8 D_80121668[];
+extern u8 D_80121670[];
+extern u8 D_80121678[];
+extern u8 D_8012165C[];
+extern s32 D_80120840[];
+s32 func_800714DC();
+extern s32 D_80125560;
+extern s32 D_80125564;
+extern s32 D_80125568;
+void func_80122FCC();
 
 #endif /* U9_H */

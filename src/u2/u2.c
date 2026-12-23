@@ -145,7 +145,59 @@ void func_80122610(s32 arg0) {
 
 INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80122678);
 
-INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80122B5C);
+static __inline__ void applyCurrent(void *out, void *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+static __inline__ void placeWork(U2Tank *obj) {
+    Matrix *m = WORK_MATRIX;
+
+    resetWorkRotation();
+    m->t[0] = obj->pos.x;
+    m->t[1] = obj->pos.y;
+    m->t[2] = obj->pos.z;
+}
+
+/* the more damage, the more often it gives off sparks */
+static __inline__ s32 hasSparks(s32 health) {
+    s32 result = 0;
+
+    if (health <= 4800) {
+        if (health > 2400) {
+            result = isZero((nextRandom() >> 0x10) & 0xF);
+        } else if (((nextRandom() >> 0x10) & 3) == 0) {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+void func_80122B5C(U2Tank *obj) {
+    Vec3 points[3];
+    Vec3 angle;
+    Vec3 dir;
+    Vec3 *pos;
+
+    func_8012356C(obj);
+    applyMatrix(&obj->anchor, D_80121740, &obj->matrix);
+    if (hasSparks(obj->health)) {
+        randomAngle(&angle);
+        placeWork(obj);
+        pos = &obj->pos;
+        func_80078014(WORK_ROTATION, &angle);
+        func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+        applyMatrix(&points[0], D_80121754, WORK_MATRIX);
+        applyCurrent(&points[1], D_8012175C);
+        applyCurrent(&points[2], D_80121764);
+        drawSpark(obj, points[0], points[1], dir, D_80121748);
+        drawSpark(obj, points[1], points[2], dir, D_80121748);
+        playSoundAt(pos, 2, 2);
+    }
+    obj->angle += 0x55555555;
+    updateFlicker(obj->flicker.index, obj->flicker.stopped, obj->flicker.wait, D_80120930);
+}
 
 void func_80122FB0(U2Body_80122FB0 *arg0) {
     SVec4 sp10;
