@@ -465,7 +465,6 @@ void func_80124FB0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);
 void func_80125190(S3Obj_80125190 *arg0);
 void func_8012569C(S3Obj_80125190 *arg0);
 void func_801256C8(S3Obj_801256C8 *arg0);
-void func_801256EC(void *arg0, void *arg1);
 void func_80127C60(S3Body_80127C60 *arg0);
 void func_801280A4(S3Obj_801280A4 *arg0);
 void func_801280DC(void *arg0, Vec3 *arg1, Vec3 *arg2);
@@ -666,5 +665,39 @@ typedef struct {
 } S3Falling;
 void func_8012A8B4(S3Falling *obj);
 extern u8 D_80120D24[];
+typedef struct {
+    u8 pad0[4];
+    u8 shift;
+} S3TrailDef;
+
+typedef struct {
+    s16 handle;
+    s16 unk2;
+} S3Sound;
+
+typedef struct {
+    /* 0x000 */ ModelAnim anim;
+    /* 0x010 */ Motion motion;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ Matrix matrix;
+    /* 0x078 */ Vec3 points[4];
+    /* 0x0A8 */ Glow glow;
+    /* 0x0C4 */ Lock locks[5];
+    /* 0x204 */ u8 node[0x10];
+    /* 0x214 */ Trail trails[2];
+    /* 0x23C */ s32 health;
+    /* 0x240 */ s32 unk240;
+    /* 0x244 */ s32 unk244;
+    /* 0x248 */ s32 unk248;
+    /* 0x24C */ s32 unk24C;
+    /* 0x250 */ s32 unk250;
+    /* 0x254 */ S3Sound sound;
+    /* 0x258 */ s32 unk258;
+    /* 0x25C */ s32 unk25C;
+} S3Flyer; /* size 0x260 */
+void func_801256EC(void *arg0, Vec3 *pos);
+void func_80125C88();
+extern S3TrailDef D_80120B08;
+extern SVec4 D_80120B10[2];
 
 #endif /* S3_H */

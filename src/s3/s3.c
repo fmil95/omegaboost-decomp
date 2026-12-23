@@ -414,7 +414,201 @@ void func_801256C8(S3Obj_801256C8 *arg0) {
     func_8007A6BC(arg0->unk70);
 }
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_801256EC);
+static __inline__ void setLockKind(Lock *lock, s32 kind) {
+    lock->unk38 = kind;
+}
+
+static __inline__ void initLock(S3Flyer *obj, Lock *lock, Vec3 *pos, s32 size, s32 kind) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = obj;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void initMainLock(S3Flyer *obj, Vec3 *pos, s32 size, s32 kind) {
+    obj->locks[4].type = 4;
+    obj->locks[4].unk1 = 0;
+    obj->locks[4].unk2 = 0;
+    obj->locks[4].unk3 = 0;
+    obj->locks[4].unkC = 0;
+    obj->locks[4].pos = pos;
+    obj->locks[4].size = size;
+    obj->locks[4].unk18 = -0x424;
+    obj->locks[4].unk1C = kind;
+    obj->locks[4].owner = obj;
+    obj->locks[4].unk28 = 0;
+    obj->locks[4].unk24 = 0;
+    obj->locks[4].unk2C = 0;
+    obj->locks[4].unk30 = 0;
+    obj->locks[4].unk38 = 1;
+    obj->locks[4].unk3C = 1;
+}
+
+static __inline__ void initFlyerGlow(S3Flyer *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void placeFlyer(S3Flyer *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void transformPoint(Vec3 *out, void *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+/* gives a trail its points, all at the start position */
+#define setupTrail(trail, def, start) \
+    { \
+        Trail *current; \
+        Vec3 *from; \
+        s32 n; \
+    \
+        (trail)->unk0 = (s32) (def); \
+        (trail)->count = 5; \
+        (trail)->index = 0; \
+        (trail)->shift = (def)->shift; \
+        (trail)->age = 0; \
+        current = (trail); \
+        from = (start); \
+        (trail)->points = func_8007A53C((5 << (trail)->shift) * sizeof(Vec3)); \
+        n = 0; \
+        if (n < ((trail)->count << (trail)->shift)) { \
+            do { \
+                Vec3 *p = (Vec3 *) (n * 0xC + (s32) current->points); \
+    \
+                p->x = from->x; \
+                p->y = from->y; \
+                p->z = from->z; \
+                n++; \
+            } while (n < (current->count << current->shift)); \
+        } \
+    }
+
+static __inline__ s32 playVoiceDir(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bank, arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
+}
+
+static __inline__ s32 playVoiceAt(Vec3 *pos, s32 arg1, s16 arg2) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playVoiceDir(arg1, arg2, dir & 0xFFFF, dir >> 0x10);
+}
+
+static __inline__ void startSound(S3Sound *sound, Vec3 *pos) {
+    sound->handle = playVoiceAt(pos, 1, 3);
+    if (sound->handle >= 0) {
+        sound->unk2 = 0;
+    }
+}
+
+static __inline__ void setFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 1;
+}
+
+static __inline__ void setFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 1;
+}
+
+void func_801256EC(void *arg0, Vec3 *pos) {
+    S3Flyer *obj = func_8007A198(arg0, sizeof(S3Flyer), func_80125C88, func_80127C60, func_801280A4);
+    Vec3 *vertex;
+    SVec4 *offset;
+    s32 i;
+    s32 j;
+
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x + D_8009C064->unk34;
+    obj->motion.pos.y = pos->y + D_8009C064->unk38;
+    obj->motion.pos.z = pos->z + D_8009C064->unk3C;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    func_8006730C(&obj->anim, D_8009C03C + 0x2B84);
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeFlyer(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    initFlyerGlow(obj, &obj->motion.pos, 0x600, 0xA);
+    for (i = 0; i < 4; i++) {
+        initLock(obj, &obj->locks[i], &obj->points[i], 0x10E00, 3);
+    }
+    initMainLock(obj, &obj->motion.pos, 0x10E00, 4);
+    for (j = 0; j < 5; j++) {
+        setLockKind(&obj->locks[j], 3);
+    }
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+    gte_SetRotMatrix(&obj->matrix);
+    gte_SetTransMatrix(&obj->matrix);
+    vertex = &obj->anim.frame[0];
+    transformPoint(&obj->points[0], vertex);
+    vertex = &obj->anim.frame[1];
+    transformPoint(&obj->points[1], vertex);
+    offset = D_80120B10;
+    transformPoint(&obj->points[2], offset);
+    vertex = (Vec3 *) (offset + 1);
+    transformPoint(&obj->points[3], vertex);
+    setupTrail(&obj->trails[0], &D_80120B08, &obj->points[0]);
+    setupTrail(&obj->trails[1], &D_80120B08, &obj->points[1]);
+    obj->health = 0xFA0;
+    obj->unk240 = 0;
+    obj->unk244 = 0;
+    obj->unk248 = 0;
+    obj->unk24C = 0;
+    obj->unk250 = 0;
+    startSound(&obj->sound, &obj->motion.pos);
+    setFlag0();
+    setFlag1();
+    func_80049080((s32) obj, obj->health, 0);
+    playSoundB(4, 4);
+    countSpawn();
+}
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80125C88);
 
