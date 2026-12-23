@@ -330,7 +330,34 @@ INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_80122A44);
 
 INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_80123BFC);
 
-INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_80124A70);
+void func_80124A70(Crosshair *obj) {
+    switch (obj->state) {
+    case 0:
+        if (--obj->timer <= 0) {
+            obj->timer = 30;
+            obj->state++;
+            playSound(1, 4);
+        }
+        break;
+    case 1:
+        pushAxis(&obj->point.x, 0x58E38E);
+        pushAxis(&obj->point.y, 0x58E38E);
+        pullPoint(&obj->point, 0x140000, 0xF0000, 0x51, 0x7A);
+        movePoint(&obj->point, 0xCC);
+        if (--obj->timer <= 0) {
+            obj->timer = 0x48;
+            obj->state++;
+        }
+        break;
+    case 2:
+        pullPoint(&obj->point, 0x140000, 0xF0000, 0x51, 0x7A);
+        movePoint(&obj->point, 0x333);
+        if (--obj->timer <= 0) {
+            TASK(obj)->update = 0;
+        }
+        break;
+    }
+}
 
 static __inline__ void drawCross(s32 x, s32 y) {
     LINE_F2 *prim = (LINE_F2 *) D_8009C08C;
@@ -380,12 +407,12 @@ static __inline__ void drawCross(s32 x, s32 y) {
     D_8009C08C = (u8 *) prim;
 }
 
-void func_80124CCC(Bri1Crosshair *arg0) {
+void func_80124CCC(Crosshair *arg0) {
     if (arg0->state >= 3) {
         return;
     }
-    if (arg0->state > 0 && arg0->x > 0 && arg0->y > 0) {
-        drawCross(arg0->x >> 12, arg0->y >> 12);
+    if (arg0->state > 0 && arg0->point.x.pos > 0 && arg0->point.y.pos > 0) {
+        drawCross(arg0->point.x.pos >> 12, arg0->point.y.pos >> 12);
     }
 }
 
@@ -393,41 +420,85 @@ void func_80124CCC(Bri1Crosshair *arg0) {
 
 
 void func_80124E00(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Obj28_2 *temp_v0;
+    Crosshair *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Obj28_2), func_80124A70, func_80124CCC, 0);
-    temp_v0->unk0 = 0;
-    temp_v0->unk4 = 0;
-    temp_v0->unk8 = 0;
-    temp_v0->unkC = 0;
-    temp_v0->unk10 = 0;
-    temp_v0->unk14 = 0;
+    temp_v0 = func_8007A198(arg0, sizeof(Crosshair), func_80124A70, func_80124CCC, 0);
+    temp_v0->point.x.accel = 0;
+    temp_v0->point.x.speed = 0;
+    temp_v0->point.x.pos = 0;
+    temp_v0->point.y.accel = 0;
+    temp_v0->point.y.speed = 0;
+    temp_v0->point.y.pos = 0;
     temp_v0->unk18 = arg1;
     temp_v0->unk1C = arg2;
-    temp_v0->unk20 = 0;
-    temp_v0->unk24 = arg3;
+    temp_v0->state = 0;
+    temp_v0->timer = arg3;
 }
 
-INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_80124E7C);
+static __inline__ s32 nextPulse(void) {
+    u32 angle = D_80127CE0;
+
+    D_80127CE0 += 0x0E38E38E;
+    return getSine(angle) * 0x7F >> 12;
+}
+
+void func_80124E7C(OpeningFrame *obj) {
+    s32 level;
+    s32 red;
+
+    switch (obj->state) {
+    case 0:
+        if (--obj->timer <= 0) {
+            obj->timer = 12;
+            obj->state++;
+        }
+        break;
+    case 1:
+        obj->cornerX[0] = obj->x - getFrameOffset(obj);
+        obj->cornerY[0] = obj->y - getFrameOffset(obj);
+        obj->cornerX[1] = obj->x + getFrameOffset(obj);
+        obj->cornerY[1] = obj->y - getFrameOffset(obj);
+        obj->cornerX[2] = obj->x - getFrameOffset(obj);
+        obj->cornerY[2] = obj->y + getFrameOffset(obj);
+        obj->cornerX[3] = obj->x + getFrameOffset(obj);
+        obj->cornerY[3] = obj->y + getFrameOffset(obj);
+        if (--obj->timer <= 0) {
+            obj->timer = 0x5A;
+            obj->state++;
+            playSound(1, 5);
+        }
+        break;
+    case 2:
+        level = nextPulse();
+        red = level + 0x80;
+        obj->r = red;
+        obj->g = level;
+        obj->b = level;
+        if (--obj->timer <= 0) {
+            TASK(obj)->update = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_801251A0);
 
 void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Bri1Cursor *temp_v0;
+    OpeningFrame *temp_v0;
     s32 i;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Bri1Cursor), func_80124E7C, func_801251A0, 0);
+    temp_v0 = func_8007A198(arg0, sizeof(OpeningFrame), func_80124E7C, func_801251A0, 0);
     for (i = 0; i < 4; i++) {
-        temp_v0->trailX[i] = arg1;
-        temp_v0->unk18[i] = arg2;
+        temp_v0->cornerX[i] = arg1;
+        temp_v0->cornerY[i] = arg2;
     }
     temp_v0->x = arg1;
     temp_v0->y = arg2;
-    temp_v0->unk30 = 0x80;
-    temp_v0->unk31 = 0;
-    temp_v0->unk32 = 0;
-    temp_v0->unk28 = 0;
-    temp_v0->unk2C = arg3;
+    temp_v0->r = 0x80;
+    temp_v0->g = 0;
+    temp_v0->b = 0;
+    temp_v0->state = 0;
+    temp_v0->timer = arg3;
 }
 
 

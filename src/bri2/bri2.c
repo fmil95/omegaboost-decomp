@@ -459,7 +459,31 @@ void func_80124B0C(Bri2Wreck *obj) {
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80125034);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801258CC);
+void func_801258CC(Crosshair *obj) {
+    switch (obj->state) {
+    case 0:
+        if (--obj->timer <= 0) {
+            obj->timer = 30;
+            obj->state++;
+            playSound(1, 8);
+        }
+        break;
+    case 1:
+        pushAxis(&obj->point.x, 0x58E38E);
+        pushAxis(&obj->point.y, 0x58E38E);
+        pullPoint(&obj->point, 0xC8000, 0x12C000, 0x51, 0x7A);
+        movePoint(&obj->point, 0xCC);
+        if (--obj->timer <= 0) {
+            obj->timer = 0x48;
+            obj->state++;
+        }
+        break;
+    case 2:
+        pullPoint(&obj->point, 0xC8000, 0x12C000, 0x51, 0x7A);
+        movePoint(&obj->point, 0x333);
+        break;
+    }
+}
 
 static __inline__ void drawCross(s32 x, s32 y) {
     LINE_F2 *prim = (LINE_F2 *) D_8009C08C;
@@ -509,12 +533,12 @@ static __inline__ void drawCross(s32 x, s32 y) {
     D_8009C08C = (u8 *) prim;
 }
 
-void func_80125B20(Bri2Crosshair *arg0) {
+void func_80125B20(Crosshair *arg0) {
     if (arg0->state >= 3) {
         return;
     }
-    if (arg0->state > 0 && arg0->x > 0 && arg0->y > 0) {
-        drawCross(arg0->x >> 12, arg0->y >> 12);
+    if (arg0->state > 0 && arg0->point.x.pos > 0 && arg0->point.y.pos > 0) {
+        drawCross(arg0->point.x.pos >> 12, arg0->point.y.pos >> 12);
     }
 }
 
@@ -522,41 +546,86 @@ void func_80125B20(Bri2Crosshair *arg0) {
 
 
 void func_80125C54(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Obj28_2 *temp_v0;
+    Crosshair *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Obj28_2), func_801258CC, func_80125B20, 0);
-    temp_v0->unk0 = 0;
-    temp_v0->unk4 = 0;
-    temp_v0->unk8 = 0;
-    temp_v0->unkC = 0;
-    temp_v0->unk10 = 0;
-    temp_v0->unk14 = 0;
+    temp_v0 = func_8007A198(arg0, sizeof(Crosshair), func_801258CC, func_80125B20, 0);
+    temp_v0->point.x.accel = 0;
+    temp_v0->point.x.speed = 0;
+    temp_v0->point.x.pos = 0;
+    temp_v0->point.y.accel = 0;
+    temp_v0->point.y.speed = 0;
+    temp_v0->point.y.pos = 0;
     temp_v0->unk18 = arg1;
     temp_v0->unk1C = arg2;
-    temp_v0->unk20 = 0;
-    temp_v0->unk24 = arg3;
+    temp_v0->state = 0;
+    temp_v0->timer = arg3;
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80125CD0);
+static __inline__ s32 nextPulse(void) {
+    u32 angle = D_8012A490;
+
+    D_8012A490 += 0x0E38E38E;
+    return getSine(angle) * 0x7F >> 12;
+}
+
+void func_80125CD0(OpeningFrame *obj) {
+    s32 level;
+    s32 red;
+
+    switch (obj->state) {
+    case 0:
+        if (--obj->timer <= 0) {
+            obj->timer = 12;
+            obj->state++;
+            playSound(1, 9);
+        }
+        break;
+    case 1:
+        obj->cornerX[0] = obj->x - getFrameOffset(obj);
+        obj->cornerY[0] = obj->y - getFrameOffset(obj);
+        obj->cornerX[1] = obj->x + getFrameOffset(obj);
+        obj->cornerY[1] = obj->y - getFrameOffset(obj);
+        obj->cornerX[2] = obj->x - getFrameOffset(obj);
+        obj->cornerY[2] = obj->y + getFrameOffset(obj);
+        obj->cornerX[3] = obj->x + getFrameOffset(obj);
+        obj->cornerY[3] = obj->y + getFrameOffset(obj);
+        if (--obj->timer <= 0) {
+            obj->timer = 0x3C;
+            obj->state++;
+            playSound(1, 10);
+        }
+        break;
+    case 2:
+        level = nextPulse();
+        red = level + 0x80;
+        obj->r = red;
+        obj->g = level;
+        obj->b = level;
+        if (--obj->timer <= 0) {
+            TASK(obj)->update = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_8012601C);
 
 void *func_801263F0(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 i;
-    Bri2Body_801263F0 *obj;
+    OpeningFrame *obj;
 
-    obj = func_8007A198(arg0, sizeof(Bri2Body_801263F0), func_80125CD0, func_8012601C, 0);
+    obj = func_8007A198(arg0, sizeof(OpeningFrame), func_80125CD0, func_8012601C, 0);
     for (i = 0; i < 4; i++) {
-        obj->unk8[i] = arg1;
-        obj->unk18[i] = arg2;
+        obj->cornerX[i] = arg1;
+        obj->cornerY[i] = arg2;
     }
-    obj->unk0 = arg1;
-    obj->unk4 = arg2;
-    obj->unk30 = 0x80;
-    obj->unk31 = 0;
-    obj->unk32 = 0;
-    obj->unk28 = 0;
-    obj->unk2C = arg3;
+    obj->x = arg1;
+    obj->y = arg2;
+    obj->r = 0x80;
+    obj->g = 0;
+    obj->b = 0;
+    obj->state = 0;
+    obj->timer = arg3;
     return obj;
 }
 
@@ -2320,40 +2389,74 @@ void func_80129690(Obj10_4 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80129700);
+void func_80129700(ShakyBox *obj) {
+    s32 i;
+
+    switch (obj->state) {
+    case 0:
+        if (--obj->timer <= 0) {
+            obj->timer = 0xB4;
+            obj->state++;
+        }
+        break;
+    case 1:
+        for (i = 0; i < 4; i++) {
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                pushAxis(&obj->parts[i].x, 0x1638E38);
+            }
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                pushAxis(&obj->parts[i].y, 0x1638E38);
+            }
+            pullPoint(&obj->parts[i], 0, 0, 0x28, 0x28);
+            movePoint(&obj->parts[i], 0x199);
+            clampPoint(&obj->parts[i], 0xC8000);
+        }
+        if (--obj->timer <= 0) {
+            obj->timer = 0xEA24;
+            obj->state++;
+            resetPoints(obj);
+        }
+        break;
+    case 2:
+        if (--obj->timer <= 0) {
+            obj->state++;
+        }
+        break;
+    }
+}
 
 static __inline__ s32 offset(s32 v, s32 k) {
     return (v >> 12) + k;
 }
 
-void func_801299DC(Bri2Body_80129B90 *arg0) {
+void func_801299DC(ShakyBox *arg0) {
     PolyFT4 *prim;
     u8 *ot;
 
-    if (arg0->unk68 == 2) {
+    if (arg0->state == 2) {
         Clip clip = D_801213F8;
         func_80037114(&clip, 0, 0x1E00280, clip.color);
     }
-    if (arg0->unk68 == 0) {
+    if (arg0->state == 0) {
         return;
     }
-    if (arg0->unk68 < 0) {
+    if (arg0->state < 0) {
         return;
     }
-    if (arg0->unk68 < 4) {
+    if (arg0->state < 4) {
         prim = (PolyFT4 *) D_8009C08C;
         prim->r = 0x40;
         prim->g = 0;
         prim->b = 0;
         prim->code = 0x2E;
-        prim->x0 = arg0->x - (arg0->parts[0][5] >> 12);
-        prim->y0 = arg0->y - (arg0->parts[0][2] >> 12);
-        prim->x1 = arg0->x + offset(arg0->parts[1][5], 0x60);
-        prim->y1 = arg0->y - (arg0->parts[1][2] >> 12);
-        prim->x2 = arg0->x - (arg0->parts[2][5] >> 12);
-        prim->y2 = arg0->y + offset(arg0->parts[2][2], 0x1B);
-        prim->x3 = arg0->x + offset(arg0->parts[3][5], 0x60);
-        prim->y3 = arg0->y + offset(arg0->parts[3][2], 0x1B);
+        prim->x0 = arg0->x - (arg0->parts[0].y.pos >> 12);
+        prim->y0 = arg0->y - (arg0->parts[0].x.pos >> 12);
+        prim->x1 = arg0->x + offset(arg0->parts[1].y.pos, 0x60);
+        prim->y1 = arg0->y - (arg0->parts[1].x.pos >> 12);
+        prim->x2 = arg0->x - (arg0->parts[2].y.pos >> 12);
+        prim->y2 = arg0->y + offset(arg0->parts[2].x.pos, 0x1B);
+        prim->x3 = arg0->x + offset(arg0->parts[3].y.pos, 0x60);
+        prim->y3 = arg0->y + offset(arg0->parts[3].x.pos, 0x1B);
         prim->u0 = 0;
         prim->v0 = 0x8D;
         prim->clut = 0x7F3B;
@@ -2373,25 +2476,25 @@ void func_801299DC(Bri2Body_80129B90 *arg0) {
 
 
 
-static __inline__ void initParts(Bri2Body_80129B90 *p, s32 n) {
+static __inline__ void initParts(ShakyBox *p, s32 n) {
     s32 i;
 
     p->x = 0x110;
     p->y = 0xF0;
-    p->unk68 = 0;
-    p->unk6C = n;
+    p->state = 0;
+    p->timer = n;
     for (i = 0; i < 4; i++) {
-        p->parts[i][0] = 0;
-        p->parts[i][1] = 0;
-        p->parts[i][2] = 0;
-        p->parts[i][3] = 0;
-        p->parts[i][4] = 0;
-        p->parts[i][5] = 0;
+        p->parts[i].x.accel = 0;
+        p->parts[i].x.speed = 0;
+        p->parts[i].x.pos = 0;
+        p->parts[i].y.accel = 0;
+        p->parts[i].y.speed = 0;
+        p->parts[i].y.pos = 0;
     }
 }
 
 void *func_80129B90(void *arg0, s32 arg1) {
-    Bri2Body_80129B90 *obj = func_8007A198(arg0, sizeof(Bri2Body_80129B90), func_80129700, func_801299DC, 0);
+    ShakyBox *obj = func_8007A198(arg0, sizeof(ShakyBox), func_80129700, func_801299DC, 0);
 
     initParts(obj, arg1);
     return obj;
@@ -2438,29 +2541,59 @@ void func_80129E18(void *arg0, s32 arg1) {
     temp_v0->unk8 = 0;
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80129E78);
+void func_80129E78(ShakyBox *obj) {
+    s32 i;
+
+    switch (obj->state) {
+    case 0:
+        obj->state = 1;
+        break;
+    case 1:
+        for (i = 0; i < 4; i++) {
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                pushAxis(&obj->parts[i].x, 0x58E38E);
+            }
+            if (((nextRandom() >> 0x10) & 7) == 0) {
+                pushAxis(&obj->parts[i].y, 0x1BC71C7);
+            }
+            pullPoint(&obj->parts[i], 0, 0, 0xA3, 0xA3);
+            movePoint(&obj->parts[i], 0x199);
+            clampPoint(&obj->parts[i], 0xC8000);
+        }
+        if (--obj->timer <= 0) {
+            obj->state++;
+            resetPoints(obj);
+        }
+        break;
+    case 2:
+        for (i = 0; i < 4; i++) {
+            movePoint(&obj->parts[i], 0x4CC);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_8012A1A4);
 
-static __inline__ void initPartsB(Bri2Body_8012A400 *p, s32 n) {
+static __inline__ void initPartsB(ShakyBox *p, s32 n) {
     s32 i;
 
     p->x = 0x32;
     p->y = 0x17C;
-    p->unk68 = 0;
-    p->unk6C = n;
+    p->state = 0;
+    p->timer = n;
     for (i = 0; i < 4; i++) {
-        p->parts[i][0] = 0;
-        p->parts[i][1] = 0;
-        p->parts[i][2] = 0;
-        p->parts[i][3] = 0;
-        p->parts[i][4] = 0;
-        p->parts[i][5] = 0;
+        p->parts[i].x.accel = 0;
+        p->parts[i].x.speed = 0;
+        p->parts[i].x.pos = 0;
+        p->parts[i].y.accel = 0;
+        p->parts[i].y.speed = 0;
+        p->parts[i].y.pos = 0;
     }
 }
 
 void *func_8012A400(void *arg0, s32 arg1) {
-    Bri2Body_8012A400 *obj = func_8007A198(arg0, sizeof(Bri2Body_8012A400), func_80129E78, func_8012A1A4, 0);
+    ShakyBox *obj = func_8007A198(arg0, sizeof(ShakyBox), func_80129E78, func_8012A1A4, 0);
 
     initPartsB(obj, arg1 - 0x30);
     return obj;

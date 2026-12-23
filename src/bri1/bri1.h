@@ -4,20 +4,9 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "stars.h"
+#include "screen_point.h"
 
 /* BRI1.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
-
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 trailX[4];
-    s32 unk18[4];
-    s32 unk28;
-    s32 unk2C;
-    u8 unk30;
-    s8 unk31;
-    s8 unk32;
-} Bri1Cursor; /* size 0x34 */
 
 typedef struct {
     /* 0x00 */ s32 x;
@@ -125,17 +114,6 @@ typedef struct {
     /* 0x14 */ s8 levels[3];
 } Bri1Alarm; /* size 0x18 */
 
-typedef struct {
-    /* 0x00 */ s32 accelX;
-    /* 0x04 */ s32 velX;
-    /* 0x08 */ s32 x;
-    /* 0x0C */ s32 accelY;
-    /* 0x10 */ s32 velY;
-    /* 0x14 */ s32 y;
-    /* 0x18 */ u8 pad18[0x8];
-    /* 0x20 */ s32 state;
-} Bri1Crosshair; /* size 0x24? */
-
 extern s32 D_80120088;
 extern u8 D_80120748[];
 extern u8 D_80120754[];
@@ -157,10 +135,8 @@ extern void func_8012134C();
 void func_8012158C(void *arg0);
 void *func_80121600(void *arg0);
 void func_80121F4C(void);
-void func_80124A70(void *arg0);
-void func_80124CCC(Bri1Crosshair *arg0);
+void func_80124CCC(Crosshair *arg0);
 void func_80124E00(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80124E7C(void *arg0);
 s32 func_801251A0(void *arg0);
 void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8012560C(void *arg0);
@@ -245,5 +221,8 @@ typedef struct {
     /* 0xC */ Star stars[0x80];
 } StarField;
 void func_80121704(StarField *field);
+extern u32 D_80127CE0;
+void func_80124E7C(OpeningFrame *obj);
+void func_80124A70(Crosshair *obj);
 
 #endif /* BRI1_H */

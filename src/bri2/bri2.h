@@ -4,6 +4,7 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "stars.h"
+#include "screen_point.h"
 
 /* BRI2.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -37,36 +38,6 @@ typedef struct {
     /* 0x13 */ u8 g[3];
     /* 0x16 */ u8 b[3];
 } Bri2Body_80126F18; /* size 0x1C */
-
-typedef struct {
-    /* 0x00 */ s32 parts[4][6];
-    /* 0x60 */ s32 x;
-    /* 0x64 */ s32 y;
-    /* 0x68 */ s32 unk68;
-    /* 0x6C */ s32 unk6C;
-    /* 0x70 */ s32 unk70;
-} Bri2Body_80129B90; /* size 0x74 */
-
-typedef struct {
-    /* 0x00 */ s32 parts[4][6];
-    /* 0x60 */ s32 x;
-    /* 0x64 */ s32 y;
-    /* 0x68 */ s32 unk68;
-    /* 0x6C */ s32 unk6C;
-    /* 0x70 */ s32 unk70;
-} Bri2Body_8012A400; /* size 0x74 */
-
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8[4];
-    /* 0x18 */ s32 unk18[4];
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ u8 unk30;
-    /* 0x31 */ s8 unk31;
-    /* 0x32 */ s8 unk32;
-} Bri2Body_801263F0;
 
 typedef struct {
     /* 0x00 */ u32 tag;
@@ -275,17 +246,6 @@ typedef struct {
 } Bri2Caption; /* size 0xC */
 
 typedef struct {
-    /* 0x00 */ s32 accelX;
-    /* 0x04 */ s32 velX;
-    /* 0x08 */ s32 x;
-    /* 0x0C */ s32 accelY;
-    /* 0x10 */ s32 velY;
-    /* 0x14 */ s32 y;
-    /* 0x18 */ u8 pad18[0x8];
-    /* 0x20 */ s32 state;
-} Bri2Crosshair; /* size 0x24? */
-
-typedef struct {
     s32 unk0;
     s32 color;
     s32 unk8;
@@ -360,10 +320,8 @@ void func_80122CB4(Bri2Obj_801226A4 *arg0);
 void func_80122D90(Bri2Obj_80122D90 *arg0);
 void func_80122F08(void *arg0, s32 arg1);
 void func_80122F68(void);
-void func_801258CC(void *arg0);
-void func_80125B20(Bri2Crosshair *arg0);
+void func_80125B20(Crosshair *arg0);
 void func_80125C54(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80125CD0(void *arg0);
 s32 func_8012601C(void *arg0);
 void *func_801263F0(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8012648C(Obj18_3 *arg0);
@@ -410,13 +368,11 @@ void func_80129580(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3);
 void func_80129600(void *arg0, s32 arg1);
 void func_80129654(Obj10_4 *arg0);
 void func_80129690(Obj10_4 *arg0);
-void func_80129700(void *arg0);
-void func_801299DC(Bri2Body_80129B90 *arg0);
+void func_801299DC(ShakyBox *arg0);
 void *func_80129B90(void *arg0, s32 arg1);
 void func_80129C1C(void *arg0);
 void func_80129D50(Bri2Obj_80129C1C *arg0);
 void func_80129E18(void *arg0, s32 arg1);
-void func_80129E78(void *arg0);
 s32 func_8012A1A4(void *arg0);
 void *func_8012A400(void *arg0, s32 arg1);
 typedef struct {
@@ -512,5 +468,10 @@ typedef struct {
     /* 0xC */ Star stars[0x80];
 } StarField;
 void func_80121E54(StarField *field);
+void func_801258CC(Crosshair *obj);
+extern u32 D_8012A490;
+void func_80125CD0(OpeningFrame *obj);
+void func_80129700(ShakyBox *obj);
+void func_80129E78(ShakyBox *obj);
 
 #endif /* BRI2_H */
