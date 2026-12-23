@@ -22,7 +22,7 @@ System packages needed: `binutils-mips-linux-gnu` (mipsel-linux-gnu-as/ld/objcop
 |-----------|--------|
 | Compiler  | GCC 2.8.1 (PsyQ `cc1`), `-O2 -G8` |
 | SDK       | PsyQ Release 4.4 headers in `include/psyq/` (user-supplied, git-ignored) |
-| Assembler | maspsx (`--aspsx-version=2.79 -G8`) → GNU as |
+| Assembler | maspsx (`--aspsx-version=2.79 --expand-div -G8`) → GNU as |
 | Splitter  | splat (`config/scus_944.49.yaml`) |
 | Diffing   | asm-differ (`diff_settings.py`) |
 | Permuter  | decomp-permuter (`permuter_settings.toml`) |
@@ -71,6 +71,18 @@ followed by `.rodata`, `.text` and `.data`, the same order as the main EXE.
 make s1                               # build one overlay
 make diff OVL=s1 FUNC=func_80126D04   # diff an overlay function
 ```
+
+### Overlay code conventions
+
+- `include/overlay.h`: `FIELD(ptr, type *, offset)` for structs whose layout isn't known yet, plus
+  small shared types and the game's inline helpers: `setMainTask()`, `nextRandom()`, the matrix
+  stack (`pushTranslate()`, `rotateMatrix()`, `popMatrix()`) and `addPrimFast()`.
+- `include/gte.h`: the PsyQ `gte_*` macros the game uses, with real opcodes instead of the
+  placeholders that Sony's DMPSX tool patched, so neither DMPSX nor the SDK is needed.
+- `include/main_syms.h`: main EXE functions and globals the overlays use. Types are inferred from
+  the assembly and may be wrong even where the code matches.
+- `python3 tools/find_dupes.py [MAX_INSNS]` lists unmatched overlay functions grouped by identical
+  code, so one match can be reused for every copy.
 
 ## Workflow
 

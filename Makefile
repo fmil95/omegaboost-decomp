@@ -35,7 +35,7 @@ CPP_FLAGS   := $(INCLUDES) -nostdinc -undef -Wall -lang-c -fno-builtin \
 GVALUE      := 8
 CC_FLAGS     = -O2 -G$(GVALUE) -mips1 -mcpu=3000 -mgas -msoft-float -quiet -fgnu-linker -w
 AS_FLAGS    := -EL -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0 -Iinclude
-MASPSX_FLAGS = --aspsx-version=2.79 $(if $(filter 0,$(GVALUE)),,-G$(GVALUE))
+MASPSX_FLAGS = --aspsx-version=2.79 --expand-div $(if $(filter 0,$(GVALUE)),,-G$(GVALUE))
 LD_FLAGS    := -EL --no-check-sections -nostdlib
 
 # ---- Targets ----
@@ -122,7 +122,7 @@ split:
 	sed -e 's#//.*##' $< > $@
 
 # ---- Compilation ----
-$(BUILD_DIR)/%.c.o: %.c | $(PSYQ_STAMP)
+$(BUILD_DIR)/%.c.o: %.c $(wildcard include/*.h include/*.inc) | $(PSYQ_STAMP)
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPP_FLAGS) $< | $(CC1) $(CC_FLAGS) | $(MASPSX) $(MASPSX_FLAGS) | $(AS) $(AS_FLAGS) -o $@
 
