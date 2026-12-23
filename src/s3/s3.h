@@ -580,5 +580,15 @@ typedef struct {
 } S3Gunner;
 void func_80129DB0(S3Gunner *obj);
 void func_80129DB0(S3Gunner *obj);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x7C];
+    /* 0x7C */ Motion motion;
+    /* 0xA0 */ Motion spin;
+    /* 0xC4 */ u8 padC4[0xC];
+    /* 0xD0 */ s32 step;
+    /* 0xD4 */ s32 timer;
+} S3Wreck;
+void func_80136088(S3Wreck *obj);
+void func_80136088(S3Wreck *obj);
 
 #endif /* S3_H */

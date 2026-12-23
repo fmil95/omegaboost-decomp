@@ -139,5 +139,15 @@ void func_80039128();
 void func_800729F8();
 void func_800769C0();
 void func_801209F8(void *arg0);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x74];
+    /* 0x74 */ Motion motion;
+    /* 0x98 */ Motion spin;
+    /* 0xBC */ u8 padBC[0x18];
+    /* 0xD4 */ s32 step;
+    /* 0xD8 */ s32 timer;
+} U3Wreck;
+void func_80122474(U3Wreck *obj);
+void func_80122474(U3Wreck *obj);
 
 #endif /* U3_H */

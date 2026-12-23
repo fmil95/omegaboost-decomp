@@ -454,7 +454,51 @@ void func_80124510(U6Hunter *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-INCLUDE_ASM("asm/u6/nonmatchings/u6", func_80124AF4);
+void func_80124AF4(U6Hunter *obj) {
+    Vec3 dir;
+    Vec3 angle;
+
+    switch (obj->step) {
+    case 0:
+        func_80067358(obj, D_8009C03C + 0x1938, 0x32);
+        obj->step++;
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) + 0x3C;
+    case 1:
+        if (--obj->timer < 0) {
+            obj->mode = 2;
+            obj->step = 0;
+        }
+        break;
+    }
+    if (func_801226B8() < 0x10 && ((nextRandom() >> 0x10) & 3) == 0) {
+        func_80120E3C(obj, &obj->motion.pos, &obj->spin.pos);
+    }
+    stepAnim(&obj->anim);
+    func_8007897C(&dir, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 4);
+    obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 4);
+    obj->spin.accel.z = -obj->spin.accel.y >> 2;
+    if (!isHunterNear(obj, 0x10000)) {
+        Vec3 pull;
+
+        pull.x = D_8009C064->unk34 - obj->motion.pos.x;
+        pull.y = D_8009C064->unk38 - obj->motion.pos.y;
+        pull.z = D_8009C064->unk3C - obj->motion.pos.z;
+        pull.x *= 4;
+        pull.y *= 4;
+        pull.z *= 4;
+        obj->motion.accel.x += pull.x;
+        obj->motion.accel.y += pull.y;
+        obj->motion.accel.z += pull.z;
+    }
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    updateMotion(&obj->motion, 0xA3);
+    updateSpin(&obj->spin, 0x199);
+}
 
 INCLUDE_ASM("asm/u6/nonmatchings/u6", func_80125134);
 

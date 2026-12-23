@@ -307,7 +307,34 @@ Bri2Obj_801231A4 *func_80122F70(void *arg0) {
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801231A4);
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80124B0C);
+static __inline__ void pushPart(Bri2Part *part) {
+    pushTranslateFar(&part->pos);
+}
+
+void func_80124B0C(Bri2Wreck *obj) {
+    s32 i;
+
+    switch (obj->step) {
+    case 8:
+    case 9:
+        pushTranslateFar(&obj->pos);
+        rotateMatrix(&obj->angle);
+        func_8003721C(obj->models[0], 0x280, 0x1E0);
+        func_800674D0(obj->models[2], 0x280, 0x1E0);
+        popMatrix();
+        break;
+    case 10:
+    case 11:
+    case 12:
+        for (i = 0; i < 20; i++) {
+            pushPart(&obj->parts[i]);
+            rotateMatrix(&obj->parts[i].angle);
+            func_8003721C(obj->models[3], 0x280, 0x1E0);
+            popMatrix();
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80125034);
 

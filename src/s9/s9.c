@@ -82,7 +82,35 @@ void func_80124768(void *arg0, S9Shape *shape, Vec3 *pos, Vec3 *arg3, s32 arg4) 
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_801249F8);
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80124D10);
+static __inline__ void spinMatrix(s32 angle) {
+    Matrix *m = D_8009C010;
+
+    func_80078220(0x1F800320, angle);
+    func_80077CE0(m, 0x1F800320);
+}
+
+void func_80124D10(S9Limbs *obj) {
+    S9Model *model = obj->model;
+    s32 i = 0;
+
+    pushTranslateFar(&obj->pos);
+    if (!isOutOfView(0x1000)) {
+        rotateMatrix(&obj->angle);
+        while (model != NULL) {
+            S9Joint *joint = (S9Joint *) (i * sizeof(S9Joint) + (s32) obj->joints);
+
+            if (joint->visible != 0) {
+                pushTranslate(joint);
+                spinMatrix(joint->spin);
+                func_80068FEC(model);
+                popMatrix();
+            }
+            model = model->next;
+            i++;
+        }
+    }
+    popMatrix();
+}
 
 void func_801251E0(S9Obj_801251E0 *arg0) {
     func_8007A6BC(arg0->unk20);
@@ -204,7 +232,67 @@ void func_80126168(void *arg0, Vec3 *arg1) {
     temp_v0->unk68 = 0x3C;
 }
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80126358);
+static __inline__ s32 isLost(Vec3 *pos) {
+    return func_8003B8D8(pos) == 0;
+}
+
+static __inline__ s32 ageTrail(S9Spark *obj) {
+    obj->trail.age++;
+    return obj->trail.age >= obj->trail.count - 1;
+}
+
+static __inline__ void addTrailPoint(S9Spark *obj) {
+    Trail *trail = &obj->trail;
+    Vec3 *point;
+
+    if (--obj->trail.index < 0) {
+        obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+    }
+    point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
+    point->x = obj->motion.pos.x;
+    point->y = obj->motion.pos.y;
+    point->z = obj->motion.pos.z;
+}
+
+void func_80126358(S9Spark *obj) {
+    if (obj->dying == 0) {
+        Vec3 dir;
+        Vec3 *pos;
+
+        switch (obj->way) {
+        case 0:
+            obj->spin.accel.x += 0x01948B0F;
+            break;
+        case 1:
+            obj->spin.accel.x -= 0x01948B0F;
+            break;
+        case 2:
+            obj->spin.accel.y += 0x01948B0F;
+            break;
+        case 3:
+            obj->spin.accel.y += 0x01948B0F;
+            break;
+        }
+        if (--obj->turnTimer < 0) {
+            obj->way = nextRandom() >> 0x1E;
+            obj->turnTimer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 7;
+        }
+        func_8007897C(&dir, 0x8E38E, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        updateSpin(&obj->spin, 0x199);
+        updateMotion(&obj->motion, 0x199);
+        pos = &obj->motion.pos;
+        if (--obj->life < 0 || isLost(pos)) {
+            obj->dying = 1;
+        }
+    } else if (ageTrail(obj)) {
+        TASK(obj)->update = 0;
+        return;
+    }
+    addTrailPoint(obj);
+}
 
 void func_80126890(S9Obj_80126358 *arg0) {
     func_8004B9D8(&arg0->unk48, 0x20, *arg0->unk48);

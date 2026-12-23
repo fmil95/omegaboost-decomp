@@ -152,7 +152,78 @@ INCLUDE_ASM("asm/s2/nonmatchings/s2", func_80125370);
 
 INCLUDE_ASM("asm/s2/nonmatchings/s2", func_80127010);
 
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_801278D4);
+static __inline__ void clearFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 0;
+}
+
+static __inline__ void setFocus(Vec3 *pos) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk8 = pos;
+    p->unkC = 0;
+}
+
+static __inline__ void shakePad(s32 frames, s32 power) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        Obj_8010A100 *pad = &D_8010A100;
+
+        pad->unk8[1] = frames;
+        pad->active[1] = power;
+    }
+}
+
+static __inline__ void pushBoss(S2Boss *obj, s32 force, s32 twist) {
+    obj->motion.accel.z += force;
+    obj->spin.accel.z += twist;
+}
+
+void func_801278D4(S2Boss *obj) {
+    s32 i;
+
+    switch (obj->step) {
+        case 0:
+            obj->step = 1;
+            obj->timer = 0xB4;
+            obj->unk4BC = 0x1000;
+            clearFlag1();
+        case 1:
+            pushBoss(obj, 0x71C7, 0);
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                i = (s32) ((nextRandom() >> 0x10) * 5) >> 0x10;
+                func_8005E3F4(obj, &obj->vents[i], D_801214DC);
+                func_8005C0A4(obj, &obj->vents[i], D_801214C8);
+                playSoundCycleB(&obj->vents[i], 2, 3);
+            }
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                Vec3 *vent = &obj->vents[(s32) ((nextRandom() >> 0x10) * 5) >> 0x10];
+
+                func_80064F04((s32) obj, vent, (s32) D_80015A24, 0x34);
+                func_8005C0A4(obj, vent, D_801214C8);
+            }
+            if (obj->timer == 0x1E) {
+                setFocus(&obj->motion.pos);
+            }
+            if (--obj->timer < 0) {
+                obj->timer = 0x1E;
+                obj->step++;
+                func_8005E340(obj, &obj->core, D_801214F4);
+                shakePad(0x1E, 0x40);
+                func_800733D0(obj, &obj->core, D_8012150C);
+                func_8005E70C(obj, obj, &obj->motion.pos, &obj->spin.pos, 0x1E);
+                func_8003B7D8(&obj->node);
+                playSoundB(2, 6);
+                setFocus(NULL);
+                TASK(obj)->update = 0;
+                return;
+            }
+            break;
+    }
+    updateMotion(&obj->motion, 4);
+    updateSpin(&obj->spin, 0x28);
+}
 
 INCLUDE_ASM("asm/s2/nonmatchings/s2", func_80127F40);
 

@@ -757,5 +757,29 @@ typedef struct {
 } S8Walker;
 void func_801347C0(S8Walker *obj);
 void func_801347C0(S8Walker *obj);
+typedef struct {
+    /* 0x00 */ Spring spring;
+    /* 0x10 */ u8 pad10[0x44];
+} S8StriderLeg; /* size 0x54 */
+
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Motion spin;
+    /* 0x048 */ u8 pad48[0x33C];
+    /* 0x384 */ s32 step;
+    /* 0x388 */ s32 timer;
+    /* 0x38C */ u8 pad38C[0x2C];
+    /* 0x3B8 */ s32 unk3B8;
+    /* 0x3BC */ u8 pad3BC[0xCC];
+    /* 0x488 */ s32 unk488;
+    /* 0x48C */ u8 pad48C[0x9C];
+    /* 0x528 */ S8StriderLeg springs[2];
+} S8Strider;
+void func_80129DB0(S8Strider *obj);
+extern Vec3 D_80120E28[4];
+extern Vec3 D_80120E58[];
+void func_80079DA8();
+void func_80127C48();
+void func_80129DB0(S8Strider *obj);
 
 #endif /* S8_H */

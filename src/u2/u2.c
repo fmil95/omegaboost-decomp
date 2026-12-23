@@ -201,7 +201,87 @@ INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80124D28);
 
 INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80125ADC);
 
-INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80126894);
+static __inline__ void clearFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 0;
+}
+
+static __inline__ void clearFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 0;
+}
+
+static __inline__ void setFocus(Vec3 *pos) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk8 = pos;
+    p->unkC = 0;
+}
+
+static __inline__ void killBox(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18_2 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+void func_80126894(U2Boss *obj) {
+    U2Escort *escort;
+    s32 i;
+
+    switch (obj->step) {
+        case 0:
+            obj->step = 1;
+            obj->timer = 0x1E;
+            escort = obj->escort;
+            if (escort != NULL) {
+                escort->mode = 2;
+                escort->step = 0;
+            }
+            countKill();
+            D_8009C048.unk0 += 0x4E20;
+            clearFlag0();
+            clearFlag1();
+            for (i = 0; i < 5; i++) {
+                killBox(&obj->locks[i]);
+            }
+            func_8003B7D8(obj->node);
+            setFocus(&obj->motion.pos);
+        case 1:
+            if (--obj->timer < 0) {
+                Vec3 *pos = &obj->motion.pos;
+
+                func_8005E340(obj, pos, D_801217EC);
+                func_800733D0(obj, pos, D_80016FD0);
+                playSoundB(2, 6);
+                func_8005EFC0(obj, obj->pad0, pos, &obj->spin.pos, 0x3C);
+                func_8005EFC0(obj, obj->pad10, pos, &obj->spin.pos, 0x3C);
+                obj->unk244 = 0;
+                obj->timer = 0x1E;
+                obj->step++;
+            }
+            break;
+        case 2:
+            if (--obj->timer < 0) {
+                setFocus(NULL);
+                TASK(obj)->update = 0;
+                return;
+            }
+            break;
+    }
+    updateMotion(&obj->motion, 0xCC);
+    updateSpin(&obj->spin, 0x4CC);
+}
 
 void func_80126DD8(void) {
 }

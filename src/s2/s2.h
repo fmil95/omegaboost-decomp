@@ -316,5 +316,25 @@ typedef struct {
     /* 0x34 */ u8 pad34[0x30];
     /* 0x64 */ Glow glow;
 } S2Glowing;
+typedef struct {
+    /* 0x0000 */ u8 pad0[0x10];
+    /* 0x0010 */ Motion motion;
+    /* 0x0034 */ Motion spin;
+    /* 0x0058 */ Vec3 core;
+    /* 0x0064 */ u8 pad64[0x18];
+    /* 0x007C */ Vec3 vents[5];
+    /* 0x00B8 */ u8 padB8[0x400];
+    /* 0x04B8 */ s32 node;
+    /* 0x04BC */ s32 unk4BC;
+    /* 0x04C0 */ u8 pad4C0[0x11E4];
+    /* 0x16A4 */ s32 step;
+    /* 0x16A8 */ s32 timer;
+} S2Boss;
+void func_801278D4(S2Boss *obj);
+extern u8 D_801214C8[];
+extern u8 D_801214DC[];
+extern u8 D_801214F4[];
+extern u8 D_8012150C[];
+void func_801278D4(S2Boss *obj);
 
 #endif /* S2_H */

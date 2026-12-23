@@ -507,14 +507,12 @@ extern S9Obj_80137508 *D_801375CC;
 void func_80124708(void);
 void func_80124768(void *arg0, S9Shape *shape, Vec3 *pos, Vec3 *arg3, s32 arg4);
 void func_801249F8(void *arg0);
-extern void func_80124D10();
 void func_801251E0(S9Obj_801251E0 *arg0);
 extern void func_80125204();
 void func_80125B18(void *arg0, void *arg1);
 void func_80125BD4(void *arg0);
 void func_80125BF8(void *arg0);
 void func_80126168(void *arg0, Vec3 *arg1);
-extern void func_80126358();
 void func_80126890(S9Obj_80126358 *arg0);
 extern void func_801268BC();
 void func_80126D98(void *arg0);
@@ -687,5 +685,40 @@ typedef struct {
 void func_80131BDC(S9Gunship *obj);
 extern u8 D_801213A0[];
 void func_80131BDC(S9Gunship *obj);
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ Trail trail;
+    /* 0x5C */ s32 way;
+    /* 0x60 */ s32 turnTimer;
+    /* 0x64 */ s32 dying;
+    /* 0x68 */ s32 life;
+} S9Spark;
+void func_80126358(S9Spark *obj);
+void func_80126358(S9Spark *obj);
+typedef struct S9Model {
+    /* 0x00 */ u8 pad0[0x38];
+    /* 0x38 */ struct S9Model *next;
+} S9Model;
+
+typedef struct {
+    /* 0x00 */ SVec4 offset;
+    /* 0x08 */ u8 pad8[0x8];
+    /* 0x10 */ s32 spin;
+    /* 0x14 */ u8 pad14[0x8];
+    /* 0x1C */ s32 visible;
+    /* 0x20 */ s32 unk20;
+} S9Joint; /* size 0x24 */
+
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ Vec3 pos;
+    /* 0x10 */ Vec3 angle;
+    /* 0x1C */ S9Model *model;
+    /* 0x20 */ S9Joint *joints;
+} S9Limbs;
+void func_80124D10(S9Limbs *obj);
+void func_80078220();
+void func_80124D10(S9Limbs *obj);
 
 #endif /* S9_H */

@@ -403,7 +403,50 @@ void *func_80122DC0(void *arg0) {
 
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80123248);
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_801236A4);
+static __inline__ s32 isBossArmed(void) {
+    U7Boss *boss = func_80123B80();
+
+    return boss->unk180 != 0 || boss->unk184 != 0;
+}
+
+static __inline__ void drawTrail(Trail *trail, s32 width) {
+    func_8004B9D8(trail, width, *(s32 *) trail->unk0);
+}
+
+void func_801236A4(U7Rig *obj) {
+    U7Boss *boss;
+
+    if (func_80123B80()->unk8C8 != 0) {
+        func_8012D080((U7Obj_8012D080 *) func_80123B80()->unk7FC);
+    } else if (func_80123B80()->unk128 != 4 && func_80123B80()->unk128 != 5 && obj->hidden == 0) {
+        if (func_80123B80()->unk140 != 0) {
+            func_8004B9D8(&obj->trails[0], 0xC, (s32) D_801216DC);
+            func_8004B9D8(&obj->trails[1], 0xC, (s32) D_801216DC);
+            func_8004B9D8(&obj->trails[2], 0xC, (s32) D_801216DC);
+            func_8004B9D8(&obj->trails[3], 0xC, (s32) D_801216DC);
+            func_8004B9D8(&obj->trails[4], 0x10, (s32) D_801216DC);
+        } else {
+            if (func_80123B80()->unk168 != 0 || isBossArmed()) {
+                drawTrail(&obj->trails[0], 0xC);
+                drawTrail(&obj->trails[1], 0xC);
+                drawTrail(&obj->trails[2], 0xC);
+                drawTrail(&obj->trails[3], 0xC);
+            }
+            if (func_80123B80()->unk158 != 0) {
+                drawTrail(&obj->trails[4], 0x10);
+            }
+        }
+    }
+    boss = func_80123B80();
+    pushTranslateFar((Vec3 *) &boss->unk34);
+    if (!isOutOfView(0x500)) {
+        func_80077CE0(D_8009C010, func_80123B80()->matrix);
+        func_8012B608(obj->body);
+    }
+    popMatrix();
+    func_80127144((U7Body_80127144 *) obj);
+    func_8012C5B0((U7Obj_8012C5B0 *) obj->gun);
+}
 
 U7Boss *func_80123B80(void) {
     return D_8012DE28;

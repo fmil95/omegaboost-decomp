@@ -165,7 +165,47 @@ INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80121844);
 
 INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80121D60);
 
-INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80122474);
+static __inline__ s32 isEven(u32 v) {
+    return (v & 1) == 0;
+}
+
+void func_80122474(U3Wreck *obj) {
+    Vec3 spot;
+    Vec3 dir;
+    void *pos;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x1E;
+    case 1:
+        if (--obj->timer < 0) {
+            pos = &obj->motion.pos;
+            func_80064F04(obj, (s32) pos, (s32) D_8001567C, 0x1A);
+            playSoundCycleB(pos, 2, 3);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    if (isEven(nextRandom() >> 0x10)) {
+            spot.x = (nextRandom() >> 0x16) - 0x200;
+            spot.y = (nextRandom() >> 0x16) - 0x200;
+            spot.z = (nextRandom() >> 0x16) - 0x200;
+            spot.x += obj->motion.pos.x;
+            spot.y += obj->motion.pos.y;
+            spot.z += obj->motion.pos.z;
+            func_80064F04(obj, (s32) &spot, (s32) D_8001567C, 0x1A);
+    }
+    obj->spin.accel.z += 0x01948B0F;
+    obj->spin.accel.x += getTurn(0x20000000, obj->spin.pos.x, 0x28);
+    func_8007897C(&dir, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 void func_80122A44(U3Obj_80121844 *arg0) {
     s32 isFar = 0;

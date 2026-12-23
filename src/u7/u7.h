@@ -18,7 +18,9 @@ typedef struct {
     s32 unk34;
     s32 unk38;
     s32 unk3C;
-    u8 pad40[0x4C];
+    u8 pad40[0x2C];
+    s32 matrix[5]; /* rotation */
+    u8 pad80[0xC];
     u32 unk8C;
     u32 unk90;
     u8 pad94[0x70];
@@ -29,11 +31,15 @@ typedef struct {
     u8 pad12C[0xC];
     s32 unk138;
     s32 unk13C;
-    u8 pad140[0x18];
+    s32 unk140;
+    u8 pad144[0x14];
     s32 unk158;
     u8 pad15C[0xC];
     s32 unk168;
-    u8 pad16C[0x1D0];
+    u8 pad16C[0x14];
+    s32 unk180;
+    s32 unk184;
+    u8 pad188[0x1B4];
     s32 unk33C;
     s32 unk340;
     s32 unk344;
@@ -54,7 +60,9 @@ typedef struct {
     U7Port ports[4];
     u8 pad7D8[0x14];
     s32 unk7EC;
-    u8 pad7F0[0xDC];
+    u8 pad7F0[0xC];
+    u8 unk7FC[0xCC];
+    s32 unk8C8;
     s32 unk8CC;
 } U7Boss; /* size 0x8D0? */
 
@@ -783,7 +791,6 @@ void func_80122BFC(void *arg0);
 void func_80122D78(s32 arg0);
 void *func_80122DC0(void *arg0);
 extern void func_80123248();
-extern void func_801236A4();
 U7Boss *func_80123B80(void);
 void func_80123B90(U7Obj_80123B90 *arg0);
 void func_80123BEC(void *arg0);
@@ -878,5 +885,15 @@ extern U7Rules D_800A7EB8;
 
 void func_801224F4();
 void func_80122244(void *arg0, s32 arg1, s32 delay);
+typedef struct {
+    /* 0x000 */ u8 pad0[0x13C];
+    /* 0x13C */ s32 hidden;
+    /* 0x140 */ u8 pad140[0x20C];
+    /* 0x34C */ u8 gun[0x9C];
+    /* 0x3E8 */ u8 body[0x4EC];
+    /* 0x8D4 */ Trail trails[5];
+} U7Rig; /* size 0x938 */
+void func_801236A4(U7Rig *obj);
+extern u8 D_801216DC[];
 
 #endif /* U7_H */

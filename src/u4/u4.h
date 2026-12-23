@@ -69,11 +69,9 @@ extern s32 D_801206C8;
 extern u8 D_80120778[];
 extern u8 D_80120FBC[];
 extern u8 D_801210F0[];
-extern s32 D_80127020;
 
 void func_8012137C(void);
 void func_80121624(U4Obj_80121624_2 *arg0);
-void func_801219F8(void *arg0);
 void func_80122064(void *arg0);
 void func_80122664(U4Obj_80122664 *arg0);
 void func_801229B0(void);
@@ -126,5 +124,19 @@ typedef struct {
 } U4Swooper;
 void func_80123844(U4Swooper *obj);
 void func_80123844(U4Swooper *obj);
+typedef struct {
+    /* 0x00 */ ModelAnim anim;
+    /* 0x10 */ Motion motion;
+    /* 0x34 */ Motion spin;
+    /* 0x58 */ u8 pad58[0x20];
+    /* 0x78 */ u8 node[0x2C];
+    /* 0xA4 */ Lock lock;
+    /* 0xE4 */ u8 padE4[0x14];
+    /* 0xF8 */ s32 step;
+    /* 0xFC */ s32 unkFC;
+    /* 0x100 */ s32 unk100;
+} U4Crawler;
+void func_801219F8(U4Crawler *obj);
+extern s32 D_80127020;
 
 #endif /* U4_H */

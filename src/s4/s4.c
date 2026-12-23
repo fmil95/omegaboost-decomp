@@ -494,7 +494,110 @@ void func_80124C20(void *arg0, Vec3 *arg1) {
     countSpawn();
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80124DC0);
+static __inline__ void addLockBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void unlockDrone(S4Drone *obj) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    ((Obj18_2 *) list->unk4)->unk14 -= left;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+void func_80124DC0(S4Drone *obj) {
+    Obj20 *list;
+    Obj20 *list2;
+    Lock *lock;
+    Glow *glow;
+
+    if (obj->mode != 1 && obj->life > 0) {
+        if (obj->lock.unk1 != 0) {
+            playSoundCycleB(&obj->pos, 2, 3);
+            obj->life -= obj->lock.damage;
+        }
+        switch ((u8) obj->glow.unk1) {
+            case 2:
+                playSoundCycleB(&obj->pos, 1, 4);
+                obj->life -= obj->glow.unk6;
+                if (obj->life <= 0) {
+                    Lock *bonus = &obj->lock;
+
+                    if (obj->lock.unk30 > 0) {
+                        addLockBonus(bonus);
+                    }
+                }
+                break;
+            case 1:
+                if (obj->life > 0) {
+                    obj->mode = 1;
+                    obj->step = 0;
+                    unlockDrone(obj);
+                    func_8003B7D8(obj->node);
+                    obj->offset.xy = ((obj->pos.y - D_8009C064->unk38) << 0x10) | ((obj->pos.x - D_8009C064->unk34) & 0xFFFF);
+                    obj->offset.z = obj->pos.z - D_8009C064->unk3C;
+                    playSoundAt(&obj->pos, 0, 5);
+                }
+                break;
+        }
+        if (obj->life <= 0) {
+            Vec3 *pos = &obj->pos;
+
+            func_80064F04(obj, pos, D_8001567C, 0x1A);
+            func_8005E70C(obj, obj->body, pos, &obj->angle, 0x1E);
+            unlockDrone(obj);
+            func_8003B7D8(obj->node);
+            countKill();
+            D_8009C048.unk0 += 0x190;
+            TASK(obj)->update = 0;
+            return;
+        }
+    }
+    switch (obj->mode) {
+        case 0:
+            func_80125278(obj);
+            break;
+        case 1:
+            func_801257BC(obj);
+            break;
+    }
+    if (TASK(obj)->update != 0 && obj->mode != 1 && obj->life > 0) {
+        glow = &obj->glow;
+        obj->glow.unk1 = 0;
+        if (!(obj->glow.unk2 & 2)) {
+            list = &D_800A7EF8;
+            obj->glow.unkC = list->unkC;
+            list->unkC = (s32) glow;
+        }
+        lock = &obj->lock;
+        obj->lock.unk1 = 0;
+        if (!(obj->lock.unk2 & 2)) {
+            list2 = &D_800A7EF8;
+            obj->lock.unkC = list2->unk1C;
+            list2->unk1C = (s32) lock;
+            if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0) {
+                if (--obj->lock.unk28 < 0) {
+                    ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
+                    obj->lock.unk24 = 0;
+                    obj->lock.unk2C = 0;
+                }
+            }
+            if (lock->unk2C > 0) {
+                lock->unk2C--;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80125278);
 
@@ -630,7 +733,117 @@ void func_80128624(S4Obj_80128624 *arg0) {
 
 
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80128828);
+static __inline__ void clearFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 0;
+}
+
+static __inline__ void setFocus(Vec3 *pos) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk8 = pos;
+    p->unkC = 0;
+}
+
+static __inline__ void shakePad(s32 frames, s32 power) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        Obj_8010A100 *pad = &D_8010A100;
+
+        pad->unk8[1] = frames;
+        pad->active[1] = power;
+    }
+}
+
+static __inline__ void scaleTurnVec(Vec3 *v, s32 k) {
+    v->x = (v->x >> 12) * k;
+    v->y = (v->y >> 12) * k;
+    v->z = (v->z >> 12) * k;
+}
+
+static __inline__ void settleTurret(S4Turret *obj, s32 k) {
+    Vec3 turn;
+
+    turn.x = -obj->spin.pos.x;
+    turn.y = -obj->spin.pos.y;
+    turn.z = -obj->spin.pos.z;
+    scaleTurnVec(&turn, k);
+    obj->spin.accel.x += turn.x;
+    obj->spin.accel.y += turn.y;
+    obj->spin.accel.z += turn.z;
+}
+
+static __inline__ void liftPuff(S4Puff *puff) {
+    puff->pos.y += 0x2D82;
+}
+
+static __inline__ void liftBurst(S4Burst *burst) {
+    s32 i;
+
+    for (i = 15; i >= 0; i--) {
+        liftPuff(&burst->puffs[i]);
+    }
+}
+
+void func_80128828(S4Turret *obj) {
+    s32 i;
+
+    switch (obj->step) {
+        case 0:
+            obj->color = 0x3A404040;
+            obj->step = 0;
+            obj->timer = 0x3C;
+            obj->unk674 = 0;
+            obj->turnTimer = 6;
+            obj->step++;
+            clearFlag1();
+            setFocus(obj->pos);
+        case 1:
+            obj->spin.accel.x += 0x01948B0F;
+            if (--obj->turnTimer < 0) {
+                obj->turnTimer = 6;
+                obj->step++;
+            }
+            break;
+        case 2:
+            obj->spin.accel.z += 0x01948B0F;
+            if (--obj->turnTimer < 0) {
+                obj->turnTimer = 6;
+                obj->step++;
+            }
+            break;
+        case 3:
+            obj->spin.accel.x -= 0x01948B0F;
+            if (--obj->turnTimer < 0) {
+                obj->turnTimer = 6;
+                obj->step++;
+            }
+            break;
+        case 4:
+            obj->spin.accel.z -= 0x01948B0F;
+            if (--obj->turnTimer < 0) {
+                obj->step = 1;
+                obj->turnTimer = 6;
+            }
+            break;
+    }
+    liftBurst(&obj->burst);
+    if (--obj->timer < 0) {
+        playSoundAtB(obj->pos, 1, 0xC);
+        func_8005E340(obj->owner, obj->pos, D_80120C20);
+        shakePad(0x1E, 0x58);
+        func_800733D0(obj->owner, obj->pos, D_80016FD0);
+        func_8005E70C(obj->owner, obj->body, obj->pos, &obj->spin.pos, 0x3C);
+        func_8003B7D8(obj->node);
+        obj->step = 0x64;
+        setFocus(NULL);
+    }
+    settleTurret(obj, 0x28);
+    updateSpin(&obj->spin, 0x51);
+}
+
+RODATA("asm/s4/data", rodata_C50);
 
 void func_80128C0C(void *arg0, Vec3 *arg1) {
     S4Obj_80128DA0 *obj;

@@ -726,7 +726,6 @@ extern Vec3 D_80121700;
 extern u8 D_8012170C[];
 void func_8012876C(void);
 void func_80127AF4();
-void func_80128140();
 void func_8012799C(void *arg0);
 extern u8 D_80120718[];
 extern u8 D_80120728[];
@@ -788,5 +787,34 @@ typedef struct {
     /* 0xA8 */ ColorChannel color[3];
 } S10Marker;
 void func_80136810(S10Marker *obj);
+typedef struct {
+    /* 0x0 */ u32 tag;
+    /* 0x4 */ s32 color;
+    /* 0x8 */ s16 x, y;
+    /* 0xC */ s16 w, h;
+} S10Tile; /* one colour rectangle for the GPU */
+void func_80128140(S10Gate *obj);
+void func_80066E88();
+extern u8 D_8012179C[];
+typedef struct {
+    /* 0x000 */ u8 pad0[0x20];
+    /* 0x020 */ Motion motion;
+    /* 0x044 */ Motion spin;
+    /* 0x068 */ u8 pad68[0xF8];
+    /* 0x160 */ Glow glow;
+    /* 0x17C */ Lock lock;
+    /* 0x1BC */ u8 node[0x14];
+    /* 0x1D0 */ s32 visible;
+    /* 0x1D4 */ u8 pad1D4[0x4];
+    /* 0x1D8 */ s32 mode;
+    /* 0x1DC */ s32 step;
+    /* 0x1E0 */ s32 timer;
+    /* 0x1E4 */ u8 pad1E4[0x558];
+    /* 0x73C */ Spring flash;
+} S10Warper;
+void func_80132A3C(S10Warper *obj);
+extern u8 D_8012371C[];
+void func_80050A54();
+void func_80132A3C(S10Warper *obj);
 
 #endif /* S10_H */

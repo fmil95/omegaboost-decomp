@@ -511,7 +511,6 @@ void func_80124910(S4Obj_80124910 *arg0);
 void func_80124BD0(S4Obj_80124BD0 *arg0);
 void func_80124BFC(S4Obj_80124BFC *arg0);
 void func_80124C20(void *arg0, Vec3 *arg1);
-extern void func_80124DC0();
 void func_80125BD0(S4Obj_80125BD0 *arg0);
 void func_80125F3C(s32 arg0, s32 arg1);
 void func_801275AC(s32 arg0);
@@ -647,5 +646,54 @@ void func_801232A0(S4Walker *obj);
 void func_801232A0(S4Walker *obj);
 void func_8012BE84(S4Swooper *obj);
 void func_8012BE84(S4Swooper *obj);
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ u8 padC[0x18];
+} S4Puff; /* size 0x24 */
+
+typedef struct {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ S4Puff puffs[16];
+} S4Burst;
+
+typedef struct {
+    /* 0x000 */ Vec3 *pos;
+    /* 0x004 */ Motion spin;
+    /* 0x028 */ u8 pad28[0x20];
+    /* 0x048 */ u8 body[0x200];
+    /* 0x248 */ u8 node[0x10];
+    /* 0x258 */ S4Burst burst;
+    /* 0x49C */ u8 pad49C[0x1D4];
+    /* 0x670 */ s32 color;
+    /* 0x674 */ s32 unk674;
+    /* 0x678 */ u8 pad678[0xC];
+    /* 0x684 */ void *owner;
+    /* 0x688 */ u8 pad688[0x4];
+    /* 0x68C */ s32 step;
+    /* 0x690 */ s32 timer;
+    /* 0x694 */ s32 turnTimer;
+} S4Turret;
+void func_80128828(S4Turret *obj);
+extern u8 D_80120C20[];
+void func_80128828(S4Turret *obj);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ u8 pad24[0x18];
+    /* 0x3C */ Vec3 angle;
+    /* 0x48 */ Glow glow;
+    /* 0x64 */ Lock lock;
+    /* 0xA4 */ u8 body[0x10];
+    /* 0xB4 */ u8 node[0x10];
+    /* 0xC4 */ PackedVec offset;
+    /* 0xCC */ s32 mode;
+    /* 0xD0 */ s32 step;
+    /* 0xD4 */ s32 timer;
+    /* 0xD8 */ s32 life;
+} S4Drone;
+void func_80124DC0(S4Drone *obj);
+void func_80125278();
+void func_801257BC();
+void func_80124DC0(S4Drone *obj);
 
 #endif /* S4_H */

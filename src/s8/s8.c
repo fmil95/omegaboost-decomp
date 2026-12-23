@@ -817,7 +817,106 @@ INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80128B14);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80128EBC);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80129DB0);
+static __inline__ s32 getPull(s32 target, s32 value, s32 factor) {
+    s32 pull = target - value;
+
+    pull = pull * factor;
+    return pull;
+}
+
+static __inline__ void aimShot(Vec3 *dir, s32 speed, S8Strider *obj) {
+    func_8007897C(dir, speed, obj->spin.pos.x, obj->spin.pos.y);
+}
+
+static __inline__ s32 getPlayerHeading(S8Strider *obj) {
+    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+}
+
+void func_80129DB0(S8Strider *obj) {
+    Vec3 step;
+    Vec3 angle;
+    Vec3 muzzle;
+    Vec3 dir;
+    Vec3 *pos;
+    s32 heading;
+    s32 diff;
+    s32 i;
+
+    switch (obj->step) {
+        case 0:
+            obj->step = 1;
+            obj->timer = 0;
+        case 1:
+            pos = &obj->motion.pos;
+            diff = getPlayerHeading(obj);
+            diff -= obj->spin.pos.y;
+            if (diff > -0x71C71C7 && diff < 0x71C71C7) {
+                obj->step++;
+                playSoundAt(pos, 1, 2);
+                playSoundAt(&obj->motion.pos, 1, 1);
+            }
+            if (diff > 0) {
+                obj->spin.accel.y += 0x50E89C;
+                obj->spin.accel.z -= 0x50E89C;
+            } else {
+                obj->spin.accel.y -= 0x50E89C;
+                obj->spin.accel.z += 0x50E89C;
+            }
+            func_8007897C(&step, 0x71C7, obj->spin.pos.x, obj->spin.pos.y);
+            obj->motion.accel.x += step.x;
+            obj->motion.accel.y += step.y;
+            obj->motion.accel.z += step.z;
+            obj->unk3B8 += 0x01948B0F;
+            obj->unk488 += 0x0329161F;
+            if (obj->timer > 0) {
+                if (((nextRandom() >> 0x10) & 0xF) == 0) {
+                    for (i = 0; i < 4; i++) {
+                        angle.x = obj->spin.pos.x + D_80120E28[i].x;
+                        angle.y = obj->spin.pos.y + D_80120E28[i].y;
+                        angle.z = obj->spin.pos.z + D_80120E28[i].z;
+                        func_80135A58(obj, &obj->motion.pos, &angle);
+                    }
+                    playSoundAt(&obj->motion.pos, 1, 6);
+                }
+                if (--obj->timer <= 0) {
+                    obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) - 0x2D;
+                }
+            } else {
+                if (++obj->timer > 0) {
+                    obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x3C;
+                }
+            }
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                    func_80079DA8(&muzzle, D_80120E58, &obj->spin.pos);
+                    muzzle.x += obj->motion.pos.x;
+                    muzzle.y += obj->motion.pos.y;
+                    muzzle.z += obj->motion.pos.z;
+                    if (muzzle.y < 0x700) {
+                        aimShot(&dir, -0x100, obj);
+                        func_80127C48(obj, &muzzle, &dir);
+                        playSoundAt(&muzzle, 1, 7);
+                    }
+            }
+            break;
+        case 2:
+            heading = getPlayerHeading(obj);
+            obj->spin.accel.y += getTurn(heading, obj->spin.pos.y, 4);
+            heading -= obj->spin.pos.y;
+            if (heading < -0x40000000 || heading > 0x40000000) {
+                obj->step--;
+            }
+            func_8007897C(&dir, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
+            obj->motion.accel.x += dir.x;
+            obj->motion.accel.y += dir.y;
+            obj->motion.accel.z += dir.z;
+            obj->unk3B8 += 0x50E89C;
+            obj->unk488 += 0x0329161F;
+            obj->spin.accel.x -= 0x50E89C;
+            obj->springs[0].spring.accel += getPull(0x1800, obj->springs[0].spring.pos, 0xCC);
+            obj->springs[1].spring.accel += getPull(0x1800, obj->springs[1].spring.pos, 0xCC);
+            break;
+    }
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012A3D8);
 

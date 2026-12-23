@@ -450,7 +450,6 @@ extern Vec3 D_80120428[20];
 extern Vec3 D_80120518;
 extern Vec3 D_80120524;
 void func_801231A4();
-void func_80124B0C();
 Bri2Obj_801231A4 *func_80122F70(void *arg0);
 
 /* corners of a screen area as four x, y pairs of 32-bit values */
@@ -462,5 +461,26 @@ typedef struct {
     /* 0x14 */ u8 pad14[0x4];
     /* 0x18 */ u16 bottom, pad1A;
 } ScreenBox;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ u8 pad24[0x18];
+    /* 0x3C */ Vec3 angle;
+} Bri2Part; /* size 0x48 */
+
+typedef struct {
+    /* 0x000 */ void *models[4];
+    /* 0x010 */ u8 pad10[0x84];
+    /* 0x094 */ Vec3 pos;
+    /* 0x0A0 */ u8 padA0[0x18];
+    /* 0x0B8 */ Vec3 angle;
+    /* 0x0C4 */ Bri2Part parts[20];
+    /* 0x664 */ u8 pad664[0x34];
+    /* 0x698 */ s32 step;
+} Bri2Wreck;
+void func_80124B0C(Bri2Wreck *obj);
+void func_8003721C();
+void func_800674D0();
+void func_80124B0C(Bri2Wreck *obj);
 
 #endif /* BRI2_H */

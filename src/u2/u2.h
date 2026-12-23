@@ -55,5 +55,31 @@ void func_80039128();
 void func_800729F8();
 void func_800769C0();
 void func_801218C4(void *arg0);
+typedef struct {
+    /* 0x00 */ s32 step;
+    /* 0x04 */ u8 pad4[0x1C];
+    /* 0x20 */ s32 mode;
+} U2Escort;
+
+typedef struct {
+    /* 0x000 */ u8 pad0[0x10];
+    /* 0x010 */ u8 pad10[0x10];
+    /* 0x020 */ Motion motion;
+    /* 0x044 */ Motion spin;
+    /* 0x068 */ u8 pad68[0x54];
+    /* 0x0BC */ Lock locks[5];
+    /* 0x1FC */ u8 pad1FC[0x34];
+    /* 0x230 */ u8 node[0x14];
+    /* 0x244 */ s32 unk244;
+    /* 0x248 */ u8 pad248[0x14];
+    /* 0x25C */ s32 step;
+    /* 0x260 */ s32 timer;
+    /* 0x264 */ u8 pad264[0xC];
+    /* 0x270 */ U2Escort *escort;
+} U2Boss;
+void func_80126894(U2Boss *obj);
+extern u8 D_801217EC[];
+void func_8005EFC0();
+void func_80126894(U2Boss *obj);
 
 #endif /* U2_H */

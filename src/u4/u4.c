@@ -122,7 +122,96 @@ block_16:
     }
 }
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_801219F8);
+static __inline__ void stepAnim(ModelAnim *anim) {
+    anim->frame += anim->model->stride;
+    if (anim->frame >= anim->end) {
+        anim->frame = anim->start;
+    }
+}
+
+static __inline__ s32 getCrawlerHeading(U4Crawler *obj) {
+    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+}
+
+static __inline__ s32 isCrawlerNear(U4Crawler *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ void killCrawler(U4Crawler *obj) {
+    s32 left = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= left;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+void func_801219F8(U4Crawler *obj) {
+    s32 i;
+
+    switch (obj->step) {
+        case 0:
+            obj->step = 1;
+            obj->unk100 = 0xD2F0;
+            obj->unkFC = 0;
+            func_80067358(obj, D_8009C03C + 0x42A0, 0x26);
+        case 1: {
+            Vec3 dir;
+
+            stepAnim(&obj->anim);
+            if (((nextRandom() >> 0x10) & 0x3F) == 0) {
+                playSoundAt(&obj->motion.pos, 0, 4);
+            }
+            obj->spin.accel.y += getTurn(getCrawlerHeading(obj), obj->spin.pos.y, 0x51);
+            func_8007897C(&dir, 0x16C1, obj->spin.pos.x, obj->spin.pos.y);
+            obj->motion.accel.x += dir.x;
+            obj->motion.accel.y += dir.y;
+            obj->motion.accel.z += dir.z;
+            if (((nextRandom() >> 0x10) & 0xF) == 0) {
+                Vec3 dust;
+
+                dust.x = obj->motion.pos.x;
+                dust.y = obj->motion.pos.y;
+                dust.z = obj->motion.pos.z;
+                dust.y = 0;
+                for (i = 3; i >= 0; i--) {
+                    func_80126310(obj, &dust);
+                }
+            }
+            break;
+        }
+    }
+    obj->motion.accel.y -= 0x38E38;
+    updateMotion(&obj->motion, 0x199);
+    if (obj->motion.pos.y < 0) {
+        if (obj->motion.speed.y < 0) {
+            obj->motion.pos.y -= obj->motion.speed.y >> 12;
+            obj->motion.speed.y = 0;
+        }
+        obj->motion.pos.y = 0;
+    }
+    updateSpin(&obj->spin, 0x199);
+    if (!isCrawlerNear(obj, 0xA000)) {
+        killCrawler(obj);
+        func_8003B7D8(obj->node);
+        TASK(obj)->update = 0;
+        D_80127020--;
+    }
+}
 
 INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80122064);
 

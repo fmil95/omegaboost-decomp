@@ -950,7 +950,73 @@ void func_8012799C(void *arg0) {
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80127AF4);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80128140);
+static __inline__ void pushRenderTop(void) {
+    RenderStack *stack = &D_800A7CD0;
+
+    stack->top++;
+}
+
+static __inline__ void coverScreen(s32 size, s32 color) {
+    S10Tile *tile = (S10Tile *) D_8009C08C;
+    u8 *ot;
+
+    tile->color = color | 0x60000000;
+    *(s32 *) &tile->x = 0;
+    *(s32 *) &tile->w = size;
+    ot = D_8009C058;
+    addPrimFast(ot + 0x78, tile, 3);
+    D_8009C08C = (u8 *) (tile + 1);
+}
+
+static __inline__ void setRenderPacked(s32 color) {
+    RenderStack *stack = &D_800A7CD0;
+    RenderState *state = &stack->states[stack->top];
+
+    color &= 0xFFFFFF;
+    state->triColor = color | 0x24000000;
+    state->quadColor = color | 0x2C000000;
+}
+
+void func_80128140(S10Gate *obj) {
+    Vec3 pos;
+
+    obj->unk98 = func_80079AF4(0x2040C0, 0x208080, (getSine(obj->unk94) + 0x1000) / 2);
+    obj->unk94 += 0x16C16C1;
+    if (obj->unk90 != 0) {
+        coverScreen(0xE00140, 0xFFFFFF);
+    }
+    if (obj->unk8C != 0) {
+        pos.x = obj->to.x;
+        pos.y = obj->to.y;
+        pos.z = obj->to.z;
+    } else {
+        pos.x = obj->from.x;
+        pos.y = obj->from.y;
+        pos.z = obj->from.z;
+    }
+    pushTranslateFar(&pos);
+    if (!isOutOfView(0x2000)) {
+        rotateMatrix(&obj->motion.pos);
+        pushRenderTop();
+        if (obj->unk8C != 0) {
+            setRenderTexture(getTPage(0, 1, 0x340, 0), 0x28, 0xE4);
+            setRenderColor(0x80, 0x80, 0x20);
+            func_80066E88(obj->modelA);
+            setRenderTexture(getTPage(0, 1, 0x140, 0x100), 0x28, 0xEA);
+            setRenderPacked(obj->unk98);
+            func_80066E88(obj->modelB);
+        } else {
+            setRenderTexture(getTPage(0, 1, 0x140, 0x100), 0x28, 0xEA);
+            setRenderPackedSemi((((obj->fade[2][2] >> 4) & 0xFF) << 16) | (((obj->fade[1][2] >> 4) & 0xFF) << 8) | ((obj->fade[0][2] >> 4) & 0xFF));
+            func_8006ACD4(D_8009C03C + 0x1FD2C, 0);
+        }
+        popRenderState();
+    }
+    popMatrix();
+    if (obj->unk8C == 0) {
+        func_801240A0(D_8012179C, &obj->from);
+    }
+}
 
 void func_8012876C(void) {
 }
@@ -1328,7 +1394,93 @@ INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8013157C);
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80131E00);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80132A3C);
+static __inline__ void unlockWarper(S10Warper *obj) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    ((Obj18_2 *) list->unk4)->unk14 -= left;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->glow.unk1 = 0;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+void func_80132A3C(S10Warper *obj) {
+    Vec3 dir;
+    Vec3 *pos;
+
+    switch (obj->step) {
+        case 0:
+            obj->timer = 0x1E;
+            obj->step++;
+            playSound(2, 3);
+        case 1:
+            if (--obj->timer < 0) {
+                obj->visible = 0;
+                unlockWarper(obj);
+                func_8003B7D8(obj->node);
+                obj->timer = 0x3C;
+                obj->step++;
+                func_8012594C((Obj14_2 *) &obj->flash, (s32) &obj->motion.pos);
+            }
+            break;
+        case 2:
+            func_80125974(&obj->flash, 0x16C1);
+            if (--obj->timer < 0) {
+                pos = &obj->motion.pos;
+                obj->timer = 0x1E;
+                obj->step++;
+                func_8007897C(pos, -0x800, D_8009C064->unk60, D_8009C064->unk64);
+                obj->motion.pos.x += D_8009C064->unk34;
+                obj->motion.pos.y += D_8009C064->unk38;
+                obj->motion.pos.z += D_8009C064->unk3C;
+                obj->motion.speed.x = 0;
+                obj->motion.speed.y = 0;
+                obj->motion.speed.z = 0;
+                obj->spin.pos.x = D_8009C064->unk8C;
+                obj->spin.pos.y = D_8009C064->unk90;
+                obj->spin.pos.z = D_8009C064->unk94;
+                obj->spin.speed.x = 0;
+                obj->spin.speed.y = 0;
+                obj->spin.speed.z = 0;
+                obj->visible = 1;
+                obj->lock.unk2 &= ~2;
+                func_8003B7A8(obj->node, (s32) pos, 0x2000);
+                func_80050A54(obj, pos, D_8012371C);
+                playSound(3, 0);
+                setTarget(pos);
+            }
+            break;
+        case 3:
+            func_80125974(&obj->flash, 0x16C1);
+            if (--obj->timer < 0) {
+                obj->timer = 0x5A;
+                obj->step++;
+                func_80125968((S10Obj_80125968 *) &obj->flash);
+                func_8012521C(obj, &obj->motion.pos, (S10Obj_8012521C *) &obj->spin.pos);
+                playSoundB(5, 2);
+            }
+            break;
+        case 4:
+            func_8007897C(&dir, -0x38E38, obj->spin.pos.x, obj->spin.pos.y);
+            obj->motion.accel.x += dir.x;
+            obj->motion.accel.y += dir.y;
+            obj->motion.accel.z += dir.z;
+            if (--obj->timer < 0) {
+                obj->mode = 0;
+                obj->step = 0;
+            }
+            break;
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x333);
+}
+
+RODATA("asm/s10/data", rodata_3740);
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8013307C);
 

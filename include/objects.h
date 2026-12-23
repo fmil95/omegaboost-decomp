@@ -700,10 +700,14 @@ typedef struct {
     /* 0x34 */ s32 unk34;
     /* 0x38 */ s32 unk38;
     /* 0x3C */ s32 unk3C;
-    /* 0x40 */ u8 pad40[0x4C];
+    /* 0x40 */ u8 pad40[0x20];
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ s32 unk64;
+    /* 0x68 */ u8 pad68[0x24];
     /* 0x8C */ s32 unk8C; /* heading, as angles around x and y */
     /* 0x90 */ s32 unk90;
-    /* 0x94 */ u8 pad94[0xA8];
+    /* 0x94 */ s32 unk94;
+    /* 0x98 */ u8 pad98[0xA4];
     /* 0x13C */ s32 unk13C;
     /* 0x140 */ u8 pad140[0x4C];
     /* 0x18C */ s32 unk18C;
