@@ -243,14 +243,15 @@ typedef struct {
     /* 0x10 */ u32 unk10;
 } Obj14_4; /* size 0x14 */
 
+/* results of a stage, drawn on the briefing screens */
 typedef struct {
-    /* 0x00 */ u16 unk0;
-    /* 0x02 */ u16 unk2;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-} Obj14_5; /* size 0x14 */
+    /* 0x00 */ s16 x;
+    /* 0x02 */ s16 y;
+    /* 0x04 */ s32 stage;
+    /* 0x08 */ s32 *times;
+    /* 0x0C */ s32 timer;
+    /* 0x10 */ s32 state;
+} ResultPanel; /* size 0x14 */
 
 typedef struct {
     /* 0x00 */ s32 unk0;

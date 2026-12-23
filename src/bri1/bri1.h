@@ -186,8 +186,7 @@ void func_801273EC(Obj10_4 *arg0);
 void func_80127428(Callout *arg0);
 void func_80127590(Obj28_4 *arg0, s32 arg1);
 void func_801275E4(Obj10_4 *arg0);
-void func_80127620(Obj14_5 *arg0);
-extern void func_801276F0();
+void func_80127620(ResultPanel *arg0);
 void func_80127B60(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3);
 void func_80127BE0(void *arg0, s32 arg1);
 void func_80127C34(Obj10_4 *arg0);
@@ -222,5 +221,24 @@ typedef struct {
     u8 b[3];
 } TriangleScratch;
 void func_80126A38(Bri1Body_80126C64 *obj);
+/* line through five points; the PsyQ header stops at four */
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 x1, y1;
+    s16 x2, y2;
+    s16 x3, y3;
+    s16 x4, y4;
+    u32 pad;
+} LINE_F5;
+void func_801276F0(ResultPanel *obj);
+extern Image D_80120D74;
+extern u8 D_80120D80[];
+extern u8 D_80120D90[];
+extern u8 D_80120D94[];
+extern u8 D_80120D98[];
+extern u8 D_80120DA4[];
+extern u8 D_80120DB0[];
 
 #endif /* BRI1_H */
