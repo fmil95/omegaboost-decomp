@@ -414,7 +414,129 @@ void func_80124B0C(S1Body_80124B0C *arg0) {
 
 
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80124F5C);
+static __inline__ void initLock(S1Boss *obj, Lock *lock, Vec3 *pos, s32 size, s32 kind) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = obj;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void initCore(S1Boss *obj, Vec3 *pos) {
+    obj->locks[0].type = 4;
+    obj->locks[0].unk1 = 0;
+    obj->locks[0].unk2 = 0;
+    obj->locks[0].unk3 = 0;
+    obj->locks[0].unkC = 0;
+    obj->locks[0].pos = pos;
+    obj->locks[0].size = 0xA000;
+    obj->locks[0].unk18 = -0x424;
+    obj->locks[0].unk1C = 0x10;
+    obj->locks[0].owner = obj;
+    obj->locks[0].unk28 = 0;
+    obj->locks[0].unk24 = 0;
+    obj->locks[0].unk2C = 0;
+    obj->locks[0].unk30 = 0;
+    obj->locks[0].unk38 = 1;
+    obj->locks[0].unk3C = 1;
+}
+
+static __inline__ void initBossGlow(Glow *glow, Vec3 *pos, s32 size) {
+    glow->type = 1;
+    glow->unk1 = 0;
+    glow->unk2 = 0;
+    glow->unk3 = 0;
+    glow->strength = 0;
+    glow->unk6 = 0;
+    glow->unk8 = 0;
+    glow->unkC = 0;
+    glow->pos = pos;
+    glow->size = size;
+    glow->unk18 = 1;
+}
+
+static __inline__ void placeBoss(S1Boss *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void setFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 1;
+}
+
+void func_80124F5C(void *arg0) {
+    S1Boss *obj = func_8007A198(arg0, sizeof(S1Boss), func_80125324, func_80126858, 0);
+    s32 i;
+    s16 sound;
+    Obj7F4 *player;
+
+    player = D_8009C064;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = D_801216CC.x + player->unk34;
+    obj->motion.pos.y = D_801216CC.y + player->unk38;
+    obj->motion.pos.z = D_801216CC.z + player->unk3C;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    D_8012D230 = (void *) obj;
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeBoss(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, obj->locks, D_801213E4, D_80121584, 52, 41, &obj->matrix);
+    for (i = 0; i < 10; i++) {
+        initBossGlow(&obj->glows[i], &obj->points[i], D_801213BC[i]);
+    }
+    for (i = 1; i < 41; i++) {
+        initLock(obj, &obj->locks[i], &obj->points[i + 10], 0xA000, 1);
+        setLockKind(&obj->locks[i], 0);
+    }
+    initCore(obj, &obj->points[10]);
+    obj->locks[0].unk38 = 0x20;
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x8000);
+    obj->health = 0x5DC;
+    obj->unkE44 = 1;
+    obj->unkE48 = 0x1E;
+    obj->unkE4C = 0;
+    obj->unkE50 = 0;
+    obj->unkE54 = 0;
+    for (i = 0; i < 3; i++) {
+        func_80123438(obj, &obj->motion.pos, i);
+    }
+    obj->unkE64 = 3;
+    obj->unkE68 = 7;
+    obj->unkE6C = 0;
+    func_8004EA58(obj, &obj->motion.pos, D_801216D8);
+    obj->sound = playSound(2, 0);
+    obj->unkE60 = 0x96;
+    setFlag0();
+    func_80049080((s32) obj, obj->health, 0);
+    countSpawn();
+}
 
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80125324);
 

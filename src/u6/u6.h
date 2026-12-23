@@ -128,14 +128,13 @@ void func_801228F8(s32 arg0);
 void func_80122960(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_8012309C(U6Obj_80122C3C *arg0);
 void func_8012310C(U6Obj_8012310C *arg0);
-s32 func_80123150();
 void func_80126218(U6Body_80126218 *arg0);
 void func_8012690C(s32 arg0);
 void func_8012697C(void *arg0);
 void func_801269BC(ObjC_8 *arg0);
 void func_801269D4(s32 arg0);
 void func_80126A28(void *arg0);
-void func_80126A48(void);
+void func_80126A48(void *arg0);
 extern u8 D_80120C04[];
 extern u8 D_801206DC[];
 extern u8 D_801206EC[];
@@ -169,5 +168,44 @@ void func_80122C3C(U6Missile *obj);
 extern u8 D_80120904[];
 extern u8 D_8012090C[];
 extern u8 D_80015A24[];
+struct U6Boss;
+
+typedef struct {
+    /* 0x000 */ struct U6Boss *owner;
+    /* 0x004 */ Vec3 *pos;
+    /* 0x008 */ Vec3 *angle;
+    /* 0x00C */ Motion spin;
+    /* 0x030 */ Matrix matrix;
+    /* 0x050 */ Vec3 points[12];
+    /* 0x0E0 */ Glow glows[2];
+    /* 0x118 */ Lock locks[10];
+    /* 0x398 */ s32 visible;
+} U6Turret;
+
+typedef struct U6Boss {
+    /* 0x000 */ ModelAnim anim;
+    /* 0x010 */ Motion motion;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ Matrix matrix;
+    /* 0x078 */ Vec3 points[4];
+    /* 0x0A8 */ Glow glow;
+    /* 0x0C4 */ Lock locks[4];
+    /* 0x1C4 */ u8 node[0x10];
+    /* 0x1D4 */ s32 health;
+    /* 0x1D8 */ s32 unk1D8;
+    /* 0x1DC */ s32 unk1DC;
+    /* 0x1E0 */ s32 unk1E0;
+    /* 0x1E4 */ s32 unk1E4;
+    /* 0x1E8 */ s32 unk1E8;
+    /* 0x1EC */ U6Turret turret;
+} U6Boss; /* size 0x588 */
+void func_801236B8();
+extern Vec3 D_80120AC4;
+extern u8 D_801209B4[];
+extern u8 D_80120A14[];
+extern s32 D_801209AC[];
+void func_80065954();
+void func_80079BD0();
+s32 func_80123150(void *arg0);
 
 #endif /* U6_H */

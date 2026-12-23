@@ -155,9 +155,9 @@ static __inline__ void placeWork(U2Tank *obj) {
     Matrix *m = WORK_MATRIX;
 
     resetWorkRotation();
-    m->t[0] = obj->pos.x;
-    m->t[1] = obj->pos.y;
-    m->t[2] = obj->pos.z;
+    m->t[0] = obj->motion.pos.x;
+    m->t[1] = obj->motion.pos.y;
+    m->t[2] = obj->motion.pos.z;
 }
 
 /* the more damage, the more often it gives off sparks */
@@ -185,7 +185,7 @@ void func_80122B5C(U2Tank *obj) {
     if (hasSparks(obj->health)) {
         randomAngle(&angle);
         placeWork(obj);
-        pos = &obj->pos;
+        pos = &obj->motion.pos;
         func_80078014(WORK_ROTATION, &angle);
         func_80077CE0(WORK_MATRIX, WORK_ROTATION);
         applyMatrix(&points[0], D_80121754, WORK_MATRIX);

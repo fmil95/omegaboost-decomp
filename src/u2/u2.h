@@ -87,15 +87,36 @@ typedef struct {
     s32 wait;
 } Flicker;
 
+/* one axis: acceleration, speed and value */
 typedef struct {
-    /* 0x000 */ u8 pad0[0x38];
-    /* 0x038 */ Vec3 pos;
-    /* 0x044 */ u8 pad44[0x30];
+    s32 accel;
+    s32 speed;
+    s32 value;
+} U2Axis;
+
+typedef struct {
+    /* 0x000 */ ModelAnim anim;
+    /* 0x010 */ ModelAnim turretAnim;
+    /* 0x020 */ Motion motion;
+    /* 0x044 */ Motion spin;
+    /* 0x068 */ U2Axis pitch;
     /* 0x074 */ Vec3 anchor;
     /* 0x080 */ Matrix matrix;
-    /* 0x0A0 */ u8 padA0[0x1A0];
+    /* 0x0A0 */ Glow glow;
+    /* 0x0BC */ Lock locks[4];
+    /* 0x1BC */ Lock mainLock;
+    /* 0x1FC */ Vec3 points[4];
+    /* 0x22C */ s32 unk22C;
+    /* 0x230 */ u8 node[0x10];
     /* 0x240 */ s32 health;
-    /* 0x244 */ u8 pad244[0xF8];
+    /* 0x244 */ s32 visible;
+    /* 0x248 */ s32 kind;
+    /* 0x24C */ s32 unk24C[9];
+    /* 0x270 */ void *gauge;
+    /* 0x274 */ u8 pad274[0xBC];
+    /* 0x330 */ s32 unk330;
+    /* 0x334 */ s32 unk334;
+    /* 0x338 */ s32 unk338;
     /* 0x33C */ s32 angle;
     /* 0x340 */ Flicker flicker;
 } U2Tank;

@@ -430,7 +430,6 @@ void func_80122520(void *arg0);
 void func_80122588(void *arg0);
 void func_801225F0(void *arg0);
 void func_801228FC(S1Ring *arg0);
-void func_80124F5C(void *arg0);
 void func_80126858(S1Body_80126858 *arg0);
 void func_80126CE4(void);
 s32 func_80126D04(void);
@@ -559,8 +558,36 @@ extern u8 D_801210DC[];
 extern u8 D_801211E4[];
 extern Vec3 D_801212AC;
 extern s32 D_8012D1E8[];
-void func_80065954();
 void func_80079BD0();
 void func_80079DA8();
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Motion spin;
+    /* 0x048 */ Matrix matrix;
+    /* 0x068 */ Vec3 points[52];
+    /* 0x2D8 */ Glow glows[10];
+    /* 0x3F0 */ Lock locks[41];
+    /* 0xE30 */ u8 node[0x10];
+    /* 0xE40 */ s32 health;
+    /* 0xE44 */ s32 unkE44;
+    /* 0xE48 */ s32 unkE48;
+    /* 0xE4C */ s32 unkE4C;
+    /* 0xE50 */ s32 unkE50;
+    /* 0xE54 */ s32 unkE54;
+    /* 0xE58 */ s32 unkE58;
+    /* 0xE5C */ s32 sound;
+    /* 0xE60 */ s32 unkE60;
+    /* 0xE64 */ s32 unkE64;
+    /* 0xE68 */ s32 unkE68;
+    /* 0xE6C */ s32 unkE6C;
+} S1Boss; /* size 0xE70 */
+void func_80125324();
+void func_80065954();
+extern Vec3 D_801216CC;
+extern u8 D_801213E4[];
+extern u8 D_80121584[];
+extern s32 D_801213BC[];
+extern u8 D_801216D8[];
+void func_80124F5C(void *arg0);
 
 #endif /* S1_H */

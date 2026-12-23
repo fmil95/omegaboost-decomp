@@ -463,7 +463,173 @@ void func_8012310C(U6Obj_8012310C *arg0) {
     func_8007A6BC(arg0->unk54);
 }
 
-INCLUDE_ASM("asm/u6/nonmatchings/u6", func_80123150);
+static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+static __inline__ void setLockKind(Lock *lock, s32 kind) {
+    lock->unk38 = kind;
+}
+
+static __inline__ void initLock(U6Boss *obj, Lock *lock, Vec3 *pos, s32 size, s32 kind) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = obj;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void initBossGlow(U6Boss *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void initTurretGlow(Glow *glow, Vec3 *pos, s32 size, s32 strength) {
+    glow->type = 1;
+    glow->unk1 = 0;
+    glow->unk2 = 0;
+    glow->unk3 = 0;
+    glow->strength = strength;
+    glow->unk6 = 0;
+    glow->unk8 = 0;
+    glow->unkC = 0;
+    glow->pos = pos;
+    glow->size = size;
+    glow->unk18 = 1;
+}
+
+static __inline__ void placeBoss(U6Boss *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void transformPoint(Vec3 *out, void *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+static __inline__ void addFlagP(s32 flag, void *pos) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk10 = (s32) pos;
+    p->unk4 |= flag;
+}
+
+
+s32 func_80123150(void *arg0) {
+    U6Boss *obj = func_8007A198(arg0, sizeof(U6Boss), func_801236B8, func_80126218, 0);
+    U6Turret *turret;
+    Vec3 *vertex;
+    Obj7F4 *player;
+    Vec3 *pos;
+    s32 i;
+    s32 j;
+
+    D_80126A6C = (void *) obj;
+    player = D_8009C064;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = D_80120AC4.x + player->unk34;
+    obj->motion.pos.y = D_80120AC4.y + player->unk38;
+    obj->motion.pos.z = D_80120AC4.z + player->unk3C;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    func_8006730C(&obj->anim, D_8009C03C);
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeBoss(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    initBossGlow(obj, &obj->motion.pos, 0x600, 0);
+    for (i = 0; i < 4; i++) {
+        initLock(obj, &obj->locks[i], &obj->points[i], 0x10000, 1);
+        setLockKind(&obj->locks[i], 3);
+    }
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x3000);
+    gte_SetRotMatrix(&obj->matrix);
+    gte_SetTransMatrix(&obj->matrix);
+    vertex = &obj->anim.frame[4];
+    transformPoint(&obj->points[0], vertex);
+    vertex = &obj->anim.frame[5];
+    transformPoint(&obj->points[1], vertex);
+    vertex = &obj->anim.frame[6];
+    transformPoint(&obj->points[2], vertex);
+    vertex = &obj->anim.frame[7];
+    transformPoint(&obj->points[3], vertex);
+    obj->health = 0x2710;
+    obj->unk1D8 = 1;
+    obj->unk1DC = 0;
+    obj->unk1E0 = 0;
+    obj->unk1E4 = 0;
+    obj->unk1E8 = 0;
+    obj->turret.owner = obj;
+    obj->turret.pos = &obj->motion.pos;
+    obj->turret.angle = &obj->spin.pos;
+    obj->turret.spin.accel.x = 0;
+    obj->turret.spin.accel.y = 0;
+    obj->turret.spin.accel.z = 0;
+    obj->turret.spin.speed.x = 0;
+    obj->turret.spin.speed.y = 0;
+    obj->turret.spin.speed.z = 0;
+    obj->turret.spin.pos.x = obj->spin.pos.x;
+    obj->turret.spin.pos.y = obj->spin.pos.y;
+    obj->turret.spin.pos.z = obj->spin.pos.z;
+    func_80078014(&obj->turret.matrix, &obj->turret.spin.pos);
+    turret = &obj->turret;
+    pos = turret->pos;
+    obj->turret.matrix.t[0] = pos->x;
+    obj->turret.matrix.t[1] = pos->y;
+    obj->turret.matrix.t[2] = pos->z;
+    placeLocks(turret->points, turret->locks, D_801209B4, D_80120A14, 12, 10, &turret->matrix);
+    for (j = 0; j < 2; j++) {
+        initTurretGlow(&turret->glows[j], &turret->points[j], D_801209AC[j], 1);
+    }
+    for (j = 0; j < 10; j++) {
+        initLock(obj, &turret->locks[j], &turret->points[j], 0x10000, 1);
+    }
+    turret->visible = 1;
+    addFlagP(1, &obj->motion.pos);
+    addFlagP(2, &obj->motion.pos);
+    func_80049080((s32) obj, obj->health, 0);
+    playSoundB(4, 4);
+    func_801226B8();
+    countSpawn();
+}
 
 INCLUDE_ASM("asm/u6/nonmatchings/u6", func_801236B8);
 
@@ -648,6 +814,6 @@ void func_80126A28(void *arg0) {
     func_80063C5C(arg0, 0x96);
 }
 
-void func_80126A48(void) {
-    func_80123150();
+void func_80126A48(void *arg0) {
+    func_80123150(arg0);
 }
