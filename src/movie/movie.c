@@ -1,37 +1,5 @@
 #include "common.h"
-#include "overlay.h"
-#include "main_syms.h"
-
-/* overlay symbols */
-extern u8 D_80125048[];
-extern s32 D_80125078;
-extern s32 D_80125080;
-extern u8 D_80125084[];
-extern u8 D_801255D4[];
-extern s32 D_801255E4;
-extern u8 D_80134634[];
-
-void func_80120510(void *arg0, void (*arg1)(), s32 arg2, s32 arg3);
-void func_801217F0(void *arg0, s32 arg1, s32 arg2);
-void func_801219D4(void);
-void func_80121A6C();
-void func_80121B98(s32 arg0);
-void func_80121C0C(void);
-u32 func_801224AC(void *arg0);
-s32 func_801224C8(void *arg0, void *arg1);
-void func_801225C8(void);
-s32 func_80122658(void *arg0, s16 *arg1);
-s32 func_801226D0(s32 arg0, void *arg1);
-void func_8012273C();
-void func_80122928(s32 arg0);
-s32 func_801229A0(void);
-s32 func_80122A04(void);
-void func_80122A58(void);
-s32 func_80122AB4(void);
-void func_80122B3C(void);
-void func_80122B74(void);
-void func_80122B8C(void);
-/* end overlay symbols */
+#include "movie.h"
 
 INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120190);
 

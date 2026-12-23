@@ -1,16 +1,5 @@
 #include "common.h"
-#include "overlay.h"
-#include "main_syms.h"
-
-/* overlay symbols */
-extern s32 D_80120088;
-
-void func_80128D84(void *arg0);
-void func_80128F40(void);
-void func_80128FA0(void *arg0);
-void func_8012A9A4(s32 arg0);
-void func_8012A9DC(void *arg0);
-/* end overlay symbols */
+#include "u8.h"
 
 INCLUDE_ASM("asm/u8/nonmatchings/u8", func_80128D84);
 

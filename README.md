@@ -78,9 +78,10 @@ make diff OVL=s1 FUNC=func_80126D04   # diff an overlay function
   small shared types and the game's inline helpers: `setMainTask()`, `nextRandom()`, the matrix
   stack (`pushTranslate()`, `rotateMatrix()`, `popMatrix()`) and `addPrimFast()`.
 - `include/gte.h`: the PsyQ `gte_*` macros the game uses, with real opcodes instead of the
-  placeholders that Sony's DMPSX tool patched, so neither DMPSX nor the SDK is needed.
+  placeholders that Sony's DMPSX tool patched, so DMPSX isn't needed.
 - `include/main_syms.h`: main EXE functions and globals the overlays use. Types are inferred from
   the assembly and may be wrong even where the code matches.
+- `src/<name>/<name>.h`: that overlay's own globals and function prototypes, also inferred.
 - `python3 tools/find_dupes.py [MAX_INSNS]` lists unmatched overlay functions grouped by identical
   code, so one match can be reused for every copy.
 

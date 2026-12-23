@@ -122,7 +122,9 @@ split:
 	sed -e 's#//.*##' $< > $@
 
 # ---- Compilation ----
-$(BUILD_DIR)/%.c.o: %.c $(wildcard include/*.h include/*.inc) | $(PSYQ_STAMP)
+# (objects also depend on the headers next to their source, e.g. src/s2/s2.h)
+.SECONDEXPANSION:
+$(BUILD_DIR)/%.c.o: %.c $(wildcard include/*.h include/*.inc) $$(wildcard $$(dir $$*)*.h) | $(PSYQ_STAMP)
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPP_FLAGS) $< | $(CC1) $(CC_FLAGS) | $(MASPSX) $(MASPSX_FLAGS) | $(AS) $(AS_FLAGS) -o $@
 
