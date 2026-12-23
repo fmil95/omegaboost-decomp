@@ -554,7 +554,7 @@ void func_80124DC0(S4Drone *obj) {
             Vec3 *pos = &obj->pos;
 
             func_80064F04(obj, pos, D_8001567C, 0x1A);
-            func_8005E70C(obj, obj->body, pos, &obj->angle, 0x1E);
+            func_8005E70C(obj, obj->body, pos, &obj->spin.pos, 0x1E);
             unlockDrone(obj);
             func_8003B7D8(obj->node);
             countKill();
@@ -601,7 +601,102 @@ void func_80124DC0(S4Drone *obj) {
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80125278);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801257BC);
+static __inline__ void placeAtPlayer(Matrix *m, s32 scale, Obj7F4 *player) {
+    ((s32 *) m)[0] = scale;
+    ((s32 *) m)[1] = 0;
+    ((s32 *) m)[2] = scale;
+    ((s32 *) m)[3] = 0;
+    ((s32 *) m)[4] = scale;
+    m->t[0] = player->unk34;
+    m->t[1] = player->unk38;
+    m->t[2] = player->unk3C;
+}
+
+static __inline__ void killTask(void *obj) {
+    TASK(obj)->update = 0;
+}
+
+static __inline__ void getTurnVec(Vec3 *out, S4Drone *obj, Vec3 *a) {
+    out->x = a->x - obj->spin.pos.x;
+    out->y = a->y - obj->spin.pos.y;
+    out->z = a->z - obj->spin.pos.z;
+}
+
+static __inline__ void getTurns(Vec3 *out, S4Drone *obj, Vec3 *a, s32 k) {
+    getTurnVec(out, obj, a);
+    out->x = (out->x >> 12) * k;
+    out->y = (out->y >> 12) * k;
+    out->z = (out->z >> 12) * k;
+}
+
+static __inline__ void moveToPlayer(Vec3 *out, void *in, s32 scale, Obj7F4 *player) {
+    placeAtPlayer((Matrix *) 0x1F800340, scale, player);
+    func_80078014(0x1F800320, &player->unk8C);
+    func_80077CE0(0x1F800340, 0x1F800320);
+    applyMatrix(out, in, (Matrix *) 0x1F800340);
+}
+
+void func_801257BC(S4Drone *obj) {
+    Vec3 target;
+    Vec3 angle;
+    Vec3 d;
+    s32 scale;
+    Glow *glow;
+
+    switch (obj->step) {
+        case 0:
+            obj->step = 1;
+            obj->timer = 0x1E;
+        case 1:
+            scale = 0x1000;
+            moveToPlayer(&obj->pos, &obj->offset, scale, D_8009C064);
+            target.x = D_8009C064->unk34;
+            target.y = D_8009C064->unk38;
+            target.z = D_8009C064->unk3C;
+            target.y += 0x1000;
+            func_80078A9C(&angle, &obj->pos, &target);
+            getTurns(&d, obj, &angle, 0xCC);
+            obj->spin.accel.x += d.x;
+            obj->spin.accel.y += d.y;
+            obj->spin.accel.z += d.z;
+            if (--obj->timer < 0) {
+                obj->step++;
+                obj->glow.strength = 0x28;
+                glow = &obj->glow;
+                obj->glow.unk1 = 0;
+                if (!(obj->glow.unk2 & 2)) {
+                    Obj20 *list = &D_800A7EF8;
+
+                    obj->glow.unkC = list->unkC;
+                    list->unkC = (s32) glow;
+                }
+            }
+            break;
+        case 2:
+            playSoundAtB(&obj->pos, 1, 0xB);
+            func_8005E340(obj, &obj->pos, D_80120A04);
+            func_8005E70C(obj, obj->body, &obj->pos, &obj->spin.pos, 0xF);
+            countKill();
+            D_8009C048.unk0 += 0x190;
+            killTask(obj);
+            break;
+    }
+    obj->spin.speed.x += obj->spin.accel.x;
+    obj->spin.speed.y += obj->spin.accel.y;
+    obj->spin.speed.z += obj->spin.accel.z;
+    d.x = scaleFixed(obj->spin.speed.x, 0x333);
+    d.y = scaleFixed(obj->spin.speed.y, 0x333);
+    d.z = scaleFixed(obj->spin.speed.z, 0x333);
+    obj->spin.speed.x -= d.x;
+    obj->spin.speed.y -= d.y;
+    obj->spin.speed.z -= d.z;
+    obj->spin.pos.x += obj->spin.speed.x;
+    obj->spin.pos.y += obj->spin.speed.y;
+    obj->spin.pos.z += obj->spin.speed.z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+}
 
 void func_80125BD0(S4Obj_80125BD0 *arg0) {
     pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x18));
@@ -2081,10 +2176,6 @@ static __inline__ void playHitSound(u32 pos, s32 id) {
     if (snd->disabled == 0) {
         func_8008B978(snd->bankB, 1, id, (s16) x, (s16) y, 0x1000);
     }
-}
-
-static __inline__ void killTask(void *obj) {
-    TASK(obj)->update = 0;
 }
 
 void func_8013A738(Obj4C *arg0) {

@@ -377,7 +377,78 @@ void func_80122960(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->unk80 = 0;
 }
 
-INCLUDE_ASM("asm/u6/nonmatchings/u6", func_80122C3C);
+static __inline__ void placeMissile(U6Missile *obj) {
+    Matrix *m = WORK_MATRIX;
+
+    resetWorkRotation();
+    m->t[0] = obj->pos.x;
+    m->t[1] = obj->pos.y;
+    m->t[2] = obj->pos.z;
+}
+
+static __inline__ Vec3 *getPoint(Trail *trail) {
+    return (Vec3 *) (trail->index * sizeof(Vec3) + (s32) trail->points);
+}
+
+#define pushPoint(trail, pos) \
+    { \
+        Trail *current = trail; \
+        Vec3 *point; \
+    \
+        (trail)->index--; \
+        if ((trail)->index < 0) { \
+            (trail)->index = ((trail)->count << (trail)->shift) - 1; \
+        } \
+        point = getPoint(current); \
+        point->x = (pos)->x; \
+        point->y = (pos)->y; \
+        point->z = (pos)->z; \
+    }
+
+void func_80122C3C(U6Missile *obj) {
+    Vec3 tip;
+
+    if (obj->hit == 0 && (u8) obj->box.unk1 == 1) {
+        func_80064F04((s32) obj, &obj->pos, (s32) D_80015A24, 0x34);
+        obj->hit = 1;
+    }
+    if (obj->timer > 0) {
+        obj->timer--;
+        if (obj->hit == 0) {
+            Glow *box = &obj->box;
+
+            obj->box.unk1 = 0;
+            if (!(obj->box.unk2 & 2)) {
+                Obj20 *list = &D_800A7EF8;
+
+                obj->box.unkC = (s32) list->unk10;
+                list->unk10 = box;
+            }
+        }
+    } else {
+        if (fadeTrail(&obj->trails[0])) {
+            TASK(obj)->update = 0;
+            return;
+        }
+        obj->trails[1].age++;
+        obj->trails[2].age++;
+    }
+    obj->pos.x += obj->speed.x;
+    obj->pos.y += obj->speed.y;
+    obj->pos.z += obj->speed.z;
+    obj->rot.z += 0x11111111;
+    pushPoint(&obj->trails[0], &obj->pos);
+    placeMissile(obj);
+    func_80078014(WORK_ROTATION, &obj->rot);
+    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+    applyMatrix(&tip, D_80120904, WORK_MATRIX);
+    pushPoint(&obj->trails[1], &tip);
+    placeMissile(obj);
+    func_80078014(WORK_ROTATION, &obj->rot);
+    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+    applyMatrix(&tip, D_8012090C, WORK_MATRIX);
+    pushPoint(&obj->trails[2], &tip);
+}
 
 void func_8012309C(U6Obj_80122C3C *arg0) {
     func_8005D88C(arg0, 0x3A80C0FF, 0x3A000000, 0x400);

@@ -126,7 +126,6 @@ void func_801226E0(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_801227F0(Obj4C *arg0);
 void func_801228F8(s32 arg0);
 void func_80122960(void *arg0, Vec3 *arg1, Vec3 *arg2);
-extern void func_80122C3C();
 void func_8012309C(U6Obj_80122C3C *arg0);
 void func_8012310C(U6Obj_8012310C *arg0);
 s32 func_80123150();
@@ -157,5 +156,18 @@ typedef struct {
 } U6Hunter;
 void func_80124510(U6Hunter *obj);
 void func_80124AF4(U6Hunter *obj);
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ Vec3 rot;
+    /* 0x18 */ Vec3 speed;
+    /* 0x24 */ Trail trails[3];
+    /* 0x60 */ Glow box;
+    /* 0x7C */ s32 timer;
+    /* 0x80 */ s32 hit;
+} U6Missile;
+void func_80122C3C(U6Missile *obj);
+extern u8 D_80120904[];
+extern u8 D_8012090C[];
+extern u8 D_80015A24[];
 
 #endif /* U6_H */

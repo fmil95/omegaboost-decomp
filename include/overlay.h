@@ -101,6 +101,26 @@ typedef struct {
 } Matrix;
 
 extern s32 D_8009C02C;     /* current depth */
+/* the scratchpad holds two matrices for temporary use */
+#define WORK_ROTATION ((Matrix *) 0x1F800320)
+#define WORK_MATRIX ((Matrix *) 0x1F800340)
+
+/* the rotation of a matrix as words, with two elements in each */
+typedef struct {
+    s32 a;
+    s32 b;
+} WordPair;
+#define WORK_PAIRS ((WordPair *) WORK_MATRIX)
+
+#define resetWorkRotation() \
+    { \
+        *(s32 *) WORK_MATRIX = 0x1000; \
+        WORK_PAIRS[0].b = 0; \
+        WORK_PAIRS[1].a = 0x1000; \
+        WORK_PAIRS[1].b = 0; \
+        WORK_PAIRS[2].a = 0x1000; \
+    }
+
 extern Matrix *D_8009C010; /* current matrix */
 extern Matrix D_800A7C10[];
 void func_80078014();

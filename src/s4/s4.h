@@ -674,8 +674,7 @@ extern u8 D_80120C20[];
 typedef struct {
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ Vec3 pos;
-    /* 0x24 */ u8 pad24[0x18];
-    /* 0x3C */ Vec3 angle;
+    /* 0x24 */ Motion spin;
     /* 0x48 */ Glow glow;
     /* 0x64 */ Lock lock;
     /* 0xA4 */ u8 body[0x10];
@@ -688,7 +687,6 @@ typedef struct {
 } S4Drone;
 void func_80124DC0(S4Drone *obj);
 void func_80125278();
-void func_801257BC();
 typedef struct {
     /* 0x00 */ u8 *frames;
     /* 0x04 */ s32 count;
@@ -774,5 +772,7 @@ void func_8012A344(void *arg0);
 void func_8012A714();
 void func_8012CB90();
 extern S4Worm *D_8013BE2C;
+void func_801257BC(S4Drone *obj);
+extern u8 D_80120A04[];
 
 #endif /* S4_H */

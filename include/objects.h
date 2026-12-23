@@ -714,6 +714,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x8];
     u16 stride; /* vertices per frame */
+    u16 frames;
 } AnimModel;
 typedef struct {
     /* 0x0 */ AnimModel *model;
