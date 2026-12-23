@@ -7,6 +7,7 @@
  * SDK copy in include/psyq/, which is not part of this repository.
  */
 #include <sys/types.h>
+#include <strings.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include <libetc.h>

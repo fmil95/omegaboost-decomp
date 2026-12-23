@@ -8,35 +8,69 @@ void func_80122538(void) {
     setMainTask(func_80122378);
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80122598);
+void func_80122598(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+    s32 temp_a0;
+    s32 temp_a1;
+    s32 temp_v1;
+    Obj4C *temp_v0;
 
-void func_801226A8(void *arg0) {
-    void *pos = arg0 + 0x18;
-    void *box = arg0 + 0x30;
-    u8 *list;
-    FIELD(arg0, s32 *, 0xC) += FIELD(arg0, s32 *, 0);
-    FIELD(arg0, s32 *, 0x10) += FIELD(arg0, s32 *, 4);
-    FIELD(arg0, s32 *, 0x14) += FIELD(arg0, s32 *, 8);
-    FIELD(arg0, s32 *, 0x18) += FIELD(arg0, s32 *, 0xC) >> 0xC;
-    FIELD(arg0, s32 *, 0x1C) += FIELD(arg0, s32 *, 0x10) >> 0xC;
-    FIELD(arg0, s32 *, 0x20) += FIELD(arg0, s32 *, 0x14) >> 0xC;
-    FIELD(arg0, s32 *, 0) = 0;
-    FIELD(arg0, s32 *, 4) = 0;
-    FIELD(arg0, s32 *, 8) = 0;
-    if (FIELD(arg0, u8 *, 0x31) != 0) {
+    temp_v0 = func_8007A104(arg0, sizeof(Obj4C), func_801226A8, func_801227B0, 0);
+    temp_v0->unk30 = 1;
+    temp_v0->unk34 = 0x14;
+    temp_v0->unk40 = (void *) (&temp_v0->pos);
+    temp_v0->unk44 = 0x200;
+    temp_v0->unk31 = 0;
+    temp_v0->unk32 = 0;
+    temp_v0->unk33 = 0;
+    temp_v0->unk36 = 0;
+    temp_v0->unk38 = 0;
+    temp_v0->unk3C = 0;
+    temp_v0->unk48 = 1;
+    temp_v0->accel.x = 0;
+    temp_v0->accel.y = 0;
+    temp_v0->accel.z = 0;
+    temp_v0->vel.x = 0;
+    temp_v0->vel.y = 0;
+    temp_v0->vel.z = 0;
+    temp_v0->pos.x = arg1->x;
+    temp_v0->pos.y = arg1->y;
+    temp_v0->pos.z = arg1->z;
+    temp_v0->vel.x = arg2->x;
+    temp_v0->vel.y = arg2->y;
+    temp_v0->vel.z = arg2->z;
+    temp_v0->unk24 = (s16) -(temp_v0->vel.x >> 0xB);
+    temp_v0->unk26 = (s16) -(temp_v0->vel.y >> 0xB);
+    temp_v0->unk28 = (s16) -(temp_v0->vel.z >> 0xB);
+    temp_v0->unk2C = 0x5A;
+}
+
+void func_801226A8(Obj4C *arg0) {
+    void *pos = &arg0->pos;
+    void *box = &arg0->unk30;
+    Obj14 *list;
+    arg0->vel.x += arg0->accel.x;
+    arg0->vel.y += arg0->accel.y;
+    arg0->vel.z += arg0->accel.z;
+    arg0->pos.x += arg0->vel.x >> 0xC;
+    arg0->pos.y += arg0->vel.y >> 0xC;
+    arg0->pos.z += arg0->vel.z >> 0xC;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+    if (arg0->unk31 != 0) {
         func_800735E0(arg0, pos, D_80120834);
-        FIELD(arg0, s32 *, -0x10) = 0;
+        TASK(arg0)->update = 0;
         return;
     }
-    if (--FIELD(arg0, s32 *, 0x2C) < 0) {
-        FIELD(arg0, s32 *, -0x10) = 0;
+    if (--arg0->unk2C < 0) {
+        TASK(arg0)->update = 0;
         return;
     }
-    FIELD(arg0, u8 *, 0x31) = 0;
-    if (!(FIELD(arg0, u8 *, 0x32) & 2)) {
+    arg0->unk31 = 0;
+    if (!(arg0->unk32 & 2)) {
         list = D_800A7EF8;
-        FIELD(arg0, void **, 0x3C) = FIELD(list, void **, 0x10);
-        FIELD(list, void **, 0x10) = box;
+        arg0->unk3C = list->unk10;
+        list->unk10 = box;
     }
 }
 
@@ -50,7 +84,27 @@ void func_801227B0(s32 arg0) {
     func_8005911C(D_80120848, temp_s1, temp_s0, 0x02000200);
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80122818);
+void *func_80122818(void *arg0, s32 arg1, Vec3 *arg2) {
+    S6Obj_80122918 *temp_v0;
+
+    temp_v0 = func_8007A198(arg0, sizeof(S6Obj_80122918), func_80122918, 0, func_80124AFC);
+    temp_v0->unk0 = 0;
+    temp_v0->unk4 = 0;
+    temp_v0->unk8 = 0;
+    temp_v0->unkC = 0;
+    temp_v0->unk10 = 0;
+    temp_v0->unk14 = 0;
+    temp_v0->unk18 = (s32) (arg2->x + FIELD(D_8009C064, s32 *, 0x34));
+    temp_v0->unk1C = (s32) (arg2->y + FIELD(D_8009C064, s32 *, 0x38));
+    temp_v0->unk20 = (s32) (arg2->z + FIELD(D_8009C064, s32 *, 0x3C));
+    temp_v0->unk24 = (s32) (arg2->x + FIELD(D_8009C064, s32 *, 0x34));
+    temp_v0->unk28 = (s32) (arg2->y + FIELD(D_8009C064, s32 *, 0x38));
+    temp_v0->unk2C = (s32) (arg2->z + FIELD(D_8009C064, s32 *, 0x3C));
+    func_8003B7A8((u8 *) temp_v0 + 0x30, (s32) (&temp_v0->unk18), 0x1000);
+    temp_v0->unk40 = arg1;
+    temp_v0->unk44 = 0;
+    return temp_v0;
+}
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80122918);
 
@@ -70,38 +124,38 @@ void func_80124AFC(s32 arg0) {
     func_8003B7D8(arg0 + 0x30);
 }
 
-void func_80124B1C(void *arg0) {
+void func_80124B1C(S6Obj_80124B1Cb *arg0) {
     s32 tmp;
     s32 temp_v0;
-    void *temp_v1;
+    S6Obj_80124B1C *temp_v1;
 
-    FIELD(arg0, s8 *, 0x7D) = 0;
-    tmp = FIELD(arg0, s32 *, 0xA0);
-    FIELD(D_800A7EFC, s32 *, 0x14) = (s32) (FIELD(D_800A7EFC, s32 *, 0x14) - (tmp - FIELD(arg0, s32 *, 0xAC)));
-    temp_v1 = FIELD(arg0, void **, 0xE4);
-    FIELD(arg0, s32 *, 0xA4) = 0;
-    FIELD(arg0, s32 *, 0xA0) = 0;
-    FIELD(arg0, s32 *, 0xA8) = 0;
-    FIELD(arg0, s32 *, 0xAC) = 0;
-    FIELD(arg0, u8 *, 0x7E) = (u8) (FIELD(arg0, u8 *, 0x7E) | 2);
-    temp_v0 = FIELD(temp_v1, s32 *, 0x40) - 1;
-    FIELD(temp_v1, s32 *, 0x40) = temp_v0;
+    arg0->unk7D = 0;
+    tmp = arg0->unkA0;
+    D_800A7EFC->unk14 = (s32) (D_800A7EFC->unk14 - (tmp - arg0->unkAC));
+    temp_v1 = arg0->unkE4;
+    arg0->unkA4 = 0;
+    arg0->unkA0 = 0;
+    arg0->unkA8 = 0;
+    arg0->unkAC = 0;
+    arg0->unk7E = (u8) (arg0->unk7E | 2);
+    temp_v0 = temp_v1->unk40 - 1;
+    temp_v1->unk40 = temp_v0;
     if (temp_v0 <= 0) {
-        FIELD(temp_v1, s32 *, -0x10) = 0;
+        TASK(temp_v1)->update = 0;
     }
 }
 
 void func_80124B80(void *arg0) {
-    void *temp_v0;
+    ObjC_6 *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, 0xC, (s32) func_80124BC0, (s32) func_80124BD8, 0);
-    FIELD(temp_v0, s32 *, 0) = 0;
-    FIELD(temp_v0, s32 *, 4) = 0;
-    FIELD(temp_v0, s32 *, 8) = 0;
+    temp_v0 = func_8007A198(arg0, sizeof(ObjC_6), func_80124BC0, func_80124BD8, 0);
+    temp_v0->unk0 = 0;
+    temp_v0->unk4 = 0;
+    temp_v0->unk8 = 0;
 }
 
-void func_80124BC0(void *arg0) {
-    FIELD(arg0, s32 *, 4) = (s32) (FIELD(arg0, s32 *, 4) + 0x1B4E81);
+void func_80124BC0(ObjC_6 *arg0) {
+    arg0->unk4 = (s32) (arg0->unk4 + 0x1B4E81);
 }
 
 void func_80124BD8(s32 arg0) {
@@ -115,29 +169,29 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80124DE4);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_801251F4);
 
-void func_8012531C(void *arg0, s32 arg1) {
-    FIELD(arg0, s32 *, 0) = arg1;
-    FIELD(arg0, s32 *, 0x10) = 1;
-    FIELD(arg0, s32 *, 4) = 0;
-    FIELD(arg0, s32 *, 8) = 0;
-    FIELD(arg0, s32 *, 0xC) = 0;
+void func_8012531C(Obj14_2 *arg0, s32 arg1) {
+    arg0->unk0 = arg1;
+    arg0->unk10 = 1;
+    arg0->unk4 = 0;
+    arg0->unk8 = 0;
+    arg0->unkC = 0;
 }
 
-void func_80125338(void *arg0) {
-    FIELD(arg0, s32 *, 0) = 0;
-    FIELD(arg0, s32 *, 0x10) = 0;
+void func_80125338(S6Obj_80125338 *arg0) {
+    arg0->unk0 = 0;
+    arg0->unk10 = 0;
 }
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80125344);
 
-void func_801253D4(void *arg0) {
+void func_801253D4(Obj14_3 *arg0) {
     s32 temp_a3;
 
-    if (FIELD(arg0, s32 *, 0x10) != 0) {
-        temp_a3 = FIELD(arg0, s32 *, 0xC);
+    if (arg0->unk10 != 0) {
+        temp_a3 = arg0->unkC;
         if (temp_a3 > 0) {
-            func_8005D88C(FIELD(arg0, void **, 0), 0x3A80C0FF, 0x3A000000, temp_a3);
-            func_8005D88C(FIELD(arg0, void **, 0), 0x3A80C0FF, 0x3A000000, FIELD(arg0, s32 *, 0xC));
+            func_8005D88C(arg0->unk0, 0x3A80C0FF, 0x3A000000, temp_a3);
+            func_8005D88C(arg0->unk0, 0x3A80C0FF, 0x3A000000, arg0->unkC);
         }
     }
 }
@@ -148,13 +202,13 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80125600);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80125F90);
 
-void func_801264FC(void *arg0) {
+void func_801264FC(S6Obj_801264FC *arg0) {
     s32 temp_a0;
 
-    temp_a0 = FIELD(arg0, s32 *, 8);
+    temp_a0 = arg0->unk8;
     if (temp_a0 != 0) {
         func_8007A6BC(temp_a0);
-        FIELD(arg0, s32 *, 8) = 0;
+        arg0->unk8 = 0;
     }
 }
 
@@ -164,8 +218,8 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80126748);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80126F14);
 
-void func_801271AC(void *arg0) {
-    func_8007A6BC(FIELD(arg0, s32 *, 0x6C));
+void func_801271AC(S6Obj_801271AC *arg0) {
+    func_8007A6BC(arg0->unk6C);
 }
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_801271D0);
@@ -182,58 +236,58 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80128F40);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012954C);
 
-void func_80129AA8(void *arg0) {
-    func_801338E4(FIELD(arg0, void **, 0x218));
+void func_80129AA8(S6Obj_80129AA8 *arg0) {
+    func_801338E4(arg0->unk218);
 }
 
-void func_80129ACC(void *arg0, void *arg1, void *arg2) {
+void func_80129ACC(void *arg0, Vec3 *arg1, S6Obj_80129ACC *arg2) {
     Vec4 sp18;
-    void *temp_v0;
+    Obj4C *temp_v0;
 
-    temp_v0 = func_8007A104(arg0, 0x4C, (s32) func_80129BE8, (s32) func_80129D50, 0);
-    FIELD(temp_v0, s8 *, 0x30) = 1;
-    FIELD(temp_v0, s16 *, 0x34) = 0xA;
-    FIELD(temp_v0, void **, 0x40) = (void *) (temp_v0 + 0x18);
-    FIELD(temp_v0, s32 *, 0x44) = 0x200;
-    FIELD(temp_v0, s8 *, 0x31) = 0;
-    FIELD(temp_v0, s8 *, 0x32) = 0;
-    FIELD(temp_v0, s8 *, 0x33) = 0;
-    FIELD(temp_v0, s16 *, 0x36) = 0;
-    FIELD(temp_v0, s32 *, 0x38) = 0;
-    FIELD(temp_v0, s32 *, 0x3C) = 0;
-    FIELD(temp_v0, s32 *, 0x48) = 1;
-    FIELD(temp_v0, s32 *, 0) = 0;
-    FIELD(temp_v0, s32 *, 4) = 0;
-    FIELD(temp_v0, s32 *, 8) = 0;
-    FIELD(temp_v0, s32 *, 0xC) = 0;
-    FIELD(temp_v0, s32 *, 0x10) = 0;
-    FIELD(temp_v0, s32 *, 0x14) = 0;
-    FIELD(temp_v0, s32 *, 0x18) = (s32) FIELD(arg1, s32 *, 0);
-    FIELD(temp_v0, s32 *, 0x1C) = (s32) FIELD(arg1, s32 *, 4);
-    FIELD(temp_v0, s32 *, 0x20) = (s32) FIELD(arg1, s32 *, 8);
-    func_8007A030(temp_v0 + 0x24, -0x400, FIELD(arg2, u32 *, 0), FIELD(arg2, u32 *, 4));
-    func_8007897C(&sp18, 0x500000, FIELD(arg2, u32 *, 0), FIELD(arg2, u32 *, 4));
-    FIELD(temp_v0, s32 *, 0xC) = sp18.x;
-    FIELD(temp_v0, s32 *, 0x10) = sp18.y;
-    FIELD(temp_v0, s32 *, 0x14) = sp18.z;
-    FIELD(temp_v0, s32 *, 0x2C) = 0x3C;
+    temp_v0 = func_8007A104(arg0, sizeof(Obj4C), func_80129BE8, func_80129D50, 0);
+    temp_v0->unk30 = 1;
+    temp_v0->unk34 = 0xA;
+    temp_v0->unk40 = (void *) (&temp_v0->pos);
+    temp_v0->unk44 = 0x200;
+    temp_v0->unk31 = 0;
+    temp_v0->unk32 = 0;
+    temp_v0->unk33 = 0;
+    temp_v0->unk36 = 0;
+    temp_v0->unk38 = 0;
+    temp_v0->unk3C = 0;
+    temp_v0->unk48 = 1;
+    temp_v0->accel.x = 0;
+    temp_v0->accel.y = 0;
+    temp_v0->accel.z = 0;
+    temp_v0->vel.x = 0;
+    temp_v0->vel.y = 0;
+    temp_v0->vel.z = 0;
+    temp_v0->pos.x = arg1->x;
+    temp_v0->pos.y = arg1->y;
+    temp_v0->pos.z = arg1->z;
+    func_8007A030(&temp_v0->unk24, -0x400, arg2->unk0, arg2->unk4);
+    func_8007897C(&sp18, 0x500000, arg2->unk0, arg2->unk4);
+    temp_v0->vel.x = sp18.x;
+    temp_v0->vel.y = sp18.y;
+    temp_v0->vel.z = sp18.z;
+    temp_v0->unk2C = 0x3C;
 }
 
-void func_80129BE8(void *arg0) {
-    void *pos = arg0 + 0x18;
-    void *box = arg0 + 0x30;
-    u8 *list;
-    FIELD(arg0, s32 *, 0xC) += FIELD(arg0, s32 *, 0);
-    FIELD(arg0, s32 *, 0x10) += FIELD(arg0, s32 *, 4);
-    FIELD(arg0, s32 *, 0x14) += FIELD(arg0, s32 *, 8);
-    FIELD(arg0, s32 *, 0x18) += FIELD(arg0, s32 *, 0xC) >> 0xC;
-    FIELD(arg0, s32 *, 0x1C) += FIELD(arg0, s32 *, 0x10) >> 0xC;
-    FIELD(arg0, s32 *, 0x20) += FIELD(arg0, s32 *, 0x14) >> 0xC;
-    FIELD(arg0, s32 *, 0) = 0;
-    FIELD(arg0, s32 *, 4) = 0;
-    FIELD(arg0, s32 *, 8) = 0;
-    if (FIELD(arg0, u8 *, 0x31) != 0) {
-        u8 *snd;
+void func_80129BE8(Obj4C *arg0) {
+    void *pos = &arg0->pos;
+    void *box = &arg0->unk30;
+    Obj14 *list;
+    arg0->vel.x += arg0->accel.x;
+    arg0->vel.y += arg0->accel.y;
+    arg0->vel.z += arg0->accel.z;
+    arg0->pos.x += arg0->vel.x >> 0xC;
+    arg0->pos.y += arg0->vel.y >> 0xC;
+    arg0->pos.z += arg0->vel.z >> 0xC;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+    if (arg0->unk31 != 0) {
+        ObjC_7 *snd;
         u32 rot;
         u32 yaw;
         u32 pitch;
@@ -242,46 +296,86 @@ void func_80129BE8(void *arg0) {
         pitch = rot & 0xFFFF;
         yaw = rot >> 0x10;
         snd = D_800A7C20;
-        if (FIELD(snd, s32 *, 8) == 0) {
-            func_8008B978(FIELD(snd, s16 *, 4), 1, 0xF, (s16) pitch, (s16) yaw, 0x1000);
+        if (snd->unk8 == 0) {
+            func_8008B978(snd->unk4, 1, 0xF, (s16) pitch, (s16) yaw, 0x1000);
         }
-        FIELD(arg0, s32 *, -0x10) = 0;
+        TASK(arg0)->update = 0;
         return;
     }
-    if (--FIELD(arg0, s32 *, 0x2C) < 0) {
-        FIELD(arg0, s32 *, -0x10) = 0;
+    if (--arg0->unk2C < 0) {
+        TASK(arg0)->update = 0;
         return;
     }
-    FIELD(arg0, u8 *, 0x31) = 0;
-    if (!(FIELD(arg0, u8 *, 0x32) & 2)) {
+    arg0->unk31 = 0;
+    if (!(arg0->unk32 & 2)) {
         list = D_800A7EF8;
-        FIELD(arg0, void **, 0x3C) = FIELD(list, void **, 0x10);
-        FIELD(list, void **, 0x10) = box;
+        arg0->unk3C = list->unk10;
+        list->unk10 = box;
     }
 }
 
-void func_80129D50(void *arg0) {
+void func_80129D50(Obj4C *arg0) {
     Vec3 sp10;
 
-    sp10.x = FIELD(arg0, s32 *, 0x18) + FIELD(arg0, s16 *, 0x24);
-    sp10.y = FIELD(arg0, s32 *, 0x1C) + FIELD(arg0, s16 *, 0x26);
-    sp10.z = FIELD(arg0, s32 *, 0x20) + FIELD(arg0, s16 *, 0x28);
-    func_800493BC(arg0 + 0x18, &sp10, 0x180, 0x2E4040C0);
+    sp10.x = arg0->pos.x + arg0->unk24;
+    sp10.y = arg0->pos.y + arg0->unk26;
+    sp10.z = arg0->pos.z + arg0->unk28;
+    func_800493BC(&arg0->pos, &sp10, 0x180, 0x2E4040C0);
 }
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80129DB0);
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80129F28);
+void func_80129F28(S6Obj_80129F28 *arg0) {
+    void *box;
+    Obj14 *list;
+    s32 temp_v0;
+    s32 temp_v0_2;
+    s32 temp_v1;
 
-void func_8012A0BC(void *arg0) {
+    if (arg0->unk5C == 0) {
+        if (arg0->unk25 == 1) {
+            func_80064F04((s32) arg0, arg0, (s32) D_80015A24, 0x34);
+            playSoundAtB(arg0, 2, (s32) (FIELD(&D_8009C018, s32 *, 0) + 3));
+            temp_v0 = (s32) FIELD(&D_8009C018, s32 *, 0) + 1;
+            FIELD(&D_8009C018, s32 *, 0) = temp_v0;
+            if (temp_v0 >= 3) {
+                FIELD(&D_8009C018, s32 *, 0) = 0;
+            }
+            arg0->unk5C = 1;
+        }
+        box = (u8 *) arg0 + 0x24;
+        arg0->unk25 = 0U;
+        if (!(arg0->unk26 & 2)) {
+            list = D_800A7EF8;
+            arg0->unk30 = list->unk10;
+            list->unk10 = (s32) box;
+        }
+    }
+    temp_v1 = arg0->unk4C;
+    if (arg0->unk50 < temp_v1) {
+        arg0->unk4C = (s32) (temp_v1 - arg0->unk54);
+        func_8007A030((s32) ((u8 *) arg0 + 0x40), (s32) (s16) arg0->unk4C, arg0->unk18, arg0->unk1C);
+    }
+    temp_v0_2 = arg0->unk58 - 1;
+    arg0->unk58 = temp_v0_2;
+    if (temp_v0_2 < 0) {
+        TASK(arg0)->update = 0;
+        return;
+    }
+    arg0->unk0 = (s32) (arg0->unk0 + arg0->unkC);
+    arg0->unk4 = (s32) (arg0->unk4 + arg0->unk10);
+    arg0->unk8 = (s32) (arg0->unk8 + arg0->unk14);
+}
+
+void func_8012A0BC(S6Obj_8012A0BC *arg0) {
     s32 temp_a3;
     s32 temp_s1;
     s32 temp_v0;
 
-    temp_s1 = arg0 + 0x40;
-    temp_a3 = (s32) FIELD(arg0, s32 *, 0x48) / 2;
+    temp_s1 = (u8 *) arg0 + 0x40;
+    temp_a3 = (s32) arg0->unk48 / 2;
     func_8005911C(D_80120D88, (s32) arg0, temp_s1, (temp_a3 << 0x10) | temp_a3);
-    temp_v0 = FIELD(arg0, s32 *, 0x48);
+    temp_v0 = arg0->unk48;
     func_8005911C(D_80120D90, (s32) arg0, temp_s1, (temp_v0 << 0x10) | temp_v0);
 }
 
@@ -291,36 +385,36 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012A310);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012AB80);
 
-void func_8012B078(void *arg0) {
+void func_8012B078(Obj50 *arg0) {
     s32 tmp;
 
-    FIELD(arg0, s8 *, 0x1D) = 0;
-    tmp = FIELD(arg0, s32 *, 0x40);
-    FIELD(D_800A7EFC, s32 *, 0x14) = (s32) (FIELD(D_800A7EFC, s32 *, 0x14) - (tmp - FIELD(arg0, s32 *, 0x4C)));
-    FIELD(arg0, s32 *, 0x44) = 0;
-    FIELD(arg0, s32 *, 0x40) = 0;
-    FIELD(arg0, s32 *, 0x48) = 0;
-    FIELD(arg0, s32 *, 0x4C) = 0;
-    FIELD(arg0, u8 *, 0x1E) = (u8) (FIELD(arg0, u8 *, 0x1E) | 2);
+    arg0->unk1D = 0;
+    tmp = arg0->unk40;
+    D_800A7EFC->unk14 = (s32) (D_800A7EFC->unk14 - (tmp - arg0->unk4C));
+    arg0->unk44 = 0;
+    arg0->unk40 = 0;
+    arg0->unk48 = 0;
+    arg0->unk4C = 0;
+    arg0->unk1E = (u8) (arg0->unk1E | 2);
 }
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012B0BC);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012B264);
 
-void func_8012B570(void *arg0) {
+void func_8012B570(S6Obj_8012B570 *arg0) {
     void *temp_s0;
 
-    func_8004B9D8(arg0 + 0x24, 0x10, *FIELD(arg0, s32 **, 0x24));
-    temp_s0 = arg0 + 0x18;
-    if (FIELD(arg0, s32 *, 0x54) >= -0xE) {
+    func_8004B9D8(&arg0->unk24, 0x10, *arg0->unk24);
+    temp_s0 = (u8 *) arg0 + 0x18;
+    if (arg0->unk54 >= -0xE) {
         func_8005D88C(temp_s0, 0x3A2080FF, 0x3A000000, 0x200);
         func_8005D88C(temp_s0, 0x3A2080FF, 0x3A000000, 0x100);
     }
 }
 
-void func_8012B5E8(void *arg0) {
-    func_8007A6BC(FIELD(arg0, s32 *, 0x2C));
+void func_8012B5E8(S6Obj_8012B5E8 *arg0) {
+    func_8007A6BC(arg0->unk2C);
 }
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012B60C);
@@ -329,13 +423,47 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012B85C);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012C0D4);
 
-void func_8012C36C(void *arg0) {
-    func_8007A6BC(FIELD(arg0, s32 *, 0x6C));
+void func_8012C36C(S6Obj_8012C36C *arg0) {
+    func_8007A6BC(arg0->unk6C);
 }
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012C390);
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012C4AC);
+void func_8012C4AC(S6Obj_8012C4AC *arg0) {
+    void *box;
+    Obj14 *list;
+    s32 temp_v0;
+    s32 temp_v0_2;
+
+    if ((arg0->unk40 == 0) && (arg0->unk21 == 1)) {
+        func_80064F04((s32) arg0, arg0, (s32) D_80015A24, 0x34);
+        playSoundAtB(arg0, 2, (s32) (D_8009C018 + 3));
+        temp_v0 = (s32) D_8009C018 + 1;
+        D_8009C018 = temp_v0;
+        if (temp_v0 >= 3) {
+            D_8009C018 = 0;
+        }
+        arg0->unk40 = 1;
+    }
+    temp_v0_2 = arg0->unk3C;
+    if (temp_v0_2 <= 0) {
+        TASK(arg0)->update = 0;
+        return;
+    }
+    arg0->unk3C = (s32) (temp_v0_2 - 1);
+    if (arg0->unk40 == 0) {
+        box = (u8 *) arg0 + 0x20;
+        arg0->unk21 = 0U;
+        if (!(arg0->unk22 & 2)) {
+            list = D_800A7EF8;
+            arg0->unk2C = list->unk10;
+            list->unk10 = (s32) box;
+        }
+    }
+    arg0->unk0 = (s32) (arg0->unk0 + arg0->unkC);
+    arg0->unk4 = (s32) (arg0->unk4 + arg0->unk10);
+    arg0->unk8 = (s32) (arg0->unk8 + arg0->unk14);
+}
 
 void func_8012C614(s32 arg0) {
     s32 temp_s1;
@@ -345,7 +473,71 @@ void func_8012C614(s32 arg0) {
     func_8005911C(D_80121074, arg0, temp_s1, 0x02000200);
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012C678);
+void func_8012C678(S6Obj_8012C678 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    void *temp_v1;
+
+    arg0->unk0 = (s32) (arg1 + 0x10);
+    arg0->unk4 = (s32) (arg2 + 0x10);
+    arg0->unk8 = (s32) (arg3 + 0x10);
+    temp_v1 = &arg0->unk68;
+    arg0->unkC = 1;
+    arg0->unkD = 0;
+    arg0->unkE = 0U;
+    arg0->unkF = 0;
+    arg0->unk10 = 0;
+    arg0->unk12 = 0;
+    arg0->unk14 = 0;
+    arg0->unk18 = 0;
+    arg0->unk1C = temp_v1;
+    arg0->unk20 = 0x800;
+    arg0->unk24 = 1;
+    arg0->unk28 = 4;
+    arg0->unk29 = 0;
+    arg0->unk2A = 0U;
+    arg0->unk2B = 0;
+    arg0->unk34 = 0;
+    arg0->unk38 = temp_v1;
+    arg0->unk3C = 0xA000;
+    arg0->unk40 = -0x424;
+    arg0->unk44 = 1;
+    arg0->unk50 = 0;
+    arg0->unk4C = 0;
+    arg0->unk54 = 0;
+    arg0->unk58 = 0;
+    arg0->unk60 = 1;
+    arg0->unkE = (u8) (arg0->unkE | 1);
+    arg0->unk48 = arg5;
+    arg0->unk64 = 1;
+    arg0->unk60 = 0;
+    arg0->unk68 = 0;
+    arg0->unk6C = 0;
+    arg0->unk70 = 0;
+    arg0->unk74 = 0;
+    arg0->unk78 = 0;
+    arg0->unk7C = 0;
+    arg0->unk80 = 0;
+    arg0->unk84 = 0;
+    arg0->unk88 = 0;
+    arg0->unk8C = 0;
+    arg0->unk90 = 0;
+    arg0->unk94 = 0;
+    arg0->unk98 = 0x1000;
+    arg0->unk9C = 0;
+    arg0->unkA0 = 0x1000;
+    arg0->unkA4 = 0;
+    arg0->unkA8 = 0x1000;
+    arg0->unkAC = 0;
+    arg0->unkB0 = 0;
+    arg0->unkB4 = 0;
+    arg0->unkB8 = 0xFA;
+    arg0->unkBC = 0;
+    arg0->unkC0 = 0;
+    arg0->unkC4 = 0;
+    arg0->unkC8 = arg4;
+    arg0->unkCC = 1;
+    arg0->unkD0 = 1;
+    arg0->unk2A = (u8) (arg0->unk2A | 1);
+}
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012C7B4);
 
@@ -369,20 +561,29 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80133078);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_801337E0);
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8013386C);
+void func_8013386C(void *arg0) {
+    Obj14_6 *ptr;
 
-void func_801338E4(void *arg0) {
+    if (isLinked(arg0 + 0x724)) {
+        func_8003B7D8(arg0 + 0x724);
+    }
+    ptr = D_800A7DC0;
+    ptr->unk10 = 0;
+    ptr->unk4 |= 2;
+}
+
+void func_801338E4(S6Obj_801338E4 *arg0) {
     s32 temp_v0;
 
-    temp_v0 = FIELD(arg0, s32 *, 0xD34) - 1;
-    FIELD(arg0, s32 *, 0xD34) = temp_v0;
+    temp_v0 = arg0->unkD34 - 1;
+    arg0->unkD34 = temp_v0;
     if (temp_v0 == 1) {
-        FIELD(arg0, s32 *, 0x7D4) = 1;
-        FIELD(arg0, s32 *, 0x7D8) = 0;
+        arg0->unk7D4 = 1;
+        arg0->unk7D8 = 0;
     }
-    if (FIELD(arg0, s32 *, 0xD34) == 0) {
-        FIELD(arg0, s32 *, 0xD4C) = 1;
-        FIELD(arg0, s16 *, 0x72C) = 1;
+    if (arg0->unkD34 == 0) {
+        arg0->unkD4C = 1;
+        arg0->unk72C = 1;
     }
 }
 
@@ -394,16 +595,16 @@ s32 func_80133928(s32 arg0) {
     return arg0 + 0x1BC;
 }
 
-s32 func_80133930(void *arg0) {
-    return FIELD(arg0, s32 *, 0x7D4) == 1;
+s32 func_80133930(S6Obj_80133930 *arg0) {
+    return arg0->unk7D4 == 1;
 }
 
-void func_80133944(void *arg0) {
-    FIELD(arg0, s32 *, 0xD4C) = 1;
+void func_80133944(S6Obj_80133944 *arg0) {
+    arg0->unkD4C = 1;
 }
 
-s32 func_80133950(void *arg0) {
-    return FIELD(arg0, s32 *, 0xD50);
+s32 func_80133950(S6Obj_80133950 *arg0) {
+    return arg0->unkD50;
 }
 
 void func_8013395C(void *arg0) {
@@ -574,10 +775,10 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8013A938);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8013AAB0);
 
-void func_8013ACAC(void *arg0) {
-    func_8004B9D8(arg0 + 0x18, 0x40, *FIELD(arg0, s32 **, 0x18));
+void func_8013ACAC(S6Obj_8013ACAC *arg0) {
+    func_8004B9D8(&arg0->unk18, 0x40, *arg0->unk18);
 }
 
-void func_8013ACD8(void *arg0) {
-    func_8007A6BC(FIELD(arg0, s32 *, 0x20));
+void func_8013ACD8(S6Obj_8013ACD8 *arg0) {
+    func_8007A6BC(arg0->unk20);
 }

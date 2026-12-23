@@ -12,10 +12,10 @@ INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80122120);
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_801224F4);
 
-void func_8012275C(void *arg0) {
-    if ((FIELD(D_8009C064, s32 *, 0x3C) + 0x10000) >= FIELD(arg0, s32 *, 8)) {
-        func_8004B9D8(arg0 + 0x158, 0x18, *FIELD(arg0, s32 **, 0x158));
-        func_8004B9D8(arg0 + 0x16C, 0x14, *FIELD(arg0, s32 **, 0x16C));
+void func_8012275C(Obj170 *arg0) {
+    if ((FIELD(D_8009C064, s32 *, 0x3C) + 0x10000) >= arg0->unk8) {
+        func_8004B9D8(&arg0->unk158, 0x18, *arg0->unk158);
+        func_8004B9D8(&arg0->unk16C, 0x14, *arg0->unk16C);
     }
 }
 
@@ -24,23 +24,23 @@ void func_801227C8(void *arg0) {
     u32 temp_a0;
     u32 temp_v1_2;
     u32 temp_v1_3;
-    void *temp_a1;
+    Obj10_2 *temp_a1;
     void *temp_t2;
 
-    temp_t2 = func_8007A198(arg0, 0x40C, (s32) func_80123190, (s32) func_801228CC, 0);
+    temp_t2 = func_8007A198(arg0, 0x40C, func_80123190, func_801228CC, 0);
     var_a2 = 0;
     do {
         temp_a0 = nextRandom();
         temp_a1 = (void *) ((var_a2 * 0x10) + (s32) temp_t2);
-        temp_a1 = temp_a1 + 0xC;
+        temp_a1 = &temp_a1->unkC;
         var_a2 += 1;
-        FIELD(temp_a1, s32 *, 8) = 0;
-        FIELD(temp_a1, s32 *, 0xC) = 1;
+        temp_a1->unk8 = 0;
+        temp_a1->unkC = 1;
         temp_v1_2 = nextRandom();
-        FIELD(temp_a1, s16 *, 0) = (s16) ((u32) ((temp_a0 >> 0x10) * 3) >> 4);
-        FIELD(temp_a1, s16 *, 2) = (s16) ((u32) ((temp_v1_2 >> 0x10) * 3) >> 4);
+        temp_a1->unk0 = (s16) ((u32) ((temp_a0 >> 0x10) * 3) >> 4);
+        temp_a1->unk2 = (s16) ((u32) ((temp_v1_2 >> 0x10) * 3) >> 4);
         temp_v1_3 = nextRandom();
-        FIELD(temp_a1, s16 *, 4) = (s16) ((u32) ((temp_v1_3 >> 0x10) * 3) >> 4);
+        temp_a1->unk4 = (s16) ((u32) ((temp_v1_3 >> 0x10) * 3) >> 4);
     } while (var_a2 < 0x40);
 }
 
@@ -55,9 +55,9 @@ INCLUDE_ASM("asm/s5/nonmatchings/s5", func_801233E4);
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80123638);
 
-void func_80123890(void *arg0) {
-    func_8007A6BC(FIELD(arg0, s32 *, 0x2C));
-    func_8007A6BC(FIELD(arg0, s32 *, 0x28));
+void func_80123890(Obj30 *arg0) {
+    func_8007A6BC(arg0->unk2C);
+    func_8007A6BC(arg0->unk28);
 }
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_801238C8);
@@ -78,7 +78,29 @@ INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80124D58);
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80125140);
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_801261E8);
+void func_801261E8(S5Obj_801261E8 *arg0) {
+    s32 temp_v1;
+
+    temp_v1 = arg0->unk624;
+    switch (temp_v1) {
+    case 0:
+        arg0->unk624 = 1;
+    case 1:
+        if (FIELD(D_8009C064, s32 *, 0x3C) > (arg0->unk20 + 0x1000)) {
+            func_8003ACC8();
+            arg0->unk624 = (s32) (arg0->unk624 + 1);
+            return;
+        }
+        return;
+    case 2:
+        if (FIELD(D_8009C064, s32 *, 0x3C) > (arg0->unk20 + 0x8000)) {
+            arg0->unk620 = 1;
+            arg0->unk624 = 0;
+            arg0->unk63C = 1;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_801262B0);
 
@@ -104,17 +126,17 @@ void func_80128A44(void) {
     D_80132980 = 0;
 }
 
-void func_80128A50(void *arg0) {
+void func_80128A50(S5Obj_80128A50 *arg0) {
     s32 temp_v1;
 
-    temp_v1 = FIELD(arg0, s32 *, 0xCC);
+    temp_v1 = arg0->unkCC;
     switch (temp_v1) {
     case 0:
-        FIELD(arg0, s32 *, 0xCC) = 1;
+        arg0->unkCC = 1;
     case 1:
-        if (FIELD(arg0, s32 *, 0x20) < FIELD(D_8009C064, s32 *, 0x3C)) {
-            FIELD(arg0, s32 *, 0xC8) = 1;
-            FIELD(arg0, s32 *, 0xCC) = 0;
+        if (arg0->unk20 < FIELD(D_8009C064, s32 *, 0x3C)) {
+            arg0->unkC8 = 1;
+            arg0->unkCC = 0;
             return;
         }
         return;
@@ -135,11 +157,11 @@ void func_80128ABC(void) {
     }
 }
 
-void func_80128AF0(void *arg0) {
+void func_80128AF0(S5Obj_80128AF0 *arg0) {
     s32 temp_v0;
 
-    func_8007A6BC(FIELD(arg0, s32 *, 0xBC));
-    if (FIELD(arg0, s32 *, 0x30) < 0) {
+    func_8007A6BC(arg0->unkBC);
+    if (arg0->unk30 < 0) {
         temp_v0 = D_80132980 - 1;
         D_80132980 = temp_v0;
         if (temp_v0 <= 0) {
@@ -166,29 +188,29 @@ INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012A014);
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012A46C);
 
-void func_8012A594(void *arg0, s32 arg1) {
-    FIELD(arg0, s32 *, 0) = arg1;
-    FIELD(arg0, s32 *, 0x10) = 1;
-    FIELD(arg0, s32 *, 4) = 0;
-    FIELD(arg0, s32 *, 8) = 0;
-    FIELD(arg0, s32 *, 0xC) = 0;
+void func_8012A594(Obj14_2 *arg0, s32 arg1) {
+    arg0->unk0 = arg1;
+    arg0->unk10 = 1;
+    arg0->unk4 = 0;
+    arg0->unk8 = 0;
+    arg0->unkC = 0;
 }
 
-void func_8012A5B0(void *arg0) {
-    FIELD(arg0, s32 *, 0) = 0;
-    FIELD(arg0, s32 *, 0x10) = 0;
+void func_8012A5B0(S5Obj_8012A5B0 *arg0) {
+    arg0->unk0 = 0;
+    arg0->unk10 = 0;
 }
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012A5BC);
 
-void func_8012A64C(void *arg0) {
+void func_8012A64C(Obj14_3 *arg0) {
     s32 temp_a3;
 
-    if (FIELD(arg0, s32 *, 0x10) != 0) {
-        temp_a3 = FIELD(arg0, s32 *, 0xC);
+    if (arg0->unk10 != 0) {
+        temp_a3 = arg0->unkC;
         if (temp_a3 > 0) {
-            func_8005D88C(FIELD(arg0, void **, 0), 0x3A80C0FF, 0x3A000000, temp_a3);
-            func_8005D88C(FIELD(arg0, void **, 0), 0x3A80C0FF, 0x3A000000, FIELD(arg0, s32 *, 0xC));
+            func_8005D88C(arg0->unk0, 0x3A80C0FF, 0x3A000000, temp_a3);
+            func_8005D88C(arg0->unk0, 0x3A80C0FF, 0x3A000000, arg0->unkC);
         }
     }
 }
@@ -196,21 +218,26 @@ void func_8012A64C(void *arg0) {
 void func_8012A6B4(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 temp_a3;
     u32 temp_v0_2;
-    void *temp_v0;
+    S5Obj_8012A780 *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, 0x14, (s32) func_8012A780, (s32) func_8012A788, 0);
-    FIELD(temp_v0, s32 *, 0) = arg1;
+    temp_v0 = func_8007A198(arg0, sizeof(S5Obj_8012A780), func_8012A780, func_8012A788, 0);
+    temp_v0->unk0 = arg1;
     temp_a3 = nextRandom();
-    FIELD(temp_v0, s32 *, 4) = arg2;
-    FIELD(temp_v0, s32 *, 8) = arg3;
+    temp_v0->unk4 = arg2;
+    temp_v0->unk8 = arg3;
     temp_v0_2 = nextRandom();
-    func_8007A030(temp_v0 + 0xC, 0x2000, ((temp_a3 >> 0x10) << 0xF) + 0xC0000000, (temp_v0_2 >> 0x10) << 0x10);
+    func_8007A030((u8 *) temp_v0 + 0xC, 0x2000, ((temp_a3 >> 0x10) << 0xF) + 0xC0000000, (temp_v0_2 >> 0x10) << 0x10);
 }
 
 void func_8012A780(void) {
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012A788);
+void func_8012A788(S5Obj_8012A780 *arg0) {
+    SVec4 sp10;
+
+    func_80079F98(&sp10, (u8 *) arg0 + 0xC, arg0->unk8);
+    func_80058558(arg0->unk0, arg0->unk4, &sp10, 0x04000100);
+}
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012A7D0);
 
@@ -218,8 +245,8 @@ INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012AA00);
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012AE7C);
 
-void func_8012B114(void *arg0) {
-    func_8007A6BC(FIELD(arg0, s32 *, 0x70));
+void func_8012B114(S5Obj_8012B114 *arg0) {
+    func_8007A6BC(arg0->unk70);
 }
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012B138);
@@ -228,9 +255,58 @@ INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012B248);
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012B38C);
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012BAD8);
+void func_8012BAD8(void *arg0, Vec3 *arg1) {
+    S5Obj_8012BB7C *temp_v0;
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012BB7C);
+    temp_v0 = func_8007A104(arg0, sizeof(S5Obj_8012BB7C), func_8012BB7C, func_8012BC48, 0);
+    temp_v0->unk0 = arg1->x;
+    temp_v0->unk4 = arg1->y;
+    temp_v0->unk8 = arg1->z;
+    temp_v0->unkC = 1;
+    temp_v0->unk10 = 0x32;
+    temp_v0->unk20 = 0x400;
+    temp_v0->unk24 = 1;
+    temp_v0->unkD = 0;
+    temp_v0->unkE = 0;
+    temp_v0->unkF = 0;
+    temp_v0->unk12 = 0;
+    temp_v0->unk14 = 0;
+    temp_v0->unk18 = 0;
+    temp_v0->unk1C = temp_v0;
+    temp_v0->unk28 = 0x78;
+    temp_v0->unk2C = 0;
+}
+
+void func_8012BB7C(S5Obj_8012BB7C *arg0) {
+    s32 temp_v0;
+    u8 temp_s1;
+    void *box;
+    Obj14 *list;
+
+    if (arg0->unk2C == 0) {
+        temp_s1 = arg0->unkD;
+        if (temp_s1 == 1) {
+            func_80064F04((s32) arg0, arg0, (s32) D_80015A24, 0x34);
+            arg0->unk2C = (s32) temp_s1;
+        }
+    }
+    temp_v0 = arg0->unk28;
+    if (temp_v0 <= 0) {
+        TASK(arg0)->update = 0;
+        return;
+    }
+    arg0->unk28 = (s32) (temp_v0 - 1);
+    if (arg0->unk2C == 0) {
+        box = (&arg0->unkC);
+        arg0->unkD = 0;
+        if (!(arg0->unkE & 2)) {
+            list = D_800A7EF8;
+            arg0->unk18 = list->unk10;
+            list->unk10 = (s32) box;
+        }
+    }
+    arg0->unk8 += 0x400 + D_8009C030->unk4C;
+}
 
 void func_8012BC48(s32 arg0) {
     s32 tmp;
@@ -275,11 +351,11 @@ s32 func_80131B5C(void) {
 }
 
 void func_80131B6C(s32 arg0) {
-    FIELD(D_80132984, s32 *, 0x730) = (s32) (FIELD(D_80132984, s32 *, 0x730) + arg0);
+    D_80132984->unk730 = (s32) (D_80132984->unk730 + arg0);
 }
 
 s32 func_80131B8C(void) {
-    return FIELD(D_80132984, s32 *, 0x734);
+    return D_80132984->unk734;
 }
 
 void func_80131BA4(void *arg0) {
@@ -419,23 +495,23 @@ void func_801320C0(void *arg0) {
 }
 
 void func_80132164(void) {
-    FIELD(D_8009C030, s32 *, 0x4C) = (s32) (FIELD(D_8009C030, s32 *, 0x4C) + 0x100);
+    D_8009C030->unk4C = (s32) (D_8009C030->unk4C + 0x100);
 }
 
 void func_80132184(void) {
     if (D_800A7C34 != 0) {
-        FIELD(D_8009C030, s32 *, 0x4C) = (s32) (FIELD(D_8009C030, s32 *, 0x4C) + 0x200);
+        D_8009C030->unk4C = (s32) (D_8009C030->unk4C + 0x200);
         return;
     }
-    FIELD(D_8009C030, s32 *, 0x4C) = (s32) (FIELD(D_8009C030, s32 *, 0x4C) + 0x100);
+    D_8009C030->unk4C = (s32) (D_8009C030->unk4C + 0x100);
 }
 
 void func_801321D0(void) {
     if (D_800A7C34 != 0) {
-        FIELD(D_8009C030, s32 *, 0x4C) = (s32) (FIELD(D_8009C030, s32 *, 0x4C) - 0x200);
+        D_8009C030->unk4C = (s32) (D_8009C030->unk4C - 0x200);
         return;
     }
-    FIELD(D_8009C030, s32 *, 0x4C) = (s32) (FIELD(D_8009C030, s32 *, 0x4C) - 0x100);
+    D_8009C030->unk4C = (s32) (D_8009C030->unk4C - 0x100);
 }
 
 void func_8013221C(void *arg0) {
@@ -496,7 +572,33 @@ void func_8013256C(void *arg0) {
     func_8012C088(arg0);
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8013258C);
+void func_8013258C(void *arg0) {
+    void *temp_s1;
+    S5Obj_80132668 *temp_v0;
+
+    temp_v0 = func_8007A198(arg0, sizeof(S5Obj_80132668), func_80132668, func_801328E8, 0);
+    temp_s1 = (u8 *) temp_v0 + 0x14;
+    func_8007129C(temp_s1, (s32) D_80121D80, 0x12, (s32) D_80121EA0, 0x74);
+    temp_v0->unk0 = 3;
+    temp_v0->unk24 = D_80121C1C;
+    temp_v0->unk1 = 0;
+    temp_v0->unk2 = 0;
+    temp_v0->unk3 = 0;
+    temp_v0->unk4 = 0;
+    temp_v0->unk6 = 0;
+    temp_v0->unk8 = 0;
+    temp_v0->unkC = 0;
+    temp_v0->unk10 = temp_s1;
+    temp_v0->unk28 = 1;
+    temp_v0->unk2C = (s32) FIELD(temp_v0->unk24, s32 *, 4);
+    temp_v0->unk30 = 0;
+    temp_v0->unk34 = 0;
+    temp_v0->unk38 = 0;
+    temp_v0->unk3C = 0;
+    D_8009C030->unk4C = 0x300;
+    D_8009C030->unk48 = temp_s1;
+    func_8003AB8C();
+}
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80132668);
 

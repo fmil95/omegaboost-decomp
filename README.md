@@ -31,13 +31,26 @@ Override the compiler with `make GCC_VERSION=2.7.2`.
 
 ## PsyQ SDK version
 
-The EXE links **PsyQ Release 4.4** libraries:
+The EXE links **PsyQ Release 4.4** libraries, with the patched libcd/libds 4.3.1 (July 1998) that ship
+in that SDK's `lib/patches`:
 
 - `printver` (ships in the SDK's `lib/`) reports `4.4.0.0` for libapi, libcd, libds, libetc, libgpu,
   libgte, libpad, libmcrd, libcard and libpress. libc has no version tag.
 - `make psyq-version PSYQ_LIBS="sdk43/lib sdk44/lib ..."` (`tools/psyq_fingerprint.py`) compares
   every library object's `.text` against the EXE with relocations masked. Large objects (`LIBMCRD`,
   `libgpu:SYS`, the libpad objects) match only 4.4 exactly, while `libcard`/`libcd` rule out 4.5.
+
+### Library split
+
+`tools/psyq_identify.py` finds every SDK object linked into a binary, and `tools/gen_psyq_split.py`
+writes the result between the `psyq begin/end` markers of `config/scus_944.49.yaml` and
+`config/symbol_addrs.txt`. Library code is one asm segment per object (`asm/psyq/<lib>/<object>.s`)
+with Sony's function names, and isn't meant to be decompiled.
+
+- Main EXE: 113 SDK objects, contiguous from 0x8007C724 to the end of `.text`.
+- The exception is a 30 KB sound driver at 0x80084704 - 0x8008BE34 (`src/sound.c`, 93 functions). It
+  sits in the middle of the libraries but matches no SDK object we could compare it with.
+- Overlays: none of the 25 contains library code; they call the copies in the main EXE.
 
 `include/common.h` pulls in the SDK through `include/psyq.h`. Use `make PSYQ_DIR=...` to point the
 build at a different SDK include folder.
@@ -47,7 +60,8 @@ build at a different SDK include folder.
 | VRAM                    | File offset | Contents |
 |-------------------------|-------------|----------|
 | 0x80010000 – 0x800243E4 | 0x800       | .rodata |
-| 0x800243E4 – 0x80096A24 | 0x14BE4     | .text (`src/main.c`, ~1150 functions) |
+| 0x800243E4 – 0x8007C724 | 0x14BE4     | .text, game code (`src/main.c`) |
+| 0x8007C724 – 0x80096A24 | 0x6CF24     | .text, PsyQ libraries + sound driver (`src/sound.c`) |
 | 0x80096A24 – 0x8009C008 | 0x87224     | .data / .sdata (`_gp = 0x8009B2D4`) |
 | 0x8009C008 – 0x80120800 | 0x8C808     | zero-filled image; .sbss/.bss cleared by crt0 up to 0x801164F8 |
 
@@ -74,9 +88,13 @@ make diff OVL=s1 FUNC=func_80126D04   # diff an overlay function
 
 ### Overlay code conventions
 
-- `include/overlay.h`: `FIELD(ptr, type *, offset)` for structs whose layout isn't known yet, plus
+- `include/overlay.h`: `FIELD(ptr, type *, offset)` for the few places still without a struct, plus
   small shared types and the game's inline helpers: `setMainTask()`, `nextRandom()`, the matrix
   stack (`pushTranslate()`, `rotateMatrix()`, `popMatrix()`) and `addPrimFast()`.
+- `include/objects.h`: the `Task` header (0x18 bytes) that precedes every game object, `TASK(data)` to
+  reach it, and object types shared by several overlays. Overlay-specific object types are in that
+  overlay's header. Layouts come from how the matched code accesses them, so unknown gaps are `padNN`.
+- `include/inlines.h`: helpers the game inlined everywhere (`playSound()` and friends, `isLinked()`).
 - `include/gte.h`: the PsyQ `gte_*` macros the game uses, with real opcodes instead of the
   placeholders that Sony's DMPSX tool patched, so DMPSX isn't needed.
 - `include/main_syms.h`: main EXE functions and globals the overlays use. Types are inferred from
@@ -86,6 +104,8 @@ make diff OVL=s1 FUNC=func_80126D04   # diff an overlay function
   code, so one match can be reused for every copy.
 
 ## Workflow
+
+Asm for functions still to do is in `asm/**/nonmatchings/`; matched ones stay in `asm/**/matchings/`.
 
 ```bash
 make diff FUNC=func_80024CDC      # or: .venv/bin/python tools/asm-differ/diff.py -mw func_XXXXXXXX

@@ -9,70 +9,104 @@ void func_80121A90(void) {
 }
 
 void func_80121AF0(void *arg0) {
-    void *temp_v0;
+    Obj24 *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, 0x24, (s32) func_80121B54, (s32) func_80121B84, 0);
-    FIELD(temp_v0, s32 *, 0x1C) = 0x1B80;
-    FIELD(temp_v0, s32 *, 0x20) = 0x2300;
-    FIELD(temp_v0, s32 *, 0) = 0;
-    FIELD(temp_v0, s32 *, 4) = 0;
-    FIELD(temp_v0, s32 *, 8) = 0;
-    FIELD(temp_v0, s32 *, 0xC) = 0;
-    FIELD(temp_v0, s32 *, 0x10) = 0;
-    FIELD(temp_v0, s32 *, 0x14) = 0;
-    FIELD(temp_v0, s32 *, 0x18) = 0xA000;
+    temp_v0 = func_8007A198(arg0, sizeof(Obj24), func_80121B54, func_80121B84, 0);
+    temp_v0->unk1C = 0x1B80;
+    temp_v0->unk20 = 0x2300;
+    temp_v0->unk0 = 0;
+    temp_v0->unk4 = 0;
+    temp_v0->unk8 = 0;
+    temp_v0->unkC = 0;
+    temp_v0->unk10 = 0;
+    temp_v0->unk14 = 0;
+    temp_v0->unk18 = 0xA000;
 }
 
-void func_80121B54(void *arg0) {
+void func_80121B54(Obj24 *arg0) {
     s32 temp_a1;
 
-    temp_a1 = FIELD(arg0, s32 *, 0x18);
-    FIELD(arg0, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) + 0x1B4E81);
+    temp_a1 = arg0->unk18;
+    arg0->unk8 = (s32) (arg0->unk8 + 0x1B4E81);
     if (temp_a1 >= 0x3C01) {
-        FIELD(arg0, s32 *, 0x18) = (s32) (temp_a1 - 0xF);
+        arg0->unk18 = (s32) (temp_a1 - 0xF);
     }
 }
 
-void func_80121B84(void *arg0) {
+void func_80121B84(Obj24 *arg0) {
     s32 temp_s2;
 
-    temp_s2 = arg0 + 0x10;
-    func_8006F448(D_8009C03C + 0x16710, temp_s2, arg0 + 4, 0x8000);
+    temp_s2 = &arg0->unk10;
+    func_8006F448(D_8009C03C + 0x16710, temp_s2, &arg0->unk4, 0x8000);
     func_8006F448(D_8009C03C + 0x148B4, 0, 0, 0);
-    func_80121C0C(temp_s2, FIELD(arg0, s32 *, 0x1C), FIELD(arg0, s32 *, 0x20));
+    func_80121C0C(temp_s2, arg0->unk1C, arg0->unk20);
 }
 
 INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80121C0C);
 
-INCLUDE_ASM("asm/u2/nonmatchings/u2", func_801223F8);
+void func_801223F8(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+    s32 temp_a0;
+    s32 temp_a1;
+    s32 temp_v1;
+    Obj4C *temp_v0;
 
-void func_80122508(void *arg0) {
-    void *pos = arg0 + 0x18;
-    void *box = arg0 + 0x30;
-    u8 *list;
-    FIELD(arg0, s32 *, 0xC) += FIELD(arg0, s32 *, 0);
-    FIELD(arg0, s32 *, 0x10) += FIELD(arg0, s32 *, 4);
-    FIELD(arg0, s32 *, 0x14) += FIELD(arg0, s32 *, 8);
-    FIELD(arg0, s32 *, 0x18) += FIELD(arg0, s32 *, 0xC) >> 0xC;
-    FIELD(arg0, s32 *, 0x1C) += FIELD(arg0, s32 *, 0x10) >> 0xC;
-    FIELD(arg0, s32 *, 0x20) += FIELD(arg0, s32 *, 0x14) >> 0xC;
-    FIELD(arg0, s32 *, 0) = 0;
-    FIELD(arg0, s32 *, 4) = 0;
-    FIELD(arg0, s32 *, 8) = 0;
-    if (FIELD(arg0, u8 *, 0x31) != 0) {
+    temp_v0 = func_8007A104(arg0, sizeof(Obj4C), func_80122508, func_80122610, 0);
+    temp_v0->unk30 = 1;
+    temp_v0->unk34 = 0xF;
+    temp_v0->unk40 = (void *) (&temp_v0->pos);
+    temp_v0->unk44 = 0x200;
+    temp_v0->unk31 = 0;
+    temp_v0->unk32 = 0;
+    temp_v0->unk33 = 0;
+    temp_v0->unk36 = 0;
+    temp_v0->unk38 = 0;
+    temp_v0->unk3C = 0;
+    temp_v0->unk48 = 1;
+    temp_v0->accel.x = 0;
+    temp_v0->accel.y = 0;
+    temp_v0->accel.z = 0;
+    temp_v0->vel.x = 0;
+    temp_v0->vel.y = 0;
+    temp_v0->vel.z = 0;
+    temp_v0->pos.x = arg1->x;
+    temp_v0->pos.y = arg1->y;
+    temp_v0->pos.z = arg1->z;
+    temp_v0->vel.x = arg2->x;
+    temp_v0->vel.y = arg2->y;
+    temp_v0->vel.z = arg2->z;
+    temp_v0->unk24 = (s16) -(temp_v0->vel.x >> 0xB);
+    temp_v0->unk26 = (s16) -(temp_v0->vel.y >> 0xB);
+    temp_v0->unk28 = (s16) -(temp_v0->vel.z >> 0xB);
+    temp_v0->unk2C = 0x5A;
+}
+
+void func_80122508(Obj4C *arg0) {
+    void *pos = &arg0->pos;
+    void *box = &arg0->unk30;
+    Obj14 *list;
+    arg0->vel.x += arg0->accel.x;
+    arg0->vel.y += arg0->accel.y;
+    arg0->vel.z += arg0->accel.z;
+    arg0->pos.x += arg0->vel.x >> 0xC;
+    arg0->pos.y += arg0->vel.y >> 0xC;
+    arg0->pos.z += arg0->vel.z >> 0xC;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+    if (arg0->unk31 != 0) {
         func_800735E0(arg0, pos, D_80120890);
-        FIELD(arg0, s32 *, -0x10) = 0;
+        TASK(arg0)->update = 0;
         return;
     }
-    if (--FIELD(arg0, s32 *, 0x2C) < 0) {
-        FIELD(arg0, s32 *, -0x10) = 0;
+    if (--arg0->unk2C < 0) {
+        TASK(arg0)->update = 0;
         return;
     }
-    FIELD(arg0, u8 *, 0x31) = 0;
-    if (!(FIELD(arg0, u8 *, 0x32) & 2)) {
+    arg0->unk31 = 0;
+    if (!(arg0->unk32 & 2)) {
         list = D_800A7EF8;
-        FIELD(arg0, void **, 0x3C) = FIELD(list, void **, 0x10);
-        FIELD(list, void **, 0x10) = box;
+        arg0->unk3C = list->unk10;
+        list->unk10 = box;
     }
 }
 

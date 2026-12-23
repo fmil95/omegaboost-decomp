@@ -5,6 +5,11 @@
 #   make s1 title ... build individual overlays (lower-case name of the .BIN)
 #   make split        (re)run splat for the main EXE and every overlay
 
+# Compile errors happen in the middle of a pipeline; without pipefail make would not notice them.
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -c
+.DELETE_ON_ERROR:
+
 BUILD_DIR   := build
 
 # ---- Tools ----
@@ -18,7 +23,8 @@ PYTHON      := .venv/bin/python
 GCC_VERSION ?= 2.8.1
 CC1         := tools/gcc-$(GCC_VERSION)/cc1
 MASPSX      := $(PYTHON) tools/maspsx/maspsx.py
-SPLAT       := $(PYTHON) -m splat split
+# --disassemble-all also writes the asm of matched functions (asm/**/matchings), for reference only
+SPLAT       := $(PYTHON) -m splat split --disassemble-all
 
 # ---- PsyQ SDK (user-supplied, see include/psyq/README.md) ----
 PSYQ_DIR    ?= include/psyq
@@ -53,7 +59,7 @@ MAIN_EXE    := $(BUILD_DIR)/SCUS_944.49
 MAIN_ELF    := $(BUILD_DIR)/scus_944.49.elf
 MAIN_LD     := $(BUILD_DIR)/scus_944.49.ld
 MAIN_C      := $(filter-out $(OVERLAYS:%=src/%/%),$(shell find src -name '*.c' 2>/dev/null))
-MAIN_S      := $(filter-out $(OVERLAYS:%=asm/%/%) asm/nonmatchings/%,$(shell find asm -name '*.s' 2>/dev/null))
+MAIN_S      := $(filter-out $(OVERLAYS:%=asm/%/%) asm/nonmatchings/% asm/matchings/%,$(shell find asm -name '*.s' 2>/dev/null))
 MAIN_BIN    := $(shell find assets -name '*.bin' 2>/dev/null)
 MAIN_O      := $(MAIN_C:%.c=$(BUILD_DIR)/%.c.o) $(MAIN_S:%.s=$(BUILD_DIR)/%.s.o) \
                $(MAIN_BIN:%.bin=$(BUILD_DIR)/%.bin.o)
@@ -79,7 +85,7 @@ $(MAIN_ELF): $(MAIN_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt
 # ---- Overlays (all load at 0x80120000) ----
 define OVERLAY_template
 $(1)_C   := $$(shell find src/$(1) -name '*.c' 2>/dev/null)
-$(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null)
+$(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/*matchings/*' 2>/dev/null)
 $(1)_O   := $$($(1)_C:%.c=$(BUILD_DIR)/%.c.o) $$($(1)_S:%.s=$(BUILD_DIR)/%.s.o)
 $(1)_BIN := $(BUILD_DIR)/$(call ovl_bin,$(1))
 

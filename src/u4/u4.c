@@ -42,27 +42,27 @@ INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80125434);
 
 INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80125ADC);
 
-void func_80126254(void *arg0, void *arg1) {
+void func_80126254(void *arg0, Vec3 *arg1) {
     u32 temp_v1;
-    void *temp_v0;
+    Obj14_4 *temp_v0;
 
-    temp_v0 = func_8007A104(arg0, 0x14, (s32) func_801262E8, (s32) func_80125ADC, 0);
-    FIELD(temp_v0, s32 *, 0) = (s32) FIELD(arg1, s32 *, 0);
-    FIELD(temp_v0, s32 *, 4) = (s32) FIELD(arg1, s32 *, 4);
-    FIELD(temp_v0, s32 *, 8) = (s32) FIELD(arg1, s32 *, 8);
-    FIELD(temp_v0, s32 *, 4) = 0;
-    FIELD(temp_v0, s32 *, 0xC) = 0;
+    temp_v0 = func_8007A104(arg0, sizeof(Obj14_4), func_801262E8, func_80125ADC, 0);
+    temp_v0->unk0 = arg1->x;
+    temp_v0->unk4 = arg1->y;
+    temp_v0->unk8 = arg1->z;
+    temp_v0->unk4 = 0;
+    temp_v0->unkC = 0;
     temp_v1 = nextRandom();
-    FIELD(temp_v0, u32 *, 0x10) = (u32) (temp_v1 >> 0x1E);
+    temp_v0->unk10 = (u32) (temp_v1 >> 0x1E);
 }
 
-void func_801262E8(void *arg0) {
+void func_801262E8(Obj14_4 *arg0) {
     s32 temp_v0;
 
-    temp_v0 = FIELD(arg0, s32 *, 0xC) + 1;
-    FIELD(arg0, s32 *, 0xC) = temp_v0;
+    temp_v0 = arg0->unkC + 1;
+    arg0->unkC = temp_v0;
     if (temp_v0 >= 0x18) {
-        FIELD(arg0, s32 *, -0x10) = 0;
+        TASK(arg0)->update = 0;
     }
 }
 
@@ -93,12 +93,12 @@ void func_80126F6C(void) {
     func_80074B90(0x60000000);
 }
 
-void func_80126FA4(void *arg0, void *arg1) {
+void func_80126FA4(void *arg0, ObjC_9 *arg1) {
     Vec3 sp10;
 
-    sp10.x = FIELD(arg1, s32 *, 0);
+    sp10.x = arg1->unk0;
     sp10.y = 0;
-    sp10.z = FIELD(arg1, s32 *, 8);
+    sp10.z = arg1->unk8;
     func_80073720(arg0, &sp10, D_801210F0);
 }
 
