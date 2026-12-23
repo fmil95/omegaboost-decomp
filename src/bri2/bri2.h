@@ -421,5 +421,46 @@ void func_80129E18(void *arg0, s32 arg1);
 void func_80129E78(void *arg0);
 s32 func_8012A1A4(void *arg0);
 void *func_8012A400(void *arg0, s32 arg1);
+typedef struct {
+    /* 0x000 */ s32 models[4];
+    /* 0x010 */ Vec3 unk10;
+    /* 0x01C */ s32 unk1C;
+    /* 0x020 */ s32 unk20;
+    /* 0x024 */ s32 unk24;
+    /* 0x028 */ s32 unk28;
+    /* 0x02C */ s32 unk2C;
+    /* 0x030 */ s32 unk30;
+    /* 0x034 */ Motion body;
+    /* 0x058 */ Motion target;
+    /* 0x07C */ Motion joints[2];
+    /* 0x0C4 */ struct {
+        Motion motion;
+        Motion angle;
+    } parts[20];
+    /* 0x664 */ s32 state;
+    /* 0x668 */ Motion camera;
+    /* 0x68C */ s32 unk68C;
+    /* 0x690 */ s32 unk690;
+    /* 0x694 */ s32 unk694;
+    /* 0x698 */ s32 unk698;
+} Bri2Obj_801231A4; /* size 0x69C */
+extern Vec3 D_80120410;
+extern Vec3 D_8012041C;
+extern Vec3 D_80120428[20];
+extern Vec3 D_80120518;
+extern Vec3 D_80120524;
+void func_801231A4();
+void func_80124B0C();
+Bri2Obj_801231A4 *func_80122F70(void *arg0);
+
+/* corners of a screen area as four x, y pairs of 32-bit values */
+typedef struct {
+    /* 0x00 */ u16 left, pad2;
+    /* 0x04 */ u16 right, pad6;
+    /* 0x08 */ u8 pad8[0x8];
+    /* 0x10 */ u16 top, pad12;
+    /* 0x14 */ u8 pad14[0x4];
+    /* 0x18 */ u16 bottom, pad1A;
+} ScreenBox;
 
 #endif /* BRI2_H */

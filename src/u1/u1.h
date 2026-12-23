@@ -66,9 +66,8 @@ typedef struct {
 
 extern s32 D_801206C8;
 extern u8 D_80120890[];
-extern void *D_80121E7C;
+extern Obj8_2 *D_80121E7C;
 
-void func_8012089C(s32 arg0);
 void func_80120A70(void);
 void func_80120AD0(Obj8_2 *arg0, Vec3 *arg1);
 extern void func_80120CA4();
@@ -81,5 +80,15 @@ void func_80121BD4(void *arg0);
 void func_80121BF4(void *arg0, Vec3 *arg1, Obj8_3 *arg2);
 void func_80121D14(Obj4C *arg0);
 void func_80121E1C(Obj4C *arg0);
+extern u8 D_801207F4[];
+extern u8 D_801206D0[];
+extern u8 D_801206E0[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_8006476C();
+void func_800729F8();
+void func_800769C0();
+void func_8012089C(void *arg0);
 
 #endif /* U1_H */

@@ -1,7 +1,30 @@
 #include "common.h"
 #include "u9.h"
 
-INCLUDE_ASM("asm/u9/nonmatchings/u9", func_801218B0);
+void func_801218B0(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(4);
+    func_8008A8E0(0x3C, 0x3C);
+    playSoundB(4, 1);
+    func_800769C0(D_801206D4, 1, 0x6F54, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE4;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x340, ty), clutX, clutY);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    setModelDepth(4);
+    setRenderColor(0x80, 0x80, 0x20);
+    setStageMode(1);
+    func_80039128(arg0);
+    func_80125180(arg0);
+    func_8006000C(arg0);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_801206E4);
+}
 
 void func_80121A80(void) {
     func_80067244(&D_801206C8, 3, D_8009C03C);
@@ -87,7 +110,28 @@ INCLUDE_ASM("asm/u9/nonmatchings/u9", func_80122290);
 
 INCLUDE_ASM("asm/u9/nonmatchings/u9", func_801226B0);
 
-INCLUDE_ASM("asm/u9/nonmatchings/u9", func_80122BA4);
+void func_80122BA4(U9Boss *obj) {
+    s32 tpage = getTPage(0, 1, 0x340, 0);
+    s32 clut = getClut(0x280, 0xE4);
+
+    s32 i;
+
+    if (obj->visible != 0) {
+        pushTranslateFar(&obj->pos);
+        if (!isOutOfView(0x1000)) {
+            func_80077CE0(D_8009C010, obj->mtx);
+            pushRenderMode(tpage, clut, 0x40, 0x4000);
+            setRenderColor(0x80, 0x80, 0x20);
+            func_80066CAC(obj->models[0]);
+            func_80066CAC(obj->models[1]);
+            popRenderState();
+        }
+        popMatrix();
+        for (i = 0; i < 5; i++) {
+            drawShadow(&obj->shadows[i]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/u9/nonmatchings/u9", func_80122FCC);
 
@@ -153,14 +197,10 @@ static __inline__ void playHitSound(u32 pos, s32 id) {
     }
 }
 
-static __inline__ void hitWall(void *obj, void *pos) {
-    func_80073B30(obj, (s32) pos, func_8007A858(*(s32 *) ((u8 *) obj + 0x1C), *(s32 *) ((u8 *) obj + 0x18)) + 0x40000000, (s32) D_80017058);
-}
-
-static __inline__ void hitWallLoud(void *obj, void *pos) {
+static __inline__ void hitWallLoud(Motion *obj, void *pos) {
     u32 screenPos;
 
-    func_80073B30(obj, (s32) pos, func_8007A858(*(s32 *) ((u8 *) obj + 0x1C), *(s32 *) ((u8 *) obj + 0x18)) + 0x40000000, (s32) D_80017058);
+    func_80073B30(obj, (s32) pos, func_8007A858(obj->pos.y, obj->pos.x) + 0x40000000, (s32) D_80017058);
     func_80028400(pos, &screenPos);
     playHitSound(screenPos, 4);
 }
@@ -199,7 +239,7 @@ void func_80124EFC(U9Obj_80124EFC_2 *arg0) {
         return;
     }
     if (!isHit(view, pos)) {
-        hitWallLoud(arg0, &arg0->pos);
+        hitWallLoud((Motion *) arg0, &arg0->pos);
         killTask(arg0);
         return;
     }

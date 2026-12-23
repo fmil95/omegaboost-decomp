@@ -1,25 +1,50 @@
 #include "common.h"
 #include "s2.h"
 
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_80123474);
+void func_80123474(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(4);
+    func_8008A8E0(0x28, 0x28);
+    playSoundB(4, 0);
+    func_800769C0(D_80120704, 1, 0x98EE, 1);
+    D_800A7D88.unk0 = 4;
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(8);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    func_80039128(arg0);
+    func_80132928(arg0);
+    func_80063D70(arg0);
+    func_800729F8(arg0);
+    func_8006000C(arg0);
+    func_80071624(arg0, D_801233FC);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_80120714);
+}
 
 void func_80123640(void) {
     func_80067244(&D_801206C8, 0xF, D_8009C03C);
     setMainTask(func_80123474);
 }
 
-static __inline__ void initGlow(void *obj, s32 size, s32 strength) {
-    *(s8 *) ((u8 *) obj + 0x64) = 1;
-    *(s8 *) ((u8 *) obj + 0x65) = 0;
-    *(s8 *) ((u8 *) obj + 0x66) = 0;
-    *(s8 *) ((u8 *) obj + 0x67) = 0;
-    *(s16 *) ((u8 *) obj + 0x68) = strength;
-    *(s16 *) ((u8 *) obj + 0x6A) = 0;
-    *(s32 *) ((u8 *) obj + 0x6C) = 0;
-    *(s32 *) ((u8 *) obj + 0x70) = 0;
-    *(void * *) ((u8 *) obj + 0x74) = obj + 0x28;
-    *(s32 *) ((u8 *) obj + 0x78) = size;
-    *(s32 *) ((u8 *) obj + 0x7C) = 1;
+static __inline__ void initGlow(S2Glowing *obj, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->center;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
 }
 
 void func_801236A0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
@@ -59,7 +84,7 @@ void func_801236A0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
         temp_s0->unk58 = arg2->x;
         temp_s0->unk5C = arg2->y;
         temp_s0->unk60 = arg2->z;
-    initGlow(temp_s0, 0x800, 0x28);
+    initGlow((S2Glowing *) temp_s0, 0x800, 0x28);
         temp_s0->unk80 = 4;
         temp_s0->unk81 = 0;
         temp_s0->unk82 = 0;
@@ -364,31 +389,31 @@ static __inline__ void addBonus(S2Obj_8012BE8C_3 *lock) {
     D_8009C048.unk0 += hp * 0x280;
 }
 
-static __inline__ s32 isNearPlayer(void *obj, s32 range) {
+static __inline__ s32 isNearPlayer(Motion *obj, s32 range) {
     s32 d;
 
-    d = *(s32 *) ((u8 *) obj + 0x18) - D_8009C064->unk34;
+    d = obj->pos.x - D_8009C064->unk34;
     if (abs(d) > range) {
         return 0;
     }
-    d = *(s32 *) ((u8 *) obj + 0x1C) - D_8009C064->unk38;
+    d = obj->pos.y - D_8009C064->unk38;
     if (abs(d) > range) {
         return 0;
     }
-    d = *(s32 *) ((u8 *) obj + 0x20) - D_8009C064->unk3C;
+    d = obj->pos.z - D_8009C064->unk3C;
     return abs(d) <= range;
 }
 
-static __inline__ void clearLock(void *obj) {
-    s32 damage = *(s32 *) ((u8 *) obj + 0xA4) - *(s32 *) ((u8 *) obj + 0xB0);
+static __inline__ void clearLock(ObjE4 *obj) {
+    s32 damage = obj->unkA4 - obj->unkB0;
 
-    *(u8 *) ((u8 *) obj + 0x81) = 0;
+    obj->unk81 = 0;
     D_800A7EFC->unk14 -= damage;
-    *(s32 *) ((u8 *) obj + 0xA8) = 0;
-    *(s32 *) ((u8 *) obj + 0xA4) = 0;
-    *(s32 *) ((u8 *) obj + 0xAC) = 0;
-    *(s32 *) ((u8 *) obj + 0xB0) = 0;
-    *(u8 *) ((u8 *) obj + 0x82) |= 2;
+    obj->unkA8 = 0;
+    obj->unkA4 = 0;
+    obj->unkAC = 0;
+    obj->unkB0 = 0;
+    obj->unk82 |= 2;
 }
 
 void func_8012BE8C(ObjE4 *arg0) {
@@ -439,7 +464,7 @@ void func_8012BE8C(ObjE4 *arg0) {
             TASK(arg0)->update = 0;
             return;
         }
-        if (!isNearPlayer(arg0, 0x14000)) {
+        if (!isNearPlayer((Motion *) arg0, 0x14000)) {
             clearLock(arg0);
             func_8003B7D8((u8 *) arg0 + 0xC0);
             TASK(arg0)->update = 0;
@@ -489,7 +514,7 @@ void func_8012CA3C(ObjE4 *arg0) {
         popMatrix();
         return;
     }
-    if (*(s32 *) ((u8 *) D_8009C010 + 0x1C) > 0x10000) {
+    if (D_8009C010->t[2] > 0x10000) {
         func_80072520((u8 *) arg0 + 0xD0);
     } else {
         rotateMatrix(&arg0->unk3C);
@@ -505,16 +530,16 @@ INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012CE1C);
 
 INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012E118);
 
-static __inline__ void resetLock(void *obj) {
-    s32 damage = *(s32 *) ((u8 *) obj + 0xB8) - *(s32 *) ((u8 *) obj + 0xC4);
+static __inline__ void resetLock(S2Obj_8012F4BC_3 *obj) {
+    s32 damage = obj->unkB8 - obj->unkC4;
 
-    *(u8 *) ((u8 *) obj + 0x95) = 0;
+    obj->unk95 = 0;
     D_800A7EFC->unk14 -= damage;
-    *(s32 *) ((u8 *) obj + 0xBC) = 0;
-    *(s32 *) ((u8 *) obj + 0xB8) = 0;
-    *(s32 *) ((u8 *) obj + 0xC0) = 0;
-    *(s32 *) ((u8 *) obj + 0xC4) = 0;
-    *(u8 *) ((u8 *) obj + 0x96) |= 2;
+    obj->unkBC = 0;
+    obj->unkB8 = 0;
+    obj->unkC0 = 0;
+    obj->unkC4 = 0;
+    obj->unk96 |= 2;
 }
 
 void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2) {
@@ -858,7 +883,7 @@ void func_801323EC(S2Obj_80131C48 *arg0) {
         popMatrix();
         return;
     }
-    if (*(s32 *) ((u8 *) D_8009C010 + 0x1C) > 0xA000) {
+    if (D_8009C010->t[2] > 0xA000) {
         func_80072520((u8 *) arg0 + 0x5C);
         var_s1 = 1;
     } else {

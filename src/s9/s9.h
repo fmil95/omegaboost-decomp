@@ -504,7 +504,6 @@ extern u8 D_801244C8[];
 extern S9Obj_8012D0B0_3 *D_801375C8;
 extern S9Obj_80137508 *D_801375CC;
 
-void func_80124528(void *arg0);
 void func_80124708(void);
 void func_80124768(void *arg0, S9Shape *shape, Vec3 *pos, Vec3 *arg3, s32 arg4);
 void func_801249F8(void *arg0);
@@ -548,7 +547,6 @@ void func_80134A2C(void);
 void func_80134A4C(void *arg0);
 void func_80134A6C(void *arg0);
 extern void func_80134C40();
-extern void func_801361B4();
 void func_801365D8(s32 arg0);
 s32 func_80136608(void *arg0);
 void func_801366CC(void *arg0);
@@ -557,5 +555,106 @@ extern void func_80136B34();
 void func_801374A4(void);
 void func_80137508(void);
 void func_80137558(void);
+extern u8 D_80121648[];
+extern u8 D_801200DC[];
+extern u8 D_80014DD4[];
+void func_80039128();
+void func_800769C0();
+void func_80124528(void *arg0);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ u8 pad24[0x98];
+} S9Slot; /* size 0xBC */
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 slot;
+    /* 0x14 */ S9Slot *slots;
+    /* 0x18 */ u8 pad18[0x34];
+    /* 0x4C */ s32 mode;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ ColorChannel color[3];
+} S9SlotMark;
+extern u8 D_80124420[];
+void func_801361B4(S9SlotMark *obj);
+void func_80125C18();
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Vec3 *target;
+    /* 0x028 */ u8 pad28[0xC];
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ Vec3 *aim;
+    /* 0x05C */ u8 pad5C[0x98];
+    /* 0x0F4 */ s32 model;
+    /* 0x0F8 */ s32 mode;
+    /* 0x0FC */ s32 step;
+    /* 0x100 */ u8 pad100[0x270];
+    /* 0x370 */ s32 moving;
+    /* 0x374 */ s32 part;
+} S9Lead;
+void func_8012AFE8(S9Lead *obj);
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Vec3 *target;
+    /* 0x028 */ Motion spin;
+    /* 0x04C */ Vec3 *aim;
+    /* 0x050 */ u8 pad50[0x6C];
+    /* 0x0BC */ s32 model;
+    /* 0x0C0 */ s32 mode;
+    /* 0x0C4 */ s32 step;
+    /* 0x0C8 */ u8 padC8[0x25C];
+    /* 0x324 */ s32 moving;
+    /* 0x328 */ s32 part;
+} S9Wing;
+void func_8012CB94(S9Wing *obj);
+extern u8 D_8012137C[];
+
+/* the same layout with the motion moved by one word */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ Motion motion;
+    /* 0x28 */ Vec3 *target;
+    /* 0x2C */ Motion spin;
+} S9Body;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x6C];
+    /* 0x6C */ Lock lock;
+} S9Lockable;
+typedef struct {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ Motion motion;
+    /* 0x028 */ Vec3 *target;
+    /* 0x02C */ Motion spin;
+    /* 0x050 */ Vec3 *aim;
+    /* 0x054 */ u8 pad54[0x6C];
+    /* 0x0C0 */ s32 model;
+    /* 0x0C4 */ s32 mode;
+    /* 0x0C8 */ s32 step;
+    /* 0x0CC */ u8 padCC[0x14];
+    /* 0x0E0 */ s32 part;
+    /* 0x0E4 */ u8 padE4[0x250];
+    /* 0x334 */ s32 moving;
+} S9Pod;
+void func_8012A0E4(S9Pod *obj);
+void func_8012A0E4(S9Pod *obj);
+typedef struct {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ Motion motion;
+    /* 0x028 */ Vec3 *target;
+    /* 0x02C */ Motion spin;
+    /* 0x050 */ Vec3 *aim;
+    /* 0x054 */ u8 pad54[0x6C];
+    /* 0x0C0 */ s32 model;
+    /* 0x0C4 */ s32 mode;
+    /* 0x0C8 */ s32 step;
+    /* 0x0CC */ u8 padCC[0x25C];
+    /* 0x328 */ s32 moving;
+    /* 0x32C */ s32 part;
+} S9Arm;
+void func_8012BE88(S9Arm *obj);
+void func_8012BE88(S9Arm *obj);
 
 #endif /* S9_H */

@@ -1,7 +1,33 @@
 #include "common.h"
 #include "s4.h"
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80122F34);
+void func_80122F34(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(4);
+    func_8008A8E0(0x14, 0x14);
+    playSoundB(4, 0);
+    func_800769C0(D_80120708, 3, 0xA08C, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(3);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    setRenderTPage(getTPage(0, 2, 0x300, 0));
+    func_80039128(arg0);
+    func_8006000C(arg0);
+    func_8013BAF4(arg0);
+    D_8009C030->unk40 = 1;
+    D_8009C030->unk44 = -0x6F80;
+    func_8013AD30(arg0);
+    func_80071624(arg0, D_80122EB4);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_80120718);
+}
 
 void func_80123118(void) {
     func_80067244(&D_801206C8, 0x10, D_8009C03C);
@@ -171,7 +197,58 @@ void func_801246CC(S4Obj_801246CC *arg0) {
     func_80059ADC(D_80120894, temp_s1, sp10_p, 0x03000300);
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012476C);
+void func_8012476C(void *arg0, Vec3 *pos, Vec3 *dir) {
+    S4Shell *obj;
+    Trail *trail;
+    Vec3 *start;
+    Vec3 *from;
+    s32 i;
+
+    obj = func_8007A198(arg0, sizeof(S4Shell), func_80124910, func_80124BD0, func_80124BFC);
+    from = &obj->motion.pos;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x;
+    obj->motion.pos.y = pos->y;
+    obj->motion.pos.z = pos->z;
+    func_8007897C(&obj->motion.speed, 0x888888, dir->x, dir->y);
+    obj->trail.unk0 = (s32) &D_80120948;
+    obj->trail.count = 0xA;
+    obj->trail.index = 0;
+    obj->trail.shift = D_80120948.shift;
+    obj->trail.age = 0;
+    trail = &obj->trail;
+    start = from;
+    obj->trail.points = func_8007A53C((0xA << obj->trail.shift) * sizeof(Vec3));
+    i = 0;
+    if ((obj->trail.count << obj->trail.shift) > 0) {
+        do {
+            Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
+            p->x = start->x;
+            p->y = start->y;
+            p->z = start->z;
+            i++;
+        } while (i < (trail->count << trail->shift));
+    }
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.type = 1;
+    obj->glow.strength = 0x64;
+    obj->glow.unk3 = 0;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->motion.pos;
+    obj->glow.size = 0x400;
+    obj->glow.unk18 = 1;
+    obj->crashed = 0;
+    obj->hit = 0;
+    obj->timer = 0x3C;
+}
 
 static __inline__ s32 pull(s32 v, s32 factor) {
     v = -v;
@@ -425,24 +502,6 @@ static __inline__ void addSpeed(S4Node9 *n, s32 speed) {
     n->speed += speed;
 }
 
-typedef struct {
-    Vec3 accel;
-    Vec3 speed;
-    Vec3 pos;
-} Spin3;
-typedef struct {
-    s32 a;
-    s32 speed;
-    s32 rest[7];
-} Node9;
-typedef struct {
-    s32 head;
-    Node9 nodes[16];
-} Chain;
-typedef struct {
-    s32 pad[150];
-    Chain chain;
-} Big;
 void func_801278A0(S4Obj_801278A0 *arg0) {
     s32 i;
     S4Chain *chain;
@@ -684,11 +743,161 @@ void func_8012D324(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     task->unkA++;
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012D524);
+static __inline__ void addBonus(s32 points) {
+    D_8009C048.unk4 = 1;
+    D_8009C048.unk0 += points;
+}
+
+void func_8012D524(S4Obj_8012D524 *arg0) {
+    S4LockOn *part;
+    S4LockOn *lock2;
+    Obj20 *list2;
+    void *box;
+    Obj20 *list;
+    s32 delay;
+    s32 lockHit;
+    S4LockOn *lock;
+    void *pos;
+
+    if (arg0->unkF0 > 0) {
+        switch ((u8) arg0->unk89) {
+        case 2:
+            pos = &arg0->unk28;
+            func_800735E0(arg0, pos, (s32) D_80017058);
+            playSoundCycleB(pos, 1, 4);
+            arg0->unkF0 -= arg0->unk8E;
+            if (arg0->unkF0 <= 0) {
+                part = (S4LockOn *) &arg0->unkA4;
+                if (arg0->unkD4 > 0) {
+                    addBonus(part->hits * 0x280);
+                }
+            }
+            break;
+        case 1:
+            playSoundAt(&arg0->unk28, 0, 5);
+            break;
+        }
+        lockHit = (u8) arg0->unkA5;
+        switch (lockHit) {
+        case 7:
+        case 8:
+            playSoundCycleB(&arg0->unkE4, 2, 3);
+            arg0->unkF0 -= *(s16 *) &arg0->padA8[2];
+            break;
+        }
+        if (arg0->unkF0 <= 0) {
+            func_80064F04(arg0, (s32) &arg0->unkE4, (s32) D_80015A24, 0x34);
+            func_8005E70C(arg0, arg0, &arg0->unk28, (s32) &arg0->unk4C, 0x1E);
+            func_8003B7D8(arg0->pad78);
+            countKill();
+            D_8009C048.unk0 += 0x320;
+            TASK(arg0)->update = 0;
+            return;
+        }
+    }
+    switch (arg0->unkF4) {
+    case 0:
+        func_8012DA5C(arg0);
+        break;
+    case 1:
+        func_8012E1B0(arg0);
+        break;
+    case 2:
+        func_8012E654(arg0);
+        break;
+    case 3:
+        func_8012EF18(arg0);
+        break;
+    case 4:
+        func_8012F818(arg0);
+        if (TASK(arg0)->update == 0) {
+            return;
+        }
+        break;
+    }
+    if (arg0->unk104 > 0) {
+        arg0->unk104--;
+    } else if (arg0->unkF4 == 0) {
+        playSoundAt(&arg0->unk28, 0, 3);
+        arg0->unk104 = 0xC;
+    }
+    func_80078014(&arg0->unk58, &arg0->unk4C);
+    arg0->unk6C = arg0->unk28;
+    arg0->unk70 = arg0->unk2C;
+    arg0->unk74 = arg0->unk30;
+    applyMatrix(&arg0->unkE4, D_80120DD8, &arg0->unk58);
+    if (arg0->unkF4 != 0 && arg0->unkF0 > 0) {
+        box = &arg0->unk88;
+        arg0->unk89 = 0;
+        if (!((u8) arg0->unk8A & 2)) {
+            list = &D_800A7EF8;
+            arg0->unk94 = list->unkC;
+            list->unkC = (s32) box;
+        }
+        lock = (S4LockOn *) &arg0->unkA4;
+        arg0->unkA5 = 0;
+        if (!((u8) arg0->unkA6 & 2)) {
+            list2 = &D_800A7EF8;
+            arg0->unkB0 = list2->unk1C;
+            list2->unk1C = (s32) lock;
+            if (arg0->unkC8 > 0 && arg0->unkD4 <= 0) {
+                if (--arg0->unkCC < 0) {
+                    ((Obj18 *) D_800A7EF8.unk4)->unk14 -= arg0->unkC8;
+                    arg0->unkC8 = 0;
+                    arg0->unkD0 = 0;
+                }
+            }
+            delay = lock->delay;
+            if (delay > 0) {
+                lock->delay = delay - 1;
+            }
+        }
+    }
+}
+
+RODATA("asm/s4/data", rodata_DF8);
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012DA5C);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012E1B0);
+void func_8012E1B0(S4Diver *obj) {
+    s32 i;
+
+    switch (obj->step) {
+        case 0:
+            func_80067358(obj, D_8009C03C + 0xFD1C, 0xA);
+            obj->motion.accel.y += 0x71C71;
+            playSoundAt(&obj->motion.pos, 0, 2);
+            obj->timer = 9;
+            obj->step++;
+        case 1:
+            obj->motion.accel.y += 0x71C71;
+            if (--obj->timer < 0) {
+                obj->step++;
+            }
+            break;
+        case 2:
+            if (obj->motion.pos.y <= 0x800) {
+                Vec3 splash;
+
+                obj->mode = 2;
+                obj->step = 4;
+                obj->timer = 0xA;
+                obj->life = 0x96;
+                splash.x = obj->motion.pos.x;
+                splash.y = obj->motion.pos.y;
+                splash.z = obj->motion.pos.z;
+                splash.y = 0;
+                i = 3;
+                do {
+                    func_80131510(obj, &splash);
+                } while (--i >= 0);
+            }
+            break;
+    }
+    obj->motion.accel.y -= 0x38E38;
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012E654);
 
@@ -1098,7 +1307,94 @@ void func_80139EC0(void *arg0, Vec3 *arg1, S4Obj_80139EC0 *arg2) {
     temp_v0->unk64 = 0;
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8013A0CC);
+static __inline__ void steerHoming(S4Homing *obj) {
+    s32 shift = obj->timer;
+
+    obj->motion.accel.x = (((D_8009C064->unk34 - obj->motion.pos.x) << 0xC) >> (shift * 2 - 1)) - (obj->motion.speed.x >> (shift - 1));
+    obj->motion.accel.y = (((D_8009C064->unk38 - obj->motion.pos.y) << 0xC) >> (shift * 2 - 1)) - (obj->motion.speed.y >> (shift - 1));
+    obj->motion.accel.z = (((D_8009C064->unk3C - obj->motion.pos.z) << 0xC) >> (shift * 2 - 1)) - (obj->motion.speed.z >> (shift - 1));
+    obj->timer--;
+}
+
+static __inline__ void splashHoming(void *obj, Vec3 *hit) {
+    func_800547C4(obj, hit, D_80122A94);
+    func_800539C8((s32) obj, hit, D_80122AAC, (s32) D_80122AB8);
+}
+
+void func_8013A0CC(S4Homing *obj) {
+    Glow *box;
+    Obj20 *list;
+    s32 life;
+    s32 limit;
+    void *pos;
+    Trail *trail;
+    Vec3 *point;
+    Vec3 *center;
+    Vec3 hit;
+
+    if (obj->done == 0 && (u8) obj->glow.unk1 == 1) {
+        pos = &obj->motion.pos;
+        func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
+        playSoundCycleB(pos, 2, 3);
+        obj->done = 1;
+        obj->life = 0;
+    }
+    if (obj->life >= -0xE) {
+        if (--obj->life >= 0) {
+            if (obj->done == 0) {
+                box = &obj->glow;
+                obj->glow.unk1 = 0;
+                if (!(obj->glow.unk2 & 2)) {
+                    list = &D_800A7EF8;
+                    obj->glow.unkC = list->unk10;
+                    list->unk10 = (s32) box;
+                }
+            }
+            life = obj->life;
+            if (life < 0x20) {
+            limit = 8;
+            if (D_800A7C34 != 0) {
+                limit = 4;
+            }
+            if (life > limit) {
+                if (life == (1 << obj->timer)) {
+                    steerHoming(obj);
+                }
+            }
+            } else if (life == 0x20) {
+                func_8007897C(&obj->motion.speed, 0x888888, obj->pitch, obj->yaw);
+                steerHoming(obj);
+            }
+        }
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        obj->motion.pos.x += obj->motion.speed.x >> 0xC;
+        obj->motion.pos.y += obj->motion.speed.y >> 0xC;
+        obj->motion.pos.z += obj->motion.speed.z >> 0xC;
+        center = &obj->motion.pos;
+        if (obj->motion.pos.y < 0) {
+            hit.x = obj->motion.pos.x;
+            hit.y = obj->motion.pos.y;
+            hit.z = obj->motion.pos.z;
+            hit.y = 0;
+            obj->life = -0x64;
+            splashHoming(obj, &hit);
+            playSoundCycleB(center, 2, 3);
+        }
+    } else if (isPast(++obj->trail.age, obj->trail.count - 1)) {
+        TASK(obj)->update = 0;
+        return;
+    }
+    trail = &obj->trail;
+    if (--obj->trail.index < 0) {
+        obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+    }
+    point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
+    point->x = obj->motion.pos.x;
+    point->y = obj->motion.pos.y;
+    point->z = obj->motion.pos.z;
+}
 
 void func_8013A594(S4Obj_8013A0CC *arg0) {
     void *temp_s1;

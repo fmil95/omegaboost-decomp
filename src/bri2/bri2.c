@@ -213,7 +213,97 @@ void func_80122F08(void *arg0, s32 arg1) {
 void func_80122F68(void) {
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80122F70);
+static __inline__ void initPart(Motion *motion, Motion *angle, Vec3 *pos) {
+    motion->accel.x = 0;
+    motion->accel.y = 0;
+    motion->accel.z = 0;
+    motion->speed.x = 0;
+    motion->speed.y = 0;
+    motion->speed.z = 0;
+    motion->pos.x = pos->x + D_80120518.x;
+    motion->pos.y = pos->y + D_80120518.y;
+    motion->pos.z = pos->z + D_80120518.z;
+    angle->accel.x = 0;
+    angle->accel.y = 0;
+    angle->accel.z = 0;
+    angle->speed.x = 0;
+    angle->speed.y = 0;
+    angle->speed.z = 0;
+    angle->pos.x = 0;
+    angle->pos.y = 0;
+    angle->pos.z = 0;
+}
+
+Bri2Obj_801231A4 *func_80122F70(void *arg0) {
+    s32 i;
+    Bri2Obj_801231A4 *obj;
+
+    obj = func_8007A198(arg0, sizeof(Bri2Obj_801231A4), func_801231A4, func_80124B0C, 0);
+    obj->joints[0].accel.x = 0;
+    obj->joints[0].accel.y = 0;
+    obj->joints[0].accel.z = 0;
+    obj->joints[0].speed.x = 0;
+    obj->joints[0].speed.y = 0;
+    obj->joints[0].speed.z = 0;
+    obj->joints[0].pos.x = 0;
+    obj->joints[0].pos.y = 0;
+    obj->joints[0].pos.z = 0;
+    obj->joints[1].accel.x = 0;
+    obj->joints[1].accel.y = 0;
+    obj->joints[1].accel.z = 0;
+    obj->joints[1].speed.x = 0;
+    obj->joints[1].speed.y = 0;
+    obj->joints[1].speed.z = 0;
+    obj->joints[1].pos.x = 0;
+    obj->joints[1].pos.y = 0;
+    obj->joints[1].pos.z = 0;
+    for (i = 0; i < 20; i++) {
+        initPart(&obj->parts[i].motion, &obj->parts[i].angle, &D_80120428[i]);
+    }
+    obj->body.accel.x = 0;
+    obj->body.accel.y = 0;
+    obj->body.accel.z = 0;
+    obj->body.speed.x = 0;
+    obj->body.speed.y = 0;
+    obj->body.speed.z = 0;
+    obj->body.pos.x = D_80120410.x;
+    obj->body.pos.y = D_80120410.y;
+    obj->body.pos.z = D_80120410.z;
+    obj->target.accel.x = 0;
+    obj->target.accel.y = 0;
+    obj->target.accel.z = 0;
+    obj->target.speed.x = 0;
+    obj->target.speed.y = 0;
+    obj->target.speed.z = 0;
+    obj->target.pos.x = D_8012041C.x;
+    obj->target.pos.y = D_8012041C.y;
+    obj->target.pos.z = D_8012041C.z;
+    obj->state = 0;
+    obj->camera.accel.x = 0;
+    obj->camera.accel.y = 0;
+    obj->camera.accel.z = 0;
+    obj->camera.speed.x = 0;
+    obj->camera.speed.y = 0;
+    obj->camera.speed.z = 0;
+    obj->camera.pos.x = D_80120524.x;
+    obj->camera.pos.y = D_80120524.y;
+    obj->camera.pos.z = D_80120524.z;
+    obj->unk10.x = 0;
+    obj->unk10.y = 0;
+    obj->unk10.z = 0;
+    obj->unk1C = 0;
+    obj->unk24 = 0;
+    obj->unk2C = 0;
+    obj->unk30 = 0;
+    obj->unk20 = 0;
+    obj->unk698 = 0;
+    obj->unk694 = 0;
+    obj->models[0] = D_8009C03C + 0x10;
+    obj->models[1] = D_8009C03C + 0x1464;
+    obj->models[2] = D_8009C03C + 0x29C0;
+    obj->models[3] = D_8009C03C + 0x3F1C;
+    return obj;
+}
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801231A4);
 
@@ -401,8 +491,8 @@ void func_8012648C(Obj18_3 *arg0) {
 
 
 
-static __inline__ void drawBar(void *p, s32 x, s32 y, s32 w, s16 h) {
-    func_80037114(p, (x << 0x10) | (y & 0xFFFF), (w << 0x10) | h, *(s32 *) ((u8 *) p + 0x4));
+static __inline__ void drawBar(Image *p, s32 x, s32 y, s32 w, s16 h) {
+    func_80037114(p, (x << 0x10) | (y & 0xFFFF), (w << 0x10) | h, p->uvClut);
 }
 
 void func_801265DC(Obj18_3 *arg0) {
@@ -412,8 +502,8 @@ void func_801265DC(Obj18_3 *arg0) {
         s32 x = 0x18A - t * 0xE / 6;
         s16 h = (0x66 - y) * 2;
         s32 w = (0x18A - x) * 2;
-        drawBar(D_80120800, 0x188, y, 4, h);
-        drawBar(D_8012080C, x, y, w, h);
+        drawBar((Image *) D_80120800, 0x188, y, 4, h);
+        drawBar((Image *) D_8012080C, x, y, w, h);
     } else if (arg0->unk8 >= 2) {
         if (arg0->unk8 < 5) {
             Vec3 pos = *(Vec3 *) D_80120818;
@@ -521,8 +611,8 @@ void func_801268D8(Obj18_4 *arg0) {
         s32 x = 0x18A - t * 0xE / 6;
         s16 h = (0xEE - y) * 2;
         s32 w = (0x18A - x) * 2;
-        drawBar(D_801208C0, 0x188, y, 4, h);
-        drawBar(D_801208CC, x, y, w, h);
+        drawBar((Image *) D_801208C0, 0x188, y, 4, h);
+        drawBar((Image *) D_801208CC, x, y, w, h);
     } else if (arg0->unk8 >= 2) {
         if (arg0->unk8 < 5) {
             Vec3 pos = *(Vec3 *) D_801208D8;
@@ -790,15 +880,15 @@ void func_80126FAC(Callout *arg0) {
 
 
 void *func_80127114(Obj28_4 *arg0, s32 arg1) {
-    Obj10_4 *temp_v0;
+    CalloutTimer *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Obj10_4), func_80127168, func_80126FAC, 0);
-    temp_v0->unk8 = 0;
-    temp_v0->unkC = arg1;
-    *(s16 *) &temp_v0->unk0 = 0;
-    *(s16 *) ((u8 *) temp_v0 + 2) = 0;
-    *(s16 *) &temp_v0->unk4 = 0;
-    *(s16 *) ((u8 *) temp_v0 + 6) = 0;
+    temp_v0 = func_8007A198(arg0, sizeof(CalloutTimer), func_80127168, func_80126FAC, 0);
+    temp_v0->state = 0;
+    temp_v0->delay = arg1;
+    temp_v0->x1 = 0;
+    temp_v0->y1 = 0;
+    temp_v0->x0 = 0;
+    temp_v0->y0 = 0;
     return temp_v0;
 }
 
@@ -891,15 +981,15 @@ void func_801271D8(Callout *arg0) {
 
 
 void *func_80127340(Obj28_4 *arg0, s32 arg1) {
-    Obj10_4 *temp_v0;
+    CalloutTimer *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Obj10_4), func_80127394, func_801271D8, 0);
-    temp_v0->unk8 = 0;
-    temp_v0->unkC = arg1;
-    *(s16 *) &temp_v0->unk0 = 0;
-    *(s16 *) ((u8 *) temp_v0 + 2) = 0;
-    *(s16 *) &temp_v0->unk4 = 0;
-    *(s16 *) ((u8 *) temp_v0 + 6) = 0;
+    temp_v0 = func_8007A198(arg0, sizeof(CalloutTimer), func_80127394, func_801271D8, 0);
+    temp_v0->state = 0;
+    temp_v0->delay = arg1;
+    temp_v0->x1 = 0;
+    temp_v0->y1 = 0;
+    temp_v0->x0 = 0;
+    temp_v0->y0 = 0;
     return temp_v0;
 }
 
@@ -1583,28 +1673,28 @@ static __inline__ s32 packPos(u16 x, s32 y) {
     return x | (y << 0x10);
 }
 
-static __inline__ void fillBox(void *box, s32 color, s32 mode) {
-    u16 y = *(u16 *) ((u8 *) box + 0x10);
-    u16 x = *(u16 *) box;
+static __inline__ void fillBox(ScreenBox *box, s32 color, s32 mode) {
+    u16 y = box->top;
+    u16 x = box->left;
 
-    func_80037080(packPos(x, y), packSize(*(u16 *) ((u8 *) box + 0x4) - x, *(u16 *) ((u8 *) box + 0x18) - y), color, mode);
+    func_80037080(packPos(x, y), packSize(box->right - x, box->bottom - y), color, mode);
 }
 
-static __inline__ void drawInBox(void *box, u8 *image) {
-    u16 y = *(u16 *) ((u8 *) box + 0x10);
-    u16 x = *(u16 *) box;
+static __inline__ void drawInBox(ScreenBox *box, Image *image) {
+    u16 y = box->top;
+    u16 x = box->left;
 
-    func_80037114(image, packPos(x, y), packSize(*(u16 *) ((u8 *) box + 0x4) - x, *(u16 *) ((u8 *) box + 0x18) - y), *(s32 *) ((u8 *) image + 0x4));
+    func_80037114(image, packPos(x, y), packSize(box->right - x, box->bottom - y), image->uvClut);
 }
 
 void func_80128534(Bri2Obj_80128264 *arg0) {
     switch (arg0->unk28) {
     case 1:
-        fillBox(arg0, 0x4C008000, 2);
+        fillBox((ScreenBox *) arg0, 0x4C008000, 2);
         break;
     case 2:
-        fillBox(arg0, 0x4C008000, 2);
-        drawInBox(arg0, D_80120E3C);
+        fillBox((ScreenBox *) arg0, 0x4C008000, 2);
+        drawInBox((ScreenBox *) arg0, (Image *) D_80120E3C);
         break;
     case 3:
         func_80037114(&D_80120E48, 0, 0x01E00280, D_80120E48.unk4);

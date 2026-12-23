@@ -1,5 +1,5 @@
 #include "common.h"
-#include "logo.h"
+#include "cdcheck.h"
 
 /* Built with GCC 2.7.2, unlike the rest of the overlay (see the Makefile). */
 

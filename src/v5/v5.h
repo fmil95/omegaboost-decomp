@@ -38,13 +38,10 @@ typedef struct {
 typedef struct {
     /* 0x000 */ Vec3 pos;
     /* 0x00C */ Vec3 prev;
-    /* 0x018 */ u8 pad18[0x60];
+    /* 0x018 */ Vec3 points[8];
     /* 0x078 */ Glow boxes[8];
-    /* 0x158 */ u8 pad158[8];
-    /* 0x160 */ s32 unk160;
-    /* 0x164 */ u8 pad164[0x10];
-    /* 0x174 */ s32 unk174;
-} V5Barrier; /* size 0x178? */
+    /* 0x158 */ Trail trails[2];
+} V5Barrier; /* size 0x180 */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x1C];
@@ -71,7 +68,6 @@ extern u8 D_80120EF8[];
 extern u8 D_80120F8C[];
 extern u8 D_80120F94[];
 
-void func_80120F9C(s32 arg0);
 void func_80121148(void);
 void func_801211A8(void *arg0, s32 arg1, u32 arg2);
 void func_801212C0(V5Obj_801212C0_3 *arg0);
@@ -112,5 +108,20 @@ void func_801243A8(Obj40 *arg0);
 void func_80124440(void *arg0, Vec3 *arg1, s32 arg2);
 extern void func_8012462C();
 void func_80124BA8(Obj114 *arg0);
+extern u8 D_8012085C[];
+extern u8 D_8012086C[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_800769C0();
+void func_80120F9C(void *arg0);
+typedef struct {
+    s32 unk0;
+    u8 shift;
+    u8 unk5[3];
+} TrailDef;
+extern TrailDef D_80120A60;
+extern TrailDef D_80120A68;
+void func_80121DA4(void *arg0, Vec3 *arg1, Vec3 *arg2);
 
 #endif /* V5_H */

@@ -65,7 +65,6 @@ extern u8 D_80121890[];
 extern u8 D_801218A0[];
 extern Obj4C_2 *D_8012556C;
 
-void func_801218B0(s32 arg0);
 void func_80121A80(void);
 void func_80121AE0(void *arg0, Vec3 *arg1);
 extern void func_80121C8C();
@@ -84,5 +83,25 @@ void func_8012542C(void);
 void func_80125440(s32 arg0);
 void func_80125468(Obj4C_3 *arg0);
 void func_80125530(Obj4C_3 *arg0);
+extern u8 D_801206D4[];
+extern u8 D_801206E4[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_800769C0();
+void func_801218B0(void *arg0);
+typedef struct {
+    /* 0x000 */ s32 models[2][4];
+    /* 0x020 */ u8 pad20[0x18];
+    /* 0x038 */ Vec3 pos;
+    /* 0x044 */ u8 pad44[0x30];
+    /* 0x074 */ s32 mtx[8];
+    /* 0x094 */ u8 pad94[0x1C];
+    /* 0x0B0 */ Shadow shadows[5];
+    /* 0x1F0 */ u8 pad1F0[0x48];
+    /* 0x238 */ s32 visible;
+} U9Boss; /* size 0x23C? */
+void func_80122BA4(U9Boss *obj);
+void func_80066CAC();
 
 #endif /* U9_H */

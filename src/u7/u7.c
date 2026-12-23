@@ -1,7 +1,32 @@
 #include "common.h"
 #include "u7.h"
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80121EC4);
+void func_80121EC4(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(4);
+    func_8008A8E0(0x28, 0x28);
+    playSoundB(4, 1);
+    func_800769C0(D_80120710, 5, 0xA4A6, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(3);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    setRenderTPage(getTPage(0, 2, 0x300, 0));
+    func_80039128(arg0);
+    func_8006000C(arg0);
+    func_8012DD08(arg0);
+    D_8009C030->unk40 = 1;
+    D_8009C030->unk44 = -0x6F80;
+    func_8012DD90(arg0);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_80120720);
+}
 
 void func_80122098(void) {
     func_80067244(&D_801206C8, 0x12, D_8009C03C);
@@ -72,7 +97,94 @@ s32 func_80122210(s32 arg0) {
     return ret;
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80122244);
+static __inline__ void placeAtPort(U7Missile *obj, U7Port *port) {
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = port->pos.x;
+    obj->motion.pos.y = port->pos.y;
+    obj->motion.pos.z = port->pos.z;
+}
+
+static __inline__ void aimFromPort(U7Missile *obj, U7Port *port) {
+    obj->motion.speed.x = port->dir.x;
+    obj->motion.speed.y = port->dir.y;
+    obj->motion.speed.z = port->dir.z;
+}
+
+static __inline__ s32 nextPort(void) {
+    U7Boss *boss = func_80123B80();
+
+    boss->unk3C8++;
+    boss->unk3C8 %= 4;
+    return boss->unk3C8;
+}
+
+void func_80122244(void *arg0, s32 arg1, s32 delay) {
+    U7Missile *obj;
+    U7TrailDef *def;
+    Trail *trail;
+    Vec3 *start;
+    s32 i;
+    s32 size;
+    s32 id;
+    s32 port;
+    s32 strength;
+    s32 end;
+
+    obj = func_8007A198(arg0, sizeof(U7Missile), func_801224F4, func_80122A68, func_80122A94);
+    id = nextPort();
+    obj->port = id;
+    placeAtPort(obj, &func_80123B80()->ports[id]);
+    def = (U7TrailDef *) D_80012F44 + ((U7Level *) &D_800A7EE0)->index;
+    obj->trail.unk0 = (s32) def;
+    obj->trail.count = 0x10;
+    obj->trail.index = 0;
+    obj->trail.shift = def->shift;
+    obj->trail.age = 0;
+    trail = &obj->trail;
+    start = &obj->motion.pos;
+    obj->trail.points = func_8007A53C((0x10 << obj->trail.shift) * sizeof(Vec3));
+    i = 0;
+    if (i < (obj->trail.count << obj->trail.shift)) {
+        do {
+            Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
+            p->x = start->x;
+            p->y = start->y;
+            p->z = start->z;
+            i++;
+        } while (i < (trail->count << trail->shift));
+    }
+    obj->state = 0;
+    port = obj->port;
+    aimFromPort(obj, &func_80123B80()->ports[port]);
+    obj->motion.speed.x <<= 12;
+    obj->motion.speed.y <<= 12;
+    obj->motion.speed.x += (delay >> 2) << 0x13;
+    obj->motion.speed.z <<= 12;
+    obj->end = (1 << D_800A7EB8.beatShift) + D_800A7EB8.time + delay;
+    obj->beatShift = D_800A7EB8.beatShift;
+    obj->time = obj->end;
+    obj->unk4C = 4;
+    obj->unk50 = 0;
+    obj->unk70 = arg1;
+    size = (((Obj4 *) &D_800A7C34)->unk0 != 0) ? 0x200 : 0x100;
+    strength = D_800A7EB8.damage / 2;
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk3 = 0;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->motion.pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
 
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_801224F4);
 
@@ -1172,7 +1284,7 @@ void func_8012C28C(U7Obj_8012C28C *arg0) {
             }
         }
         temp_v0 = func_80123B80();
-        func_8007897C(&arg0->unk88, 0x4000, *(u32 *) ((u8 *) temp_v0 + 0x8C), *(u32 *) ((u8 *) temp_v0 + 0x90));
+        func_8007897C(&arg0->unk88, 0x4000, temp_v0->unk8C, temp_v0->unk90);
         temp_v0_2 = func_80123B80();
         arg0->unk88 += temp_v0_2->unk34;
         arg0->unk8C += temp_v0_2->unk38;
@@ -1393,7 +1505,76 @@ void func_8012D714(void *arg0) {
 
 
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_8012D868);
+//C
+static __inline__ s32 randomSide(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ s32 springDrag(s32 vel, s32 factor) {
+    vel >>= 12;
+    return vel * factor;
+}
+
+static __inline__ void push(s32 *v, s32 force) {
+    *v += force;
+}
+
+static __inline__ void setRenderTexture2(s32 tpage, s32 clut, s32 arg2) {
+    RenderStack *stack = &D_800A7CD0;
+    RenderState *state;
+
+    state = &stack->states[stack->top];
+    state->unk4 = arg2;
+    state->unk6 = 0x4000;
+    stack->states[stack->top].mode = tpage;
+    stack->states[stack->top].unk2 = clut;
+}
+
+void func_8012D868(DebrisField *arg0) {
+    s32 i;
+
+    switch (arg0->unk280) {
+    case 0:
+        arg0->unk280 = 1;
+        arg0->unk284 = 0x3C;
+    case 1:
+        if (--arg0->unk284 < 0) {
+            arg0->unk280++;
+            setRenderTexture2(0x2C, 0x38A9, 0xC0);
+        }
+        break;
+    case 2:
+        break;
+    }
+    i = nextRandom() >> 0x1C;
+    if (randomSide()) {
+        push(&arg0->items[i].unkC, 0x6522C3);
+    } else {
+        push(&arg0->items[i].unkC, -0x6522C3);
+    }
+    if (randomSide()) {
+        push(&arg0->items[i].unk18, 0x6522C3);
+    } else {
+        push(&arg0->items[i].unk18, -0x6522C3);
+    }
+    for (i = 0; i < 16; i++) {
+        s32 drag;
+
+        arg0->items[i].unkC += ((-0x40000000 - arg0->items[i].unk14) >> 12) * 4;
+        drag = 0x14;
+        arg0->items[i].unk10 += arg0->items[i].unkC;
+        arg0->items[i].unk10 -= springDrag(arg0->items[i].unk10, drag);
+        arg0->items[i].unk14 += arg0->items[i].unk10;
+        arg0->items[i].unkC = 0;
+        arg0->items[i].unk1C += arg0->items[i].unk18;
+        arg0->items[i].unk1C -= springDrag(arg0->items[i].unk1C, drag);
+        arg0->items[i].angle += arg0->items[i].unk1C;
+        arg0->items[i].unk18 = 0;
+        if (arg0->items[i].timer > 0) {
+            arg0->items[i].timer--;
+        }
+    }
+}
 
 static __inline__ void drawModel(void *model, Vec3 *pos, s16 radius, s32 rotX, s32 rotY, s32 color) {
     SVec4 rot;
@@ -1443,7 +1624,17 @@ void func_8012DC20(s32 *arg0) {
     func_80074B90(0x60000000);
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_8012DD08);
+static __inline__ void setDrawCallback(void (*func)()) {
+    D_8009C078 = func;
+}
+
+s32 *func_8012DD08(void *arg0) {
+    s32 *obj = func_8007A198(arg0, sizeof(s32), func_8012DD4C, func_8012DC20, 0);
+
+    *obj = 0;
+    setDrawCallback(func_8012DD54);
+    return obj;
+}
 
 void func_8012DD4C(void) {
 }

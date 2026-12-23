@@ -71,7 +71,6 @@ extern u8 D_80120FBC[];
 extern u8 D_801210F0[];
 extern s32 D_80127020;
 
-void func_80121198(void *arg0);
 void func_8012137C(void);
 void func_80121624(U4Obj_80121624_2 *arg0);
 void func_801219F8(void *arg0);
@@ -93,5 +92,30 @@ void func_80126F6C(void);
 void func_80126FA4(void *arg0, ObjC_11 *arg1);
 void func_80126FE0(void *arg0);
 void func_80127000(void *arg0);
+void func_80126F64(void);
+s32 *func_80126F20(void *arg0);
+extern u8 D_80121180[];
+extern u8 D_801206D8[];
+extern u8 D_801206E8[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_800769C0();
+void func_80121198(void *arg0);
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ u8 pad48[0x5C];
+    /* 0xA4 */ s32 mode;
+    /* 0xA8 */ s32 step;
+} U4Glider;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ s32 previous;
+    /* 0x14 */ s32 held;
+} U4Pad;
+extern U4Pad D_800A7960;
+extern u8 D_8010A048[]; /* button assignment, two bytes per action */
+void func_80123D7C(U4Glider *obj);
 
 #endif /* U4_H */

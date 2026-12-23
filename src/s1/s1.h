@@ -422,7 +422,6 @@ extern u8 D_801220D4[];
 extern S1Obj_8012D230 *D_8012D230;
 extern S1Obj_8012D234 *D_8012D234;
 
-void func_80122144(s32 arg0);
 void func_80122310(void);
 void func_80122370(void *arg0);
 void func_801223DC(void *arg0);
@@ -471,5 +470,24 @@ void func_8012D12C(void *arg0);
 void func_8012D188(void);
 void func_8012D1A8(void *arg0);
 void func_8012D1C8(void *arg0);
+extern u8 D_801220F4[];
+extern u8 D_80120734[];
+extern u8 D_80120744[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_8006476C();
+void func_800729F8();
+void func_800769C0();
+void func_80122144(void *arg0);
+void func_80122658(void *arg0, Vec3 *pos);
+void func_80122CAC();
+
+/* object which follows a target */
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Vec3 *target;
+    /* 0x28 */ Motion spin;
+} S1Follower;
 
 #endif /* S1_H */

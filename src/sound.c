@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sound.h"
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_80084704);
 

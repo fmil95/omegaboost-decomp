@@ -1,14 +1,126 @@
 #include "common.h"
 #include "s5.h"
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80121F14);
+void func_80121F14(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(2);
+    func_8008A8E0(0x46, 0x46);
+    playSoundB(4, 0);
+    func_800769C0(D_8012088C, 4, 0xA53C, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(4);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    setStageMode(3);
+    func_80039128(arg0);
+    func_8013258C(arg0);
+    func_8006000C(arg0);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_8012089C);
+}
 
 void func_801220C0(void) {
     func_80067244(&D_80120808, 0x21, D_8009C03C);
     setMainTask(func_80121F14);
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80122120);
+static __inline__ void copyVec(Vec3 *dst, Vec3 *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void resetTrail(Trail *trail, Vec3 *pos) {
+    s32 i;
+
+    for (i = 0; i < (trail->count << trail->shift); i++) {
+        copyVec(&trail->points[i], pos);
+    }
+}
+
+static __inline__ void setTrailPoint(Trail *trail, s32 i, Vec3 *pos) {
+    copyVec(&trail->points[i], pos);
+}
+
+void func_80122120(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+    Vec3 step;
+    Vec3 pos;
+    s32 i;
+    Trail *trail;
+    Trail *trail2;
+    s32 j;
+    S5Barrier *obj = func_8007A198(arg0, sizeof(S5Barrier), func_801224F4, func_8012275C, 0);
+
+    obj->pos.x = arg1->x;
+    obj->pos.y = arg1->y;
+    obj->pos.z = arg1->z;
+    obj->pos.z += D_8009C064->unk3C;
+    obj->prev.x = arg2->x;
+    obj->prev.y = arg2->y;
+    obj->prev.z = arg2->z;
+    obj->prev.z += D_8009C064->unk3C;
+    obj->trails[0].unk0 = (s32) &D_8012096C;
+    obj->trails[0].count = 8;
+    obj->trails[0].index = 0;
+    obj->trails[0].shift = D_8012096C.shift;
+    obj->trails[0].age = 0;
+    trail = &obj->trails[0];
+    obj->trails[0].points = func_8007A53C((8 << obj->trails[0].shift) * sizeof(Vec3));
+    j = 0;
+    if ((obj->trails[0].count << obj->trails[0].shift) > 0) {
+        do {
+            Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
+
+            p->x = obj->pos.x;
+            p->y = obj->pos.y;
+            p->z = obj->pos.z;
+            j++;
+        } while (j < (trail->count << trail->shift));
+    }
+    obj->trails[1].unk0 = (s32) &D_80120974;
+    obj->trails[1].count = 8;
+    obj->trails[1].index = 0;
+    obj->trails[1].shift = D_80120974.shift;
+    obj->trails[1].age = 0;
+    trail2 = &obj->trails[1];
+    obj->trails[1].points = func_8007A53C((8 << obj->trails[1].shift) * sizeof(Vec3));
+    j = 0;
+    if ((obj->trails[1].count << obj->trails[1].shift) > 0) {
+        do {
+            Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail2->points);
+
+            p->x = obj->pos.x;
+            p->y = obj->pos.y;
+            p->z = obj->pos.z;
+            j++;
+        } while (j < (trail2->count << trail2->shift));
+    }
+    step.x = obj->prev.x - obj->pos.x;
+    step.y = obj->prev.y - obj->pos.y;
+    step.z = obj->prev.z - obj->pos.z;
+    step.x /= 8;
+    step.y /= 8;
+    step.z /= 8;
+    copyVec(&pos, &obj->pos);
+    pos.x += step.x / 2;
+    pos.y += step.y / 2;
+    pos.z += step.z / 2;
+    for (i = 0; i < 8; i++) {
+        copyVec(&obj->points[i], &pos);
+        setupGlow(&obj->boxes[i], &obj->points[i], 0x300, 0xA);
+        pos.x += step.x;
+        pos.y += step.y;
+        pos.z += step.z;
+        setTrailPoint(&obj->trails[0], i, &obj->points[i]);
+        setTrailPoint(&obj->trails[1], i, &obj->points[i]);
+    }
+}
 
 static __inline__ void killTask(void *obj) {
     TASK(obj)->update = 0;
@@ -76,8 +188,8 @@ void func_801224F4(S5Barrier *arg0) {
             func_80050244(arg0, &arg0->prev, &dir, (s32) D_8012097C);
         }
         if (arg0->pos.z < D_8009C064->unk3C - 0x20000) {
-            func_8007A6BC(arg0->unk160);
-            func_8007A6BC(arg0->unk174);
+            func_8007A6BC(arg0->trails[0].points);
+            func_8007A6BC(arg0->trails[1].points);
             killTask(arg0);
             return;
         }
@@ -427,16 +539,16 @@ static __inline__ s32 addOff(s32 a, s32 b) {
 
 static __inline__ s32 isMovingUp(void) {
     GameState *g = D_8009C030;
-    s32 linked = isLinked((u8 *) g + 0x5C);
+    s32 linked = isLinked(&g->node5C);
 
-    return linked && *(s32 *) ((u8 *) g + 0x78) > 0;
+    return linked && g->unk78 > 0;
 }
 
 static __inline__ s32 isMovingDown(void) {
     GameState *g = D_8009C030;
-    s32 linked = isLinked((u8 *) g + 0x5C);
+    s32 linked = isLinked(&g->node5C);
 
-    return linked && *(s32 *) ((u8 *) g + 0x78) < 0;
+    return linked && g->unk78 < 0;
 }
 
 void func_801266F8(S5Obj_801266F8 *arg0) {
@@ -591,14 +703,16 @@ void func_80126D24(S5Body_80126D24 *arg0) {
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80126E98);
 
-static __inline__ void freeEmitter(void *p) {
-    stopVoice(p + 0x7C);
-    func_8007A6BC(*(s32 *) ((u8 *) p + 0x54));
+static __inline__ void freeEmitter(S5Emitter *p) {
+    stopVoice(&p->voice);
+    func_8007A6BC(p->unk54);
 }
 
 void func_80127588(void *arg0) {
-    freeEmitter(arg0 + 0x498);
-    freeEmitter(arg0 + 0x3F8);
+    S5EmitterOwner *obj = arg0;
+
+    freeEmitter(&obj->emitters[1]);
+    freeEmitter(&obj->emitters[0]);
 }
 
 
@@ -803,12 +917,6 @@ void func_80128AF0(S5Obj_80128AF0 *arg0) {
             func_8003AB8C();
         }
     }
-}
-
-static __inline__ void copyVec(Vec3 *p, Vec3 *v) {
-    p->x = v->x;
-    p->y = v->y;
-    p->z = v->z;
 }
 
 static __inline__ void initLock(S5Obj_80128D44 *obj, s32 size) {
@@ -1092,7 +1200,33 @@ void func_8012A5B0(S5Obj_8012A5B0 *arg0) {
     arg0->unk10 = 0;
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012A5BC);
+static __inline__ s32 springDrag(s32 vel, s32 factor) {
+    vel >>= 12;
+    return vel * factor;
+}
+
+void func_8012A5BC(Spring *arg0, s32 force) {
+    s32 max = 0x2000;
+    s32 damping;
+
+    arg0->accel += force;
+    arg0->accel -= arg0->pos;
+    damping = 0xCC;
+    arg0->vel += arg0->accel;
+    arg0->vel -= springDrag(arg0->vel, damping);
+    arg0->pos += arg0->vel >> 12;
+    arg0->accel = 0;
+    if (arg0->pos > max) {
+        arg0->pos = max;
+        arg0->vel = 0;
+        arg0->accel = 0;
+    }
+    if (arg0->pos < 0) {
+        arg0->pos = 0;
+        arg0->vel = 0;
+        arg0->accel = 0;
+    }
+}
 
 void func_8012A64C(Obj14_3 *arg0) {
     s32 temp_a3;
@@ -1433,11 +1567,11 @@ void func_8012BCBC(void *arg0, Vec3 *arg1, u32 *arg2) {
     obj->unk50 = 1;
 }
 
-static __inline__ s32 isHit(void *view, void *pos) {
-    if (*(void * *) ((u8 *) view + 0x48) == NULL) {
+static __inline__ s32 isHit(GameState *view, void *pos) {
+    if (view->unk48 == NULL) {
         return 0;
     }
-    return func_800713B4(*(void * *) ((u8 *) view + 0x48), pos);
+    return func_800713B4(view->unk48, pos);
 }
 
 static __inline__ void playHitSound(u32 pos, s32 id) {
@@ -1450,8 +1584,8 @@ static __inline__ void playHitSound(u32 pos, s32 id) {
     }
 }
 
-static __inline__ void hitWall(void *obj, void *pos) {
-    func_80073B30(obj, (s32) pos, func_8007A858(*(s32 *) ((u8 *) obj + 0x1C), *(s32 *) ((u8 *) obj + 0x18)) + 0x40000000, (s32) D_80017058);
+static __inline__ void hitWall(Motion *obj, void *pos) {
+    func_80073B30(obj, (s32) pos, func_8007A858(obj->pos.y, obj->pos.x) + 0x40000000, (s32) D_80017058);
 }
 
 void func_8012BE38(S5Obj_8012BE38 *arg0) {
@@ -1488,7 +1622,7 @@ void func_8012BE38(S5Obj_8012BE38 *arg0) {
         return;
     }
     if (!isHit(D_8009C030, pos)) {
-        hitWall(arg0, &arg0->pos);
+        hitWall((Motion *) arg0, &arg0->pos);
         killTask(arg0);
         return;
     }

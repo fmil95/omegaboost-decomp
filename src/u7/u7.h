@@ -6,12 +6,22 @@
 
 /* U7.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
+/* one of the four launchers of the boss */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x30];
+    /* 0x30 */ Vec3 pos;
+    /* 0x3C */ Vec3 dir;
+} U7Port; /* size 0x48 */
+
 typedef struct {
     u8 pad0[0x34];
     s32 unk34;
     s32 unk38;
     s32 unk3C;
-    u8 pad40[0xC4];
+    u8 pad40[0x4C];
+    u32 unk8C;
+    u32 unk90;
+    u8 pad94[0x70];
     s32 unk104;
     s32 unk108;
     u8 pad10C[0x1C];
@@ -40,7 +50,9 @@ typedef struct {
     s32 unk494;
     u8 pad498[0x2C];
     s32 unk4C4;
-    u8 pad4C8[0x324];
+    u8 pad4C8[0x1F0];
+    U7Port ports[4];
+    u8 pad7D8[0x14];
     s32 unk7EC;
     u8 pad7F0[0xDC];
     s32 unk8CC;
@@ -759,13 +771,11 @@ extern s32 D_8012DE24;
 extern U7Boss *D_8012DE28;
 extern void *D_8012DE2C;
 
-void func_80121EC4(s32 arg0);
 void func_80122098(void);
 void func_801220F8(void);
 void func_801221CC(void);
 s32 func_80122200(s32 arg0);
 s32 func_80122210(s32 arg0);
-void func_80122244();
 void func_80122A68(U7Obj_80122A68 *arg0);
 void func_80122A94(U7Obj_80122A94 *arg0);
 void func_80122AB8(void *arg0, Vec3 *arg1, Vec3 *arg2);
@@ -818,7 +828,6 @@ void func_8012D490(s32 *arg0);
 void func_8012D4C8(void *arg0, Vec3 *arg1, void *arg2);
 void func_8012D63C();
 void func_8012D714(void *arg0);
-void func_8012D868(void *arg0);
 void func_8012DAF0(U7Body_8012DAF0 *arg0);
 void func_8012DC00(void);
 void func_8012DC20(s32 *arg0);
@@ -827,5 +836,47 @@ void func_8012DD90(void *arg0);
 void func_8012DDB4(void *arg0);
 void func_8012DDD4(void *arg0);
 void func_8012DDF4(void *arg0);
+void func_8012DD4C(void);
+s32 *func_8012DD08(void *arg0);
+extern u8 D_80120710[];
+extern u8 D_80120720[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_800769C0();
+void func_80121EC4(void *arg0);
+void func_8012D868(DebrisField *arg0);
+typedef struct {
+    s32 unk0;
+    u8 shift;
+    u8 unk5[3];
+} U7TrailDef;
+typedef struct {
+    s32 index;
+} U7Level;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ s32 beatShift;
+    /* 0x14 */ s32 time;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 damage;
+} U7Rules;
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Trail trail;
+    /* 0x38 */ s32 state;
+    /* 0x3C */ s32 port;
+    /* 0x40 */ s32 end;
+    /* 0x44 */ s32 beatShift;
+    /* 0x48 */ s32 time;
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ Glow glow;
+    /* 0x70 */ s32 unk70;
+} U7Missile; /* size 0x74 */
+extern U7Rules D_800A7EB8;
+
+void func_801224F4();
+void func_80122244(void *arg0, s32 arg1, s32 delay);
 
 #endif /* U7_H */

@@ -619,7 +619,6 @@ extern S10Obj_801397C8 *D_801397C8;
 extern S10Obj_801397CC *D_801397CC;
 extern Obj4C_2 *D_801397D0;
 
-void func_80123E94(s32 arg0);
 void func_80124040(void);
 void func_801245F0(void *arg0);
 void func_80124634(S10Obj_80124634 *arg0);
@@ -658,14 +657,9 @@ void func_801275E8(S10Obj_801275E8 *arg0);
 void func_8012760C(void *arg0, Vec3 *arg1, S10Obj_8012760C *arg2);
 void func_8012774C(S10Obj_8012774C *arg0);
 void func_80127934(s32 arg0);
-void func_8012799C(void *arg0);
 void func_80128774(void *arg0, Vec3 *arg1);
 void func_80128898(void *arg0);
-extern void func_80128C20();
 s32 func_80129014();
-void func_8012FFD0(S10Obj_8012FFD0_2 *arg0);
-void func_801302E4(S10Obj_801302E4 *arg0);
-void func_80130310(S10Obj_80130310 *arg0);
 s32 func_80130598();
 void func_80130B5C(S10Obj_80130B5C *arg0);
 void func_80130334(Follower *obj, Vec3 *target, s32 pull, s32 drag);
@@ -682,10 +676,8 @@ extern void func_80134FFC();
 void func_801356E4(S10Obj_801356E4 *arg0);
 void func_80135784(void *arg0, Vec3 *arg1, S10Obj_80135784 *arg2);
 void func_80135914(S10Obj_8012774C *arg0);
-void func_80135AFC(void *arg0);
 void func_80135B70(void *arg0, Vec3 *arg1, s32 *arg2, s32 arg3);
 extern void func_80135D6C();
-extern void func_80136810();
 void func_80136C98(void *arg0, Vec3 *owner);
 extern void func_80136EC0();
 void func_8013736C(Obj8C *arg0);
@@ -707,5 +699,94 @@ void func_8013962C(void);
 void func_80139640(s32 arg0);
 void func_80139668(Obj4C_3 *arg0);
 void func_80139730(Obj4C_3 *arg0);
+void func_80125974(Spring *arg0, s32 force);
+typedef struct {
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 vel;
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ SVec4 dir;
+} S10Bullet; /* size 0x2C? */
+void func_80135AFC(S10Bullet *arg0);
+typedef struct {
+    /* 0x00 */ s32 modelA[4];
+    /* 0x10 */ s32 modelB[4];
+    /* 0x20 */ Vec3 from;
+    /* 0x2C */ Vec3 to;
+    /* 0x38 */ Motion motion;
+    /* 0x5C */ s32 fade[3][3];
+    /* 0x80 */ void *effect;
+    /* 0x84 */ s32 state;
+    /* 0x88 */ s32 timer;
+    /* 0x8C */ s32 unk8C;
+    /* 0x90 */ s32 unk90;
+    /* 0x94 */ s32 unk94;
+    /* 0x98 */ s32 unk98;
+} S10Gate; /* size 0x9C */
+extern Vec3 D_80121700;
+extern u8 D_8012170C[];
+void func_8012876C(void);
+void func_80127AF4();
+void func_80128140();
+void func_8012799C(void *arg0);
+extern u8 D_80120718[];
+extern u8 D_80120728[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_800769C0();
+void func_80123E94(void *arg0);
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ Trail trail;
+    /* 0x40 */ Glow glow;
+    /* 0x5C */ s32 life;
+    /* 0x60 */ s32 timer;
+    /* 0x64 */ s32 unk64;
+    /* 0x68 */ s32 unk68;
+} S10Homing; /* size 0x6C */
+extern S10TrailDef D_80122570;
+extern MATRIX D_80122578;
+void func_8012FFD0();
+void func_801302E4();
+void func_80130310();
+void func_8012FD18(void *arg0, Vec3 *pos, Vec3 *dir);
+void func_80079C58();
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ u8 pad24[0x24];
+    /* 0x48 */ s32 mtx[8];
+    /* 0x68 */ u8 pad68[0x14];
+    /* 0x7C */ ColorChannel color[3];
+} S10Flare;
+extern u8 D_80121844[];
+void func_80128C20(S10Flare *obj);
+void func_801240A0();
+typedef struct {
+    /* 0x000 */ u8 pad0[0x18];
+    /* 0x018 */ Vec3 pos;
+    /* 0x024 */ u8 pad24[0xCC];
+    /* 0x0F0 */ s32 mtx[8];
+    /* 0x110 */ u8 pad110[0x1C];
+    /* 0x12C */ Shadow shadows[14];
+    /* 0x4AC */ u8 pad4AC[0x18];
+    /* 0x4C4 */ ColorChannel color[3];
+    /* 0x4E8 */ s32 visible;
+} S10FlareRing;
+extern u8 D_80123D08[];
+void func_80138D8C(S10FlareRing *obj);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ u8 pad24[0x34];
+    /* 0x58 */ Shadow shadow;
+    /* 0x98 */ u8 pad98[8];
+    /* 0xA0 */ s32 size;
+    /* 0xA4 */ s32 unkA4;
+    /* 0xA8 */ ColorChannel color[3];
+} S10Marker;
+void func_80136810(S10Marker *obj);
 
 #endif /* S10_H */

@@ -77,6 +77,14 @@ typedef struct {
     Vec3 vel;
 } Mover; /* size 0x18 */
 
+/* value that is pushed by a force, pulled back to 0 and damped */
+typedef struct {
+    s32 unk0;
+    s32 accel;
+    s32 vel;
+    s32 pos;
+} Spring; /* size 0x10? */
+
 /* two slots that are cleared together when the tutorial is left */
 typedef struct {
     s8 active[8];
@@ -106,6 +114,11 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 unk0;
 } Obj4; /* size 0x4? */
+
+typedef struct {
+    /* 0x00 */ s32 unk0; /* points */
+    /* 0x04 */ s32 unk4; /* set when a lock-on hit gives a bonus */
+} Score; /* size 0x8? */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -197,6 +210,14 @@ typedef struct {
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
 } Obj10_4; /* size 0x10 */
+
+/* label line which waits before it is shown */
+typedef struct {
+    /* 0x0 */ s16 x1, y1;
+    /* 0x4 */ s16 x0, y0;
+    /* 0x8 */ s32 state;
+    /* 0xC */ s32 delay;
+} CalloutTimer; /* size 0x10 */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x4];

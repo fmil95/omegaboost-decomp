@@ -499,7 +499,6 @@ extern u8 D_80122E9C[];
 extern u8 D_80122EA8[];
 extern S4Obj_8013B72C *D_8013BE34;
 
-void func_80122F34(void *arg0);
 void func_80123118(void);
 void func_80123178(void *arg0, Vec3 *arg1, s32 arg2);
 s32 func_801232A0();
@@ -526,7 +525,6 @@ extern void func_80129B9C();
 void func_8012A344(void *arg0);
 void func_8012D2D8(s32 arg0);
 void func_8012D324(void *arg0, Vec3 *arg1, Vec3 *arg2);
-extern void func_8012D524();
 void func_8012FEA0(S4Obj_8012D524 *arg0);
 void func_80130204(void *arg0);
 void func_8013097C(void *arg0, Vec3 *arg1);
@@ -545,7 +543,6 @@ void func_801320EC(s32 arg0);
 void func_80136134(S4Obj_80123CBC *arg0);
 void func_80139E88(s32 arg0);
 void func_80139EC0(void *arg0, Vec3 *arg1, S4Obj_80139EC0 *arg2);
-extern void func_8013A0CC();
 void func_8013A594(S4Obj_8013A0CC *arg0);
 void func_8013A5E8(S4Obj_8013A5E8 *arg0);
 void func_8013A60C(void *arg0, Vec3 *arg1, Vec3 *arg2);
@@ -571,5 +568,65 @@ void func_8013BD9C(void *arg0);
 void func_8013BDC0(void *arg0);
 void func_8013BDE0(void *arg0);
 void func_8013BE00(s32 arg0);
+extern u8 D_80122EB4[];
+extern u8 D_80120708[];
+extern u8 D_80120718[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_800769C0();
+void func_80122F34(void *arg0);
+typedef struct {
+    s32 unk0;
+    u8 shift;
+    u8 unk5[3];
+} S4TrailDef;
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Trail trail;
+    /* 0x38 */ Glow glow;
+    /* 0x54 */ s32 crashed;
+    /* 0x58 */ s32 hit;
+    /* 0x5C */ s32 timer;
+} S4Shell; /* size 0x60 */
+extern S4TrailDef D_80120948;
+void func_8012476C(void *arg0, Vec3 *pos, Vec3 *dir);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ Motion motion;
+    /* 0x34 */ Motion spin;
+    /* 0x58 */ u8 pad58[0x9C];
+    /* 0xF4 */ s32 mode;
+    /* 0xF8 */ s32 step;
+    /* 0xFC */ s32 timer;
+    /* 0x100 */ s32 life;
+} S4Diver;
+void func_8012E1B0(S4Diver *obj);
+/* part that the player's lock-on can target */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x2C];
+    /* 0x2C */ s32 delay;
+    /* 0x30 */ s32 hits;
+} S4LockOn;
+extern u8 D_80120DD8[];
+void func_8012D524(S4Obj_8012D524 *arg0);
+void func_8012DA5C();
+void func_8012E654();
+void func_8012EF18();
+void func_8012F818();
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ s32 pitch;
+    /* 0x28 */ s32 yaw;
+    /* 0x2C */ Trail trail;
+    /* 0x40 */ Glow glow;
+    /* 0x5C */ s32 life;
+    /* 0x60 */ s32 timer;
+    /* 0x64 */ s32 done;
+} S4Homing; /* size 0x68 */
+extern u8 D_80122A94[];
+extern u8 D_80122AAC[];
+extern u8 D_80122AB8[];
+void func_8013A0CC(S4Homing *obj);
 
 #endif /* S4_H */

@@ -78,7 +78,6 @@ extern s32 D_80128BE8[];
 extern u8 D_80128D48[];
 extern void *D_8012AF90;
 
-void func_80128D84(void *arg0);
 void func_80128F40(void);
 void func_80128FA0(void *arg0);
 void func_80129ABC(U8Obj_80129ABC *arg0);
@@ -89,5 +88,11 @@ s32 func_8012AA10(void *arg0);
 void func_8012AAD4(void *arg0);
 void func_8012ABE4(U8Part_8012AAD4 *parts);
 void func_8012AF88(void);
+extern u8 D_80128CB4[];
+extern u8 D_801200D8[];
+extern u8 D_80014DD4[];
+void func_80039128();
+void func_800769C0();
+void func_80128D84(void *arg0);
 
 #endif /* U8_H */

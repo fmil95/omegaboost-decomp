@@ -1,7 +1,36 @@
 #include "common.h"
 #include "tu.h"
 
-INCLUDE_ASM("asm/tu/nonmatchings/tu", func_80120C10);
+static __inline__ void setVolume(s32 v) {
+    s16 volume = v;
+
+    if (volume >= 0x80) {
+        volume = 0x7F;
+    }
+    func_8008AC04(D_800A7C20.unk0, volume);
+}
+
+void func_80120C10(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(4);
+    func_8008A8E0(0x28, 0x28);
+    setVolume(D_800A7E70.unk0);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(0x10);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    func_80039128(arg0);
+    func_801275C8(arg0);
+    func_80063D70(arg0);
+    func_800729F8(arg0);
+    func_80125C3C(arg0);
+}
 
 void func_80120D84(void) {
     func_80067244(&D_80120088, 4, D_8009C03C);

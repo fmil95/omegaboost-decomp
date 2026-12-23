@@ -1,7 +1,33 @@
 #include "common.h"
 #include "u4.h"
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80121198);
+void func_80121198(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(4);
+    func_8008A8E0(0x14, 0x14);
+    playSoundB(4, 0);
+    func_800769C0(D_801206D8, 3, 0xA08C, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(3);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    setRenderTPage(getTPage(0, 2, 0x300, 0));
+    func_80039128(arg0);
+    func_8006000C(arg0);
+    func_80126F20(arg0);
+    D_8009C030->unk40 = 1;
+    D_8009C030->unk44 = -0x6F80;
+    func_80126534(arg0);
+    func_80071624(arg0, D_80121180);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_801206E8);
+}
 
 void func_8012137C(void) {
     func_80067244(&D_801206C8, 4, D_8009C03C);
@@ -126,7 +152,73 @@ INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80122CE8);
 
 INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80123844);
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80123D7C);
+static __inline__ s32 isPressed(s32 buttons) {
+    return (buttons & D_800A7960.held) && !(buttons & D_800A7960.previous);
+}
+
+static __inline__ s32 isGliderNear(U4Glider *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ s32 getHeading(U4Glider *obj) {
+    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+}
+
+static __inline__ s32 getPull(s32 target, s32 value, s32 factor) {
+    s32 pull = target - value;
+
+    pull = pull * factor;
+    return pull;
+}
+
+void func_80123D7C(U4Glider *obj) {
+    Vec3 dir;
+    s32 heading;
+    s32 buttons;
+
+    if (obj->step == 0) {
+        obj->step = 1;
+    }
+    if (obj->motion.pos.y < 0) {
+        obj->spin.accel.x += -0x6522C3;
+    } else if (obj->motion.pos.y > 0x2000) {
+        obj->spin.accel.x += 0x6522C3;
+    } else {
+        obj->motion.accel.y += getPull(0x400, obj->motion.pos.y, 0x28);
+    }
+    heading = getHeading(obj);
+    if (obj->motion.pos.y < 0) {
+        obj->spin.accel.y += getTurn(heading, obj->spin.pos.y, 0x51);
+    } else {
+        obj->spin.accel.y += getTurn(heading, obj->spin.pos.y, 0x14);
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x51);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x51);
+    func_8007897C(&dir, 0xE38E, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+    if (isGliderNear(obj, 0x800)) {
+        buttons = (D_8010A048[2] << 8) | D_8010A048[3];
+        if ((buttons & D_800A7960.held) && !(buttons & D_800A7960.previous)) {
+            obj->mode = 2;
+            obj->step = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/u4/nonmatchings/u4", func_801242C8);
 
@@ -280,7 +372,17 @@ INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80126644);
 void func_80126F18(void) {
 }
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80126F20);
+static __inline__ void setDrawCallback(void (*func)()) {
+    D_8009C078 = func;
+}
+
+s32 *func_80126F20(void *arg0) {
+    s32 *obj = func_8007A198(arg0, sizeof(s32), func_80126F64, func_80126F6C, 0);
+
+    *obj = 0;
+    setDrawCallback(func_80126FA4);
+    return obj;
+}
 
 void func_80126F64(void) {
 }

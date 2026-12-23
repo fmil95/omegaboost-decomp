@@ -34,7 +34,6 @@ extern u8 D_8012089C[];
 extern u8 D_801208A4[];
 extern u8 D_80121888[];
 
-void func_801218C4(void *arg0);
 void func_80121A90(void);
 void func_80121AF0(void *arg0);
 void func_80121B54(Obj24 *arg0);
@@ -47,5 +46,14 @@ void func_80122678(void *arg0, void *arg1, s32 arg2);
 void func_80122FB0(U2Body_80122FB0 *arg0);
 void func_80126DE0(void *arg0);
 void func_80126E00(void *arg0);
+extern u8 D_801218AC[];
+extern u8 D_801206E8[];
+extern u8 D_801206F8[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_800729F8();
+void func_800769C0();
+void func_801218C4(void *arg0);
 
 #endif /* U2_H */

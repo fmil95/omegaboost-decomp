@@ -114,7 +114,6 @@ extern u8 D_80120B74[];
 extern s32 D_80126A68;
 extern U6Obj_8012690C *D_80126A6C;
 
-void func_80120C1C(void *arg0);
 void func_80120DDC(void);
 void func_80120E3C(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80121000(ObjE4 *arg0);
@@ -138,5 +137,14 @@ void func_801269BC(ObjC_8 *arg0);
 void func_801269D4(s32 arg0);
 void func_80126A28(void *arg0);
 void func_80126A48(void);
+extern u8 D_80120C04[];
+extern u8 D_801206DC[];
+extern u8 D_801206EC[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_800729F8();
+void func_800769C0();
+void func_80120C1C(void *arg0);
 
 #endif /* U6_H */

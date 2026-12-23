@@ -193,5 +193,26 @@ void func_80127B60(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3);
 void func_80127BE0(void *arg0, s32 arg1);
 void func_80127C34(Obj10_4 *arg0);
 void func_80127C70(Obj10_4 *arg0);
+typedef struct {
+    /* 0x000 */ s32 models[5];
+    /* 0x014 */ u8 pad14[0x10];
+    /* 0x024 */ Motion body;
+    /* 0x048 */ Motion target;
+    /* 0x06C */ Motion joints[9];
+    /* 0x1B0 */ Vec3 unk1B0;
+    /* 0x1BC */ s32 state;
+    /* 0x1C0 */ s32 unk1C0;
+    /* 0x1C4 */ s32 timer;
+    /* 0x1C8 */ s32 unk1C8;
+    /* 0x1CC */ s32 unk1CC;
+    /* 0x1D0 */ s32 unk1D0;
+    /* 0x1D4 */ s32 unk1D4;
+    /* 0x1D8 */ s32 unk1D8;
+} Bri1Obj_80122A44; /* size 0x1DC */
+extern Vec3 D_80120314;
+extern Vec3 D_80120320;
+void func_80122A44();
+void func_80123BFC();
+Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1);
 
 #endif /* BRI1_H */

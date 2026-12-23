@@ -185,7 +185,51 @@ void func_801245F8(TitleBody_801245F8 *arg0) {
 
 
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_801247C4);
+/* time until the roll changes direction */
+static __inline__ u32 nextMenuRandom(void) {
+    D_8009C024 = D_8009C024 * 0x5D588B65 + 1;
+    return D_8009C024 >> 0x10;
+}
+
+static __inline__ s32 randomTime(s32 min, s32 max) {
+    return ((nextMenuRandom() * (max - min)) >> 0x10) + min;
+}
+
+void func_801247C4(TitleBackground *obj) {
+    if (D_800A7D90.unk4[2] == 0) {
+            obj->motion.speed.z = 0x80000;
+        } else {
+            obj->motion.speed.z = 0x100000;
+        }
+
+    if (obj->rollTime < 0) {
+        if (D_800A7D90.unk4[2] == 0) {
+            obj->spin.accel.z += 0x102E8;
+        } else {
+            obj->spin.accel.z += 0x19E40;
+        }
+        if (++obj->rollTime >= 0) {
+            obj->rollTime = randomTime(0x78, 0x168);
+        }
+    } else {
+        if (D_800A7D90.unk4[2] == 0) {
+            obj->spin.accel.z += -0x102E8;
+        } else {
+            obj->spin.accel.z += -0x19E40;
+        }
+        if (--obj->rollTime < 0) {
+            obj->rollTime = randomTime(-0x168, -0x78);
+        }
+    }
+    updateMotion(&obj->motion, 0x28);
+    updateSpin(&obj->spin, 0x28);
+    D_800A7D18.unk0 = obj->motion.pos.x;
+    D_800A7D18.unk4 = obj->motion.pos.y;
+    D_800A7D18.unk8 = obj->motion.pos.z;
+    D_800A7D18.unkC = obj->spin.pos.x;
+    D_800A7D18.unk10 = obj->spin.pos.y;
+    D_800A7D18.unk14 = obj->spin.pos.z;
+}
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_80124C40);
 
@@ -2014,7 +2058,30 @@ INCLUDE_ASM("asm/title/nonmatchings/title", func_80133DFC);
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_80134028);
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_801345F0);
+void func_801345F0(void) {
+    s32 used[15];
+    s32 i;
+    s32 slot = -1;
+    s32 len = strlen(D_801390AC);
+
+    if (func_80134930() == 1) {
+        strcpy(D_801390AC - 0x200, D_801390AC);
+        return;
+    }
+    for (i = 14; i >= 0; i--) {
+        used[i] = 0;
+    }
+    for (i = 0; i < D_80138E98.unkC; i++) {
+        used[((CardFile *) D_80138E98.unk314)[i].name[len] - '0'] = 1;
+    }
+    for (i = 0; i < 15; i++) {
+        if (used[i] == 0) {
+            slot = i;
+            break;
+        }
+    }
+    sprintf(D_80138EAC, D_80121AFC, D_80138EAC + 0x200, slot);
+}
 
 void func_8013471C(TitleObj_8013471C *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 time = arg0->unk260;

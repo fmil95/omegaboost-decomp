@@ -24,12 +24,15 @@ typedef struct {
     ListNode *unk34;
     u8 pad38[8];
     s32 unk40;
-    u8 pad44[4];
+    s32 unk44;
     void *unk48;
     s32 unk4C;      /* scroll speed? */
     s32 unk50;
     s32 unk54;
     s32 unk58;
+    s32 node5C;     /* start of a list node */
+    u8 pad60[0x18];
+    s32 unk78;
 } GameState;
 extern GameState *D_8009C030;
 s16 func_8008B910(s32, s32, s32);
@@ -120,6 +123,16 @@ typedef struct {
     s32 stage; /* index into the stage name tables */
 } StageState;
 extern StageState D_800A7D90;
+
+typedef struct {
+    s32 unk0;
+} StageMode;
+
+extern StageMode D_800A7D88;
+
+static __inline__ void setStageMode(s32 mode) {
+    D_800A7D88.unk0 = mode;
+}
 typedef struct {
     s32 unk0;
     s32 unk4;
@@ -309,6 +322,41 @@ static __inline__ void popRenderState(void) {
     }
 }
 
+/* all levels of the stack start with semi-transparent, neutral grey defaults */
+static __inline__ void resetRenderStack(void) {
+    RenderStack *stack = &D_800A7CD0;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        stack->states[i].mode = getTPage(0, 1, 0, 0);
+        stack->states[i].unk2 = 0;
+        stack->states[i].unk4 = 0x40;
+        stack->states[i].unk6 = 0x4000;
+        stack->states[i].triColor = 0x26808080;
+        stack->states[i].quadColor = 0x2E808080;
+    }
+    stack->top = 0;
+}
+
+static __inline__ void setRenderTPage(s32 tpage) {
+    RenderStack *stack = &D_800A7CD0;
+
+    stack->states[stack->top].mode = tpage;
+}
+
+static __inline__ void setRenderTexture(s32 tpage, s32 x, s32 y) {
+    RenderStack *stack = &D_800A7CD0;
+    RenderState *state;
+    s32 clut;
+
+    stack->states[stack->top].mode = tpage;
+    clut = (y << 6) | x;
+    stack->states[stack->top].unk2 = clut;
+    state = &stack->states[stack->top];
+    state->unk4 = 0x40;
+    state->unk6 = 0x4000;
+}
+
 static __inline__ void setRenderColor(s32 r, s32 g, s32 b) {
     RenderStack *stack = &D_800A7CD0;
     RenderState *state = &stack->states[stack->top];
@@ -326,6 +374,23 @@ static __inline__ void setRenderColorSemi(s32 r, s32 g, s32 b) {
     state->triColor = color | 0x26000000;
     state->quadColor = color | 0x2E000000;
 }
+
+/* same as setRenderColorSemi, for a colour that is already packed */
+static __inline__ void setRenderPackedSemi(s32 color) {
+    RenderStack *stack = &D_800A7CD0;
+    RenderState *state = &stack->states[stack->top];
+
+    color &= 0xFFFFFF;
+    state->triColor = color | 0x26000000;
+    state->quadColor = color | 0x2E000000;
+}
+
+/* one colour channel that moves towards its target, 20.12 or 28.4 fixed point */
+typedef struct {
+    s32 speed;
+    s32 value;
+    s32 target;
+} ColorChannel; /* size 0xC */
 
 /* draws one of the 0x40-byte shadow entries of an object */
 typedef struct {
@@ -585,6 +650,35 @@ typedef struct {
     s32 size;
     s32 unk18;
 } Glow;
+
+/* lets the player lock on to a point of an object */
+typedef struct {
+    /* 0x00 */ s8 type;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ s8 unk3;
+    /* 0x04 */ u8 pad4[0x8];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ void *pos;
+    /* 0x14 */ s32 size;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ void *owner;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ u8 pad34[0x4];
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ s32 unk3C;
+} Lock; /* size 0x40 */
+
+/* piece of a texture page, drawn by func_80037114 */
+typedef struct {
+    /* 0x0 */ s32 tpage;
+    /* 0x4 */ s32 uvClut;
+    /* 0x8 */ s32 size;
+} Image; /* size 0xC */
 
 static __inline__ void setupGlow(Glow *glow, void *pos, s32 size, s32 strength) {
     glow->type = 1;

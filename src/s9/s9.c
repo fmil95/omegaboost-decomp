@@ -1,7 +1,33 @@
 #include "common.h"
 #include "s9.h"
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80124528);
+void func_80124528(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(3);
+    func_8008A8E0(0x5A, 0x5A);
+    playSoundB(4, 1);
+    func_800769C0(D_801200DC, 6, 0xA9EC, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    D_8009C06C = 0x390000;
+    D_8009C060 = 0x60240000;
+    D_8009C040 = 0;
+    D_8009C042 = 0;
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(5);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    func_80039128(arg0);
+    func_8006000C(arg0);
+    func_801366CC(arg0);
+    func_80071624(arg0, D_80121648);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    playSound(1, 1);
+}
 
 void func_80124708(void) {
     func_80067244(&D_80120088, 0x15, D_8009C03C);
@@ -770,21 +796,21 @@ static __inline__ void copyVec(Vec3 *p, Vec3 *v) {
     p->z = v->z;
 }
 
-static __inline__ void attractBody(void *obj, Vec3 *target, s32 k) {
+static __inline__ void attractBody(S9Body *obj, Vec3 *target, s32 k) {
     Vec3 v;
 
-    v.x = target->x - *(s32 *) ((u8 *) obj + 0x44);
-    v.y = target->y - *(s32 *) ((u8 *) obj + 0x48);
-    v.z = target->z - *(s32 *) ((u8 *) obj + 0x4C);
+    v.x = target->x - obj->spin.pos.x;
+    v.y = target->y - obj->spin.pos.y;
+    v.z = target->z - obj->spin.pos.z;
     scaleVec(&v, k);
-    *(s32 *) ((u8 *) obj + 0x2C) += v.x;
-    *(s32 *) ((u8 *) obj + 0x30) += v.y;
-    *(s32 *) ((u8 *) obj + 0x34) += v.z;
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
 }
 
-static __inline__ void aim(void *obj, Vec3 *rot, s32 k) {
-    *(s32 *) ((u8 *) obj + 0x2C) += getTurn(rot->x, *(s32 *) ((u8 *) obj + 0x44), k);
-    *(s32 *) ((u8 *) obj + 0x30) += getTurn(rot->y, *(s32 *) ((u8 *) obj + 0x48), k);
+static __inline__ void aim(S9Body *obj, Vec3 *rot, s32 k) {
+    obj->spin.accel.x += getTurn(rot->x, obj->spin.pos.x, k);
+    obj->spin.accel.y += getTurn(rot->y, obj->spin.pos.y, k);
 }
 
 static __inline__ void subVec(Vec3 *v, Vec3 *a, Vec3 *b) {
@@ -793,12 +819,12 @@ static __inline__ void subVec(Vec3 *v, Vec3 *a, Vec3 *b) {
     v->z = a->z - b->z;
 }
 
-static __inline__ void lead(void *obj, void *arg1, Vec3 *pos, Vec3 *target, s32 k) {
+static __inline__ void lead(S9Body *obj, void *arg1, Vec3 *pos, Vec3 *target, s32 k) {
     Vec3 v;
 
-    v.x = target->x - *(s32 *) ((u8 *) obj + 0x1C);
-    v.y = target->y - *(s32 *) ((u8 *) obj + 0x20);
-    v.z = target->z - *(s32 *) ((u8 *) obj + 0x24);
+    v.x = target->x - obj->motion.pos.x;
+    v.y = target->y - obj->motion.pos.y;
+    v.z = target->z - obj->motion.pos.z;
     func_80050244(arg1, pos, &v, D_80121394);
     func_80078A9C(&v, pos, &D_8009C064->unk34);
     aim(obj, &v, k);
@@ -815,7 +841,7 @@ void func_80129678(S9Obj_80129678 *arg0) {
         func_8003B7D8((u8 *) arg0 + 0xB0);
     }
     if (arg0->unkD8 == 0xC) {
-        lead(arg0, arg0->unkC0, (Vec3 *) (&arg0->unk1C), arg0->unkE0, 0x28);
+        lead((S9Body *) arg0, arg0->unkC0, (Vec3 *) (&arg0->unk1C), arg0->unkE0, 0x28);
     }
     pos = arg0->unk28;
     target = arg0->unk50;
@@ -828,7 +854,7 @@ void func_80129678(S9Obj_80129678 *arg0) {
     arg0->unk1C = pos->x;
     arg0->unk20 = pos->y;
     arg0->unk24 = pos->z;
-    attractBody(arg0, target, 0x51);
+    attractBody((S9Body *) arg0, target, 0x51);
     updateSpin(((Motion *) ((u8 *) arg0 + 0x2C)), 0x333);
 }
 
@@ -838,30 +864,92 @@ void func_80129678(S9Obj_80129678 *arg0) {
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80129948);
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012A0E4);
-
-static __inline__ void place(void *obj, Vec3 *pos) {
-    *(s32 *) obj = 0;
-    *(s32 *) ((u8 *) obj + 0x4) = 0;
-    *(s32 *) ((u8 *) obj + 0x8) = 0;
-    *(s32 *) ((u8 *) obj + 0xC) = 0;
-    *(s32 *) ((u8 *) obj + 0x10) = 0;
-    *(s32 *) ((u8 *) obj + 0x14) = 0;
-    *(s32 *) ((u8 *) obj + 0x18) = pos->x;
-    *(s32 *) ((u8 *) obj + 0x1C) = pos->y;
-    *(s32 *) ((u8 *) obj + 0x20) = pos->z;
+static __inline__ void scaleLead(Vec3 *v, s32 k) {
+    v->x = v->x * k;
+    v->y = v->y * k;
+    v->z = v->z * k;
 }
 
-static __inline__ void attractHead(void *obj, Vec3 *target, s32 k) {
+static __inline__ void podTo(S9Pod *obj, Vec3 *to, s32 k) {
     Vec3 v;
 
-    v.x = target->x - *(s32 *) ((u8 *) obj + 0x4C);
-    v.y = target->y - *(s32 *) ((u8 *) obj + 0x50);
-    v.z = target->z - *(s32 *) ((u8 *) obj + 0x54);
+    v.x = to->x - obj->motion.pos.x;
+    v.y = to->y - obj->motion.pos.y;
+    v.z = to->z - obj->motion.pos.z;
+    scaleLead(&v, k);
+    obj->motion.accel.x += v.x;
+    obj->motion.accel.y += v.y;
+    obj->motion.accel.z += v.z;
+}
+
+static __inline__ void podTurn(S9Pod *obj, Vec3 *to, s32 k) {
+    Vec3 v;
+
+    v.x = to->x - obj->spin.pos.x;
+    v.y = to->y - obj->spin.pos.y;
+    v.z = to->z - obj->spin.pos.z;
     scaleVec(&v, k);
-    *(s32 *) ((u8 *) obj + 0x34) += v.x;
-    *(s32 *) ((u8 *) obj + 0x38) += v.y;
-    *(s32 *) ((u8 *) obj + 0x3C) += v.z;
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
+}
+
+static __inline__ s32 isAtS9Pod(S9Pod *obj, Vec3 *target, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - target->x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - target->y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - target->z;
+    return abs(d) <= range;
+}
+
+void func_8012A0E4(S9Pod *obj) {
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->moving = 1;
+    case 1:
+        podTo(obj, obj->target, 0x28);
+        podTurn(obj, obj->aim, 4);
+        break;
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+    if (isAtS9Pod(obj, obj->target, 0x200)) {
+        func_800733D0(obj->model, obj->part, (s32) D_8012137C);
+        obj->mode = 0;
+        obj->step = 0;
+    }
+}
+
+static __inline__ void place(Motion *obj, Vec3 *pos) {
+    obj->accel.x = 0;
+    obj->accel.y = 0;
+    obj->accel.z = 0;
+    obj->speed.x = 0;
+    obj->speed.y = 0;
+    obj->speed.z = 0;
+    obj->pos.x = pos->x;
+    obj->pos.y = pos->y;
+    obj->pos.z = pos->z;
+}
+
+static __inline__ void attractHead(S9Lead *obj, Vec3 *target, s32 k) {
+    Vec3 v;
+
+    v.x = target->x - obj->spin.pos.x;
+    v.y = target->y - obj->spin.pos.y;
+    v.z = target->z - obj->spin.pos.z;
+    scaleVec(&v, k);
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
 }
 
 void func_8012A5F0(S9Obj_8012A5F0 *arg0) {
@@ -871,9 +959,9 @@ void func_8012A5F0(S9Obj_8012A5F0 *arg0) {
         arg0->unk370 = 0;
         func_8003B7D8((u8 *) arg0 + 0xE4);
     }
-    place(arg0, arg0->unk24);
+    place((Motion *) arg0, arg0->unk24);
     if (arg0->unk104 <= 0) {
-        attractHead(arg0, arg0->unk58, 0xA3);
+        attractHead((S9Lead *) arg0, arg0->unk58, 0xA3);
     }
     updateSpin(((Motion *) ((u8 *) arg0 + 0x34)), 0x333);
 }
@@ -884,18 +972,75 @@ void func_8012A5F0(S9Obj_8012A5F0 *arg0) {
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012A800);
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012AFE8);
 
-static __inline__ void follow(void *obj, Vec3 *target, s32 k) {
+static __inline__ void leadTo(S9Lead *obj, Vec3 *to, s32 k) {
     Vec3 v;
 
-    v.x = target->x - *(s32 *) ((u8 *) obj + 0x44);
-    v.y = target->y - *(s32 *) ((u8 *) obj + 0x48);
-    v.z = target->z - *(s32 *) ((u8 *) obj + 0x4C);
+    v.x = to->x - obj->motion.pos.x;
+    v.y = to->y - obj->motion.pos.y;
+    v.z = to->z - obj->motion.pos.z;
+    scaleLead(&v, k);
+    obj->motion.accel.x += v.x;
+    obj->motion.accel.y += v.y;
+    obj->motion.accel.z += v.z;
+}
+
+static __inline__ void leadTurn(S9Lead *obj, Vec3 *to, s32 k) {
+    Vec3 v;
+
+    v.x = to->x - obj->spin.pos.x;
+    v.y = to->y - obj->spin.pos.y;
+    v.z = to->z - obj->spin.pos.z;
     scaleVec(&v, k);
-    *(s32 *) ((u8 *) obj + 0x2C) += v.x;
-    *(s32 *) ((u8 *) obj + 0x30) += v.y;
-    *(s32 *) ((u8 *) obj + 0x34) += v.z;
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
+}
+
+static __inline__ s32 isAtS9Lead(S9Lead *obj, Vec3 *target, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - target->x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - target->y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - target->z;
+    return abs(d) <= range;
+}
+
+void func_8012AFE8(S9Lead *obj) {
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->moving = 1;
+    case 1:
+        leadTo(obj, obj->target, 0x28);
+        leadTurn(obj, obj->aim, 4);
+        break;
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+    if (isAtS9Lead(obj, obj->target, 0x200)) {
+        func_800733D0(obj->model, obj->part, (s32) D_8012137C);
+        obj->mode = 0;
+        obj->step = 0;
+    }
+}
+
+static __inline__ void follow(S9Body *obj, Vec3 *target, s32 k) {
+    Vec3 v;
+
+    v.x = target->x - obj->spin.pos.x;
+    v.y = target->y - obj->spin.pos.y;
+    v.z = target->z - obj->spin.pos.z;
+    scaleVec(&v, k);
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
 }
 
 void func_8012B4EC(S9Obj_8012B4EC *arg0) {
@@ -919,7 +1064,7 @@ void func_8012B4EC(S9Obj_8012B4EC *arg0) {
     arg0->unk1C = pos->x;
     arg0->unk20 = pos->y;
     arg0->unk24 = pos->z;
-    follow(arg0, target, 0x51);
+    follow((S9Body *) arg0, target, 0x51);
     updateSpin(((Motion *) ((u8 *) arg0 + 0x2C)), 0x199);
 }
 
@@ -929,30 +1074,86 @@ void func_8012B4EC(S9Obj_8012B4EC *arg0) {
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012B6F0);
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012BE88);
-
-static __inline__ void attract(void *obj, Vec3 *target, s32 k) {
+static __inline__ void armTo(S9Arm *obj, Vec3 *to, s32 k) {
     Vec3 v;
 
-    v.x = target->x - *(s32 *) ((u8 *) obj + 0x40);
-    v.y = target->y - *(s32 *) ((u8 *) obj + 0x44);
-    v.z = target->z - *(s32 *) ((u8 *) obj + 0x48);
-    scaleVec(&v, k);
-    *(s32 *) ((u8 *) obj + 0x28) += v.x;
-    *(s32 *) ((u8 *) obj + 0x2C) += v.y;
-    *(s32 *) ((u8 *) obj + 0x30) += v.z;
+    v.x = to->x - obj->motion.pos.x;
+    v.y = to->y - obj->motion.pos.y;
+    v.z = to->z - obj->motion.pos.z;
+    scaleLead(&v, k);
+    obj->motion.accel.x += v.x;
+    obj->motion.accel.y += v.y;
+    obj->motion.accel.z += v.z;
 }
 
-static __inline__ void clearLock(void *obj) {
-    s32 damage = *(s32 *) ((u8 *) obj + 0x90) - *(s32 *) ((u8 *) obj + 0x9C);
+static __inline__ void armTurn(S9Arm *obj, Vec3 *to, s32 k) {
+    Vec3 v;
 
-    *(u8 *) ((u8 *) obj + 0x6D) = 0;
+    v.x = to->x - obj->spin.pos.x;
+    v.y = to->y - obj->spin.pos.y;
+    v.z = to->z - obj->spin.pos.z;
+    scaleVec(&v, k);
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
+}
+
+static __inline__ s32 isAtS9Arm(S9Arm *obj, Vec3 *target, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - target->x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - target->y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - target->z;
+    return abs(d) <= range;
+}
+
+void func_8012BE88(S9Arm *obj) {
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->moving = 1;
+    case 1:
+        armTo(obj, obj->target, 0x28);
+        armTurn(obj, obj->aim, 4);
+        break;
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+    if (isAtS9Arm(obj, obj->target, 0x200)) {
+        func_800733D0(obj->model, obj->part, (s32) D_8012137C);
+        obj->mode = 0;
+        obj->step = 0;
+    }
+}
+
+static __inline__ void attract(S9Wing *obj, Vec3 *target, s32 k) {
+    Vec3 v;
+
+    v.x = target->x - obj->spin.pos.x;
+    v.y = target->y - obj->spin.pos.y;
+    v.z = target->z - obj->spin.pos.z;
+    scaleVec(&v, k);
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
+}
+
+static __inline__ void clearLock(S9Lockable *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
     D_800A7EFC->unk14 -= damage;
-    *(s32 *) ((u8 *) obj + 0x94) = 0;
-    *(s32 *) ((u8 *) obj + 0x90) = 0;
-    *(s32 *) ((u8 *) obj + 0x98) = 0;
-    *(s32 *) ((u8 *) obj + 0x9C) = 0;
-    *(u8 *) ((u8 *) obj + 0x6E) |= 2;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
 }
 
 void func_8012C394(S9Obj_8012C394 *arg0) {
@@ -964,7 +1165,7 @@ void func_8012C394(S9Obj_8012C394 *arg0) {
         arg0->unk320 = 0;
         arg0->unk324 = 0;
         func_8003B7D8((u8 *) arg0 + 0xAC);
-        clearLock(arg0);
+        clearLock((S9Lockable *) arg0);
         arg0->unk6D = 0;
         arg0->unk51 = 0;
     }
@@ -979,7 +1180,7 @@ void func_8012C394(S9Obj_8012C394 *arg0) {
     arg0->unk18 = pos->x;
     arg0->unk1C = pos->y;
     arg0->unk20 = pos->z;
-    attract(arg0, target, 0x28);
+    attract((S9Wing *) arg0, target, 0x28);
     updateSpin(((Motion *) ((u8 *) arg0 + 0x28)), 0x199);
 }
 
@@ -989,7 +1190,64 @@ void func_8012C394(S9Obj_8012C394 *arg0) {
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012C5E0);
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012CB94);
+static __inline__ void wingTo(S9Wing *obj, Vec3 *to, s32 k) {
+    Vec3 v;
+
+    v.x = to->x - obj->motion.pos.x;
+    v.y = to->y - obj->motion.pos.y;
+    v.z = to->z - obj->motion.pos.z;
+    scaleLead(&v, k);
+    obj->motion.accel.x += v.x;
+    obj->motion.accel.y += v.y;
+    obj->motion.accel.z += v.z;
+}
+
+static __inline__ void wingTurn(S9Wing *obj, Vec3 *to, s32 k) {
+    Vec3 v;
+
+    v.x = to->x - obj->spin.pos.x;
+    v.y = to->y - obj->spin.pos.y;
+    v.z = to->z - obj->spin.pos.z;
+    scaleVec(&v, k);
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
+}
+
+static __inline__ s32 isAtS9Wing(S9Wing *obj, Vec3 *target, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - target->x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - target->y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - target->z;
+    return abs(d) <= range;
+}
+
+void func_8012CB94(S9Wing *obj) {
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->moving = 1;
+    case 1:
+        wingTo(obj, obj->target, 0x5C);
+        wingTurn(obj, obj->aim, 4);
+        break;
+    }
+    updateMotion(&obj->motion, 0x266);
+    updateSpin(&obj->spin, 0x199);
+    if (isAtS9Wing(obj, obj->target, 0x200)) {
+        func_8012D0B0(D_800A7ED8 * 0xC0);
+        func_800733D0(obj->model, obj->part, (s32) D_8012137C);
+        obj->mode = 0;
+        obj->step = 0;
+    }
+}
 
 static __inline__ void setGauge(s32 v) {
     Obj24_2 *g = D_8009C054;
@@ -1212,7 +1470,30 @@ INCLUDE_ASM("asm/s9/nonmatchings/s9", func_801354A4);
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8013597C);
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_801361B4);
+void func_801361B4(S9SlotMark *obj) {
+    CVECTOR color;
+    s32 tpage = getTPage(0, 1, 0x140, 0x100);
+    s32 clut = getClut(0x280, 0xEA);
+    S9Slot *slot;
+
+    if (obj->mode == 1) {
+        color.r = obj->color[0].value >> 0xC;
+        color.g = obj->color[1].value >> 0xC;
+        color.b = obj->color[2].value >> 0xC;
+        func_8004CF44(&obj->unkC, *(s32 *) &color);
+    } else {
+        slot = &obj->slots[obj->slot];
+        pushTranslateFar(&slot->pos);
+        if (!isOutOfView(0x1000)) {
+            pushRenderMode(tpage, clut, 0x40, 0x4000);
+            setRenderColorSemi(0x80, 0x80, 0xFF);
+            func_8006ACD4(D_8009C03C + 0xE590, 0);
+            popRenderState();
+        }
+        popMatrix();
+        func_80125C18(D_80124420, &slot->pos);
+    }
+}
 
 void func_801365D8(s32 arg0) {
     func_8003B7D8(arg0 + 0x1C);

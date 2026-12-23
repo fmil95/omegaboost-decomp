@@ -157,6 +157,7 @@ typedef struct {
     s16 imgid;
     s16 rectid;
     s16 done;
+    s32 inMemory;
 } DecEnv;
 
 typedef struct {
@@ -204,7 +205,6 @@ void func_80120490(void);
 void func_80120510(void *arg0, void (*arg1)(), s32 arg2, s32 arg3);
 void func_80120A8C(void *arg0);
 void func_80121500(void);
-s32 func_80121614(void *arg0, void *arg1);
 void func_801217F0(MovieObj_80120190 *arg0, s32 arg1, s32 arg2);
 void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void func_801219D4(void);
@@ -232,5 +232,24 @@ s32 func_80122AB4(void);
 void func_80122B3C(void);
 void func_80122B74(void);
 void func_80122B8C(void);
+u8 *func_80121C1C(u8 *dst, u8 *src, u32 size);
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 endFrame;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s16 width;
+    /* 0x0E */ s16 height;
+    /* 0x10 */ s32 mode; /* bit 0: 24-bit colour */
+} MovieInfo; /* size 0x14? */
+extern s32 D_80122DC4;
+extern s32 D_80122DC8;
+typedef struct {
+    s32 frame;
+} MovieFrame;
+extern MovieFrame D_80125038;
+extern s32 D_8012507C;
+s32 func_80121614(DecEnv *dec, MovieInfo *info);
+void exit(int) __attribute__((noreturn));
+void func_80121934(s32 arg0, void (*callback)(), MovieInfo *info);
 
 #endif /* MOVIE_H */

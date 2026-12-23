@@ -844,7 +844,6 @@ extern u8 D_80121F90[];
 extern u8 D_80122044[];
 extern S6Obj_80122370 D_80122370;
 
-void func_80122378(void *arg0);
 void func_80122538(void);
 void func_80122598(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_801226A8(Obj4C *arg0);
@@ -934,5 +933,27 @@ void func_8013A938(void *arg0, Vec3 *arg1, S6Obj_8013A938 *arg2);
 void func_8013AAB0(S6Obj_8013AAB0_2 *arg0);
 void func_8013ACAC(S6Obj_8013AAB0_2 *arg0);
 void func_8013ACD8(S6Obj_8013ACD8 *arg0);
+void func_80125344(Spring *arg0, s32 force);
+extern u8 D_80122050[];
+extern u8 D_80120794[];
+extern u8 D_801207A4[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_800729F8();
+void func_800769C0();
+void func_80122378(void *arg0);
+extern u8 D_801208D4[];
+void func_8012331C(S6Obj_80122ED4_4 *arg0);
+void func_80123898(S6Obj_80122ED4_4 *arg0);
+void func_80123F74(S6Obj_80122ED4_4 *arg0);
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x30];
+    /* 0x30 */ Vec3 center;
+    /* 0x3C */ u8 pad3C[0x24];
+    /* 0x60 */ Glow glow;
+    /* 0x7C */ Lock lock;
+} S6Target;
 
 #endif /* S6_H */

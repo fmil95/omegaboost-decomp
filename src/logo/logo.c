@@ -12,7 +12,59 @@ void func_801203A4(void) {
     func_8012175C();
 }
 
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_801203CC);
+static __inline__ void stepColor(Vec3 *spring, s32 stiffness) {
+    s32 max;
+    s32 pull;
+
+    pull = -spring->z;
+    pull *= stiffness;
+    spring->x += pull;
+    spring->y += spring->x;
+    spring->z += spring->y >> 12;
+    spring->x = 0;
+    if (spring->z < 0) {
+        spring->z = 0;
+        spring->y = 0;
+        spring->x = 0;
+    }
+    max = 0x1000;
+    if (spring->z > max) {
+        spring->z = max;
+        spring->y = 0;
+        spring->x = 0;
+    }
+}
+
+static __inline__ void stepColors(LOGOQuad4 *quad) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        stepColor(&quad->pos[i], 0x14);
+        quad->colors[i] = func_80079AF4(0x38202020, quad->owner, quad->pos[i].z);
+    }
+}
+
+static __inline__ void advance(s32 *index) {
+    if (!((nextRandom() >> 0x10) & 0x3F)) {
+        (*index)++;
+        if (*index >= 4) {
+            *index = 0;
+        }
+    }
+}
+
+static __inline__ void kick(Vec3 *spring, s32 force) {
+    spring->x += force;
+}
+
+void func_801203CC(LOGOQuads *obj) {
+    advance(&obj->timer);
+    advance(&obj->state);
+    kick(&obj->a.pos[obj->timer], 0x1C71C);
+    kick(&obj->b.pos[obj->state], 0x1C71C);
+    stepColors(&obj->a);
+    stepColors(&obj->b);
+}
 
 INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80120668);
 
@@ -49,7 +101,35 @@ INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80120900);
 
 INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80120BA4);
 
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80121230);
+static __inline__ u32 getItemColor(s32 *selected, s32 item) {
+    u32 color = 0x202020;
+
+    if (*selected == item) {
+        color = 0x808080;
+    }
+    return color;
+}
+
+void func_80121230(s32 *selected) {
+    s32 i;
+
+    func_8003D3B8();
+    func_8003D22C(2, 0);
+    func_8003D2EC(0x48C9);
+    func_8003D194(0xDF, 0x40);
+    func_8003CAE0(D_80120258);
+    i = 0;
+    func_80120900(&D_8012021C[i], 0x8000E5, 1, getItemColor(selected, i));
+    i++;
+    func_80120900(&D_8012021C[i], 0xC000E5, 1, getItemColor(selected, i));
+    i++;
+    func_80120900(&D_8012021C[i], 0x10000E5, 1, getItemColor(selected, i));
+    i++;
+    func_80120900(&D_8012021C[i], 0x14000E5, 1, getItemColor(selected, i));
+    i++;
+    func_80120900(&D_8012021C[i], 0x18000E5, 1, getItemColor(selected, i));
+    func_8003D410();
+}
 
 void func_80121398(void) {
     LogoObj_80120BA4 *temp_v0;
@@ -62,7 +142,36 @@ void func_80121398(void) {
     func_80120838(temp_v0, 0x38404040);
 }
 
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_801213FC);
+//C
+void func_801213FC(LogoTask_8012150C *arg0) {
+    switch (arg0->state) {
+    case 0:
+        do {
+            func_800579BC(arg0, D_801202AC);
+        } while (0);
+        arg0->state++;
+        arg0->timer = 0xB4;
+    case 1:
+        if (--arg0->timer < 0) {
+            arg0->state++;
+            arg0->timer = 3;
+        }
+        break;
+    case 2:
+        if (--arg0->timer < 0) {
+            arg0->timer = 0x1E;
+            arg0->state++;
+            func_800579BC(arg0, D_801202BC);
+        }
+        break;
+    case 3:
+        if (--arg0->timer < 0) {
+            arg0->unk0 = 1;
+            arg0->state = 0;
+        }
+        break;
+    }
+}
 
 static __inline__ s32 padBytes(u8 *pad) {
     return (pad[2] << 8) | pad[3];

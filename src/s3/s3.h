@@ -451,7 +451,6 @@ extern u8 D_80122CF0[];
 extern u8 D_80122CFC[];
 extern S3Obj_801344F4 *D_80137880;
 
-void func_80122DC8(void *arg0);
 void func_80122F94(void);
 void func_80122FF4(void *arg0, Vec3 *arg1, Vec3 *arg2);
 extern void func_80123254();
@@ -489,7 +488,6 @@ extern void func_801346E0();
 void func_80134F30(void);
 void func_80134F38(S3Obj_80134F38_2 *arg0, s32 arg1);
 extern void func_80135258();
-extern void func_8013666C();
 void func_80136BE4(S3Obj_80136BE4 *arg0);
 void func_80136C48(void *arg0, Vec3 *arg1, Obj8_4 *arg2, s16 arg3);
 void func_80136D94(Obj4C *arg0);
@@ -515,5 +513,59 @@ void func_801376F8(void *arg0);
 void func_8013771C(void *arg0);
 void func_8013773C(void);
 void func_8013775C(s32 arg0, void *arg1);
+extern u8 D_80122D08[];
+extern u8 D_801207C4[];
+extern u8 D_801207D4[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_800729F8();
+void func_800769C0();
+void func_80122DC8(void *arg0);
+/* shot that turns towards the player while it flies */
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ Glow glow;
+    /* 0x64 */ Trail trail;
+    /* 0x78 */ s32 life;
+    /* 0x7C */ s32 dead;
+} S3Seeker; /* size 0x80 */
+void func_801249D4(S3Seeker *obj);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x1C];
+    /* 0x1C */ Shadow shadow;
+    /* 0x5C */ s32 sprite;
+    /* 0x60 */ s32 *smoke;
+    /* 0x64 */ u8 pad64[0x30];
+    /* 0x94 */ Vec3 pos;
+    /* 0xA0 */ u8 padA0[0x18];
+    /* 0xB8 */ s32 rx;
+    /* 0xBC */ s32 ry;
+    /* 0xC0 */ s32 rz;
+    /* 0xC4 */ s32 unkC4[2];
+    /* 0xCC */ s32 phase;
+    /* 0xD0 */ s32 unkD0[2];
+    /* 0xD8 */ s32 flicker;
+} S3Fighter;
+void func_8013666C(S3Fighter *obj);
+typedef struct {
+    /* 0x0000 */ u8 pad0[0x1128];
+    /* 0x1128 */ Motion motion;
+    /* 0x114C */ Motion spin;
+    /* 0x1170 */ u8 pad1170[0x28];
+    /* 0x1198 */ s32 mode;
+    /* 0x119C */ s32 step;
+} S3Cruiser;
+void func_801310FC(S3Cruiser *obj);
+typedef struct {
+    /* 0x000 */ u8 pad0[0x10];
+    /* 0x010 */ Motion motion;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ u8 pad58[0x134];
+    /* 0x18C */ s32 mode;
+    /* 0x190 */ s32 step;
+} S3Chaser;
+void func_80129918(S3Chaser *obj);
 
 #endif /* S3_H */

@@ -512,13 +512,10 @@ typedef struct {
 typedef struct {
     /* 0x000 */ Vec3 pos;
     /* 0x00C */ Vec3 prev;
-    /* 0x018 */ u8 pad18[0x60];
+    /* 0x018 */ Vec3 points[8];
     /* 0x078 */ Glow boxes[8];
-    /* 0x158 */ u8 pad158[8];
-    /* 0x160 */ s32 unk160;
-    /* 0x164 */ u8 pad164[0x10];
-    /* 0x174 */ s32 unk174;
-} S5Barrier; /* size 0x178? */
+    /* 0x158 */ Trail trails[2];
+} S5Barrier; /* size 0x180 */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x1C];
@@ -584,9 +581,7 @@ extern u8 D_80121EA0[];
 extern s32 D_80132980;
 extern S5Obj_80132984 *D_80132984;
 
-void func_80121F14(s32 arg0);
 void func_801220C0(void);
-void func_80122120(void *arg0, void *arg1, void *arg2);
 void func_801224F4(S5Barrier *arg0);
 void func_8012275C(Obj170 *arg0);
 void func_801227C8(Obj40 *arg0);
@@ -668,5 +663,34 @@ void func_8013256C(void *arg0);
 void func_8013258C(void *arg0);
 void func_80132668(Obj40 *arg0);
 void func_801328E8(Obj40 *arg0);
+void func_8012A5BC(Spring *arg0, s32 force);
+extern u8 D_8012088C[];
+extern u8 D_8012089C[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_800769C0();
+void func_80121F14(void *arg0);
+typedef struct {
+    s32 unk0;
+    u8 shift;
+    u8 unk5[3];
+} TrailDef;
+extern TrailDef D_8012096C;
+extern TrailDef D_80120974;
+void func_80122120(void *arg0, Vec3 *arg1, Vec3 *arg2);
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x54];
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ u8 pad58[0x24];
+    /* 0x7C */ s32 voice;
+    /* 0x80 */ u8 pad80[0x20];
+} S5Emitter; /* size 0xA0 */
+
+typedef struct {
+    /* 0x000 */ u8 pad0[0x3F8];
+    /* 0x3F8 */ S5Emitter emitters[2];
+} S5EmitterOwner;
 
 #endif /* S5_H */

@@ -1,7 +1,29 @@
 #include "common.h"
 #include "u5.h"
 
-INCLUDE_ASM("asm/u5/nonmatchings/u5", func_80120CEC);
+void func_80120CEC(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(2);
+    func_8008A8E0(0x46, 0x46);
+    playSoundB(4, 0);
+    func_800769C0(D_801200DC, 4, 0xA53C, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(4);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    setStageMode(3);
+    func_80039128(arg0);
+    func_80123EC4(arg0);
+    func_8006000C(arg0);
+    func_801216A8(arg0);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+}
 
 void func_80120E84(void) {
     func_80067244(&D_80120088, 0x15, D_8009C03C);
@@ -47,7 +69,97 @@ INCLUDE_ASM("asm/u5/nonmatchings/u5", func_801217EC);
 void func_801220B0(void) {
 }
 
-INCLUDE_ASM("asm/u5/nonmatchings/u5", func_801220B8);
+static __inline__ void copyVec(Vec3 *dst, Vec3 *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void resetTrail(Trail *trail, Vec3 *pos) {
+    s32 i;
+
+    for (i = 0; i < (trail->count << trail->shift); i++) {
+        copyVec(&trail->points[i], pos);
+    }
+}
+
+static __inline__ void setTrailPoint(Trail *trail, s32 i, Vec3 *pos) {
+    copyVec(&trail->points[i], pos);
+}
+
+void func_801220B8(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+    Vec3 step;
+    Vec3 pos;
+    s32 i;
+    Trail *trail;
+    Trail *trail2;
+    s32 j;
+    U5Barrier *obj = func_8007A198(arg0, sizeof(U5Barrier), func_8012248C, func_801226F4, 0);
+
+    obj->pos.x = arg1->x;
+    obj->pos.y = arg1->y;
+    obj->pos.z = arg1->z;
+    obj->pos.z += D_8009C064->unk3C;
+    obj->prev.x = arg2->x;
+    obj->prev.y = arg2->y;
+    obj->prev.z = arg2->z;
+    obj->prev.z += D_8009C064->unk3C;
+    obj->trails[0].unk0 = (s32) &D_80120350;
+    obj->trails[0].count = 8;
+    obj->trails[0].index = 0;
+    obj->trails[0].shift = D_80120350.shift;
+    obj->trails[0].age = 0;
+    trail = &obj->trails[0];
+    obj->trails[0].points = func_8007A53C((8 << obj->trails[0].shift) * sizeof(Vec3));
+    j = 0;
+    if ((obj->trails[0].count << obj->trails[0].shift) > 0) {
+        do {
+            Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
+
+            p->x = obj->pos.x;
+            p->y = obj->pos.y;
+            p->z = obj->pos.z;
+            j++;
+        } while (j < (trail->count << trail->shift));
+    }
+    obj->trails[1].unk0 = (s32) &D_80120358;
+    obj->trails[1].count = 8;
+    obj->trails[1].index = 0;
+    obj->trails[1].shift = D_80120358.shift;
+    obj->trails[1].age = 0;
+    trail2 = &obj->trails[1];
+    obj->trails[1].points = func_8007A53C((8 << obj->trails[1].shift) * sizeof(Vec3));
+    j = 0;
+    if ((obj->trails[1].count << obj->trails[1].shift) > 0) {
+        do {
+            Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail2->points);
+
+            p->x = obj->pos.x;
+            p->y = obj->pos.y;
+            p->z = obj->pos.z;
+            j++;
+        } while (j < (trail2->count << trail2->shift));
+    }
+    step.x = obj->prev.x - obj->pos.x;
+    step.y = obj->prev.y - obj->pos.y;
+    step.z = obj->prev.z - obj->pos.z;
+    step.x /= 8;
+    step.y /= 8;
+    step.z /= 8;
+    copyVec(&pos, &obj->pos);
+    pos.x += step.x / 2;
+    pos.y += step.y / 2;
+    pos.z += step.z / 2;
+    for (i = 0; i < 8; i++) {
+        copyVec(&obj->points[i], &pos);
+        setupGlow(&obj->boxes[i], &obj->points[i], 0x300, 0xA);
+        pos.x += step.x;
+        pos.y += step.y;
+        pos.z += step.z;
+        setTrailPoint(&obj->trails[0], i, &obj->points[i]);
+        setTrailPoint(&obj->trails[1], i, &obj->points[i]);
+    }
+}
 
 static __inline__ void killTask(void *obj) {
     TASK(obj)->update = 0;
@@ -115,8 +227,8 @@ void func_8012248C(U5Barrier *arg0) {
             func_80050244(arg0, &arg0->prev, &dir, (s32) D_80120360);
         }
         if (arg0->pos.z < D_8009C064->unk3C - 0x20000) {
-            func_8007A6BC(arg0->unk160);
-            func_8007A6BC(arg0->unk174);
+            func_8007A6BC(arg0->trails[0].points);
+            func_8007A6BC(arg0->trails[1].points);
             killTask(arg0);
             return;
         }
@@ -137,12 +249,6 @@ void func_801226F4(Obj170 *arg0) {
         func_8004B9D8(&arg0->unk158, 0x18, *arg0->unk158);
         func_8004B9D8(&arg0->unk16C, 0x14, *arg0->unk16C);
     }
-}
-
-static __inline__ void copyVec(Vec3 *p, Vec3 *v) {
-    p->x = v->x;
-    p->y = v->y;
-    p->z = v->z;
 }
 
 static __inline__ void initLock(Obj114 *obj, s32 size) {

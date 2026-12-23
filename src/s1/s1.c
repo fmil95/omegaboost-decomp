@@ -1,7 +1,31 @@
 #include "common.h"
 #include "s1.h"
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80122144);
+void func_80122144(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(4);
+    func_8008A8E0(0x28, 0x28);
+    playSoundB(4, 0);
+    func_800769C0(D_80120734, 0, 0xB7FC, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    func_80039128(arg0);
+    func_8006476C(arg0, D_8009C03C + 0x1F84);
+    setModelDepth(0xA);
+    func_80063D70(arg0);
+    func_800729F8(arg0);
+    func_8006000C(arg0);
+    func_80071624(arg0, D_801220F4);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_80120744);
+}
 
 void func_80122310(void) {
     func_80067244(&D_80120088, 0x1B, D_8009C03C);
@@ -85,7 +109,50 @@ void func_801225F0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80122658);
+static __inline__ s32 sineAt(u32 index) {
+    return ((S1Scratch *) 0x1F800000)->sines[index];
+}
+
+void func_80122658(void *arg0, Vec3 *pos) {
+    S1Ring *obj;
+    s32 i;
+    u32 angle;
+
+    obj = func_8007A198(arg0, sizeof(S1Ring), func_801228FC, func_80122CAC, 0);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x;
+    obj->motion.pos.y = pos->y;
+    obj->motion.pos.z = pos->z;
+    for (i = 0; i < 16; i++) {
+        setupGlow(&obj->boxes[i], &obj->points[i], 0x300, 5);
+    }
+    angle = 0;
+    for (i = 0; i < 16; i++) {
+        obj->points[i].x = sineAt((angle >> 0x13) + 0x800);
+        obj->points[i].y = 0;
+        obj->points[i].z = sineAt(angle >> 0x13);
+        obj->points[i].x += obj->motion.pos.x;
+        obj->points[i].y += obj->motion.pos.y;
+        obj->points[i].z += obj->motion.pos.z;
+        angle += 0xFA4FA4F;
+    }
+    if (D_800A7C34 != 0) {
+        obj->push.y = 0x8E38E;
+        obj->push.x = (nextRandom() >> 0x10) * 9 - 0x471C7;
+        obj->push.z = (nextRandom() >> 0x10) * 9 - 0x471C7;
+    } else {
+        obj->push.y = 0x471C7;
+        obj->push.x = (nextRandom() >> 0x10) - 0x16C1;
+        obj->push.z = (nextRandom() >> 0x10) - 0x16C1;
+    }
+    obj->timer = 0x78;
+    playSound(2, 4);
+}
 
 static __inline__ SoundState *getSound(void) {
     return &D_800A7C20;
@@ -106,10 +173,6 @@ static __inline__ void linkRingBox(Glow *box) {
         box->unkC = list->unk10;
         list->unk10 = (s32) box;
     }
-}
-
-static __inline__ s32 sineAt(u32 index) {
-    return ((S1Scratch *) 0x1F800000)->sines[index];
 }
 
 void func_801228FC(S1Ring *arg0) {
@@ -426,7 +489,7 @@ void func_80127B08(S1Obj_80126EB0_3 *arg0) {
     var_s1 = 0;
     pushTranslateFar((Vec3 *) (&arg0->unk2C));
     if (!isOutOfView(0x1000)) {
-        if (*(s32 *) ((u8 *) D_8009C010 + 0x1C) > 0x10000) {
+        if (D_8009C010->t[2] > 0x10000) {
             var_s1 = 1;
             func_80072520((u8 *) arg0 + 0x10);
         } else {
@@ -741,24 +804,24 @@ static __inline__ s32 randomRise(void) {
     return (nextRandom() >> 0x10) * 0x195 - 0xCA4587;
 }
 
-static __inline__ void move(void *obj, Vec3 *pos, s32 drag) {
-    *(s32 *) obj = 0;
-    *(s32 *) ((u8 *) obj + 0x4) = 0;
-    *(s32 *) ((u8 *) obj + 0x8) = 0;
-    *(s32 *) ((u8 *) obj + 0xC) = 0;
-    *(s32 *) ((u8 *) obj + 0x10) = 0;
-    *(s32 *) ((u8 *) obj + 0x14) = 0;
-    *(s32 *) ((u8 *) obj + 0x18) = pos->x;
-    *(s32 *) ((u8 *) obj + 0x1C) = pos->y;
-    *(s32 *) ((u8 *) obj + 0x20) = pos->z;
-    updateSpin(((Motion *) (obj + 0x28)), drag);
+static __inline__ void move(S1Follower *obj, Vec3 *pos, s32 drag) {
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x;
+    obj->motion.pos.y = pos->y;
+    obj->motion.pos.z = pos->z;
+    updateSpin(&obj->spin, drag);
 }
 
 void func_80128F20(S1Obj_80128F20 *arg0) {
     if (((nextRandom() >> 0x10) & 0xF) == 0) {
         arg0->unk2C += randomRise();
     }
-    move(arg0, arg0->unk24, 0x28);
+    move((S1Follower *) arg0, arg0->unk24, 0x28);
     if (func_8012BD5C() == 0) {
         arg0->unkB4 = 1;
         arg0->unkB8 = 0;
@@ -799,7 +862,7 @@ void func_80129100(S1Falling *arg0) {
         }
         break;
     }
-    move(arg0, arg0->target, 0x28);
+    move((S1Follower *) arg0, arg0->target, 0x28);
 }
 
 
@@ -1031,7 +1094,7 @@ void func_8012CA68(S1Obj_8012C220 *arg0) {
         popMatrix();
         return;
     }
-    if (*(s32 *) ((u8 *) D_8009C010 + 0x1C) > 0xC800) {
+    if (D_8009C010->t[2] > 0xC800) {
         func_80072520((u8 *) arg0 + 0x5C);
         var_s1 = 1;
     } else {

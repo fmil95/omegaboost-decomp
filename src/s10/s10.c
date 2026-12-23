@@ -1,7 +1,29 @@
 #include "common.h"
 #include "s10.h"
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80123E94);
+void func_80123E94(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(4);
+    func_8008A8E0(0x3C, 0x3C);
+    playSoundB(4, 1);
+    func_800769C0(D_80120718, 7, 0xA6FE, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(4);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    setStageMode(3);
+    func_80039128(arg0);
+    func_8013932C(arg0);
+    func_8006000C(arg0);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_80120728);
+}
 
 void func_80124040(void) {
     func_80067244(&D_801206C8, 0x14, D_8009C03C);
@@ -252,7 +274,33 @@ void func_80125968(S10Obj_80125968 *arg0) {
     arg0->unk10 = 0;
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80125974);
+static __inline__ s32 springDrag(s32 vel, s32 factor) {
+    vel >>= 12;
+    return vel * factor;
+}
+
+void func_80125974(Spring *arg0, s32 force) {
+    s32 max = 0x2000;
+    s32 damping;
+
+    arg0->accel += force;
+    arg0->accel -= arg0->pos;
+    damping = 0xCC;
+    arg0->vel += arg0->accel;
+    arg0->vel -= springDrag(arg0->vel, damping);
+    arg0->pos += arg0->vel >> 12;
+    arg0->accel = 0;
+    if (arg0->pos > max) {
+        arg0->pos = max;
+        arg0->vel = 0;
+        arg0->accel = 0;
+    }
+    if (arg0->pos < 0) {
+        arg0->pos = 0;
+        arg0->vel = 0;
+        arg0->accel = 0;
+    }
+}
 
 void func_80125A04(Obj14_3 *arg0) {
     s32 temp_a3;
@@ -510,11 +558,11 @@ static __inline__ void killTask(void *obj) {
     TASK(obj)->update = 0;
 }
 
-static __inline__ s32 isHit(void *view, void *pos) {
-    if (*(void * *) ((u8 *) view + 0x48) == NULL) {
+static __inline__ s32 isHit(GameState *view, void *pos) {
+    if (view->unk48 == NULL) {
         return 0;
     }
-    return func_800713B4(*(void * *) ((u8 *) view + 0x48), pos);
+    return func_800713B4(view->unk48, pos);
 }
 
 static __inline__ void playHitSound(u32 pos, s32 id) {
@@ -527,8 +575,8 @@ static __inline__ void playHitSound(u32 pos, s32 id) {
     }
 }
 
-static __inline__ void hitWall(void *obj, void *pos) {
-    func_80073B30(obj, (s32) pos, func_8007A858(*(s32 *) ((u8 *) obj + 0x1C), *(s32 *) ((u8 *) obj + 0x18)) + 0x40000000, (s32) D_80017058);
+static __inline__ void hitWall(Motion *obj, void *pos) {
+    func_80073B30(obj, (s32) pos, func_8007A858(obj->pos.y, obj->pos.x) + 0x40000000, (s32) D_80017058);
 }
 
 void func_80126624(S10Obj_80126624 *arg0) {
@@ -558,7 +606,7 @@ void func_80126624(S10Obj_80126624 *arg0) {
         return;
     }
     if (!isHit(D_8009C030, pos)) {
-        hitWall(arg0, &arg0->pos);
+        hitWall((Motion *) arg0, &arg0->pos);
         killTask(arg0);
         return;
     }
@@ -825,7 +873,7 @@ void func_8012774C(S10Obj_8012774C *arg0) {
         return;
     }
     if (!isHit(D_8009C030, pos)) {
-        hitWall(arg0, &arg0->pos);
+        hitWall((Motion *) arg0, &arg0->pos);
         killTask(arg0);
         return;
     }
@@ -859,7 +907,46 @@ void func_80127934(s32 arg0) {
     func_80059ADC(D_80121674, temp_s1, temp_s0, 0x01800180);
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012799C);
+void func_8012799C(void *arg0) {
+    S10Gate *obj;
+
+    obj = func_8007A198(arg0, sizeof(S10Gate), func_80127AF4, func_80128140, 0);
+    func_8006730C(obj->modelA, D_8009C03C + 0x9E90);
+    func_8006730C(obj->modelB, D_8009C03C + 0x16F28);
+    obj->from.x = D_80121700.x;
+    obj->from.y = D_80121700.y;
+    obj->from.z = D_80121700.z;
+    obj->to.x = D_80121700.x;
+    obj->to.y = D_80121700.y;
+    obj->to.z = D_80121700.z;
+    obj->from.y -= 0x1000;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0;
+    obj->fade[0][0] = 0;
+    obj->fade[0][1] = 0;
+    obj->fade[0][2] = 0xD99;
+    obj->fade[1][0] = 0;
+    obj->fade[1][1] = 0;
+    obj->fade[1][2] = 0xC00;
+    obj->fade[2][0] = 0;
+    obj->fade[2][1] = 0;
+    obj->fade[2][2] = 0x666;
+    obj->effect = func_8007A198(obj, 0, func_8012876C, 0, 0);
+    obj->state = 0;
+    obj->timer = 0;
+    obj->unk8C = 0;
+    obj->unk90 = 0;
+    obj->unk94 = 0;
+    obj->unk98 = 0;
+    func_8004EA58(obj, &obj->to, D_8012170C);
+}
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80127AF4);
 
@@ -946,7 +1033,21 @@ void func_80128774(void *arg0, Vec3 *arg1) {
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80128898);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80128C20);
+void func_80128C20(S10Flare *obj) {
+    s32 tpage = getTPage(0, 1, 0x140, 0x100);
+    s32 clut = getClut(0x280, 0xEA);
+
+    pushTranslateFar(&obj->pos);
+    if (!isOutOfView(0x1000)) {
+        func_80077CE0(D_8009C010, obj->mtx);
+        pushRenderMode(tpage, clut, 0x40, 0x4000);
+        setRenderPackedSemi((((obj->color[2].value >> 4) & 0xFF) << 16) | (((obj->color[1].value >> 4) & 0xFF) << 8) | ((obj->color[0].value >> 4) & 0xFF));
+        func_8006ACD4(D_8009C03C + 0x1FD2C, 0);
+        popRenderState();
+    }
+    popMatrix();
+    func_801240A0(D_80121844, &obj->pos);
+}
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80129014);
 
@@ -968,7 +1069,73 @@ INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012E878);
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012F434);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012FD18);
+static __inline__ s32 randomSpread(void) {
+    return (nextRandom() >> 0x10) * 0x2AAB - 0x15555555;
+}
+
+void func_8012FD18(void *arg0, Vec3 *pos, Vec3 *dir) {
+    S10Homing *obj;
+    Vec3 angle;
+    Trail *trail;
+    Vec3 *start;
+    Vec3 *from;
+    s32 i;
+
+    obj = func_8007A198(arg0, sizeof(S10Homing), func_8012FFD0, func_801302E4, func_80130310);
+    from = &obj->motion.pos;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x;
+    obj->motion.pos.y = pos->y;
+    obj->motion.pos.z = pos->z;
+    angle.x = dir->x;
+    angle.y = dir->y;
+    angle.z = dir->z;
+    angle.z += randomSpread();
+    func_80079C58(&obj->motion.speed, &D_80122578, &angle);
+    obj->trail.unk0 = (s32) &D_80122570;
+    obj->trail.count = 0xA;
+    obj->trail.index = 0;
+    obj->trail.shift = D_80122570.shift;
+    obj->trail.age = 0;
+    trail = &obj->trail;
+    start = from;
+    obj->trail.points = func_8007A53C((0xA << obj->trail.shift) * sizeof(Vec3));
+    i = 0;
+    if ((obj->trail.count << obj->trail.shift) > 0) {
+        do {
+            Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
+
+            p->x = start->x;
+            p->y = start->y;
+            p->z = start->z;
+            i++;
+        } while (i < (trail->count << trail->shift));
+    }
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.type = 1;
+    obj->glow.strength = 0x28;
+    obj->glow.unk3 = 0;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->motion.pos;
+    obj->glow.size = 0x400;
+    obj->glow.unk18 = 1;
+    obj->life = 0x40;
+    obj->timer = 6;
+    obj->motion.accel.x = (((D_8009C064->unk34 - obj->motion.pos.x) << 12) >> 11) - (obj->motion.speed.x >> 5);
+    obj->motion.accel.y = (((D_8009C064->unk38 - obj->motion.pos.y) << 12) >> 11) - (obj->motion.speed.y >> 5);
+    obj->motion.accel.z = (((D_8009C064->unk3C - obj->motion.pos.z) << 12) >> 11) - (obj->motion.speed.z >> 5);
+    obj->timer--;
+    obj->unk64 = 0;
+    obj->unk68 = 0x5A;
+}
 
 void func_8012FFD0(S10Obj_8012FFD0_2 *arg0) {
     void *box;
@@ -1445,7 +1612,7 @@ void func_80135914(S10Obj_8012774C *arg0) {
         return;
     }
     if (!isHit(D_8009C030, pos)) {
-        hitWall(arg0, &arg0->pos);
+        hitWall((Motion *) arg0, &arg0->pos);
         killTask(arg0);
         return;
     }
@@ -1469,7 +1636,16 @@ void func_80135914(S10Obj_8012774C *arg0) {
 
 
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80135AFC);
+void func_80135AFC(S10Bullet *arg0) {
+    Vec3 end;
+    s32 *table = (s32 *) D_80012FB4;
+    s32 damage = table[D_800A7EE0];
+
+    end.x = arg0->pos.x + arg0->dir.x;
+    end.y = arg0->pos.y + arg0->dir.y;
+    end.z = arg0->pos.z + arg0->dir.z;
+    func_800493BC(&arg0->pos, &end, 0x180, damage);
+}
 
 static __inline__ s16 sineS(u32 index) {
     return ((S10SinTab *) 0x1F80039C)->sine[index];
@@ -1516,10 +1692,6 @@ static __inline__ void initLock(S10Obj_80135D6C *obj, s32 size, s32 kind) {
     obj->unk94 = 1;
 }
 
-typedef struct {
-    s16 *sine;
-
-} SinTab;
 void func_80135B70(void *arg0, Vec3 *arg1, s32 *arg2, s32 arg3) {
     S10Obj_80135D6C *obj = func_8007A198(arg0, sizeof(S10Obj_80135D6C), func_80135D6C, func_80136810, 0);
 
@@ -1580,7 +1752,26 @@ void func_80135B70(void *arg0, Vec3 *arg1, s32 *arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80135D6C);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80136810);
+void func_80136810(S10Marker *obj) {
+    s32 tpage = getTPage(0, 1, 0x140, 0x100);
+    s32 clut = getClut(0x280, 0xEA);
+    s32 color = 0x3A000000 | (((obj->color[2].value >> 4) & 0xFF) << 16) | (((obj->color[1].value >> 4) & 0xFF) << 8) | ((obj->color[0].value >> 4) & 0xFF);
+
+    pushTranslateFar(&obj->pos);
+    if (isOutOfView(0x1000)) {
+        popMatrix();
+        return;
+    }
+    pushRenderMode(tpage, clut, 0x40, 0x4000);
+    setRenderPackedSemi(color);
+    func_8006ACD4(D_8009C03C + 0x20128, 0);
+    popRenderState();
+    popMatrix();
+    func_8005D88C(&obj->pos, color, 0x3A000000, obj->size);
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (obj->shadow.unk24 > 0)) {
+        func_80065B0C(obj->shadow.model, obj->shadow.unk34);
+    }
+}
 
 void func_80136C98(void *arg0, Vec3 *owner) {
     Vec3 dir;
@@ -1684,7 +1875,27 @@ INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80137F28);
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_801386E4);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80138D8C);
+void func_80138D8C(S10FlareRing *obj) {
+    s32 tpage = getTPage(0, 1, 0x140, 0x100);
+    s32 clut = getClut(0x280, 0xEA);
+    s32 i;
+
+    if (obj->visible != 0) {
+        pushTranslateFar(&obj->pos);
+        if (!isOutOfView(0x1000)) {
+            func_80077CE0(D_8009C010, obj->mtx);
+            pushRenderMode(tpage, clut, 0x40, 0x4000);
+            setRenderPackedSemi((((obj->color[2].value >> 4) & 0xFF) << 16) | (((obj->color[1].value >> 4) & 0xFF) << 8) | ((obj->color[0].value >> 4) & 0xFF));
+            func_8006ACD4(D_8009C03C + 0x1FD2C, 0);
+            popRenderState();
+        }
+        popMatrix();
+        for (i = 0; i < 14; i++) {
+            drawShadow(&obj->shadows[i]);
+        }
+        func_801240A0(D_80123D08, &obj->pos);
+    }
+}
 
 void func_80139200(void) {
     s32 temp_v0;

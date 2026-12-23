@@ -1,7 +1,31 @@
 #include "common.h"
 #include "s6.h"
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80122378);
+void func_80122378(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(4);
+    func_8008A8E0(0x28, 0x28);
+    playSoundB(4, 1);
+    func_800769C0(D_80120794, 0, 0xB7FC, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(5);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    func_80039128(arg0);
+    func_80124B80(arg0);
+    func_80063D70(arg0);
+    func_800729F8(arg0);
+    func_8006000C(arg0);
+    func_80071624(arg0, D_80122050);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_801207A4);
+}
 
 void func_80122538(void) {
     func_80067244(&D_801206C8, 0x33, D_8009C03C);
@@ -137,37 +161,37 @@ void func_80122918(S6Obj_80122918 *arg0) {
 
 
 
-static __inline__ void initGlow(void *obj, s32 size, s32 strength) {
-    *(s8 *) ((u8 *) obj + 0x60) = 1;
-    *(s8 *) ((u8 *) obj + 0x61) = 0;
-    *(s8 *) ((u8 *) obj + 0x62) = 0;
-    *(s8 *) ((u8 *) obj + 0x63) = 0;
-    *(s16 *) ((u8 *) obj + 0x64) = strength;
-    *(s16 *) ((u8 *) obj + 0x66) = 0;
-    *(s32 *) ((u8 *) obj + 0x68) = 0;
-    *(s32 *) ((u8 *) obj + 0x6C) = 0;
-    *(void * *) ((u8 *) obj + 0x70) = obj + 0x30;
-    *(s32 *) ((u8 *) obj + 0x74) = size;
-    *(s32 *) ((u8 *) obj + 0x78) = 1;
+static __inline__ void initGlow(S6Target *obj, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->center;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
 }
 
-static __inline__ void initLock(void *obj, s32 size, s32 kind) {
-    *(s8 *) ((u8 *) obj + 0x7C) = 4;
-    *(s8 *) ((u8 *) obj + 0x7D) = 0;
-    *(s8 *) ((u8 *) obj + 0x7E) = 0;
-    *(s8 *) ((u8 *) obj + 0x7F) = 0;
-    *(s32 *) ((u8 *) obj + 0x88) = 0;
-    *(void * *) ((u8 *) obj + 0x8C) = obj + 0x30;
-    *(s32 *) ((u8 *) obj + 0x90) = size;
-    *(s32 *) ((u8 *) obj + 0x94) = -0x424;
-    *(s32 *) ((u8 *) obj + 0x98) = kind;
-    *(void * *) ((u8 *) obj + 0x9C) = obj;
-    *(s32 *) ((u8 *) obj + 0xA4) = 0;
-    *(s32 *) ((u8 *) obj + 0xA0) = 0;
-    *(s32 *) ((u8 *) obj + 0xA8) = 0;
-    *(s32 *) ((u8 *) obj + 0xAC) = 0;
-    *(s32 *) ((u8 *) obj + 0xB4) = 1;
-    *(s32 *) ((u8 *) obj + 0xB8) = 1;
+static __inline__ void initLock(S6Target *obj, s32 size, s32 kind) {
+    obj->lock.type = 4;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 = 0;
+    obj->lock.unk3 = 0;
+    obj->lock.unkC = 0;
+    obj->lock.pos = &obj->center;
+    obj->lock.size = size;
+    obj->lock.unk18 = -0x424;
+    obj->lock.unk1C = kind;
+    obj->lock.owner = obj;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk38 = 1;
+    obj->lock.unk3C = 1;
 }
 
 void func_80122C94(void *arg0, s32 arg1, S6Obj_80122C94 *arg2, s32 arg3) {
@@ -207,8 +231,8 @@ void func_80122C94(void *arg0, s32 arg1, S6Obj_80122C94 *arg2, s32 arg3) {
     temp_v0->unk54 = arg2->unkC;
     temp_v0->unk58 = arg2->unk10;
     temp_v0->unk5C = arg2->unk14;
-    initGlow(temp_v0, 0x800, 0);
-    initLock(temp_v0, 0xA000, 3);
+    initGlow((S6Target *) temp_v0, 0x800, 0);
+    initLock((S6Target *) temp_v0, 0xA000, 3);
     temp_v0->unkBC = 0x50;
     temp_v0->unkC0 = 0;
     temp_v0->unkC4 = 0;
@@ -231,26 +255,6 @@ static __inline__ void addBonus(S6Obj_80122ED4_2 *lock) {
     D_8009C048.unk0 += hp * 0x280;
 }
 
-extern u8 D_801208D4[];
-void func_8005E340();
-void func_8012331C(S6Obj_80122ED4_4 *arg0);
-void func_80123898(S6Obj_80122ED4_4 *arg0);
-void func_80123F74(S6Obj_80122ED4_4 *arg0);
-extern u8 D_801208D4[];
-void func_8005E340();
-void func_8012331C(S6Obj_80122ED4_4 *arg0);
-void func_80123898(S6Obj_80122ED4_4 *arg0);
-void func_80123F74(S6Obj_80122ED4_4 *arg0);
-extern u8 D_801208D4[];
-void func_8005E340();
-void func_8012331C(S6Obj_80122ED4_4 *arg0);
-void func_80123898(S6Obj_80122ED4_4 *arg0);
-void func_80123F74(S6Obj_80122ED4_4 *arg0);
-extern u8 D_801208D4[];
-void func_8005E340();
-void func_8012331C(S6Obj_80122ED4_4 *arg0);
-void func_80123898(S6Obj_80122ED4_4 *arg0);
-void func_80123F74(S6Obj_80122ED4_4 *arg0);
 void func_80122ED4(S6Obj_80122ED4_4 *arg0) {
     S6Obj_80122ED4 *box2;
     Obj20 *list2;
@@ -359,7 +363,7 @@ void func_8012469C(S6Obj_80122ED4_4 *arg0) {
     var_s1 = 0;
     pushTranslateFar((Vec3 *) (&arg0->unk30));
     if (!isOutOfView(0x1000)) {
-        if (*(s32 *) ((u8 *) D_8009C010 + 0x1C) > 0x10000) {
+        if (D_8009C010->t[2] > 0x10000) {
             var_s1 = 1;
             func_80072520((u8 *) arg0 + 0x14);
         } else {
@@ -551,7 +555,33 @@ void func_80125338(S6Obj_80125338 *arg0) {
     arg0->unk10 = 0;
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80125344);
+static __inline__ s32 springDrag(s32 vel, s32 factor) {
+    vel >>= 12;
+    return vel * factor;
+}
+
+void func_80125344(Spring *arg0, s32 force) {
+    s32 max = 0x2000;
+    s32 damping;
+
+    arg0->accel += force;
+    arg0->accel -= arg0->pos;
+    damping = 0xCC;
+    arg0->vel += arg0->accel;
+    arg0->vel -= springDrag(arg0->vel, damping);
+    arg0->pos += arg0->vel >> 12;
+    arg0->accel = 0;
+    if (arg0->pos > max) {
+        arg0->pos = max;
+        arg0->vel = 0;
+        arg0->accel = 0;
+    }
+    if (arg0->pos < 0) {
+        arg0->pos = 0;
+        arg0->vel = 0;
+        arg0->accel = 0;
+    }
+}
 
 void func_801253D4(Obj14_3 *arg0) {
     s32 temp_a3;
@@ -1071,7 +1101,7 @@ void func_8012AB80(S6Obj_8012A310 *arg0) {
         popMatrix();
         return;
     }
-    if (*(s32 *) ((u8 *) D_8009C010 + 0x1C) > 0xC000) {
+    if (D_8009C010->t[2] > 0xC000) {
         func_80072520((u8 *) arg0 + 0x5C);
         var_s1 = 1;
     } else {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main.h"
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800243E4);
 
@@ -10,7 +11,6 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80024788);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80024C28);
 
-void func_80074B90(s32);
 
 void func_80024CDC(void) {
     func_80074B90(0x60000000);

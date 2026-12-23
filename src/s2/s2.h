@@ -256,7 +256,6 @@ extern u8 D_801233F0[];
 extern s32 D_80132CF4;
 extern S2Obj_80132CF8 *D_80132CF8;
 
-void func_80123474(void *arg0);
 void func_80123640(void);
 void func_801236A0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);
 extern void func_80123898();
@@ -301,5 +300,21 @@ void func_80132BDC(s32 arg0);
 void func_80132C44(void);
 void func_80132C64(void *arg0);
 void func_80132C84(void);
+extern u8 D_801233FC[];
+extern u8 D_80120704[];
+extern u8 D_80120714[];
+extern u8 D_80014DD4[];
+void func_80025BC8();
+void func_80039128();
+void func_800729F8();
+void func_800769C0();
+void func_80123474(void *arg0);
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x28];
+    /* 0x28 */ Vec3 center;
+    /* 0x34 */ u8 pad34[0x30];
+    /* 0x64 */ Glow glow;
+} S2Glowing;
 
 #endif /* S2_H */

@@ -613,7 +613,6 @@ extern u8 D_80138808[];
 extern u8 D_80138C40[];
 extern TitleObj_801301F4 D_80138E98;
 extern void *D_80138EA8;
-extern u8 D_801390AC;
 extern s32 D_801391B4;
 extern s32 D_801391B8;
 extern s32 D_801391BC;
@@ -657,7 +656,6 @@ void func_801231CC(TitleObj_801231CC *arg0, s32 arg1);
 void func_8012324C();
 void func_80123D10();
 void func_801245F8(TitleBody_801245F8 *arg0);
-extern void func_801247C4();
 extern void func_80124C40();
 void func_80125490(void *arg0);
 void func_801254CC(void *arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -776,7 +774,6 @@ s32 func_8013355C(s32 arg0);
 void func_801335B4(SaveHeader *header, s32 blocks);
 void func_8013387C(void *arg0, s32 arg1);
 void func_80134028(void *arg0, void *arg1);
-void func_801345F0(void);
 void func_8013471C(TitleObj_8013471C *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801348E4(TitleObj_801301F4 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 *arg5, u8 *arg6);
 s32 func_80134930(void);
@@ -893,5 +890,21 @@ void func_80137CDC(TitleSlotMenu *menu);
 void func_80137DF8(TitleSlotMenu *menu);
 void func_80137F78(TitleSlotMenu *menu);
 void func_801380A0(TitleObj_80137DF8 *arg0);
+extern u8 D_801390AC[];
+extern u8 D_80138EAC[];
+extern u8 D_80121AFC[];
+typedef struct {
+    u8 name[0x28];
+} CardFile;
+void func_801345F0(void);
+/* view that drifts and rolls behind the menus */
+typedef struct {
+    /* 0x0000 */ u8 pad0[0x300C];
+    /* 0x300C */ Motion motion;
+    /* 0x3030 */ Motion spin;
+    /* 0x3054 */ s32 rollTime;
+} TitleBackground; /* size 0x3058 */
+void func_801247C4();
+void func_801247C4(TitleBackground *obj);
 
 #endif /* TITLE_H */

@@ -1,7 +1,36 @@
 #include "common.h"
 #include "u1.h"
 
-INCLUDE_ASM("asm/u1/nonmatchings/u1", func_8012089C);
+static __inline__ void setFlag(s32 v) {
+    D_8009C5CC = v;
+}
+
+void func_8012089C(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    setFlag(1);
+    func_8008A81C(4);
+    func_8008A8E0(0x28, 0x28);
+    playSoundB(4, 0);
+    func_800769C0(D_801206D0, 0, 0xB7FC, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(5);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    func_80039128(arg0);
+    func_8006476C(arg0, D_8009C03C);
+    func_80063D70(arg0);
+    func_800729F8(arg0);
+    func_8006000C(arg0);
+    func_80071624(arg0, D_801207F4);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_801206E0);
+}
 
 void func_80120A70(void) {
     func_80067244(&D_801206C8, 2, D_8009C03C);
@@ -20,25 +49,6 @@ static __inline__ void initGlow(U1Obj_80120CA4 *obj, s32 size, s32 strength) {
     obj->unk68 = &obj->unk18;
     obj->unk6C = size;
     obj->unk70 = 1;
-}
-
-static __inline__ void setupLock(void *lock, void *pos, s32 size, void *owner) {
-    *(s8 *) lock = 4;
-    *(s8 *) ((u8 *) lock + 0x1) = 0;
-    *(s8 *) ((u8 *) lock + 0x2) = 0;
-    *(s8 *) ((u8 *) lock + 0x3) = 0;
-    *(s32 *) ((u8 *) lock + 0xC) = 0;
-    *(void * *) ((u8 *) lock + 0x10) = pos;
-    *(s32 *) ((u8 *) lock + 0x14) = size;
-    *(s32 *) ((u8 *) lock + 0x18) = -0x424;
-    *(s32 *) ((u8 *) lock + 0x1C) = 1;
-    *(void * *) ((u8 *) lock + 0x20) = owner;
-    *(s32 *) ((u8 *) lock + 0x28) = 0;
-    *(s32 *) ((u8 *) lock + 0x24) = 0;
-    *(s32 *) ((u8 *) lock + 0x2C) = 0;
-    *(s32 *) ((u8 *) lock + 0x30) = 0;
-    *(s32 *) ((u8 *) lock + 0x38) = 1;
-    *(s32 *) ((u8 *) lock + 0x3C) = 1;
 }
 
 static __inline__ void initLock(U1Obj_80120CA4 *obj, s32 size) {
@@ -112,7 +122,7 @@ void func_8012168C(U1Obj_80120CA4 *arg0) {
         popMatrix();
         return;
     }
-    if (*(s32 *) ((u8 *) D_8009C010 + 0x1C) > 0xA000) {
+    if (D_8009C010->t[2] > 0xA000) {
         func_80072520((u8 *) arg0 + 0xB4);
     } else {
         rotateMatrix(&arg0->unk3C);
@@ -139,7 +149,7 @@ void func_80121A74(Obj8_2 *arg0) {
         arg0->unk4++;
         if (--arg0->unk0 < 0) {
             TASK(arg0)->update = 0;
-            (*(s32 *) &D_80121E7C) = 0;
+            D_80121E7C = NULL;
         }
     }
 }
@@ -166,7 +176,7 @@ void func_80121B44(void *arg0) {
 
 void func_80121B88(void) {
     if (D_80121E7C != NULL) {
-        *(s32 *) ((u8 *) D_80121E7C + 0x4) = (s32) (*(s32 *) ((u8 *) D_80121E7C + 0x4) - 1);
+        D_80121E7C->unk4--;
     }
 }
 

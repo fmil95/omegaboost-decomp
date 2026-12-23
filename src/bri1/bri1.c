@@ -79,7 +79,131 @@ void func_80121F4C(void) {
 
 INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_80121F54);
 
-INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_801227EC);
+static __inline__ void initSpring(Bri1Obj_80122A44 *obj, s32 pos, s32 arg1) {
+    obj->unk1C8 = 0;
+    obj->unk1CC = 0;
+    obj->unk1D0 = pos;
+    obj->unk1D4 = arg1;
+    obj->unk1D8 = 0;
+}
+
+Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1) {
+    Bri1Obj_80122A44 *obj;
+
+    obj = func_8007A198(arg0, sizeof(Bri1Obj_80122A44), func_80122A44, func_80123BFC, 0);
+    obj->joints[0].accel.x = 0;
+    obj->joints[0].accel.y = 0;
+    obj->joints[0].accel.z = 0;
+    obj->joints[0].speed.x = 0;
+    obj->joints[0].speed.y = 0;
+    obj->joints[0].speed.z = 0;
+    obj->joints[0].pos.x = 0;
+    obj->joints[0].pos.y = 0;
+    obj->joints[0].pos.z = 0;
+    obj->joints[5].accel.x = 0;
+    obj->joints[5].accel.y = 0;
+    obj->joints[5].accel.z = 0;
+    obj->joints[5].speed.x = 0;
+    obj->joints[5].speed.y = 0;
+    obj->joints[5].speed.z = 0;
+    obj->joints[5].pos.x = 0;
+    obj->joints[5].pos.y = 0;
+    obj->joints[5].pos.z = 0;
+    obj->joints[7].accel.x = 0;
+    obj->joints[7].accel.y = 0;
+    obj->joints[7].accel.z = 0;
+    obj->joints[7].speed.x = 0;
+    obj->joints[7].speed.y = 0;
+    obj->joints[7].speed.z = 0;
+    obj->joints[7].pos.x = 0;
+    obj->joints[7].pos.y = 0;
+    obj->joints[7].pos.z = 0;
+    obj->joints[2].accel.x = 0;
+    obj->joints[2].accel.y = 0;
+    obj->joints[2].accel.z = 0;
+    obj->joints[2].speed.x = 0;
+    obj->joints[2].speed.y = 0;
+    obj->joints[2].speed.z = 0;
+    obj->joints[2].pos.x = 0;
+    obj->joints[2].pos.y = 0;
+    obj->joints[2].pos.z = 0;
+    obj->joints[1].accel.x = 0;
+    obj->joints[1].accel.y = 0;
+    obj->joints[1].accel.z = 0;
+    obj->joints[1].speed.x = 0;
+    obj->joints[1].speed.y = 0;
+    obj->joints[1].speed.z = 0;
+    obj->joints[1].pos.x = 0;
+    obj->joints[1].pos.y = 0;
+    obj->joints[1].pos.z = 0;
+    obj->joints[6].accel.x = 0;
+    obj->joints[6].accel.y = 0;
+    obj->joints[6].accel.z = 0;
+    obj->joints[6].speed.x = 0;
+    obj->joints[6].speed.y = 0;
+    obj->joints[6].speed.z = 0;
+    obj->joints[6].pos.x = 0;
+    obj->joints[6].pos.y = 0;
+    obj->joints[6].pos.z = 0;
+    obj->joints[8].accel.x = 0;
+    obj->joints[8].accel.y = 0;
+    obj->joints[8].accel.z = 0;
+    obj->joints[8].speed.x = 0;
+    obj->joints[8].speed.y = 0;
+    obj->joints[8].speed.z = 0;
+    obj->joints[8].pos.x = 0;
+    obj->joints[8].pos.y = 0;
+    obj->joints[8].pos.z = 0;
+    obj->joints[3].accel.x = 0;
+    obj->joints[3].accel.y = 0;
+    obj->joints[3].accel.z = 0;
+    obj->joints[3].speed.x = 0;
+    obj->joints[3].speed.y = 0;
+    obj->joints[3].speed.z = 0;
+    obj->joints[3].pos.x = 0;
+    obj->joints[3].pos.y = 0;
+    obj->joints[3].pos.z = 0;
+    obj->joints[4].accel.x = 0;
+    obj->joints[4].accel.y = 0;
+    obj->joints[4].accel.z = 0;
+    obj->joints[4].speed.x = 0;
+    obj->joints[4].speed.y = 0;
+    obj->joints[4].speed.z = 0;
+    obj->joints[4].pos.x = 0;
+    obj->joints[4].pos.y = 0;
+    obj->joints[4].pos.z = 0;
+    obj->body.accel.x = 0;
+    obj->body.accel.y = 0;
+    obj->body.accel.z = 0;
+    obj->body.speed.x = 0;
+    obj->body.speed.y = 0;
+    obj->body.speed.z = 0;
+    obj->body.pos.x = D_80120314.x;
+    obj->body.pos.y = D_80120314.y;
+    obj->body.pos.z = D_80120314.z;
+    obj->target.accel.x = 0;
+    obj->target.accel.y = 0;
+    obj->target.accel.z = 0;
+    obj->target.speed.x = 0;
+    obj->target.speed.y = 0;
+    obj->target.speed.z = 0;
+    obj->target.pos.x = D_80120320.x;
+    obj->target.pos.y = D_80120320.y;
+    obj->target.pos.z = D_80120320.z;
+    initSpring(obj, 0x471C71C7, arg1);
+    obj->unk1B0.x = 0;
+    obj->unk1B0.y = 0;
+    obj->unk1B0.z = 0;
+    obj->state = 0;
+    obj->timer = 0;
+    obj->unk1C0 = 0;
+    obj->models[0] = D_8009C03C + 0x10;
+    obj->models[3] = D_8009C03C + 0x1464;
+    obj->models[4] = D_8009C03C + 0x2104;
+    obj->models[1] = D_8009C03C + 0x3328;
+    obj->models[2] = D_8009C03C + 0x5284;
+    return obj;
+}
 
 INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_80122A44);
 
@@ -315,8 +439,8 @@ void func_8012612C(Obj18_3 *arg0) {
 
 
 
-static __inline__ void drawBar(void *p, s32 x, s32 y, s32 w, s16 h) {
-    func_80037114(p, (x << 0x10) | (y & 0xFFFF), (w << 0x10) | h, *(s32 *) ((u8 *) p + 0x4));
+static __inline__ void drawBar(Image *p, s32 x, s32 y, s32 w, s16 h) {
+    func_80037114(p, (x << 0x10) | (y & 0xFFFF), (w << 0x10) | h, p->uvClut);
 }
 
 void func_8012627C(Obj18_3 *arg0) {
@@ -326,8 +450,8 @@ void func_8012627C(Obj18_3 *arg0) {
         s32 x = 0x18A - t * 0xE / 6;
         s16 h = (0x66 - y) * 2;
         s32 w = (0x18A - x) * 2;
-        drawBar(D_80120748, 0x188, y, 4, h);
-        drawBar(D_80120754, x, y, w, h);
+        drawBar((Image *) D_80120748, 0x188, y, 4, h);
+        drawBar((Image *) D_80120754, x, y, w, h);
     } else if (arg0->unk8 >= 2) {
         if (arg0->unk8 < 5) {
             Vec3 pos = *(Vec3 *) D_80120760;
@@ -441,8 +565,8 @@ void func_801265B0(Obj18_4 *arg0) {
         s32 x = 0x18A - t * 0xE / 6;
         s16 h = (0xEE - y) * 2;
         s32 w = (0x18A - x) * 2;
-        drawBar(D_80120808, 0x188, y, 4, h);
-        drawBar(D_80120814, x, y, w, h);
+        drawBar((Image *) D_80120808, 0x188, y, 4, h);
+        drawBar((Image *) D_80120814, x, y, w, h);
     } else if (arg0->unk8 >= 2) {
         if (arg0->unk8 < 5) {
             Vec3 pos = *(Vec3 *) D_80120820;
@@ -798,15 +922,15 @@ void func_80127230(Callout *arg0) {
 
 
 void func_80127398(Obj28_4 *arg0, s32 arg1) {
-    Obj10_4 *temp_v0;
+    CalloutTimer *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Obj10_4), func_801273EC, func_80127230, 0);
-    temp_v0->unk8 = 0;
-    temp_v0->unkC = arg1;
-    *(s16 *) &temp_v0->unk0 = 0;
-    *(s16 *) ((u8 *) temp_v0 + 2) = 0;
-    *(s16 *) &temp_v0->unk4 = 0;
-    *(s16 *) ((u8 *) temp_v0 + 6) = 0;
+    temp_v0 = func_8007A198(arg0, sizeof(CalloutTimer), func_801273EC, func_80127230, 0);
+    temp_v0->state = 0;
+    temp_v0->delay = arg1;
+    temp_v0->x1 = 0;
+    temp_v0->y1 = 0;
+    temp_v0->x0 = 0;
+    temp_v0->y0 = 0;
 }
 
 void func_801273EC(Obj10_4 *arg0) {
@@ -893,15 +1017,15 @@ void func_80127428(Callout *arg0) {
 
 
 void func_80127590(Obj28_4 *arg0, s32 arg1) {
-    Obj10_4 *temp_v0;
+    CalloutTimer *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Obj10_4), func_801275E4, func_80127428, 0);
-    temp_v0->unk8 = 0;
-    temp_v0->unkC = arg1;
-    *(s16 *) &temp_v0->unk0 = 0;
-    *(s16 *) ((u8 *) temp_v0 + 2) = 0;
-    *(s16 *) &temp_v0->unk4 = 0;
-    *(s16 *) ((u8 *) temp_v0 + 6) = 0;
+    temp_v0 = func_8007A198(arg0, sizeof(CalloutTimer), func_801275E4, func_80127428, 0);
+    temp_v0->state = 0;
+    temp_v0->delay = arg1;
+    temp_v0->x1 = 0;
+    temp_v0->y1 = 0;
+    temp_v0->x0 = 0;
+    temp_v0->y0 = 0;
 }
 
 void func_801275E4(Obj10_4 *arg0) {

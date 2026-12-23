@@ -361,7 +361,6 @@ extern TuObj_80122264 *D_80127658;
 extern s32 D_8012765C;
 extern TuObj_80127578 *D_80127660;
 
-void func_80120C10(s32 arg0);
 void func_80120D84(void);
 void func_80120DE4(void);
 void func_80120F70(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -440,5 +439,9 @@ void func_80127578(s32 *arg0);
 void func_801275C8(void *arg0);
 void func_801275FC(void);
 void func_80127604(void);
+void func_8008AC04(s16, s16);
+void func_80039128();
+void func_800729F8();
+void func_80120C10(void *arg0);
 
 #endif /* TU_H */

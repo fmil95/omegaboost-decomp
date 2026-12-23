@@ -1,7 +1,32 @@
 #include "common.h"
 #include "s8.h"
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80122F54);
+void func_80122F54(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(4);
+    func_8008A8E0(0x28, 0x28);
+    playSoundB(4, 1);
+    func_800769C0(D_80120700, 5, 0xA4A6, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(3);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    setRenderTPage(getTPage(0, 2, 0x300, 0));
+    func_80039128(arg0);
+    func_8006000C(arg0);
+    func_80133380(arg0);
+    D_8009C030->unk40 = 1;
+    D_8009C030->unk44 = -0x6F80;
+    func_80133408(arg0);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_80120710);
+}
 
 void func_80123128(void) {
     func_80067244(&D_801206C8, 0xE, D_8009C03C);
@@ -280,9 +305,143 @@ void func_801247F8(s32 arg0) {
     func_8005911C(D_801209B0, temp_s1, temp_s0, 0x02000200);
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80124860);
+static __inline__ s32 randomSpread(void) {
+    return (nextRandom() >> 0x10) * 0x2AAB - 0x15555555;
+}
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80124B10);
+void func_80124860(void *arg0, Vec3 *pos, Vec3 *dir) {
+    S8Homing *obj;
+    Vec3 angle;
+    Trail *trail;
+    Vec3 *start;
+    Vec3 *from;
+    s32 i;
+
+    obj = func_8007A198(arg0, sizeof(S8Homing), func_80124B10, func_80124EEC, func_80124F18);
+    from = &obj->motion.pos;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x;
+    obj->motion.pos.y = pos->y;
+    obj->motion.pos.z = pos->z;
+    angle.x = dir->x;
+    angle.y = dir->y;
+    angle.z = dir->z;
+    angle.z += randomSpread();
+    func_80079C58(&obj->motion.speed, &D_80120A90, &angle);
+    obj->trail.unk0 = (s32) &D_80120A64;
+    obj->trail.count = 0xA;
+    obj->trail.index = 0;
+    obj->trail.shift = D_80120A64.shift;
+    obj->trail.age = 0;
+    trail = &obj->trail;
+    start = from;
+    obj->trail.points = func_8007A53C((0xA << obj->trail.shift) * sizeof(Vec3));
+    i = 0;
+    if ((obj->trail.count << obj->trail.shift) > 0) {
+        do {
+            Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
+
+            p->x = start->x;
+            p->y = start->y;
+            p->z = start->z;
+            i++;
+        } while (i < (trail->count << trail->shift));
+    }
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.type = 1;
+    obj->glow.strength = 0x28;
+    obj->glow.unk3 = 0;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->motion.pos;
+    obj->glow.size = 0x200;
+    obj->glow.unk18 = 1;
+    obj->life = 0x40;
+    obj->timer = 6;
+    obj->motion.accel.x = (((D_8009C064->unk34 - obj->motion.pos.x) << 12) >> 11) - (obj->motion.speed.x >> 5);
+    obj->motion.accel.y = (((D_8009C064->unk38 - obj->motion.pos.y) << 12) >> 11) - (obj->motion.speed.y >> 5);
+    obj->motion.accel.z = (((D_8009C064->unk3C - obj->motion.pos.z) << 12) >> 11) - (obj->motion.speed.z >> 5);
+    obj->unk64 = 0;
+    obj->timer--;
+}
+
+static __inline__ void splash(void *obj, Vec3 *hit) {
+    func_800547C4(obj, hit, &D_80120A6C);
+    func_800539C8(obj, hit, &D_80120A84, &D_80120A9C);
+}
+
+void func_80124B10(S8Homing *obj) {
+    Glow *box;
+    Obj20 *list;
+    s32 time;
+    s32 shift;
+    void *pos;
+    Vec3 *center;
+    Trail *trail;
+    Vec3 *point;
+    Vec3 hit;
+
+    if (obj->unk64 == 0 && (u8) obj->glow.unk1 == 1) {
+        pos = &obj->motion.pos;
+        func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
+        playSoundCycleB(pos, 2, 3);
+        obj->unk64 = 1;
+        obj->life = 0;
+    }
+    if (obj->unk64 == 0) {
+        time = --obj->life;
+        if (time >= 5) {
+            shift = obj->timer;
+            if (time == (1 << shift)) {
+                obj->motion.accel.x = (((D_8009C064->unk34 - obj->motion.pos.x) << 0xC) >> (shift * 2 - 1)) - (obj->motion.speed.x >> (shift - 1));
+                obj->motion.accel.y = (((D_8009C064->unk38 - obj->motion.pos.y) << 0xC) >> (shift * 2 - 1)) - (obj->motion.speed.y >> (shift - 1));
+                obj->motion.accel.z = (((D_8009C064->unk3C - obj->motion.pos.z) << 0xC) >> (shift * 2 - 1)) - (obj->motion.speed.z >> (shift - 1));
+                obj->timer--;
+            }
+        }
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        obj->motion.pos.x += obj->motion.speed.x >> 0xC;
+        obj->motion.pos.y += obj->motion.speed.y >> 0xC;
+        obj->motion.pos.z += obj->motion.speed.z >> 0xC;
+        center = &obj->motion.pos;
+        if (obj->motion.pos.y < 0) {
+            hit.x = obj->motion.pos.x;
+            hit.y = obj->motion.pos.y;
+            hit.z = obj->motion.pos.z;
+            hit.y = 0;
+            splash(obj, &hit);
+            playSoundCycleB(center, 2, 3);
+            obj->unk64 = 1;
+        }
+        box = &obj->glow;
+        obj->glow.unk1 = 0;
+        if (!(obj->glow.unk2 & 2)) {
+            list = &D_800A7EF8;
+            obj->glow.unkC = list->unk10;
+            list->unk10 = (s32) box;
+        }
+    } else if (isPast(++obj->trail.age, obj->trail.count - 1)) {
+        TASK(obj)->update = 0;
+        return;
+    }
+    trail = &obj->trail;
+    if (--obj->trail.index < 0) {
+        obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+    }
+    point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
+    point->x = obj->motion.pos.x;
+    point->y = obj->motion.pos.y;
+    point->z = obj->motion.pos.z;
+}
 
 void func_80124EEC(S8Obj_80124EEC *arg0) {
     func_8004B9D8(&arg0->unk2C, 0x20, *arg0->unk2C);
@@ -793,23 +952,23 @@ static __inline__ void initGlow(S8Obj_8012FBD8 *obj, s32 size, s32 strength) {
     obj->unkA8 = 1;
 }
 
-static __inline__ void setupLock(void *lock, void *pos, s32 size, s32 on, void *owner) {
-    *(s8 *) lock = 4;
-    *(s8 *) ((u8 *) lock + 0x1) = 0;
-    *(s8 *) ((u8 *) lock + 0x2) = 0;
-    *(s8 *) ((u8 *) lock + 0x3) = 0;
-    *(s32 *) ((u8 *) lock + 0xC) = 0;
-    *(void * *) ((u8 *) lock + 0x10) = pos;
-    *(s32 *) ((u8 *) lock + 0x14) = size;
-    *(s32 *) ((u8 *) lock + 0x18) = -0x424;
-    *(s32 *) ((u8 *) lock + 0x1C) = on;
-    *(void * *) ((u8 *) lock + 0x20) = owner;
-    *(s32 *) ((u8 *) lock + 0x28) = 0;
-    *(s32 *) ((u8 *) lock + 0x24) = 0;
-    *(s32 *) ((u8 *) lock + 0x2C) = 0;
-    *(s32 *) ((u8 *) lock + 0x30) = 0;
-    *(s32 *) ((u8 *) lock + 0x38) = on;
-    *(s32 *) ((u8 *) lock + 0x3C) = on;
+static __inline__ void setupLock(Lock *lock, void *pos, s32 size, s32 on, void *owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = on;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = on;
+    lock->unk3C = on;
 }
 
 static __inline__ s32 playDir32(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
@@ -843,7 +1002,7 @@ void func_8012F91C(void *arg0, Vec3 *arg1) {
     func_8006730C(obj, D_8009C03C + 0x2E1C);
     initGlow(obj, 0x800, 0xA);
     for (i = 0; i < 2; i++) {
-        setupLock(i * 0x40 + (u8 *) obj + 0xAC, i * 0xC + (u8 *) obj + 0x78, 0x7000, 1, obj);
+        setupLock((Lock *) (i * 0x40 + (u8 *) obj + 0xAC), i * 0xC + (u8 *) obj + 0x78, 0x7000, 1, obj);
     }
     obj->unk10 = 0;
     obj->unk14 = 0;
@@ -951,7 +1110,107 @@ void func_80130E94(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80131220);
+static __inline__ void initCarrierGlow(S8Carrier *obj, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->motion.pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void setLockOn(S8LockOn *lock, Vec3 *pos, s32 size, s32 on, void *owner) {
+    lock->kind = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->next = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->offset = -0x424;
+    lock->on = on;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void initDamage(S8Carrier *obj, Vec3 *pos, Vec3 *rot, s32 health) {
+    func_8003B7A8(obj->unk1C4, pos, 0x2000);
+    obj->health = health;
+    obj->unk1E8 = 1;
+    obj->unk1D8 = 0;
+    obj->unk1DC = 0;
+    obj->unk1E0 = 0;
+    obj->unk1E4 = 0;
+    obj->unk1EC = 0;
+    obj->unk1F0 = 0;
+    obj->unk1F4 = 0;
+    obj->heading = rot->y;
+    obj->unk1F8 = 0;
+    obj->unk1FC = 0;
+}
+
+void func_80131220(void *arg0, Vec3 *offset) {
+    Vec3 rot;
+    s32 i;
+    s32 j;
+    S8Carrier *obj = func_8007A198(arg0, sizeof(S8Carrier), func_80131560, func_801329A8, func_80132D98);
+
+    obj->models[0] = D_8009C03C + 0x1493C;
+    obj->models[1] = D_8009C03C + 0x13FB8;
+    obj->models[2] = D_8009C03C + 0x141A4;
+    obj->models[3] = D_8009C03C + 0x14570;
+    initCarrierGlow(obj, 0xC2A, 0);
+    for (i = 0; i < 4; i++) {
+        setLockOn(&obj->locks[i], &obj->lockPos[i], 0x7000, 4, obj);
+    }
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = offset->x;
+    obj->motion.pos.y = offset->y;
+    obj->motion.pos.z = offset->z;
+    obj->motion.pos.x += D_8009C064->unk34;
+    obj->motion.pos.z += D_8009C064->unk3C;
+    rot.y = func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+    rot.x = 0;
+    rot.z = 0;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = rot.x;
+    obj->spin.pos.y = rot.y;
+    obj->spin.pos.z = rot.z;
+    obj->mtx[0] = 0x1000;
+    obj->mtx[1] = 0;
+    obj->mtx[2] = 0x1000;
+    obj->mtx[3] = 0;
+    obj->mtx[4] = 0x1000;
+    obj->mtx[5] = 0;
+    obj->mtx[6] = 0;
+    obj->mtx[7] = 0;
+    initDamage(obj, &obj->motion.pos, &obj->spin.pos, 0x2BC);
+    for (j = 0; j < 3; j++) {
+        obj->turrets[j] = func_801336EC(arg0, &obj->motion.pos, obj);
+    }
+    startSound(&obj->sound, &obj->motion.pos, 0, 0);
+    countSpawn();
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80131560);
 
@@ -1023,18 +1282,18 @@ void func_801322F4(S8Body_801322F4 *arg0) {
 
 
 
-static __inline__ s32 isNearPlayer(void *obj, s32 range) {
+static __inline__ s32 isNearPlayer(S8Placed *obj, s32 range) {
     s32 d;
 
-    d = *(s32 *) ((u8 *) obj + 0x28) - D_8009C064->unk34;
+    d = obj->pos.x - D_8009C064->unk34;
     if (abs(d) > range) {
         return 0;
     }
-    d = *(s32 *) ((u8 *) obj + 0x2C) - D_8009C064->unk38;
+    d = obj->pos.y - D_8009C064->unk38;
     if (abs(d) > range) {
         return 0;
     }
-    d = *(s32 *) ((u8 *) obj + 0x30) - D_8009C064->unk3C;
+    d = obj->pos.z - D_8009C064->unk3C;
     return abs(d) <= range;
 }
 
@@ -1045,7 +1304,7 @@ void func_8013250C(S8Obj_8013250C *arg0) {
     arg0->unk10 += push.x;
     arg0->unk14 += push.y;
     arg0->unk18 += push.z;
-    if (!isNearPlayer(arg0, 0x8000)) {
+    if (!isNearPlayer((S8Placed *) arg0, 0x8000)) {
         func_8003B7D8((u8 *) arg0 + 0x1C4);
         TASK(arg0)->update = 0;
     }
@@ -1150,7 +1409,68 @@ void func_80132DA0(void *arg0) {
 
 
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80132EF4);
+//C
+static __inline__ s32 randomSide(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ s32 springDrag(s32 vel, s32 factor) {
+    vel >>= 12;
+    return vel * factor;
+}
+
+static __inline__ void push(s32 *v, s32 force) {
+    *v += force;
+}
+
+void func_80132EF4(DebrisField *arg0) {
+    s32 i;
+
+    switch (arg0->unk280) {
+    case 0:
+        arg0->unk280 = 1;
+        arg0->unk284 = 0x3C;
+    case 1:
+        if (--arg0->unk284 < 0) {
+            arg0->unk280++;
+            D_800A7CD0.states[0].unk4 = 0xC0;
+            D_800A7CD0.states[0].unk6 = 0x4000;
+            D_800A7CD0.states[0].mode = 0x2C;
+            D_800A7CD0.states[0].unk2 = 0x38A9;
+        }
+        break;
+    case 2:
+        break;
+    }
+    i = nextRandom() >> 0x1C;
+    if (randomSide()) {
+        push(&arg0->items[i].unkC, 0x6522C3);
+    } else {
+        push(&arg0->items[i].unkC, -0x6522C3);
+    }
+    if (randomSide()) {
+        push(&arg0->items[i].unk18, 0x6522C3);
+    } else {
+        push(&arg0->items[i].unk18, -0x6522C3);
+    }
+    for (i = 0; i < 16; i++) {
+        s32 drag;
+
+        arg0->items[i].unkC += ((-0x40000000 - arg0->items[i].unk14) >> 12) * 4;
+        drag = 0x14;
+        arg0->items[i].unk10 += arg0->items[i].unkC;
+        arg0->items[i].unk10 -= springDrag(arg0->items[i].unk10, drag);
+        arg0->items[i].unk14 += arg0->items[i].unk10;
+        arg0->items[i].unkC = 0;
+        arg0->items[i].unk1C += arg0->items[i].unk18;
+        arg0->items[i].unk1C -= springDrag(arg0->items[i].unk1C, drag);
+        arg0->items[i].angle += arg0->items[i].unk1C;
+        arg0->items[i].unk18 = 0;
+        if (arg0->items[i].timer > 0) {
+            arg0->items[i].timer--;
+        }
+    }
+}
 
 static __inline__ void drawModel(void *model, Vec3 *pos, s16 radius, s32 rotX, s32 rotY, s32 color) {
     SVec4 rot;
@@ -1200,7 +1520,17 @@ void func_80133288(s32 *arg0) {
     func_80074B90(0x60000000);
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80133380);
+static __inline__ void setDrawCallback(void (*func)()) {
+    D_8009C078 = func;
+}
+
+s32 *func_80133380(void *arg0) {
+    s32 *obj = func_8007A198(arg0, sizeof(s32), func_801333C4, func_80133288, 0);
+
+    *obj = 0;
+    setDrawCallback(func_801333CC);
+    return obj;
+}
 
 void func_801333C4(void) {
 }
@@ -1298,7 +1628,42 @@ INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801347C0);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80134D44);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80135450);
+static __inline__ void getAim(SVec4 *out, s32 length, s32 rx, s32 ry) {
+    func_8007A030(out, length, rx, ry);
+}
+
+void func_80135450(S8Drone *obj) {
+    SVec4 dir;
+    SVec4 aim;
+    s32 size;
+    Vec3 *start;
+    SVec4 *dirp;
+
+    pushTranslateFar(&obj->pos);
+    if (!isOutOfView(0x400)) {
+        rotateMatrix(obj->rot);
+        func_80066718(obj);
+    }
+    popMatrix();
+    if (obj->mode == 1 && obj->pos.y > 0x800) {
+        start = &obj->beamStart;
+        dirp = &dir;
+        *(s32 *) &dir = ((obj->beamEnd.y - obj->beamStart.y) << 0x10) | ((obj->beamEnd.x - obj->beamStart.x) & 0xFFFF);
+        dir.z = obj->beamEnd.z - obj->beamStart.z;
+        size = (getSine(obj->beamPhase) >> 6) + 0x100;
+        drawFlame(start, dirp, size);
+        if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (obj->shadow.unk24 > 0)) {
+            func_80065B0C(obj->shadow.model, obj->shadow.unk34);
+        }
+    }
+    if (obj->delay <= 0) {
+        getAim(&aim, 0x2000, obj->rx, obj->ry);
+        func_8005BA3C(obj->mtx, obj->mtxPos, &aim);
+    }
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (obj->shadow.unk24 > 0)) {
+        func_80065B0C(obj->shadow.model, obj->shadow.unk34);
+    }
+}
 
 void func_801358F4(S8Obj_801358F4 *arg0) {
     arg0->unk10C = 1;

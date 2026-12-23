@@ -1,7 +1,32 @@
 #include "common.h"
 #include "s3.h"
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80122DC8);
+void func_80122DC8(void *arg0) {
+    s32 ty;
+    s32 clutX;
+    s32 clutY;
+
+    func_8008A81C(4);
+    func_8008A8E0(0x28, 0x28);
+    playSoundB(4, 0);
+    func_800769C0(D_801207C4, 2, 0xA6FE, 1);
+    ty = 0;
+    clutX = 0x28;
+    clutY = 0xE2;
+    resetRenderStack();
+    setRenderTexture(getTPage(0, 1, 0x300, ty), clutX, clutY);
+    setModelDepth(5);
+    setRenderColorSemi(0x80, 0x80, 0x80);
+    setStageMode(4);
+    func_80039128(arg0);
+    func_80137060(arg0);
+    func_801345DC(arg0);
+    func_800729F8(arg0);
+    func_8006000C(arg0);
+    func_80071624(arg0, D_80122D08);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_801207D4);
+}
 
 void func_80122F94(void) {
     func_80067244(&D_801206C8, 0x3F, D_8009C03C);
@@ -203,7 +228,59 @@ void func_801241B4(S3Obj_80123DAC *arg0) {
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80124534);
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_801249D4);
+void func_801249D4(S3Seeker *obj) {
+    Trail *trail;
+    Vec3 *point;
+    Vec3 *pos;
+    Glow *glow;
+    Obj20 *list;
+    Vec3 angle;
+    Vec3 dir;
+    u8 hit;
+
+    if (obj->dead == 0) {
+        hit = obj->glow.unk1;
+        if (hit == 1) {
+            pos = &obj->motion.pos;
+            func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
+            obj->dead = 1;
+            playSoundCycleB(pos, 2, 3);
+        }
+        func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+        obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 0x28);
+        obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 0x28);
+        func_8007897C(&dir, 0x471C71, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        updateMotion(&obj->motion, 0x199);
+        updateSpin(&obj->spin, 0x333);
+        glow = &obj->glow;
+        obj->glow.unk1 = 0;
+        if (!(obj->glow.unk2 & 2)) {
+            list = &D_800A7EF8;
+            obj->glow.unkC = list->unk10;
+            list->unk10 = (s32) glow;
+        }
+    }
+    if (--obj->life < 0) {
+        obj->dead = 1;
+    }
+    if (obj->dead != 0) {
+        if (fadeTrail(&obj->trail)) {
+            TASK(obj)->update = 0;
+            return;
+        }
+    }
+    trail = &obj->trail;
+    if (--obj->trail.index < 0) {
+        obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+    }
+    point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
+    point->x = obj->motion.pos.x;
+    point->y = obj->motion.pos.y;
+    point->z = obj->motion.pos.z;
+}
 
 void func_80124F60(S3Obj_80124F60 *arg0) {
     func_8004B9D8(&arg0->unk64, 0x20, *arg0->unk64);
@@ -611,23 +688,23 @@ static __inline__ void initGlow(S3Obj_8012935C *obj, s32 size, s32 strength) {
     obj->unkB4 = 1;
 }
 
-static __inline__ void setupLock(void *lock, void *pos, s32 size, s32 on, void *owner) {
-    *(s8 *) lock = 4;
-    *(s8 *) ((u8 *) lock + 0x1) = 0;
-    *(s8 *) ((u8 *) lock + 0x2) = 0;
-    *(s8 *) ((u8 *) lock + 0x3) = 0;
-    *(s32 *) ((u8 *) lock + 0xC) = 0;
-    *(void * *) ((u8 *) lock + 0x10) = pos;
-    *(s32 *) ((u8 *) lock + 0x14) = size;
-    *(s32 *) ((u8 *) lock + 0x18) = -0x424;
-    *(s32 *) ((u8 *) lock + 0x1C) = on;
-    *(void * *) ((u8 *) lock + 0x20) = owner;
-    *(s32 *) ((u8 *) lock + 0x28) = 0;
-    *(s32 *) ((u8 *) lock + 0x24) = 0;
-    *(s32 *) ((u8 *) lock + 0x2C) = 0;
-    *(s32 *) ((u8 *) lock + 0x30) = 0;
-    *(s32 *) ((u8 *) lock + 0x38) = on;
-    *(s32 *) ((u8 *) lock + 0x3C) = on;
+static __inline__ void setupLock(Lock *lock, void *pos, s32 size, s32 on, void *owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = on;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = on;
+    lock->unk3C = on;
 }
 
 static __inline__ void setVec(Vec3 *p, s32 x, s32 y, s32 z) {
@@ -663,7 +740,7 @@ void func_8012912C(void *arg0, Vec3 *arg1) {
     func_8006730C(obj, (*(void **) &D_8009C03C));
     initGlow(obj, 0x600, 0);
     for (i = 0; i < 3; i++) {
-        setupLock(i * 0x40 + (u8 *) obj + 0xB8, i * 0xC + (u8 *) obj + 0x78, 0x10000, 1, obj);
+        setupLock((Lock *) (i * 0x40 + (u8 *) obj + 0xB8), i * 0xC + (u8 *) obj + 0x78, 0x10000, 1, obj);
     }
     obj->unk10 = 0;
     obj->unk14 = 0;
@@ -720,7 +797,42 @@ void func_8012912C(void *arg0, Vec3 *arg1) {
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012935C);
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80129918);
+static __inline__ s32 isChaserNear(S3Chaser *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+void func_80129918(S3Chaser *obj) {
+    Vec3 angle;
+    Vec3 dir;
+
+    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 8);
+    obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 8);
+    obj->spin.accel.z = -obj->spin.accel.y >> 2;
+    func_8007897C(&dir, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    if (isChaserNear(obj, 0x4000)) {
+        obj->mode = 1;
+        obj->step = 0;
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    updateMotion(&obj->motion, 0xA3);
+    updateSpin(&obj->spin, 0x51);
+}
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80129DB0);
 
@@ -826,7 +938,40 @@ INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012C73C);
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012DCEC);
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_801310FC);
+static __inline__ s32 isCruiserNear(S3Cruiser *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+void func_801310FC(S3Cruiser *obj) {
+    Vec3 dir;
+
+    if (D_800A7C34 != 0) {
+        func_8007897C(&dir, 0xE38E, obj->spin.pos.x, obj->spin.pos.y);
+    } else {
+        func_8007897C(&dir, 0x2D82, obj->spin.pos.x, obj->spin.pos.y);
+    }
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+    if (isCruiserNear(obj, 0xA000)) {
+        obj->mode = 1;
+        obj->step = 0;
+    }
+}
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80131530);
 
@@ -1018,7 +1163,44 @@ INCLUDE_ASM("asm/s3/nonmatchings/s3", func_801357F0);
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80136088);
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8013666C);
+void func_8013666C(S3Fighter *obj) {
+    s32 isFar = 0;
+    s32 visible = 0;
+    Vec3 flame;
+    SVec4 dir;
+    Vec3 *pos;
+    s32 size;
+
+    pushTranslateFar(&obj->pos);
+    if (D_8009C010->t[2] > 0xC000) {
+        isFar = 1;
+        if (!isOutOfView(0x80)) {
+            func_80072520(&obj->sprite);
+        }
+    } else if (!isOutOfView(0x800)) {
+        rotateMatrix(&obj->rx);
+        func_80068FEC(D_8009C03C + 0xD128);
+        visible = 1;
+    }
+    popMatrix();
+    if (visible != 0 && obj->phase != 1) {
+        pos = &flame;
+        size = (getSine(obj->flicker) >> 5) + 0x400;
+        func_8007897C(pos, -0x500, obj->rx, obj->ry);
+        flame.x += obj->pos.x;
+        flame.y += obj->pos.y;
+        flame.z += obj->pos.z;
+        getVectorBehind(&dir, size, obj->rx, obj->ry);
+        size = ((s32) (getSine(obj->flicker) * 0x19) >> 0xC) + 0x100;
+        drawFlame(pos, &dir, size);
+        if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (obj->shadow.unk24 > 0)) {
+            func_80065B0C(obj->shadow.model, obj->shadow.unk34);
+        }
+    }
+    if (isFar == 0) {
+        func_8004B9D8(&obj->smoke, 0x20, *obj->smoke);
+    }
+}
 
 static __inline__ s32 getDamage(S3Obj_80136BE4 *arg0) {
     return arg0->unk40 - arg0->unk4C;

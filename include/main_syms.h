@@ -42,7 +42,7 @@ extern u32 D_8009C024;
 extern s32 D_8009C03C;
 extern s16 D_8009C040;
 extern s16 D_8009C042;
-extern Obj4 D_8009C048;
+extern Score D_8009C048;
 extern Obj24_2 *D_8009C054;
 extern s32 D_8009C060;
 extern Obj7F4 *D_8009C064;
