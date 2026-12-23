@@ -1677,7 +1677,127 @@ void func_8012C05C(S1Obj_80122370 *arg0, s32 arg1) {
     task->unkA++;
 }
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_8012C220);
+static __inline__ void addDroneBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void shootDrone(Drone *obj) {
+    Vec3 *pos = &obj->motion.pos;
+
+    func_8012BD74(D_8009C064, pos, &obj->spin.pos);
+    playSoundAtB(pos, 2, 0);
+}
+
+static __inline__ Vec3 *getDronePoint(DroneGroup *group, s32 index) {
+    return &group->points[index];
+}
+
+static __inline__ void pullDrone(Drone *obj, Vec3 *target, s32 factor) {
+    Vec3 pull;
+
+    pull.x = target->x - obj->motion.pos.x;
+    pull.y = target->y - obj->motion.pos.y;
+    pull.z = target->z - obj->motion.pos.z;
+    pull.x *= factor;
+    pull.y *= factor;
+    pull.z *= factor;
+    obj->motion.accel.x += pull.x;
+    obj->motion.accel.y += pull.y;
+    obj->motion.accel.z += pull.z;
+}
+
+/* turns a part of the way towards a direction */
+static __inline__ void turnDrone(Drone *obj, DroneGroup *group, s32 factor) {
+    Vec3 turn;
+
+    turn.x = group->angle.x - obj->spin.pos.x;
+    turn.y = group->angle.y - obj->spin.pos.y;
+    turn.z = group->angle.z - obj->spin.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    obj->spin.accel.x += turn.x;
+    obj->spin.accel.y += turn.y;
+    obj->spin.accel.z += turn.z;
+}
+
+void func_8012C220(Drone *obj) {
+    Obj20 *list;
+    Obj20 *list2;
+    Lock *lock;
+    Glow *glow;
+
+    if (obj->life > 0) {
+        if ((u8) obj->glow.unk1 == 2) {
+            obj->life -= obj->glow.unk6;
+            if (obj->life <= 0) {
+                Lock *bonus = &obj->lock;
+
+                if (obj->lock.unk30 > 0) {
+                    addDroneBonus(bonus);
+                }
+            }
+        }
+        if (obj->lock.unk1 != 0) {
+            obj->life -= obj->lock.damage;
+        }
+        if (obj->life <= 0) {
+            Vec3 *pos = &obj->motion.pos;
+
+            func_80064F04(obj, pos, D_8001567C, 0x1A);
+            func_800733D0(obj, pos, D_80016FD0);
+            playSoundCycleB(pos, 2, 3);
+            func_8005C0A4(obj, &obj->motion.pos, D_80121D48);
+            obj->group->left--;
+        countKill();
+            D_8009C048.unk0 += 0x64;
+            TASK(obj)->update = 0;
+            return;
+        }
+    }
+    if (D_800A7C34 == 0) {
+        if ((obj->group->flags & 2) && ((nextRandom() >> 0x10) & 0xF) == 0) {
+            shootDrone(obj);
+        }
+    } else {
+        if ((obj->group->flags & 1) && ((nextRandom() >> 0x10) & 0xF) == 0) {
+            shootDrone(obj);
+        }
+    }
+    pullDrone(obj, getDronePoint(obj->group, obj->index), 0x28);
+    turnDrone(obj, obj->group, 0xCC);
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+    glow = &obj->glow;
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        list = &D_800A7EF8;
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+    lock = &obj->lock;
+    obj->lock.unk1 = 0;
+    if (!(obj->lock.unk2 & 2)) {
+        list2 = &D_800A7EF8;
+        obj->lock.unkC = list2->unk1C;
+        list2->unk1C = (s32) lock;
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0) {
+            if (--obj->lock.unk28 < 0) {
+                ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
+                obj->lock.unk24 = 0;
+                obj->lock.unk2C = 0;
+            }
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+    obj->roll += 0x55555555;
+}
 
 void func_8012CA68(S1Obj_8012C220 *arg0) {
     Vec3 *pos;

@@ -3,6 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "drones.h"
 
 /* S2.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -284,7 +285,6 @@ void func_80131734(void *arg0, Vec3 *arg1, s32 arg2);
 void func_801318BC(Obj4C *arg0);
 void func_80131A24(Obj4C *arg0);
 void func_80131A84(Obj40_2 *arg0, s32 arg1);
-extern void func_80131C48();
 void func_801323EC(S2Obj_80131C48 *arg0);
 void func_801328E4(Obj50 *arg0);
 void func_80132928(void *arg0);
@@ -377,5 +377,19 @@ void func_8012987C();
 void func_8012BC3C();
 extern Vec3 D_80122BEC;
 s32 func_80128A2C(void *arg0);
+/* enemy that flies in a group */
+typedef struct {
+    /* 0x00 */ Glow glow;
+    /* 0x1C */ Lock lock;
+    /* 0x5C */ u8 pad5C[0x4];
+    /* 0x60 */ DroneGroup *group;
+    /* 0x64 */ s32 index;
+    /* 0x68 */ Motion motion;
+    /* 0x8C */ Motion spin;
+    /* 0xB0 */ s32 life;
+    /* 0xB4 */ s32 roll;
+} Drone; /* size 0xB8 */
+extern u8 D_8012307C[];
+void func_80131C48(Drone *obj);
 
 #endif /* S2_H */

@@ -4,6 +4,7 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "missile.h"
+#include "drones.h"
 
 /* S6.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -862,7 +863,6 @@ void func_80129DB0(void *arg0, Vec3 *arg1, Vec3 *arg2, S6Obj_80129DB0 *arg3);
 void func_80129F28(S6Obj_80129F28 *arg0);
 void func_8012A0BC(S6Obj_80129F28 *arg0);
 void func_8012A134(Obj40_2 *arg0, s32 arg1);
-extern void func_8012A310();
 void func_8012AB80(S6Obj_8012A310 *arg0);
 void func_8012B078(Obj50 *arg0);
 void func_8012B0BC(void *arg0, Vec3 *arg1, S6Obj_8012B0BC *arg2);
@@ -994,5 +994,21 @@ void func_80079BD0();
 void func_80124DE4(S6Bolt *obj);
 void func_80126748(Missile *obj);
 void func_8012B85C(Missile *obj);
+/* enemy that flies in a group */
+typedef struct {
+    /* 0x00 */ Glow glow;
+    /* 0x1C */ Lock lock;
+    /* 0x5C */ u8 pad5C[0x4];
+    /* 0x60 */ DroneGroup *group;
+    /* 0x64 */ s32 index;
+    /* 0x68 */ Motion motion;
+    /* 0x8C */ Motion spin;
+    /* 0xB0 */ s32 life;
+    /* 0xB4 */ s32 delay; /* until the next missile */
+    /* 0xB8 */ s32 unkB8;
+    /* 0xBC */ s32 roll;
+} Drone; /* size 0xC0 */
+extern u8 D_80120E1C[];
+void func_8012A310(Drone *obj);
 
 #endif /* S6_H */
