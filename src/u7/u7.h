@@ -883,7 +883,6 @@ typedef struct {
 } U7Missile; /* size 0x74 */
 extern U7Rules D_800A7EB8;
 
-void func_801224F4();
 void func_80122244(void *arg0, s32 arg1, s32 delay);
 typedef struct {
     /* 0x000 */ u8 pad0[0x13C];
@@ -918,5 +917,22 @@ void func_80125278(U7Pilot *obj);
 void func_80126958(U7Pilot *obj);
 void func_801254A4(U7Pilot *obj);
 void func_80126308(U7Pilot *obj);
+void func_801224F4(U7Missile *obj);
+extern u8 D_80016174[];
+typedef struct {
+    /* 0x00 */ s32 health;
+    /* 0x04 */ s32 timer;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ u8 padC[8];
+    /* 0x14 */ Trail main;
+    /* 0x28 */ s32 length;
+    /* 0x2C */ Trail trails[5];
+    /* 0x90 */ Vec3 angles[5];
+    /* 0xCC */ s32 active;
+    /* 0xD0 */ s32 unkD0;
+} U7Beams;
+void func_8012C620(U7Beams *obj);
+extern U7TrailDef D_80121A68;
+extern U7TrailDef D_80121A98;
 
 #endif /* U7_H */

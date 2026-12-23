@@ -2094,7 +2094,115 @@ void func_801373A8(S10Obj_801373A8 *arg0) {
     func_8007A6BC(arg0->unk70);
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_801373CC);
+static __inline__ void setFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 1;
+}
+
+static __inline__ void setupLock(Lock *lock, void *pos, s32 size, s32 on, void *owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = on;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = on;
+    lock->unk3C = on;
+}
+
+static __inline__ void initCoreGlow(S10Core *obj, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->motion.pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, count, m);
+    }
+}
+
+void func_801373CC(void *arg0) {
+    s32 i;
+    S10Core *obj = func_8007A198(arg0, sizeof(S10Core), func_801376C4, func_80138D8C, 0);
+
+    D_801397CC = (S10Obj_801397CC *) obj;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = D_80123CFC.x;
+    obj->motion.pos.y = D_80123CFC.y;
+    obj->motion.pos.z = D_80123CFC.z;
+    obj->motion.pos.z += D_8009C064->unk3C;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->unk4AC = 0;
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    obj->matrix.t[0] = obj->motion.pos.x;
+    obj->matrix.t[1] = obj->motion.pos.y;
+    obj->matrix.t[2] = obj->motion.pos.z;
+    initCoreGlow(obj, 0x800, 0);
+    for (i = 0; i < 14; i++) {
+        setupLock(&obj->locks[i], &obj->points[i], 0xB400, 1, obj);
+    }
+    placeLocks(obj->points, obj->locks, D_80123C08, D_80123C78, 14, &obj->matrix);
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x3000);
+    obj->color[0].accel = 0;
+    obj->color[0].speed = 0;
+    obj->color[0].value = 0x800;
+    obj->color[1].accel = 0;
+    obj->color[1].speed = 0;
+    obj->color[1].value = 0x1000;
+    obj->color[2].accel = 0;
+    obj->color[2].speed = 0;
+    obj->color[2].value = 0x800;
+    obj->health = 0x5DC;
+    obj->visible = 1;
+    obj->unk4EC = 0;
+    obj->unk4F0 = 0;
+    obj->unk4F4 = 0;
+    obj->unk4F8 = 1;
+    obj->unk4FC = 0;
+    obj->unk500 = 0;
+    obj->unk504 = 0;
+    obj->unk508 = 0;
+    obj->unk50C = 0;
+    countSpawn();
+    setFlag0();
+    func_80049080((s32) obj, obj->health, 0);
+    playSoundB(4, 4);
+}
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_801376C4);
 

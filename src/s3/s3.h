@@ -656,5 +656,15 @@ typedef struct {
 } S3Carrier;
 void func_80133F1C(S3Carrier *obj);
 extern u8 D_80121DD8[];
+typedef struct {
+    /* 0x000 */ u8 pad0[0x10];
+    /* 0x010 */ Motion motion;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ u8 pad58[0x138];
+    /* 0x190 */ s32 step;
+    /* 0x194 */ s32 timer;
+} S3Falling;
+void func_8012A8B4(S3Falling *obj);
+extern u8 D_80120D24[];
 
 #endif /* S3_H */

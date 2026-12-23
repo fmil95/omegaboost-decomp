@@ -691,5 +691,24 @@ typedef struct {
 void func_80124DC0(S4Drone *obj);
 void func_80125278();
 void func_801257BC();
+typedef struct {
+    /* 0x00 */ u8 *frames;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ Motion *first;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s16 time;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ s32 color;
+    /* 0x18 */ s32 unk18;
+} S4Strip;
+
+typedef struct {
+    /* 0x000 */ Vec3 *target;
+    /* 0x004 */ Motion drops[16];
+    /* 0x244 */ Glow glows[16];
+    /* 0x404 */ S4Strip strip;
+} S4Trail;
+void func_801270A0(S4Trail *trail, Vec3 *pos);
+extern u8 D_80120B28[];
 
 #endif /* S4_H */

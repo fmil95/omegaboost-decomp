@@ -955,5 +955,30 @@ typedef struct {
     /* 0x60 */ Glow glow;
     /* 0x7C */ Lock lock;
 } S6Target;
+typedef struct {
+    s32 accel;
+    s32 speed;
+    s32 value;
+} S6Swing;
+
+typedef struct {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ Motion motion;
+    /* 0x028 */ Motion spin;
+    /* 0x04C */ u8 pad4C[0xC];
+    /* 0x058 */ Vec3 target;
+    /* 0x064 */ u8 pad64[0x50];
+    /* 0x0B4 */ Vec3 muzzles[2];
+    /* 0x0CC */ u8 padCC[0x124];
+    /* 0x1F0 */ s32 phase;
+    /* 0x1F4 */ S6Swing flare;
+    /* 0x200 */ s32 mode;
+    /* 0x204 */ s32 step;
+    /* 0x208 */ s32 timer;
+    /* 0x20C */ u8 pad20C[0x4];
+    /* 0x210 */ s32 unk210;
+} S6Sentry;
+void func_80127CB8(S6Sentry *obj);
+extern S6Obj_80129DB0 D_80120C38;
 
 #endif /* S6_H */

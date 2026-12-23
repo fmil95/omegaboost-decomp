@@ -500,5 +500,32 @@ typedef struct {
 } S1Escort;
 void func_80128A68(S1Escort *obj);
 extern u8 D_80121A50[];
+typedef struct {
+    /* 0x000 */ u8 pad0[0x18];
+    /* 0x018 */ Vec3 core;
+    /* 0x024 */ Motion motion;
+    /* 0x048 */ u8 pad48[0x20];
+    /* 0x068 */ Vec3 points[51];
+    /* 0x2CC */ u8 pad2CC[0x124];
+    /* 0x3F0 */ Lock locks[41];
+    /* 0xE30 */ u8 node[4];
+    /* 0xE34 */ s32 thrust;
+    /* 0xE38 */ u8 padE38[0xC];
+    /* 0xE44 */ s32 visible;
+    /* 0xE48 */ u8 padE48[8];
+    /* 0xE50 */ u32 step;
+    /* 0xE54 */ s32 timer;
+    /* 0xE58 */ u8 padE58[0xC];
+    /* 0xE64 */ s32 partsLeft;
+} S1Carrier;
+void func_801261F4(S1Carrier *obj);
+extern u8 D_8012173C[];
+extern u8 D_80121754[];
+extern u8 D_80121768[];
+extern u8 D_80121774[];
+extern u8 D_8012178C[];
+extern u8 D_801217A0[];
+extern u8 D_801217AC[];
+extern u8 D_801217C4[];
 
 #endif /* S1_H */

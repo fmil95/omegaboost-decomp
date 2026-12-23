@@ -896,7 +896,51 @@ void func_80129DB0(S3Gunner *obj) {
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012A34C);
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012A8B4);
+static __inline__ s32 isEven(u32 v) {
+    return (v & 1) == 0;
+}
+
+void func_8012A8B4(S3Falling *obj) {
+    Vec3 spot;
+    Vec3 thrust;
+
+    switch (obj->step) {
+        case 0:
+            obj->step = 1;
+            obj->timer = 0x3C;
+        case 1:
+            obj->spin.accel.x += 0x143A27;
+            if (isEven(nextRandom() >> 0x10)) {
+                spot.x = (nextRandom() >> 0x15) - 0x400;
+                spot.y = (nextRandom() >> 0x15) - 0x400;
+                spot.z = (nextRandom() >> 0x15) - 0x400;
+                spot.x += obj->motion.pos.x;
+                spot.y += obj->motion.pos.y;
+                spot.z += obj->motion.pos.z;
+                func_80064F04((s32) obj, &spot, (s32) D_8001567C, 0x1A);
+            }
+            if (((nextRandom() >> 0x10) & 7) == 0) {
+                playSoundCycleB(&obj->motion.pos, 2, 3);
+            }
+            if (--obj->timer < 0) {
+                playSoundCycleB(&obj->motion.pos, 2, 3);
+                func_8005E340(obj, &obj->motion.pos, D_80120D24);
+                func_800733D0(obj, &obj->motion.pos, (s32) D_80016FD0);
+                func_8005E70C(obj, obj, &obj->motion.pos, &obj->spin.pos, 0x3C);
+                TASK(obj)->update = 0;
+                return;
+            }
+            break;
+    }
+    func_8007897C(&thrust, 0xE38E, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += thrust.x;
+    obj->motion.accel.y += thrust.y;
+    obj->motion.accel.z += thrust.z;
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    updateMotion(&obj->motion, 0xA3);
+    updateSpin(&obj->spin, 0x51);
+}
 
 void func_8012AF38(void *arg0) {
     s32 var_s0;
@@ -1425,10 +1469,6 @@ void func_80135258(S3Raider *obj) {
 }
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_801357F0);
-
-static __inline__ s32 isEven(u32 v) {
-    return (v & 1) == 0;
-}
 
 void func_80136088(S3Wreck *obj) {
     Vec3 spot;

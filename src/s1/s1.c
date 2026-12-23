@@ -280,7 +280,130 @@ INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80125324);
 
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80125C5C);
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_801261F4);
+static __inline__ void clearFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 0;
+}
+
+static __inline__ void setFocus(Vec3 *pos) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk8 = pos;
+    p->unkC = 0;
+}
+
+static __inline__ void shakePad(s32 frames, s32 power) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        Obj_8010A100 *pad = &D_8010A100;
+
+        pad->unk8[1] = frames;
+        pad->active[1] = power;
+    }
+}
+
+static __inline__ s32 randomPoint(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 0x29) >> 0x10) + 10;
+}
+
+static __inline__ void unlock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+void func_801261F4(S1Carrier *obj) {
+    s32 i;
+
+    switch (obj->step) {
+        case 0:
+            obj->step++;
+            for (i = 0; i < 41; i++) {
+                unlock(&obj->locks[i]);
+            }
+            if (D_8009C054 != NULL) {
+                D_8009C054->unk20 = 2;
+                D_8009C054->unk0 = 0;
+            }
+            obj->timer = 0x1E;
+        case 1:
+            if (--obj->timer < 0) {
+                obj->timer = 0x5A;
+                obj->thrust = 0x6000;
+                obj->step++;
+            }
+            break;
+        case 2:
+            if (((nextRandom() >> 0x10) & 0xF) == 0) {
+                Vec3 *pos;
+
+                i = ((s32) ((nextRandom() >> 0x10) * 0x29) >> 0x10) + 10;
+                pos = &obj->points[i];
+                func_8005E340(obj, pos, D_8012173C);
+                func_8005C0A4(obj, pos, D_80121754);
+                func_800733D0(obj, pos, (s32) D_80121768);
+                playSoundCycleB(&obj->points[i], 2, 3);
+            }
+            if (obj->partsLeft <= 0) {
+                obj->timer = 0x5A;
+                obj->step++;
+            }
+            break;
+        case 3: {
+            Vec3 *pos;
+
+            i = ((s32) ((nextRandom() >> 0x10) * 0x29) >> 0x10) + 10;
+            pos = &obj->points[i];
+            func_8005E340(obj, pos, D_80121774);
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                func_8005C0A4(obj, pos, D_8012178C);
+                func_800733D0(obj, pos, (s32) D_801217A0);
+                playSoundCycleB(&obj->points[i], 2, 3);
+            }
+            if (--obj->timer < 0) {
+                func_8005E340(obj, &obj->core, D_801217AC);
+                shakePad(0x5A, 0x4B);
+                setFocus(&obj->core);
+                clearFlag0();
+                obj->timer = 0x1E;
+                obj->step++;
+            }
+            break;
+        }
+        case 4:
+            if (--obj->timer < 0) {
+                playSoundB(2, 6);
+                obj->thrust = 0x8000;
+                obj->visible = 0;
+                obj->timer = 0x1E;
+                obj->step++;
+            }
+            break;
+        case 5:
+            if (--obj->timer < 0) {
+                func_8003B7D8(obj->node);
+                setFocus(NULL);
+                TASK(obj)->update = 0;
+                func_8005C0A4(D_8009C064, &obj->core, D_801217C4);
+                func_8005C0A4(D_8009C064, &obj->core, D_801217C4);
+                func_8005C0A4(D_8009C064, &obj->core, D_801217C4);
+                func_8005C0A4(D_8009C064, &obj->core, D_801217C4);
+                return;
+            }
+            break;
+    }
+    updateSpin(&obj->motion, 0x199);
+}
+
+RODATA("asm/s1/data", rodata_17F0);
 
 void func_80126858(S1Body_80126858 *arg0) {
     s32 temp_v0;

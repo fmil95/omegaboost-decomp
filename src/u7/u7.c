@@ -186,7 +186,114 @@ void func_80122244(void *arg0, s32 arg1, s32 delay) {
     obj->glow.unk18 = 1;
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_801224F4);
+static __inline__ Vec3 *getTrailPoint(Trail *trail, s32 i) {
+    return (Vec3 *) (i * sizeof(Vec3) + (s32) trail->points);
+}
+
+void func_801224F4(U7Missile *obj) {
+    s32 i;
+    Obj20 *list;
+    void *box;
+    Vec3 *p;
+    Vec3 *pos;
+    Trail *trail;
+
+    if (obj->unk4C > 0) {
+        Vec3 step;
+        Vec3 *head;
+        Vec3 *tail;
+        Vec3 *points;
+
+        step.x = obj->motion.speed.x >> 12;
+        step.y = obj->motion.speed.y >> 12;
+        step.z = obj->motion.speed.z >> 12;
+        obj->motion.pos.x += step.x;
+        obj->motion.pos.y += step.y;
+        obj->motion.pos.z += step.z;
+        head = getTrailPoint(&obj->trail, 0);
+        head[0].x += step.x;
+        head[0].y += step.y;
+        head[0].z += step.z;
+        tail = getTrailPoint(&obj->trail, 0);
+        tail[15].x -= step.x;
+        tail[15].y -= step.y;
+        tail[15].z -= step.z;
+        points = obj->trail.points;
+        step.x = points[15].x - points[0].x;
+        step.y = points[15].y - points[0].y;
+        step.z = points[15].z - points[0].z;
+        step.x /= 15;
+        step.y /= 15;
+        step.z /= 15;
+        for (i = 1; i < 15; i++) {
+            s32 prev = i - 1;
+            Vec3 *from = &obj->trail.points[prev];
+            Vec3 *to = getTrailPoint(&obj->trail, i);
+
+            to->x = from->x + step.x;
+            to->y = from->y + step.y;
+            to->z = from->z + step.z;
+        }
+        obj->unk4C--;
+        return;
+    }
+    if (obj->time > 0) {
+        if (obj->unk50 == 0) {
+            if (obj->time <= 0x20 && obj->time == (1 << obj->beatShift) && obj->time >= 4) {
+                Vec3 *target = (Vec3 *) obj->unk70;
+                s32 beat = obj->beatShift;
+                s32 half = beat * 2 - 1;
+
+                beat--;
+
+                obj->motion.accel.x = (((target->x - obj->motion.pos.x) << 12) >> half) - (obj->motion.speed.x >> beat);
+                obj->motion.accel.y = (((target->y - obj->motion.pos.y) << 12) >> half) - (obj->motion.speed.y >> beat);
+                obj->motion.accel.z = (((target->z - obj->motion.pos.z) << 12) >> half) - (obj->motion.speed.z >> beat);
+                obj->beatShift--;
+            }
+            obj->motion.speed.x += obj->motion.accel.x;
+            obj->motion.speed.y += obj->motion.accel.y;
+            obj->motion.speed.z += obj->motion.accel.z;
+            obj->motion.pos.x += obj->motion.speed.x >> 12;
+            obj->motion.pos.y += obj->motion.speed.y >> 12;
+            obj->motion.pos.z += obj->motion.speed.z >> 12;
+            pos = &obj->motion.pos;
+            if (--obj->time == 0) {
+                playSoundCycleB(pos, 2, 3);
+                func_80064F04((s32) func_80123B80(), &obj->motion.pos, (s32) D_80016174, 0x1A);
+            }
+        } else {
+            obj->time--;
+            obj->motion.speed.x += obj->motion.accel.x;
+            obj->motion.speed.y += obj->motion.accel.y;
+            obj->motion.speed.z += obj->motion.accel.z;
+            obj->motion.pos.x += obj->motion.speed.x >> 12;
+            obj->motion.pos.y += obj->motion.speed.y >> 12;
+            obj->motion.pos.z += obj->motion.speed.z >> 12;
+            obj->motion.accel.x = 0;
+            obj->motion.accel.y = 0;
+            obj->motion.accel.z = 0;
+        }
+        box = &obj->glow;
+        obj->glow.unk1 = 0;
+        if (!((u8) obj->glow.unk2 & 2)) {
+            list = &D_800A7EF8;
+            obj->glow.unkC = list->unk10;
+            list->unk10 = (s32) box;
+        }
+    } else if (fadeTrail(&obj->trail)) {
+        TASK(obj)->update = 0;
+        return;
+    }
+    trail = &obj->trail;
+    if (--obj->trail.index < 0) {
+        obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+    }
+    p = (Vec3 *) (trail->index * sizeof(Vec3) + (s32) trail->points);
+    p->x = obj->motion.pos.x;
+    p->y = obj->motion.pos.y;
+    p->z = obj->motion.pos.z;
+}
 
 void func_80122A68(U7Obj_80122A68 *arg0) {
     func_8004B9D8(&arg0->unk24, 0x10, *arg0->unk24);
@@ -1506,7 +1613,81 @@ void func_8012C5B0(U7Obj_8012C5B0 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_8012C620);
+static __inline__ void setupTrail(Trail *trail, U7TrailDef *def, Vec3 *start) {
+    s32 i;
+
+    trail->unk0 = (s32) def;
+    trail->count = 10;
+    trail->index = 0;
+    trail->shift = def->shift;
+    trail->age = 0;
+    trail->points = func_8007A53C((10 << trail->shift) * sizeof(Vec3));
+    i = 0;
+    if (i < (trail->count << trail->shift)) {
+        do {
+            Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
+
+            p->x = start->x;
+            p->y = start->y;
+            p->z = start->z;
+            i++;
+        } while (i < (trail->count << trail->shift));
+    }
+}
+
+static __inline__ void setFocus(Vec3 *pos) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk8 = pos;
+    p->unkC = 0;
+}
+
+void func_8012C620(U7Beams *obj) {
+    s32 i;
+    s32 j;
+    U7Boss *boss;
+    Vec3 *start;
+    Trail *trail;
+
+    obj->timer = 0x3C;
+    obj->unk8 = 0x2710;
+    obj->health = 0;
+    boss = func_80123B80();
+    obj->main.unk0 = (s32) &D_80121A68;
+    obj->main.count = 10;
+    obj->main.index = 0;
+    obj->main.shift = D_80121A68.shift;
+    obj->main.age = 0;
+    trail = &obj->main;
+    start = (Vec3 *) &boss->unk34;
+    obj->main.points = func_8007A53C((10 << obj->main.shift) * sizeof(Vec3));
+    j = 0;
+    if (j < (obj->main.count << obj->main.shift)) {
+        do {
+            Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
+
+            p->x = start->x;
+            p->y = start->y;
+            p->z = start->z;
+            j++;
+        } while (j < (trail->count << trail->shift));
+    }
+    obj->active = 1;
+    obj->length = 0;
+    for (i = 0; i < 5; i++) {
+        setupTrail(&obj->trails[i], &D_80121A98, (Vec3 *) &func_80123B80()->unk34);
+        obj->angles[i].x = (nextRandom() >> 0x10) << 0x10;
+        obj->angles[i].y = (nextRandom() >> 0x10) << 0x10;
+        obj->angles[i].z = 0;
+    }
+    obj->unkD0 = 1;
+    boss = func_80123B80();
+    boss->unk3CC = 1;
+    boss->unk3BC = 0;
+    boss->unk3C0 = 0;
+    boss->unk3C4 = 0;
+    setFocus((Vec3 *) &func_80123B80()->unk34);
+}
 
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_8012C8BC);
 

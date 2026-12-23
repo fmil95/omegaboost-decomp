@@ -681,7 +681,6 @@ void func_80136C98(void *arg0, Vec3 *owner);
 extern void func_80136EC0();
 void func_8013736C(Obj8C *arg0);
 void func_801373A8(S10Obj_801373A8 *arg0);
-void func_801373CC(void *arg0);
 void func_80139200(void);
 s32 func_8013924C(void);
 void func_8013926C(void *arg0);
@@ -826,5 +825,40 @@ typedef struct {
     /* 0x7C */ s32 exploded;
 } S10Shell;
 void func_80126ED0(S10Shell *obj);
+typedef struct {
+    s32 accel;
+    s32 speed;
+    s32 value;
+} S10Spring;
+
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Motion spin;
+    /* 0x048 */ Vec3 points[14];
+    /* 0x0F0 */ Matrix matrix;
+    /* 0x110 */ Glow glow;
+    /* 0x12C */ Lock locks[14];
+    /* 0x4AC */ s32 unk4AC;
+    /* 0x4B0 */ u8 node[0x10];
+    /* 0x4C0 */ S10Spring color[3];
+    /* 0x4E4 */ s32 health;
+    /* 0x4E8 */ s32 visible;
+    /* 0x4EC */ s32 unk4EC;
+    /* 0x4F0 */ s32 unk4F0;
+    /* 0x4F4 */ s32 unk4F4;
+    /* 0x4F8 */ s32 unk4F8;
+    /* 0x4FC */ s32 unk4FC;
+    /* 0x500 */ s32 unk500;
+    /* 0x504 */ s32 unk504;
+    /* 0x508 */ s32 unk508;
+    /* 0x50C */ s32 unk50C;
+} S10Core;
+void func_801373CC(void *arg0);
+extern Vec3 D_80123CFC;
+extern u8 D_80123C08[];
+extern u8 D_80123C78[];
+void func_80065954();
+void func_80079BD0();
+void func_801376C4();
 
 #endif /* S10_H */
