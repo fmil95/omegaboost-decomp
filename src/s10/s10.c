@@ -1044,7 +1044,52 @@ void func_80130310(S10Obj_80130310 *arg0) {
     func_8007A6BC(arg0->unk34);
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80130334);
+void func_80130334(Follower *obj, Vec3 *target, s32 pull, s32 drag) {
+    Vec3 d;
+
+    d.x = target->x - obj->pos.x;
+    d.y = target->y - obj->pos.y;
+    d.z = target->z - obj->pos.z;
+    d.x = (d.x >> 12) * pull;
+    d.y = (d.y >> 12) * pull;
+    d.z = (d.z >> 12) * pull;
+    obj->accel.x += d.x;
+    obj->accel.y += d.y;
+    obj->accel.z += d.z;
+    obj->vel.x += obj->accel.x;
+    obj->vel.y += obj->accel.y;
+    obj->vel.z += obj->accel.z;
+    d.x = (obj->vel.x >> 12) * drag;
+    d.y = (obj->vel.y >> 12) * drag;
+    d.z = (obj->vel.z >> 12) * drag;
+    obj->vel.x -= d.x;
+    obj->vel.y -= d.y;
+    obj->vel.z -= d.z;
+    obj->pos.x += obj->vel.x;
+    obj->pos.y += obj->vel.y;
+    obj->pos.z += obj->vel.z;
+    obj->accel.x = 0;
+    obj->accel.y = 0;
+    obj->accel.z = 0;
+    if (obj->pos.x - target->x > obj->bounds[0].x) {
+        obj->pos.x = target->x + obj->bounds[0].x;
+    }
+    if (obj->pos.x - target->x < obj->bounds[1].x) {
+        obj->pos.x = target->x + obj->bounds[1].x;
+    }
+    if (obj->pos.y - target->y > obj->bounds[0].y) {
+        obj->pos.y = target->y + obj->bounds[0].y;
+    }
+    if (obj->pos.y - target->y < obj->bounds[1].y) {
+        obj->pos.y = target->y + obj->bounds[1].y;
+    }
+    if (obj->pos.z - target->z > obj->bounds[0].z) {
+        obj->pos.z = target->z + obj->bounds[0].z;
+    }
+    if (obj->pos.z - target->z < obj->bounds[1].z) {
+        obj->pos.z = target->z + obj->bounds[1].z;
+    }
+}
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80130598);
 

@@ -293,6 +293,15 @@ typedef struct {
     /* 0x1C */ u8 pad1C[0x38];
 } S10Obj_80126A10; /* size 0x54 */
 
+/* follows a target on a damped spring, kept within bounds */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ Vec3 accel;
+    /* 0x10 */ Vec3 vel;
+    /* 0x1C */ Vec3 pos;
+    /* 0x28 */ Vec3 *bounds; /* [0] is the upper limit, [1] the lower */
+} Follower; /* size 0x2C */
+
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
@@ -659,6 +668,7 @@ void func_801302E4(S10Obj_801302E4 *arg0);
 void func_80130310(S10Obj_80130310 *arg0);
 s32 func_80130598();
 void func_80130B5C(S10Obj_80130B5C *arg0);
+void func_80130334(Follower *obj, Vec3 *target, s32 pull, s32 drag);
 s32 func_8013157C();
 void func_80133774(void *arg0);
 s32 func_80134284(void);
