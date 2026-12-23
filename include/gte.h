@@ -61,6 +61,16 @@
         "lwc2 $6, 0(%0)" \
         : : "r"(r0))
 
+#define gte_ldrgbc(r0) \
+    __asm__ volatile( \
+        "mtc2 %0, $6" \
+        : : "r"(r0))
+
+#define gte_ldcontrol(r0, reg) \
+    __asm__ volatile( \
+        "ctc2 %0, $" #reg \
+        : : "r"(r0))
+
 #define gte_ldtr(r0, r1, r2) \
     __asm__ volatile( \
         "ctc2 %0, $5;ctc2 %1, $6;ctc2 %2, $7" \

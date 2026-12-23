@@ -3,6 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "stars.h"
 
 /* BRI2.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -352,7 +353,6 @@ extern void func_801215FC();
 extern void func_80121AA0();
 void func_80121CE4(void *arg0);
 void *func_80121D50(void *arg0);
-extern void func_80121E54();
 void func_8012269C(void);
 extern void func_801226A4();
 void func_80122C34(void *arg0);
@@ -507,5 +507,10 @@ extern u8 D_801212BC[];
 extern u8 D_801212C0[];
 extern u8 D_801212CC[];
 extern u8 D_801212D8[];
+typedef struct {
+    /* 0x0 */ Vec3 center;
+    /* 0xC */ Star stars[0x80];
+} StarField;
+void func_80121E54(StarField *field);
 
 #endif /* BRI2_H */
