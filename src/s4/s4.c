@@ -677,7 +677,104 @@ void func_801275AC(s32 arg0) {
     func_80125F3C(temp_s0, 0x10);
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801275E4);
+static __inline__ void setFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 1;
+}
+
+static __inline__ void setupLock(Lock *lock, void *pos, s32 size, s32 kind, s32 owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = (void *) owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void setLockKind(Lock *lock, s32 kind) {
+    lock->unk38 = kind;
+}
+
+static __inline__ void initCoreGlow(S4Core *obj, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->points[0];
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+void func_801275E4(S4Core *obj, Vec3 *pos, Vec3 *angle, s32 owner) {
+    s32 i;
+    Vec3 *rot;
+    Vec3 *at;
+
+    obj->target = pos;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = angle->x;
+    obj->spin.pos.y = angle->y;
+    obj->spin.pos.z = angle->z;
+    rot = &obj->spin.pos;
+    func_8006730C(&obj->anim, D_8009C03C + 0x8420);
+    func_80078014(&obj->matrix, rot);
+    at = obj->target;
+    obj->matrix.t[0] = at->x;
+    obj->matrix.t[1] = at->y;
+    obj->matrix.t[2] = at->z;
+    placeLocks(obj->points, obj->locks, D_80120BB0, D_80120BE8, 7, 6, &obj->matrix);
+    initCoreGlow(obj, 0x400, 0);
+    for (i = 0; i < 6; i++) {
+        setupLock(&obj->locks[i], &obj->points[i + 1], 0xA000, 4, owner);
+        setLockKind(&obj->locks[i], 4);
+    }
+    func_8003B7A8(obj->node, (s32) obj->target, 0x1800);
+    func_801270A0(&obj->trail, &obj->points[5]);
+    obj->health = 0x5DC;
+    obj->owner = owner;
+    obj->unk688 = 0;
+    obj->unk68C = 0;
+    obj->unk690 = 0;
+    obj->unk694 = 0;
+    obj->unk698 = 0;
+    obj->trail.strip.color = 0x3A804040;
+    obj->unk6A0 = 7;
+    obj->unk6A4 = 0;
+    func_80049080(owner, obj->health, 0);
+    playSoundB(4, 4);
+    countSpawn();
+    setFlag1();
+}
 
 static __inline__ s32 isNearPlayer(Obj7F4 *player, Vec3 *pos, s32 range) {
     s32 d;
@@ -949,7 +1046,169 @@ INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80128DA0);
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80129B9C);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012A344);
+static __inline__ void initWormLock(S4Worm *obj, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    obj->lock.type = 4;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 = 0;
+    obj->lock.unk3 = 0;
+    obj->lock.unkC = 0;
+    obj->lock.pos = pos;
+    obj->lock.size = size;
+    obj->lock.unk18 = -0x424;
+    obj->lock.unk1C = kind;
+    obj->lock.owner = owner;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk38 = 1;
+    obj->lock.unk3C = 1;
+}
+
+static __inline__ void initLinkLock(S4Link *obj, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    obj->lock.type = 4;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 = 0;
+    obj->lock.unk3 = 0;
+    obj->lock.unkC = 0;
+    obj->lock.pos = pos;
+    obj->lock.size = size;
+    obj->lock.unk18 = -0x424;
+    obj->lock.unk1C = kind;
+    obj->lock.owner = owner;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk38 = 1;
+    obj->lock.unk3C = 1;
+}
+
+static __inline__ Vec3 *getLinkRot(S4Link *link) {
+    return &link->spin.pos;
+}
+
+static __inline__ Vec3 *getLinkPos(S4Link *link) {
+    return &link->pos;
+}
+
+static __inline__ void initLinkGlow(S4Link *obj, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->tip;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void initWormGlow(S4Worm *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void initLink(S4Link *link, Vec3 *pos, Vec3 *rot, void *model, s32 length) {
+    link->pos.x = 0;
+    link->pos.y = 0;
+    link->pos.z = 0;
+    link->spin.accel.x = 0;
+    link->spin.accel.y = 0;
+    link->spin.accel.z = 0;
+    link->spin.speed.x = 0;
+    link->spin.speed.y = 0;
+    link->spin.speed.z = 0;
+    link->spin.pos.x = rot->x;
+    link->spin.pos.y = rot->y;
+    link->spin.pos.z = rot->z;
+    func_8007897C(&link->tip, 0x800, link->spin.pos.x, link->spin.pos.y);
+    link->parentPos = pos;
+    link->parentRot = rot;
+    initLinkGlow(link, 0x400, 0);
+    initLinkLock(link, &link->tip, 0xA000, 1, D_8013BE2C);
+    link->model = model;
+    link->length = length;
+}
+
+void func_8012A344(void *arg0) {
+    s32 i;
+    Vec3 *pos;
+    Vec3 *rot;
+    void *model;
+    s32 length;
+    Vec3 *center;
+    Vec3 *turn;
+    S4Worm *obj = func_8007A198(arg0, sizeof(S4Worm), func_8012A714, func_8012CB90, func_8012D2D8);
+
+    D_8013BE2C = obj;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0;
+    obj->motion.pos.x = D_8009C064->unk34;
+    obj->motion.pos.y = -0x2000;
+    obj->motion.pos.z = D_8009C064->unk3C + 0x10000;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->spin.pos.x = 0xC0000000;
+    func_8006730C(&obj->anim, D_8009C03C + 0xB4A4);
+    center = &obj->motion.pos; turn = &obj->spin.pos;
+    initWormGlow(obj, center, 0x600, 0xA);
+    initWormLock(obj, center, 0xA000, 4, obj);
+    func_8003B7A8(obj->node, (s32) center, 0x1800);
+    obj->unkC4 = 0;
+    obj->unkC8 = 0;
+    obj->unkCC = 0;
+    obj->unkD0 = 0;
+    obj->unkD4 = 0;
+    obj->health = 0x7D0;
+    obj->unkDC = 1;
+    obj->unkE0 = 0;
+    pos = center;
+    rot = turn;
+    for (i = 0; i < 10; i++) {
+        model = i == 9 ? D_8009C03C + 0xD220 : D_8009C03C + 0xCD34;
+        length = i == 0 ? -0x500 : -0xA00;
+        initLink(&obj->links[i], pos, rot, model, length);
+        pos = &obj->links[i].pos;
+        rot = getLinkRot(&obj->links[i]);
+    }
+    obj->unkE4 = 0;
+    obj->unkE8 = 0;
+    obj->unkEC = 0;
+    obj->sound = -1;
+    obj->unk782 = 0;
+    obj->unk784 = 0;
+    obj->unk788 = 0;
+    func_80049080(obj, obj->health, 0);
+    playSoundB(4, 4);
+    countSpawn();
+    setFlag1();
+}
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012A714);
 

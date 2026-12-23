@@ -813,7 +813,140 @@ void func_801287AC(S8Obj_801287AC *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80128B14);
+static __inline__ void setFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 1;
+}
+
+static __inline__ void setFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 1;
+}
+
+static __inline__ void setupLock(Lock *lock, void *pos, s32 size, s32 on, void *owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = on;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = on;
+    lock->unk3C = on;
+}
+
+static __inline__ s32 playDir32(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bank, arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
+}
+
+static __inline__ s32 playAt32(void *pos, s32 arg1, s16 arg2) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playDir32(arg1, arg2, dir & 0xFFFF, dir >> 0x10);
+}
+
+static __inline__ void startSound(S8SoundHandle *h, void *pos, s32 kind, s32 id) {
+    h->id = playAt32(pos, kind, id);
+    if (h->id >= 0) {
+        h->unk2 = 0;
+    }
+}
+
+static __inline__ void initCoreGlow(S8Core *obj, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->points[0];
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void setTranslation(S8Core *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+void func_80128B14(void *arg0) {
+    s32 i;
+    Vec3 *pos;
+    void *defs;
+    S8Core *obj = func_8007A198(arg0, sizeof(S8Core), func_80128EBC, func_8012A8EC, 0);
+    Obj7F4 *player = D_8009C064;
+
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = D_80120E10.x + player->unk34;
+    obj->motion.pos.y = D_80120E10.y + player->unk38;
+    obj->motion.pos.z = D_80120E10.z + player->unk3C;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = D_80120E1C.x;
+    obj->spin.pos.y = D_80120E1C.y;
+    obj->spin.pos.z = D_80120E1C.z;
+    initCoreGlow(obj, 0x698, 0);
+    for (i = 0; i < 9; i++) {
+        setupLock(&obj->locks[i], &obj->points[i + 1], 0x8000, 1, obj);
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    pos = &obj->motion.pos;
+    setTranslation(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, obj->locks, D_80120D58, D_80120DC8, 14, 9, &obj->matrix);
+    func_8003B7A8(obj->node, (s32) pos, 0x2000);
+    obj->health = 0xFA0;
+    obj->unk380 = 0;
+    obj->unk384 = 0;
+    obj->unk388 = 0;
+    func_80128438(&obj->arms[0], &D_80120E10, &D_80120E1C, (s32) obj);
+    func_80128438(&obj->arms[1], &D_80120E10, &D_80120E1C, (s32) obj);
+    func_80127B1C(&obj->trails[0], (s32) obj, 0);
+    func_80127B1C(&obj->trails[1], (s32) obj, 1);
+    startSound(&obj->sound, pos, 1, 0);
+    setFlag0();
+    setFlag1();
+    func_80049080(obj, obj->health, 0);
+    playSoundB(4, 4);
+    countSpawn();
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80128EBC);
 
@@ -1049,48 +1182,6 @@ static __inline__ void initGlow(S8Obj_8012FBD8 *obj, s32 size, s32 strength) {
     obj->unkA0 = &obj->unk28;
     obj->unkA4 = size;
     obj->unkA8 = 1;
-}
-
-static __inline__ void setupLock(Lock *lock, void *pos, s32 size, s32 on, void *owner) {
-    lock->type = 4;
-    lock->unk1 = 0;
-    lock->unk2 = 0;
-    lock->unk3 = 0;
-    lock->unkC = 0;
-    lock->pos = pos;
-    lock->size = size;
-    lock->unk18 = -0x424;
-    lock->unk1C = on;
-    lock->owner = owner;
-    lock->unk28 = 0;
-    lock->unk24 = 0;
-    lock->unk2C = 0;
-    lock->unk30 = 0;
-    lock->unk38 = on;
-    lock->unk3C = on;
-}
-
-static __inline__ s32 playDir32(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
-    SoundState *snd = &D_800A7C20;
-
-    if (snd->disabled != 0) {
-        return -1;
-    }
-    return func_8008B978(snd->bank, arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
-}
-
-static __inline__ s32 playAt32(void *pos, s32 arg1, s16 arg2) {
-    u32 dir;
-
-    func_80028400(pos, &dir);
-    return playDir32(arg1, arg2, dir & 0xFFFF, dir >> 0x10);
-}
-
-static __inline__ void startSound(S8SoundHandle *h, void *pos, s32 kind, s32 id) {
-    h->id = playAt32(pos, kind, id);
-    if (h->id >= 0) {
-        h->unk2 = 0;
-    }
 }
 
 void func_8012F91C(void *arg0, Vec3 *arg1) {

@@ -433,41 +433,6 @@ typedef struct {
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 unk40;
     /* 0x44 */ s32 unk44;
-    /* 0x48 */ u8 pad48[0x14];
-    /* 0x5C */ s32 unk5C;
-    /* 0x60 */ s32 unk60;
-    /* 0x64 */ s32 unk64;
-    /* 0x68 */ u8 pad68[0x10];
-    /* 0x78 */ s32 unk78;
-    /* 0x7C */ s32 unk7C;
-    /* 0x80 */ s32 unk80;
-    /* 0x84 */ s32 unk84;
-    /* 0x88 */ s32 unk88;
-    /* 0x8C */ s32 unk8C;
-    /* 0x90 */ s32 unk90;
-    /* 0x94 */ s32 unk94;
-    /* 0x98 */ s32 unk98;
-} S10Obj_80128898; /* size 0x9C */
-
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
     /* 0x48 */ void *unk48;
     /* 0x4C */ u8 pad4C[0xA0];
     /* 0xEC */ s32 unkEC;
@@ -657,7 +622,6 @@ void func_8012760C(void *arg0, Vec3 *arg1, S10Obj_8012760C *arg2);
 void func_8012774C(S10Obj_8012774C *arg0);
 void func_80127934(s32 arg0);
 void func_80128774(void *arg0, Vec3 *arg1);
-void func_80128898(void *arg0);
 s32 func_80129014();
 s32 func_80130598();
 void func_80130B5C(S10Obj_80130B5C *arg0);
@@ -860,5 +824,15 @@ extern u8 D_80123C78[];
 void func_80065954();
 void func_80079BD0();
 void func_801376C4();
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ Matrix matrix;
+    /* 0x68 */ u8 node[0x10];
+    /* 0x78 */ S10Spring a;
+    S10Spring b;
+    S10Spring c;
+} S10Debris;
+void func_80128898(S10Debris *obj);
 
 #endif /* S10_H */

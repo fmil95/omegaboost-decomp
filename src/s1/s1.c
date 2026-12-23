@@ -213,7 +213,147 @@ void func_801228FC(S1Ring *arg0) {
 
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80122CAC);
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80123438);
+static __inline__ void setupLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void initWingLock(S1Wing *obj, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    obj->lock.type = 4;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 = 0;
+    obj->lock.unk3 = 0;
+    obj->lock.unkC = 0;
+    obj->lock.pos = pos;
+    obj->lock.size = size;
+    obj->lock.unk18 = -0x424;
+    obj->lock.unk1C = kind;
+    obj->lock.owner = owner;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk38 = 1;
+    obj->lock.unk3C = 1;
+}
+
+static __inline__ void initWingGlow(S1Wing *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+static __inline__ void setBoxState(Glow *box, s32 state) {
+    box->unk18 = state;
+}
+
+static __inline__ void setLockKind(Lock *lock, s32 kind) {
+    lock->unk38 = kind;
+}
+
+static __inline__ void *getWingModel(s32 frame) {
+    return D_8009C03C + D_8012D1E8[frame];
+}
+
+static __inline__ s32 getWingOffset(s32 frame) {
+    return D_8012D1E8[frame];
+}
+
+static __inline__ void setTranslation(S1Wing *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+void func_80123438(void *arg0, Vec3 *target, s32 index) {
+    s32 i;
+    Vec3 *at;
+    S1Wing *obj = func_8007A198(arg0, sizeof(S1Wing), func_801237EC, func_80124B0C, 0);
+
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0;
+    obj->target = target;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->spin.pos.y += index * 0x55555555;
+    func_80079DA8(&obj->motion.pos, &D_801212AC, &obj->spin.pos);
+    at = obj->target;
+    obj->motion.pos.x += at->x;
+    obj->motion.pos.y += at->y;
+    obj->motion.pos.z += at->z;
+    obj->index = index;
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    setTranslation(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, obj->locks, D_801210DC, D_801211E4, 33, 25, &obj->matrix);
+    for (i = 0; i < 7; i++) {
+        setupGlow(&obj->boxes[i], &obj->points[i], D_801210C0[i], 0);
+        setBoxState(&obj->boxes[i], 0);
+    }
+    for (i = 0; i < 25; i++) {
+        setupLock(&obj->locks[i], &obj->points[i + 7], 0xA000, 1, obj);
+        setLockKind(&obj->locks[i], 1);
+    }
+    initWingGlow(obj, &obj->points[32], 0x400, 0);
+    initWingLock(obj, &obj->points[32], 0xA000, 0x10, obj);
+    obj->frame = 0;
+    obj->unk960 = 0;
+    obj->model = (void *) (D_8012D1E8[obj->frame] + D_8009C03C);
+    obj->unk968 = 0;
+    obj->unk96C = 0;
+    obj->unk970 = 0;
+    obj->unk974 = 0;
+    obj->health = 0x12C;
+    obj->unk97C = 1;
+    obj->unk980 = 0;
+    obj->unk984 = 0;
+    obj->unk988 = 0;
+    obj->unk98C = 0;
+}
 
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_801237EC);
 

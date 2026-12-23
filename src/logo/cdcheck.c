@@ -50,7 +50,32 @@ void func_80121C4C(void) {
 
 INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121D94);
 
-INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121ED4);
+/* turns the bits of a character, one byte per row, into pixels */
+void func_80121ED4(u16 *out, u8 *bits, u32 range, s32 rows) {
+    s32 row = 0;
+    s32 first = range & 0xFFFF;
+    s32 last = range >> 16;
+
+    if (rows > 0) {
+        s32 *ink = &D_80122154;
+
+        do {
+            s32 bit;
+
+            for (bit = first; bit >= last; bit--) {
+                u16 *pixel = out++;
+                u16 color = 0;
+
+                if ((*bits >> bit) & 1) {
+                    color = *ink;
+                }
+                *pixel = color;
+            }
+            row++;
+            bits++;
+        } while (row < rows);
+    }
+}
 
 void func_80121F48(void) {
     PolyF4 poly;

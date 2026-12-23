@@ -1098,41 +1098,41 @@ void func_8012876C(void) {
 
 void func_80128774(void *arg0, Vec3 *arg1) {
     Obj14 *p;
-    S10Obj_80128898 *temp_v0;
+    S10Debris *obj;
 
-    temp_v0 = func_8007A104(arg0, sizeof(S10Obj_80128898), func_80128898, func_80128C20, 0);
-    temp_v0->unk0 = 0;
-    temp_v0->unk4 = 0;
-    temp_v0->unk8 = 0;
-    temp_v0->unkC = 0;
-    temp_v0->unk10 = 0;
-    temp_v0->unk14 = 0;
-    temp_v0->unk18 = arg1->x;
-    temp_v0->unk1C = arg1->y;
-    temp_v0->unk20 = arg1->z;
-    temp_v0->unk24 = 0;
-    temp_v0->unk28 = 0;
-    temp_v0->unk2C = 0;
-    temp_v0->unk30 = 0;
-    temp_v0->unk34 = 0;
-    temp_v0->unk38 = 0;
-    temp_v0->unk3C = 0;
-    temp_v0->unk40 = 0;
-    temp_v0->unk44 = 0;
-    func_80078014((u8 *) temp_v0 + 0x48, &temp_v0->unk3C);
-    temp_v0->unk5C = temp_v0->unk18;
-    temp_v0->unk60 = temp_v0->unk1C;
-    temp_v0->unk64 = temp_v0->unk20;
-    func_8003B7A8((u8 *) temp_v0 + 0x68, (s32) (&temp_v0->unk18), 0x3000);
-    temp_v0->unk78 = 0;
-    temp_v0->unk7C = 0;
-    temp_v0->unk80 = 0xCCC;
-    temp_v0->unk84 = 0;
-    temp_v0->unk88 = 0;
-    temp_v0->unk8C = 0xCCC;
-    temp_v0->unk90 = 0;
-    temp_v0->unk94 = 0;
-    temp_v0->unk98 = 0x333;
+    obj = func_8007A104(arg0, sizeof(S10Debris), func_80128898, func_80128C20, 0);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = arg1->x;
+    obj->motion.pos.y = arg1->y;
+    obj->motion.pos.z = arg1->z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    func_80078014(&obj->matrix, &obj->spin.pos.x);
+    obj->matrix.t[0] = obj->motion.pos.x;
+    obj->matrix.t[1] = obj->motion.pos.y;
+    obj->matrix.t[2] = obj->motion.pos.z;
+    func_8003B7A8(obj->node, (s32) (&obj->motion.pos.x), 0x3000);
+    obj->a.accel = 0;
+    obj->a.speed = 0;
+    obj->a.value = 0xCCC;
+    obj->b.accel = 0;
+    obj->b.speed = 0;
+    obj->b.value = 0xCCC;
+    obj->c.accel = 0;
+    obj->c.speed = 0;
+    obj->c.value = 0x333;
     p = &D_800A7DC0;
     p->unk10 = 0;
     p->unk4 |= 1;
@@ -1172,7 +1172,118 @@ void func_80128774(void *arg0, Vec3 *arg1) {
 
 
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80128898);
+static __inline__ s32 getPull(s32 target, s32 value, s32 factor) {
+    s32 pull = target - value;
+
+    pull = pull * factor;
+    return pull;
+}
+
+static __inline__ void pullSpring(S10Spring *s, s32 target, s32 factor) {
+    s->accel += (target - s->value) * factor;
+}
+
+static __inline__ void setSpring(S10Spring *s, s32 value) {
+    s->value = value;
+    s->speed = 0;
+    s->accel = 0;
+}
+
+#define updateSpring(s) \
+    { \
+ \
+        (s)->speed += (s)->accel; \
+        (s)->value += (s)->speed >> 12; \
+        (s)->accel = 0; \
+        if ((s)->value < 0) { \
+            (s)->value = 0; \
+            (s)->speed = 0; \
+            (s)->accel = 0; \
+        } \
+        if (isAbove((s)->value, 0xFFF)) { \
+            (s)->value = 0xFFF; \
+            (s)->speed = 0; \
+            (s)->accel = 0; \
+        } \
+    }
+
+static __inline__ void step(Motion *m, s32 x, s32 y, s32 z) {
+    m->speed.x += x;
+    m->speed.y += y;
+    m->speed.z += z;
+    m->accel.x = 0;
+    m->accel.y = 0;
+    m->accel.z = 0;
+    m->pos.x += m->speed.x >> 12;
+    m->pos.y += m->speed.y >> 12;
+    m->pos.z += m->speed.z >> 12;
+}
+
+static __inline__ void stepBy(Motion *m, Vec3 d) {
+    m->speed.x += d.x;
+    m->speed.y += d.y;
+    m->speed.z += d.z;
+    m->accel.x = 0;
+    m->accel.y = 0;
+    m->accel.z = 0;
+    m->pos.x += m->speed.x >> 12;
+    m->pos.y += m->speed.y >> 12;
+    m->pos.z += m->speed.z >> 12;
+}
+
+static __inline__ void move(Motion *m) {
+    m->speed.x += m->accel.x;
+    m->speed.y += m->accel.y;
+    m->speed.z += m->accel.z;
+    m->accel.x = 0;
+    m->accel.y = 0;
+    m->accel.z = 0;
+    m->pos.x += m->speed.x >> 12;
+    m->pos.y += m->speed.y >> 12;
+    m->pos.z += m->speed.z >> 12;
+}
+
+static __inline__ void spinBy(Motion *m, s32 x, s32 y, s32 z) {
+    m->accel.x += x;
+    m->accel.y += y;
+    m->accel.z += z;
+}
+
+static __inline__ s32 isAbove(s32 v, s32 max) {
+    return v > max;
+}
+
+void func_80128898(S10Debris *obj) {
+    obj->spin.accel.x += 0x28744E;
+    obj->spin.accel.y += 0x28744E;
+    obj->spin.accel.z += 0x28744E;
+    obj->motion.accel.z += 0xE38E;
+    obj->a.accel += getPull(0xE66, obj->a.value, 0x28);
+    obj->b.accel += getPull(0xCCC, obj->b.value, 0x28);
+    obj->c.accel += getPull(0x666, obj->c.value, 0x199);
+    updateSpring(&obj->a)
+    updateSpring(&obj->b)
+    updateSpring(&obj->c)
+    obj->motion.speed.x += obj->motion.accel.x;
+    obj->motion.speed.y += obj->motion.accel.y;
+    obj->motion.speed.z += obj->motion.accel.z;
+    obj->motion.pos.x += obj->motion.speed.x >> 12;
+    obj->motion.pos.y += obj->motion.speed.y >> 12;
+    obj->motion.pos.z += obj->motion.speed.z >> 12;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.pos.z += D_8009C030->unk4C;
+    updateSpin(&obj->spin, 0x199);
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    obj->matrix.t[0] = obj->motion.pos.x;
+    obj->matrix.t[1] = obj->motion.pos.y;
+    obj->matrix.t[2] = obj->motion.pos.z;
+    if (obj->motion.pos.z > D_8009C064->unk3C + 0x20000) {
+        func_8003B7D8(obj->node);
+        TASK(obj)->update = 0;
+    }
+}
 
 void func_80128C20(S10Flare *obj) {
     s32 tpage = getTPage(0, 1, 0x140, 0x100);

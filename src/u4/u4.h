@@ -76,7 +76,6 @@ void func_80122064(void *arg0);
 void func_80122664(U4Obj_80122664 *arg0);
 void func_801229B0(void);
 s32 func_801229BC(void);
-void func_801229CC(void *arg0);
 extern void func_80125ADC();
 void func_80126254(void *arg0, Vec3 *arg1);
 void func_801262E8(Obj14_4 *arg0);
@@ -137,5 +136,54 @@ typedef struct {
 } U4Crawler;
 void func_801219F8(U4Crawler *obj);
 extern s32 D_80127020;
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s16 unk8;
+    /* 0xA */ s16 unkA;
+    /* 0xC */ s32 unkC;
+} U4Node;
+
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ Motion spin;
+    /* 0x30 */ Vec3 tip;
+    /* 0x3C */ Glow glow;
+    /* 0x58 */ Glow body;
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ U4Node node;
+    /* 0x88 */ Vec3 *parentPos;
+    /* 0x8C */ Vec3 *parentRot;
+    /* 0x90 */ void *model;
+    /* 0x94 */ s32 length;
+} U4Link;
+
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Motion spin;
+    /* 0x048 */ ModelAnim anim;
+    /* 0x058 */ Glow glow;
+    /* 0x074 */ Glow body;
+    /* 0x090 */ s32 unk90;
+    /* 0x094 */ U4Node node;
+    /* 0x0A4 */ s32 unkA4;
+    /* 0x0A8 */ s32 unkA8;
+    /* 0x0AC */ s32 unkAC;
+    /* 0x0B0 */ s32 unkB0;
+    /* 0x0B4 */ s32 unkB4;
+    /* 0x0B8 */ s32 unkB8;
+    /* 0x0BC */ s32 unkBC;
+    /* 0x0C0 */ s32 unkC0;
+    /* 0x0C4 */ s32 unkC4;
+    /* 0x0C8 */ s32 unkC8;
+    /* 0x0CC */ s32 unkCC;
+    /* 0x0D0 */ s32 unkD0;
+    /* 0x0D4 */ s32 unkD4;
+    /* 0x0D8 */ U4Link links[7];
+} U4Worm;
+void func_801229CC(void *arg0);
+void func_80122CE8();
+void func_80125434();
+extern U4Worm *D_80127024;
 
 #endif /* U4_H */

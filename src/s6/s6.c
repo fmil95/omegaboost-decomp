@@ -773,7 +773,98 @@ void func_801271AC(S6Obj_801271AC *arg0) {
     func_8007A6BC(arg0->unk6C);
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_801271D0);
+static __inline__ void setupLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void setTranslation(S6Guard *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void transformPoints(Vec3 *out, void *in, s32 count, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(out, in, count);
+}
+
+void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index) {
+    s32 i;
+    Vec3 *offset;
+    Vec3 *offset2;
+    S6Guard *obj = func_8007A198(arg0, sizeof(S6Guard), func_80128F40, func_8012954C, func_80129AA8);
+
+    obj->model = D_8009C03C + 0xA408;
+    offset = (Vec3 *) func_80133920(index);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x + offset->x;
+    obj->motion.pos.y = pos->y + offset->y;
+    obj->motion.pos.z = pos->z + offset->z;
+    obj->home.x = pos->x;
+    obj->home.y = pos->y;
+    obj->home.z = pos->z;
+    offset2 = (Vec3 *) func_80133920(index);
+    obj->target.x = obj->home.x + offset2->x;
+    obj->target.y = obj->home.y + offset2->y;
+    obj->target.z = obj->home.z + offset2->z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = angle->x;
+    obj->spin.pos.y = angle->y;
+    obj->spin.pos.z = angle->z;
+    obj->homeAngle.x = angle->x;
+    obj->homeAngle.y = angle->y;
+    obj->homeAngle.z = angle->z;
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    setTranslation(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    gte_SetRotMatrix(&obj->matrix);
+    gte_SetTransMatrix(&obj->matrix);
+    func_80079BD0(obj->points, D_80120C10, 3);
+    for (i = 0; i < 3; i++) {
+        setupGlow(&obj->boxes[i], &obj->points[i], 0x780, 0);
+    }
+    for (i = 0; i < 3; i++) {
+        setupLock(&obj->locks[i], &obj->points[i], 0xAA00, 3, obj);
+    }
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x2000);
+    obj->unk1F0 = 0;
+    obj->unk1F4 = 0;
+    obj->unk1F8 = 0;
+    obj->unk1FC = 0;
+    obj->unk200 = 0;
+    obj->unk204 = 0;
+    obj->timer = 0x5A;
+    obj->health = 0x12C;
+    obj->unk210 = 0;
+    obj->unk214 = 0;
+    obj->index = index;
+    countSpawn();
+}
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012751C);
 

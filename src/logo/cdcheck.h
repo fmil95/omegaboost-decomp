@@ -55,7 +55,8 @@ extern Dirs D_8012035C;
 extern u8 D_80122124[][2];
 extern s32 D_80122154;
 void func_80121C4C(void);
-void func_80121D94();
+void func_80121D94(u8 *text, Rect *rect);
+void func_80121ED4(u16 *out, u8 *bits, u32 range, s32 rows);
 void func_80121F48(void);
 
 #endif /* CDCHECK_H */

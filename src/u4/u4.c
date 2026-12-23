@@ -235,7 +235,165 @@ s32 func_801229BC(void) {
     return D_80127020;
 }
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_801229CC);
+static __inline__ void setFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 1;
+}
+
+static __inline__ void initWormBody(U4Worm *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->body.type = 1;
+    obj->body.unk1 = 0;
+    obj->body.unk2 = 0;
+    obj->body.unk3 = 0;
+    obj->body.strength = strength;
+    obj->body.unk6 = 0;
+    obj->body.unk8 = 0;
+    obj->body.unkC = 0;
+    obj->body.pos = pos;
+    obj->body.size = size;
+    obj->body.unk18 = 0;
+}
+
+static __inline__ void initLinkBody(U4Link *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->body.type = 1;
+    obj->body.unk1 = 0;
+    obj->body.unk2 = 0;
+    obj->body.unk3 = 0;
+    obj->body.strength = strength;
+    obj->body.unk6 = 0;
+    obj->body.unk8 = 0;
+    obj->body.unkC = 0;
+    obj->body.pos = pos;
+    obj->body.size = size;
+    obj->body.unk18 = 0;
+}
+
+static __inline__ Vec3 *getLinkRot(U4Link *link) {
+    return &link->spin.pos;
+}
+
+static __inline__ Vec3 *getLinkPos(U4Link *link) {
+    return &link->pos;
+}
+
+static __inline__ void initLinkGlow(U4Link *obj, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->tip;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void initWormGlow(U4Worm *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void initLink(U4Link *link, Vec3 *pos, Vec3 *rot, void *model, s32 length) {
+    link->pos.x = 0;
+    link->pos.y = 0;
+    link->pos.z = 0;
+    link->spin.accel.x = 0;
+    link->spin.accel.y = 0;
+    link->spin.accel.z = 0;
+    link->spin.speed.x = 0;
+    link->spin.speed.y = 0;
+    link->spin.speed.z = 0;
+    link->spin.pos.x = rot->x;
+    link->spin.pos.y = rot->y;
+    link->spin.pos.z = rot->z;
+    initLinkGlow(link, 0x400, 0);
+    initLinkBody(link, &link->tip, 0x400, 0x3E8);
+    link->unk74 = 0;
+    func_8003B7A8(&link->node, (s32) &link->tip, 0x1000);
+    link->node.unk8 = 0;
+    link->parentPos = pos;
+    link->parentRot = rot;
+    link->model = model;
+    link->length = length;
+}
+
+void func_801229CC(void *arg0) {
+    s32 i;
+    Vec3 *pos;
+    Vec3 *rot;
+    void *model;
+    s32 length;
+    Vec3 *center;
+    Vec3 *turn;
+    U4Worm *obj = func_8007A198(arg0, sizeof(U4Worm), func_80122CE8, func_80125434, 0);
+
+    D_80127024 = obj;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0;
+    obj->motion.pos.x = D_8009C064->unk34;
+    obj->motion.pos.y = -0x2000;
+    obj->motion.pos.z = D_8009C064->unk3C + 0x10000;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->spin.pos.x = 0xC0000000;
+    func_8006730C(&obj->anim, D_8009C03C);
+    center = &obj->motion.pos; turn = &obj->spin.pos;
+    initWormGlow(obj, center, 0x600, 0);
+    initWormBody(obj, center, 0x600, 0x3E8);
+    obj->unk90 = 0;
+    func_8003B7A8(&obj->node, (s32) center, 0x1800);
+    obj->unkA4 = 1;
+    obj->unkA8 = 0;
+    obj->unkAC = 0;
+    obj->unkB0 = 0;
+    obj->unkB4 = 1;
+    obj->unkB8 = 1;
+    obj->unkBC = 0;
+    obj->unkC0 = 0;
+    obj->unkC4 = 0;
+    obj->unkC8 = 0;
+    pos = center;
+    rot = turn;
+    for (i = 0; i < 7; i++) {
+        model = i == 6 ? D_8009C03C + 0x5CFC : D_8009C03C + 0x5810;
+        length = i == 0 ? -0x500 : -0xA00;
+        initLink(&obj->links[i], pos, rot, model, length);
+        pos = &obj->links[i].pos;
+        rot = getLinkRot(&obj->links[i]);
+    }
+    obj->unkCC = 0;
+    obj->unkD0 = 0;
+    obj->unkD4 = 0;
+    setFlag1();
+    func_801229B0();
+}
 
 INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80122CE8);
 

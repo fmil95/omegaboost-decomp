@@ -870,9 +870,6 @@ void func_80126538(void *arg0, Vec3 *arg1);
 extern void func_80126748();
 void func_80126F14(S6Obj_80126748 *arg0);
 void func_801271AC(S6Obj_801271AC *arg0);
-void func_801271D0();
-void func_8012954C(S6Body_8012954C *arg0);
-void func_80129AA8(S6Obj_80129AA8 *arg0);
 void func_80129ACC(void *arg0, Vec3 *arg1, S6Obj_80129ACC *arg2);
 void func_80129BE8(Obj4C *arg0);
 void func_80129D50(Obj4C *arg0);
@@ -980,5 +977,35 @@ typedef struct {
 } S6Sentry;
 void func_80127CB8(S6Sentry *obj);
 extern S6Obj_80129DB0 D_80120C38;
+typedef struct {
+    /* 0x000 */ void *model;
+    /* 0x004 */ Motion motion;
+    /* 0x028 */ Motion spin;
+    /* 0x04C */ Vec3 home;
+    /* 0x058 */ Vec3 target;
+    /* 0x064 */ Vec3 homeAngle;
+    /* 0x070 */ Matrix matrix;
+    /* 0x090 */ Vec3 points[5];
+    /* 0x0CC */ Glow boxes[3];
+    /* 0x120 */ Lock locks[3];
+    /* 0x1E0 */ u8 node[0x10];
+    /* 0x1F0 */ s32 unk1F0;
+    /* 0x1F4 */ s32 unk1F4;
+    /* 0x1F8 */ s32 unk1F8;
+    /* 0x1FC */ s32 unk1FC;
+    /* 0x200 */ s32 unk200;
+    /* 0x204 */ s32 unk204;
+    /* 0x208 */ s32 timer;
+    /* 0x20C */ s32 health;
+    /* 0x210 */ s32 unk210;
+    /* 0x214 */ s32 unk214;
+    /* 0x218 */ s32 index;
+} S6Guard;
+void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index);
+void func_80128F40();
+void func_80129AA8();
+void func_8012954C();
+extern u8 D_80120C10[];
+void func_80079BD0();
 
 #endif /* S6_H */
