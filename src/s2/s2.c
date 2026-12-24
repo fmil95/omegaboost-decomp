@@ -1580,7 +1580,225 @@ void func_8012CA3C(ObjE4 *arg0) {
     }
 }
 
+static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: one instruction is in another place */
+static __inline__ void linkGlow(Glow *glow) {
+    Obj20 *list = &D_800A7EF8;
+
+    glow->unk1 = 0;
+    if (!(glow->unk2 & 2)) {
+        glow->unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void placeWorm(S2WormHead *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+/* takes the part of the worm out of the list of the radar */
+static __inline__ void removeWorm(S2WormHead *obj) {
+    obj->isGone = 1;
+    if (isLinked(obj->node)) {
+        func_8003B7D8(obj->node);
+    }
+}
+
+static __inline__ void turnWorm(S2WormHead *obj, s32 y, s32 x) {
+    obj->spin.accel.y += y;
+    obj->spin.accel.x += x;
+}
+
+static __inline__ s32 *getScore(void) {
+    return (s32 *) &D_8009C048;
+}
+
+static __inline__ void addWormBonus(Lock *lock, s32 hits) {
+    if (hits > 0) {
+        s32 hp = lock->unk30;
+
+        getScore()[1] = 1;
+        D_8009C048.unk0 += hp * 0x280;
+    }
+}
+
+static __inline__ void addPoint(Vec3 *v, Vec3 *point) {
+    v->x += point->x;
+    v->y += point->y;
+    v->z += point->z;
+}
+
+static __inline__ void playGlowSound(Glow *glow) {
+    playBoltSoundCycle(glow->unk8, 1, 4);
+}
+
+static __inline__ void hurtWorm(S2WormHead *obj, Glow *glow) {
+    obj->health -= glow->unk6;
+}
+
+static __inline__ s32 getGlowHit(Glow *glow, s32 state, void *pos) {
+    return state;
+}
+
+static __inline__ void moveWormBack(S2WormHead *obj) {
+    obj->motion.accel.z -= 0x22222;
+    if (obj->motion.pos.z < D_8009C064->unk3C + 0x5000) {
+        obj->unk390 = 2;
+        obj->unk394 = 0;
+        obj->isHit = 1;
+        obj->hasFlame = 0;
+        if (isLinked(obj->node)) {
+            func_8003B7D8(obj->node);
+        }
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
+
+static __inline__ void dropWorm(S2WormHead *obj) {
+    s32 i;
+
+    switch (obj->unk394) {
+    case 0:
+        obj->unk394 = 1;
+        obj->unk398 = 0x12C;
+        obj->motion.speed.x = 0;
+        obj->motion.speed.y = 0;
+        obj->motion.speed.z = 0;
+        obj->unk39C = (nextRandom() >> 0x10) * 7 - 0x308B9;
+        playSoundAt(&obj->motion.pos, 0, 1);
+    case 1:
+        if (--obj->unk398 < 0) {
+            for (i = 0; i < 8; i++) {
+                unlock(&obj->locks[i]);
+            }
+            removeWorm(obj);
+        }
+        break;
+    }
+    obj->motion.accel.z += 0x71C7;
+    turnWorm(obj, obj->unk39C, 0x102E8);
+    updateMotion(&obj->motion, 8);
+    updateSpin(&obj->spin, 4);
+}
+
+static __inline__ void burnWorm(S2WormHead *obj) {
+    Vec3 spot;
+    s32 index;
+
+    switch (obj->unk394) {
+    case 0:
+        obj->unk394 = 1;
+        obj->unk398 = 0x5A;
+    case 1:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            spot.x = (nextRandom() >> 0x15) - 0x400;
+            spot.y = (nextRandom() >> 0x15) - 0x400;
+            spot.z = (nextRandom() >> 0x15) - 0x400;
+            index = ((nextRandom() >> 0x10) & 0xF) == 0;
+            addPoint(&spot, &obj->points[index]);
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            func_80064F04(obj->owner, &spot, D_80015A24, 0x34);
+        }
+        if (--obj->unk398 < 0) {
+            playSoundAtB(&obj->motion.pos, 1, 0xB);
+            func_8005E340(obj->owner, &obj->motion.pos, D_80122E4C);
+            func_800733D0(obj->owner, &obj->motion.pos, D_80016FD0);
+            removeWorm(obj);
+        }
+        break;
+    }
+    obj->motion.accel.z += 0x71C7;
+    turnWorm(obj, 0x205D0, 0x102E8);
+    updateMotion(&obj->motion, 0x28);
+    updateSpin(&obj->spin, 4);
+}
+
+void func_8012CE1C(S2WormHead *obj) {
+    s32 i;
+
+    if (obj->isGone != 0) {
+        return;
+    }
+    if (obj->health > 0) {
+        for (i = 0; i < 4; i++) {
+            switch (getGlowHit(&obj->glows[i], (u8) obj->glows[i].unk1, obj->glows[i].unk8)) {
+            case 1:
+                break;
+            case 2:
+                func_800735E0(obj->owner, obj->glows[i].unk8, D_80017058);
+                playGlowSound(&obj->glows[i]);
+                hurtWorm(obj, &obj->glows[i]);
+                if (obj->health <= 0) {
+                    for (i = 0; i < 8; i++) {
+                        addWormBonus(&obj->locks[i], obj->locks[i].unk30);
+                    }
+                }
+                break;
+            }
+        }
+        for (i = 0; i < 8; i++) {
+            switch ((u8) obj->locks[i].unk1) {
+            case 7:
+            case 8:
+                playBoltSoundCycle(&obj->points[i + 4], 2, 3);
+                func_80064F04(obj->owner, &obj->points[i + 4], D_8001567C, 0x1A);
+                obj->health -= obj->locks[i].damage;
+                break;
+            }
+        }
+        if (obj->health <= 0) {
+            obj->isHit = 1;
+            obj->hasFlame = 0;
+            obj->unk390 = 3;
+            obj->unk394 = 0;
+            countKill();
+            D_8009C048.unk0 += 0x3E8;
+            for (i = 0; i < 8; i++) {
+                unlock(&obj->locks[i]);
+            }
+        }
+    }
+    switch (obj->unk390) {
+    case 0:
+        break;
+    case 1:
+        moveWormBack(obj);
+        break;
+    case 2:
+        dropWorm(obj);
+        break;
+    case 3:
+        burnWorm(obj);
+        break;
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeWorm(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, obj->locks, D_80122DA4, D_80122E0C, 13, 8, &obj->matrix);
+    if (obj->health > 0) {
+        for (i = 0; i < 4; i++) {
+            linkGlow(&obj->glows[i]);
+        }
+        for (i = 0; i < 8; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+    obj->phase += 0x55555555;
+}
+#else
 INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012CE1C);
+#endif
 
 INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012E118);
 
@@ -1692,11 +1910,6 @@ void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2) {
     }
 }
 
-
-
-
-
-
 //C
 static __inline__ void setupLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
     lock->type = 4;
@@ -1715,15 +1928,6 @@ static __inline__ void setupLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void
     lock->unk30 = 0;
     lock->unk38 = 1;
     lock->unk3C = 1;
-}
-
-static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
-    gte_SetRotMatrix(m);
-    gte_SetTransMatrix(m);
-    func_80079BD0(points, offsets, count);
-    if (defs != NULL) {
-        func_80065954(locks, defs, lockCount, m);
-    }
 }
 
 static __inline__ void initWormHead(S2WormHead *head, Vec3 *offset, Vec3 *angle, void *owner) {

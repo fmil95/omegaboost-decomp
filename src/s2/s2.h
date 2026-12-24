@@ -250,7 +250,6 @@ void func_801292CC(S2Body_801292CC *arg0);
 void func_8012BC44(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_8012BE8C(ObjE4 *arg0);
 void func_8012CA3C(ObjE4 *arg0);
-s32 func_8012CE1C();
 void func_8012E118(void *arg0, void *arg1, void *arg2);
 void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_801315F4(void *arg0, Vec3 *arg1, S2Obj_801315F4 *arg2);
@@ -479,7 +478,6 @@ extern u8 D_80122DA4[];
 extern u8 D_80122E0C[];
 extern u8 D_80122E74[];
 void func_80130C30(S2Worm *obj);
-void func_80065954();
 void func_80079BD0();
 void func_8012F8AC(void *arg0, Vec3 *offset, Vec3 *angle);
 void func_8012FF40(S2Worm *obj);
@@ -538,5 +536,13 @@ typedef struct {
     /* 0xE0 */ s32 timer;
 } S2Seeker;
 void func_8012C2F0(S2Seeker *obj);
+extern u8 D_80122E4C[];
+void func_8012CE1C(S2WormHead *obj);
+void func_8003B7D8();
+void func_80065954();
+void func_80064F04();
+void func_8005E340();
+void func_800735E0();
+void func_8012CE1C(S2WormHead *obj);
 
 #endif /* S2_H */
