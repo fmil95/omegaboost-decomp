@@ -1134,10 +1134,121 @@ void func_801278A0(S4Obj_801278A0 *arg0) {
     updateSpin((S4Spin3 *) ((u8 *) arg0 + 4), 0x51);
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80127AE0);
-
 static __inline__ s32 multiply(s32 v, s32 factor) {
     return v * factor;
+}
+
+/* is the end of the chain near the player? */
+static __inline__ s32 isChainNear(S4Grabber *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->trail.drops[0].pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->trail.drops[0].pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->trail.drops[0].pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+void func_80127AE0(S4Grabber *obj) {
+    Vec3 target;
+    Vec3 *pos;
+    StageSelection *settings;
+    s32 i;
+    S4Chain *chain;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x1E;
+        obj->trail.strip.color = 0x3A804040;
+    case 1:
+        pos = obj->pos;
+        target.x = pos->x;
+        target.y = pos->y;
+        target.z = pos->z;
+        target.y += 0x1800;
+        {
+            Vec3 f;
+
+            f.x = target.x - obj->trail.drops[0].pos.x;
+            f.y = target.y - obj->trail.drops[0].pos.y;
+            f.z = target.z - obj->trail.drops[0].pos.z;
+            f.x = multiply(f.x, 0xCC);
+            f.y = multiply(f.y, 0xCC);
+            f.z = multiply(f.z, 0xCC);
+            obj->trail.drops[0].accel.x += f.x;
+            obj->trail.drops[0].accel.y += f.y;
+            obj->trail.drops[0].accel.z += f.z;
+        }
+        if (--obj->timer < 0 && isChainNear(obj, D_8009C064, 0xA000)) {
+            obj->step++;
+            if (D_800A7C30.unk4 != 0) {
+                obj->timer = 7;
+            } else {
+                obj->timer = 0xF;
+            }
+            obj->aim.x = D_8009C064->unk34;
+            obj->aim.y = D_8009C064->unk38;
+            obj->aim.z = D_8009C064->unk3C;
+            obj->trail.strip.color = 0x3A408080;
+            playSoundAt(&obj->trail.drops[0].pos, 2, 3);
+            playSoundAt(&obj->trail.drops[0].pos, 2, 3);
+        }
+        break;
+    case 2:
+        settings = &D_800A7C30;
+        {
+            Vec3 f;
+
+            f.x = obj->aim.x - obj->trail.drops[0].pos.x;
+            f.y = obj->aim.y - obj->trail.drops[0].pos.y;
+            f.z = obj->aim.z - obj->trail.drops[0].pos.z;
+            f.x = multiply(f.x, 0x199);
+            f.y = multiply(f.y, 0x199);
+            f.z = multiply(f.z, 0x199);
+            obj->trail.drops[0].accel.x += f.x;
+            obj->trail.drops[0].accel.y += f.y;
+            obj->trail.drops[0].accel.z += f.z;
+        }
+        if (--obj->timer < 0) {
+            obj->trail.strip.color = 0x3A804040;
+            obj->step = 1;
+            if (settings->unk4 != 0) {
+                obj->timer = 0xF;
+            } else {
+                obj->timer = 0x1E;
+            }
+        }
+        break;
+    }
+    if (isChainNear(obj, D_8009C064, 0x400)) {
+        obj->mode = 2;
+        obj->step = 0;
+        obj->trail.strip.color = 0x3A408080;
+    }
+    chain = (S4Chain *) &obj->trail;
+    for (i = 15; i >= 0; i--) {
+        addSpeed(&chain->nodes[i], 0x2D82);
+    }
+    {
+        Vec3 f;
+
+        f.x = -obj->spin.pos.x;
+        f.y = -obj->spin.pos.y;
+        f.z = -obj->spin.pos.z;
+        f.x = scaleFixed(f.x, 0x28);
+        f.y = scaleFixed(f.y, 0x28);
+        f.z = scaleFixed(f.z, 0x28);
+        obj->spin.accel.x += f.x;
+        obj->spin.accel.y += f.y;
+        obj->spin.accel.z += f.z;
+    }
+    updateSpin(&obj->spin, 0x51);
 }
 
 void func_801280AC(S4Grabber *obj) {

@@ -812,7 +812,7 @@ typedef struct {
     /* 0x048 */ u8 body[0x200];
     /* 0x248 */ u8 node[0x10];
     /* 0x258 */ S4Trail trail;
-    /* 0x678 */ u8 pad678[0xC];
+    /* 0x678 */ Vec3 aim;
     /* 0x684 */ void *owner;
     /* 0x688 */ s32 mode;
     /* 0x68C */ s32 step;
@@ -823,5 +823,6 @@ typedef struct {
 } S4Grabber; /* holds the player at the end of a chain of 16 links */
 void func_801280AC(S4Grabber *obj);
 extern u8 D_80120C18[];
+void func_80127AE0(S4Grabber *obj);
 
 #endif /* S4_H */
