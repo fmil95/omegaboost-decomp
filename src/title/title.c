@@ -1569,7 +1569,166 @@ loop_2:
     arg0->unk28 = arg0->unk20 = 0x83 - (D_800A7D90.unk4[0] - 3) * 0x13;
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80129DEC);
+static __inline__ void openAllStages(void) {
+    s32 i;
+
+    for (i = 0; i < 0x14; i++) {
+        D_800A7E20.stageFlags[i] = 1;
+    }
+    for (i = 0; i < 0x14; i++) {
+        D_800A7E20.rankFlags[i] = 1;
+    }
+    D_800A7E20.unk28 = 1;
+    D_800A7E20.unk2C = 1;
+}
+
+static __inline__ void moveTo(s32 *value, s32 *target) {
+    if (*value < *target) {
+        *value += 4;
+        if (*value > *target) {
+            *value = *target;
+        }
+    }
+    if (*value > *target) {
+        *value -= 4;
+        if (*value < *target) {
+            *value = *target;
+        }
+    }
+}
+
+void func_80129DEC(TitleStageSelect *menu) {
+    switch (menu->isAsking) {
+    case 0:
+        if (isPadPressed(0xF00F)) {
+            if (isPadPressed(D_801380E0[menu->codeStep])) {
+                if (++menu->codeStep == 0xE) {
+                    playSound(0, 0xC);
+                    openAllStages();
+                    menu->codeStep = 0;
+                }
+            } else {
+                menu->codeStep = 0;
+            }
+        }
+        switch (menu->state) {
+        case 0:
+            menu->state = 1;
+            menu->timer = 0xF;
+            func_8012EF88();
+        case 1:
+        if (isPadRepeated(PADLup, 0x1E, 4)) {
+            if (D_800A7D90.unk4[0] - 3 > 0) {
+                D_800A7D90.unk4[0]--;
+                playSound(0, 0);
+                menu->targetY += 0x13;
+                func_8003D158();
+            }
+        }
+        if (isPadRepeated(PADLdown, 0x1E, 4)) {
+            if (D_800A7D90.unk4[0] - 3 < 0x12) {
+                D_800A7D90.unk4[0]++;
+                playSound(0, 0);
+                menu->targetY -= 0x13;
+                func_8003D158();
+            }
+        }
+        if (isPadRepeated(PADLleft, 0x1E, 4)) {
+            if (D_800A7D90.unk4[1] > 0) {
+                D_800A7D90.unk4[1]--;
+                playSound(0, 0);
+                menu->targetX += 0x10;
+                func_8003D158();
+            }
+        }
+        if (isPadRepeated(PADLright, 0x1E, 4)) {
+            if (D_800A7D90.unk4[1] < 0xD) {
+                D_800A7D90.unk4[1]++;
+                playSound(0, 0);
+                menu->targetX -= 0x10;
+                func_8003D158();
+            }
+        }
+            if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+                if (getStageFlag(D_800A7D90.unk4[0] - 3) && getRankFlag(D_800A7D90.unk4[1])) {
+                    menu->isAsking = 1;
+                    menu->isYes = 0;
+                    playSound(0, 1);
+                } else {
+                    playSound(0, 2);
+                }
+            } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+                menu->timer = 0xF;
+                menu->state += 2;
+                func_8012EFB4();
+                playSound(0, 3);
+            }
+            break;
+        case 2:
+            if (--menu->timer < 0) {
+                setNextMode(9);
+                setMainStep(1, 7);
+            }
+            break;
+        case 3:
+            if (--menu->timer < 0) {
+                func_8012EFE0(1);
+            }
+            break;
+        }
+        break;
+    case 1:
+        if (isPadPressed(PADLleft) && menu->isYes == 0) {
+            playSound(0, 0);
+            menu->isYes = 1;
+        }
+        if (isPadPressed(PADLright) && menu->isYes != 0) {
+            playSound(0, 0);
+            menu->isYes = 0;
+        }
+        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+            if (menu->isYes != 0) {
+                menu->isAsking = 0;
+                menu->timer = 0xF;
+                menu->state++;
+                func_8012EFB4();
+                playSound(0, 1);
+            } else {
+                menu->isAsking = 0;
+                playSound(0, 3);
+            }
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+            menu->isAsking = 0;
+            playSound(0, 3);
+        }
+        break;
+    }
+    if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 8) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 8) && D_800A7D90.unk4[2] == 0) {
+        D_800A7D90.unk4[2] = 1;
+        playSound(0, 1);
+    }
+    if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 4) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 4) && D_800A7D90.unk4[2] == 1) {
+        D_800A7D90.unk4[2] = 0;
+        playSound(0, 1);
+    }
+    moveTo(&menu->x, &menu->targetX);
+    moveTo(&menu->y, &menu->targetY);
+    if (menu->isAsking == 0) {
+        if (menu->brightness > 0x90) {
+            menu->brightness -= 0xA;
+            if (menu->brightness < 0x90) {
+                menu->brightness = 0x90;
+            }
+        }
+    } else {
+        if (menu->brightness < 0xDC) {
+            menu->brightness += 0xA;
+            if (menu->brightness > 0xDC) {
+                menu->brightness = 0xDC;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_8012B170);
 

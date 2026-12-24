@@ -657,7 +657,6 @@ void func_8012745C(TitleBody_8012745C *arg0);
 void func_801275D0(TitleObj_801275D0 *arg0);
 void func_80128D90();
 void func_80129D04(TitleBody_80129D04 *arg0);
-void func_80129DEC();
 void func_8012B170();
 void func_8012D2F0(s32 arg0, s32 arg1, void *arg2);
 void func_8012D640();
@@ -1101,5 +1100,21 @@ extern u8 D_80120D68[];
 extern u8 D_80120D78[];
 void func_8012BB78(TitleSettings *menu);
 void func_800769C0();
+/* selection of the stage and the rank */
+typedef struct {
+    /* 0x00 */ s32 isAsking;
+    /* 0x04 */ s32 isYes;
+    /* 0x08 */ s32 brightness;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 state;
+    /* 0x14 */ s32 timer;
+    /* 0x18 */ s32 codeStep; /* buttons of the secret code pressed so far */
+    /* 0x1C */ s32 x;
+    /* 0x20 */ s32 y;
+    /* 0x24 */ s32 targetX;
+    /* 0x28 */ s32 targetY;
+} TitleStageSelect;
+extern s32 D_801380E0[];
+void func_80129DEC(TitleStageSelect *menu);
 
 #endif /* TITLE_H */
