@@ -580,7 +580,7 @@ s32 func_80123150(void *arg0) {
         initLock(obj, &obj->locks[i], &obj->points[i], 0x10000, 1);
         setLockKind(&obj->locks[i], 3);
     }
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x3000);
+    func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x3000);
     gte_SetRotMatrix(&obj->matrix);
     gte_SetTransMatrix(&obj->matrix);
     vertex = &obj->anim.frame[4];
@@ -737,7 +737,107 @@ void func_80124AF4(U6Hunter *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-INCLUDE_ASM("asm/u6/nonmatchings/u6", func_80125134);
+static __inline__ s32 isBossNear(U6Boss *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ void rewindAnim(ModelAnim *anim) {
+    if (anim->frame > anim->start) {
+        anim->frame -= anim->model->stride;
+    }
+}
+
+/* advances the animation and holds its last frame */
+static __inline__ void holdAnim(ModelAnim *anim) {
+    s32 size = anim->model->stride;
+
+    if (anim->frame < anim->end - size) {
+        anim->frame += size;
+    }
+}
+
+/* the angle from a moving object to the player */
+static __inline__ void getAim(Vec3 *angle, Motion *motion) {
+    func_80078A9C(angle, &motion->pos, &D_8009C064->unk34);
+}
+
+void func_80125134(U6Boss *obj) {
+    Vec3 muzzle;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        func_80067358(obj, D_8009C03C + 0x7D1C, 0x46);
+        obj->anim.frame = obj->anim.end - obj->anim.model->stride;
+        obj->timer = 0x46;
+        obj->salvo = 0;
+        obj->node.isActive = 1;
+        /* fallthrough */
+    case 1:
+        rewindAnim(&obj->anim);
+        if (--obj->timer < 0) {
+            obj->step++;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF0) >> 0x10) + 0x78;
+        }
+        break;
+    case 2:
+        if (--obj->salvo <= 0) {
+            applyMatrix(&muzzle, D_80120AD0, &obj->matrix);
+            func_80122960(obj, &muzzle, &obj->spin.pos);
+            func_800539C8((s32) obj, &muzzle, D_80016FD0, (s32) &obj->spin.pos);
+            playSoundAt(&muzzle, 0, 0);
+            obj->salvo = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0xF;
+        }
+        if (--obj->timer < 0) {
+            obj->step++;
+            obj->timer = 0x46;
+        }
+        break;
+    case 3:
+        holdAnim(&obj->anim);
+        if (--obj->timer < 0) {
+            obj->mode = 1;
+            obj->step = 0;
+            func_8003B880(&obj->node);
+        }
+        break;
+    }
+    if (!isBossNear(obj, 0x10000)) {
+        Vec3 pull;
+
+        pull.x = D_8009C064->unk34 - obj->motion.pos.x;
+        pull.y = D_8009C064->unk38 - obj->motion.pos.y;
+        pull.z = D_8009C064->unk3C - obj->motion.pos.z;
+        pull.x *= 4;
+        pull.y *= 4;
+        pull.z *= 4;
+        obj->motion.accel.x += pull.x;
+        obj->motion.accel.y += pull.y;
+        obj->motion.accel.z += pull.z;
+    }
+    {
+        Vec3 angle;
+
+        getAim(&angle, &obj->motion);
+        obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 0x28);
+        obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 0x28);
+        obj->spin.accel.z = -obj->spin.accel.y >> 2;
+        obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    }
+    updateMotion(&obj->motion, 0xA3);
+    updateSpin(&obj->spin, 0x199);
+}
 
 static __inline__ s16 playMonoB(s32 kind, s16 id) {
     SoundState *snd = &D_800A7C20;
@@ -847,7 +947,7 @@ void func_80125908(U6Boss *obj) {
         if (--obj->timer < 0) {
             clearFlag0();
             clearFlag1();
-            func_8003B7D8(obj->node);
+            func_8003B7D8(&obj->node);
             setTarget(NULL);
             TASK(obj)->update = 0;
             return;

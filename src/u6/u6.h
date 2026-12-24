@@ -182,6 +182,12 @@ typedef struct {
     /* 0x398 */ s32 visible;
 } U6Turret;
 
+typedef struct {
+    /* 0x0 */ u8 pad0[0x8];
+    /* 0x8 */ s16 isActive;
+    /* 0xA */ u8 padA[0x6];
+} U6Node;
+
 typedef struct U6Boss {
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
@@ -190,7 +196,7 @@ typedef struct U6Boss {
     /* 0x078 */ Vec3 points[4];
     /* 0x0A8 */ Glow glow;
     /* 0x0C4 */ Lock locks[4];
-    /* 0x1C4 */ u8 node[0x10];
+    /* 0x1C4 */ U6Node node;
     /* 0x1D4 */ s32 health;
     /* 0x1D8 */ s32 isVisible;
     /* 0x1DC */ s32 mode;
@@ -215,5 +221,8 @@ extern u8 D_80120A94[];
 extern u8 D_80120AAC[];
 extern u8 D_80120998[];
 extern u8 D_80016FD0[];
+void func_80125134(U6Boss *obj);
+extern SVECTOR D_80120AD0[];
+void func_8003B880();
 
 #endif /* U6_H */
