@@ -824,7 +824,143 @@ void func_80124D28(U2Tank *obj) {
     obj->pitch.accel = 0;
 }
 
-INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80125ADC);
+void func_80125ADC(U2Tank *obj) {
+    Vec3 dir;
+    Vec3 turn;
+    Vec3 step;
+    Vec3 aim;
+    Vec3 angle;
+
+    if (getCommand(obj) & 1) {
+        obj->spin.accel.y += 0xCA4587;
+    }
+    if (getCommand(obj) & 2) {
+        obj->spin.accel.y += -0xCA4587;
+    }
+    if (getCommand(obj) & 4) {
+        obj->spin.accel.x += -0xCA4587;
+    }
+    if (getCommand(obj) & 8) {
+        obj->spin.accel.x += 0xCA4587;
+    }
+    if (getCommand(obj) & 0x400) {
+        obj->thrust = 0;
+        if (obj->anim.start != D_8009C03C + 0x299F0 && obj->animTimer == 0) {
+            if (isRandomTurn()) {
+                setBody(obj, 0x26648, 0x1F);
+            } else if (isRandomTurn()) {
+                setBody(obj, 0x247C4, 0x1F);
+            }
+        }
+        if (obj->turretTimer == 0) {
+            if (isRandomTurn()) {
+                setTurret(obj, 0x274D0, 0x1F);
+            } else if (isRandomTurn()) {
+                setTurret(obj, 0x2564C, 0x1F);
+            }
+        }
+    } else {
+        func_8007897C(&dir, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        obj->pitch.accel += 0x329161F;
+        obj->thrust = 1;
+        changeTurret(obj, &obj->turretAnim, 0x284CC, 0x1F);
+    }
+    if (getCommand(obj) & 0x400000) {
+        changeTurret(obj, &obj->turretAnim, 0x138A8, 0x1F);
+    }
+    if (getCommand(obj) & 0x100) {
+        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
+        obj->spin.accel.x += getTurn(turn.x, obj->spin.pos.x, 0x147);
+        obj->spin.accel.y += getTurn(turn.y, obj->spin.pos.y, 0x147);
+        if (!(getCommand(obj) & 0x200)) {
+            obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0xA3);
+        }
+    }
+    if (getCommand(obj) & 0x200000) {
+        obj->unk250 = 1;
+        func_8003B7D8(obj->node);
+        step.x = obj->motion.pos.x - D_8009C064->unk34;
+        step.y = obj->motion.pos.y - D_8009C064->unk38;
+        step.z = obj->motion.pos.z - D_8009C064->unk3C;
+        step.x = D_8009C064->unk34 - step.x;
+        step.y = D_8009C064->unk38 - step.y;
+        step.z = D_8009C064->unk3C - step.z;
+        obj->motion.accel.x = 0;
+        obj->motion.accel.y = 0;
+        obj->motion.accel.z = 0;
+        obj->motion.speed.x = 0;
+        obj->motion.speed.y = 0;
+        obj->motion.speed.z = 0;
+        obj->motion.pos.x = step.x;
+        obj->motion.pos.y = step.y;
+        obj->motion.pos.z = step.z;
+    }
+    if (obj->unk250 != 0) {
+        obj->unk250 = 0;
+        func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+    }
+    if (getCommand(obj) & 0x800000) {
+        func_800733D0(obj, &obj->anchor, D_801217C8);
+        playSoundAt(&obj->motion.pos, 2, 1);
+    }
+    if (getCommand(obj) & 0x800) {
+        func_8007897C(&step, 0x8E38E, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += step.x;
+        obj->motion.accel.y += step.y;
+        obj->motion.accel.z += step.z;
+        obj->thrust = 2;
+    }
+    if (obj->thrust > 0 && obj->cooldown <= 0) {
+        if (isAtPlayer(obj, D_8009C064, 0x2000)) {
+            playSound(2, 3);
+            obj->cooldown = 0x3C;
+        }
+    }
+    if (getCommand(obj) & 0x40000) {
+        if (obj->anim.start != D_8009C03C + 0x299F0) {
+            setBody(obj, 0x299F0, 0x1F);
+        } else {
+            setBody(obj, 0x294C8, 0xB);
+        }
+    }
+    if (getCommand(obj) & 0x80) {
+        if (obj->anim.start == D_8009C03C + 0x299F0 && --obj->unk254 < 0) {
+            if (D_800A7C34 != 0) {
+                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+                func_80079C58(&aim, D_801217E0, &angle);
+            } else {
+                func_80079C58(&aim, D_801217D4, &obj->spin.pos);
+            }
+            func_801223F8(obj, &obj->points[1], &aim);
+            playSoundAt(&obj->points[1], 2, 0);
+            obj->unk254 = 3;
+        }
+    }
+    updateMotion(&obj->motion, 0xCC);
+    obj->spin.speed.x += obj->spin.accel.x;
+    obj->spin.speed.y += obj->spin.accel.y;
+    obj->spin.speed.z += obj->spin.accel.z;
+    aim.x = scaleFixed(obj->spin.speed.x, 0x4CC);
+    aim.y = scaleFixed(obj->spin.speed.y, 0x4CC);
+    aim.z = scaleFixed(obj->spin.speed.z, 0x4CC);
+    obj->spin.speed.x -= aim.x;
+    obj->spin.speed.y -= aim.y;
+    obj->spin.speed.z -= aim.z;
+    obj->spin.pos.x += obj->spin.speed.x;
+    obj->spin.pos.y += obj->spin.speed.y;
+    obj->spin.pos.z += obj->spin.speed.z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->pitch.accel += getTurn(0, obj->pitch.value, 0x199);
+    obj->pitch.speed += obj->pitch.accel;
+    obj->pitch.speed -= scaleFixed(obj->pitch.speed, 0x4CC);
+    obj->pitch.value += obj->pitch.speed;
+    obj->pitch.accel = 0;
+}
 
 static __inline__ void clearFlag0(void) {
     Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
