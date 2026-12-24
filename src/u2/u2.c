@@ -67,7 +67,97 @@ void func_80121B84(Obj24 *arg0) {
     func_80121C0C(temp_s2, arg0->unk1C, arg0->unk20);
 }
 
-INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80121C0C);
+static __inline__ void setRingPoint(s16 *x, s16 *y, s32 sine, s32 cosine, s32 radius) {
+    cosine *= radius;
+    sine *= radius;
+    *x = cosine >> 12;
+    *y = sine >> 12;
+}
+
+/* ring of 16 quads seen from its axis, from one radius to another, that fades outwards */
+void func_80121C0C(Vec3 *center, s32 inner, s32 outer) {
+    RingScratch *s;
+    s32 sine;
+    s32 cosine;
+    s32 sine2;
+    s32 cosine2;
+    POLY_G4 *prim;
+    DR_MODE *mode;
+    s32 i;
+    s32 w0;
+    s32 w1;
+    s32 w2;
+    s32 w3;
+
+    RING_INNER = inner;
+    RING_OUTER = outer;
+    RING_DISTANCE = center->z;
+    s = RING_SCRATCH;
+    s->center.x = center->x + ((Vec3 *) &D_800A7D18)->x;
+    RING_Y = center->y + ((Vec3 *) &D_800A7D18)->y;
+    RING_Z = center->z + ((Vec3 *) &D_800A7D18)->z;
+    pushTranslateFarXYZ(s->center.x, RING_Y, RING_Z);
+    loadShiftedMatrix(D_8009C010);
+    popMatrix();
+    s->width = 0x140;
+    s->innerColor = 0x3A102430;
+    s->height = 0xE0;
+    s->outerColor = 0x3A000000;
+    sinCos(&sine, &cosine, func_8007A938((s16) (0x1BE6000 / s->distance)));
+    s->innerZ = -(s->inner * sine) >> 12;
+    s->innerRadius = s->inner * cosine >> 12;
+    s->outerRadius = s->outer * cosine >> 12;
+    s->outerZ = -(s->outer * sine) >> 12;
+    s->lastInner.vx = s->innerRadius;
+    s->lastInner.vy = 0;
+    s->lastOuter.vx = s->outerRadius;
+    s->lastOuter.vy = 0;
+    s->angle = 0;
+    prim = (POLY_G4 *) D_8009C08C;
+    for (i = 15; i >= 0; i--) {
+        s->angle += 0x10000000;
+        sinCos(&sine2, &cosine2, s->angle);
+        setRingPoint(&s->nextInner.vx, &s->nextInner.vy, sine2, cosine2, s->innerRadius);
+        setRingPoint(&s->nextOuter.vx, &s->nextOuter.vy, sine2, cosine2, s->outerRadius);
+        gte_ldvertex0(&s->lastInner, &s->innerZ);
+        gte_ldvertex1(&s->lastOuter, &s->outerZ);
+        gte_ldvertex2(&s->nextInner, &s->innerZ);
+        gte_rtpt();
+        *(s32 *) &s->lastInner = *(s32 *) &s->nextInner;
+        *(s32 *) &s->lastOuter = *(s32 *) &s->nextOuter;
+        gte_stsxy3c(s->corners);
+        gte_ldvertex0(&s->nextOuter, &s->outerZ);
+        gte_rtps();
+        gte_stsxy(&s->corners[3]);
+        rejectOffScreen(s->corners, s->width, s->height, continue)
+        w0 = *(s32 *) &s->corners[0];
+        w1 = *(s32 *) &s->corners[1];
+        w2 = *(s32 *) &s->corners[2];
+        w3 = *(s32 *) &s->corners[3];
+        *(s32 *) &prim->x0 = w0;
+        *(s32 *) &prim->x1 = w1;
+        *(s32 *) &prim->x2 = w2;
+        *(s32 *) &prim->x3 = w3;
+        w0 = s->innerColor;
+        w1 = s->outerColor;
+        *(s32 *) &prim->r0 = w0;
+        *(s32 *) &prim->r1 = w1;
+        *(s32 *) &prim->r2 = w0;
+        *(s32 *) &prim->r3 = w1;
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x84, prim, 8);
+        }
+        prim++;
+    }
+    mode = (DR_MODE *) prim;
+    D_8009C08C = (u8 *) (&mode->code[1]);
+    mode->code[0] = 0xE1000220;
+    {
+        u8 *ot = D_8009C058;
+        addPrimFast(ot + 0x84, mode, 1);
+    }
+}
 
 void func_801223F8(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     Obj4C *temp_v0;

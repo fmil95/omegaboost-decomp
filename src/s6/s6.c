@@ -3037,29 +3037,6 @@ void func_80132D4C(S6Wreck *obj) {
     }
 }
 
-static __inline__ s32 isFarOutOfView(s32 radius) {
-    s32 x, y, z;
-
-    z = D_8009C010->t[2] + radius;
-    if ((D_8009C084 >> 1) >= z) {
-        return 1;
-    }
-    y = D_8009C010->t[1] - radius;
-    if (y * -D_8009C084 + z * 0x70 < 0) {
-        return 1;
-    }
-    y += radius * 2;
-    if (y * D_8009C084 + z * 0x70 < 0) {
-        return 1;
-    }
-    x = D_8009C010->t[0] - radius;
-    if (x * -D_8009C084 + z * 0xA0 < 0) {
-        return 1;
-    }
-    x += radius * 2;
-    return x * D_8009C084 + z * 0xA0 < 0;
-}
-
 static __inline__ void drawPod(S6Wreck *obj, s32 i) {
     S6Pod *pod = &obj->pods[i];
 

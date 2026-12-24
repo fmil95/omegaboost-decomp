@@ -221,14 +221,14 @@ static __inline__ void pushShifted(s32 shift) {
 }
 
 /* pushTranslate for positions too far away for the 16-bit input of the GTE */
-#define pushTranslateFar(pos) \
+#define pushTranslateFarXYZ(x_, y_, z_) \
     { \
         s32 _a, _b, _zeros; \
         Matrix *_m = D_8009C010; \
 \
-        REL_X = (pos)->x - _m->t[0]; \
-        REL_Y = (pos)->y - _m->t[1]; \
-        REL_Z = (pos)->z - _m->t[2]; \
+        REL_X = (x_) - _m->t[0]; \
+        REL_Y = (y_) - _m->t[1]; \
+        REL_Z = (z_) - _m->t[2]; \
         _a = REL_X; \
         if (_a < 0) { \
             _a = -_a; \
@@ -249,6 +249,8 @@ static __inline__ void pushShifted(s32 shift) {
         gte_read(_zeros, 31); \
         pushShifted(getFarShift(_zeros)); \
     }
+
+#define pushTranslateFar(pos) pushTranslateFarXYZ((pos)->x, (pos)->y, (pos)->z)
 
 /* whether a sphere at the current matrix position is outside of the screen */
 
@@ -271,6 +273,29 @@ static __inline__ s32 isOutOfView(s32 radius) {
         return 1;
     }
     return (x + radius) * D_8009C084 + z * 0xA0 < 0;
+}
+
+static __inline__ s32 isFarOutOfView(s32 radius) {
+    s32 x, y, z;
+
+    z = D_8009C010->t[2] + radius;
+    if ((D_8009C084 >> 1) >= z) {
+        return 1;
+    }
+    y = D_8009C010->t[1] - radius;
+    if (y * -D_8009C084 + z * 0x70 < 0) {
+        return 1;
+    }
+    y += radius * 2;
+    if (y * D_8009C084 + z * 0x70 < 0) {
+        return 1;
+    }
+    x = D_8009C010->t[0] - radius;
+    if (x * -D_8009C084 + z * 0xA0 < 0) {
+        return 1;
+    }
+    x += radius * 2;
+    return x * D_8009C084 + z * 0xA0 < 0;
 }
 
 typedef struct {
