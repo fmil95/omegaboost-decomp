@@ -512,7 +512,8 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 stageFlags[0x14];
     /* 0x14 */ u8 rankFlags[0x14];
-    /* 0x28 */ u8 pad28[0x8];
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
     /* 0x30 */ s32 unk30;
     /* 0x34 */ s32 unk34;
     /* 0x38 */ s32 unk38;
