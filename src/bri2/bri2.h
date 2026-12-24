@@ -315,7 +315,6 @@ void *func_80122F08(void *arg0, s32 arg1);
 void func_80122F68(void);
 void func_80125B20(Crosshair *arg0);
 void func_80125C54(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 func_8012601C(void *arg0);
 void *func_801263F0(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8012648C(Obj18_3 *arg0);
 void func_801265DC(Obj18_3 *arg0);
@@ -510,5 +509,19 @@ typedef struct {
 void func_801226A4(Bri2Camera *obj);
 extern Image D_80120160;
 void func_80121AA0(Bri2Obj_801215FC *obj);
+typedef union {
+    s32 word;
+    s16 half;
+    u8 byte;
+} Bri2Scratch;
+typedef struct {
+    u32 tag;
+    u32 color;
+    s16 x0, y0;
+    s16 x1, y1;
+    s16 x2, y2;
+} TriF3; /* size 0x14 */
+void func_8012601C(OpeningFrame *arg0);
+void func_8012601C(OpeningFrame *arg0);
 
 #endif /* BRI2_H */
