@@ -2631,7 +2631,100 @@ void func_8012E190(S5Hive *obj) {
 
 RODATA("asm/s5/data", rodata_168C);
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012E948);
+void func_8012E948(S5Hive *obj) {
+    s32 i;
+
+    if (obj->unk74C > 0x1E) {
+        obj->isCrowded = 1;
+    } else {
+        obj->isCrowded = 0;
+    }
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0;
+        obj->swing = 0;
+        obj->step++;
+    case 1:
+        obj->motion.accel.z += 0x38E38;
+        obj->spin.accel.x += 0x6522C3;
+        for (i = 0; i < 6; i++) {
+            openPod(&obj->pods[i]);
+        }
+        if (obj->motion.pos.z > D_8009C064->unk3C + 0x4000) {
+            obj->timer = 0x1E;
+            obj->swing = 0;
+            obj->step++;
+        }
+        break;
+    case 2:
+        turnHive(obj, &D_8012168C, 0x28);
+        if (--obj->timer < 0) {
+            obj->timer = 0x2D;
+            obj->step++;
+        }
+        break;
+    case 3:
+        turnHive(obj, &D_8012168C, 0x28);
+        obj->motion.accel.z += getPull(D_8009C064->unk3C, obj->motion.pos.z, 0x14);
+        if (obj->isCrowded != 0) {
+            obj->step = 5;
+            obj->timer = 0xF;
+        }
+        if (--obj->timer < 0) {
+            obj->swing = 0;
+            obj->step++;
+        }
+        break;
+    case 4:
+        turnHive(obj, &D_8012168C, 0x28);
+        obj->motion.accel.z += getPull(D_8009C064->unk3C, obj->motion.pos.z, 0x14);
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            func_8012A7D0(obj, &obj->pods[((nextRandom() >> 0x10) * 6) >> 0x10].gun.center, 1);
+        }
+        swingPods(obj);
+        if (obj->isCrowded != 0) {
+            obj->step = 5;
+            obj->timer = 0x3C;
+        }
+        break;
+    case 5:
+        obj->spin.accel.x += 0x6522C3;
+        for (i = 0; i < 6; i++) {
+            openPod(&obj->pods[i]);
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0x18;
+            obj->step = 2;
+        }
+        break;
+    }
+    obj->motion.accel.x += getPull(0, obj->motion.pos.x, 0x14);
+    obj->motion.accel.y += getPull(0, obj->motion.pos.y, 0x14);
+    if (obj->maxHealth - obj->health >= 1501) {
+        obj->maxHealth = obj->health;
+        if (obj->health < 6000) {
+            if (obj->isAngry == 0) {
+                obj->mode = 4;
+                obj->isAngry = 1;
+            } else {
+                if (isEven(nextRandom() >> 0x10)) {
+                    obj->mode = 3;
+                } else {
+                    obj->mode = 4;
+                }
+            }
+        } else {
+            if (isEven(nextRandom() >> 0x10)) {
+                obj->mode = 3;
+            } else {
+                obj->mode = 1;
+            }
+        }
+        obj->step = 0;
+    }
+}
+
+RODATA("asm/s5/data", rodata_16B4);
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012F0D8);
 
