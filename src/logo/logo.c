@@ -127,13 +127,13 @@ void func_80120BA4(LogoLanguageMenu *menu) {
         menu->timer = 0x1E;
         func_800579BC(menu, D_801201E4);
     case 1:
-        if (isUpRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLup, 0x1E, 4)) {
             playSoundB(8, 0);
             menu->idle = 0x708;
             if (--menu->selected < 0) {
                 menu->selected = 4;
             }
-        } else if (isDownRepeated(0x1E, 4)) {
+        } else if (isPadRepeated(PADLdown, 0x1E, 4)) {
             playSoundB(8, 0);
             menu->idle = 0x708;
             if (++menu->selected >= 5) {

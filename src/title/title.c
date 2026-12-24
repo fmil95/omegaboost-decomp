@@ -156,7 +156,7 @@ void func_80122324(TitleRecordMenu *menu) {
         menu->timer = 0xF;
         func_8012EF88();
     case 1:
-        if (isLeftRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLleft, 0x1E, 4)) {
             if (menu->page > 0) {
                 for (i = 0; i < 5; i++) {
                     startLine(&menu->lines[i], 1, i * 6, -0x12C);
@@ -169,7 +169,7 @@ void func_80122324(TitleRecordMenu *menu) {
                 menu->selected = 2;
             }
         }
-        if (isRightRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLright, 0x1E, 4)) {
             if (menu->page <= 0) {
                 for (i = 0; i < 5; i++) {
                     startLine(&menu->lines[i], 2, i * 6, 0x3C);
@@ -350,7 +350,7 @@ void func_8012324C(TitleScreenPosition *menu) {
         menu->timer = 0xF;
         func_8012EF88();
     case 1:
-        if (isLeftRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLleft, 0x1E, 4)) {
             position = D_800A7E20.unk58 - 1;
             if (position >= -9) {
                 D_800A7E20.unk58 = position;
@@ -360,7 +360,7 @@ void func_8012324C(TitleScreenPosition *menu) {
             }
             func_80074C30();
         }
-        if (isRightRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLright, 0x1E, 4)) {
             position = D_800A7E20.unk58 + 1;
             if (position < 0xA) {
                 D_800A7E20.unk58 = position;
@@ -370,7 +370,7 @@ void func_8012324C(TitleScreenPosition *menu) {
             }
             func_80074C30();
         }
-        if (isUpRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLup, 0x1E, 4)) {
             position = D_800A7E20.unk5A - 1;
             if (position > 0) {
                 D_800A7E20.unk5A = position;
@@ -380,7 +380,7 @@ void func_8012324C(TitleScreenPosition *menu) {
             }
             func_80074C30();
         }
-        if (isDownRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLdown, 0x1E, 4)) {
             position = D_800A7E20.unk5A + 1;
             if (position < 0x14) {
                 D_800A7E20.unk5A = position;
@@ -435,10 +435,10 @@ void func_80123D10(void *menu) {
     func_8003D194(0xF0, 0x77);
     func_8003CAE0(D_801201D8, D_800A7E20.unk5A - 0xA);
     func_8003D410();
-    func_8012F4CC(0x8C, 0x79, isLeftRepeated(0x1E, 4) ? 0x48C9 : 0x2073, 2);
-    func_8012F4CC(0xB4, 0x79, isRightRepeated(0x1E, 4) ? 0x48C9 : 0x2073, 3);
-    func_8012F4CC(0xA0, 0x68, isUpRepeated(0x1E, 4) ? 0x48C9 : 0x2073, 0);
-    func_8012F4CC(0xA0, 0x8B, isDownRepeated(0x1E, 4) ? 0x48C9 : 0x2073, 1);
+    func_8012F4CC(0x8C, 0x79, isPadRepeated(PADLleft, 0x1E, 4) ? 0x48C9 : 0x2073, 2);
+    func_8012F4CC(0xB4, 0x79, isPadRepeated(PADLright, 0x1E, 4) ? 0x48C9 : 0x2073, 3);
+    func_8012F4CC(0xA0, 0x68, isPadRepeated(PADLup, 0x1E, 4) ? 0x48C9 : 0x2073, 0);
+    func_8012F4CC(0xA0, 0x8B, isPadRepeated(PADLdown, 0x1E, 4) ? 0x48C9 : 0x2073, 1);
     func_8012F8D0(1);
     func_8012F974(3);
     func_8012F974(0);
@@ -797,7 +797,7 @@ void func_80125830(TitleReplayList *list) {
         list->timer = 0xF;
         func_8012EF88();
     case 1:
-        if (isUpRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLup, 0x1E, 4)) {
             item = D_800A7D90.unk4[3] - 1;
             if (item >= 0) {
                 D_800A7D90.unk4[3] = item;
@@ -806,7 +806,7 @@ void func_80125830(TitleReplayList *list) {
                 func_8003D158();
             }
         }
-        if (isDownRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLdown, 0x1E, 4)) {
             item = D_800A7D90.unk4[3] + 1;
             if (item < 0x13) {
                 D_800A7D90.unk4[3] = item;
@@ -991,13 +991,13 @@ void func_80126610(TitleStageMenu *menu) {
         menu->timer = 0xF;
         func_8012EF88();
     case 1:
-        if (isUpRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLup, 0x1E, 4)) {
             if (--menu->selected < 0) {
                 menu->selected = 3;
             }
             playSound(0, 0);
         }
-        if (isDownRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLdown, 0x1E, 4)) {
             if (++menu->selected >= 4) {
                 menu->selected = 0;
             }
@@ -1327,7 +1327,7 @@ void func_80127704(TitleObj_801275D0 *page) {
         page->unk8 = 1;
         page->unkC = 0;
     case 1:
-        if (isLeftPressed()) {
+        if (isPadPressed(PADLleft)) {
             switch (page->unk0) {
             case 0:
                 if (D_800A7E20.unk30 != 0) {
@@ -1354,7 +1354,7 @@ void func_80127704(TitleObj_801275D0 *page) {
             }
             previousChoice(&page->choices[page->unk0]);
         }
-        if (isRightPressed()) {
+        if (isPadPressed(PADLright)) {
             switch (page->unk0) {
             case 0:
                 if (D_800A7E20.unk30 != 1) {
@@ -1388,13 +1388,13 @@ void func_80127704(TitleObj_801275D0 *page) {
             page->unk4 = 3;
             page->unk8 = 0;
         }
-        if (isUpRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLup, 0x1E, 4)) {
             playSound(0, 0);
             if (--page->unk0 < 0) {
                 page->unk0 = 3;
             }
         }
-        if (isDownRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLdown, 0x1E, 4)) {
             playSound(0, 0);
             if (++page->unk0 >= 4) {
                 page->unk0 = 0;
@@ -1480,25 +1480,25 @@ void func_80128064(TitleBody_8012745C *page) {
         page->unkC = 0;
         page->unk0 = 0;
     case 1:
-        if (isUpRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLup, 0x1E, 4)) {
             playSound(0, 0);
             if (--page->unk0 < 0) {
                 page->unk0 = 8;
             }
         }
-        if (isDownRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLdown, 0x1E, 4)) {
             playSound(0, 0);
             if (++page->unk0 >= 9) {
                 page->unk0 = 0;
             }
         }
-        if (isLeftRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLleft, 0x1E, 4)) {
             if (page->unk0 != 8) {
                 playSound(0, 1);
                 previousAction(&page->unk30[page->unk0]);
             }
         }
-        if (isRightRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLright, 0x1E, 4)) {
             if (page->unk0 != 8) {
                 playSound(0, 1);
                 nextAction(&page->unk30[page->unk0]);
@@ -1756,35 +1756,6 @@ INCLUDE_ASM("asm/title/nonmatchings/title", func_8012D2F0);
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_8012D640);
 
-static __inline__ s32 isStickTilted(PadState *pad, s32 buttons) {
-    if ((buttons & 0x8000) && pad->x < -0x40) {
-        return 1;
-    }
-    if ((buttons & 0x2000) && pad->x > 0x40) {
-        return 1;
-    }
-    if ((buttons & 0x1000) && pad->y < -0x40) {
-        return 1;
-    }
-    if ((buttons & 0x4000) && pad->y > 0x40) {
-        return 1;
-    }
-    return 0;
-}
-
-static __inline__ s32 isPadPressed(s32 buttons) {
-    switch (D_8009C590.type >> 4) {
-    case 4:
-        return ((D_8009C590.buttons[0] << 8 | D_8009C590.buttons[1]) & buttons) && !((D_8009C5A0.buttons[0] << 8 | D_8009C5A0.buttons[1]) & buttons);
-    case 7:
-        if (((D_8009C590.buttons[0] << 8 | D_8009C590.buttons[1]) & buttons) && !((D_8009C5A0.buttons[0] << 8 | D_8009C5A0.buttons[1]) & buttons)) {
-            return 1;
-        }
-        return isStickTilted(&D_8009C590, buttons) && !isStickTilted(&D_8009C5A0, buttons);
-    }
-    return 0;
-}
-
 static __inline__ void swapFrameBuffers(void) {
     FrameBuffer *frame;
     u8 *current = D_8009C058;
@@ -1850,14 +1821,14 @@ void func_8012D9E8(TitleMainMenu *menu) {
         }
         break;
     case 2:
-        if (isUpRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLup, 0x1E, 4)) {
             menu->selected--;
             playSound(0, 0);
             if (menu->selected < 0) {
                 menu->selected = 6;
             }
         }
-        if (isDownRepeated(0x1E, 4)) {
+        if (isPadRepeated(PADLdown, 0x1E, 4)) {
             menu->selected++;
             playSound(0, 0);
             if (menu->selected >= 7) {
@@ -3037,21 +3008,21 @@ static __inline__ s32 isPressed(s32 buttons) {
 s32 func_801327F8(NameEntry *entry) {
     s32 result = -3;
 
-    if (isUpRepeated(0x1E, 4)) {
+    if (isPadRepeated(PADLup, 0x1E, 4)) {
         playSound(0, 0);
         entry->letters[entry->cursor].letter = func_801334E8(entry->letters[entry->cursor].letter);
     }
-    if (isDownRepeated(0x1E, 4)) {
+    if (isPadRepeated(PADLdown, 0x1E, 4)) {
         playSound(0, 0);
         entry->letters[entry->cursor].letter = func_8013355C(entry->letters[entry->cursor].letter);
     }
-    if (isLeftRepeated(0x1E, 4)) {
+    if (isPadRepeated(PADLleft, 0x1E, 4)) {
         playSound(0, 0);
         if (entry->cursor > 0) {
             entry->cursor--;
         }
     }
-    if (isRightRepeated(0x1E, 4)) {
+    if (isPadRepeated(PADLright, 0x1E, 4)) {
         playSound(0, 0);
         if (entry->cursor < entry->length - 1) {
             entry->cursor++;
