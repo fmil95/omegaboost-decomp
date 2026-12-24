@@ -146,10 +146,15 @@ extern Vec3 D_80121650;
 s32 func_80122290(void *arg0);
 void func_80122FCC(U9Tank *obj);
 void func_80123854();
-void func_8012460C();
 void func_800735E0();
 void func_80064F04();
 void func_8005C0A4();
 extern u8 D_80121680[];
+void func_8012460C(U9Tank *obj);
+void func_80067358();
+void func_8005E3F4();
+void func_8003B7D8();
+extern u8 D_80016174[];
+extern u8 D_801216B8[];
 
 #endif /* U9_H */

@@ -599,7 +599,127 @@ void func_80122FCC(U9Tank *obj) {
 
 INCLUDE_ASM("asm/u9/nonmatchings/u9", func_80123854);
 
-INCLUDE_ASM("asm/u9/nonmatchings/u9", func_8012460C);
+static __inline__ void clearFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 0;
+}
+
+static __inline__ void clearFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 0;
+}
+
+static __inline__ void setFocus(Vec3 *pos) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk8 = pos;
+    p->unkC = 0;
+}
+
+static __inline__ void setBody(U9Tank *obj, s32 model, s32 frames) {
+    func_80067358(&obj->anim, D_8009C03C + model, frames);
+    obj->animTimer = frames;
+}
+
+static __inline__ s32 randomSpread(void) {
+    return (nextRandom() >> 0x16) - 0x200;
+}
+
+static __inline__ s32 randomShake(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x7E7 - 0x3F35BA7;
+}
+
+static __inline__ void moveTilt(U9Tank *obj, s32 factor) {
+    obj->pitch.speed += obj->pitch.accel;
+    obj->pitch.speed -= scaleFixed(obj->pitch.speed, factor);
+    obj->pitch.value += obj->pitch.speed;
+    obj->pitch.accel = 0;
+}
+
+void func_8012460C(U9Tank *obj) {
+    Vec3 pos;
+    Vec3 shake;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x1E;
+        obj->step = 1;
+        if (obj->anim.start == D_8009C03C + 0xC844) {
+            setBody(obj, 0xC31C, 0xB);
+        }
+    case 1:
+        if (--obj->timer < 0) {
+            obj->timer = 0x78;
+            obj->step++;
+            setFocus(&obj->motion.pos);
+        }
+        break;
+    case 2:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            pos.x = randomSpread();
+            pos.y = randomSpread();
+            pos.z = randomSpread() + D_8009C030->unk4C;
+            pos.x += obj->motion.pos.x;
+            pos.y += obj->motion.pos.y;
+            pos.z += obj->motion.pos.z;
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            func_80064F04(obj, &pos, D_80016174, 0x1A);
+            shake.x = randomShake();
+            shake.y = randomShake();
+            shake.z = randomShake();
+            obj->spin.accel.x += shake.x;
+            obj->spin.accel.y += shake.y;
+            obj->spin.accel.z += shake.z;
+        }
+        if (--obj->timer < 0) {
+            func_8005E3F4(obj, &obj->motion.pos, D_801216B8);
+            playSoundB(2, 6);
+            obj->timer = 0x3C;
+            obj->visible = 0;
+            obj->step++;
+        }
+        break;
+    case 3:
+        if (--obj->timer < 0) {
+            func_8003B7D8(obj->node);
+            clearFlag0();
+            clearFlag1();
+            setFocus(NULL);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    obj->pitch.accel += getTurn(0, obj->pitch.value, 0x199);
+    moveTilt(obj, 0x4CC);
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x28);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
+    updateMotion(&obj->motion, 0xCC);
+    {
+        s32 scroll = D_8009C030->unk4C;
+
+        obj->motion.pos.z += scroll;
+    }
+    obj->spin.speed.x += obj->spin.accel.x;
+    obj->spin.speed.y += obj->spin.accel.y;
+    obj->spin.speed.z += obj->spin.accel.z;
+    shake.x = scaleFixed(obj->spin.speed.x, 0x4CC);
+    shake.y = scaleFixed(obj->spin.speed.y, 0x4CC);
+    shake.z = scaleFixed(obj->spin.speed.z, 0x4CC);
+    obj->spin.speed.x -= shake.x;
+    obj->spin.speed.y -= shake.y;
+    obj->spin.speed.z -= shake.z;
+    obj->spin.pos.x += obj->spin.speed.x;
+    obj->spin.pos.y += obj->spin.speed.y;
+    obj->spin.pos.z += obj->spin.speed.z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+}
 
 void func_80124DE0(void) {
 }
