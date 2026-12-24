@@ -662,7 +662,6 @@ void func_8012B170();
 void func_8012BB78();
 void func_8012D2F0(s32 arg0, s32 arg1, void *arg2);
 void func_8012D640();
-void func_8012D9E8();
 void func_8012E61C(TitleObj_8012E61C *arg0);
 void func_8012E9BC();
 void func_8012EE4C(TitleObj_8012E61C *arg0);
@@ -1075,5 +1074,26 @@ typedef struct {
 } TitleScreenPosition;
 void func_8012324C(TitleScreenPosition *menu);
 void func_80074C30();
+/* main menu of the title screen */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 state;
+    /* 0x08 */ s32 timer;
+    /* 0x0C */ s32 selected;
+    /* 0x10 */ s32 codeStep; /* buttons of the secret code pressed so far */
+    /* 0x14 */ s32 isLeft;
+} TitleMainMenu;
+/* what is drawn in one frame */
+typedef struct {
+    /* 0x00000 */ u8 pad0[0x70];
+    /* 0x00070 */ u_long frontOt[8];
+    /* 0x00090 */ u_long ot[0x400];
+    /* 0x01090 */ u8 primitives[0x30000];
+} FrameBuffer; /* size 0x31090 */
+extern FrameBuffer D_800A7F28[2];
+extern s32 D_800A7DA8;
+extern s32 D_80138134[];
+void func_8008AE1C(s16 bank, s16 volume);
+void func_8012D9E8(TitleMainMenu *menu);
 
 #endif /* TITLE_H */

@@ -1756,7 +1756,188 @@ INCLUDE_ASM("asm/title/nonmatchings/title", func_8012D2F0);
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_8012D640);
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_8012D9E8);
+static __inline__ s32 isStickTilted(PadState *pad, s32 buttons) {
+    if ((buttons & 0x8000) && pad->x < -0x40) {
+        return 1;
+    }
+    if ((buttons & 0x2000) && pad->x > 0x40) {
+        return 1;
+    }
+    if ((buttons & 0x1000) && pad->y < -0x40) {
+        return 1;
+    }
+    if ((buttons & 0x4000) && pad->y > 0x40) {
+        return 1;
+    }
+    return 0;
+}
+
+static __inline__ s32 isPadPressed(s32 buttons) {
+    switch (D_8009C590.type >> 4) {
+    case 4:
+        return ((D_8009C590.buttons[0] << 8 | D_8009C590.buttons[1]) & buttons) && !((D_8009C5A0.buttons[0] << 8 | D_8009C5A0.buttons[1]) & buttons);
+    case 7:
+        if (((D_8009C590.buttons[0] << 8 | D_8009C590.buttons[1]) & buttons) && !((D_8009C5A0.buttons[0] << 8 | D_8009C5A0.buttons[1]) & buttons)) {
+            return 1;
+        }
+        return isStickTilted(&D_8009C590, buttons) && !isStickTilted(&D_8009C5A0, buttons);
+    }
+    return 0;
+}
+
+static __inline__ void swapFrameBuffers(void) {
+    FrameBuffer *frame;
+    u8 *current = D_8009C058;
+
+    frame = &D_800A7F28[0];
+    if (current == (u8 *) frame) {
+        frame++;
+    }
+    D_8009C058 = (u8 *) frame;
+    ClearOTagR(frame->frontOt, 8);
+    ClearOTagR(frame->ot, 0x400);
+    D_8009C08C = frame->primitives;
+}
+
+static __inline__ void setCdVolume(s32 volume) {
+    DslATV mix;
+
+    mix.val0 = volume;
+    mix.val1 = 0;
+    mix.val2 = volume;
+    mix.val3 = 0;
+    DsMix(&mix);
+}
+
+static __inline__ void setVolumeB(s32 level) {
+    s16 volume = level;
+
+    if (volume >= 0x80) {
+        volume = 0x7F;
+    }
+    func_8008AE1C(D_800A7C20.bankB, volume);
+}
+
+static __inline__ void setVolume(s32 level) {
+    s16 volume = level;
+
+    if (volume >= 0x80) {
+        volume = 0x7F;
+    }
+    func_8008AE1C(D_800A7C20.bank, volume);
+}
+
+void func_8012D9E8(TitleMainMenu *menu) {
+    if (isPadPressed(0xF00F)) {
+        if (isPadPressed(D_80138134[menu->codeStep])) {
+            if (++menu->codeStep == 0xD) {
+                playSound(0, 0xC);
+                D_800A7DA8 = 1;
+                menu->codeStep = 0;
+            }
+        } else {
+            menu->codeStep = 0;
+        }
+    }
+    switch (menu->state) {
+    case 0:
+        func_8012EF88();
+        menu->state++;
+        menu->timer = 0xF;
+    case 1:
+        if (--menu->timer < 0) {
+            menu->state++;
+        }
+        break;
+    case 2:
+        if (isUpRepeated(0x1E, 4)) {
+            menu->selected--;
+            playSound(0, 0);
+            if (menu->selected < 0) {
+                menu->selected = 6;
+            }
+        }
+        if (isDownRepeated(0x1E, 4)) {
+            menu->selected++;
+            playSound(0, 0);
+            if (menu->selected >= 7) {
+                menu->selected = 0;
+            }
+        }
+        if (D_800A7D90.unk4[5] != 0) {
+            if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 8) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 8) && D_800A7D90.unk4[2] == 0) {
+                D_800A7D90.unk4[2] = 1;
+                playSound(0, 1);
+            }
+            if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 4) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 4) && D_800A7D90.unk4[2] == 1) {
+                D_800A7D90.unk4[2] = 0;
+                playSound(0, 1);
+            }
+        }
+        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+            func_8012EFB4();
+            playSound(0, 1);
+            menu->timer = 0xF;
+            menu->state++;
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+            func_8012EFB4();
+            playSound(0, 3);
+            menu->timer = 0xF;
+            menu->state = 0x64;
+            menu->isLeft = 1;
+        }
+        break;
+    case 3:
+        if (--menu->timer < 0) {
+            switch (menu->selected) {
+            case 0:
+                setNextMode(8);
+                menu->state++;
+                setMainStep(1, 7);
+                break;
+            case 1:
+                setNextMode(0xB);
+                menu->state++;
+                setMainStep(1, 7);
+                break;
+            case 2:
+                func_8012EFE0(3);
+                menu->state++;
+                break;
+            case 3:
+                func_8012EFE0(2);
+                break;
+            case 4:
+                SetGeomScreen(D_8009C084);
+                swapFrameBuffers();
+                func_80131764();
+                setCdVolume(D_800A7E20.musicVolume);
+                setVolumeB(D_800A7E20.soundVolume);
+                setVolume(D_800A7E20.soundVolume);
+                func_80074C30();
+                menu->state = 0;
+                break;
+            case 5:
+                func_8012EFE0(7);
+                break;
+            case 6:
+                func_8012EFE0(5);
+                break;
+            }
+        }
+        break;
+    case 4:
+        break;
+    case 0x64:
+        if (--menu->timer < 0) {
+            menu->unk0 = 0;
+            menu->state = 0;
+        }
+        break;
+    }
+}
+
+RODATA("asm/title/data", rodata_F18);
 
 void func_8012E61C(TitleObj_8012E61C *arg0) {
     D_8009C024 = D_8009C024 * 0x5D588B65 + 1;

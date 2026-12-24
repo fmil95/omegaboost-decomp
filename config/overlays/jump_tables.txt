@@ -29,3 +29,4 @@ bri2 0x1124 0x1138   # func_801289C4
 title 0x118 0x12c   # func_80122324
 logo 0x208 0x21c   # func_80120BA4
 title 0xb88 0xbc4   # func_80128064
+title 0xefc 0xf18   # func_8012D9E8
