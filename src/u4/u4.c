@@ -370,11 +370,11 @@ void func_801229CC(void *arg0) {
     obj->unk90 = 0;
     func_8003B7A8(&obj->node, (s32) center, 0x1800);
     obj->unkA4 = 1;
-    obj->unkA8 = 0;
-    obj->unkAC = 0;
+    obj->step = 0;
+    obj->timer = 0;
     obj->unkB0 = 0;
     obj->unkB4 = 1;
-    obj->unkB8 = 1;
+    obj->visible = 1;
     obj->unkBC = 0;
     obj->unkC0 = 0;
     obj->unkC4 = 0;
@@ -388,9 +388,9 @@ void func_801229CC(void *arg0) {
         pos = &obj->links[i].pos;
         rot = getLinkRot(&obj->links[i]);
     }
-    obj->unkCC = 0;
-    obj->unkD0 = 0;
-    obj->unkD4 = 0;
+    obj->target.x = 0;
+    obj->target.y = 0;
+    obj->target.z = 0;
     setFlag1();
     func_801229B0();
 }
@@ -530,7 +530,106 @@ void func_80123D7C(U4Glider *obj) {
 
 INCLUDE_ASM("asm/u4/nonmatchings/u4", func_801242C8);
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80124C78);
+static __inline__ void pushWorm(U4Worm *obj, s32 strength) {
+    Vec3 dir;
+
+    func_8007897C(&dir, strength, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+}
+
+static __inline__ void removeLink(U4Link *link) {
+    func_8003B7D8(&link->node);
+}
+
+static __inline__ void removeWormNodes(U4Worm *obj) {
+    Obj14 *view;
+    s32 i;
+
+    func_8003B7D8(&obj->node);
+    for (i = 0; i < 7; i++) {
+        removeLink(&obj->links[i]);
+    }
+    view = &D_800A7DC0;
+    view->unk10 = 0;
+    view->unk4 &= ~2;
+}
+
+void func_80124C78(U4Worm *obj) {
+    Vec3 dir;
+    Vec3 turn;
+    Vec3 step;
+
+    switch (obj->step) {
+    case 0:
+        playSound(3, 0);
+        obj->step++;
+        /* fallthrough */
+    case 1:
+        obj->spin.accel.x += -0x6522C3;
+        if (obj->motion.pos.y > 0) {
+            playAnim((U4Swooper *) obj);
+        }
+        obj->spin.accel.y += getTurn(getSwooperHeading((U4Swooper *) obj), obj->spin.pos.y, 0x14);
+        func_8007897C(&dir, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x51);
+        if (obj->motion.pos.y > 0x2000) {
+            obj->timer = 0x3C;
+            obj->target.x = obj->motion.pos.x;
+            obj->target.y = obj->motion.pos.y;
+            obj->target.z = obj->motion.pos.z;
+            obj->step++;
+        }
+        break;
+    case 2:
+        func_80078A9C(&turn, &obj->motion.pos, &obj->target);
+        obj->spin.accel.x += getTurn(turn.x, obj->spin.pos.x, 0x28);
+        obj->spin.accel.y += getTurn(turn.y, obj->spin.pos.y, 0x28);
+        obj->spin.accel.z += 0x50E89C;
+        func_8007897C(&step, 0x16C1, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += step.x;
+        obj->motion.accel.y += step.y;
+        obj->motion.accel.z += step.z;
+        playAnim((U4Swooper *) obj);
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->step++;
+            playSound(3, 3);
+        }
+        break;
+    case 3:
+        obj->spin.accel.x += getTurn(0x40000000, obj->spin.pos.x, 0x28);
+        rewindAnim((U4Swooper *) obj);
+        if (--obj->timer < 0) {
+            obj->step++;
+        }
+        break;
+    case 4:
+        obj->spin.accel.x += getTurn(0x40000000, obj->spin.pos.x, 0x28);
+        obj->spin.accel.z += 0x50E89C;
+        pushWorm(obj, 0x2AAAA);
+        if (obj->motion.pos.y < -0xA000) {
+            obj->visible = 0;
+            removeWormNodes(obj);
+            obj->step++;
+        }
+        break;
+    case 5:
+        break;
+    }
+    if (func_801229BC() <= 0 && obj->unkC0 == 0) {
+        func_80034104(D_8009C064);
+        obj->unkC0 = 1;
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
+
+RODATA("asm/u4/data", rodata_838);
 
 static __inline__ void drawLink(U4Link *link) {
     if (link->tip.y < 0) {
@@ -549,7 +648,7 @@ static __inline__ void drawLink(U4Link *link) {
 void func_80125434(U4Worm *obj) {
     s32 i;
 
-    if (obj->unkB8 != 0) {
+    if (obj->visible != 0) {
         if (obj->motion.pos.y >= 0) {
             pushTranslateFar(&obj->motion.pos);
             if (!isOutOfView(0x1000)) {
