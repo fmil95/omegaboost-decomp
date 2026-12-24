@@ -441,7 +441,75 @@ void func_80121CEC(PackedFrame *frame, u16 *dst) {
     }
 }
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80121F74);
+/* a speed of -0x8000 means that it does not move */
+#define moveCredit(p) \
+    if ((u16) (p)->speed.vy != 0x8000) { \
+        (p)->pos.vx += (p)->speed.vx; \
+        (p)->pos.vy += (p)->speed.vy; \
+    }
+
+/* moves a credit and draws it */
+s32 func_80121F74(CreditTask *obj) {
+    Credit *p = &obj->credit;
+    CreditShape *s = &p->shape;
+    POLY_FT4 *prim = (POLY_FT4 *) D_8009C08C;
+    s32 x;
+    s32 y;
+    u8 *ot;
+
+    switch (obj->credit.state) {
+    case 1:
+        if (obj->credit.pos.vy < obj->credit.middle.vy) {
+            if (obj->credit.wait == -1) {
+                obj->credit.state = 3;
+            } else {
+                obj->credit.state = 2;
+            }
+        }
+        moveCredit(p);
+        break;
+    case 2:
+        if (obj->credit.wait != -2 && obj->credit.wait-- < 0) {
+            obj->credit.state = 3;
+        }
+        break;
+    case 3:
+        if (obj->credit.pos.vy < obj->credit.end.vy) {
+            obj->isActive = 0;
+        }
+        moveCredit(&obj->credit);
+        break;
+    }
+    x = p->pos.vx - p->start.vx;
+    y = p->pos.vy - p->start.vy;
+    setlen(prim, 9);
+    prim->code = 0x2C;
+    prim->r0 = s->color.r;
+    prim->g0 = s->color.g;
+    prim->b0 = s->color.b;
+    prim->x0 = s->pos[0].vx + x;
+    prim->y0 = s->pos[0].vy + y;
+    prim->x1 = s->pos[1].vx + x;
+    prim->y1 = s->pos[1].vy + y;
+    prim->x2 = s->pos[2].vx + x;
+    prim->y2 = s->pos[2].vy + y;
+    prim->x3 = s->pos[3].vx + x;
+    prim->y3 = s->pos[3].vy + y;
+    prim->u0 = s->tex[0].u;
+    prim->v0 = s->tex[0].v;
+    prim->u1 = s->tex[1].u;
+    prim->v1 = s->tex[1].v;
+    prim->u2 = s->tex[2].u;
+    prim->v2 = s->tex[2].v;
+    prim->u3 = s->tex[3].u;
+    prim->v3 = s->tex[3].v;
+    prim->clut = s->tex[0].attr;
+    prim->tpage = s->tex[1].attr;
+    ot = D_8009C058;
+    addPrimFast(ot + 0x74, prim, 9);
+    D_8009C08C = (u8 *) (prim + 1);
+    return 1;
+}
 
 void func_80122208(CreditTask *obj) {
     Credit *p = &obj->credit;

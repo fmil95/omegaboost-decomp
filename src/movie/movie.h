@@ -283,5 +283,6 @@ typedef struct {
 } PackedFrame;
 extern u32 D_80122CD8[][64]; /* AC codes by leading zeros and the 6 bits after them: length << 26 | code */
 void func_80121CEC(PackedFrame *frame, u16 *dst);
+s32 func_80121F74(CreditTask *obj);
 
 #endif /* MOVIE_H */
