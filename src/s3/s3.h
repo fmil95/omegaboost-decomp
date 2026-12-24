@@ -584,16 +584,23 @@ typedef struct {
     /* 0x000 */ u8 pad0[0x14];
     /* 0x014 */ Motion motion;
     /* 0x038 */ Motion spin;
-    /* 0x05C */ u8 pad5C[0x110];
+    /* 0x05C */ u8 pad5C[0x68];
+    /* 0x0C4 */ Lock locks[2];
+    /* 0x144 */ u8 pad144[0x28];
     /* 0x16C */ s32 smoke;
-    /* 0x170 */ u8 pad170[0xC];
+    /* 0x170 */ s32 damage; /* 0 = working */
+    /* 0x174 */ s32 damageTimer;
+    /* 0x178 */ u8 pad178[0x4];
     /* 0x17C */ s32 state;
-    /* 0x180 */ u8 pad180[0x8];
+    /* 0x180 */ u8 pad180[0x4];
+    /* 0x184 */ s32 health;
     /* 0x188 */ s32 broken;
 } S3Engine; /* size 0x18C */
 
 typedef struct {
-    /* 0x000 */ u8 pad0[0x384];
+    /* 0x000 */ u8 pad0[0x1D4];
+    /* 0x1D4 */ Lock locks[6];
+    /* 0x354 */ u8 pad354[0x30];
     /* 0x384 */ s32 state;
     /* 0x388 */ s32 timer;
     /* 0x38C */ u8 pad38C[0x4];
@@ -603,7 +610,7 @@ typedef struct {
 } S3Arm; /* size 0x3A4 */
 
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x168];
+    /* 0x0000 */ Vec3 hull[30]; /* where it can explode */
     /* 0x0168 */ Vec3 points[13];
     /* 0x0204 */ Vec3 ports[26]; /* where the missiles come out */
     /* 0x033C */ u8 pad33C[0x54];
@@ -725,5 +732,9 @@ extern u8 D_80120D1C[];
 void func_8012A34C();
 void func_801327E0(S3Carrier *obj);
 void func_80131530(S3Carrier *obj);
+void func_8013333C(S3Carrier *obj);
+extern u8 D_80121C24[];
+extern u8 D_80121E2C[];
+extern u8 D_80121E44[];
 
 #endif /* S3_H */

@@ -1988,7 +1988,158 @@ void func_801327E0(S3Carrier *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8013333C);
+static __inline__ void clearFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 0;
+}
+
+static __inline__ void setFocus(Vec3 *pos) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk8 = pos;
+    p->unkC = 0;
+}
+
+static __inline__ void shakePad(s32 frames, s32 power) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        Obj_8010A100 *pad = &D_8010A100;
+
+        pad->unk8[1] = frames;
+        pad->active[1] = power;
+    }
+}
+
+static __inline__ void dropEngine(S3Engine *engine) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        unlock(&engine->locks[i]);
+    }
+    func_8005E70C(engine->smoke, engine, &engine->motion.pos, &engine->spin.pos, 0x78);
+}
+
+static __inline__ void unlockArm(S3Arm *arm) {
+    s32 i;
+
+    for (i = 0; i < 6; i++) {
+        unlock(&arm->locks[i]);
+    }
+}
+
+/* an explosion somewhere on the hull */
+static __inline__ void explodeHull(S3Carrier *obj) {
+    s32 i = (s32) ((nextRandom() >> 0x10) * 0x1E) >> 0x10;
+
+    func_80064F04(obj, &obj->hull[i], (s32) D_80015A24, 0x34);
+    playSoundCycleB(&obj->hull[i], 2, 3);
+    func_8005C0A4(obj, &obj->hull[i], D_80121C24);
+}
+
+void func_8013333C(S3Carrier *obj) {
+    Vec3 push;
+    Vec3 dive;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x5A;
+        obj->step++;
+        /* fallthrough */
+    case 1:
+        pushCarrier(obj, push, 0xB60B);
+        obj->spin.accel.x += getTurn(0x15555555, obj->spin.pos.x, 4);
+        obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            explodeHull(obj);
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0xF0;
+            obj->step++;
+            clearFlag1();
+        }
+        break;
+    case 2:
+        pushCarrier(obj, dive, 0x2AAAA);
+        obj->spin.accel.x += getTurn(0x2AAAAAAA, obj->spin.pos.x, 0x14);
+        obj->spin.accel.z += 0x143A27;
+        if (((nextRandom() >> 0x10) & 0x1F) == 0) {
+            S3Engine *engine = &obj->engines[0];
+
+            if (!(obj->engines[0].damage >= 1 && obj->engines[0].damage <= 2)) {
+                obj->engines[0].broken = 1;
+                obj->engines[0].health = 0;
+                obj->engines[0].damage = 1;
+                obj->engines[0].damageTimer = 0;
+                dropEngine(engine);
+            }
+        }
+        if (((nextRandom() >> 0x10) & 0x1F) == 0) {
+            S3Engine *engine = &obj->engines[1];
+
+            if (!(obj->engines[1].damage >= 1 && obj->engines[1].damage <= 2)) {
+                obj->engines[1].broken = 1;
+                obj->engines[1].health = 0;
+                obj->engines[1].damage = 1;
+                obj->engines[1].damageTimer = 0;
+                dropEngine(engine);
+            }
+        }
+        if (((nextRandom() >> 0x10) & 0x1F) == 0) {
+            S3Arm *arm = &obj->leftArm;
+
+            if (!(obj->leftArm.state >= 2 && obj->leftArm.state <= 3)) {
+                obj->leftArm.broken = 1;
+                obj->leftArm.health = 0;
+                obj->leftArm.state = 2;
+                obj->leftArm.timer = 0;
+                unlockArm(arm);
+            }
+        }
+        if (((nextRandom() >> 0x10) & 0x1F) == 0) {
+            S3Arm *arm = &obj->rightArm;
+
+            if (!(obj->rightArm.state >= 2 && obj->rightArm.state <= 3)) {
+                obj->rightArm.broken = 1;
+                obj->rightArm.health = 0;
+                obj->rightArm.state = 2;
+                obj->rightArm.timer = 0;
+                unlockArm(arm);
+            }
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            explodeHull(obj);
+        }
+        if (--obj->timer < 0) {
+            func_8005E3F4(obj, &obj->motion.pos, D_80121E2C);
+            func_800733D0(obj, &obj->motion.pos, (s32) D_80121E44);
+            obj->timer = 0x1E;
+            obj->step++;
+            setFocus(&obj->motion.pos);
+        }
+        break;
+    case 3:
+        if (--obj->timer < 0) {
+            playSoundB(2, 6);
+            shakePad(0x3C, 0x40);
+            obj->visible = 0;
+            obj->timer = 0x5A;
+            obj->step++;
+        }
+        break;
+    case 4:
+        if (--obj->timer < 0) {
+            setFocus(NULL);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
+
+RODATA("asm/s3/data", rodata_1E68);
 
 static __inline__ s32 isFiring(S3BeamGun *beam) {
     if (beam->broken != 0) {

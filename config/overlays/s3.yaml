@@ -56,6 +56,8 @@ segments:
       - [0x0, rodata, rodata]
       - [0x1E14, .rodata, s3]
       - { start: 0x1E2C, type: rodata, name: rodata_1E2C, linker_entry: False }
+      - [0x1E54, .rodata, s3]
+      - { start: 0x1E68, type: rodata, name: rodata_1E68, linker_entry: False }
       - [0x2DC8, c, s3]
       - [0x177C8, data, data]
   - [0x17884]
