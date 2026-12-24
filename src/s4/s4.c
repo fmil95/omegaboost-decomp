@@ -3136,7 +3136,247 @@ void func_80131DD8(void *arg0) {
     popMatrix();
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801320EC);
+static __inline__ void startVoice(S4Voice *voice, Vec3 *pos, s32 sound, s16 variant) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    voice->id = playSoundDir(sound, variant, dir & 0xFFFF, dir >> 0x10);
+    if (voice->id >= 0) {
+        voice->time = 0;
+    }
+}
+
+static __inline__ void setGlowKind(Glow *glow, s32 kind) {
+    glow->unk18 = kind;
+}
+
+static __inline__ void setFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 1;
+}
+
+#define zeroVec(v) \
+    { \
+        (v).x = 0; \
+        (v).y = 0; \
+        (v).z = 0; \
+    }
+
+#define copyVec(out, v) \
+    { \
+        (out).x = (v).x; \
+        (out).y = (v).y; \
+        (out).z = (v).z; \
+    }
+
+#define startMotion(m, from) \
+    { \
+        zeroVec((m).accel) \
+        zeroVec((m).speed) \
+        copyVec((m).pos, from) \
+    }
+
+#define zeroMotion(m) \
+    { \
+        zeroVec((m).accel) \
+        zeroVec((m).speed) \
+        zeroVec((m).pos) \
+    }
+
+#define identityMatrix(mat) \
+    { \
+        *(s32 *) &(mat) = 0x1000; \
+        (mat).m[1] = 0; \
+        (mat).m[2] = 0x1000; \
+        (mat).m[3] = 0; \
+        (mat).m[4] = 0x1000; \
+        (mat).t[0] = 0; \
+        (mat).t[1] = 0; \
+        (mat).t[2] = 0; \
+    }
+
+#define startLock(lock, at, radius, kind, obj) \
+    { \
+        (lock).type = 4; \
+        (lock).unk1 = 0; \
+        (lock).unk2 = 0; \
+        (lock).unk3 = 0; \
+        (lock).unkC = 0; \
+        (lock).pos = (at); \
+        (lock).size = (radius); \
+        (lock).unk18 = -0x424; \
+        (lock).unk1C = (kind); \
+        (lock).owner = (obj); \
+        (lock).unk28 = 0; \
+        (lock).unk24 = 0; \
+        (lock).unk2C = 0; \
+        (lock).unk30 = 0; \
+        (lock).unk38 = 1; \
+        (lock).unk3C = 1; \
+    }
+
+#define startArm(arm, shape, from, life, obj) \
+    { \
+        (arm).model = (shape); \
+        startMotion((arm).motion, from) \
+        zeroMotion((arm).spin) \
+        identityMatrix((arm).matrix) \
+        zeroVec((arm).muzzle) \
+        startLock((arm).lock, &(arm).muzzle, 0xC800, 3, obj) \
+        (arm).health = (life); \
+        (arm).firing = 0; \
+    }
+
+#define startFrame(frame, from) \
+    { \
+        startMotion((frame).motion, from) \
+        zeroMotion((frame).spin) \
+        identityMatrix((frame).matrix) \
+    }
+
+#define placeFrame(frame, from, angle) \
+    { \
+        startMotion((frame).motion, from) \
+        startMotion((frame).spin, angle) \
+    }
+
+static __inline__ void setupHead(S4Head *head, S4Boss *owner) {
+    s32 i;
+
+    for (i = 0; i < 1; i++) {
+        setupGlow(&head->glows[i], &head->points[i], D_80122644[i], 0);
+        setGlowKind(&head->glows[i], 0);
+    }
+    for (i = 0; i < 1; i++) {
+        setupLock(&head->locks[i], &head->lockPoints[i], 0xC800, 3, (s32) owner);
+    }
+    head->unk118 = 1;
+    zeroVec(head->unk11C)
+    head->turn.x = 0;
+    head->turn.y = 0;
+    zeroVec(head->unk144)
+    head->unk134 = 0;
+    head->unk138 = 0;
+    head->unk13C = 0;
+    head->unk140 = 0;
+    head->turn.z = head->frame.spin.pos.y;
+}
+
+static __inline__ void setupTail(S4Tail *tail, S4Boss *owner) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        setupGlow(&tail->glows[i], &tail->points[i], D_80122668[i], 0);
+        setGlowKind(&tail->glows[i], 0);
+    }
+    for (i = 0; i < 4; i++) {
+        setupLock(&tail->locks[i], &tail->lockPoints[i], 0xC800, 3, (s32) owner);
+    }
+    tail->firing = 0;
+    tail->unk240 = 0;
+}
+
+/* one word of the work matrix */
+#define WORK_WORD(offset) (((Vec3 *) (0x1F800340 + (offset)))->x)
+
+#define placeWork(at, angle) \
+    { \
+        *(s32 *) WORK_MATRIX = 0x1000; \
+        WORK_WORD(0x4) = 0; \
+        WORK_WORD(0x8) = 0x1000; \
+        WORK_WORD(0xC) = 0; \
+        WORK_WORD(0x10) = 0x1000; \
+        WORK_WORD(0x14) = (at).x; \
+        WORK_WORD(0x18) = (at).y; \
+        WORK_WORD(0x1C) = (at).z; \
+        func_80078014(WORK_ROTATION, &(angle)); \
+        func_80077CE0(WORK_MATRIX, WORK_ROTATION); \
+    }
+
+s32 func_801320EC(void *arg0) {
+    Vec3 pos;
+    S4Boss *obj = func_8007A198(arg0, sizeof(S4Boss), func_80132E30, func_80138DD8, func_80139E88);
+    s32 i;
+    S4Head *head;
+    Vec3 *from;
+
+    startMotion(obj->motion, D_80122958)
+    obj->motion.pos.x += D_8009C064->unk34;
+    obj->motion.pos.z += D_8009C064->unk3C;
+    D_8013BE30 = obj;
+    zeroMotion(obj->spin)
+    zeroVec(obj->sway)
+    func_8003B7A8(&obj->node, (s32) &obj->lockPoints[3], 0x4800);
+    startArm(obj->arms[0], D_8009C03C + 0xEE14, obj->motion.pos, 7, obj)
+    startArm(obj->arms[1], D_8009C03C + 0xF000, obj->motion.pos, 8, obj)
+    head = &obj->head;
+    func_8006730C(&head->anim, D_8009C03C + 0xC854);
+    startFrame(obj->head.frame, obj->motion.pos)
+    zeroVec(obj->head.unk10C)
+    obj->head.active = 0;
+    setupHead(head, obj);
+    placeWork(obj->motion.pos, obj->spin.pos)
+    applyMatrix(&pos, &D_801225A8, WORK_MATRIX);
+    placeFrame(obj->head.frame, pos, obj->spin.pos)
+    startFrame(obj->neck, obj->motion.pos)
+    startFrame(obj->tail.frame, obj->motion.pos)
+    obj->tail.active = 0;
+    setupTail(&obj->tail, obj);
+    placeWork(obj->motion.pos, obj->spin.pos)
+    applyMatrix(&pos, &D_801225A0, WORK_MATRIX);
+    placeFrame(obj->tail.frame, pos, obj->spin.pos)
+    zeroVec(obj->core.pos)
+    zeroMotion(obj->core.spin)
+    identityMatrix(obj->core.matrix)
+    startLock(obj->coreLock, &obj->core.pos, 0x8000, 1, obj)
+    obj->core.health = 0x186A0;
+    obj->core.alive = 1;
+    zeroVec(obj->core.unk58)
+    obj->core.unk64 = 0;
+    obj->core.unk68 = 0;
+    obj->core.unk6C = 0;
+    obj->core.unk70 = 0;
+    for (i = 0; i < 2; i++) {
+        setupGlow(&obj->glows[i], &obj->points[i], D_801226F8[i], 0);
+        setGlowKind(&obj->glows[i], 0);
+    }
+    for (i = 0; i < 30; i++) {
+        setupLock(&obj->locks[i], &obj->lockPoints[i], 0xC800, 1, (s32) obj);
+    }
+    placeWork(obj->motion.pos, obj->neck.spin.pos)
+    from = &obj->motion.pos;
+    applyMatrix(&obj->nodePos2, &D_801225A0, WORK_MATRIX);
+    func_8003B7A8(&obj->node2, (s32) &obj->nodePos2, 0x2000);
+    obj->node2.unk8 = 0;
+    func_8003B7A8(&obj->node3, (s32) &obj->nodePos3, 0);
+    obj->node3.unk8 = 0;
+    obj->nodePos3.x = obj->motion.pos.x;
+    obj->nodePos3.y = obj->motion.pos.y;
+    obj->nodePos3.z = obj->motion.pos.z;
+    obj->nodePos3.y -= 0x4000;
+    obj->unk1040 = 1;
+    obj->home.x = D_80122958.x;
+    obj->home.y = D_80122958.y;
+    obj->home.z = D_80122958.z;
+    obj->health = 0x1F40;
+    obj->alive = 1;
+    obj->unk1058 = 0;
+    obj->mode = 1;
+    obj->nextMode = 2;
+    obj->step = 0;
+    obj->timer = 0;
+    obj->unk106C = 0;
+    obj->unk1070 = 0;
+    obj->chargeVoice = -1;
+    func_80025BC8(obj, from, &obj->spin.pos, D_80122964);
+    startVoice(&obj->voice, from, 2, 1);
+    setFlag0();
+    setFlag1();
+    countSpawn();
+    func_80049080(obj, obj->health, 0);
+}
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80132E30);
 
@@ -3230,16 +3470,6 @@ void func_801350DC(S4Boss *obj) {
 
 static __inline__ s32 getPlayerAngle(S4Boss *obj) {
     return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
-}
-
-static __inline__ void startVoice(S4Voice *voice, Vec3 *pos, s32 sound, s16 variant) {
-    u32 dir;
-
-    func_80028400(pos, &dir);
-    voice->id = playSoundDir(sound, variant, dir & 0xFFFF, dir >> 0x10);
-    if (voice->id >= 0) {
-        voice->time = 0;
-    }
 }
 
 void func_8013543C(S4Boss *obj) {

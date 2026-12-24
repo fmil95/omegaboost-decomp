@@ -573,7 +573,6 @@ void func_80131734(S4Obj_80131734 *arg0, Vec3 *arg1, s32 arg2, s32 arg3);
 void func_801318F8(S4Obj_801318F8 *arg0);
 void func_80131C2C(S4Obj_80131C2C *arg0, Vec3 *arg1, s32 arg2);
 void func_80131DD8(void *arg0);
-void func_801320EC(s32 arg0);
 void func_80136134(S4Boss *arg0);
 void func_80139E88(s32 arg0);
 void func_80139EC0(void *arg0, Vec3 *arg1, S4Obj_80139EC0 *arg2);
@@ -604,7 +603,6 @@ extern u8 D_80122EB4[];
 extern u8 D_80120708[];
 extern u8 D_80120718[];
 extern u8 D_80014DD4[];
-void func_80025BC8();
 void func_80039128();
 void func_800769C0();
 void func_80122F34(void *arg0);
@@ -964,5 +962,17 @@ void func_80130A38(S4Obj_801314E8 *obj);
 #define gte_lwVZ2(r0) __asm__ volatile("lwc2 $5, 0(%0)" : : "r"(r0))
 #define gte_lwVZ0(r0) __asm__ volatile("lwc2 $1, 0(%0)" : : "r"(r0))
 #define SPLASH_UV(uv, index) (&D_80121ABC[0].uv)[((index) & 3) * 4]
+void func_80025BC8(void *arg0, Vec3 *arg1, Vec3 *arg2, void *arg3);
+extern S4Boss *D_8013BE30;
+extern Vec3 D_80122958;
+extern u8 D_80122964[];
+extern s32 D_80122644[];
+extern s32 D_80122668[];
+extern s32 D_801226F8[];
+extern SVec4 D_801225A0;
+extern SVec4 D_801225A8;
+s32 func_801320EC(void *arg0);
+void func_80132E30(S4Boss *obj);
+void func_80138DD8(S4Boss *obj);
 
 #endif /* S4_H */
