@@ -1206,6 +1206,5 @@ extern u8 *D_800972C8[];
 extern u8 *D_800972E4[];
 extern u8 *D_80097300[];
 void func_801368A0(void);
-void func_801368A0(void);
 
 #endif /* TITLE_H */

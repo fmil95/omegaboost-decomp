@@ -878,6 +878,5 @@ typedef struct {
 } S5Part;
 void func_801249A4(S5Part *obj);
 extern u8 D_80120D8C[];
-void func_801249A4(S5Part *obj);
 
 #endif /* S5_H */

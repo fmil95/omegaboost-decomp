@@ -1138,6 +1138,5 @@ typedef struct {
     /* 0x8 */ SVec4 step;
 } U7Drift; /* size 0x10 */
 void func_8012D63C(U7Drift *obj);
-void func_8012D63C(U7Drift *obj);
 
 #endif /* U7_H */

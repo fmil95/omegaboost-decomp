@@ -875,6 +875,5 @@ typedef struct {
     /* 0xD0 */ s32 step;
 } S4Bomb;
 void func_80125278(S4Bomb *obj);
-void func_80125278(S4Bomb *obj);
 
 #endif /* S4_H */

@@ -873,6 +873,5 @@ typedef struct {
 } S9Mover;
 s32 func_80136608(S9Mover *obj);
 extern u8 D_80124510[];
-s32 func_80136608(S9Mover *obj);
 
 #endif /* S9_H */

@@ -514,7 +514,8 @@ typedef struct {
     /* 0x034 */ Motion spin;
     /* 0x058 */ u8 pad58[0x20];
     /* 0x078 */ Vec3 muzzles[2];
-    /* 0x090 */ u8 pad90[0xFC];
+    /* 0x090 */ u8 pad90[0xE8];
+    /* 0x178 */ s32 node[5];
     /* 0x18C */ s32 mode;
     /* 0x190 */ s32 step;
     /* 0x194 */ s32 timer;
@@ -729,7 +730,6 @@ typedef struct {
 } S3Lancer; /* size 0x1A0 */
 void func_8012935C(S3Lancer *obj);
 extern u8 D_80120D1C[];
-void func_8012A34C();
 void func_801327E0(S3Carrier *obj);
 void func_80131530(S3Carrier *obj);
 void func_8013333C(S3Carrier *obj);
@@ -740,5 +740,6 @@ void func_80127588(S3Flyer *obj);
 extern u8 D_80120B20[];
 extern u8 D_80120B34[];
 void func_8005EFC0();
+void func_8012A34C(S3Gunner *obj);
 
 #endif /* S3_H */

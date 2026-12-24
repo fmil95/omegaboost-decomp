@@ -1537,7 +1537,47 @@ void func_80129DB0(S3Gunner *obj) {
     updateSpin(&obj->spin, 0x51);
 }
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012A34C);
+static __inline__ void getAim(Vec3 *angle, Motion *motion) {
+    func_80078A9C(angle, &motion->pos, &D_8009C064->unk34);
+}
+
+void func_8012A34C(S3Gunner *obj) {
+    Vec3 angle;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x3C;
+    case 1:
+        if (--obj->timer < 0) {
+            obj->step++;
+            if (isLinked(obj->node)) {
+                func_8003B7D8(obj->node);
+            }
+        }
+        break;
+    case 2:
+        func_8007897C(&angle, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += angle.x;
+        obj->motion.accel.y += angle.y;
+        obj->motion.accel.z += angle.z;
+        if (!isChaserNear(obj, 0x10000)) {
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    getAim(&angle, &obj->motion);
+    angle.y += 0x80000000;
+    angle.x = -angle.x;
+    obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 8);
+    obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 8);
+    obj->spin.accel.z = -obj->spin.accel.y >> 2;
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    updateMotion(&obj->motion, 0xA3);
+    updateSpin(&obj->spin, 0x51);
+}
 
 static __inline__ s32 isEven(u16 v) {
     return (v & 1) == 0;
