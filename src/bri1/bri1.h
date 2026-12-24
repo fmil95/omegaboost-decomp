@@ -116,7 +116,6 @@ extern s32 D_80127CE4;
 
 void func_80120E4C(void);
 void func_80120EAC(void *arg0);
-extern void func_8012134C();
 void func_8012158C(void *arg0);
 void *func_80121600(void *arg0);
 void func_80121F4C(void);
@@ -275,5 +274,7 @@ void func_80121F54(Vec3 *pos, s32 color, s32 rim, s32 size);
 void func_8003721C();
 void func_800674D0();
 void func_80123BFC(Bri1Obj_80122A44 *obj);
+extern Image D_80120158;
+void func_8012134C(Bri1Obj_80120F24 *obj);
 
 #endif /* BRI1_H */
