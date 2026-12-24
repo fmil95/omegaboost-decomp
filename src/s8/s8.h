@@ -880,5 +880,17 @@ typedef struct {
 void func_80125804(void *arg0, Vec3 *pos, Vec3 *angle, s32 arg3);
 void func_80125C3C();
 void func_80135CA8(Missile *obj);
+typedef struct {
+    /* 0x000 */ u8 pad0[0x10];
+    /* 0x010 */ Motion motion;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ u8 pad58[0xD4];
+    /* 0x12C */ u8 lock[0x24];
+    /* 0x150 */ s32 state;
+} S8Wreck;
+extern u8 D_80122844[];
+extern u8 D_8012285C[];
+extern u8 D_80122868[];
+void func_80130B18(S8Wreck *obj);
 
 #endif /* S8_H */

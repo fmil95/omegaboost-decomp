@@ -1435,7 +1435,58 @@ INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801305D0);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801309C4);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80130B18);
+static __inline__ s32 randomSide(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+void func_80130B18(S8Wreck *obj) {
+    Vec3 push;
+
+    func_8007897C(&push, 0x5B05, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += push.x;
+    obj->motion.accel.y += push.y;
+    obj->motion.accel.z += push.z;
+    obj->spin.accel.x += 0x143A27;
+    obj->spin.accel.z += 0x28744E;
+    switch (obj->state) {
+    case 0:
+        func_8003B7D8(obj->lock);
+        obj->state++;
+    case 1:
+        if (randomSide()) {
+            Vec3 p;
+
+            p.x = (nextRandom() >> 0x15) - 0x400;
+            p.y = (nextRandom() >> 0x15) - 0x400;
+            p.z = (nextRandom() >> 0x15) - 0x400;
+            p.x += obj->motion.pos.x;
+            p.y += obj->motion.pos.y;
+            p.z += obj->motion.pos.z;
+            func_80064F04(obj, (s32) &p, (s32) D_8001567C, 0x1A);
+            if (randomSide()) {
+                playSoundCycleB(&p, 2, 3);
+            }
+        }
+        if (obj->motion.pos.y < 0x400) {
+            obj->state++;
+        }
+        break;
+    case 2:
+        {
+            Vec3 ground;
+
+            playSoundAtB(&obj->motion.pos, 1, 0xB);
+            func_800547C4(obj, &obj->motion.pos, D_80122844);
+            ground.x = obj->motion.pos.x;
+            ground.y = obj->motion.pos.y;
+            ground.z = obj->motion.pos.z;
+            ground.y = 0;
+            func_800539C8(obj, &ground, D_8012285C, D_80122868);
+            TASK(obj)->update = 0;
+        }
+        break;
+    }
+}
 
 void func_80130E94(void *arg0) {
     s32 var_s0;
@@ -1752,10 +1803,6 @@ void func_80132DA0(void *arg0) {
 
 
 //C
-static __inline__ s32 randomSide(void) {
-    return ((nextRandom() >> 0x10) ^ 1) & 1;
-}
-
 static __inline__ s32 springDrag(s32 vel, s32 factor) {
     vel >>= 12;
     return vel * factor;
