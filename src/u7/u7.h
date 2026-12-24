@@ -1022,5 +1022,15 @@ extern s32 D_80121B6C[];
 extern s32 D_80121B80[];
 void func_80026FD0();
 s32 func_8012D13C(s32 *timer);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x1C];
+    /* 0x1C */ Vec3 angle;
+    /* 0x28 */ PackedVec elbow;
+    /* 0x30 */ Vec3 hand;
+    /* 0x3C */ Vec3 direction;
+} U7Arm;
+void func_80127EEC(U7Arm *obj, PackedVec *pos, Vec3 *angle, s32 joint, s32 hand);
+extern SVec4 D_80121910[];
+extern SVec4 D_80121920[];
 
 #endif /* U7_H */

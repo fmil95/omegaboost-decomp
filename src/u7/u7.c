@@ -991,7 +991,75 @@ void func_80127D4C(void *arg0) {
     popMatrix();
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80127EEC);
+#define WORK_VECTOR ((Vec3 *) 0x1F800360)
+#define WORK_POINT ((SVec4 *) 0x1F800040)
+#define WORK_NORMAL ((SVec4 *) 0x1F800048)
+
+/* stores the last transformed point as a short vector */
+#define gte_stsvmac(r0) \
+    __asm__ volatile( \
+        "mfc2 $12, $25;mfc2 $13, $26;mfc2 $14, $27;sh $12, 0(%0);sh $13, 2(%0);sh $14, 4(%0)" \
+        : : "r"(r0) : "$12", "$13", "$14", "memory")
+
+static __inline__ void unpackVec(Vec3 *pos, PackedVec *in) {
+    s32 xy = in->xy;
+
+    pos->x = (s16) xy;
+    pos->y = xy >> 0x10;
+    pos->z = in->z;
+}
+
+static __inline__ void placeJoint(PackedVec *in) {
+    Matrix *m = WORK_MATRIX;
+    Vec3 *pos = WORK_VECTOR;
+
+    unpackVec(pos, in);
+    resetWorkRotation();
+    WORK_MATRIX->t[0] = WORK_VECTOR->x;
+    WORK_MATRIX->t[1] = WORK_VECTOR->y;
+    WORK_MATRIX->t[2] = WORK_VECTOR->z;
+}
+
+static __inline__ void placeAtElbow(U7Arm *obj) {
+    s32 xy = obj->elbow.xy;
+    Vec3 *pos = WORK_VECTOR;
+
+    pos->x = (s16) xy;
+    pos->y = xy >> 0x10;
+    pos->z = obj->elbow.z;
+    resetWorkRotation();
+    WORK_MATRIX->t[0] = WORK_VECTOR->x;
+    WORK_MATRIX->t[1] = WORK_VECTOR->y;
+    WORK_MATRIX->t[2] = WORK_VECTOR->z;
+}
+
+static __inline__ void transformJoint(SVec4 *out, Vec3 *angle, SVec4 *offset) {
+    func_80078014(WORK_ROTATION, angle);
+    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+    gte_SetRotMatrix(WORK_MATRIX);
+    gte_SetTransMatrix(WORK_MATRIX);
+    gte_ldv0(offset);
+    gte_rtv0tr();
+    gte_stsvmac(out);
+}
+
+static __inline__ void rotateCurrent(Vec3 *out, SVec4 *in) {
+    gte_ldv0(in);
+    gte_rtv0();
+    gte_stlvnl(out);
+}
+
+void func_80127EEC(U7Arm *obj, PackedVec *pos, Vec3 *angle, s32 joint, s32 hand) {
+    placeJoint(pos);
+    transformJoint((SVec4 *) &obj->elbow, angle, &((SVec4 *) D_80121870)[joint]);
+    placeAtElbow(obj);
+    transformJoint(WORK_POINT, &obj->angle, &D_80121910[hand]);
+    gte_ldv0(&D_80121920[hand]);
+    gte_rtv0();
+    gte_stsv(WORK_NORMAL);
+    applyMatrix(&obj->hand, WORK_POINT, (u8 *) func_80123B80() + 0x6C);
+    rotateCurrent(&obj->direction, WORK_NORMAL);
+}
 
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80128260);
 
