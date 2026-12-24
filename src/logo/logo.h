@@ -51,7 +51,6 @@ extern u8 D_801202F0[];
 
 void func_80120370(void);
 void func_801203A4(void);
-void func_80120668(void *arg0);
 LOGOQuads *func_80120838(LogoLanguageMenu *arg0, s32 arg1);
 void func_80121398(void);
 void func_8012150C(LogoTask_8012150C *arg0);
@@ -101,5 +100,19 @@ typedef struct {
 #define STRIP_COLOR (((struct { u32 value; } *) 0x1F800014)->value)
 #define STRIP_CODE (((struct { u8 value; } *) 0x1F800017)->value)
 void func_80120900(LogoSprite *sprite, s32 pos, s32 depth, u32 color);
+typedef struct {
+    u32 tag;
+    u32 color0;
+    u32 xy0;
+    u32 color1;
+    u32 xy1;
+    u32 color2;
+    u32 xy2;
+    u32 color3;
+    u32 xy3;
+} PolyG4; /* size 0x24 */
+extern const u32 D_8012010C[20];
+void func_80120668(LOGOQuads *obj);
+void func_80120668(LOGOQuads *obj);
 
 #endif /* LOGO_H */

@@ -66,7 +66,88 @@ void func_801203CC(LOGOQuads *obj) {
     stepColors(&obj->b);
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 18 instructions are in another order or use other registers */
+/* corner of a rectangle in the scratchpad, read back as one word */
+typedef union {
+    struct {
+        s16 x;
+        s16 y;
+    } pos;
+    u32 packed;
+} ScratchXY;
+
+static __inline__ u32 packCorner(s32 corner, s16 x, s16 y) {
+    ScratchXY *xy = &((ScratchXY *) 0x1F800000)[corner];
+
+    xy->pos.x = x;
+    xy->pos.y = y;
+    return xy->packed;
+}
+
+static __inline__ void queueTile(PolyG4 *prim) {
+    addPrimFast(D_8009C058 + 0x88, prim, 8);
+    D_8009C08C = (u8 *) (prim + 1);
+}
+
+void func_80120668(LOGOQuads *obj) {
+    PolyG4 *prim;
+    u32 xy0;
+    u32 xy1;
+    u32 xy2;
+    u32 xy3;
+    s32 color0;
+    s32 color1;
+    s32 color2;
+    s32 x;
+    s32 y;
+    u32 bit;
+
+    for (y = 0; y < 0x1E0; y += 0x18) {
+        bit = 1;
+        for (x = 0; x < 0x280; x += 0x1A) {
+            if (D_8012010C[y / 0x18] & bit) {
+                xy0 = packCorner(0, x, y);
+                xy1 = packCorner(1, x + 0x1A, y);
+                xy2 = packCorner(2, x, y + 0x18);
+                xy3 = packCorner(3, x + 0x1A, y + 0x18);
+                ((PolyG4 *) D_8009C08C)->xy0 = xy0;
+                ((PolyG4 *) D_8009C08C)->xy1 = xy1;
+                ((PolyG4 *) D_8009C08C)->xy2 = xy2;
+                ((PolyG4 *) D_8009C08C)->xy3 = xy3;
+                xy0 = obj->a.colors[0];
+                ((PolyG4 *) D_8009C08C)->color3 = obj->a.colors[3];
+                xy1 = obj->a.colors[1];
+                xy2 = obj->a.colors[2];
+                ((PolyG4 *) D_8009C08C)->color0 = xy0;
+                ((PolyG4 *) D_8009C08C)->color1 = xy1;
+                ((PolyG4 *) D_8009C08C)->color2 = xy2;
+                queueTile((PolyG4 *) D_8009C08C);
+            } else {
+                xy0 = packCorner(0, x, y);
+                xy1 = packCorner(1, x + 0x1A, y);
+                xy2 = packCorner(2, x, y + 0x18);
+                xy3 = packCorner(3, x + 0x1A, y + 0x18);
+                ((PolyG4 *) D_8009C08C)->xy0 = xy0;
+                ((PolyG4 *) D_8009C08C)->xy1 = xy1;
+                ((PolyG4 *) D_8009C08C)->xy2 = xy2;
+                ((PolyG4 *) D_8009C08C)->xy3 = xy3;
+                xy0 = obj->b.colors[0];
+                ((PolyG4 *) D_8009C08C)->color3 = obj->b.colors[3];
+                xy1 = obj->b.colors[1];
+                xy2 = obj->b.colors[2];
+                ((PolyG4 *) D_8009C08C)->color0 = xy0;
+                ((PolyG4 *) D_8009C08C)->color1 = xy1;
+                ((PolyG4 *) D_8009C08C)->color2 = xy2;
+                queueTile((PolyG4 *) D_8009C08C);
+            }
+            bit <<= 1;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80120668);
+#endif
 
 static __inline__ void initQuad(LOGOQuad4 *q, s32 owner) {
     s32 i;
