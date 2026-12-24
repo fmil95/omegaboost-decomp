@@ -659,7 +659,6 @@ void func_80128D90();
 void func_80129D04(TitleBody_80129D04 *arg0);
 void func_80129DEC();
 void func_8012B170();
-void func_8012BB78();
 void func_8012D2F0(s32 arg0, s32 arg1, void *arg2);
 void func_8012D640();
 void func_8012E61C(TitleObj_8012E61C *arg0);
@@ -974,6 +973,8 @@ void func_8012E718(TitleQuestion *obj);
 typedef struct {
     /* 0x0 */ s32 selected;
     /* 0x4 */ s32 music;
+    /* 0x8 */ s32 state;
+    /* 0xC */ s32 timer;
 } TitleSettings;
 extern u8 **D_80138118[];
 extern u8 D_80120E34[];
@@ -1095,5 +1096,10 @@ extern s32 D_800A7DA8;
 extern s32 D_80138134[];
 void func_8008AE1C(s16 bank, s16 volume);
 void func_8012D9E8(TitleMainMenu *menu);
+extern u8 D_80120D58[];
+extern u8 D_80120D68[];
+extern u8 D_80120D78[];
+void func_8012BB78(TitleSettings *menu);
+void func_800769C0();
 
 #endif /* TITLE_H */
