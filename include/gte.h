@@ -62,6 +62,9 @@
         "mtc2 %0, $30" \
         : : "r"(r0))
 
+/* leading zeros of the value given to gte_ldlzc (or ones, if it is negative) */
+#define gte_readlzc(r0) __asm__ volatile("mfc2 %0, $31" : "=r"(r0))
+
 #define gte_ldrgb(r0) \
     __asm__ volatile( \
         "lwc2 $6, 0(%0)" \

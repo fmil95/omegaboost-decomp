@@ -212,7 +212,6 @@ s32 func_80121A6C(MovieDecEnv *arg0, void *arg1);
 void func_80121B04(MovieDecodeState *dec);
 void func_80121B98(s32 arg0);
 void func_80121C0C(void);
-void func_80121CEC(void *arg0, void *arg1);
 void func_80122208(ShapeTask *arg0);
 void func_80122354(ShapeTask *arg0);
 u32 func_801224AC(MovieObj_801224AC *arg0);
@@ -259,5 +258,16 @@ typedef struct {
 } MovieStrip;
 extern MovieStrip *D_80134640;
 void func_8012273C(void);
+/* a compressed frame */
+typedef struct {
+    /* 0x0 */ u16 size; /* of the decoded frame, in words */
+    /* 0x2 */ u16 magic;
+    /* 0x4 */ u16 width;
+    /* 0x6 */ u16 height;
+    /* 0x8 */ u16 dcSize; /* of the packed DC codes, in bytes */
+    /* 0xA */ u8 data[1]; /* packed DC codes, then the bits of the AC codes */
+} PackedFrame;
+extern u32 D_80122CD8[][64]; /* AC codes by leading zeros and the 6 bits after them: length << 26 | code */
+void func_80121CEC(PackedFrame *frame, u16 *dst);
 
 #endif /* MOVIE_H */

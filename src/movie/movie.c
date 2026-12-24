@@ -234,7 +234,7 @@ s32 func_80121A6C(MovieDecEnv *arg0, void *arg1) {
         }
     }
     arg0->id = arg0->id == 0;
-    func_80121CEC((void *) frame, arg0->buffers[arg0->id]);
+    func_80121CEC((PackedFrame *) frame, arg0->buffers[arg0->id]);
     StFreeRing(frame);
     return 0;
 }
@@ -357,7 +357,89 @@ end:
     return dst;
 }
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80121CEC);
+/* the bits are read from the top of a 32-bit window, at least 16 are always there */
+#define skipBits(n) \
+    bits <<= (n); \
+    left -= (n); \
+    if (left <= 0) { \
+        left += 16; \
+        bits |= *src++ << (16 - left); \
+    }
+
+/* turns a compressed frame into the codes that the MDEC takes (dst: size, magic, codes) */
+void func_80121CEC(PackedFrame *frame, u16 *dst) {
+    u16 *out;
+    u16 *src;
+    u8 *high;
+    u8 *low;
+    s32 blocks;
+    s32 left;
+    u32 bits;
+    s32 zeros;
+    s32 length;
+    u32 code;
+    s32 prefix;
+    u8 *packed;
+    u16 *end;
+    u8 *unpacked;
+
+    dst[0] = frame->size;
+    dst[1] = frame->magic;
+    blocks = ((frame->width + 15) >> 4) * ((frame->height + 15) >> 4) * 6;
+    src = (u16 *) frame->data;
+    packed = (u8 *) src;
+    src = (u16 *) (packed + frame->dcSize);
+    unpacked = func_80121C1C(alloca(blocks * 2), packed, blocks * 2);
+    bits = (src[0] << 16) | src[1];
+    src += 2;
+    left = 16;
+    high = unpacked;
+    low = high + blocks;
+    out = dst + 2;
+    while (--blocks != -1) {
+        *out++ = (*high++ << 8) | *low++;
+        for (;;) {
+            gte_ldlzc(bits);
+            if ((s32) bits < 0) {
+                prefix = bits >> 29;
+                length = 3;
+                if (prefix < 6) {
+                    *out++ = 0xFE00;
+                    skipBits(2);
+                    break;
+                }
+                code = 0x3FF;
+                if (prefix == 6) {
+                    code = 1;
+                }
+                *out++ = code;
+            } else {
+                gte_readlzc(zeros);
+                length = zeros << 8;
+                if (bits >> 23 == 0) {
+                    skipBits(9);
+                    zeros -= 9;
+                } else if (zeros == 5) {
+                    skipBits(6);
+                    *out++ = bits >> 16;
+                    length = 16;
+                    goto next;
+                }
+                length += (bits >> (23 - zeros)) & 0xFC;
+                code = *(u32 *) ((u8 *) D_80122CD8 + length);
+                out++;
+                length = code >> 26;
+                out[-1] = code;
+            next:;
+            }
+            skipBits(length);
+        }
+    }
+    end = dst + (dst[0] * 2 + 2);
+    while (out < end) {
+        *out++ = 0xFE00;
+    }
+}
 
 INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80121F74);
 
