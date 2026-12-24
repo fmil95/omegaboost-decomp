@@ -1046,14 +1046,14 @@ void func_801270A0(S4Trail *trail, Vec3 *pos) {
     trail->strip.unk18 = 0;
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: about 29 instructions are in another order or use other registers */
 static __inline__ void scaleLead(Vec3 *v, s32 k) {
     v->x = v->x * k;
     v->y = v->y * k;
     v->z = v->z * k;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 29 instructions are in another order or use other registers */
 static __inline__ void pullNode(Motion *other, Motion *node) {
     Vec3 pull;
 
@@ -3877,7 +3877,349 @@ void func_801362B0(S4Boss *obj) {
 
 RODATA("asm/s4/data", rodata_29E0);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80136ED8);
+static __inline__ void turnDocked(S4Head *head, s32 angle) {
+    head->frame.spin.accel.x += pull(head->frame.spin.pos.x, 4);
+    head->frame.spin.accel.y += getTurn(angle, head->frame.spin.pos.y, 0x28);
+}
+
+static __inline__ void moveCharge(S4Head *head, s32 factor) {
+    head->charge.y += head->charge.x;
+    head->charge.y -= scaleFixed(head->charge.y, factor);
+    head->charge.z += head->charge.y >> 12;
+    head->charge.x = 0;
+}
+
+/* position of a point that is fixed to the boss */
+static __inline__ void getBossPoint(Vec3 *out, SVec4 *offset, S4Boss *obj, Vec3 *angle) {
+    resetWorkRotation()
+    WORK_MATRIX->t[0] = obj->motion.pos.x;
+    WORK_MATRIX->t[1] = obj->motion.pos.y;
+    WORK_MATRIX->t[2] = obj->motion.pos.z;
+    func_80078014(WORK_ROTATION, angle);
+    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+    applyMatrix(out, offset, WORK_MATRIX);
+}
+
+#define moveAngle(spring, factor) \
+    { \
+        s32 speed = (spring).y + (spring).x; \
+    \
+        (spring).x = 0; \
+        speed -= scaleFixed(speed, factor); \
+        (spring).y = speed; \
+        (spring).z += speed; \
+    }
+
+#define scaleBy(v, k) \
+    { \
+        (v).x *= k; \
+        (v).y *= k; \
+        (v).z *= k; \
+    }
+
+/* keeps a part above the ground and gives the push that the boss gets from it */
+#define pushPart(part, old, push) \
+    if ((part)->frame.motion.pos.y < 0x400) { \
+        (part)->frame.motion.pos.y = 0x400; \
+        (push)->x = 0; \
+        (push)->y = -(old).y >> 4; \
+        (push)->z = 0; \
+    } else { \
+        (push)->x = 0; \
+        (push)->y = 0; \
+        (push)->z = 0; \
+        (part)->frame.motion.accel.y -= 0x1C71C; \
+    } \
+    if ((part)->active != 0) { \
+        (part)->frame.motion.pos.x -= (part)->frame.motion.speed.x >> 12; \
+        (part)->frame.motion.pos.z -= (part)->frame.motion.speed.z >> 12; \
+        (push)->x = -(part)->frame.motion.speed.x >> 3; \
+        (push)->z = -(part)->frame.motion.speed.z >> 3; \
+    }
+
+static __inline__ void placeMatrix(S4Frame *frame) {
+    func_80078014(&frame->matrix, &frame->spin.pos);
+    frame->matrix.t[0] = frame->motion.pos.x;
+    frame->matrix.t[1] = frame->motion.pos.y;
+    frame->matrix.t[2] = frame->motion.pos.z;
+}
+
+/* the head follows the body */
+#define updateDocked(obj, head, angle, old, push) \
+    { \
+        old.x = obj->head.frame.motion.speed.x; \
+        old.y = obj->head.frame.motion.speed.y; \
+        old.z = obj->head.frame.motion.speed.z; \
+        updateMotion(&obj->head.frame.motion, 0x4CC) \
+        turnDocked(head, angle); \
+        updateSpin(&head->frame.spin, 0x199) \
+        pushPart(head, old, push) \
+    }
+
+/* the head flies above the body and shoots at the player */
+static __inline__ void updateLaunched(S4Boss *obj, S4Head *head, Vec3 *push) {
+    Vec3 aim;
+    Vec3 aim2;
+    Vec3 *rot;
+
+    switch (obj->head.step) {
+    case 0:
+        obj->head.step = 1;
+        func_8003B7A8(&obj->head.node, (s32) &obj->head.frame.motion.pos, 0x3000);
+        obj->head.timer = 0x3C;
+    case 1:
+        if (--head->timer < 0) {
+            head->animTime = 0x1F;
+            head->timer = 0x1E;
+            head->step++;
+        }
+        break;
+    case 2:
+        obj->head.charge.x += 0x16C1;
+        func_80078A9C(&aim, &obj->head.frame.motion.pos, &D_8009C064->unk34);
+        obj->head.frame.spin.accel.x += getTurn(aim.x, obj->head.frame.spin.pos.x, 0x28);
+        obj->head.frame.spin.accel.y += getTurn(aim.y, obj->head.frame.spin.pos.y, 0x28);
+        if (--obj->head.timer < 0) {
+            obj->head.timer = 0;
+            obj->head.step++;
+        }
+        break;
+    case 3:
+        obj->head.charge.x += 0xE38E;
+        func_80078A9C(&aim2, &obj->head.frame.motion.pos, &D_8009C064->unk34);
+        rot = &obj->head.frame.spin.pos;
+        obj->head.frame.spin.accel.x += getTurn(aim2.x, obj->head.frame.spin.pos.x, 0xA3);
+        obj->head.frame.spin.accel.y += getTurn(aim2.y, obj->head.frame.spin.pos.y, 0xA3);
+        if (--obj->head.timer < 0) {
+            func_8012476C(D_8013BE30, &obj->head.muzzle, rot);
+            func_800539C8((s32) D_8013BE30, &obj->head.muzzle, D_80016FD0, (s32) rot);
+            obj->head.timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 16) + 6;
+        }
+        break;
+    }
+    head->nodePos.x = D_8013BE30->motion.pos.x;
+    head->nodePos.y = D_8013BE30->motion.pos.y;
+    head->nodePos.z = D_8013BE30->motion.pos.z;
+    head->nodePos.y += 0x4000;
+    {
+        Vec3 pull;
+
+        pull.x = head->nodePos.x - head->frame.motion.pos.x;
+        pull.y = head->nodePos.y - head->frame.motion.pos.y;
+        pull.z = head->nodePos.z - head->frame.motion.pos.z;
+        scaleBy(pull, 4)
+        head->frame.motion.accel.x += pull.x;
+        head->frame.motion.accel.y += pull.y;
+        head->frame.motion.accel.z += pull.z;
+    }
+    updateMotion(&head->frame.motion, 0x199)
+    updateSpin(&head->frame.spin, 0x333)
+    push->x = 0;
+    push->y = 0;
+    push->z = 0;
+}
+
+static __inline__ void pullHead(S4Boss *obj, S4Boss *boss, s32 factor) {
+    Vec3 pull;
+
+    pull.x = boss->home.x - obj->head.frame.motion.pos.x;
+    pull.y = boss->home.y - obj->head.frame.motion.pos.y;
+    pull.z = boss->home.z - obj->head.frame.motion.pos.z;
+    scaleLead(&pull, factor);
+    obj->head.frame.motion.accel.x += pull.x;
+    obj->head.frame.motion.accel.y += pull.y;
+    obj->head.frame.motion.accel.z += pull.z;
+}
+
+static __inline__ void turnHead(S4Boss *obj, S4Boss *boss, s32 factor) {
+    Vec3 turn;
+
+    turn.x = boss->spin.pos.x - obj->head.frame.spin.pos.x;
+    turn.y = boss->spin.pos.y - obj->head.frame.spin.pos.y;
+    turn.z = boss->spin.pos.z - obj->head.frame.spin.pos.z;
+    scaleVec(&turn, factor);
+    obj->head.frame.spin.accel.x += turn.x;
+    obj->head.frame.spin.accel.y += turn.y;
+    obj->head.frame.spin.accel.z += turn.z;
+}
+
+static __inline__ s32 isHeadHome(S4Boss *obj, S4Boss *boss, s32 range) {
+    s32 d;
+
+    d = obj->head.frame.motion.pos.x - boss->home.x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->head.frame.motion.pos.y - boss->home.y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->head.frame.motion.pos.z - boss->home.z;
+    return abs(d) <= range;
+}
+
+/* the head goes back to its place */
+static __inline__ void updateReturning(S4Boss *obj, S4Head *head, Vec3 *push) {
+    switch (obj->head.step) {
+    case 0:
+        obj->head.animTime = -0x1F;
+        obj->head.step = 1;
+        obj->head.node.unk8 = 0;
+        obj->head.timer = 0x1E;
+    case 1:
+        if (--head->timer < 0) {
+            head->timer = 0x1E;
+            head->step++;
+        }
+        break;
+    case 2:
+        pullHead(obj, D_8013BE30, 0x28);
+        turnHead(obj, D_8013BE30, 0x14);
+        if (--obj->head.timer < 0) {
+            obj->head.step++;
+        }
+        break;
+    case 3:
+        pullHead(obj, D_8013BE30, 0x28);
+        turnHead(obj, D_8013BE30, 0x28);
+        if (isHeadHome(obj, D_8013BE30, 0x80)) {
+            if (isLinked(&head->node)) {
+                func_8003B7D8(&head->node);
+            }
+            head->mode = 0;
+            head->step = 0;
+        }
+        break;
+    }
+    updateMotion(&head->frame.motion, 0x199)
+    updateSpin(&head->frame.spin, 0x333)
+    push->x = 0;
+    push->y = 0;
+    push->z = 0;
+}
+
+static __inline__ void updateHead(S4Boss *obj, S4Head *head, Vec3 *turn, Vec3 *push) {
+    Vec3 old;
+    Vec3 *rot;
+    s32 angle = turn->y;
+
+    switch (obj->head.mode) {
+    case 0:
+        updateDocked(obj, head, angle, old, push)
+        break;
+    case 1:
+        updateLaunched(obj, head, push);
+        break;
+    case 2:
+        updateReturning(obj, head, push);
+        break;
+    }
+    rot = &head->frame.spin.pos;
+    func_80078014(&head->frame.matrix, rot);
+    head->frame.matrix.t[0] = head->frame.motion.pos.x;
+    head->frame.matrix.t[1] = head->frame.motion.pos.y;
+    head->frame.matrix.t[2] = head->frame.motion.pos.z;
+    if (head->aiming != 0) {
+        if (((nextRandom() >> 0x10) & 0xF) == 0) {
+            head->tilt.x += 0xCA4587;
+            head->turn.x += 0xCA4587;
+        }
+        head->tilt.x += getTurn(rot->x, head->tilt.z, 0x51);
+        head->turn.x += getTurn(rot->y, head->turn.z, 0x51);
+        moveAngle(head->tilt, 0x199)
+        moveAngle(head->turn, 0x199)
+    }
+    springPull(head->charge, 0x28);
+    moveCharge(head, 0x199);
+    springKeep(head->charge, 0x1800)
+    if (head->animTime > 0) {
+        head->animTime--;
+        if (head->anim.frame < head->anim.end - head->anim.model->stride) {
+            head->anim.frame += head->anim.model->stride;
+        }
+    }
+    if (head->animTime < 0) {
+        head->animTime++;
+        if (head->anim.frame > head->anim.start) {
+            head->anim.frame -= head->anim.model->stride;
+        }
+    }
+}
+
+static __inline__ void updateTail(S4Boss *obj, S4Tail *tail, Vec3 *turn, Vec3 *push) {
+    Vec3 old;
+    s32 angle = turn->y;
+
+    old.x = obj->tail.frame.motion.speed.x;
+    old.y = obj->tail.frame.motion.speed.y;
+    old.z = obj->tail.frame.motion.speed.z;
+    obj->tail.frame.spin.accel.y += getTurn(angle, obj->tail.frame.spin.pos.y, 0x51);
+    obj->tail.frame.motion.speed.x += obj->tail.frame.motion.accel.x;
+    obj->tail.frame.motion.speed.y += obj->tail.frame.motion.accel.y;
+    obj->tail.frame.motion.speed.z += obj->tail.frame.motion.accel.z;
+    applyDrag(&tail->frame.motion, 0x4CC);
+    updateSpin(&tail->frame.spin, 0x199)
+    pushPart(tail, old, push)
+    placeMatrix(&tail->frame);
+    tail->unk240 += 0x55555555;
+}
+
+#define pushBoss(obj, push) \
+    if (push.x == 0 && push.y == 0 && push.z == 0) { \
+        obj->motion.accel.y -= 0x1C71C; \
+    } else { \
+        obj->motion.speed.x += push.x; \
+        obj->motion.speed.y += push.y; \
+        obj->motion.speed.z += push.z; \
+    }
+
+static __inline__ void pullTail(S4Boss *obj) {
+    Vec3 pull;
+
+    pull.x = obj->nodePos2.x - obj->tail.frame.motion.pos.x;
+    pull.y = obj->nodePos2.y - obj->tail.frame.motion.pos.y;
+    pull.z = obj->nodePos2.z - obj->tail.frame.motion.pos.z;
+    scaleBy(pull, 0x800)
+    obj->tail.frame.motion.accel.x += pull.x;
+    obj->tail.frame.motion.accel.y += pull.y;
+    obj->tail.frame.motion.accel.z += pull.z;
+}
+
+/* moves the parts of the boss: arms, head, neck and tail */
+void func_80136ED8(S4Boss *obj) {
+    Vec3 push;
+    Vec3 at;
+    S4Frame *neck;
+    Vec3 *pos;
+    Vec3 *rot;
+    S4Tail *tail;
+
+    if (obj->unk1040 != 0) {
+        at.x = obj->home.x - obj->head.frame.motion.pos.x;
+        at.y = obj->home.y - obj->head.frame.motion.pos.y;
+        at.z = obj->home.z - obj->head.frame.motion.pos.z;
+        scaleLead(&at, 0x666);
+        obj->head.frame.motion.accel.x += at.x;
+        obj->head.frame.motion.accel.y += at.y;
+        obj->head.frame.motion.accel.z += at.z;
+    }
+    getBossPoint(&at, &D_801225C0, obj, &obj->spin.pos);
+    func_80131734((S4Obj_80131734 *) &obj->arms[0], &at, obj->spin.pos.y, obj->unk1040);
+    getBossPoint(&at, &D_801225C8, obj, &obj->spin.pos);
+    func_80131734((S4Obj_80131734 *) &obj->arms[1], &at, obj->spin.pos.y, obj->unk1040);
+    updateHead(obj, &obj->head, &obj->spin.pos, &push);
+    pushBoss(obj, push)
+    rot = &obj->neck.spin.pos;
+    pos = &obj->motion.pos;
+    neck = &obj->neck;
+    getBossPoint(&obj->nodePos2, &D_801225A0, obj, rot);
+    tail = &obj->tail;
+    pullTail(obj);
+    func_80131C2C((S4Obj_80131C2C *) neck, pos, obj->spin.pos.y);
+    updateTail(obj, tail, rot, &push);
+    pushBoss(obj, push)
+    updateMotion(&obj->motion, 0x333)
+}
 
 static __inline__ void drawBody(S4Boss *obj) {
     pushTranslateFar(&obj->motion.pos);
