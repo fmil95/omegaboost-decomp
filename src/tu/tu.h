@@ -312,7 +312,7 @@ void func_80123810();
 void func_80123954(TuObj_80123954 *arg0);
 void func_80123A4C(TuObj_80123954 *arg0);
 void func_80123D78(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);
-extern void func_80123F20();
+
 void func_80124660(TuDrone *arg0);
 void func_801249B8(Obj7F4 *arg0);
 void func_80124A10(void *arg0);
@@ -398,5 +398,9 @@ void func_80064F04();
 void func_8005E70C();
 void func_80078CBC();
 extern u8 D_80015A24[];
+void func_80123F20(TuDrone *obj);
+extern Vec3 D_801207EC[];
+extern u8 D_80120834[];
+void func_80065954();
 
 #endif /* TU_H */

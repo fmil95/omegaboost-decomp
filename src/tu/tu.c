@@ -1034,7 +1034,115 @@ void func_80123D78(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
     temp_v0->unkE0 = 0;
 }
 
-INCLUDE_ASM("asm/tu/nonmatchings/tu", func_80123F20);
+static __inline__ void unlockDrone(TuDrone *obj) {
+    s32 left = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= left;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+static __inline__ void linkDroneGlow(TuDrone *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkDroneLock(TuDrone *obj) {
+    Lock *lock = &obj->lock;
+
+    obj->lock.unk1 = 0;
+    if (!(obj->lock.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->lock.unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+            ((Obj18 *) list->unk4)->unk14 -= obj->lock.unk24;
+            obj->lock.unk24 = 0;
+            obj->lock.unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+void func_80123F20(TuDrone *obj) {
+    Vec3 turn;
+    Vec3 *angle;
+    s32 factor;
+
+    if (obj->health > 0) {
+        if ((u8) obj->glow.unk1 == 2) {
+            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            playSoundCycleB(&obj->motion.pos, 1, 4);
+            obj->health -= obj->glow.unk6;
+        }
+        if (obj->lock.unk1 != 0) {
+            func_80064F04(obj, &obj->motion.pos, D_80015A24, 0x34);
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            obj->health -= obj->lock.damage;
+        }
+        if (obj->health <= 0) {
+            unlockDrone(obj);
+            func_8005E70C(obj, obj, &obj->motion.pos, &obj->spin.pos, 0x3C);
+            D_80127654->unk14--;
+            TASK(obj)->update = 0;
+            return;
+        }
+    }
+    angle = &D_801207EC[obj->side];
+    factor = 0x28;
+    turn.x = angle->x - obj->spin.pos.x;
+    turn.y = angle->y - obj->spin.pos.y;
+    turn.z = angle->z - obj->spin.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    obj->spin.accel.x += turn.x;
+    obj->spin.accel.y += turn.y;
+    obj->spin.accel.z += turn.z;
+    updateMotion(&obj->motion, 0x199);
+    obj->spin.speed.x += obj->spin.accel.x;
+    obj->spin.speed.y += obj->spin.accel.y;
+    obj->spin.speed.z += obj->spin.accel.z;
+    turn.x = scaleFixed(obj->spin.speed.x, 0x199);
+    turn.y = scaleFixed(obj->spin.speed.y, 0x199);
+    turn.z = scaleFixed(obj->spin.speed.z, 0x199);
+    obj->spin.speed.x -= turn.x;
+    obj->spin.speed.y -= turn.y;
+    obj->spin.speed.z -= turn.z;
+    obj->spin.pos.x += obj->spin.speed.x;
+    obj->spin.pos.y += obj->spin.speed.y;
+    obj->spin.pos.z += obj->spin.speed.z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    obj->matrix.t[0] = obj->motion.pos.x;
+    obj->matrix.t[1] = obj->motion.pos.y;
+    obj->matrix.t[2] = obj->motion.pos.z;
+    func_80065954(&obj->lock, D_80120834, 1, &obj->matrix);
+    obj->anim.frame += obj->anim.model->stride;
+    if (obj->anim.frame >= obj->anim.end) {
+        obj->anim.frame = obj->anim.start;
+    }
+    if (obj->health > 0) {
+        linkDroneGlow(obj);
+        linkDroneLock(obj);
+    }
+}
 
 void func_80124660(TuDrone *arg0) {
     if (arg0->health > 0) {
