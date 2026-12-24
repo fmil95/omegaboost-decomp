@@ -251,50 +251,228 @@ void func_80123CBC(S4Obj_80123CBC *arg0, Vec3 *arg1, Vec3 *arg2) {
     S4Body_80123CBC *obj;
 
     obj = func_8007A198(arg0, sizeof(S4Body_80123CBC), func_80123E14, func_801246CC, 0);
-    obj->unk0[0] = 0;
-    obj->unk0[1] = 0;
-    obj->unk0[2] = 0;
-    obj->unkC[0] = 0;
-    obj->unkC[1] = 0;
-    obj->unkC[2] = 0;
-    obj->pos.x = arg1->x;
-    obj->pos.y = arg1->y;
-    obj->pos.z = arg1->z;
-    obj->unk24[0] = 0;
-    obj->unk24[1] = 0;
-    obj->unk24[2] = 0;
-    obj->unk30[0] = 0;
-    obj->unk30[1] = 0;
-    obj->unk30[2] = 0;
-    obj->unk3C.x = arg2->x;
-    obj->unk3C.y = arg2->y;
-    obj->unk3C.z = arg2->z;
-    obj->unk48[0] = 0;
-    obj->unk48[1] = 0;
-    obj->unk48[2] = 0;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = arg1->x;
+    obj->motion.pos.y = arg1->y;
+    obj->motion.pos.z = arg1->z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = arg2->x;
+    obj->spin.pos.y = arg2->y;
+    obj->spin.pos.z = arg2->z;
+    obj->length.x = 0;
+    obj->length.y = 0;
+    obj->length.z = 0;
     for (i = 0; i < 5; i++) {
         copyVec(&obj->trail[i], arg1);
-        setupGlow(&obj->glows[i], &obj->trail[i], 0x400, 0x32);
+        setupGlow((Glow *) &obj->boxes[i], &obj->trail[i], 0x400, 0x32);
     }
-    obj->unk11C = 0;
-    obj->unk120 = 0;
-    obj->unk124 = 0;
-    obj->unk128 = 0;
+    obj->touched = 0;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
 }
 
+static __inline__ s32 isEven(u16 v) {
+    return (v & 1) == 0;
+}
 
+static __inline__ SoundState *getSound(void) {
+    return &D_800A7C20;
+}
 
+static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
 
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+}
 
+static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
+    u32 dir;
 
+    func_80028400(pos, &dir);
+    return playBoltSound(getSound(), dir, kind, id);
+}
 
+static __inline__ s32 getPull(s32 target, s32 value, s32 factor) {
+    s32 pull = target - value;
 
+    pull = pull * factor;
+    return pull;
+}
 
+static __inline__ void moveLength(S4Body_80123CBC *obj, s32 factor) {
+    obj->length.y += obj->length.x;
+    obj->length.y -= scaleFixed(obj->length.y, factor);
+    obj->length.z += obj->length.y >> 12;
+    obj->length.x = 0;
+}
 
+static __inline__ void loadMatrix(MATRIX *matrix) {
+    gte_SetRotMatrix(matrix);
+    gte_SetTransMatrix(matrix);
+}
 
+static __inline__ void setTailPoint(SVec4 *point, s32 x) {
+    *(s32 *) &point->x = 0;
+    point->x = x;
+}
 
+static __inline__ void moveTail(SVec4 *p, Vec3 *out) {
+    gte_ldv0(p);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80123E14);
+static __inline__ void linkBox(HitBox *box) {
+    Obj20 *list = &D_800A7EF8;
+
+    box->unk1 = 0;
+    if (!(box->unk2 & 2)) {
+        box->unkC = list->unk10;
+        list->unk10 = (s32) box;
+    }
+}
+
+static __inline__ void scaleVec(Vec3 *v, s32 factor) {
+    v->x = (v->x >> 12) * factor;
+    v->y = (v->y >> 12) * factor;
+    v->z = (v->z >> 12) * factor;
+}
+
+static __inline__ void turnMissile(S4Body_80123CBC *obj, Vec3 *angle, Vec3 *turn, s32 factor) {
+    turn->x = angle->x - obj->spin.pos.x;
+    turn->y = angle->y - obj->spin.pos.y;
+    turn->z = angle->z - obj->spin.pos.z;
+    scaleVec(turn, factor);
+    obj->spin.accel.x += turn->x;
+    obj->spin.accel.y += turn->y;
+    obj->spin.accel.z += turn->z;
+}
+
+void func_80123E14(S4Body_80123CBC *obj) {
+    Vec3 thrust;
+    Vec3 angle;
+    Vec3 turn;
+    Vec3 dir;
+    s32 i;
+    s32 half;
+    TailScratch *s;
+
+    if (obj->touched == 0) {
+        for (i = 0; i < 5; i++) {
+            if (obj->boxes[i].unk1 != 0) {
+                playBoltSoundAt(&D_8009C064->unk34, 1, 0xD);
+                obj->touched = 1;
+                break;
+            }
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        switch (obj->step) {
+        case 0:
+            obj->step = 1;
+            obj->timer = 0xF;
+        case 1:
+            func_80079C58(&thrust, D_80120874, &obj->spin.pos);
+            obj->motion.accel.x += thrust.x;
+            obj->motion.accel.y += thrust.y;
+            obj->motion.accel.z += thrust.z;
+            if (--obj->timer < 0) {
+                obj->timer = 0x1E;
+                obj->step++;
+                playSound(2, 3);
+            }
+            break;
+        case 2:
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            turnMissile(obj, &angle, &turn, 0xA3);
+            obj->length.x += 0x38E38;
+            if (--obj->timer < 0) {
+                obj->timer = 0x3C;
+                obj->step++;
+            }
+            break;
+        case 3:
+            obj->length.x += 0x38E38;
+            func_8007897C(&turn, 0x1AAAAA, obj->spin.pos.x, obj->spin.pos.y);
+            obj->motion.accel.x += turn.x;
+            obj->motion.accel.y += turn.y;
+            obj->motion.accel.z += turn.z;
+            if (--obj->timer < 0) {
+                obj->mode = 1;
+                obj->step = 0;
+            }
+            break;
+        }
+        if (isEven(nextRandom() >> 0x10)) {
+            dir.x = obj->trail[4].x - obj->trail[0].x;
+            dir.y = obj->trail[4].y - obj->trail[0].y;
+            dir.z = obj->trail[4].z - obj->trail[0].z;
+            func_80050244(obj, &obj->trail[0], &dir, D_80120880);
+        }
+        updateMotion(&obj->motion, 0x199);
+        obj->spin.speed.x += obj->spin.accel.x;
+        obj->spin.speed.y += obj->spin.accel.y;
+        obj->spin.speed.z += obj->spin.accel.z;
+        dir.x = scaleFixed(obj->spin.speed.x, 0x333);
+        dir.y = scaleFixed(obj->spin.speed.y, 0x333);
+        dir.z = scaleFixed(obj->spin.speed.z, 0x333);
+        obj->spin.speed.x -= dir.x;
+        obj->spin.speed.y -= dir.y;
+        obj->spin.speed.z -= dir.z;
+        obj->spin.pos.x += obj->spin.speed.x;
+        obj->spin.pos.y += obj->spin.speed.y;
+        obj->spin.pos.z += obj->spin.speed.z;
+        obj->spin.accel.x = 0;
+        obj->spin.accel.y = 0;
+        obj->spin.accel.z = 0;
+        if (obj->motion.pos.y < 0) {
+            obj->motion.pos.y = 0;
+            obj->mode = 1;
+            obj->step = 0;
+        }
+        break;
+    case 1:
+        killTask(obj);
+        return;
+    }
+    obj->length.x += getPull(0, obj->length.z, 0x28);
+    moveLength(obj, 0x199);
+    springKeep(obj->length, 0x3000);
+    s = (TailScratch *) 0x1F800000;
+    func_80078014(&s->matrix, &obj->spin.pos);
+    TAIL_CENTER_X = obj->motion.pos.x;
+    TAIL_CENTER_Y = obj->motion.pos.y;
+    TAIL_CENTER_Z = obj->motion.pos.z;
+    loadMatrix(&s->matrix);
+    setTailPoint(&s->point, -obj->length.z);
+    half = obj->length.z / 2;
+    TAIL_Z = 0;
+    for (i = 0; i < 5; i++) {
+        moveTail(&s->point, &obj->trail[i]);
+        s->point.x += half;
+    }
+    if (obj->touched == 0) {
+        for (i = 0; i < 5; i++) {
+            linkBox(&obj->boxes[i]);
+        }
+    }
+}
 
 void func_801246CC(S4Obj_801246CC *arg0) {
     PackedVec sp10;
@@ -368,12 +546,6 @@ static __inline__ s32 pull(s32 v, s32 factor) {
     v = -v;
     v = (v >> 12) * factor;
     return v;
-}
-
-static __inline__ void scaleVec(Vec3 *v, s32 factor) {
-    v->x = (v->x >> 12) * factor;
-    v->y = (v->y >> 12) * factor;
-    v->z = (v->z >> 12) * factor;
 }
 
 static __inline__ void setVec(Vec3 *p, s32 x, s32 y, s32 z) {
@@ -486,10 +658,6 @@ void func_80124910(S4Obj_80124910 *arg0) {
     p->y = arg0->unk1C;
     p->z = arg0->unk20;
 }
-
-
-
-
 
 void func_80124BD0(S4Obj_80124BD0 *arg0) {
     func_8004B9D8(&arg0->unk24, 0x40, *arg0->unk24);
@@ -982,16 +1150,6 @@ void func_801278A0(S4Obj_801278A0 *arg0) {
     updateSpin((S4Spin3 *) ((u8 *) arg0 + 4), 0x51);
 }
 
-
-
-
-
-
-
-
-
-
-
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80127AE0);
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801280AC);
@@ -1032,11 +1190,6 @@ void func_80128624(S4Obj_80128624 *arg0) {
     }
     updateSpin(((S4Spin3 *) ((u8 *) arg0 + 4)), 0x51);
 }
-
-
-
-
-
 
 static __inline__ void clearFlag1(void) {
     Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
@@ -1188,19 +1341,6 @@ void func_80128C0C(void *arg0, Vec3 *arg1) {
     applyMatrix(vec, obj->unk50, mtx);
     func_801275E4((u8 *) obj + 0x84, vec, rot, (s32) obj);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80128DA0);
 
@@ -1782,25 +1922,6 @@ void func_80131510(void *arg0, Vec3 *arg1) {
     obj->unk24 = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0xF;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_80131660(Obj28_3 *arg0) {
     arg0->accel.y -= 0x71C7;
     arg0->vel.x += arg0->accel.x;
@@ -1816,33 +1937,6 @@ void func_80131660(Obj28_3 *arg0) {
         TASK(arg0)->update = 0;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_8013170C(s32 arg0) {
     void * tmp;
@@ -1878,10 +1972,6 @@ void func_80131734(S4Obj_80131734 *arg0, Vec3 *arg1, s32 arg2, s32 arg3) {
     arg0->unkB0 = ((Vec3 *) (&arg0->unk1C))->y;
     arg0->unkB4 = ((Vec3 *) (&arg0->unk1C))->z;
 }
-
-
-
-
 
 void func_801318F8(S4Obj_801318F8 *arg0) {
     pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x1C));
@@ -1921,10 +2011,6 @@ void func_80131C2C(S4Obj_80131C2C *arg0, Vec3 *arg1, s32 arg2) {
     arg0->unk60 = ((Vec3 *) (&arg0->unk18))->y;
     arg0->unk64 = ((Vec3 *) (&arg0->unk18))->z;
 }
-
-
-
-
 
 void func_80131DD8(void *arg0) {
     pushTranslateFar((Vec3 *) (arg0 + 0x18));
@@ -2079,17 +2165,6 @@ void func_80136134(S4Obj_80123CBC *arg0) {
     arg0->unkA6C += speed;
     arg0->unkD38 -= speed;
 }
-
-
-
-
-
-
-
-
-
-
-
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801362B0);
 
@@ -2365,16 +2440,6 @@ void func_8013A738(Obj4C *arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
 void func_8013A8C0(Obj4C *arg0) {
     Vec3 sp10;
 
@@ -2424,10 +2489,6 @@ void *func_8013A920(S4Obj_8013B72C *arg0, SVec4 *from, SVec4 *to) {
     arc->unk4C = 0x88;
     return &arc->points[3];
 }
-
-
-
-
 
 void func_8013AAAC(Arc *arc) {
     ArcLine *prim;
@@ -2524,19 +2585,6 @@ void func_8013AD30(void *arg0) {
     }
     D_8009C01C = 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 static __inline__ void drawStars(StarScratch *s, Star *stars) {
     s32 i;

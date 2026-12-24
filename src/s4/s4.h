@@ -12,20 +12,17 @@ typedef struct {
     /* 0x00C */ Star stars[0x100];
 } S4Body_8013AD30; /* size 0x100C */
 
+/* a bolt with a tail of five spheres that hurt the player */
 typedef struct {
-    /* 0x000 */ s32 unk0[3];
-    /* 0x00C */ s32 unkC[3];
-    /* 0x018 */ Vec3 pos;
-    /* 0x024 */ s32 unk24[3];
-    /* 0x030 */ s32 unk30[3];
-    /* 0x03C */ Vec3 unk3C;
-    /* 0x048 */ s32 unk48[3];
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Motion spin;
+    /* 0x048 */ Vec3 length; /* spring */
     /* 0x054 */ Vec3 trail[5];
-    /* 0x090 */ Glow glows[5];
-    /* 0x11C */ s32 unk11C;
-    /* 0x120 */ s32 unk120;
-    /* 0x124 */ s32 unk124;
-    /* 0x128 */ s32 unk128;
+    /* 0x090 */ HitBox boxes[5];
+    /* 0x11C */ s32 touched;
+    /* 0x120 */ s32 mode;
+    /* 0x124 */ s32 step;
+    /* 0x128 */ s32 timer;
 } S4Body_80123CBC;
 
 typedef struct {
@@ -511,7 +508,6 @@ void func_80123178(void *arg0, Vec3 *arg1, s32 arg2);
 void func_80123BC8(S4Obj_80123BC8 *arg0);
 void func_80123C18(S4Obj_80123BC8 *arg0);
 void func_80123CBC(S4Obj_80123CBC *arg0, Vec3 *arg1, Vec3 *arg2);
-extern void func_80123E14();
 void func_801246CC(S4Obj_801246CC *arg0);
 void func_80124910(S4Obj_80124910 *arg0);
 void func_80124BD0(S4Obj_80124BD0 *arg0);
@@ -804,5 +800,19 @@ extern u8 D_801207C0[];
 extern u8 D_801207CC[];
 extern Motion *D_8009C034;
 void func_801237C8(S4Walker *obj);
+/* scratchpad: the point that walks along the tail, and the matrix of the bolt */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x24];
+    /* 0x24 */ SVec4 point;
+    /* 0x2C */ MATRIX matrix;
+} TailScratch;
+#define TAIL_Z (((Vec3 *) 0x1F800028)->x)
+#define TAIL_CENTER_X (((Vec3 *) 0x1F800040)->x)
+#define TAIL_CENTER_Y (((Vec3 *) 0x1F800044)->x)
+#define TAIL_CENTER_Z (((Vec3 *) 0x1F800048)->x)
+extern u8 D_80120874[];
+extern u8 D_80120880[];
+void func_80123E14(S4Body_80123CBC *obj);
+void func_80079C58();
 
 #endif /* S4_H */
