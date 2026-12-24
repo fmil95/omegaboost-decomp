@@ -50,7 +50,9 @@ typedef struct {
     s32 unk3C4;
     s32 unk3C8;
     s32 unk3CC;
-    u8 pad3D0[0x94];
+    u8 pad3D0[0x48];
+    Vec3 unk418;
+    u8 pad424[0x40];
     s32 unk464;
     u8 pad468[0x2C];
     s32 unk494;
@@ -1014,5 +1016,11 @@ typedef struct {
     /* 0x3CC */ s32 unk3CC;
 } U7Obj_80128DE8;
 void func_80128DE8(U7Obj_80128DE8 *obj);
+extern s32 D_80121B3C[];
+extern s32 D_80121B54[];
+extern s32 D_80121B6C[];
+extern s32 D_80121B80[];
+void func_80026FD0();
+s32 func_8012D13C(s32 *timer);
 
 #endif /* U7_H */

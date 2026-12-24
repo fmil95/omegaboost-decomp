@@ -1786,7 +1786,52 @@ void func_8012D080(U7Obj_8012D080 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_8012D13C);
+static __inline__ s32 isEven(u16 v) {
+    return (v & 1) == 0;
+}
+
+/* the boss falls apart: explosions around it, and then a big one */
+s32 func_8012D13C(s32 *timer) {
+    Vec3 pos;
+    s32 time = *timer;
+
+    *timer = time - 1;
+    if (time >= 0x20 && time < 0x79) {
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            U7Boss *boss;
+
+            pos.x = (nextRandom() >> 0x16) - 0x200;
+            pos.y = (nextRandom() >> 0x16) - 0x200;
+            pos.z = (nextRandom() >> 0x16) - 0x200;
+            boss = func_80123B80();
+            pos.x += boss->unk34;
+            pos.y += boss->unk38;
+            pos.z += boss->unk3C;
+            if (isEven(nextRandom() >> 0x10)) {
+                playSoundAtB(&func_80123B80()->unk34, 1, 0xB);
+            } else {
+                playSoundAtB(&func_80123B80()->unk34, 1, 0xC);
+            }
+            func_80064F04((s32) func_80123B80(), &pos, (s32) D_80016174, 0x1A);
+            func_80129844();
+        }
+    }
+    if (*timer == 3) {
+        func_8005E340(func_80123B80(), &func_80123B80()->unk34, D_80121B3C);
+        func_8005E340(func_80123B80(), &func_80123B80()->unk34, D_80121B54);
+        func_8005C0A4(func_80123B80(), &func_80123B80()->unk34, D_80121B6C);
+        func_8012A208();
+        playSoundB(1, 0xB);
+        D_800A7DC0.unk8 = 0;
+        D_800A7DC0.unkC = 0;
+    }
+    if (*timer < -0x3C) {
+        return 1;
+    }
+    func_80078A9C(&pos, &func_80123B80()->unk418, &func_80123B80()->unk34);
+    func_80026FD0(func_80123B80(), D_80121B80, &func_80123B80()->unk418, &pos);
+    return 0;
+}
 
 void func_8012D490(s32 *arg0) {
     s32 tmp;
