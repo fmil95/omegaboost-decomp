@@ -321,22 +321,6 @@ static __inline__ void moveLength(S4Body_80123CBC *obj, s32 factor) {
     obj->length.x = 0;
 }
 
-static __inline__ void loadMatrix(MATRIX *matrix) {
-    gte_SetRotMatrix(matrix);
-    gte_SetTransMatrix(matrix);
-}
-
-static __inline__ void setTailPoint(SVec4 *point, s32 x) {
-    *(s32 *) &point->x = 0;
-    point->x = x;
-}
-
-static __inline__ void moveTail(SVec4 *p, Vec3 *out) {
-    gte_ldv0(p);
-    gte_rtv0tr();
-    gte_stlvnl(out);
-}
-
 static __inline__ void linkBox(HitBox *box) {
     Obj20 *list = &D_800A7EF8;
 

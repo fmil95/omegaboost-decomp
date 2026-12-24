@@ -6,21 +6,22 @@
 #include "shot.h"
 #include "sprites.h"
 #include "stars.h"
+#include "tail.h"
 
 /* S10.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
+/* a bolt with a tail of five spheres that hurt the player, turned about one axis only */
+/* a bolt with a tail of five spheres that hurt the player, turned about one axis only */
 typedef struct {
-    /* 0x000 */ Vec3 unk0;
-    /* 0x00C */ Vec3 unkC;
-    /* 0x018 */ Vec3 pos;
-    /* 0x024 */ s32 unk24;
-    /* 0x028 */ Vec3 unk28;
-    /* 0x034 */ Vec3 points[5];
-    /* 0x070 */ Glow glows[5];
-    /* 0x0FC */ s32 unkFC;
-    /* 0x100 */ s32 unk100;
-    /* 0x104 */ s32 unk104;
-    /* 0x108 */ s32 unk108;
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ s32 angle;
+    /* 0x028 */ Vec3 length; /* spring */
+    /* 0x034 */ Vec3 trail[5];
+    /* 0x070 */ HitBox boxes[5];
+    /* 0x0FC */ s32 touched;
+    /* 0x100 */ s32 mode;
+    /* 0x104 */ s32 step;
+    /* 0x108 */ s32 timer;
 } S10Body_80134ED0; /* size 0x10C */
 
 typedef struct {
@@ -621,7 +622,6 @@ void func_801344B4(void *arg0);
 void *func_80134500(S10Obj_801342A4 *arg0);
 void func_80134EC8(void);
 void func_80134ED0(void *arg0, Vec3 *arg1, s32 arg2);
-extern void func_80134FFC();
 void func_801356E4(S10Obj_801356E4 *arg0);
 void func_80135784(void *arg0, Vec3 *arg1, S10Obj_80135784 *arg2);
 void func_80135914(S10Obj_8012774C *arg0);
@@ -833,5 +833,7 @@ typedef struct {
     /* 0x50 */ s32 dead;
 } S10Spark; /* size 0x54 */
 void func_80126A10(S10Spark *obj);
+extern u8 D_80123994[];
+void func_80134FFC(S10Body_80134ED0 *obj);
 
 #endif /* S10_H */

@@ -4,6 +4,7 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "stars.h"
+#include "tail.h"
 
 /* S4.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -800,16 +801,6 @@ extern u8 D_801207C0[];
 extern u8 D_801207CC[];
 extern Motion *D_8009C034;
 void func_801237C8(S4Walker *obj);
-/* scratchpad: the point that walks along the tail, and the matrix of the bolt */
-typedef struct {
-    /* 0x00 */ u8 pad0[0x24];
-    /* 0x24 */ SVec4 point;
-    /* 0x2C */ MATRIX matrix;
-} TailScratch;
-#define TAIL_Z (((Vec3 *) 0x1F800028)->x)
-#define TAIL_CENTER_X (((Vec3 *) 0x1F800040)->x)
-#define TAIL_CENTER_Y (((Vec3 *) 0x1F800044)->x)
-#define TAIL_CENTER_Z (((Vec3 *) 0x1F800048)->x)
 extern u8 D_80120874[];
 extern u8 D_80120880[];
 void func_80123E14(S4Body_80123CBC *obj);

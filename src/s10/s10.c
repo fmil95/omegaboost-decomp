@@ -2261,27 +2261,27 @@ void func_80134ED0(void *arg0, Vec3 *arg1, s32 arg2) {
     S10Body_80134ED0 *obj;
 
     obj = func_8007A198(arg0, sizeof(S10Body_80134ED0), func_80134FFC, func_801356E4, 0);
-    obj->unk0.x = 0;
-    obj->unk0.y = 0;
-    obj->unk0.z = 0;
-    obj->unkC.x = 0;
-    obj->unkC.y = 0;
-    obj->unkC.z = 0;
-    obj->pos.x = arg1->x;
-    obj->pos.y = arg1->y;
-    obj->pos.z = arg1->z;
-    obj->unk24 = arg2;
-    obj->unk28.x = 0;
-    obj->unk28.y = 0;
-    obj->unk28.z = 0;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = arg1->x;
+    obj->motion.pos.y = arg1->y;
+    obj->motion.pos.z = arg1->z;
+    obj->angle = arg2;
+    obj->length.x = 0;
+    obj->length.y = 0;
+    obj->length.z = 0;
     for (i = 0; i < 5; i++) {
-        copyVec((Vec3 *) (i * 0xC + (u8 *) obj + 0x34), arg1);
-        setupGlow((Glow *) (i * 0x1C + (u8 *) obj + 0x70), (Vec3 *) (i * 0xC + (u8 *) obj + 0x34), 0x400, 0x64);
+        copyVec(&obj->trail[i], arg1);
+        setupGlow((Glow *) &obj->boxes[i], &obj->trail[i], 0x400, 0x64);
     }
-    obj->unkFC = 0;
-    obj->unk100 = 0;
-    obj->unk104 = 0;
-    obj->unk108 = 0;
+    obj->touched = 0;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
 }
 
 
@@ -2298,7 +2298,130 @@ void func_80134ED0(void *arg0, Vec3 *arg1, s32 arg2) {
 
 
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80134FFC);
+static __inline__ s32 isEven(u16 v) {
+    return (v & 1) == 0;
+}
+
+static __inline__ void linkBox(HitBox *box) {
+    Obj20 *list = &D_800A7EF8;
+
+    box->unk1 = 0;
+    if (!(box->unk2 & 2)) {
+        box->unkC = list->unk10;
+        list->unk10 = (s32) box;
+    }
+}
+
+static __inline__ void moveLength(S10Body_80134ED0 *obj, s32 factor) {
+    obj->length.y += obj->length.x;
+    obj->length.y -= scaleFixed(obj->length.y, factor);
+    obj->length.z += obj->length.y >> 12;
+    obj->length.x = 0;
+}
+
+static __inline__ s16 sineAt(u32 index) {
+    return (*(s16 **) 0x1F80039C)[index];
+}
+
+static __inline__ void scrollBy(s32 *z, s32 scroll) {
+    *z += scroll;
+}
+
+void func_80134FFC(S10Body_80134ED0 *obj) {
+    Vec3 dir;
+    s32 i;
+    s32 half;
+    s16 sine;
+    s16 cosine;
+    TailScratch *s;
+    s32 index;
+
+    if (obj->touched == 0) {
+        for (i = 0; i < 5; i++) {
+            if (obj->boxes[i].unk1 != 0) {
+                playBoltSoundAt(&obj->motion.pos, 1, 0xD);
+                obj->touched = 1;
+                break;
+            }
+        }
+    }
+    if (isEven(nextRandom() >> 0x10)) {
+        dir.x = obj->trail[4].x - obj->trail[0].x;
+        dir.y = obj->trail[4].y - obj->trail[0].y;
+        dir.z = obj->trail[4].z - obj->trail[0].z;
+        func_80050244(obj, &obj->trail[0], &dir, D_80123994);
+    }
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 7;
+    case 1:
+        obj->motion.accel.z -= 0x38E38;
+        if (--obj->timer < 0) {
+            obj->timer = 0x18;
+            obj->step++;
+        }
+        break;
+    case 2:
+        obj->length.x += 0x471C7;
+        if (--obj->timer < 0) {
+            obj->timer = 0x78;
+            obj->mode = 1;
+            obj->motion.speed.x = 0;
+            obj->motion.speed.y = 0;
+            obj->motion.speed.z = 0;
+            obj->motion.accel.x = 0;
+            obj->motion.accel.y = 0;
+            obj->motion.accel.z = 0;
+            obj->step++;
+        }
+        break;
+    case 3:
+        obj->length.x += 0x471C7;
+        if (--obj->timer < 0) {
+            killTask(obj);
+            return;
+        }
+        break;
+    }
+    updateMotion(&obj->motion, 0x199);
+    if (obj->mode == 0) {
+        scrollBy(&obj->motion.pos.z, D_8009C030->unk4C);
+    }
+    obj->length.x -= obj->length.z * 4;
+    moveLength(obj, 0x199);
+    springKeep(obj->length, 0x1F00);
+    s = (TailScratch *) 0x1F800000;
+    index = (u32) obj->angle >> 0x13;
+    sine = sineAt(index);
+    cosine = sineAt(index + 0x800);
+    TAIL_M02 = 0;
+    TAIL_M12 = 0;
+    TAIL_M20 = 0;
+    TAIL_M21 = 0;
+    TAIL_M22 = 0x1000;
+    TAIL_CENTER_X = TAIL_CENTER_Y = TAIL_CENTER_Z = 0;
+    TAIL_M00 = cosine;
+    TAIL_M01 = -sine;
+    TAIL_M10 = sine;
+    TAIL_M11 = cosine;
+    TAIL_CENTER_X = obj->motion.pos.x;
+    TAIL_CENTER_Y = obj->motion.pos.y;
+    TAIL_CENTER_Z = obj->motion.pos.z;
+    loadMatrix(&s->matrix);
+    setTailPoint(&s->point, -obj->length.z);
+    half = obj->length.z / 2;
+    TAIL_Z = 0;
+    for (i = 0; i < 5; i++) {
+        moveTail(&s->point, &obj->trail[i]);
+        s->point.x += half;
+    }
+    if (obj->touched == 0) {
+        for (i = 0; i < 5; i++) {
+            linkBox(&obj->boxes[i]);
+        }
+    }
+}
 
 void func_801356E4(S10Obj_801356E4 *arg0) {
     PackedVec sp10;
@@ -2425,10 +2548,6 @@ void func_80135AFC(S10Bullet *arg0) {
 
 static __inline__ s16 sineS(u32 index) {
     return ((S10SinTab *) 0x1F80039C)->sine[index];
-}
-
-static __inline__ s16 sineAt(u32 index) {
-    return (*(s16 **) 0x1F80039C)[index];
 }
 
 static __inline__ s16 sineX(u32 angle, s32 offset) {
