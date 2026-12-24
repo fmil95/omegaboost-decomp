@@ -886,7 +886,6 @@ void func_800729F8();
 void func_800769C0();
 void func_80122378(void *arg0);
 extern u8 D_801208D4[];
-void func_8012331C(S6Obj_80122ED4_4 *arg0);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -1126,5 +1125,6 @@ typedef struct {
 } S6Fighter; /* size 0xE8 */
 void func_80123F74(S6Fighter *obj);
 void func_80123898(S6Fighter *obj);
+void func_8012331C(S6Fighter *obj);
 
 #endif /* S6_H */

@@ -348,7 +348,81 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0) {
 
 
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012331C);
+static __inline__ void scaleTurn(Vec3 *v, s32 k) {
+    v->x = (v->x >> 12) * k;
+    v->y = (v->y >> 12) * k;
+    v->z = (v->z >> 12) * k;
+}
+
+static __inline__ void turnTowards(S6Fighter *obj, Vec3 *to, s32 k) {
+    Vec3 v;
+
+    v.x = to->x - obj->spin.pos.x;
+    v.y = to->y - obj->spin.pos.y;
+    v.z = to->z - obj->spin.pos.z;
+    scaleTurn(&v, k);
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
+}
+
+/* near = whether the object is less than range away from target, on each axis */
+#define checkNear(near, obj, target, range) \
+    { \
+        s32 max = range; \
+        s32 d; \
+    \
+        d = (obj)->motion.pos.x - target.x; \
+        if (abs(d) > max) { \
+            near = 0; \
+        } else { \
+            d = (obj)->motion.pos.y - target.y; \
+            if (abs(d) > max) { \
+                near = 0; \
+            } else { \
+                d = (obj)->motion.pos.z - target.z; \
+                near = max >= abs(d); \
+            } \
+        } \
+    }
+
+void func_8012331C(S6Fighter *obj) {
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->isFast = 1;
+        /* fallthrough */
+    case 1: {
+        Vec3 target;
+        Vec3 dir;
+        Vec3 angle;
+        S6Route *route = obj->route;
+        s32 near;
+
+        target.x = route->unk18.x + D_8009C064->unk34;
+        target.y = route->unk18.y + D_8009C064->unk38;
+        target.z = route->unk18.z + D_8009C064->unk3C;
+        func_80078A9C(&angle, &obj->motion.pos, &target);
+        turnTowards(obj, &angle, 0x51);
+        func_8007897C(&dir, 0x55555, angle.x, angle.y);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        checkNear(near, obj, target, 0x4000)
+        if (near) {
+            obj->isFast = 0;
+        }
+        checkNear(near, obj, target, 0x2000)
+        if (near) {
+            obj->mode = 1;
+            obj->step = 0;
+        }
+        break;
+    }
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 static __inline__ void advanceAnim(S6Fighter *obj) {
     s32 size = obj->anim.model->stride;
@@ -1300,12 +1374,6 @@ void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index) {
     obj->unk214 = 0;
     obj->index = index;
     countSpawn();
-}
-
-static __inline__ void scaleTurn(Vec3 *v, s32 k) {
-    v->x = (v->x >> 12) * k;
-    v->y = (v->y >> 12) * k;
-    v->z = (v->z >> 12) * k;
 }
 
 static __inline__ s32 getPull(s32 target, s32 value, s32 factor) {
