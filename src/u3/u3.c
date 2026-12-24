@@ -397,7 +397,67 @@ void func_80121844(U3Raider *obj) {
     obj->phase += 0x55555555;
 }
 
-INCLUDE_ASM("asm/u3/nonmatchings/u3", func_80121D60);
+//C
+static __inline__ s32 isRaiderNear(U3Raider *obj, Obj7F4 *b, s32 range) {
+    s32 d = obj->motion.pos.x - b->unk34;
+
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - b->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - b->unk3C;
+    return abs(d) <= range;
+}
+
+void func_80121D60(U3Raider *obj) {
+    Vec3 target;
+    Vec3 f;
+    s32 factor;
+
+    if (obj->voiceDelay > 0) {
+        obj->voiceDelay--;
+    } else if (isRaiderNear(obj, D_8009C064, 0x1800)) {
+        if (((nextRandom() >> 0x10) ^ 1) & 1) {
+            playSoundAt(&obj->motion.pos, 0, 0);
+        } else {
+            playSoundAt(&obj->motion.pos, 0, 1);
+        }
+        obj->voiceDelay = 0x3C;
+    }
+    if (((nextRandom() >> 0x10) & 0x3F) == 0) {
+        func_80123098(D_8009C064, &obj->motion.pos, (Obj8_4 *) &obj->spin.pos, 5);
+        playSoundAtB(&obj->motion.pos, 2, 0);
+    }
+    if (obj->timer > 0) {
+        func_80078A9C(&target, &obj->motion.pos, (Vec3 *) &D_8009C064->unk34);
+        factor = 0x28;
+        f.x = target.x - obj->spin.pos.x;
+        f.y = target.y - obj->spin.pos.y;
+        f.z = target.z - obj->spin.pos.z;
+        f.x = scaleFixed(f.x, factor);
+        f.y = scaleFixed(f.y, factor);
+        f.z = scaleFixed(f.z, factor);
+        obj->spin.accel.x += f.x;
+        obj->spin.accel.y += f.y;
+        obj->spin.accel.z += f.z;
+        obj->spin.accel.z -= obj->spin.accel.y;
+        if (--obj->timer <= 0) {
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) - 0x5A;
+        }
+    } else if (++obj->timer > 0) {
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) + 0x1E;
+    }
+    func_8007897C(&f, 0x471C7, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += f.x;
+    obj->motion.accel.y += f.y;
+    obj->motion.accel.z += f.z;
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 static __inline__ s32 isEven(u32 v) {
     return (v & 1) == 0;

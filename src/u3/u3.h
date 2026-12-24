@@ -160,9 +160,9 @@ typedef struct {
     /* 0xD4 */ s32 step;
     /* 0xD8 */ s32 timer;
     /* 0xDC */ s32 phase;
+    /* 0xE0 */ s32 voiceDelay;
 } U3Raider;
 void func_80121844(U3Raider *obj);
-void func_80121D60(U3Raider *obj);
 extern u8 D_80120818[];
 extern u8 D_8012082C[];
 typedef struct {
@@ -189,5 +189,6 @@ typedef struct {
 #define SMALL_STAR_WIDTH (((Vec3 *) 0x1F800030)->x)
 #define SMALL_STAR_HEIGHT (((Vec3 *) 0x1F800034)->x)
 extern StarColors D_80120770;
+void func_80121D60(U3Raider *obj);
 
 #endif /* U3_H */
