@@ -805,7 +805,6 @@ typedef struct {
 } S4Worm;
 void func_8012A344(void *arg0);
 void func_8012A714();
-void func_8012CB90();
 extern S4Worm *D_8013BE2C;
 void func_801257BC(S4Drone *obj);
 extern u8 D_80120A04[];
@@ -864,5 +863,6 @@ extern u8 D_80122618[];
 extern u8 D_8012262C[];
 extern u8 D_801229BC[];
 void func_801362B0(S4Obj_80123CBC *obj);
+void func_8012CB90(S4Worm *obj);
 
 #endif /* S4_H */

@@ -1785,7 +1785,45 @@ void func_8012BE84(S4Swooper *obj) {
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012C40C);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012CB90);
+static __inline__ void drawLink(S4Link *link) {
+    if (link->tip.y < 0) {
+        return;
+    }
+    pushTranslateFar(&link->pos);
+    if (isOutOfView(0x1000)) {
+        popMatrix();
+        return;
+    }
+    rotateMatrix(&link->spin.pos);
+    func_80068FEC(link->model);
+    popMatrix();
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && link->lock.unk24 > 0) {
+        func_80065B0C(link->lock.pos, &link->lock.pad34);
+    }
+}
+
+void func_8012CB90(S4Worm *obj) {
+    s32 i;
+
+    pushTranslateFar(&obj->motion.pos);
+    if (obj->motion.pos.y >= 0) {
+        if (!isOutOfView(0x1000)) {
+            rotateMatrix(&obj->spin.pos);
+            func_80066718(&obj->anim);
+        }
+    } else {
+        func_80028658(&obj->sound);
+    }
+    popMatrix();
+    if (obj->motion.pos.y >= 0) {
+        if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && obj->lock.unk24 > 0) {
+            func_80065B0C(obj->lock.pos, &obj->lock.pad34);
+        }
+    }
+    for (i = 0; i < 10; i++) {
+        drawLink(&obj->links[i]);
+    }
+}
 
 void func_8012D2D8(s32 arg0) {
     Obj14 *ptr;
