@@ -517,6 +517,27 @@ typedef struct {
     IconFrame frames[3];
 } SaveHeader;
 
+/* what the title of a saved game shows */
+typedef struct {
+    /* 0x00 */ s32 zone;
+    /* 0x04 */ s32 isHard;
+} SaveInfo;
+typedef struct {
+    /* 0x000 */ SaveHeader header;
+    /* 0x200 */ SaveInfo info;
+} SaveTitle;
+
+/* times are counted in frames, 30 a second */
+#define TO_SECONDS(frames) ((frames) / 30)
+#define TO_MINUTES(frames) ((frames) / (60 * 30))
+#define TO_HOURS(frames) ((frames) / (60 * 60 * 30))
+typedef struct {
+    /* 0x000 */ SaveHeader header;
+    /* 0x200 */ u8 pad200[0x60];
+    /* 0x260 */ s32 time; /* in frames */
+    /* 0x264 */ s32 accuracy; /* 0x1000 = 100 */
+} ReplayTitle;
+
 typedef struct {
     MenuLine lines[4];
 } MenuDef4;
@@ -750,7 +771,7 @@ s32 func_801334E8(s32 arg0);
 s32 func_8013355C(s32 arg0);
 void func_801335B4(SaveHeader *header, s32 blocks);
 void func_8013387C(void *arg0, s32 arg1);
-void func_80134028(void *arg0, void *arg1);
+void func_80134028(SaveHeader *header, ReplayTitle *save);
 void func_8013471C(TitleObj_8013471C *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801348E4(TitleObj_801301F4 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 *arg5, u8 *arg6);
 s32 func_80134930(void);
@@ -788,7 +809,8 @@ void func_801350B4(void);
 void func_801350C0(void);
 void func_801350E0(void);
 void func_80135100(void);
-void func_80135120(s32 arg0);
+void func_80133DFC(SaveHeader *header, SaveTitle *save);
+s32 func_80135120(s32 arg0);
 void func_80135140(void);
 void func_80135160(void);
 void func_80135180(void);
@@ -837,7 +859,7 @@ void func_801372E0(void);
 void func_801373BC(void);
 void func_80137454(void);
 void func_80137480(void);
-s16 func_801374AC(s32 arg0);
+s32 func_801374AC(s32 arg0);
 s32 func_801374C8(void);
 void func_801374F8(void);
 s32 func_80137524(void);

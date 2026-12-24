@@ -3640,9 +3640,116 @@ void func_801335B4(SaveHeader *header, s32 blocks) {
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_8013387C);
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80133DFC);
+RODATA("asm/title/data", rodata_14FC);
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80134028);
+/* writes the title of a saved game in Shift-JIS: [DATA], zone, name and difficulty */
+void func_80133DFC(SaveHeader *header, SaveTitle *save) {
+    char *zones[] = {
+        "\x82\x50\x82\x72\x82\x73\x82\x79\x82\x6E\x82\x6D\x82\x64", /* 1STZONE */
+        "\x82\x51\x82\x6D\x82\x63\x82\x79\x82\x6E\x82\x6D\x82\x64", /* 2NDZONE */
+        "\x82\x52\x82\x71\x82\x63\x82\x79\x82\x6E\x82\x6D\x82\x64", /* 3RDZONE */
+        "\x82\x53\x82\x73\x82\x67\x82\x79\x82\x6E\x82\x6D\x82\x64", /* 4THZONE */
+        "\x82\x54\x82\x73\x82\x67\x82\x79\x82\x6E\x82\x6D\x82\x64", /* 5THZONE */
+        "\x82\x55\x82\x73\x82\x67\x82\x79\x82\x6E\x82\x6D\x82\x64", /* 6THZONE */
+        "\x82\x56\x82\x73\x82\x67\x82\x79\x82\x6E\x82\x6D\x82\x64", /* 7THZONE */
+        "\x82\x57\x82\x73\x82\x67\x82\x79\x82\x6E\x82\x6D\x82\x64", /* 8THZONE */
+        "\x82\x6B\x82\x60\x82\x72\x82\x73\x82\x79\x82\x6E\x82\x6D\x82\x64", /* LASTZONE */
+        "\x82\x74\x82\x50\x82\x79\x82\x6E\x82\x6D\x82\x64", /* U1ZONE */
+        "\x82\x74\x82\x51\x82\x79\x82\x6E\x82\x6D\x82\x64", /* U2ZONE */
+        "\x82\x74\x82\x52\x82\x79\x82\x6E\x82\x6D\x82\x64", /* U3ZONE */
+        "\x82\x74\x82\x53\x82\x79\x82\x6E\x82\x6D\x82\x64", /* U4ZONE */
+        "\x82\x74\x82\x54\x82\x79\x82\x6E\x82\x6D\x82\x64", /* U5ZONE */
+        "\x82\x74\x82\x55\x82\x79\x82\x6E\x82\x6D\x82\x64", /* U6ZONE */
+        "\x82\x74\x82\x56\x82\x79\x82\x6E\x82\x6D\x82\x64", /* U7ZONE */
+        "\x82\x74\x82\x57\x82\x79\x82\x6E\x82\x6D\x82\x64", /* U8ZONE */
+        "\x82\x74\x82\x58\x82\x79\x82\x6E\x82\x6D\x82\x64", /* U9ZONE */
+    };
+    char *letters[] = {
+        "\x82\x60", "\x82\x61", "\x82\x62", "\x82\x63", "\x82\x64", "\x82\x65", /* A B C D E F */
+        "\x82\x66", "\x82\x67", "\x82\x68", "\x82\x69", "\x82\x6A", "\x82\x6B", /* G H I J K L */
+        "\x82\x6C", "\x82\x6D", "\x82\x6E", "\x82\x6F", "\x82\x70", "\x82\x71", /* M N O P Q R */
+        "\x82\x72", "\x82\x73", "\x82\x74", "\x82\x75", "\x82\x76", "\x82\x77", /* S T U V W X */
+        "\x82\x78", "\x82\x79", "\x81\x7C", "\x81\x44", "\x81\x48", "\x82\x4F", /* Y Z - . ? 0 */
+        "\x82\x50", "\x82\x51", "\x82\x52", "\x82\x53", "\x82\x54", "\x82\x55", /* 1 2 3 4 5 6 */
+        "\x82\x56", "\x82\x57", "\x82\x58", /* 7 8 9 */
+    };
+    char *levels[] = {
+        "\x82\x6D\x82\x6E\x82\x71\x82\x6C\x82\x60\x82\x6B", /* NORMAL */
+        "\x82\x67\x82\x60\x82\x71\x82\x63", /* HARD */
+    };
+    char prefix[] = "\x81\x79\x82\x63\x82\x60\x82\x73\x82\x60\x81\x7A"; /* [DATA] */
+    char zone[0x40];
+    char name[0x18];
+    char level[0x40];
+    SaveInfo *info = &save->info;
+    s32 i;
+
+    if (info->zone < 3 || info->zone > 21) {
+        strcpy(zone, "\x81\x48\x82\x79\x82\x6E\x82\x6D\x82\x64"); /* ?ZONE */
+    } else {
+        strcpy(zone, zones[info->zone - 3]);
+    }
+    if (info->isHard == 0) {
+        strcpy(level, levels[0]);
+    } else {
+        strcpy(level, levels[1]);
+    }
+    memset(name, 0, 9);
+    for (i = 0; i < 8; i++) {
+        strcat(name, letters[func_80135120(i)]);
+    }
+    sprintf(header->title, "%s%s%s%s%s%s", prefix, zone, "\x81\x40", name, "\x81\x40", level);
+}
+
+/* writes the title of a saved replay in Shift-JIS: [VIEW], time and points */
+void func_80134028(SaveHeader *header, ReplayTitle *save) {
+    s32 frames = save->time;
+    char time[0x40];
+    char *digits[] = {
+        "\x82\x4F", "\x82\x50", "\x82\x51", "\x82\x52", "\x82\x53", /* 0 1 2 3 4 */
+        "\x82\x54", "\x82\x55", "\x82\x56", "\x82\x57", "\x82\x58", /* 5 6 7 8 9 */
+    };
+    char *spaced[] = {
+        "\x81\x40", "\x82\x50", "\x82\x51", "\x82\x52", "\x82\x53", /* _ 1 2 3 4 */
+        "\x82\x54", "\x82\x55", "\x82\x56", "\x82\x57", "\x82\x58", /* 5 6 7 8 9 */
+    };
+    char *points[3];
+    s32 value;
+    s32 unit;
+    s32 i;
+    s32 hours = TO_HOURS(frames);
+
+    if (hours >= 100) {
+        sprintf(time, "%s%s%s%s%s%s%s%s%s",
+            digits[9], digits[9], "\x81\x46", digits[5], digits[9], "\x81\x66", digits[5], digits[9], "\x81\x68");
+    } else if (hours <= 0) {
+        sprintf(time, "%s%s%s%s%s%s%s%s%s",
+            "\x81\x40", "\x81\x40", "\x81\x40",
+            spaced[(TO_MINUTES(frames) - hours * 60) / 10], digits[TO_MINUTES(frames) % 10], "\x81\x66",
+            spaced[(TO_SECONDS(frames) - TO_MINUTES(frames) * 60) / 10], digits[TO_SECONDS(frames) % 10], "\x81\x68");
+    } else {
+        sprintf(time, "%s%s%s%s%s%s%s%s%s",
+            spaced[hours / 10], digits[hours % 10], "\x81\x46",
+            spaced[(TO_MINUTES(frames) - hours * 60) / 10], digits[TO_MINUTES(frames) % 10], "\x81\x66",
+            spaced[(TO_SECONDS(frames) - TO_MINUTES(frames) * 60) / 10], digits[TO_SECONDS(frames) % 10], "\x81\x68");
+    }
+    value = save->accuracy * 100 / 0x1000;
+    unit = 1;
+    for (i = 0; i < 3; i++) {
+        if (i == 0) {
+            points[i] = digits[value / unit % 10];
+        } else if (value / unit % 10 != 0) {
+            points[i] = spaced[value / unit % 10];
+        } else {
+            points[i] = digits[0];
+        }
+        unit *= 10;
+    }
+    sprintf(header->title, "%s%s%s%s%s%s%s",
+        "\x81\x79\x82\x75\x82\x68\x82\x64\x82\x76\x81\x7A", time, "\x82\x60\x82\x6F\x81\x40", points[2], points[1], points[0], "\x82\x6F\x82\x73\x82\x72");
+}
+
+RODATA("asm/title/data", rodata_1AF8);
 
 void func_801345F0(void) {
     s32 used[15];
@@ -3734,7 +3841,7 @@ s32 func_80134960(void) {
         if (g->unk31C != 0) {
             func_8013387C(D_80139350, 1);
             func_8007C4D8((s32) D_80139350);
-            func_80134028(D_80139350, D_80139350);
+            func_80134028((SaveHeader *) D_80139350, (ReplayTitle *) D_80139350);
             if (g->unkC == 0) {
                 func_801304D8();
             } else {
@@ -3791,7 +3898,7 @@ s32 func_80134B14(void) {
         if (g->unk31C != 0) {
             func_8013387C(D_80139350, 1);
             func_8007C4D8((s32) D_80139350);
-            func_80134028(D_80139350, D_80139350);
+            func_80134028((SaveHeader *) D_80139350, (ReplayTitle *) D_80139350);
             if (g->unkC == 0) {
                 func_801304D8();
             } else {
@@ -3989,8 +4096,8 @@ void func_80135100(void) {
     func_80137480();
 }
 
-void func_80135120(s32 arg0) {
-    func_801374AC(arg0);
+s32 func_80135120(s32 arg0) {
+    return func_801374AC(arg0);
 }
 
 void func_80135140(void) {
@@ -4271,8 +4378,6 @@ void func_80135C54(void) {
     func_801322E8(&D_8013F490.cursor, 1, 2);
 }
 
-RODATA("asm/title/data", rodata_14FC);
-
 void func_80135EA0(u32 arg0) {
     D_8013F47C = 1;
     D_8013F69C = 1;
@@ -4345,7 +4450,7 @@ s32 func_801360D8(void) {
             u8 *name;
             func_801335B4(D_801396E8, 3);
             func_8007C1F0(D_801396E8);
-            func_80133DFC(D_801396E8, D_801396E8);
+            func_80133DFC((SaveHeader *) D_801396E8, (SaveTitle *) D_801396E8);
             name = func_80133178(D_8013FAF0);
             for (i = 0; i < 8; i++) {
                 D_801396E8[0x228 + i] = name[i];
@@ -4738,7 +4843,7 @@ void func_80137480(void) {
     func_80133158(D_8013FAF0, 0, 0);
 }
 
-s16 func_801374AC(s32 arg0) {
+s32 func_801374AC(s32 arg0) {
     return ((struct { u8 pad[0x60]; struct { s16 a, b, c, d; } e[1]; } *) D_8013FAF0)->e[arg0].c;
 }
 
