@@ -2571,7 +2571,198 @@ void func_8012D53C(S6Pod *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012D940);
+static __inline__ void placeWreck(S6Wreck *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+static __inline__ void setGlowKind(Glow *glow, s32 kind) {
+    glow->unk18 = kind;
+}
+
+static __inline__ void setLockKind(Lock *lock, s32 kind) {
+    lock->unk38 = kind;
+}
+
+static __inline__ void lockOut(Lock *lock) {
+    lock->unk2 |= 1;
+}
+
+static __inline__ void rotateOffset(SVec4 *offset) {
+    gte_ldv0(offset);
+    gte_rtv0();
+}
+
+s32 func_8012D940(void *arg0, Vec3 *pos, Vec3 *angle) {
+    S6Wreck *obj = func_8007A198(arg0, sizeof(S6Wreck), func_8012E178, func_80133078, func_8013386C);
+    Vec3 *center;
+    DR_MOVE *prim;
+    s32 i;
+
+    obj->models[0] = D_8009C03C + 0xA9D4;
+    obj->models[1] = D_8009C03C + 0xECA8;
+    obj->models[2] = D_8009C03C + 0xEE00;
+    obj->models[3] = D_8009C03C + 0xED54;
+    obj->models[4] = D_8009C03C + 0xEF6C;
+    obj->models[5] = D_8009C03C + 0xDCA8;
+    obj->models[6] = D_8009C03C + 0xDDEC;
+    obj->models[7] = D_8009C03C + 0xDEA8;
+    obj->models[8] = D_8009C03C + 0xDFEC;
+    obj->models[9] = D_8009C03C + 0xE0A8;
+    obj->models[10] = D_8009C03C + 0xE1EC;
+    obj->models[11] = D_8009C03C + 0xE2A8;
+    obj->models[12] = D_8009C03C + 0xE3EC;
+    obj->models[13] = D_8009C03C + 0xE4A8;
+    obj->models[14] = D_8009C03C + 0xE5EC;
+    obj->models[15] = D_8009C03C + 0xE6A8;
+    obj->models[16] = D_8009C03C + 0xE7EC;
+    obj->models[17] = D_8009C03C + 0xE8A8;
+    obj->models[18] = D_8009C03C + 0xE9EC;
+    obj->models[19] = D_8009C03C + 0xEAA8;
+    obj->models[20] = D_8009C03C + 0xEBEC;
+    for (i = 0; i < 5; i++) {
+        setupGlow(&obj->glows[i], &obj->points[i], D_80121100[i], 0);
+        setGlowKind(&obj->glows[i], 0);
+        obj->glows[i].unk2 |= 1;
+    }
+    for (i = 0; i < 2; i++) {
+        setupGlow(&obj->coreGlows[i], &obj->cores[i], 0xC80, 0xA);
+    }
+    for (i = 0; i < 18; i++) {
+        setupLock(&obj->locks[i], &obj->points[i + 5], 0x7000, D_801212AC[i], obj);
+        setLockKind(&obj->locks[i], 0);
+        lockOut(&obj->locks[i]);
+    }
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x + D_8009C064->unk34;
+    obj->motion.pos.y = pos->y + D_8009C064->unk38;
+    obj->motion.pos.z = pos->z + D_8009C064->unk3C;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = angle->x;
+    obj->spin.pos.y = angle->y;
+    obj->spin.pos.z = angle->z;
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeWreck(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    center = &obj->motion.pos;
+    placeLocks(obj->points, obj->locks, D_80121114, D_8012121C, 33, 18, &obj->matrix);
+    rotateOffset(&D_801212C0[0]);
+    gte_stlvnl2(&obj->pods[0].lock.unk18);
+    rotateOffset(&D_801212C0[1]);
+    gte_stlvnl2(&obj->pods[1].lock.unk18);
+    rotateOffset(&D_801212C0[2]);
+    gte_stlvnl2(&obj->pods[2].lock.unk18);
+    rotateOffset(&D_801212C0[3]);
+    gte_stlvnl2(&obj->pods[3].lock.unk18);
+    rotateOffset(&D_801212C0[4]);
+    gte_stlvnl2(&obj->pods[4].lock.unk18);
+    rotateOffset(&D_801212C0[5]);
+    gte_stlvnl2(&obj->pods[5].lock.unk18);
+    func_8003B7A8(&obj->node, (s32) center, 0x5000);
+    obj->node.unk8 = 0;
+    func_8007897C(&obj->nozzle, -0x4200, obj->spin.pos.x, obj->spin.pos.y);
+    obj->nozzle.x += obj->motion.pos.x;
+    obj->nozzle.y += obj->motion.pos.y;
+    obj->nozzle.z += obj->motion.pos.z;
+    obj->health = 0x157C;
+    obj->parts[0] = 0x1F4;
+    obj->parts[1] = 0x1F4;
+    obj->parts[2] = 0xB4;
+    obj->parts[3] = 0xB4;
+    obj->parts[4] = 0xB4;
+    obj->parts[5] = 0xB4;
+    obj->parts[6] = 0xB4;
+    obj->parts[7] = 0xB4;
+    obj->parts[8] = 0xB4;
+    obj->parts[9] = 0xB4;
+    obj->mode = 0;
+    obj->state = 0;
+    obj->timer = 0;
+    obj->index = 0;
+    obj->unk7E4 = 0;
+    obj->voice = -1;
+    obj->unkD30 = 1;
+    obj->unkD34 = 0xF;
+    obj->flare1.x = 0;
+    obj->flare1.y = 0;
+    obj->flare1.z = 0;
+    obj->flare2.x = 0;
+    obj->flare2.y = 0;
+    obj->flare2.z = 0;
+    obj->unk804 = 0;
+    obj->unk808 = 0;
+    obj->unk80C = 0;
+    obj->unk810 = 0;
+    func_8012C678(&obj->pods[0], D_8009C03C + 0xCE60, D_8009C03C + 0xC848, D_8009C03C + 0xCC58, 0, (s32) obj);
+    func_8012C678(&obj->pods[1], D_8009C03C + 0xD07C, D_8009C03C + 0xC744, D_8009C03C + 0xCB54, 1, (s32) obj);
+    func_8012C678(&obj->pods[2], D_8009C03C + 0xD298, D_8009C03C + 0xC94C, D_8009C03C + 0xCD5C, 2, (s32) obj);
+    func_8012C678(&obj->pods[3], D_8009C03C + 0xD4B4, D_8009C03C + 0xC640, D_8009C03C + 0xCA50, 3, (s32) obj);
+    func_8012C678(&obj->pods[4], D_8009C03C + 0xD6D0, D_8009C03C + 0xC434, D_8009C03C + 0xC330, 4, (s32) obj);
+    func_8012C678(&obj->pods[5], D_8009C03C + 0xD8EC, D_8009C03C + 0xC538, D_8009C03C + 0xC5BC, 5, (s32) obj);
+    obj->core.models[0] = D_8009C03C + 0xBF3C;
+    obj->core.models[1] = D_8009C03C + 0xBCA8;
+    obj->core.health = 0x7D;
+    obj->core.unkC = 0;
+    obj->core.unk10 = 0;
+    obj->core.alive = 1;
+    obj->sound.id = -1;
+    obj->sound.unk2 = 0;
+    obj->sound.unk4 = 0;
+    obj->sound.unk8 = 0;
+    func_80125338((S6Obj_80125338 *) &obj->charge);
+    obj->unkD4C = 0;
+    obj->unkD50 = 0;
+    obj->charging = 1;
+    obj->unkD58 = 0;
+    prim = (DR_MOVE *) D_8009C08C;
+    {
+        u8 *ot;
+
+        prim[0].code[0] = 0x01000000;
+        prim[0].code[1] = 0x80000000;
+        prim[0].code[2] = 0xEA0366;
+        prim[0].code[3] = 0xEA0360;
+        prim[0].code[4] = 0x10006;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x8C, &prim[0], 5);
+        D_8009C08C = (u8 *) &prim[1];
+    }
+    countSpawn();
+    {
+        u8 *ot;
+        s32 pos = D_80121448.pos;
+        s32 size = D_80121448.size;
+
+        prim[1].code[0] = 0x01000000;
+        prim[1].code[1] = 0x80000000;
+        prim[1].code[2] = pos;
+        prim[1].code[3] = 0xEA0280;
+        prim[1].code[4] = size;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x8C, &prim[1], 5);
+        D_8009C08C = (u8 *) &prim[2];
+    }
+    return (s32) obj;
+}
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012E178);
 

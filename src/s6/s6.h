@@ -776,7 +776,6 @@ typedef struct {
 } S6Pod; /* size 0xD4 */
 void func_8012C678(S6Pod *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void func_8012D53C(S6Pod *arg0);
-s32 func_8012D940(void *arg0, Vec3 *pos, Vec3 *angle);
 /* entry of the list that func_8003B7A8 adds to and func_8003B7D8 removes from */
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -952,7 +951,6 @@ void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index);
 void func_80129AA8();
 void func_8012954C();
 extern u8 D_80120C10[];
-void func_80079BD0();
 void func_80124DE4(S6Bolt *obj);
 void func_80126748(Missile *obj);
 void func_8012B85C(Missile *obj);
@@ -1004,5 +1002,15 @@ void func_80064F04();
 void func_8003B7D8();
 void func_80128318();
 void func_80133078(S6Wreck *obj);
+extern s32 D_80121100[];
+extern u8 D_80121114[];
+extern u8 D_8012121C[];
+extern u8 D_801212AC[];
+extern SVec4 D_801212C0[];
+extern MoveRect D_80121448;
+void func_8012E178();
+void func_80065954();
+void func_80079BD0();
+s32 func_8012D940(void *arg0, Vec3 *pos, Vec3 *angle);
 
 #endif /* S6_H */
