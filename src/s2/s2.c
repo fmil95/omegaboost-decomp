@@ -1469,7 +1469,98 @@ block_17:
     }
 }
 
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012C2F0);
+/* advances the animation and holds its last frame */
+#define pullToTarget(obj, pull, factor) \
+    { \
+        s32 k = factor; \
+ \
+        (pull).x = (obj)->target.x - (obj)->motion.pos.x; \
+        (pull).y = (obj)->target.y - (obj)->motion.pos.y; \
+        (pull).z = (obj)->target.z - (obj)->motion.pos.z; \
+        (pull).x *= k; \
+        (pull).y *= k; \
+        (pull).z *= k; \
+        (obj)->motion.accel.x += (pull).x; \
+        (obj)->motion.accel.y += (pull).y; \
+        (obj)->motion.accel.z += (pull).z; \
+    }
+
+#define turnToAngle(obj, angle, turn, factor) \
+    { \
+        s32 k = factor; \
+ \
+        (turn).x = (angle).x - (obj)->spin.pos.x; \
+        (turn).y = (angle).y - (obj)->spin.pos.y; \
+        (turn).z = (angle).z - (obj)->spin.pos.z; \
+        (turn).x = ((turn).x >> 12) * k; \
+        (turn).y = ((turn).y >> 12) * k; \
+        (turn).z = ((turn).z >> 12) * k; \
+        (obj)->spin.accel.x += (turn).x; \
+        (obj)->spin.accel.y += (turn).y; \
+        (obj)->spin.accel.z += (turn).z; \
+    }
+
+/* advances the animation and holds its last frame */
+static __inline__ void holdSeeker(S2Seeker *obj) {
+    s32 size = obj->anim.model->stride;
+
+    if (obj->anim.frame < obj->anim.end - size) {
+        obj->anim.frame += size;
+    }
+}
+
+void func_8012C2F0(S2Seeker *obj) {
+    Vec3 pull;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x5A;
+        /* fallthrough */
+    case 1: {
+        pullToTarget(obj, pull, 4);
+        obj->spin.accel.y += 0xCA4587;
+        if (--obj->timer < 0) {
+            obj->timer = 0x1F;
+            obj->step++;
+        }
+        break;
+    }
+    case 2: {
+        ModelAnim *anim = &obj->anim;
+
+        pullToTarget(obj, pull, 0x14);
+        obj->spin.accel.y += 0xCA4587;
+        holdSeeker(obj);
+        if (--obj->timer < 0) {
+            func_80067358(anim, D_8009C03C + 0x18240, 0x1E);
+            obj->step++;
+        }
+        break;
+    }
+    case 3: {
+        Vec3 turn;
+        Vec3 *pos = &obj->motion.pos;
+        Vec3 *angle;
+
+        pullToTarget(obj, pull, 0x14);
+        func_80078A9C(&pull, pos, &D_8009C064->unk34);
+        angle = &obj->spin.pos;
+        turnToAngle(obj, pull, turn, 0x28);
+        obj->anim.frame += obj->anim.model->stride;
+        if (obj->anim.frame >= obj->anim.end) {
+            obj->anim.frame = obj->anim.start;
+        }
+        if (((nextRandom() >> 0x10) & 0x1F) == 0) {
+            func_801315F4(obj, pos, (S2Obj_801315F4 *) angle);
+            playSoundAtB(pos, 2, 0);
+        }
+        break;
+    }
+    }
+    updateMotion(&obj->motion, 0x14);
+    updateSpin(&obj->spin, 0x199);
+}
 
 void func_8012CA3C(ObjE4 *arg0) {
     pushTranslateFar((Vec3 *) (&arg0->unk18));

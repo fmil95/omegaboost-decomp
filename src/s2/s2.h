@@ -249,7 +249,6 @@ void func_801289C4(s32 arg0);
 void func_801292CC(S2Body_801292CC *arg0);
 void func_8012BC44(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_8012BE8C(ObjE4 *arg0);
-void func_8012C2F0(void *arg0);
 void func_8012CA3C(ObjE4 *arg0);
 s32 func_8012CE1C();
 void func_8012E118(void *arg0, void *arg1, void *arg2);
@@ -529,5 +528,15 @@ typedef struct {
 #define RING_Z (((Vec3 *) 0x1F800008)->x)
 void func_80130D00(Vec3 *center, s32 inner, s32 outer);
 s32 func_8007A938();
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ Vec3 target;
+    /* 0x54 */ ModelAnim anim;
+    /* 0x64 */ u8 pad64[0x78];
+    /* 0xDC */ s32 step;
+    /* 0xE0 */ s32 timer;
+} S2Seeker;
+void func_8012C2F0(S2Seeker *obj);
 
 #endif /* S2_H */
