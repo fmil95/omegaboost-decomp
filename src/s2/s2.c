@@ -150,7 +150,129 @@ INCLUDE_ASM("asm/s2/nonmatchings/s2", func_801249D4);
 
 INCLUDE_ASM("asm/s2/nonmatchings/s2", func_80125370);
 
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_80127010);
+/* whether the player is close to one of the zones */
+static __inline__ s32 isNearFront(S2Boss *obj, s32 range) {
+    s32 d;
+
+    d = obj->front.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->front.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->front.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+/* whether the player is close to one of the zones */
+static __inline__ s32 isNearBack(S2Boss *obj, s32 range) {
+    s32 d;
+
+    d = obj->back.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->back.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->back.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+/* whether the player is close to one of the zones */
+static __inline__ s32 isNearHatch(S2Boss *obj, s32 range) {
+    s32 d;
+
+    d = obj->hatch.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->hatch.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->hatch.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ s32 flipCoin(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+void func_80127010(S2Boss *obj) {
+    if (obj->step == 0) {
+        obj->step = 1;
+        obj->timer = 0;
+        obj->tubeTimer = 0;
+    }
+    obj->spin.accel.z += 0x102E8;
+    updateMotion(&obj->motion, 0x28);
+    updateSpin(&obj->spin, 0x28);
+    if (isNearFront(obj, 0x5000) && ((nextRandom() >> 0x10) & 0x1F) == 0) {
+        if (obj->timer <= 0) {
+            Vec3 aim;
+            s32 i;
+
+            func_80079F48((s32) &aim, (s32) &D_801214B0, (s32) &obj->matrix);
+            aim.x <<= 12;
+            aim.y <<= 12;
+            aim.z <<= 12;
+            i = nextRandom() >> 0x1E;
+            if (obj->guns[i].health > 0) {
+                func_801236A0(obj, &obj->gunPoints[i], &aim, 1);
+            }
+            obj->timer = 0xF;
+        } else {
+            obj->timer--;
+        }
+    } else {
+        obj->timer = 0;
+    }
+    if (isNearBack(obj, 0x5000) && !isNearHatch(obj, 0x4000) && ((nextRandom() >> 0x10) & 0x1F) == 0) {
+        if (obj->timer <= 0) {
+            Vec3 aim;
+            s32 i;
+
+            func_80079F48((s32) &aim, (s32) &D_801214B8, (s32) &obj->matrix);
+            aim.x <<= 12;
+            aim.y <<= 12;
+            aim.z <<= 12;
+            i = nextRandom() >> 0x1E;
+            if (obj->guns[i].health > 0) {
+                func_801236A0(obj, &obj->gunPoints[i], &aim, 0);
+            }
+            obj->timer = 0xF;
+        } else {
+            obj->timer--;
+        }
+    } else {
+        obj->timer = 0;
+    }
+    if (isNearHatch(obj, 0x4000)) {
+        if (obj->tubeTimer <= 0) {
+            Vec3 aim;
+            s32 i;
+
+            func_80079F48((s32) &aim, (s32) &D_801214C0, (s32) &obj->matrix);
+            aim.x <<= 12;
+            aim.y <<= 12;
+            aim.z <<= 12;
+            i = nextRandom() >> 0x1E;
+            func_8012874C(obj, &obj->tubes[i], &aim);
+            if (flipCoin()) {
+                playSoundAtB(&obj->tubes[i], 2, 2);
+            }
+            obj->tubeTimer = 3;
+        } else {
+            obj->tubeTimer--;
+        }
+    } else {
+        obj->tubeTimer = 0;
+    }
+}
 
 static __inline__ void clearFlag1(void) {
     Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;

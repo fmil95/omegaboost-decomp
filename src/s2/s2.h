@@ -316,10 +316,15 @@ typedef struct {
     /* 0x0064 */ u8 pad64[0x18];
     /* 0x007C */ Vec3 vents[5];
     /* 0x00B8 */ Vec3 engines[18];
-    /* 0x0190 */ u8 pad190[0xD8];
+    /* 0x0190 */ u8 pad190[0x30];
+    /* 0x01C0 */ Vec3 front; /* the boss fires when the player is close to one of these */
+    /* 0x01CC */ Vec3 back;
+    /* 0x01D8 */ Vec3 hatch;
+    /* 0x01E4 */ Vec3 tubes[4];
+    /* 0x0214 */ u8 pad214[0x54];
     /* 0x0268 */ Lock locks[5];
     /* 0x03A8 */ Matrix matrix;
-    /* 0x03C8 */ u8 pad3C8[0xF0];
+    /* 0x03C8 */ Vec3 gunPoints[20];
     /* 0x04B8 */ s32 node;
     /* 0x04BC */ s32 unk4BC;
     /* 0x04C0 */ u8 pad4C0[0x8];
@@ -331,7 +336,7 @@ typedef struct {
     /* 0x1698 */ u8 pad1698[0xC];
     /* 0x16A4 */ s32 step;
     /* 0x16A8 */ s32 timer;
-    /* 0x16AC */ s32 unk16AC;
+    /* 0x16AC */ s32 tubeTimer;
     /* 0x16B0 */ S2Engine flames[18];
 } S2Boss;
 extern S2Boss *D_80132CF8;
@@ -543,5 +548,9 @@ void func_80065954();
 void func_80064F04();
 void func_8005E340();
 void func_800735E0();
+extern SVECTOR D_801214B0;
+extern SVECTOR D_801214B8;
+extern SVECTOR D_801214C0;
+void func_80127010(S2Boss *obj);
 
 #endif /* S2_H */
