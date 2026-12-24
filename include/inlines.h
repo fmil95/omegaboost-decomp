@@ -484,6 +484,45 @@ static __inline__ s32 scaleFixed(s32 v, s32 factor) {
     return (v >> 12) * factor;
 }
 
+/* a spring is kept in a Vec3: x is the force, y the speed and z the position */
+static __inline__ s32 pullBack(s32 pos, s32 strength) {
+    s32 pull = -pos;
+
+    pull *= strength;
+    return pull;
+}
+
+static __inline__ s32 isBeyond(Vec3 *spring, s32 max) {
+    return spring->z > max;
+}
+
+#define springPull(spring, strength) (spring).x += pullBack((spring).z, strength)
+
+#define springMove(spring, factor) \
+    { \
+        s32 speed = (spring).y + (spring).x; \
+    \
+        (spring).x = 0; \
+        speed -= scaleFixed(speed, factor); \
+        (spring).y = speed; \
+        (spring).z += speed >> 12; \
+    }
+
+/* stops a spring at the ends of its range, 0 and max */
+#define springKeep(spring, max) \
+    { \
+        if (isBeyond(&(spring), max)) { \
+            (spring).z = max; \
+            (spring).y = 0; \
+            (spring).x = 0; \
+        } \
+        if ((spring).z < 0) { \
+            (spring).z = 0; \
+            (spring).y = 0; \
+            (spring).x = 0; \
+        } \
+    }
+
 #define updateSpin(m, factor) \
     { \
         Vec3 _drag; \

@@ -133,7 +133,76 @@ void func_801232A0(S4Walker *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801237C8);
+static __inline__ void killTask(void *obj) {
+    TASK(obj)->update = 0;
+}
+
+/* a pillar that shoots up under the player, pushes it, and shrinks again */
+void func_801237C8(S4Walker *obj) {
+    if (obj->box.unk1 == 1) {
+        Vec3 push;
+        Motion *body;
+
+        D_8009C064->accel.y += 0x471C7;
+        push.x = 0;
+        push.y = 0xFFFB8E39;
+        push.z = 0;
+        body = D_8009C034;
+        if (body != NULL) {
+            body->accel.x += push.x;
+            body->accel.y += push.y;
+            body->accel.z += push.z;
+        }
+    }
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x1E;
+        obj->unk88 = 1;
+        playSoundAtB(&obj->motion.pos, 2, 5);
+        playSoundAtB(&obj->motion.pos, 2, 5);
+        playSoundAtB(&obj->motion.pos, 2, 5);
+        func_800547C4(obj, &obj->motion.pos, D_801207A8);
+        func_800539C8((s32) obj, &obj->motion.pos, D_801207C0, (s32) D_801207CC);
+    case 1:
+        obj->width.z = 0x800;
+        obj->width.x = 0;
+        obj->width.y = 0;
+        obj->height.x += 0x11C71C;
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->step++;
+        }
+        break;
+    case 2:
+        springPull(obj->height, 0x28);
+        springPull(obj->width, 0x28);
+        if (--obj->timer < 0) {
+            killTask(obj);
+            return;
+        }
+        break;
+    }
+    springMove(obj->height, 0x199);
+    springKeep(obj->height, 0x2000);
+    springMove(obj->width, 0x199);
+    springKeep(obj->width, 0x800);
+    obj->top.x = obj->motion.pos.x;
+    obj->top.y = obj->motion.pos.y;
+    obj->top.z = obj->motion.pos.z;
+    obj->top.y += obj->height.z / 2;
+    if (obj->unk8C == 0) {
+        HitBox *box = &obj->box;
+
+        obj->box.unk1 = 0;
+        if (!(obj->box.unk2 & 2)) {
+            Obj20 *list = &D_800A7EF8;
+
+            obj->box.unkC = list->unk10;
+            list->unk10 = (s32) box;
+        }
+    }
+}
 
 void func_80123BC8(S4Obj_80123BC8 *arg0) {
     s32 temp_v1;
@@ -144,7 +213,7 @@ void func_80123BC8(S4Obj_80123BC8 *arg0) {
         func_801232A0((S4Walker *) arg0);
         return;
     case 1:
-        func_801237C8();
+        func_801237C8((S4Walker *) arg0);
         return;
     }
 }
@@ -610,10 +679,6 @@ static __inline__ void placeAtPlayer(Matrix *m, s32 scale, Obj7F4 *player) {
     m->t[0] = player->unk34;
     m->t[1] = player->unk38;
     m->t[2] = player->unk3C;
-}
-
-static __inline__ void killTask(void *obj) {
-    TASK(obj)->update = 0;
 }
 
 static __inline__ void getTurnVec(Vec3 *out, S4Drone *obj, Vec3 *a) {

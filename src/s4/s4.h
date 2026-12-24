@@ -508,7 +508,6 @@ extern S4Obj_8013B72C *D_8013BE34;
 
 void func_80123118(void);
 void func_80123178(void *arg0, Vec3 *arg1, s32 arg2);
-s32 func_801237C8();
 void func_80123BC8(S4Obj_80123BC8 *arg0);
 void func_80123C18(S4Obj_80123BC8 *arg0);
 void func_80123CBC(S4Obj_80123CBC *arg0, Vec3 *arg1, Vec3 *arg2);
@@ -639,7 +638,12 @@ void func_8013A0CC(S4Homing *obj);
 typedef struct {
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
-    /* 0x48 */ u8 pad48[0x48];
+    /* 0x48 */ Vec3 top;
+    /* 0x54 */ HitBox box;
+    /* 0x70 */ Vec3 height; /* springs: accel, speed, position */
+    /* 0x7C */ Vec3 width;
+    /* 0x88 */ s32 unk88;
+    /* 0x8C */ s32 unk8C;
     /* 0x90 */ s32 mode;
     /* 0x94 */ s32 step;
     /* 0x98 */ s32 timer;
@@ -795,5 +799,10 @@ typedef struct {
 extern CVECTOR D_80122BD8;
 void func_8013AAAC(Arc *arc);
 void func_80135E04(S4Obj_80123CBC *obj);
+extern u8 D_801207A8[];
+extern u8 D_801207C0[];
+extern u8 D_801207CC[];
+extern Motion *D_8009C034;
+void func_801237C8(S4Walker *obj);
 
 #endif /* S4_H */

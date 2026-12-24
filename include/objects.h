@@ -71,6 +71,21 @@ typedef struct {
     s32 pos;
 } Spring; /* size 0x10? */
 
+/* a sphere that other objects can hit, linked into a list while it is active */
+typedef struct {
+    /* 0x00 */ s8 type;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ s8 unk3;
+    /* 0x04 */ s16 strength;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ void *pos;
+    /* 0x14 */ s32 size;
+    /* 0x18 */ s32 unk18;
+} HitBox; /* size 0x1C */
+
 /* two slots that are cleared together when the tutorial is left */
 typedef struct {
     u8 active[8];
@@ -698,7 +713,9 @@ typedef struct {
 } Obj190; /* size 0x190? */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x34];
+    /* 0x00 */ u8 pad0[0x1C];
+    /* 0x1C */ Vec3 accel;
+    /* 0x28 */ u8 pad28[0xC];
     /* 0x34 */ s32 unk34;
     /* 0x38 */ s32 unk38;
     /* 0x3C */ s32 unk3C;
