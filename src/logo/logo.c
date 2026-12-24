@@ -68,15 +68,6 @@ void func_801203CC(LOGOQuads *obj) {
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 18 instructions are in another order or use other registers */
-/* corner of a rectangle in the scratchpad, read back as one word */
-typedef union {
-    struct {
-        s16 x;
-        s16 y;
-    } pos;
-    u32 packed;
-} ScratchXY;
-
 static __inline__ u32 packCorner(s32 corner, s16 x, s16 y) {
     ScratchXY *xy = &((ScratchXY *) 0x1F800000)[corner];
 

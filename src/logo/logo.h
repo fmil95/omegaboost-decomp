@@ -114,4 +114,13 @@ typedef struct {
 extern const u32 D_8012010C[20];
 void func_80120668(LOGOQuads *obj);
 
+/* corner of a rectangle in the scratchpad, read back as one word */
+typedef union {
+    struct {
+        s16 x;
+        s16 y;
+    } pos;
+    u32 packed;
+} ScratchXY;
+
 #endif /* LOGO_H */
