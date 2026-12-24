@@ -1043,5 +1043,6 @@ void func_8012C7B4(S6Pod *obj, s32 canFire);
 extern u8 D_80121390[];
 extern SVec4 D_80121410[];
 void func_8005E2D8();
+void func_8012CE90(S6Pod *obj, s32 canFire);
 
 #endif /* S6_H */

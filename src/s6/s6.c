@@ -2351,7 +2351,76 @@ void func_8012C7B4(S6Pod *obj, s32 canFire) {
     }
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012CE90);
+void func_8012CE90(S6Pod *obj, s32 canFire) {
+    Vec3 spot;
+    Vec3 *pos;
+
+    if (obj->health > 0) {
+        if ((u8) obj->glow.unk1 == 2 && obj->shielded == 0) {
+            func_800735E0(obj->lock.owner, obj->glow.unk8, (s32) D_80017058);
+            playSoundCycleB(&obj->pos, 1, 4);
+            obj->health -= obj->glow.unk6;
+        }
+        if ((u8) obj->lock.unk1 != 0) {
+            if (obj->shielded != 0) {
+                func_8005E2D8(obj->lock.owner, &obj->pos, D_80121390, 3);
+            } else {
+                explodePod(obj);
+                obj->health -= obj->lock.damage;
+            }
+        }
+        if (obj->health <= 0) {
+            pos = &obj->pos;
+            unlockPod(obj);
+            func_80064F04((s32) obj->lock.owner, pos, (s32) D_8001567C, 0x1A);
+            func_8005C0A4(obj->lock.owner, pos, D_801213C0);
+        }
+    } else {
+        if (obj->alive == 0) {
+            return;
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            spot.x = (nextRandom() >> 0x16) - 0x200;
+            spot.y = (nextRandom() >> 0x16) - 0x200;
+            spot.z = (nextRandom() >> 0x16) - 0x200;
+            spot.x += obj->pos.x;
+            spot.y += obj->pos.y;
+            spot.z += obj->pos.z;
+            func_80064F04((s32) obj->lock.owner, &spot, (s32) D_8001567C, 0x1A);
+        }
+    }
+    if (obj->alive != 0 && obj->health > 0) {
+        switch (obj->state) {
+        case 0:
+            if (isPodNear(obj, D_8009C064, 0x4000) && canFire != 0 && obj->lock.unk18 < -0x423 && obj->shielded == 0) {
+                obj->firing = 1;
+                obj->state++;
+                obj->timer = getFireTime();
+            }
+            break;
+        case 1:
+            if ((obj->timer & 7) == 0) {
+                applyMatrix(&spot, &D_80121410[obj->index], &obj->matrix);
+                func_80126538(obj->lock.owner, &spot);
+                playSound(1, 2);
+            }
+            if (--obj->timer < 0) {
+                obj->firing = 0;
+                obj->state++;
+                obj->timer = getFireTime();
+            }
+            break;
+        case 2:
+            if (--obj->timer < 0) {
+                obj->state = 0;
+                obj->timer = 0;
+            }
+            break;
+        }
+        linkPodGlow(obj);
+        linkPodLock(obj);
+    }
+}
 
 void func_8012D53C(S6Obj_8012D53C *arg0) {
     Vec3 sp10;
