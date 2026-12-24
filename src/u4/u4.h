@@ -97,7 +97,8 @@ typedef struct {
     /* 0xA8 */ s32 step;
 } U4Glider;
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ s32 current;
     /* 0x10 */ s32 previous;
     /* 0x14 */ s32 held;
 } U4Pad;
@@ -189,5 +190,9 @@ void func_80125ADC(void *arg0);
 void func_80124C78(U4Worm *obj);
 void func_801213DC(void *arg0);
 void func_80122064(U4Crawler *obj);
+extern u8 D_8010A120[];
+extern s16 D_80120818[];
+void func_801242C8(U4Worm *obj);
+void func_80079DA8();
 
 #endif /* U4_H */

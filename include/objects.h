@@ -679,7 +679,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 pad0[0x1C];
     /* 0x1C */ Vec3 accel;
-    /* 0x28 */ u8 pad28[0xC];
+    /* 0x28 */ Vec3 speed;
     /* 0x34 */ s32 unk34;
     /* 0x38 */ s32 unk38;
     /* 0x3C */ s32 unk3C;

@@ -663,7 +663,166 @@ void func_80123D7C(U4Glider *obj) {
     }
 }
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_801242C8);
+static __inline__ s32 isWormNear(U4Worm *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+/* place of the pilot on the back of the worm */
+static __inline__ s32 flipCoin(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ s32 scale(s32 v, s32 factor) {
+    return v * factor;
+}
+
+void func_801242C8(U4Worm *obj) {
+    Vec3 a;
+    Vec3 b;
+    Vec3 c;
+    Vec3 d;
+    s32 buttons;
+    s32 factor;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0;
+        playSound(3, 1);
+    case 1:
+        func_80079DA8(&a, D_80120818, &obj->spin.pos);
+        a.x += obj->motion.pos.x;
+        a.y += obj->motion.pos.y;
+        a.z += obj->motion.pos.z;
+        b.x = a.x - D_8009C064->unk34;
+        b.y = a.y - D_8009C064->unk38;
+        b.z = a.z - D_8009C064->unk3C;
+        b.x = scale(b.x, 0x28);
+        b.y = scale(b.y, 0x28);
+        b.z = scale(b.z, 0x28);
+        D_8009C064->accel.x += b.x;
+        D_8009C064->accel.y += b.y;
+        D_8009C064->accel.z += b.z;
+        if (isWormNear(obj, 0x400)) {
+            obj->timer = 0xF;
+            obj->step++;
+        }
+        break;
+    case 2:
+        func_80079DA8(&b, D_80120818, &obj->spin.pos);
+        b.x += obj->motion.pos.x;
+        b.y += obj->motion.pos.y;
+        b.z += obj->motion.pos.z;
+        D_8009C064->accel.x = 0;
+        D_8009C064->accel.y = 0;
+        D_8009C064->accel.z = 0;
+        D_8009C064->speed.x = 0;
+        D_8009C064->speed.y = 0;
+        D_8009C064->speed.z = 0;
+        D_8009C064->unk34 = b.x;
+        D_8009C064->unk38 = b.y;
+        D_8009C064->unk3C = b.z;
+        factor = 0x199;
+        c.x = D_8009C064->unk8C - obj->spin.pos.x;
+        c.y = D_8009C064->unk90 - obj->spin.pos.y;
+        c.z = D_8009C064->unk94 - obj->spin.pos.z;
+        c.x = scaleFixed(c.x, factor);
+        c.y = scaleFixed(c.y, factor);
+        c.z = scaleFixed(c.z, factor);
+        obj->spin.accel.x += c.x;
+        obj->spin.accel.y += c.y;
+        obj->spin.accel.z += c.z;
+        if (--obj->timer < 0) {
+            obj->unkC8 = 1;
+            obj->step++;
+        }
+        break;
+    case 3:
+        func_80079DA8(&c, D_80120818, &obj->spin.pos);
+        c.x += obj->motion.pos.x;
+        c.y += obj->motion.pos.y;
+        c.z += obj->motion.pos.z;
+        D_8009C064->accel.x = 0;
+        D_8009C064->accel.y = 0;
+        D_8009C064->accel.z = 0;
+        D_8009C064->speed.x = 0;
+        D_8009C064->speed.y = 0;
+        D_8009C064->speed.z = 0;
+        D_8009C064->unk34 = c.x;
+        D_8009C064->unk38 = c.y;
+        D_8009C064->unk3C = c.z;
+        obj->spin.accel.x = 0;
+        obj->spin.accel.y = 0;
+        obj->spin.accel.z = 0;
+        obj->spin.speed.x = 0;
+        obj->spin.speed.y = 0;
+        obj->spin.speed.z = 0;
+        obj->spin.pos.x = D_8009C064->unk8C;
+        obj->spin.pos.y = D_8009C064->unk90;
+        obj->spin.pos.z = D_8009C064->unk94;
+        func_8007897C(&d, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += d.x;
+        obj->motion.accel.y += d.y;
+        obj->motion.accel.z += d.z;
+        break;
+    }
+    buttons = (D_8010A048[2] << 8) | D_8010A048[3];
+    if (!(buttons & D_800A7960.held) || (buttons & D_800A7960.previous)) {
+        playSound(3, 3);
+        obj->unkA4 = 1;
+        obj->step = 0;
+        obj->unkC8 = 0;
+    }
+    if (obj->unkBC < 0x40) {
+        if (func_801229BC() < 5 && ((nextRandom() >> 0x10) & 0xF) == 0) {
+            func_801213DC(obj);
+            obj->unkBC++;
+        }
+    } else if (func_801229BC() <= 0 && obj->unkC0 == 0) {
+        func_80034104(D_8009C064);
+        obj->unkC0 = 1;
+    }
+    if ((((D_8010A048[2] << 8) | D_8010A048[3]) & D_800A7960.current) && !(((D_8010A120[2] << 8) | D_8010A120[3]) & D_800A7960.current)) {
+        if (flipCoin()) {
+            playSound(3, 1);
+        } else {
+            playSound(3, 2);
+        }
+    }
+    if (obj->motion.pos.y > 0x8000) {
+        obj->motion.accel.y += getPull(0x8000, obj->motion.pos.y, 0x28);
+    }
+    if (obj->motion.pos.y < 0x400) {
+        obj->motion.accel.y += getPull(0x400, obj->motion.pos.y, 0x199);
+    }
+    updateMotion(&obj->motion, 0x199);
+    obj->spin.speed.x += obj->spin.accel.x;
+    obj->spin.speed.y += obj->spin.accel.y;
+    obj->spin.speed.z += obj->spin.accel.z;
+    d.x = scaleFixed(obj->spin.speed.x, 0x199);
+    d.y = scaleFixed(obj->spin.speed.y, 0x199);
+    d.z = scaleFixed(obj->spin.speed.z, 0x199);
+    obj->spin.speed.x -= d.x;
+    obj->spin.speed.y -= d.y;
+    obj->spin.speed.z -= d.z;
+    obj->spin.pos.x += obj->spin.speed.x;
+    obj->spin.pos.y += obj->spin.speed.y;
+    obj->spin.pos.z += obj->spin.speed.z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+}
 
 static __inline__ void pushWorm(U4Worm *obj, s32 strength) {
     Vec3 dir;
