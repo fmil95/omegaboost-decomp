@@ -101,7 +101,197 @@ void func_80120490(void) {
 
 INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120510);
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120A8C);
+static __inline__ void swapFrameBuffers(void) {
+    FrameBuffer *frame;
+    u8 *current;
+
+    do {
+        frame = &D_800A7F28[0];
+        current = D_8009C058;
+        if (current == (u8 *) frame) {
+            frame++;
+        }
+    } while (0);
+    D_8009C058 = (u8 *) frame;
+    ClearOTagR(frame->frontOt, 8);
+    ClearOTagR(frame->ot, 0x400);
+    D_8009C08C = frame->primitives;
+}
+
+static __inline__ void copyPad(PadState *to, PadState *from) {
+    to->status = from->status;
+    to->type = from->type;
+    to->buttons[0] = from->buttons[0];
+    to->buttons[1] = from->buttons[1];
+    to->rightX = from->rightX;
+    to->rightY = from->rightY;
+    to->x = from->x;
+    to->y = from->y;
+}
+
+static __inline__ void readPads(void) {
+    s32 i;
+    PadState *now;
+    PadState *last;
+
+    for (i = 0; i < 2; i++) {
+        last = &(&D_8009C5A0)[i];
+        now = &(&D_8009C590)[i];
+        copyPad(last, now);
+        now->status = D_800A7DD8[i].status;
+        if (now->status != 0) {
+            bzero(&now->type, 3);
+        } else {
+            now->type = D_800A7DD8[i].type;
+            now->buttons[0] = ~D_800A7DD8[i].buttons[0];
+            now->buttons[1] = ~D_800A7DD8[i].buttons[1];
+            now->rightX = (D_800A7DD8[i].sticks[0] + 0x80) & 0xF0;
+            now->rightY = (D_800A7DD8[i].sticks[1] + 0x80) & 0xF0;
+            now->x = (D_800A7DD8[i].sticks[2] + 0x80) & 0xF0;
+            now->y = (D_800A7DD8[i].sticks[3] + 0x80) & 0xF0;
+        }
+    }
+}
+
+static __inline__ void drawFrame(FrameBuffer *frame) {
+    addPrims(&frame->frontOt[3], &frame->ot[0x3FF], &frame->ot[0]);
+    DrawOTag(&frame->frontOt[7]);
+    D_8009C038 = 0;
+}
+
+static __inline__ void showFrame(void) {
+    FrameBuffer *frame;
+
+    DrawSync(0);
+    VSync(0);
+    frame = (FrameBuffer *) D_8009C058;
+    PutDispEnv(&frame->disp);
+    PutDrawEnv(&frame->draw);
+}
+
+#define PRESSED(pad, mask) ((((pad).buttons[0] << 8) | (pad).buttons[1]) & (mask))
+
+/* plays the movie behind the credits; returns whether it was shown to the end */
+s32 func_80120A8C(MovieInfo *movie) {
+    DslFILE file;
+    DslLOC pos;
+    RECT bars[4]; /* above and below the movie, in both frame buffers */
+    DslATV volume;
+    s16 status;
+    s16 sector;
+    s32 backloc;
+    FrameBuffer *frame;
+    s32 isTrueColor = movie->mode & 1;
+    s32 height = movie->height;
+    s32 x = movie->x;
+    s32 y = movie->y;
+
+    SetDispMask(0);
+    if (DsSearchFile(&file, movie->name) == 0) {
+        PadStop();
+        ResetGraph(3);
+        StopCallback();
+        return 0;
+    }
+    func_8008ABBC(0x7F, 0x7F);
+    volume.val0 = 0x7F;
+    volume.val1 = 0;
+    volume.val2 = 0x7F;
+    volume.val3 = 0;
+    DsMix(&volume);
+    func_80122578(D_80124908, 0x73);
+    func_801224A4();
+    func_80121820(&D_80125048, x, y, x, y + height, isTrueColor);
+    func_80121934(&file, func_80121500, movie);
+    while (func_80121A6C(&D_80125048, movie) == -1) {
+        pos = file.pos;
+        func_80121B98(&pos);
+    }
+    D_8012507C = 0;
+    ClearImage(&D_8012012C, 0, 0, 0);
+    DrawSync(0);
+    VSync(0);
+    setRECT(&bars[0], 0, 0, 0x140, 0x14);
+    setRECT(&bars[1], 0, 0xF0, 0x140, 0x14);
+    setRECT(&bars[2], 0, 0xCA, 0x140, 0x16);
+    setRECT(&bars[3], 0, 0x1BA, 0x140, 0x16);
+    for (;;) {
+        SetGeomScreen(D_8009C084);
+        swapFrameBuffers();
+        readPads();
+        ClearImage(&bars[D_80125048.vlcid], 0, 0, 0);
+        ClearImage(&bars[D_80125048.vlcid + 2], 0, 0, 0);
+        StRingStatus(&status, &sector);
+        DecDCTin(D_80125048.vlcbuf[D_80125048.vlcid], 2);
+        DecDCTout(D_80125048.imgbuf[D_80125048.imgid], D_80125048.slice.w * ((D_80125048.slice.h + 0xF) & ~0xF) / 2);
+        while (func_80121A6C(&D_80125048, movie) == -1) {
+            backloc = StGetBackloc(&pos);
+            if (movie->endFrame < backloc || backloc <= 0) {
+                pos = file.pos;
+            }
+            func_80121B98(&pos);
+        }
+        func_80121B04(&D_80125048, 0);
+        if (D_80122DD0 != 0) {
+            D_80122DD0 = func_801225C8();
+        } else {
+            printf(D_80120134);
+        }
+        drawFrame((FrameBuffer *) D_8009C058);
+        showFrame();
+        SetDispMask(1);
+        if (D_8012507C == 1) {
+            break;
+        }
+        if (PRESSED(D_8009C590, 0x800) && !PRESSED(D_8009C5A0, 0x800)) {
+            D_80122DCC = 1;
+            break;
+        }
+    }
+    ClearImage(&bars[0], 0, 0, 0);
+    ClearImage(&bars[1], 0, 0, 0);
+    ClearImage(&bars[2], 0, 0, 0);
+    ClearImage(&bars[3], 0, 0, 0);
+    func_801219D4();
+    while (D_80122DCC == 0) {
+        SetGeomScreen(D_8009C084);
+        swapFrameBuffers();
+        readPads();
+        if (PRESSED(D_8009C590, 0xFFFF) && !PRESSED(D_8009C5A0, 0xFFFF)) {
+            break;
+        }
+        if (((FrameBuffer *) D_8009C058)->disp.disp.y == 0) {
+            ClearImage(&bars[0], 0, 0, 0);
+            ClearImage(&bars[2], 0, 0, 0);
+        } else {
+            ClearImage(&bars[1], 0, 0, 0);
+            ClearImage(&bars[3], 0, 0, 0);
+        }
+        if (D_80122DD4 != 0) {
+            D_80122DD4 = func_801225C8();
+        } else {
+            printf(D_80120134);
+        }
+        DrawSync(0);
+        VSync(4);
+        frame = (FrameBuffer *) D_8009C058;
+        PutDispEnv(&frame->disp);
+        PutDrawEnv(&frame->draw);
+        ClearImage(&frame->draw.clip, 0, 0, 0);
+        D_80125048.vlcid = D_80125048.vlcid == 0;
+        drawFrame(frame);
+        SetDispMask(1);
+    }
+    func_801225C0();
+    if (D_8012507C != 0) {
+        return 1;
+    }
+    SetDispMask(0);
+    ClearImage(&D_8012012C, 0, 0, 0);
+    DrawSync(0);
+    SetDispMask(1);
+    return 0;
+}
 
 INCLUDE_ASM("asm/movie/nonmatchings/movie", func_801213D0);
 
@@ -649,7 +839,7 @@ void func_80122578(s32 arg0, s16 arg1) {
 void func_801225C0(void) {
 }
 
-void func_801225C8(void) {
+s32 func_801225C8(void) {
     s32 (*func)(MovieTask *);
     MovieTask *task;
     s32 i;

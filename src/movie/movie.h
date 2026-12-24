@@ -3,6 +3,9 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include <libds.h>
+#include <libgte.h>
+#include <libgpu.h>
 
 /* MOVIE.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -217,7 +220,6 @@ void func_80120390(void);
 void func_80120410(void);
 void func_80120490(void);
 void func_80120510(void *arg0, void (*arg1)(), s32 arg2, s32 arg3);
-void func_80120A8C(void *arg0);
 void func_80121500(void);
 void func_801217F0(MovieObj_80120190 *arg0, s32 arg1, s32 arg2);
 void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -231,7 +233,7 @@ void func_80122354(CreditTask *arg0);
 u32 func_801224AC(MovieObj_801224AC *arg0);
 s32 func_801224C8(void *arg0, MovieObj_801224C8 *arg1);
 void func_80122578(s32 arg0, s16 arg1);
-void func_801225C8(void);
+s32 func_801225C8(void);
 s32 func_80122658(MovieTask *arg0, MovieList *arg1);
 void *func_80122698(void *arg0, s32 arg1);
 s32 func_801226D0(MovieTask *arg0, MovieList *arg1);
@@ -286,5 +288,34 @@ typedef struct {
 extern u32 D_80122CD8[][64]; /* AC codes by leading zeros and the 6 bits after them: length << 26 | code */
 void func_80121CEC(PackedFrame *frame, u16 *dst);
 s32 func_80121F74(CreditTask *obj);
+/* what the BIOS leaves for each pad */
+typedef struct {
+    /* 0x00 */ u8 status;
+    /* 0x01 */ u8 type;
+    /* 0x02 */ u8 buttons[2];
+    /* 0x04 */ u8 sticks[4];
+    /* 0x08 */ u8 pad8[0x1A];
+} PadBuffer; /* size 0x22 */
+extern PadBuffer D_800A7DD8[2];
+extern s32 D_8009C038;
+/* what is drawn in one frame */
+typedef struct {
+    /* 0x00000 */ DISPENV disp;
+    /* 0x00014 */ DRAWENV draw;
+    /* 0x00070 */ u_long frontOt[8];
+    /* 0x00090 */ u_long ot[0x400];
+    /* 0x01090 */ u8 primitives[0x30000];
+} FrameBuffer; /* size 0x31090 */
+extern FrameBuffer D_800A7F28[2];
+extern RECT D_8012012C; /* all of the video memory */
+extern char D_80120134[];
+extern u8 D_80124908[];
+extern s32 D_80122DCC;
+extern s32 D_80122DD0;
+extern s32 D_80122DD4;
+s32 func_80120A8C(MovieInfo *movie);
+void func_8008ABBC();
+void func_801224A4();
+void func_801225C0();
 
 #endif /* MOVIE_H */
