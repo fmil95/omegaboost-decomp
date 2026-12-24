@@ -531,7 +531,6 @@ void func_801224F4(S5Barrier *arg0);
 void func_8012275C(Obj170 *arg0);
 void func_801227C8(Obj40 *arg0);
 void func_80123190(void);
-void func_80123198(void *arg0, s32 arg1, s32 arg2, u32 arg3);
 void func_801233E4(S5Wall *arg0);
 void func_80123638(Obj28 *arg0);
 void func_80123890(Obj30_2 *arg0);
@@ -933,5 +932,17 @@ void func_80125140();
 void func_80126E98();
 void func_80127588();
 void func_80124D58(void *arg0);
+typedef struct {
+    /* 0x000 */ u8 pad0[0x39C];
+    /* 0x39C */ s16 *sines;
+} S5Scratch;
+typedef struct {
+    /* 0x0 */ s32 count;
+    /* 0x4 */ s32 *sizes;
+    /* 0x8 */ SVec4 *verts;
+    /* 0xC */ s32 model;
+} S5WallDef; /* size 0x10 */
+extern S5WallDef D_80120B64[];
+void func_80123198(void *arg0, s32 id, s32 z, u32 angle);
 
 #endif /* S5_H */

@@ -363,7 +363,72 @@ void func_801228CC(RainField *field) {
 void func_80123190(void) {
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 8 instructions are in another order or use other registers */
+static __inline__ s16 sineAt(u32 index) {
+    return ((S5Scratch *) 0x1F800000)->sines[index];
+}
+
+static __inline__ void setRotZ(MATRIX *m, u32 angle) {
+    s16 sine = sineAt(angle >> 0x13);
+    s16 cosine = sineAt((angle >> 0x13) + 0x800);
+
+    m->m[0][0] = cosine;
+    m->m[0][1] = -sine;
+    m->m[0][2] = 0;
+    m->m[1][0] = sine;
+    m->m[1][1] = cosine;
+    m->m[1][2] = 0;
+    m->m[2][0] = 0;
+    m->m[2][1] = 0;
+    m->m[2][2] = 0x1000;
+    m->t[2] = 0;
+    m->t[1] = 0;
+    m->t[0] = 0;
+}
+
+static __inline__ void transformPoints(MATRIX *m, Vec3 *out, SVec4 *in, s32 count) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(out, in, count);
+}
+
+#define initWallM(obj, n, mod) \
+    { \
+        s32 count_ = n; \
+        s32 model_ = mod; \
+\
+        (obj)->count = count_; \
+        (obj)->model = model_; \
+    }
+
+static __inline__ void setWall(S5Wall *obj, s32 count, s32 model) {
+    obj->count = count;
+    obj->model = model + D_8009C03C;
+}
+
+void func_80123198(void *arg0, s32 id, s32 z, u32 angle) {
+    S5Wall *obj;
+    s32 i;
+
+    obj = func_8007A198(arg0, sizeof(S5Wall), func_801233E4, func_80123638, func_80123890);
+    setWall(obj, D_80120B64[id].count, D_80120B64[id].model);
+    obj->points = func_8007A53C(obj->count * sizeof(Vec3));
+    obj->boxes = func_8007A53C(obj->count * sizeof(Glow));
+    setRotZ(&obj->mtx, angle);
+    z += D_8009C064->unk3C;
+    obj->mtx.t[0] = 0;
+    obj->mtx.t[1] = 0;
+    obj->mtx.t[2] = z;
+    for (i = obj->count - 1; i >= 0; i--) {
+        setupGlow(&obj->boxes[i], &obj->points[i], D_80120B64[id].sizes[i], 5);
+        obj->boxes[i].unk18 = 0;
+    }
+    transformPoints(&obj->mtx, obj->points, D_80120B64[id].verts, obj->count);
+}
+#else
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80123198);
+#endif
 
 static __inline__ void linkBox(Glow *box) {
     box->unk1 = 0;
