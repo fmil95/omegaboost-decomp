@@ -1449,7 +1449,7 @@ void func_80129DB0(S3Gunner *obj) {
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012A34C);
 
-static __inline__ s32 isEven(u32 v) {
+static __inline__ s32 isEven(u16 v) {
     return (v & 1) == 0;
 }
 
@@ -1630,7 +1630,99 @@ void func_801310FC(S3Cruiser *obj) {
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80131530);
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80132124);
+static __inline__ void closeBeam(S3BeamGun *beam) {
+    beam->state = 2;
+    beam->timer = 0;
+}
+
+static __inline__ void resetBeam(S3BeamGun *beam) {
+    beam->recoil = 0;
+    beam->recoilSpeed = 0;
+    beam->width = 0x400;
+}
+
+void func_80132124(S3Cruiser *obj) {
+    Vec3 thrust;
+    s32 i;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x1E;
+        obj->step++;
+        /* fallthrough */
+    case 1:
+        if (--obj->timer < 0) {
+            obj->beams[0].state = 1;
+            obj->beams[0].timer = 0;
+            obj->beams[2].state = 1;
+            obj->beams[2].timer = 0;
+            playSound(1, 0);
+            obj->timer = 3;
+            obj->step++;
+        }
+        break;
+    case 2:
+        if (--obj->timer < 0) {
+            obj->beams[1].state = 1;
+            obj->beams[1].timer = 0;
+            obj->timer = 3;
+            obj->step++;
+        }
+        break;
+    case 3:
+        if (--obj->timer < 0) {
+            obj->beams[3].state = 1;
+            obj->beams[3].timer = 0;
+            obj->timer = 0x1E;
+            obj->step++;
+        }
+        break;
+    case 4:
+        if (--obj->timer < 0) {
+            obj->timer = 0xF0;
+            obj->step++;
+        }
+        break;
+    case 5: {
+        u32 index;
+
+        if (isEven(nextRandom() >> 0x10)) {
+            func_80124534(obj, &obj->motion.pos);
+            if (isEven(nextRandom() >> 0x10)) {
+                playSound(2, (s32) ((nextRandom() >> 0x10) * 5) >> 0x10);
+            }
+        }
+        index = (nextRandom() >> 0x10) * 0xC >> 0x10;
+        if ((s32) index < 4) {
+            resetBeam(&obj->beams[index]);
+        }
+        if (--obj->timer < 0) {
+            for (i = 3; i >= 0; i--) {
+                closeBeam(&obj->beams[i]);
+            }
+            obj->mode = 1;
+            obj->step = 0;
+        }
+        break;
+    }
+    }
+    if (obj->beams[0].broken != 0 && obj->beams[1].broken != 0 && obj->beams[2].broken != 0 && obj->beams[3].broken != 0) {
+        obj->mode = 1;
+        obj->step = 0;
+    }
+    if (D_800A7C34 != 0) {
+        func_8007897C(&thrust, 0xE38E, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += thrust.x;
+        obj->motion.accel.y += thrust.y;
+        obj->motion.accel.z += thrust.z;
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
+
+RODATA("asm/s3/data", rodata_1E2C);
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_801327E0);
 
