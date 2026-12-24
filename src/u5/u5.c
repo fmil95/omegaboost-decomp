@@ -509,7 +509,183 @@ void func_80122EC8(Tentacle *arg0) {
 
 INCLUDE_ASM("asm/u5/nonmatchings/u5", func_80122FC0);
 
-INCLUDE_ASM("asm/u5/nonmatchings/u5", func_801232AC);
+static __inline__ s16 playHitFrom(SoundState *snd, u32 pos, s32 kind, s16 id) {
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bank, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ void playHit(void *pos, s32 kind, s16 id) {
+    u32 screenPos;
+
+    func_80028400(pos, &screenPos);
+    playHitFrom(getSound(), screenPos, kind, id);
+}
+
+static __inline__ s16 playKindFrom(SoundState *snd, u32 pos, s32 kind, s16 id) {
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playKind(void *pos, s32 kind, s16 id) {
+    u32 screenPos;
+
+    func_80028400(pos, &screenPos);
+    return playKindFrom(getSound(), screenPos, kind, id);
+}
+
+static __inline__ void playCycleKind(void *pos, s32 kind, s32 base) {
+    playKind(pos, kind, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ void linkGlow(Glow *box) {
+    Obj20 *list;
+
+    box->unk1 = 0;
+    if (!(box->unk2 & 2)) {
+        list = &D_800A7EF8;
+        box->unkC = list->unkC;
+        list->unkC = (s32) box;
+    }
+}
+
+static __inline__ void setTrans(U5Matrix *m, s32 x, s32 y, s32 z) {
+    m->t[0] = x;
+    m->t[1] = y;
+    m->t[2] = z;
+}
+
+static __inline__ s16 sineAt(u32 index) {
+    return (*(s16 **) 0x1F80039C)[index];
+}
+
+static __inline__ void clearTrans(U5Matrix *m) {
+    m->t[2] = 0;
+    m->t[1] = 0;
+    m->t[0] = 0;
+}
+
+static __inline__ void setRoll(U5Matrix *m, s32 angle) {
+    u32 index = (u32) angle >> 0x13;
+    s16 sine = sineAt(index);
+    s16 cosine = sineAt((index) + 0x800);
+
+    m->m[0][0] = cosine;
+    m->m[0][1] = -sine;
+    m->m[0][2] = 0;
+    m->m[1][0] = sine;
+    m->m[1][1] = cosine;
+    m->m[1][2] = 0;
+    m->m[2][0] = 0;
+    m->m[2][1] = 0;
+    m->m[2][2] = 0x1000;
+    clearTrans(m);
+}
+
+static __inline__ void placePoints(Vec3 *points, void *offsets, s32 count, U5Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+}
+
+void func_801232AC(U5Ring *obj) {
+    Vec3 target;
+    Vec3 turn;
+    s32 i;
+
+    switch (obj->mode) {
+    case 0:
+        obj->angle += obj->step;
+        break;
+    case 1:
+        switch (obj->phase) {
+        case 0:
+            obj->timer--;
+            target.x = 0;
+            target.y = 0;
+            target.z = 0;
+            target.z = obj->step * obj->turns + obj->startAngle;
+            {
+                s32 scale = obj->pull;
+
+                turn.x = target.x - obj->spin.pos.x;
+                turn.y = target.y - obj->spin.pos.y;
+                turn.z = target.z - obj->spin.pos.z;
+                turn.x = scaleFixed(turn.x, scale);
+                turn.y = scaleFixed(turn.y, scale);
+                turn.z = scaleFixed(turn.z, scale);
+                obj->spin.accel.x += turn.x;
+                obj->spin.accel.y += turn.y;
+                obj->spin.accel.z += turn.z;
+            }
+            {
+                s32 drag = obj->drag;
+
+                obj->spin.speed.x += obj->spin.accel.x;
+                obj->spin.speed.y += obj->spin.accel.y;
+                obj->spin.speed.z += obj->spin.accel.z;
+                turn.x = scaleFixed(obj->spin.speed.x, drag);
+                turn.y = scaleFixed(obj->spin.speed.y, drag);
+                turn.z = scaleFixed(obj->spin.speed.z, drag);
+                obj->spin.speed.x -= turn.x;
+                obj->spin.speed.y -= turn.y;
+                obj->spin.speed.z -= turn.z;
+                obj->spin.pos.x += obj->spin.speed.x;
+                obj->spin.pos.y += obj->spin.speed.y;
+                obj->spin.pos.z += obj->spin.speed.z;
+                obj->spin.accel.x = 0;
+                obj->spin.accel.y = 0;
+                obj->spin.accel.z = 0;
+            }
+            obj->angle = obj->spin.pos.z;
+            if (obj->timer <= 0) {
+                obj->phase++;
+                obj->timer = obj->delay;
+                obj->turns++;
+            }
+            break;
+        case 1:
+            if (--obj->timer <= 0) {
+                obj->phase = 0;
+                obj->timer = obj->delay;
+            }
+            break;
+        }
+        break;
+    }
+    setRoll(&obj->matrix, obj->angle);
+    setTrans(&obj->matrix, 0, 0, obj->z);
+    placePoints(obj->points, obj->offsets, obj->count, &obj->matrix);
+    for (i = obj->count - 1; i >= 0; i--) {
+        switch ((u8) obj->boxes[i].unk1) {
+        case 2:
+            func_800735E0(obj, obj->boxes[i].unk8, (s32) D_80017058);
+            playCycleKind((void *) obj->boxes[i].unk8, 1, 4);
+            break;
+        case 1:
+            hurtPlayer(0x3C);
+            func_8005C0A4(obj, &D_8009C064->unk34, D_8012058C);
+            playHit(&D_8009C064->unk34, 3, 0);
+            break;
+        }
+        linkGlow(&obj->boxes[i]);
+    }
+    if (D_8009C064->unk3C > obj->matrix.t[2] + 0x20000) {
+        TASK(obj)->update = 0;
+    }
+}
 
 void func_80123828(Obj28 *arg0) {
     pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x14));

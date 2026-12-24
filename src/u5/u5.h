@@ -78,5 +78,34 @@ void func_801220B8(void *arg0, Vec3 *arg1, Vec3 *arg2);
 extern CVECTOR D_80120284;
 void func_801217EC(RainField *field);
 extern u8 D_801203F0[];
+typedef struct {
+    s16 m[3][3];
+    s16 pad;
+    s32 t[3];
+} U5Matrix;
+
+typedef struct {
+    /* 0x00 */ U5Matrix matrix;
+    /* 0x20 */ s32 count;
+    /* 0x24 */ void *model;
+    /* 0x28 */ Vec3 *points;
+    /* 0x2C */ Glow *boxes;
+    /* 0x30 */ s32 startAngle;
+    /* 0x34 */ s32 angle;
+    /* 0x38 */ s32 step;
+    /* 0x3C */ s32 z;
+    /* 0x40 */ void *offsets;
+    /* 0x44 */ s32 timer;
+    /* 0x48 */ s32 turns;
+    /* 0x4C */ s32 delay;
+    /* 0x50 */ s32 mode;
+    /* 0x54 */ Motion spin;
+    /* 0x78 */ s32 phase;
+    /* 0x7C */ s32 pull;
+    /* 0x80 */ s32 drag;
+} U5Ring;
+void func_801232AC(U5Ring *obj);
+extern u8 D_8012058C[];
+void func_80079BD0();
 
 #endif /* U5_H */
