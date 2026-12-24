@@ -546,6 +546,9 @@ typedef struct {
     TitleName names[5];
 } TitleNameList;
 
+extern IconClut D_80138374, D_80138514;
+extern IconFrame D_80138394, D_80138414, D_80138494;
+extern IconFrame D_80138534, D_801385B4, D_80138634;
 extern s32 D_80120088;
 extern s32 D_80120B58[];
 extern s32 D_80120B78[];
@@ -770,7 +773,8 @@ u8 func_801334D0(s32 arg0);
 s32 func_801334E8(s32 arg0);
 s32 func_8013355C(s32 arg0);
 void func_801335B4(SaveHeader *header, s32 blocks);
-void func_8013387C(void *arg0, s32 arg1);
+s32 func_80063BE0(void); /* kind of memory card icon */
+void func_8013387C(SaveHeader *header, s32 blocks);
 void func_80134028(SaveHeader *header, ReplayTitle *save);
 void func_8013471C(TitleObj_8013471C *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801348E4(TitleObj_801301F4 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 *arg5, u8 *arg6);

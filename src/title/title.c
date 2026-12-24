@@ -3007,7 +3007,7 @@ s32 func_80130698(void) {
 
     var_s3 = 0;
     if (D_80138174 == 0) {
-        func_8013387C(D_80139350, 1);
+        func_8013387C((SaveHeader *) D_80139350, 1);
         func_801348E4(&D_80138E98, -1, 0x200, 0x180, (s32) (D_80139350 + 0x200), (u8 *) D_80121454, (u8 *) D_8012146C);
         D_80139348 = 0x11;
         D_80138174 = 1;
@@ -3218,7 +3218,7 @@ void func_8013175C(void) {
 }
 
 void func_80131764(void) {
-    func_8013387C(D_80139350, 1);
+    func_8013387C((SaveHeader *) D_80139350, 1);
     func_801348E4(&D_80138E98, -1, 0, 0x380, (s32) D_80139350, (s32) D_80121454, (s32) D_8012146C);
     D_80139348 = 0;
     func_80131380(func_801307FC, func_80130964, func_80131B30);
@@ -3638,9 +3638,34 @@ void func_801335B4(SaveHeader *header, s32 blocks) {
     header->frames[2] = D_801382F4;
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_8013387C);
-
 RODATA("asm/title/data", rodata_14FC);
+
+/* header of a replay file, its icon depends on the language */
+void func_8013387C(SaveHeader *header, s32 blocks) {
+    memset(header, 0, 0x200);
+    header->magic = D_80121700;
+    header->type = 0x13;
+    header->blocks = blocks;
+    memset(header->reserved, 0, 0x1C);
+    switch (func_80063BE0()) {
+    case 0:
+        header->clut = D_80138374;
+        header->frames[0] = D_80138394;
+        header->frames[1] = D_80138414;
+        header->frames[2] = D_80138494;
+        break;
+    case 1:
+        header->clut = D_80138514;
+        header->frames[0] = D_80138534;
+        header->frames[1] = D_801385B4;
+        header->frames[2] = D_80138634;
+        break;
+    default:
+        printf("CardDataMakeEnvHead(...);\tNow check memory card icon type.\n");
+        printf("Sorry, I don't make this case -> %d\n", func_80063BE0());
+        exit(0);
+    }
+}
 
 /* writes the title of a saved game in Shift-JIS: [DATA], zone, name and difficulty */
 void func_80133DFC(SaveHeader *header, SaveTitle *save) {
@@ -3839,7 +3864,7 @@ s32 func_80134960(void) {
         func_801345F0();
         g = &D_80138E98;
         if (g->unk31C != 0) {
-            func_8013387C(D_80139350, 1);
+            func_8013387C((SaveHeader *) D_80139350, 1);
             func_8007C4D8((s32) D_80139350);
             func_80134028((SaveHeader *) D_80139350, (ReplayTitle *) D_80139350);
             if (g->unkC == 0) {
@@ -3896,7 +3921,7 @@ s32 func_80134B14(void) {
         func_801345F0();
         g = &D_80138E98;
         if (g->unk31C != 0) {
-            func_8013387C(D_80139350, 1);
+            func_8013387C((SaveHeader *) D_80139350, 1);
             func_8007C4D8((s32) D_80139350);
             func_80134028((SaveHeader *) D_80139350, (ReplayTitle *) D_80139350);
             if (g->unkC == 0) {
