@@ -3328,14 +3328,16 @@ s32 func_801320EC(void *arg0) {
     zeroVec(obj->core.pos)
     zeroMotion(obj->core.spin)
     identityMatrix(obj->core.matrix)
-    startLock(obj->coreLock, &obj->core.pos, 0x8000, 1, obj)
+    startLock(obj->locks[30], &obj->core.pos, 0x8000, 1, obj)
     obj->core.health = 0x186A0;
     obj->core.alive = 1;
-    zeroVec(obj->core.unk58)
-    obj->core.unk64 = 0;
-    obj->core.unk68 = 0;
-    obj->core.unk6C = 0;
-    obj->core.unk70 = 0;
+    obj->core.mode = 0;
+    obj->core.step = 0;
+    obj->core.timer = 0;
+    obj->core.shootTime = 0;
+    obj->core.isLit = 0;
+    obj->core.isAwake = 0;
+    obj->core.canLaunch = 0;
     for (i = 0; i < 2; i++) {
         setupGlow(&obj->glows[i], &obj->points[i], D_801226F8[i], 0);
         setGlowKind(&obj->glows[i], 0);
@@ -3411,8 +3413,8 @@ void func_801350DC(S4Boss *obj) {
         obj->arms[0].firing = 0;
         obj->arms[1].firing = 0;
         obj->tail.firing = 0;
-        obj->core.unk6C = 0;
-        obj->core.unk68 = 0;
+        obj->core.isAwake = 0;
+        obj->core.isLit = 0;
         obj->tail.active = 0;
         obj->head.active = 0;
         obj->sway.x = 0;
@@ -3429,8 +3431,8 @@ void func_801350DC(S4Boss *obj) {
         obj->timer = 0x5A;
         obj->step++;
         obj->head.aiming = 0;
-        obj->core.unk6C = 1;
-        obj->core.unk70 = 1;
+        obj->core.isAwake = 1;
+        obj->core.canLaunch = 1;
     case 3:
         speed = 0x143A27;
         obj->head.active = 1;
@@ -3485,9 +3487,9 @@ void func_8013543C(S4Boss *obj) {
         obj->head.aiming = 1;
         obj->head.active = 0;
         obj->tail.active = 0;
-        obj->core.unk6C = 0;
-        obj->core.unk70 = 0;
-        obj->core.unk68 = 0;
+        obj->core.isAwake = 0;
+        obj->core.canLaunch = 0;
+        obj->core.isLit = 0;
         obj->nextMode = 2;
         obj->unk1058 = ((s32) ((nextRandom() >> 0x10) * 0x4B) >> 14) + 0x2EE;
         obj->node3.radius = 0;
@@ -3500,8 +3502,8 @@ void func_8013543C(S4Boss *obj) {
             obj->tail.firing = 1;
             obj->arms[0].firing = 1;
             obj->arms[1].firing = 1;
-            obj->core.unk6C = 1;
-            obj->core.unk68 = 1;
+            obj->core.isAwake = 1;
+            obj->core.isLit = 1;
             obj->step++;
             obj->unk106C = 0;
             obj->unk1070 = 0;
@@ -3618,8 +3620,8 @@ void func_80135E04(S4Boss *obj) {
         obj->tail.firing = 0;
         obj->arms[0].firing = 0;
         obj->arms[1].firing = 0;
-        obj->core.unk6C = 0;
-        obj->core.unk68 = 0;
+        obj->core.isAwake = 0;
+        obj->core.isLit = 0;
         obj->nextMode = 3;
         obj->node3.radius = 0;
     case 1:
@@ -3694,8 +3696,8 @@ void func_80136134(S4Boss *arg0) {
         arg0->arms[0].firing = 0;
         arg0->arms[1].firing = 0;
         arg0->tail.firing = 0;
-        arg0->core.unk6C = 0;
-        arg0->core.unk68 = 0;
+        arg0->core.isAwake = 0;
+        arg0->core.isLit = 0;
         arg0->tail.active = 0;
         arg0->head.active = 0;
         arg0->head.aiming = 0;
@@ -4265,7 +4267,7 @@ static __inline__ void drawTailFlames(S4Tail *tail) {
 static __inline__ void drawCoreLights(S4BossCore *core) {
     Vec3 spot;
 
-    if (core->unk68 != 0) {
+    if (core->isLit != 0) {
         applyMatrix(&spot, &D_80122900, &core->matrix);
         func_8005D88C(&spot, 0x3A0000FF, 0x3A000000, 0x200);
         applyMatrix(&spot, &D_80122908, &core->matrix);
@@ -4325,7 +4327,7 @@ void func_80138DD8(S4Boss *obj) {
         popMatrix();
         drawTailFlames(tail);
         core = &obj->core;
-        lock = &obj->coreLock;
+        lock = &obj->locks[30];
         if (obj->core.health > 0) {
             pushTranslateFar(&obj->core.pos);
             if (!isOutOfView(0x400)) {

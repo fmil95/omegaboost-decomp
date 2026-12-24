@@ -446,11 +446,13 @@ typedef struct {
     /* 0x30 */ Matrix matrix;
     /* 0x50 */ s32 health;
     /* 0x54 */ s32 alive;
-    /* 0x58 */ Vec3 unk58;
-    /* 0x64 */ s32 unk64;
-    /* 0x68 */ s32 unk68;
-    /* 0x6C */ s32 unk6C;
-    /* 0x70 */ s32 unk70;
+    /* 0x58 */ s32 mode;
+    /* 0x5C */ s32 step;
+    /* 0x60 */ s32 timer;
+    /* 0x64 */ s32 shootTime;
+    /* 0x68 */ s32 isLit;
+    /* 0x6C */ s32 isAwake;
+    /* 0x70 */ s32 canLaunch;
 } S4BossCore; /* size 0x74 */
 
 typedef struct {
@@ -469,11 +471,9 @@ typedef struct {
     /* 0x0058 */ Matrix matrix;
     /* 0x0078 */ S4Node node;
     /* 0x0088 */ Glow glows[2];
-    /* 0x00C0 */ Lock locks[30];
-    /* 0x0840 */ Lock coreLock;
+    /* 0x00C0 */ Lock locks[31]; /* the last one is on the core */
     /* 0x0880 */ Vec3 points[2];
-    /* 0x0898 */ Vec3 lockPoints[30];
-    /* 0x0A00 */ Vec3 unkA00;
+    /* 0x0898 */ Vec3 lockPoints[31];
     /* 0x0A0C */ S4Node node2;
     /* 0x0A1C */ Vec3 nodePos2;
     /* 0x0A28 */ S4Node node3;
