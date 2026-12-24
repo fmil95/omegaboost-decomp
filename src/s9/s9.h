@@ -869,5 +869,6 @@ void func_801309FC(S9Gunship *obj);
 void func_801312E8(S9Gunship *obj);
 void func_80133510(S9Gunship *obj);
 void func_80129204(NodeTrail *trail);
+void func_80128610(NodeTrail *trail, Vec3 *from);
 
 #endif /* S9_H */

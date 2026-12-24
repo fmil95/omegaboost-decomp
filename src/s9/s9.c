@@ -1113,7 +1113,117 @@ void func_801284C0(NodeTrail *arg0, Vec3 *from, Vec3 *to) {
 
 
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80128610);
+static __inline__ void scaleLead(Vec3 *v, s32 k) {
+    v->x = v->x * k;
+    v->y = v->y * k;
+    v->z = v->z * k;
+}
+
+static __inline__ void pullToTarget(TrailNode *node, Vec3 *to, s32 factor) {
+    Vec3 v;
+
+    v.x = to->x - node->pos.x;
+    v.y = to->y - node->pos.y;
+    v.z = to->z - node->pos.z;
+    scaleLead(&v, factor);
+    node->unk0.x += v.x;
+    node->unk0.y += v.y;
+    node->unk0.z += v.z;
+}
+
+static __inline__ void initLastNode(NodeTrail *trail, Vec3 *target) {
+    trail->nodes[15].unk0.x = 0;
+    trail->nodes[15].unk0.y = 0;
+    trail->nodes[15].unk0.z = 0;
+    trail->nodes[15].unkC.x = 0;
+    trail->nodes[15].unkC.y = 0;
+    trail->nodes[15].unkC.z = 0;
+    trail->nodes[15].pos.x = target->x;
+    trail->nodes[15].pos.y = target->y;
+    trail->nodes[15].pos.z = target->z;
+}
+
+static __inline__ void pullNext(TrailNode *node, s32 factor) {
+    Vec3 v;
+
+    v.x = node[1].pos.x - node->pos.x;
+    v.y = node[1].pos.y - node->pos.y;
+    v.z = node[1].pos.z - node->pos.z;
+    scaleLead(&v, factor);
+    node->unk0.x += v.x;
+    node->unk0.y += v.y;
+    node->unk0.z += v.z;
+}
+
+static __inline__ void pullNode(TrailNode *to, TrailNode *node, s32 factor) {
+    Vec3 v;
+
+    v.x = to->pos.x - node->pos.x;
+    v.y = to->pos.y - node->pos.y;
+    v.z = to->pos.z - node->pos.z;
+    scaleLead(&v, factor);
+    node->unk0.x += v.x;
+    node->unk0.y += v.y;
+    node->unk0.z += v.z;
+}
+
+static __inline__ Vec3 *accelerate(TrailNode *node) {
+    Vec3 *speed = &node->unkC;
+
+    node->unkC.x += node->unk0.x;
+    node->unkC.y += node->unk0.y;
+    node->unkC.z += node->unk0.z;
+    return speed;
+}
+
+static __inline__ void moveNode(TrailNode *node, s32 factor) {
+    Vec3 drag;
+
+    scaleFar(&drag, accelerate(node), factor);
+    node->unkC.x -= drag.x;
+    node->unkC.y -= drag.y;
+    node->unkC.z -= drag.z;
+    node->pos.x += node->unkC.x >> 12;
+    node->pos.y += node->unkC.y >> 12;
+    node->pos.z += node->unkC.z >> 12;
+    node->unk0.x = 0;
+    node->unk0.y = 0;
+    node->unk0.z = 0;
+}
+
+void func_80128610(NodeTrail *trail, Vec3 *from) {
+    s32 i;
+
+    if (trail->unk250 != 0) {
+        initTrailNode(&trail->nodes[0], from);
+        initLastNode(trail, trail->target);
+        for (i = 1; i < 15; i++) {
+            pullToTarget(&trail->nodes[i], trail->target, 0x333);
+            moveNode(&trail->nodes[i], 0x666);
+        }
+    } else if (trail->unk248 == 0) {
+        initTrailNode(&trail->nodes[0], from);
+        initLastNode(trail, trail->target);
+        for (i = 1; i < 15; i++) {
+            pullNode(&trail->nodes[i - 1], &trail->nodes[i], trail->count);
+            pullNext(&trail->nodes[i], trail->count);
+        }
+        for (i = 1; i < 15; i++) {
+            moveNode(&trail->nodes[i], 0xCC);
+        }
+    } else {
+        initLastNode(trail, trail->target);
+        pullNext(&trail->nodes[0], trail->count);
+        for (i = 1; i < 15; i++) {
+            pullNode(&trail->nodes[i - 1], &trail->nodes[i], trail->count);
+            pullNext(&trail->nodes[i], trail->count);
+        }
+        pullNode(&trail->nodes[i - 1], &trail->nodes[i], trail->count);
+        for (i = 0; i < 16; i++) {
+            moveNode(&trail->nodes[i], 0xCC);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80129204);
 
@@ -1206,12 +1316,6 @@ void func_80129678(S9Obj_80129678 *arg0) {
 
 
 
-
-static __inline__ void scaleLead(Vec3 *v, s32 k) {
-    v->x = v->x * k;
-    v->y = v->y * k;
-    v->z = v->z * k;
-}
 
 static __inline__ void drawLink(void *owner, TrailNode *from, TrailNode *to) {
     Vec3 dir;
