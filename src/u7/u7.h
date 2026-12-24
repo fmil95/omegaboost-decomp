@@ -897,16 +897,28 @@ typedef struct {
 void func_801236A4(U7Rig *obj);
 extern u8 D_801216DC[];
 typedef struct {
+    union {
+        s32 words[5];
+        s16 m[3][3];
+    } rot;
+    Vec3 pos;
+} U7Matrix;
+
+typedef struct {
     /* 0x000 */ u8 pad0[0x1C];
     /* 0x01C */ Motion motion;
-    /* 0x040 */ u8 pad40[0x20];
+    /* 0x040 */ U7Matrix matrix;
     /* 0x060 */ Vec3 heading;
-    /* 0x06C */ u8 pad6C[0x14];
-    /* 0x080 */ Vec3 modelPos;
+    /* 0x06C */ U7Matrix view;
     /* 0x08C */ Vec3 aim;
-    /* 0x098 */ u8 pad98[0x30];
+    /* 0x098 */ U7Matrix inverse;
+    /* 0x0B8 */ s16 stickX;
+    /* 0x0BA */ s16 stickY;
+    /* 0x0BC */ u8 padBC[0xC];
     /* 0x0C8 */ Vec3 force;
-    /* 0x0D4 */ u8 padD4[0x64];
+    /* 0x0D4 */ u8 padD4[0x30];
+    /* 0x104 */ Motion lean;
+    /* 0x128 */ u8 pad128[0x10];
     /* 0x138 */ s32 muted;
     /* 0x13C */ s32 hurtTime;
     /* 0x140 */ u8 pad140[0x18];
@@ -916,7 +928,6 @@ typedef struct {
     /* 0x164 */ s32 dashStarted;
 } U7Pilot;
 void func_80126958(U7Pilot *obj);
-void func_801254A4(U7Pilot *obj);
 void func_80126308(U7Pilot *obj);
 void func_801224F4(U7Missile *obj);
 extern u8 D_80016174[];
@@ -1048,5 +1059,7 @@ typedef struct {
     /* 0x134 */ s32 turn;
 } U7Steering;
 void func_80125278(U7Steering *obj);
+s32 func_8007A938(s32 arg0);
+void func_801254A4(U7Pilot *obj);
 
 #endif /* U7_H */

@@ -696,7 +696,97 @@ void func_80125278(U7Steering *obj) {
     obj->offset.z += obj->speed.z;
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_801254A4);
+/* swings the pilot, taking away a part of the speed */
+static __inline__ void swingPilot(U7Pilot *obj, s32 factor) {
+    Vec3 drag;
+
+    obj->lean.speed.x += obj->lean.accel.x;
+    obj->lean.speed.y += obj->lean.accel.y;
+    obj->lean.speed.z += obj->lean.accel.z;
+    drag.x = scaleFixed(obj->lean.speed.x, factor);
+    drag.y = scaleFixed(obj->lean.speed.y, factor);
+    drag.z = scaleFixed(obj->lean.speed.z, factor);
+    obj->lean.speed.x -= drag.x;
+    obj->lean.speed.y -= drag.y;
+    obj->lean.speed.z -= drag.z;
+    obj->lean.pos.x += obj->lean.speed.x;
+    obj->lean.pos.y += obj->lean.speed.y;
+    obj->lean.pos.z += obj->lean.speed.z;
+    obj->lean.accel.x = 0;
+    obj->lean.accel.y = 0;
+    obj->lean.accel.z = 0;
+}
+
+static __inline__ s32 getSpring(s32 angle, s32 factor) {
+    s32 pull = -angle;
+
+    pull = (pull >> 12) * factor;
+    return pull;
+}
+
+/* the transpose of a rotation is its inverse */
+static __inline__ void invertView(U7Pilot *obj) {
+    obj->inverse.rot.words[0] = (u16) obj->view.rot.words[0] | (obj->view.rot.words[1] & 0xFFFF0000);
+    obj->inverse.rot.words[1] = (u16) obj->view.rot.words[3] | (obj->view.rot.words[0] & 0xFFFF0000);
+    obj->inverse.rot.words[2] = (u16) obj->view.rot.words[2] | (obj->view.rot.words[3] & 0xFFFF0000);
+    obj->inverse.rot.words[3] = (u16) obj->view.rot.words[1] | (obj->view.rot.words[2] & 0xFFFF0000);
+    obj->inverse.rot.words[4] = obj->view.rot.words[4];
+}
+
+static __inline__ void getAngles(U7Pilot *obj) {
+    obj->aim.x = -func_8007A938(obj->view.rot.m[1][2]);
+    obj->aim.y = func_8007A858(obj->view.rot.m[0][2], obj->view.rot.m[2][2]);
+    obj->aim.z = func_8007A858(obj->view.rot.m[1][0], obj->view.rot.m[1][1]);
+}
+
+static __inline__ void copyMatrix(U7Pilot *obj) {
+    s32 a, b, c, d;
+
+    a = obj->matrix.rot.words[0];
+    b = obj->matrix.rot.words[1];
+    c = obj->matrix.rot.words[2];
+    d = obj->matrix.rot.words[3];
+    obj->view.rot.words[0] = a;
+    obj->view.rot.words[1] = b;
+    obj->view.rot.words[2] = c;
+    obj->view.rot.words[3] = d;
+    a = obj->matrix.rot.words[4];
+    b = obj->matrix.pos.x;
+    c = obj->matrix.pos.y;
+    d = obj->matrix.pos.z;
+    obj->view.rot.words[4] = a;
+    obj->view.pos.x = b;
+    obj->view.pos.y = c;
+    obj->view.pos.z = d;
+}
+
+static __inline__ void rotateBy(U7Matrix *m, Vec3 *angle) {
+    func_80078014(0x1F800320, angle);
+    func_80077CE0(m, 0x1F800320);
+}
+
+void func_801254A4(U7Pilot *obj) {
+    if (obj->hurtTime <= 0) {
+        s32 x = getSpring(obj->lean.pos.x, 0xF5);
+        s32 y = getSpring(obj->lean.pos.y, 0xF5);
+        s32 z = getSpring(obj->lean.pos.z, 0x51);
+
+        obj->lean.accel.x -= obj->stickY << 12;
+        obj->lean.accel.y -= obj->stickX << 12;
+        obj->lean.accel.z += obj->stickX * 0xC00;
+        obj->lean.accel.x += x;
+        obj->lean.accel.y += y;
+        obj->lean.accel.z += z;
+        swingPilot(obj, 0x400);
+    } else {
+        obj->hurtTime--;
+        swingPilot(obj, 0xCC);
+    }
+    copyMatrix(obj);
+    rotateBy(&obj->view, &obj->lean.pos);
+    invertView(obj);
+    getAngles(obj);
+}
 
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80125838);
 
@@ -774,9 +864,9 @@ void func_80126308(U7Pilot *obj) {
             stopRise(obj);
         }
     }
-    obj->modelPos.x = obj->motion.pos.x;
-    obj->modelPos.y = obj->motion.pos.y;
-    obj->modelPos.z = obj->motion.pos.z;
+    obj->view.pos.x = obj->motion.pos.x;
+    obj->view.pos.y = obj->motion.pos.y;
+    obj->view.pos.z = obj->motion.pos.z;
 }
 
 void func_80126958(U7Pilot *obj) {
@@ -832,9 +922,9 @@ void func_80126958(U7Pilot *obj) {
             stopRise(obj);
         }
     }
-    obj->modelPos.x = obj->motion.pos.x;
-    obj->modelPos.y = obj->motion.pos.y;
-    obj->modelPos.z = obj->motion.pos.z;
+    obj->view.pos.x = obj->motion.pos.x;
+    obj->view.pos.y = obj->motion.pos.y;
+    obj->view.pos.z = obj->motion.pos.z;
 }
 
 void func_80126FA8(U7Obj_80126FA8 *arg0) {
