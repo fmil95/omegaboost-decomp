@@ -2089,7 +2089,669 @@ void func_80129014(void *arg0) {
     obj->unk490 = 0x96;
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80129748);
+static __inline__ s16 playCoreSoundB(SoundState *snd, s32 x, s32 y, s32 kind, s16 id) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playCoreSoundAtB(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playCoreSoundB(getSound(), dir & 0xFFFF, dir >> 0x10, kind, id);
+}
+
+static __inline__ void playCoreSoundCycle(void *pos, s32 kind, s32 base) {
+    playCoreSoundAtB(pos, kind, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ s16 playHitSoundB(SoundState *snd, s32 x, s32 y, s32 kind, s16 id) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bank, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playHitSoundAt(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playHitSoundB(getSound(), dir & 0xFFFF, dir >> 0x10, kind, id);
+}
+
+static __inline__ s32 fadeTo(s32 target, s32 value, s32 factor) {
+    s32 pull = target - value;
+
+    pull *= factor;
+    return pull;
+}
+
+static __inline__ void addLockBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void setBossGauge(Obj24_2 *g, s32 v) {
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void emptyGauge(Obj24_2 *g) {
+    if (g != NULL) {
+        g->unk20 = 2;
+        g->unk0 = 0;
+    }
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0 && --lock->unk28 < 0) {
+            ((Obj18_2 *) list->unk4)->unk14 -= lock->unk24;
+            lock->unk24 = 0;
+            lock->unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void unlockPart(S10HullPart *part) {
+    s32 left = part->lock.unk24 - part->lock.unk30;
+
+    part->lock.unk1 = 0;
+    ((Obj18_2 *) (&D_800A7EF8)->unk4)->unk14 -= left;
+    part->lock.unk28 = 0;
+    part->lock.unk24 = 0;
+    part->lock.unk2C = 0;
+    part->lock.unk30 = 0;
+    part->lock.unk2 |= 2;
+}
+
+static __inline__ s32 isNearWall(GameState *view, void *pos, s32 radius) {
+    if (view->unk48 == NULL) {
+        return 0;
+    }
+    return func_80071444(view->unk48, pos, radius);
+}
+
+/* speed of a spring after a step: pushed by the force and damped */
+static __inline__ s32 getSpeed(s32 speed, s32 force, s32 factor) {
+    speed += force;
+    return speed - scaleFixed(speed, factor);
+}
+
+static __inline__ s32 randomHit(void) {
+    return (nextRandom() >> 0x10) * 161 - 0x50E89C;
+}
+
+static __inline__ s32 randomJolt(void) {
+    return (nextRandom() >> 0x10) * 405 - 0xCA4587;
+}
+
+static __inline__ s32 randomBurst(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 15) >> 16) + 0xF;
+}
+
+static __inline__ s32 randomPause(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 15) >> 16) - 0x2D;
+}
+
+static __inline__ s32 isShipOpen(S10Anim *anim) {
+    return anim->frame >= (u32) (anim->unk4 + 0xA8C);
+}
+
+static __inline__ void unhideLock(Lock *lock) {
+    lock->unk2 &= ~2;
+}
+
+static __inline__ void linkShipGlow(S10Warship *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkPartGlow(S10HullPart *part) {
+    Glow *glow = &part->glow;
+
+    part->glow.unk1 = 0;
+    if (!(part->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        part->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void jolt(S10HullPart *part) {
+    part->spin.accel.x += randomJolt();
+    part->spin.accel.y += randomJolt();
+}
+
+static __inline__ void nextSound(void) {
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ s16 playShipSound(SoundState *snd, s32 kind, s16 id) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bank, kind, id);
+}
+
+static __inline__ s16 playShipSoundB(SoundState *snd, s32 kind, s16 id) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, kind, id);
+}
+
+static __inline__ void breakPart(S10HullPart *part) {
+    S10Warship *ship;
+    s32 i;
+
+    unlockPart(part);
+    if (part->kind == 3) {
+        part->model = D_8009C03C + 0x2645C;
+    } else {
+        part->model = D_8009C03C + 0x24BF4;
+    }
+    func_8003B880(part->node);
+    part->unkA8 = 0;
+    ship = D_801397B8;
+    ship->unk470 = 0xEA80;
+    ship->partsLeft--;
+    for (i = 8; i >= 0; i--) {
+        if (ship->parts[i].health > 0) {
+            break;
+        }
+        ship->unk470 -= 0x1680;
+    }
+    playShipSound(getSound(), 1, D_8009C018 + 5);
+    nextSound();
+    func_8005E3F4(D_801397B8, part->points, D_801223B4);
+    part->glow.unk18 = 0;
+    playCoreSoundAtB(part->points, 1, 0xC);
+}
+
+static __inline__ s32 hitPart(S10HullPart *part) {
+    s32 damage = 0;
+
+    if (part->unkA8 != 0 && part->health > 0) {
+        Glow *glow = &part->glow;
+
+        switch ((u8) part->glow.unk1) {
+        case 1:
+            break;
+        case 2:
+            jolt(part);
+            func_800735E0(D_801397B8, part->glow.unk8, D_80017058);
+            playCoreSoundCycle((void *) glow->unk8, 1, 4);
+            damage += part->glow.unk6;
+            part->health -= damage;
+            break;
+        }
+        switch (part->lock.unk1) {
+        case 7:
+        case 8:
+            playCoreSoundCycle(&part->pos, 2, 3);
+            func_8005C0A4(D_801397B8, part->points, D_8012227C);
+            damage += part->lock.damage;
+            jolt(part);
+            break;
+        }
+        part->health -= damage;
+        if (part->unkA8 != 0 && part->health <= 0) {
+            breakPart(part);
+        }
+    } else {
+        switch ((u8) part->glow.unk1) {
+        case 1:
+            break;
+        case 2:
+            func_800735E0(D_801397B8, part->glow.unk8, D_80122290);
+            break;
+        }
+    }
+    return damage;
+}
+
+static __inline__ void aimCannon(Obj7F4 *player, Vec3 *from) {
+    Vec3 angle;
+
+    func_80078A9C(&angle, from, &player->unk34);
+    func_8012760C(D_801397B8, from, &angle);
+}
+
+static __inline__ s32 isLeftNear(S10HullPart *part, s32 range) {
+    s32 d;
+
+    d = part->points[2].x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = part->points[2].y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = part->points[2].z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ s32 isRightNear(S10HullPart *part, s32 range) {
+    s32 d;
+
+    d = part->points[3].x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = part->points[3].y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = part->points[3].z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ void updateCannon(S10HullPart *part) {
+    if (part->health > 0) {
+        if (part->unk12C < 0) {
+            if (part->unk128 < 0) {
+                if (isLeftNear(part, 0x3000)) {
+                    aimCannon(D_8009C064, &part->points[4]);
+                    playCoreSoundAtB(&part->points[4], 2, 0);
+                    part->unk128 = 3;
+                }
+                if (isRightNear(part, 0x3000)) {
+                    aimCannon(D_8009C064, &part->points[5]);
+                    playCoreSoundAtB(&part->points[4], 2, 0);
+                    part->unk128 = 3;
+                }
+            } else {
+                part->unk128--;
+            }
+            if (++part->unk12C >= 0) {
+                part->unk12C = randomBurst();
+            }
+        } else if (--part->unk12C < 0) {
+            part->unk12C = randomPause();
+        }
+    }
+}
+
+static __inline__ void updateGun(S10HullPart *part) {
+    if (part->health > 0) {
+        if (part->unk12C < 0) {
+            if (part->unk128 < 0) {
+                if (isLeftNear(part, 0x3000)) {
+                    func_80126CCC(D_801397B8, &part->points[4]);
+                    part->unk128 = 6;
+                }
+                if (isRightNear(part, 0x3000)) {
+                    func_80126CCC(D_801397B8, &part->points[5]);
+                    part->unk128 = 6;
+                }
+            } else {
+                part->unk128--;
+            }
+            if (++part->unk12C >= 0) {
+                part->unk12C = randomBurst();
+            }
+        } else if (--part->unk12C < 0) {
+            part->unk12C = randomPause();
+        }
+    }
+}
+
+static __inline__ s32 randomPush(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 15) >> 15) + 0x1E;
+}
+
+static __inline__ s32 randomLongRest(void) {
+    return (-(s32) ((nextRandom() >> 0x10) * 30) >> 16) - 0x3C;
+}
+
+static __inline__ void updateLauncher(S10HullPart *part) {
+    if (part->health > 0 && part->unk130 != 0) {
+        if (part->unk12C < 0) {
+            if (part->unk128 < 0) {
+                func_8012689C(D_801397B8, &part->points[4], (s32) &part->matrix);
+                playCoreSoundAtB(&part->points[4], 2, 2);
+                part->unk128 = 0xF;
+            } else {
+                part->unk128--;
+            }
+            if (++part->unk12C >= 0) {
+                part->unk12C = randomPush();
+            }
+        } else if (--part->unk12C < 0) {
+            part->unk12C = randomLongRest();
+        }
+    }
+}
+
+static __inline__ void linkPartLock(S10HullPart *part) {
+    Lock *lock = &part->lock;
+
+    part->lock.unk1 = 0;
+    if (!(part->lock.unk2 & 2)) {
+        part->lock.unkC = D_800A7EF8.unk1C;
+        D_800A7EF8.unk1C = (s32) lock;
+        if (part->lock.unk24 > 0 && part->lock.unk30 <= 0 && --part->lock.unk28 < 0) {
+            ((Obj18_2 *) D_800A7EF8.unk4)->unk14 -= part->lock.unk24;
+            part->lock.unk24 = 0;
+            part->lock.unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void findTurn(S10HullPart *part, Vec3 *turn, s32 strength) {
+    Vec3 *angle = part->fromAngle;
+
+    turn->x = angle->x - part->spin.pos.x;
+    turn->y = angle->y - part->spin.pos.y;
+    turn->z = angle->z - part->spin.pos.z;
+    turn->x = scaleFixed(turn->x, strength);
+    turn->y = scaleFixed(turn->y, strength);
+    turn->z = scaleFixed(turn->z, strength);
+}
+
+static __inline__ void pushPart(S10HullPart *part) {
+    Vec3 pos;
+    Vec3 turn;
+
+    if (!isNearWall(D_8009C030, &part->pos, 0x800)) {
+        if (part->index > 0) {
+            part[-1].spin.accel.x -= part->pos.y << 8;
+            part[-1].spin.accel.y += part->pos.x << 8;
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            s32 s;
+            s32 c;
+            s32 angle = func_8007A858(part->pos.y, part->pos.x);
+
+            sinCos(&s, &c, angle);
+            pos.x = c * 2;
+            pos.y = s * 2;
+            pos.z = part->pos.z;
+            func_80073B30(D_801397B8, (s32) &pos, angle + 0x40000000, (s32) D_80017058);
+        }
+    }
+    if (part->unkB0 > 0) {
+        if (--part->unkB0 == 0) {
+            part->isActive = 0;
+        }
+    }
+    findTurn(part, &turn, 0x28);
+    part->spin.accel.x += turn.x;
+    part->spin.accel.y += turn.y;
+    part->spin.accel.z += turn.z;
+}
+
+static __inline__ void updatePart(S10HullPart *part) {
+    Vec3 *from = part->from;
+
+    part->pos.x = from->x;
+    part->pos.y = from->y;
+    part->pos.z = from->z;
+    pushPart(part);
+    updateSpin(&part->spin, 0x199);
+    func_80078014(&part->matrix, &part->spin.pos);
+    setPartPosition(part, part->pos.x, part->pos.y, part->pos.z);
+    placeShipLocks(part->points, NULL, D_8012224C, NULL, 6, 0, &part->matrix);
+    switch (part->kind) {
+    case 0:
+        updateCannon(part);
+        break;
+    case 1:
+        updateGun(part);
+        break;
+    case 2:
+        updateLauncher(part);
+        break;
+    }
+    linkPartGlow(part);
+    if (part->unkA8 != 0 && part->health > 0) {
+        linkPartLock(part);
+    }
+}
+
+void func_80129748(S10Warship *obj) {
+    s32 i;
+    s32 k;
+
+    if (obj->health > 0) {
+        s32 total;
+        Glow *glow = &obj->glow;
+
+        switch ((u8) obj->glow.unk1) {
+        case 1:
+            break;
+        case 2:
+            if (obj->isGlowing == 0) {
+                obj->spin.accel.x += randomHit();
+                obj->spin.accel.y += randomHit();
+                playCoreSoundCycle((void *) glow->unk8, 1, 4);
+                obj->health -= obj->glow.unk6;
+                obj->unk438 = 3;
+                setBossGauge(D_8009C054, obj->health);
+                if (obj->health <= 0) {
+                    for (i = 0; i < 6; i++) {
+                        Lock *lock = (Lock *) (i * 0x40 + (u8 *) obj + 0x27C);
+
+                        if (obj->locks[i].unk30 > 0) {
+                            addLockBonus(lock);
+                        }
+                    }
+                }
+            } else {
+                func_80049120(obj, &obj->matrix, obj->glow.unk8, 0xF);
+                playSoundAt((void *) glow->unk8, 1, 3);
+            }
+            break;
+        }
+        for (i = 0; i < 5; i++) {
+            if ((u8) obj->vents[i].unk1 == 1) {
+                playShipSoundB(getSound(), 1, 0xD);
+            }
+        }
+        for (i = 0; i < 6; i++) {
+            switch (obj->locks[i].unk1) {
+            case 7:
+                obj->unk43C = 0x1E;
+                func_80136C98(obj, &obj->points[1 + i]);
+                playHitSoundAt(&obj->points[1 + i], 0, 0);
+                break;
+            case 8:
+                playCoreSoundCycle(&obj->motion.pos, 2, 3);
+                func_8005C0A4(obj, &obj->motion.pos, D_8012227C);
+                obj->spin.accel.x += randomJolt();
+                obj->spin.accel.y += randomJolt();
+                setBossGauge(D_8009C054, obj->health -= obj->locks[i].damage);
+                break;
+            }
+        }
+        total = 0;
+        for (i = 0; i < 9; i++) {
+            total += hitPart(&obj->parts[i]);
+        }
+        if (total > 0) {
+            setBossGauge(D_8009C054, obj->health -= total);
+        }
+        if (obj->health <= 0) {
+            for (i = 0; i < 6; i++) {
+                unlockTarget(&obj->locks[i]);
+            }
+            obj->mode = 6;
+            obj->step = 0;
+            emptyGauge(D_8009C054);
+            countKill();
+            D_8009C048.unk0 += 0x7530;
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        func_8012B5E0(obj);
+        break;
+    case 1:
+        func_8012B9E4(obj);
+        break;
+    case 3:
+        func_8012C9B0(obj);
+        break;
+    case 4:
+        func_8012D338(obj);
+        break;
+    case 5:
+        func_8012DDE4(obj);
+        break;
+    case 2:
+        func_8012C110(obj);
+        break;
+    case 6:
+        func_8012E878(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    if (obj->unk40C != 0) {
+        if (obj->motion.pos.z < D_8009C064->unk3C) {
+            func_8003ACC8();
+            obj->unk40C = 0;
+        }
+    } else if (obj->motion.pos.z > D_8009C064->unk3C) {
+        func_8003AB8C();
+        obj->unk40C = 1;
+    }
+    if (obj->unk490 > 0) {
+        if (--obj->unk490 == 0) {
+            if ((u16) obj->voice < 0x18) {
+                func_8008BA70((s16) obj->voice);
+            }
+        }
+    }
+    if (obj->unk440 != 0) {
+        if (isShipOpen(&obj->anim)) {
+            obj->unk440 = 0;
+            if (obj->isGlowing == 0) {
+                obj->isGlowing = 1;
+                obj->glow.size = 0xF00;
+                for (i = 0; i < 6; i++) {
+                    unlockTarget(&obj->locks[i]);
+                }
+            }
+        }
+    } else {
+        if (!isShipOpen(&obj->anim)) {
+            obj->unk440 = 1;
+            if (obj->isGlowing != 0) {
+                obj->isGlowing = 0;
+                obj->glow.size = 0x300;
+                for (i = 0; i < 6; i++) {
+                    unhideLock(&obj->locks[i]);
+                }
+            }
+        }
+    }
+    if (obj->unk438 > 0) {
+        obj->color[0].accel += fadeTo(0xB33, obj->color[0].value, 0x333);
+        obj->color[1].accel += fadeTo(0x800, obj->color[1].value, 0x333);
+        obj->color[2].accel += pullBack(obj->color[2].value, 0x333);
+        obj->unk438--;
+    } else {
+        if (obj->unk43C > 0) {
+            obj->color[0].accel += fadeTo(0x333, obj->color[0].value, 0x666);
+            obj->color[1].accel += fadeTo(0xB33, obj->color[1].value, 0x666);
+            obj->color[2].accel += fadeTo(0xB33, obj->color[2].value, 0x666);
+            obj->unk43C--;
+        } else {
+            obj->color[0].accel += pullBack(obj->color[0].value, 0x199);
+        }
+        obj->color[1].accel += fadeTo(0x800, obj->color[1].value, 0x199);
+        obj->color[2].accel += fadeTo(0x800, obj->color[2].value, 0x199);
+    }
+    stepChannel(obj->color[0]);
+    stepChannel(obj->color[1]);
+    stepChannel(obj->color[2]);
+    springPull(obj->flare1, 0x28);
+    {
+        s32 speed = getSpeed(obj->flare1.y, obj->flare1.x, 0x199);
+
+        obj->flare1.x = 0;
+        obj->flare1.y = speed;
+        obj->flare1.z += speed >> 12;
+    }
+    springKeep(obj->flare1, 0x800);
+    springPull(obj->flare2, 0x28);
+    {
+        s32 speed = getSpeed(obj->flare2.y, obj->flare2.x, 0x199);
+
+        obj->flare2.x = 0;
+        obj->flare2.y = speed;
+        obj->flare2.z += speed >> 12;
+    }
+    springKeep(obj->flare2, 0xC00);
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    setShipPosition(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeShipLocks(obj->points, obj->locks, D_8012229C, D_80122384, 29, 6, &obj->matrix);
+    for (k = 0; k < 9; k++) {
+        updatePart(&obj->parts[k]);
+    }
+    if (obj->health > 0) {
+        linkShipGlow(obj);
+        for (i = 0; i < 6; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
+
+static __inline__ s32 randomRest(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 15) >> 15) - 0x3C;
+}
+
+RODATA("asm/s10/data", rodata_241C);
 
 static __inline__ void steadyShip(S10Warship *obj) {
     obj->motion.accel.x += pullBack(obj->motion.pos.x, 0x28);
@@ -2123,23 +2785,8 @@ void func_8012B5E0(S10Warship *obj) {
     moveShip(obj);
 }
 
-static __inline__ s32 fadeTo(s32 target, s32 value, s32 factor) {
-    s32 pull = target - value;
-
-    pull *= factor;
-    return pull;
-}
-
 static __inline__ s32 randomTurn(void) {
     return ((s32) ((nextRandom() >> 0x10) * 45) >> 14) - 0x5A;
-}
-
-static __inline__ s32 randomRest(void) {
-    return ((s32) ((nextRandom() >> 0x10) * 15) >> 15) - 0x3C;
-}
-
-static __inline__ s32 randomPush(void) {
-    return ((s32) ((nextRandom() >> 0x10) * 15) >> 15) + 0x1E;
 }
 
 void func_8012B9E4(S10Warship *obj) {
@@ -2239,13 +2886,6 @@ static __inline__ void aimShip(S10Warship *obj) {
     obj->motion.accel.x += turn.x;
     obj->motion.accel.y += turn.y;
     obj->motion.accel.z += turn.z;
-}
-
-static __inline__ s32 isNearWall(GameState *view, void *pos, s32 radius) {
-    if (view->unk48 == NULL) {
-        return 0;
-    }
-    return func_80071444(view->unk48, pos, radius);
 }
 
 static __inline__ void scrapeWall(S10Warship *obj) {
@@ -2672,18 +3312,6 @@ static __inline__ s32 randomShift(void) {
 
 static __inline__ s32 randomShake(void) {
     return (nextRandom() >> 0x10) * 2023 - 0x3F35BA7;
-}
-
-static __inline__ void unlockPart(S10HullPart *part) {
-    s32 left = part->lock.unk24 - part->lock.unk30;
-
-    part->lock.unk1 = 0;
-    ((Obj18_2 *) (&D_800A7EF8)->unk4)->unk14 -= left;
-    part->lock.unk28 = 0;
-    part->lock.unk24 = 0;
-    part->lock.unk2C = 0;
-    part->lock.unk30 = 0;
-    part->lock.unk2 |= 2;
 }
 
 static __inline__ void blowPart(S10HullPart *part) {
@@ -4152,54 +4780,6 @@ void func_801373CC(void *arg0) {
     playSoundB(4, 4);
 }
 
-static __inline__ void addLockBonus(Lock *lock) {
-    s32 *score = (s32 *) &D_8009C048;
-    s32 hp = lock->unk30;
-
-    score[1] = 1;
-    D_8009C048.unk0 += hp * 0x280;
-}
-
-static __inline__ void setBossGauge(Obj24_2 *g, s32 v) {
-    if (g != NULL) {
-        if (g->unk0 < v) {
-            if (g->unk8 == 0) {
-                g->unk8 = 1;
-                g->unkC = 0;
-                g->unk10 = 0;
-                g->unk14 = (s32) (g->unk0 << 0xC);
-            }
-        } else if (g->unk8 == 1) {
-            g->unk8 = 0;
-            g->unkC = 0;
-            g->unk10 = 0;
-            g->unk14 = (s32) (g->unk0 << 0xC);
-        }
-        g->unk0 = v;
-        if (g->unk18 <= 0) {
-            g->unk18 = 7;
-        }
-    }
-}
-
-static __inline__ void linkLock(Lock *lock) {
-    Obj20 *list = &D_800A7EF8;
-
-    lock->unk1 = 0;
-    if (!(lock->unk2 & 2)) {
-        lock->unkC = list->unk1C;
-        list->unk1C = (s32) lock;
-        if (lock->unk24 > 0 && lock->unk30 <= 0 && --lock->unk28 < 0) {
-            ((Obj18_2 *) list->unk4)->unk14 -= lock->unk24;
-            lock->unk24 = 0;
-            lock->unk2C = 0;
-        }
-        if (lock->unk2C > 0) {
-            lock->unk2C--;
-        }
-    }
-}
-
 static __inline__ void linkCoreGlow(S10Core *obj) {
     Glow *glow = &obj->glow;
 
@@ -4216,41 +4796,6 @@ static __inline__ void placeCore(S10Core *obj, s32 x, s32 y, s32 z) {
     obj->matrix.t[0] = x;
     obj->matrix.t[1] = y;
     obj->matrix.t[2] = z;
-}
-
-static __inline__ s16 playCoreSoundB(SoundState *snd, s32 x, s32 y, s32 kind, s16 id) {
-    if (snd->disabled != 0) {
-        return -1;
-    }
-    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
-}
-
-static __inline__ s16 playCoreSoundAtB(void *pos, s32 kind, s16 id) {
-    u32 dir;
-
-    func_80028400(pos, &dir);
-    return playCoreSoundB(getSound(), dir & 0xFFFF, dir >> 0x10, kind, id);
-}
-
-static __inline__ void playCoreSoundCycle(void *pos, s32 kind, s32 base) {
-    playCoreSoundAtB(pos, kind, D_8009C018 + base);
-    if (++D_8009C018 >= 3) {
-        D_8009C018 = 0;
-    }
-}
-
-static __inline__ s16 playHitSoundB(SoundState *snd, s32 x, s32 y, s32 kind, s16 id) {
-    if (snd->disabled != 0) {
-        return -1;
-    }
-    return func_8008B978(snd->bank, kind, id, (s16) x, (s16) y, 0x1000);
-}
-
-static __inline__ s16 playHitSoundAt(void *pos, s32 kind, s16 id) {
-    u32 dir;
-
-    func_80028400(pos, &dir);
-    return playHitSoundB(getSound(), dir & 0xFFFF, dir >> 0x10, kind, id);
 }
 
 static __inline__ void blastCore(S10Core *obj, s32 index) {
@@ -4412,13 +4957,6 @@ void func_80137F28(S10Core *obj) {
         playSoundAt(&obj->motion.pos, 0, 1);
     }
     obj->unk4AC += 0x2222222;
-}
-
-static __inline__ void emptyGauge(Obj24_2 *g) {
-    if (g != NULL) {
-        g->unk20 = 2;
-        g->unk0 = 0;
-    }
 }
 
 static __inline__ s32 randomLock(void) {

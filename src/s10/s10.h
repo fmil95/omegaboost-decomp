@@ -932,7 +932,6 @@ extern u8 D_80122384[];
 extern u8 D_8012224C[];
 extern u8 D_801223E4[];
 extern u8 D_801223F0[];
-void func_80129748();
 void func_80025BC8();
 void func_80065954();
 void func_80079BD0();
@@ -979,5 +978,10 @@ extern u8 D_801223CC[];
 extern u8 D_80122464[];
 extern u8 D_8012227C[];
 void func_8012E878(S10Warship *obj);
+extern u8 D_80122290[];
+extern u8 D_801223B4[];
+void func_80129748(S10Warship *obj);
+void func_8003B880();
+void func_80049120();
 
 #endif /* S10_H */
