@@ -517,7 +517,7 @@ s32 func_80128A2C(void *arg0) {
     initMainLock(obj, &obj->motion.pos, 4);
     obj->locks[4].unk38 = 4;
     func_80072A3C(&obj->unk22C);
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x2000);
+    func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x2000);
     obj->health = 0xFA0;
     obj->unk244 = 0;
     obj->unk248 = 0;
@@ -1023,7 +1023,7 @@ void func_8012A380(S2Tank *obj) {
     }
     if (getCommand() & 0x200000) {
         obj->unk24C = 1;
-        func_8003B7D8(obj->node);
+        func_8003B7D8(&obj->node);
         step.x = obj->motion.pos.x - D_8009C064->unk34;
         step.y = obj->motion.pos.y - D_8009C064->unk38;
         step.z = obj->motion.pos.z - D_8009C064->unk3C;
@@ -1042,7 +1042,7 @@ void func_8012A380(S2Tank *obj) {
     }
     if (obj->unk24C != 0) {
         obj->unk24C = 0;
-        func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+        func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x800);
     }
     if (getCommand() & 0x800000) {
         func_800733D0(obj, &obj->anchor, D_80122C38);
@@ -1109,7 +1109,158 @@ void func_8012A380(S2Tank *obj) {
     obj->pitch.accel = 0;
 }
 
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012B1A0);
+static __inline__ s32 randomSpread(void) {
+    return (nextRandom() >> 0x15) - 0x400;
+}
+
+/* turns the tank by a part of what is left to the wanted angle */
+static __inline__ void turnTank(S2Tank *obj, Vec3 *turn, Vec3 *angle, s32 factor) {
+    turn->x = angle->x - obj->spin.pos.x;
+    turn->y = angle->y - obj->spin.pos.y;
+    turn->z = angle->z - obj->spin.pos.z;
+    turn->x = scaleFixed(turn->x, factor);
+    turn->y = scaleFixed(turn->y, factor);
+    turn->z = scaleFixed(turn->z, factor);
+    obj->spin.accel.x += turn->x;
+    obj->spin.accel.y += turn->y;
+    obj->spin.accel.z += turn->z;
+}
+
+static __inline__ void clearFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 0;
+}
+
+void func_8012B1A0(S2Tank *obj) {
+    Vec3 target;
+    Vec3 dir;
+    Vec3 angle;
+    Vec3 turn;
+    Vec3 push;
+    Vec3 pos;
+
+    switch (obj->step) {
+    case 0:
+        if (obj->anim.start == D_8009C03C + 0x1DA0C) {
+            setBody(obj, 0x1D4E4, 0xB);
+        }
+        obj->timer = 0x1E;
+        obj->unk26C = 0x69;
+        obj->thrust = 0;
+        obj->node.range = 0x2000;
+        obj->step++;
+    case 1:
+        target.x = D_8009C064->unk34;
+        target.y = D_8009C064->unk38;
+        target.z = D_8009C064->unk3C - 0x8000;
+        dir.x = target.x - obj->motion.pos.x;
+        dir.y = target.y - obj->motion.pos.y;
+        dir.z = target.z - obj->motion.pos.z;
+        dir.x <<= 2;
+        dir.y <<= 2;
+        dir.z <<= 2;
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        func_80078A9C(&dir, &obj->motion.pos, &D_8009C064->unk34);
+        turnTank(obj, &angle, &dir, 0xA3);
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->step++;
+        }
+        break;
+    case 2: {
+        Vec3 *center = &obj->motion.pos;
+        Vec3 *angles;
+
+        func_80078A9C(&angle, center, &D_8009C064->unk34);
+        turnTank(obj, &turn, &angle, 0xA3);
+        angles = &obj->spin.pos;
+        if (--obj->timer < 0) {
+            obj->timer = 0x96;
+            obj->step++;
+            setBody(obj, 0x1E894, 0x79);
+            setTurret(obj, 0x2214C, 0x79);
+            func_80025BC8(obj, center, angles, D_80122C5C);
+        }
+        break;
+    }
+    case 3:
+        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
+        turnTank(obj, &push, &turn, 0xA3);
+        if (obj->timer == 0x69) {
+            func_800733D0(obj, &obj->motion.pos, D_80122C68);
+            playSoundB(3, 5);
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0x78;
+            obj->step++;
+            obj->thrust = 2;
+            playSound(2, 5);
+            setTurret(obj, 0x1C4E8, 0x1F);
+        }
+        break;
+    case 4:
+        obj->spin.accel.x += -0x50E89C;
+        func_8007897C(&push, 0x8E38E, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+        obj->pitch.accel += 0x329161F;
+        if (--obj->timer < 0) {
+            func_8003B7D8(&obj->node);
+            clearFlag0();
+            clearFlag1();
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    if (obj->unk26C > 0) {
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            pos.x = randomSpread();
+            pos.y = randomSpread();
+            pos.z = randomSpread();
+            pos.x += obj->motion.pos.x;
+            pos.y += obj->motion.pos.y;
+            pos.z += obj->motion.pos.z;
+            playSoundCycleB(&pos, 2, 3);
+            func_80064F04(obj, &pos, D_8001567C, 0x1A);
+        }
+        obj->unk26C--;
+    }
+    if (obj->step != 3) {
+        updateMotion(&obj->motion, 0xCC);
+    }
+    {
+        Vec3 drag;
+
+        obj->spin.speed.x += obj->spin.accel.x;
+        obj->spin.speed.y += obj->spin.accel.y;
+        obj->spin.speed.z += obj->spin.accel.z;
+        drag.x = scaleFixed(obj->spin.speed.x, 0x4CC);
+        drag.y = scaleFixed(obj->spin.speed.y, 0x4CC);
+        drag.z = scaleFixed(obj->spin.speed.z, 0x4CC);
+        obj->spin.speed.x -= drag.x;
+        obj->spin.speed.y -= drag.y;
+        obj->spin.speed.z -= drag.z;
+        obj->spin.pos.x += obj->spin.speed.x;
+        obj->spin.pos.y += obj->spin.speed.y;
+        obj->spin.pos.z += obj->spin.speed.z;
+        obj->spin.accel.x = 0;
+        obj->spin.accel.y = 0;
+        obj->spin.accel.z = 0;
+    }
+    obj->pitch.accel += getTurn(0, obj->pitch.value, 0x199);
+    obj->pitch.speed += obj->pitch.accel;
+    obj->pitch.speed -= scaleFixed(obj->pitch.speed, 0x4CC);
+    obj->pitch.value += obj->pitch.speed;
+    obj->pitch.accel = 0;
+}
+
+RODATA("asm/s2/data", rodata_2C8C);
 
 void func_8012BC3C(void) {
 }

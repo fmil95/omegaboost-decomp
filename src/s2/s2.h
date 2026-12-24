@@ -348,6 +348,14 @@ typedef struct {
     s32 value;
 } S2Axis;
 
+/* target that the player can fly around: where it is and how far to stay from it */
+typedef struct {
+    /* 0x0 */ s32 pos;
+    /* 0x4 */ s32 range;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} S2Target;
+
 typedef struct {
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ ModelAnim turretAnim;
@@ -360,7 +368,7 @@ typedef struct {
     /* 0x0BC */ Lock locks[5];
     /* 0x1FC */ Vec3 points[4];
     /* 0x22C */ s32 unk22C;
-    /* 0x230 */ u8 node[0x10];
+    /* 0x230 */ S2Target node;
     /* 0x240 */ s32 health;
     /* 0x244 */ s32 unk244;
     /* 0x248 */ s32 unk248;
@@ -477,7 +485,6 @@ void func_8012F8AC(void *arg0, Vec3 *offset, Vec3 *angle);
 void func_8012FF40(S2Worm *obj);
 void func_80127F40(S2Boss *obj);
 void func_8012987C(S2Tank *obj);
-void func_8012B1A0();
 extern u8 D_80015208[];
 extern u8 D_80122C24[];
 void func_80067358();
@@ -487,5 +494,8 @@ extern u8 D_80122C38[];
 extern u8 D_80122C44[];
 extern u8 D_80122C50[];
 void func_8012A380(S2Tank *obj);
+void func_8012B1A0(S2Tank *obj);
+extern u8 D_80122C5C[];
+extern u8 D_80122C68[];
 
 #endif /* S2_H */
