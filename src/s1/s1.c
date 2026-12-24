@@ -341,18 +341,18 @@ void func_80123438(void *arg0, Vec3 *target, s32 index) {
     initWingGlow(obj, &obj->points[32], 0x400, 0);
     initWingLock(obj, &obj->points[32], 0xA000, 0x10, obj);
     obj->frame = 0;
-    obj->unk960 = 0;
+    obj->frameTime = 0;
     obj->model = (void *) (D_8012D1E8[obj->frame] + D_8009C03C);
-    obj->unk968 = 0;
-    obj->unk96C = 0;
-    obj->unk970 = 0;
-    obj->unk974 = 0;
+    obj->isOpening = 0;
+    obj->shake.x = 0;
+    obj->shake.y = 0;
+    obj->shake.z = 0;
     obj->health = 0x12C;
-    obj->unk97C = 1;
-    obj->unk980 = 0;
-    obj->unk984 = 0;
-    obj->unk988 = 0;
-    obj->unk98C = 0;
+    obj->isVisible = 1;
+    obj->isGone = 0;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
 }
 
 static __inline__ s16 playDirFrom(SoundState *snd, s32 id, s16 arg, s32 pitch, s32 yaw) {
@@ -415,21 +415,21 @@ INCLUDE_ASM("asm/s1/nonmatchings/s1", func_801237EC);
 void func_8012402C(S1Wing *obj) {
     Vec3 *target;
 
-    switch (obj->unk988) {
+    switch (obj->step) {
     case 0:
-        obj->unk988 = 1;
-        obj->unk98C = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xD) + 0x78;
+        obj->step = 1;
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xD) + 0x78;
     case 1:
-        if (--obj->unk98C < 0) {
-            obj->unk98C = 9;
-            obj->unk968 = 1;
-            obj->unk988++;
+        if (--obj->timer < 0) {
+            obj->timer = 9;
+            obj->isOpening = 1;
+            obj->step++;
             playSoundAt(&obj->motion.pos, 1, 1);
         }
         break;
     case 2:
-        if (--obj->unk98C < 0) {
-            obj->unk988++;
+        if (--obj->timer < 0) {
+            obj->step++;
             switch (obj->index) {
             case 0:
                 func_80122520(&obj->points[7]);
@@ -441,14 +441,14 @@ void func_8012402C(S1Wing *obj) {
                 func_801225F0(&obj->points[7]);
                 break;
             }
-            obj->unk98C = 0x1E;
+            obj->timer = 0x1E;
         }
         break;
     case 3:
-        if (--obj->unk98C < 0) {
-            obj->unk988 = 1;
-            obj->unk968 = 0;
-            obj->unk98C = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) + 0x3C;
+        if (--obj->timer < 0) {
+            obj->step = 1;
+            obj->isOpening = 0;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) + 0x3C;
             playSoundAt(&obj->motion.pos, 1, 2);
         }
         break;
@@ -459,11 +459,11 @@ void func_8012402C(S1Wing *obj) {
     obj->motion.pos.y += target->y;
     obj->motion.pos.z += target->z;
     if (!func_80126D04()) {
-        obj->unk984 = 1;
-        obj->unk988 = 0;
+        obj->mode = 1;
+        obj->step = 0;
         obj->health = 0;
     }
-    obj->unk96C += 0x38E38;
+    obj->shake.x += 0x38E38;
 }
 
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_801242FC);

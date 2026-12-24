@@ -516,18 +516,16 @@ typedef struct {
     /* 0x7CC */ Vec3 points[33];
     /* 0x958 */ s32 index;
     /* 0x95C */ s32 frame;
-    /* 0x960 */ s32 unk960;
+    /* 0x960 */ s32 frameTime;
     /* 0x964 */ void *model;
-    /* 0x968 */ s32 unk968;
-    /* 0x96C */ s32 unk96C;
-    /* 0x970 */ s32 unk970;
-    /* 0x974 */ s32 unk974;
+    /* 0x968 */ s32 isOpening;
+    /* 0x96C */ Vec3 shake; /* spring */
     /* 0x978 */ s32 health;
-    /* 0x97C */ s32 unk97C;
-    /* 0x980 */ s32 unk980;
-    /* 0x984 */ s32 unk984;
-    /* 0x988 */ s32 unk988;
-    /* 0x98C */ s32 unk98C;
+    /* 0x97C */ s32 isVisible;
+    /* 0x980 */ s32 isGone;
+    /* 0x984 */ s32 mode;
+    /* 0x988 */ s32 step;
+    /* 0x98C */ s32 timer;
 } S1Wing;
 void func_80123438(void *arg0, Vec3 *target, s32 index);
 void func_801237EC();
