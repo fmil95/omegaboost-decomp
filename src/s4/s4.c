@@ -2386,7 +2386,137 @@ void func_8012E1B0(S4Diver *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 9 instructions are in another order or use other registers */
+/* advances the animation and holds its last frame */
+static __inline__ void holdAnim(S4Anim *anim) {
+    s32 size = anim->def->vertexCount * 12;
+
+    if (anim->frame < anim->end - size) {
+        anim->frame += size;
+    }
+}
+
+/* stops the fall at the surface */
+#define pushFaster(obj, push, fast, slow) \
+    do { \
+        if (D_800A7C34 != 0) { \
+            func_8007897C(&push, fast, (obj)->spin.pos.x, (obj)->spin.pos.y); \
+        } else { \
+            func_8007897C(&push, slow, (obj)->spin.pos.x, (obj)->spin.pos.y); \
+        } \
+        (obj)->motion.accel.x += push.x; \
+        (obj)->motion.accel.y += push.y; \
+        (obj)->motion.accel.z += push.z; \
+    } while (0)
+
+#define pushDiver(obj, push, speed) \
+    { \
+        func_8007897C(&push, speed, (obj)->spin.pos.x, (obj)->spin.pos.y); \
+        (obj)->motion.accel.x += push.x; \
+        (obj)->motion.accel.y += push.y; \
+        (obj)->motion.accel.z += push.z; \
+    }
+
+static __inline__ void rise(s32 *speed, s32 amount) {
+    *speed += amount;
+}
+
+void func_8012E654(S4Diver *obj) {
+    Vec3 push;
+    Vec3 dive;
+    s32 i;
+
+    switch (obj->step) {
+    case 0:
+        obj->step++;
+        func_80067358(obj, D_8009C03C + 0xF1DC, 0x14);
+        obj->timer = 6;
+        /* fallthrough */
+    case 1: {
+        Vec3 *pos = &obj->motion.pos;
+
+        turnToPlayer(obj, D_8009C064, 0x28);
+        holdAnim(&obj->anim);
+        if (--obj->timer < 0) {
+            playSoundAt(pos, 0, 1);
+            obj->motion.accel.y += 0x11C71C;
+            obj->step++;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 6) >> 0x10) + 6;
+        }
+        break;
+    }
+    case 2:
+        holdAnim(&obj->anim);
+        rise(&obj->motion.accel.y, 0x71C71);
+        if (D_800A7C34 != 0) {
+            func_8007897C(&push, 0x71C71, obj->spin.pos.x, obj->spin.pos.y);
+        } else {
+            func_8007897C(&push, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
+        }
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+        if (--obj->timer < 0) {
+            obj->step++;
+        }
+        break;
+    case 3: {
+        holdAnim(&obj->anim);
+        if (D_800A7C34 != 0) {
+            func_8007897C(&dive, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
+        } else {
+            func_8007897C(&dive, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
+        }
+        do {
+            obj->motion.accel.x += dive.x;
+            obj->motion.accel.y += dive.y;
+            obj->motion.accel.z += dive.z;
+        } while (0);
+        if (obj->motion.pos.y <= 0x800) {
+            Vec3 splash;
+
+            obj->step++;
+            playSoundAt(&obj->motion.pos, 0, 0);
+            func_80067358(obj, D_8009C03C + 0xFD1C, 0xA);
+            obj->timer = 0xA;
+            splash.x = obj->motion.pos.x;
+            splash.y = obj->motion.pos.y;
+            splash.z = obj->motion.pos.z;
+            splash.y = 0;
+            for (i = 3; i >= 0; i--) {
+                func_80131510(obj, &splash);
+            }
+        }
+        break;
+    }
+    case 4:
+        turnToPlayer(obj, D_8009C064, 0x28);
+        holdAnim(&obj->anim);
+        if (--obj->timer < 0) {
+            obj->step = 0;
+            if (!isDiverNear(obj, D_8009C064, 0x2000)) {
+                obj->mode = 3;
+                obj->step = 0;
+            }
+        }
+        break;
+    }
+    obj->motion.accel.y += -0x38E38;
+    updateMotion(&obj->motion, 0x199);
+    if (obj->motion.pos.y < 0) {
+        if (obj->motion.speed.y < 0) {
+            obj->motion.pos.y -= obj->motion.speed.y >> 12;
+            obj->motion.speed.y = 0;
+        }
+        obj->motion.pos.y = 0;
+    }
+    updateSpin(&obj->spin, 0x199);
+    obj->life--;
+}
+#else
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012E654);
+#endif
 
 /* stops the fall at the surface */
 /* advances the animation and starts it over at the end */

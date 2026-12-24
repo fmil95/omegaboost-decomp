@@ -629,7 +629,6 @@ typedef struct {
 } S4LockOn;
 extern u8 D_80120DD8[];
 void func_8012D524(S4Obj_8012D524 *arg0);
-void func_8012E654();
 typedef struct {
     /* 0x00 */ Motion motion;
     /* 0x24 */ s32 pitch;
@@ -875,5 +874,7 @@ typedef struct {
     /* 0xD0 */ s32 step;
 } S4Bomb;
 void func_80125278(S4Bomb *obj);
+void func_8012E654(S4Diver *obj);
+void func_8012E654(S4Diver *obj);
 
 #endif /* S4_H */
