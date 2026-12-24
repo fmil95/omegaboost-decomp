@@ -973,6 +973,9 @@ extern SVECTOR D_80122668[];
 extern u8 D_801236D8[];
 extern u8 D_801236C4[];
 void func_8013157C(S10Ringed *obj);
-void func_80131E00();
+extern SVECTOR D_801236E4[];
+extern SVECTOR D_801236EC[];
+void func_80131E00(S10Ringed *obj);
+void func_80079DA8();
 
 #endif /* S10_H */

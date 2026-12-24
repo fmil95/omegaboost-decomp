@@ -3950,7 +3950,150 @@ void func_8013157C(S10Ringed *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80131E00);
+/* the enemy follows a script: negative entries repeat the command before them */
+static __inline__ s32 getCommand(void) {
+    if (D_801228A8[D_801397BC] < 0) {
+        return D_801228A8[D_801397BC - 1];
+    }
+    return D_801228A8[D_801397BC];
+}
+
+static __inline__ s32 randomBelow3(void) {
+    return (s32) ((nextRandom() >> 0x10) * 3) >> 16;
+}
+
+static __inline__ void facePlayer(S10Ringed *obj) {
+    Vec3 angle;
+
+    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = angle.x;
+    obj->spin.pos.y = angle.y;
+    obj->spin.pos.z = angle.z;
+}
+
+static __inline__ void pushRinged(S10Ringed *obj, Motion *motion, s32 factor) {
+    obj->motion.speed.x += obj->motion.accel.x;
+    obj->motion.speed.y += obj->motion.accel.y;
+    obj->motion.speed.z += obj->motion.accel.z;
+    applyDrag(motion, factor);
+}
+
+void func_80131E00(S10Ringed *obj) {
+    Vec3 dir;
+    Vec3 aim;
+    Motion *motion;
+    s32 i;
+
+    if (getCommand() & 1) {
+        obj->spin.accel.y += 0xA1D139;
+    }
+    if (getCommand() & 2) {
+        obj->spin.accel.y += -0xA1D139;
+    }
+    if (getCommand() & 4) {
+        obj->spin.accel.x += 0xA1D139;
+    }
+    if (getCommand() & 8) {
+        obj->spin.accel.x += -0xA1D139;
+    }
+    if (getCommand() & 0x400) {
+        func_80079DA8(&dir, D_801236E4, &obj->spin.pos);
+        dir.x <<= 12;
+        dir.y <<= 12;
+        dir.z <<= 12;
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        obj->ring[0].spin.accel.z += -0xA1D139;
+        obj->ring[11].spin.accel.z += 0xA1D139;
+        obj->unk1E4 = 0;
+        obj->spin.accel.x += getTurn(0x40000000, obj->spin.pos.x, 0x51);
+    } else if (obj->unk1E4 == 0) {
+        if (obj->animTimer == 0) {
+            func_80067358(&obj->modelA, D_8009C03C + 0x298D8, 0x1F);
+            func_80067358(&obj->modelB, D_8009C03C + 0x2B18C, 0x1F);
+            obj->animTimer = 0x1F;
+        }
+        obj->unk1E4 = 1;
+    }
+    if (getCommand() & 0x200) {
+        obj->ring[0].spin.accel.z += 0xA1D139;
+        obj->ring[11].spin.accel.z -= 0xA1D139;
+    }
+    if (getCommand() & 0x10) {
+        if (obj->unk1E8 <= 0) {
+            s32 i = randomBelow3();
+
+            func_8012FD18(obj, &obj->muzzles[i], &obj->spin.pos);
+            func_8012FD18(obj, &obj->muzzles[i + 3], &obj->spin.pos);
+            obj->unk1E8 = 6;
+            playSoundAt(&obj->motion.pos, 2, 2);
+        } else {
+            obj->unk1E8--;
+        }
+    } else {
+        obj->unk1E8 = 0;
+    }
+    if ((getCommand() & 0x10000) || (getCommand() & 0x80000)) {
+        if (obj->animTimer == 0) {
+            func_80067358(&obj->modelA, D_8009C03C + 0x2719C, 0x1F);
+            func_80067358(&obj->modelB, D_8009C03C + 0x28A50, 0x1F);
+            obj->animTimer = 0x1F;
+        }
+    }
+    if (getCommand() & 0x80) {
+        if (obj->unk1EC <= 0) {
+            gte_SetRotMatrix(&obj->matrix);
+            for (i = 0; i < 6; i++) {
+                gte_ldv0(&D_801236EC[i]);
+                gte_rtv0();
+                gte_stlvnl(&aim);
+                func_80125BDC(obj, &obj->muzzles[i], &aim);
+            }
+            playSoundAt(&obj->motion.pos, 2, 1);
+            obj->unk1EC = 6;
+        } else {
+            obj->unk1EC--;
+        }
+    } else {
+        obj->unk1EC = 0;
+    }
+    if (getCommand() & 0x40000) {
+        obj->mode = 1;
+        obj->step = 0;
+    }
+    if (getCommand() & 0x800000) {
+        func_8007897C(&aim, 0x1000, D_8009C064->unk60, D_8009C064->unk64);
+        aim.x += D_8009C064->unk34;
+        aim.y += D_8009C064->unk38;
+        aim.z += D_8009C064->unk3C;
+        obj->motion.accel.x = 0;
+        obj->motion.accel.y = 0;
+        obj->motion.accel.z = 0;
+        obj->motion.speed.x = 0;
+        obj->motion.speed.y = 0;
+        obj->motion.speed.z = 0;
+        obj->motion.pos.x = aim.x;
+        obj->motion.pos.y = aim.y;
+        obj->motion.pos.z = aim.z;
+        facePlayer(obj);
+    }
+    motion = &obj->motion;
+    func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+    obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x28);
+    obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x28);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
+    obj->ring[0].spin.accel.z += getTurn(0, obj->ring[0].spin.pos.z, 0x51);
+    obj->ring[11].spin.accel.z += getTurn(0, obj->ring[11].spin.pos.z, 0x51);
+    pushRinged(obj, motion, 0xCC);
+    updateSpin(&obj->spin, 0x333);
+}
 
 static __inline__ void unlockWarper(S10Ringed *obj) {
     Obj20 *list = &D_800A7EF8;
