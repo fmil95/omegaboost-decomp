@@ -1026,6 +1026,7 @@ typedef struct {
 } S6Chain;
 void func_80125600(S6Chain *chain, Vec3 *from, Vec3 *to);
 /* big enemy that is covered in 20 parts */
+/* big enemy that is covered in 20 parts */
 typedef struct {
     /* 0x00 */ u8 pad0[0x48];
     /* 0x48 */ u32 unk48;
@@ -1059,5 +1060,9 @@ typedef struct {
     /* 0x1308 */ S6CarrierPart core;
 } S6Carrier;
 void func_80136A74(S6Carrier *obj);
+void func_80138520(S6Carrier *obj);
+extern u8 D_80122220[];
+extern u8 D_80122234[];
+extern u8 D_80122248[];
 
 #endif /* S6_H */

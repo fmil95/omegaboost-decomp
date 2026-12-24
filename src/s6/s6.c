@@ -3674,7 +3674,110 @@ void func_80136A74(S6Carrier *obj) {
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80137424);
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80138520);
+static __inline__ s32 hasParts(S6Carrier *obj) {
+    s32 i;
+
+    for (i = 0; i < 20; i++) {
+        if (obj->parts[i].isVisible != 0 && obj->parts[i].unk48 != 0) {
+            return 1;
+        }
+    }
+    if (obj->core.isVisible != 0 && obj->core.unk48 != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+/* some of the parts were not destroyed */
+static __inline__ s32 hasHealthyPart(S6Carrier *obj) {
+    s32 i;
+
+    for (i = 0; i < 20; i++) {
+        if (obj->parts[i].health > 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static __inline__ s32 canShoot(S6Carrier *obj) {
+    return obj->unkF0 >= obj->unkEC + 0x6C0;
+}
+
+void func_80138520(S6Carrier *obj) {
+    switch (obj->step) {
+    case 0:
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 15) >> 0xF) + 30;
+        obj->step++;
+    case 1:
+        obj->isActive = 0;
+        if (--obj->timer < 0) {
+            obj->step++;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 45) >> 0xF) + 60;
+        }
+        break;
+    case 2:
+        obj->isActive = 1;
+        if (canShoot(obj) && D_800A7C34 != 0 && ((nextRandom() >> 0x10) & 3) == 0) {
+            s32 i = nextRandom() >> 0x1D;
+
+            func_80129ACC(obj, &obj->points[i], &obj->spin.pos);
+            playSoundAtB(&obj->points[i], 2, 0);
+        }
+        {
+            Vec3 aim;
+            Vec3 push;
+
+            func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+            obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x28);
+            obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x28);
+            func_8007897C(&push, 0x71C7, obj->spin.pos.x, obj->spin.pos.y);
+            obj->motion.accel.x += push.x;
+            obj->motion.accel.y += push.y;
+            obj->motion.accel.z += push.z;
+            updateMotion(&obj->motion, 0xCC);
+            updateSpin(&obj->spin, 0x199);
+        }
+        if (--obj->timer < 0) {
+            obj->step++;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 45) >> 0xF) + 60;
+        }
+        break;
+    case 3:
+        obj->isActive = 0;
+        {
+            Vec3 push;
+
+            func_8007897C(&push, 0x71C7, obj->spin.pos.x, obj->spin.pos.y);
+            obj->motion.accel.x += push.x;
+            obj->motion.accel.y += push.y;
+            obj->motion.accel.z += push.z;
+            updateMotion(&obj->motion, 0xCC);
+            updateSpin(&obj->spin, 0x199);
+        }
+        if (--obj->timer < 0) {
+            obj->step--;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 60) >> 0xF) + 120;
+        }
+        break;
+    }
+    if (!hasParts(obj)) {
+        if (!hasHealthyPart(obj)) {
+            func_8005C0A4(obj, &obj->motion.pos, D_80122220);
+            func_8005C0A4(obj, &obj->motion.pos, D_80122234);
+            func_8005C0A4(obj, &obj->motion.pos, D_80122248);
+            obj->glow.unk2 &= ~1;
+            obj->lock.unk2 &= ~1;
+            obj->unk164 = 0;
+            playSound(3, 3);
+            obj->mode = 3;
+        } else {
+            playSound(2, 5);
+            obj->mode = 1;
+        }
+        obj->step = 0;
+    }
+}
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80139054);
 
