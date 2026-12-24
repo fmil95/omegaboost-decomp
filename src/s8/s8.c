@@ -3262,7 +3262,36 @@ void func_801305D0(S8Gunship *obj) {
     obj->motion.accel.z += push.z;
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801309C4);
+static __inline__ s32 isGunshipNear(S8Gunship *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+void func_801309C4(S8Gunship *obj) {
+    Vec3 push;
+
+    func_8007897C(&push, 0xE38E, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += push.x;
+    obj->motion.accel.y += push.y;
+    obj->motion.accel.z += push.z;
+    obj->spin.accel.y += getTurn(getPlayerDirection(obj) + 0x80000000, obj->spin.pos.y, 0x14);
+    obj->spin.accel.z = -obj->spin.accel.y >> 2;
+    if (!isGunshipNear(obj, 0x8000)) {
+        func_8003B7D8(obj->node);
+        TASK(obj)->update = 0;
+    }
+}
+//C
 
 void func_80130B18(S8Gunship *obj) {
     Vec3 push;

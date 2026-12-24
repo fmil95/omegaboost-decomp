@@ -865,9 +865,9 @@ void func_801250D0(S8BossShot *obj);
 extern SVec4 D_80122918[];
 extern u8 D_801228F8[];
 void func_80131560(S8Carrier *obj);
-void func_801309C4();
 extern u8 D_80122834[];
 void func_8012FBD8(S8Gunship *obj);
 void func_80134D44(S8Walker *obj);
+void func_801309C4(S8Gunship *obj);
 
 #endif /* S8_H */
