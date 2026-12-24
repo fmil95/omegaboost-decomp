@@ -1433,7 +1433,116 @@ void func_8012A5F0(S9Obj_8012A5F0 *arg0) {
 
 
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012A800);
+static __inline__ s32 isAtPlayerLead(S9Lead *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ void turnLead(S9Lead *obj, Vec3 *pull, s32 x, s32 y, s32 z, s32 strength) {
+    pull->x = x - obj->spin.pos.x;
+    pull->y = y - obj->spin.pos.y;
+    pull->z = z - obj->spin.pos.z;
+    scaleVec(pull, strength);
+}
+
+static __inline__ void shootLead(S9Lead *obj) {
+    Vec3 aim;
+
+    func_80079E34(&aim, &D_801214C0, &obj->matrix);
+    func_80127880((void *) obj->model, &obj->muzzle, &aim);
+    playSoundAtB(&obj->muzzle, 2, 2);
+}
+
+void func_8012A800(S9Lead *obj) {
+    s32 i;
+    NodeTrail *trail;
+    Vec3 *target;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        resetNodes(&obj->trail);
+        func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x1000);
+        obj->node.unk8 = 0;
+        obj->timer = 0x1E;
+        func_800733D0(obj->model, obj->part, (s32) D_8012137C);
+        if (obj->isLeft != 0) {
+            obj->motion.accel.x += 0x238E38;
+        } else {
+            obj->motion.accel.x += -0x238E38;
+        }
+        /* fallthrough */
+    case 1:
+        if (--obj->timer < 0) {
+            obj->step++;
+            obj->timer = obj->delay;
+        }
+        break;
+    case 2:
+        if (!isAtPlayerLead(obj, D_8009C064, 0x2000) && ((nextRandom() >> 0x10) & 0x3F) == 0 && obj->delay > 0) {
+            shootLead(obj);
+        }
+        if (obj->delay < obj->timer - 0xA0) {
+            obj->mode = 2;
+            obj->step = 0;
+        }
+        break;
+    }
+    i = 0;
+    trail = &obj->trail;
+    for (; i < 14; i += 2) {
+        TrailNode *node = (TrailNode *) (i * sizeof(TrailNode) + (s32) trail);
+        TrailNode *next = (TrailNode *) ((i + 2) * sizeof(TrailNode) + (s32) trail);
+
+        drawLink((void *) obj->model, node, next);
+    }
+    {
+        Vec3 v;
+        Vec3 lead;
+        Vec3 aim;
+
+        target = obj->target;
+        v.x = target->x;
+        v.y = target->y;
+        v.z = target->z;
+        if (obj->isLeft != 0) {
+            v.x += 0x6000;
+        } else {
+            v.x -= 0x6000;
+        }
+        lead.x = v.x - obj->motion.pos.x;
+        lead.y = v.y - obj->motion.pos.y;
+        lead.z = v.z - obj->motion.pos.z;
+        scaleLead(&lead, 4);
+        obj->motion.accel.x += lead.x;
+        obj->motion.accel.y += lead.y;
+        obj->motion.accel.z += lead.z;
+        func_80078A9C(&lead, &obj->motion.pos, &D_8009C064->unk34);
+        turnLead(obj, &aim, lead.x, lead.y, lead.z, 0x51);
+        obj->spin.accel.x += aim.x;
+        obj->spin.accel.y += aim.y;
+        obj->spin.accel.z += aim.z;
+        func_8007897C(&aim, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += aim.x;
+        obj->motion.accel.y += aim.y;
+        obj->motion.accel.z += aim.z;
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        applyDrag(&obj->motion, 0x199);
+        updateSpin(&obj->spin, 0x199);
+    }
+}
 
 
 static __inline__ void leadTo(S9Lead *obj, Vec3 *to, s32 k) {
@@ -1479,7 +1588,7 @@ void func_8012AFE8(S9Lead *obj) {
     switch (obj->step) {
     case 0:
         obj->step = 1;
-        obj->moving = 1;
+        obj->trail.unk250 = 1;
     case 1:
         leadTo(obj, obj->target, 0x28);
         leadTurn(obj, obj->aim, 4);

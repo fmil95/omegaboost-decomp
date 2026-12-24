@@ -549,18 +549,34 @@ typedef struct {
 extern FlatSprite D_80124420;
 void func_801361B4(S9SlotMark *obj);
 void func_801365D8(S9SlotMark *obj);
+/* entry of the list of targets of the main program */
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s16 unk8;
+    /* 0xA */ s16 unkA;
+    /* 0xC */ s32 unkC;
+} S9Node; /* size 0x10 */
+
 typedef struct {
     /* 0x000 */ Motion motion;
     /* 0x024 */ Vec3 *target;
-    /* 0x028 */ u8 pad28[0xC];
+    /* 0x028 */ Vec3 muzzle;
     /* 0x034 */ Motion spin;
     /* 0x058 */ Vec3 *aim;
-    /* 0x05C */ u8 pad5C[0x98];
+    /* 0x05C */ u8 pad5C[0x5C];
+    /* 0x0B8 */ Matrix matrix;
+    /* 0x0D8 */ u8 padD8[0x8];
+    /* 0x0E0 */ s32 isLeft;
+    /* 0x0E4 */ S9Node node;
     /* 0x0F4 */ s32 model;
     /* 0x0F8 */ s32 mode;
     /* 0x0FC */ s32 step;
-    /* 0x100 */ u8 pad100[0x270];
-    /* 0x370 */ s32 moving;
+    /* 0x100 */ s32 timer;
+    /* 0x104 */ u8 pad104[0x8];
+    /* 0x10C */ s32 delay;
+    /* 0x110 */ u8 pad110[0x10];
+    /* 0x120 */ NodeTrail trail;
     /* 0x374 */ s32 part;
 } S9Lead;
 void func_8012AFE8(S9Lead *obj);
@@ -591,15 +607,6 @@ typedef struct {
     /* 0x00 */ u8 pad0[0x6C];
     /* 0x6C */ Lock lock;
 } S9Lockable;
-/* entry of the list of targets of the main program */
-typedef struct {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ s32 unk4;
-    /* 0x8 */ s16 unk8;
-    /* 0xA */ s16 unkA;
-    /* 0xC */ s32 unkC;
-} S9Node; /* size 0x10 */
-
 typedef struct {
     /* 0x000 */ s32 unk0;
     /* 0x004 */ Motion motion;
@@ -759,5 +766,8 @@ void func_80134C40(S9SlotMark *obj);
 void func_8004CE7C();
 void func_80129948(S9Pod *obj);
 void func_8012B6F0(S9Arm *obj);
+extern SVECTOR D_801214C0;
+void func_8012A800(S9Lead *obj);
+void func_80079E34();
 
 #endif /* S9_H */
