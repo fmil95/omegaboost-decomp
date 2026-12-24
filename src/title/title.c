@@ -2893,7 +2893,15 @@ void func_8012F8D0(s32 arg0) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: sw ra is scheduled earlier */
+void func_8012F974(s32 id) {
+    Image *images = D_80121148;
+    func_80036F18(&images[D_80121184[id]], D_801211A4[id], 1, 0x64808080);
+}
+#else
 INCLUDE_ASM("asm/title/nonmatchings/title", func_8012F974);
+#endif
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_8012F9D8);
 

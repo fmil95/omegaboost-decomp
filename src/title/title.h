@@ -694,7 +694,6 @@ void func_8012F7B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8012F810(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8012F870(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8012F8D0(s32 arg0);
-void func_8012F974(s32 arg0);
 void func_8012FB6C(TitleObj_8012FB6C *arg0, s16 arg1);
 void func_8012FBFC(TitleObj_8012FB6C *arg0);
 void func_801301D4(void);
@@ -1178,11 +1177,12 @@ extern char D_801212FC[];
 extern char D_80121314[];
 extern char D_80121330[];
 void func_8012FC28(void);
-extern s32 D_80121184[];
-extern s32 D_801211A4[];
-extern Image D_80121148[];
 extern char D_8013F258[];
 char *func_80133178(NameEntry *entry);
 s32 func_80131B94(MenuCursor *cursor);
+extern s32 D_80121184[];
+extern s32 D_801211A4[];
+extern Image D_80121148[];
+void func_8012F974(s32 id);
 
 #endif /* TITLE_H */
