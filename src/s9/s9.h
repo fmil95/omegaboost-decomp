@@ -538,14 +538,17 @@ typedef struct {
     /* 0x1C */ u8 node[0x10];
     /* 0x2C */ s32 unk2C;
     /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 swingX;
+    /* 0x34 */ s32 step;
+    /* 0x38 */ union {
+        s32 swingX;
+        s32 timer;
+    } u;
     /* 0x3C */ s32 swingY;
     /* 0x40 */ s32 delay;
     /* 0x44 */ s32 unk44;
     /* 0x48 */ s32 health;
     /* 0x4C */ s32 mode;
-    /* 0x50 */ s32 unk50;
+    /* 0x50 */ s32 voice;
     /* 0x54 */ ColorSpring color[3];
 } S9SlotMark; /* size 0x78 */
 extern FlatSprite D_80124420;
@@ -738,5 +741,9 @@ extern u8 D_8012058C[];
 extern u8 D_801205B0[];
 extern u8 D_801205C0[];
 void func_801354A4(S9SlotMark *obj);
+extern s32 D_801243B8[];
+extern CVECTOR D_801243DC;
+extern CVECTOR D_801243F4;
+void func_8013597C(S9SlotMark *obj);
 
 #endif /* S9_H */
