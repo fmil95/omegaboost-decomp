@@ -837,5 +837,47 @@ extern u8 D_80120F08[];
 extern u8 D_80120F10[];
 void func_8005E70C();
 void func_8003ACC8();
+/* hit box in the list of targets */
+typedef struct {
+    /* 0x00 */ u8 type;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u8 pad4[0x2];
+    /* 0x06 */ s16 damage;
+    /* 0x08 */ void *pos;
+    /* 0x0C */ s32 next;
+    /* 0x10 */ u8 pad10[0xC];
+} S5HitBox; /* size 0x1C */
+typedef struct {
+    /* 0x00 */ u8 type;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u8 pad4[0x2];
+    /* 0x06 */ s16 damage;
+    /* 0x08 */ u8 pad8[0x4];
+    /* 0x0C */ s32 next;
+    /* 0x10 */ u8 pad10[0x14];
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ u8 pad34[0xC];
+} S5LockBox; /* size 0x40 */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ void *pos;
+    /* 0x14 */ void *angle;
+    /* 0x18 */ S5HitBox box;
+    /* 0x34 */ S5LockBox lock;
+    /* 0x74 */ s32 alive;
+    /* 0x78 */ void *owner;
+    /* 0x7C */ s32 health;
+    /* 0x80 */ s32 active;
+} S5Part;
+void func_801249A4(S5Part *obj);
+extern u8 D_80120D8C[];
+void func_801249A4(S5Part *obj);
 
 #endif /* S5_H */

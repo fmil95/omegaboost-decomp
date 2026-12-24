@@ -645,7 +645,88 @@ void func_80124708(S5Obj_80124708 *arg0) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 2 instructions are in another order or use other registers */
+void func_801249A4(S5Part *obj) {
+    S5HitBox *hit;
+    S5HitBox *box;
+    S5LockBox *lock;
+    S5LockBox *lock2;
+    Obj20 *list;
+    Obj20 *list2;
+    s32 damage;
+    s32 kind;
+    s32 time;
+
+    if (obj->alive != 0 && obj->health > 0) {
+        hit = &obj->box;
+        switch (obj->box.unk1) {
+        case 2:
+            func_800735E0(obj->owner, obj->box.pos, (s32) D_80017058);
+            playSoundCycleB(hit->pos, 1, 4);
+            obj->health -= obj->box.damage;
+            break;
+        }
+        switch (obj->lock.unk1) {
+        case 7:
+        case 8:
+            playSoundCycleB(obj->pos, 2, 3);
+            func_80064F04(obj->owner, (s32) obj->pos, (s32) D_8001567C, 0x1A);
+            obj->health -= obj->lock.damage;
+            break;
+        }
+        if (obj->health <= 0) {
+            Vec3 speed;
+
+            damage = obj->lock.unk24 - obj->lock.unk30;
+            obj->lock.unk1 = 0;
+            D_800A7EFC->unk14 -= damage;
+            obj->alive = 0;
+            obj->lock.unk28 = 0;
+            obj->lock.unk24 = 0;
+            obj->lock.unk2C = 0;
+            obj->lock.unk30 = 0;
+            obj->lock.unk2 |= 2;
+            speed.x = 0;
+            speed.y = 0;
+            speed.z = 0;
+            countKill();
+            D_8009C048.unk0 += 0xBB8;
+            func_8005E70C(obj->owner, obj, obj->pos, obj->angle, 0x78);
+            func_8005E3F4(obj->owner, obj->pos, (s32) D_80120D8C);
+            playSoundAtB(obj->pos, 1, 0xB);
+        }
+        if (obj->health > 0 && obj->active != 0) {
+            box = &obj->box;
+            obj->box.unk1 = 0;
+            if (!(obj->box.unk2 & 2)) {
+                list = &D_800A7EF8;
+                obj->box.next = list->unkC;
+                list->unkC = (s32) box;
+            }
+            lock = &obj->lock;
+            lock2 = lock;
+            obj->lock.unk1 = 0;
+            if (!(obj->lock.unk2 & 2)) {
+                list2 = &D_800A7EF8;
+                obj->lock.next = list2->unk1C;
+                list2->unk1C = (s32) lock2;
+                if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+                    ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
+                    obj->lock.unk24 = 0;
+                    obj->lock.unk2C = 0;
+                }
+                time = lock->unk2C;
+                if (time > 0) {
+                    lock->unk2C = time - 1;
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_801249A4);
+#endif
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80124D58);
 
