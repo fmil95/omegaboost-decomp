@@ -82,7 +82,6 @@ void func_80128F40(void);
 void func_80129ABC(U8Obj_80129ABC *arg0);
 void func_8012A944(U8Body_8012A944 *arg0);
 void func_8012A9DC(void *arg0);
-s32 func_8012AA10(void *arg0);
 void func_8012AAD4(void *arg0);
 void func_8012ABE4(U8Part_8012AAD4 *parts);
 void func_8012AF88(void);
@@ -145,5 +144,14 @@ extern u8 D_80128C0C[];
 void func_8012A318(U8Boss *obj);
 void func_8004CE7C(U8Group *group, s32 isAlive);
 void func_80129234(U8Boss *obj);
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Vec3 push;
+    /* 0x30 */ u8 pad30[0x14];
+    /* 0x44 */ s32 radius;
+} S9Mover;
+s32 func_8012AA10(S9Mover *obj);
+extern u8 D_80128D78[];
+s32 func_8012AA10(S9Mover *obj);
 
 #endif /* U8_H */
