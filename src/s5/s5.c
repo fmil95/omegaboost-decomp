@@ -2476,10 +2476,6 @@ void func_8012C088(void *arg0) {
     func_8003AE00();
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012C3E4);
-
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012DDD8);
-
 /* folds a pod out */
 static __inline__ void openPod(S5Pod *pod) {
     pod->motion.accel.x += 0x329161;
@@ -2526,6 +2522,78 @@ static __inline__ void swingPods(S5Hive *obj) {
         if (obj->swing > 0) {
             obj->swing = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) + 0x1E;
         }
+    }
+}
+
+INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012C3E4);
+
+/* how far a point is out of a circle around the z axis, in squared units */
+static __inline__ s32 getOverlap(Vec3 *pos, s32 radius) {
+    s32 sum;
+
+    gte_lwIR1(&pos->x);
+    gte_lwIR2(&pos->y);
+    gte_ldIR3(radius);
+    gte_sqr12();
+    sum = readMac1();
+    sum += readMac2();
+    sum -= readMac3();
+    return sum;
+}
+
+static __inline__ s16 cosineOf(u32 angle) {
+    s16 *table = *(s16 **) 0x1F80039C;
+    u32 i = (angle >> 19) + 0x800;
+
+    return table[i];
+}
+
+static __inline__ void addPull(s32 *accel, s32 target, s32 value, s32 factor) {
+    value = target - value;
+    value = value * factor;
+    *accel += value;
+}
+
+void func_8012DDD8(S5Hive *obj) {
+    Vec3 target;
+    Vec3 pull;
+    s32 factor;
+    s32 sine;
+    s32 cosine;
+    s32 over;
+    s32 wave;
+    s32 push;
+
+    target.x = 0;
+    target.y = 0;
+    target.z = func_8007A858(obj->motion.pos.y, obj->motion.pos.x) + 0x40000000;
+    swingPods(obj);
+    over = getOverlap(&obj->motion.pos, 0x1000);
+    if (over > 0) {
+        sinCos(&sine, &cosine, target.z);
+        push = (-over * sine) >> 3;
+        obj->motion.accel.x += push;
+        push = (over * cosine) >> 3;
+        obj->motion.accel.y += push;
+    }
+    wave = cosineOf(target.z);
+    addPull(&obj->motion.accel.x, wave, obj->motion.pos.x, 0x14);
+    wave = -getSine(target.z);
+    addPull(&obj->motion.accel.y, wave, obj->motion.pos.y, 0x14);
+    obj->motion.accel.z += 0x38E38;
+    factor = 0x51;
+    pull.x = target.x - obj->spin.pos.x;
+    pull.y = target.y - obj->spin.pos.y;
+    pull.z = target.z - obj->spin.pos.z;
+    pull.x = scaleFixed(pull.x, factor);
+    pull.y = scaleFixed(pull.y, factor);
+    pull.z = scaleFixed(pull.z, factor);
+    obj->spin.accel.x += pull.x;
+    obj->spin.accel.y += pull.y;
+    obj->spin.accel.z += pull.z;
+    if (obj->motion.pos.z > D_8009C064->unk3C - 0x8000) {
+        obj->mode = 1;
+        obj->step = 0;
     }
 }
 

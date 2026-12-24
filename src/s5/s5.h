@@ -819,5 +819,6 @@ void func_8012FBAC(S5Hive *obj);
 extern Vec3 D_801216F0;
 extern u8 D_801216FC[];
 void func_80050A54();
+void func_8012DDD8(S5Hive *obj);
 
 #endif /* S5_H */
