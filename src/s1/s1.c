@@ -592,7 +592,96 @@ void func_80124F5C(void *arg0) {
 
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80125324);
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80125C5C);
+static __inline__ s32 isEven(u16 v) {
+    return (v & 1) == 0;
+}
+
+/* is the player near the lower end of the carrier? */
+static __inline__ s32 isPlayerBelow(S1Carrier *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->points[51].x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->points[51].y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->points[51].z - player->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ s32 isShown(Lock *lock) {
+    return lock->unk18 < -0x423;
+}
+
+static __inline__ s32 randomOffset(void) {
+    return (nextRandom() >> 0x14) - 0x800;
+}
+
+void func_80125C5C(S1Carrier *obj) {
+    s32 i;
+    s32 fired;
+
+    if (obj->step == 0) {
+        obj->step = 1;
+        obj->timer = 0;
+        obj->launchTime = 0x12C;
+        func_80122370(&obj->core);
+    }
+    if (D_800A7C34 != 0 && obj->launchTime > 0 && obj->health > 0x96 && obj->partsLeft > 0) {
+        if (--obj->launchTime <= 0) {
+            if (isEven(nextRandom() >> 0x10)) {
+                func_80122448(&obj->core);
+            } else {
+                func_801224B4(&obj->core);
+            }
+            obj->launchTime = ((s32) ((nextRandom() >> 0x10) * 0xB4) >> 0x10) + 0x10E;
+        }
+    }
+    if (D_8009C064->unk38 < obj->core.y - 0x2000) {
+        fired = 0;
+        for (i = 19; i < 41; i++) {
+            if (isShown(&obj->locks[i]) && ((nextRandom() >> 0x10) & 0xF) == 0) {
+                Vec3 dir;
+                Vec3 target;
+
+                target.x = D_8009C064->unk34;
+                target.y = D_8009C064->unk38;
+                target.z = D_8009C064->unk3C;
+                target.x += randomOffset();
+                target.y += randomOffset();
+                target.z += randomOffset();
+                func_80078A9C(&dir, &obj->points[i + 10], &target);
+                func_8012BD74(obj, &obj->points[i + 10], &dir);
+                fired = 1;
+            }
+        }
+        if (fired && ((nextRandom() >> 0x10) & 3) == 0) {
+            playSoundAtB(&obj->core, 2, 0);
+        }
+    }
+    if (isPlayerBelow(obj, D_8009C064, 0x4000)) {
+        if (obj->timer > 0) {
+            obj->timer--;
+        } else {
+            func_80122658(obj, &obj->points[10]);
+            playSoundAtB(&obj->points[10], 2, 2);
+            if (D_800A7C34 != 0) {
+                obj->timer = 0xF;
+            } else {
+                obj->timer = 0x1E;
+            }
+        }
+    }
+    if (obj->leaveTime > 0 && obj->partsLeft <= 0) {
+        if (--obj->leaveTime <= 0) {
+            obj->thrust = 0x6000;
+        }
+    }
+    updateSpin(&obj->motion, 0x199);
+}
 
 static __inline__ void clearFlag0(void) {
     Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
