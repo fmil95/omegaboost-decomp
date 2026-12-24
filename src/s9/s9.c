@@ -2209,7 +2209,136 @@ void func_80131BDC(S9Gunship *obj) {
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80132214);
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80132B78);
+static __inline__ s32 isEven(u16 v) {
+    return (v & 1) == 0;
+}
+
+static __inline__ void freeVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+static __inline__ void setTarget(void *pos) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk8 = pos;
+    p->unkC = 0;
+}
+
+static __inline__ void clearFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 0;
+}
+
+static __inline__ void clearFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 0;
+}
+
+static __inline__ void flashSomewhere(S9Gunship *obj) {
+    Vec3 pos;
+
+    pos.x = (nextRandom() >> 0x13) - 0x1000;
+    pos.y = (nextRandom() >> 0x13) - 0x1000;
+    pos.z = (nextRandom() >> 0x13) - 0x1000;
+    pos.x += obj->motion.pos.x;
+    pos.y += obj->motion.pos.y;
+    pos.z += obj->motion.pos.z;
+    playSoundCycleB(&obj->motion.pos, 2, 3);
+    func_8005E340(obj, &pos, D_801213D8);
+    func_800733D0(obj, &pos, D_80016FD0);
+}
+
+static __inline__ void explodeSomewhere(S9Gunship *obj) {
+    Vec3 pos;
+
+    pos.x = (nextRandom() >> 0x13) - 0x1000;
+    pos.y = (nextRandom() >> 0x13) - 0x1000;
+    pos.z = (nextRandom() >> 0x13) - 0x1000;
+    pos.x += obj->motion.pos.x;
+    pos.y += obj->motion.pos.y;
+    pos.z += obj->motion.pos.z;
+    playSoundCycleB(&pos, 2, 3);
+    func_8005E340(obj, &pos, D_801213F0);
+    func_8005C0A4(obj, &pos, D_801213AC);
+}
+
+void func_80132B78(S9Gunship *obj) {
+    s32 roll;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x5A;
+        obj->step++;
+        func_80137508();
+        if (obj->voice != -1) {
+            freeVoice(obj->voice);
+        }
+    case 1:
+        if (--obj->timer < 0) {
+            obj->timer = 0x3C;
+            obj->salvo = 0;
+            obj->step++;
+            setTarget(&obj->motion.pos);
+        }
+        break;
+    case 2:
+        if (((nextRandom() >> 0x10) & 0xF) == 0) {
+            flashSomewhere(obj);
+        }
+        if (isEven(nextRandom() >> 0x10)) {
+            func_800530A8(obj, D_801213C0, &obj->motion.pos, &obj->spin.pos);
+            playMonoB(3, 5 - obj->salvo);
+            if (++obj->salvo >= 6) {
+                obj->salvo = 5;
+            }
+            roll = (nextRandom() >> 0x10) * 0x329 - 0x1948B0F;
+            obj->spin.accel.z += roll;
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0x3C;
+            obj->step++;
+            vibrate(1, 0x58, 0x5A);
+            obj->node.unk4 = 0x3000;
+        }
+        break;
+    case 3:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            explodeSomewhere(obj);
+        }
+        if (--obj->timer < 0) {
+            playMonoB(2, 6);
+            func_8005E340(obj, &obj->motion.pos, D_80121408);
+            func_800733D0(obj, &obj->motion.pos, D_80016FD0);
+            obj->timer = 0x1E;
+            obj->node.unk4 = 0x5000;
+            obj->isVisible = 0;
+            obj->step++;
+        }
+        break;
+    case 4:
+        if (--obj->timer < 0) {
+            clearFlag0();
+            clearFlag1();
+            func_8003B7D8(&obj->node);
+            setTarget(NULL);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 2);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x14);
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0xCC);
+}
+
+RODATA("asm/s9/data", rodata_15C4);
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80133510);
 
@@ -2506,10 +2635,6 @@ void func_801354A4(S9SlotMark *obj) {
     kickX(&slots[id].spin.accel, randomTorque());
     kickY(&slots[id].spin.accel, randomTorque());
     kickZ(&slots[id].spin.accel, randomTorque());
-}
-
-static __inline__ s32 isEven(u16 v) {
-    return (v & 1) == 0;
 }
 
 static __inline__ s32 randomOffset(void) {

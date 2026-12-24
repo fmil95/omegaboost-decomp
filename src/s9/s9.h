@@ -655,12 +655,16 @@ typedef struct {
     /* 0x004 */ Motion motion;
     /* 0x028 */ Vec3 home;
     /* 0x034 */ Motion spin;
-    /* 0x058 */ u8 pad58[0x2F8];
+    /* 0x058 */ u8 pad58[0x2D8];
+    /* 0x330 */ S9Node node;
+    /* 0x340 */ u8 pad340[0x8];
+    /* 0x348 */ s32 isVisible;
+    /* 0x34C */ u8 pad34C[0x4];
     /* 0x350 */ s32 unk350;
     /* 0x354 */ u8 pad354[0x4];
     /* 0x358 */ s32 step;
     /* 0x35C */ s32 timer;
-    /* 0x360 */ u8 pad360[0x4];
+    /* 0x360 */ s32 salvo;
     /* 0x364 */ s32 frames;
     /* 0x368 */ Vec3 aim;
     /* 0x374 */ s32 firing;
@@ -671,6 +675,8 @@ typedef struct {
     /* 0x3C0 */ s32 yaw;
     /* 0x3C4 */ u8 pad3C4[0x314];
     /* 0x6D8 */ S9Beam guns[2];
+    /* 0xDC8 */ u8 padDC8[0x634];
+    /* 0x13FC */ s32 voice;
 } S9Gunship;
 void func_80131BDC(S9Gunship *obj);
 extern u8 D_801213A0[];
@@ -769,5 +775,13 @@ void func_8012B6F0(S9Arm *obj);
 extern SVECTOR D_801214C0;
 void func_8012A800(S9Lead *obj);
 void func_80079E34();
+void func_80132B78(S9Gunship *obj);
+void func_800530A8();
+extern u8 D_801213C0[];
+extern u8 D_801213D8[];
+extern u8 D_801213F0[];
+extern u8 D_80121408[];
+extern u8 D_801213AC[];
+extern u8 D_80016FD0[];
 
 #endif /* S9_H */
