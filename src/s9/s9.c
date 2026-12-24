@@ -558,20 +558,20 @@ void func_801268BC(S9Finale *obj) {
 RODATA("asm/s9/data", rodata_5E8);
 
 void func_80126D98(void *arg0) {
-    S9Obj_801268BC *temp_v0;
+    S9Finale *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(S9Obj_801268BC), func_801268BC, 0, func_80126E30);
-    temp_v0->unk0 = 0;
-    temp_v0->unk4 = (s32) D_8009C030->unk54;
-    temp_v0->unk8 = 0;
-    temp_v0->unk1C = 0;
-    temp_v0->unk20 = (s32) (D_8009C030->unk54 - 0x8000);
-    temp_v0->unk24 = 0;
+    temp_v0 = func_8007A198(arg0, sizeof(S9Finale), func_801268BC, 0, func_80126E30);
+    temp_v0->pos.x = 0;
+    temp_v0->pos.y = (s32) D_8009C030->unk54;
+    temp_v0->pos.z = 0;
+    temp_v0->target.x = 0;
+    temp_v0->target.y = (s32) (D_8009C030->unk54 - 0x8000);
+    temp_v0->target.z = 0;
     func_8006730C((u8 *) temp_v0 + 0xC, D_8009C03C + 0x18D0);
-    temp_v0->unk38 = 0;
-    temp_v0->unk3C = 0;
-    temp_v0->unk40 = 0;
-    temp_v0->unk44 = -1;
+    temp_v0->step = 0;
+    temp_v0->timer = 0;
+    temp_v0->swing = 0;
+    temp_v0->voice = -1;
 }
 
 void func_80126E30(void) {
