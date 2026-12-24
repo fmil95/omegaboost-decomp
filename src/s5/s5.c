@@ -898,7 +898,159 @@ void func_801249A4(S5Part *obj) {
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_801249A4);
 #endif
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 20 instructions are in another order or use other registers */
+static __inline__ void setupLock2(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void initEyeLock(S5Core *obj, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    obj->eye.lock.type = 4;
+    obj->eye.lock.unk1 = 0;
+    obj->eye.lock.unk2 = 0;
+    obj->eye.lock.unk3 = 0;
+    obj->eye.lock.unkC = 0;
+    obj->eye.lock.pos = pos;
+    obj->eye.lock.size = size;
+    obj->eye.lock.unk18 = -0x424;
+    obj->eye.lock.unk1C = kind;
+    obj->eye.lock.owner = owner;
+    obj->eye.lock.unk28 = 0;
+    obj->eye.lock.unk24 = 0;
+    obj->eye.lock.unk2C = 0;
+    obj->eye.lock.unk30 = 0;
+    obj->eye.lock.unk38 = 1;
+    obj->eye.lock.unk3C = 1;
+}
+
+static __inline__ void initEyeGlow(S5Core *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->eye.glow.type = 1;
+    obj->eye.glow.unk1 = 0;
+    obj->eye.glow.unk2 = 0;
+    obj->eye.glow.unk3 = 0;
+    obj->eye.glow.strength = strength;
+    obj->eye.glow.unk6 = 0;
+    obj->eye.glow.unk8 = 0;
+    obj->eye.glow.unkC = 0;
+    obj->eye.glow.pos = pos;
+    obj->eye.glow.size = size;
+    obj->eye.glow.unk18 = 0;
+}
+
+static __inline__ void setLockKind(Lock *lock, s32 kind) {
+    lock->unk38 = kind;
+}
+
+static __inline__ void moveToCore(Vec3 *p, S5Core *obj) {
+    p->x = obj->motion.pos.x;
+    p->y = obj->motion.pos.y;
+    p->z = obj->motion.pos.z;
+}
+
+static __inline__ void initEye(S5Core *obj, void *model, Vec3 *pos, Vec3 *angle, void *owner) {
+    S5Eye *eye = &obj->eye;
+
+    func_8006730C(&eye->anim, model);
+    obj->eye.pos = pos;
+    obj->eye.angle = angle;
+    initEyeGlow(obj, eye->pos, 0x1400, 0);
+    initEyeLock(obj, eye->pos, 0xA000, 2, owner);
+    obj->eye.active = 1;
+    obj->eye.owner = owner;
+    obj->eye.health = 0x7D0;
+    obj->eye.unk80 = 0;
+    obj->eye.unk84 = 0;
+    countSpawn();
+}
+
+void func_80124D58(void *arg0) {
+    s32 i;
+    Flags7DC0 *flags;
+    s32 scale = 0x1000;
+    S5Core *obj = func_8007A198(arg0, sizeof(S5Core), func_80125140, func_80126E98, func_80127588);
+
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0;
+    obj->motion.pos.z = D_8009C064->unk3C + 0x12000;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->unk364 = 0;
+    obj->unk368 = 0;
+    obj->unk36C = 0;
+    for (i = 0; i < 6; i++) {
+        setupGlow(&obj->boxes[i], &obj->points[i], 0x1800, 0xA);
+    }
+    for (i = 0; i < 6; i++) {
+        setupLock2(&obj->locks[i], &obj->points[i + 6], 0xA000, 1, obj);
+        setLockKind(&obj->locks[i], 2);
+    }
+    for (i = 0; i < 12; i++) {
+        moveToCore(&obj->points[i], obj);
+    }
+    obj->scaleX = 0x1000;
+    obj->unk328 = 0;
+    obj->scaleY = 0x1000;
+    obj->unk330 = 0;
+    obj->scaleZ = 0x1000;
+    obj->unk338 = 0;
+    obj->unk33C = 0;
+    obj->unk340 = 0;
+    func_8006730C(&obj->bodyAnim, D_8009C03C + 0x28B0);
+    func_8006730C(&obj->ringAnim, D_8009C03C + 0x4738);
+    func_80123D64(obj->arms[0], &obj->center, obj);
+    func_80123D64(obj->arms[1], &obj->center, obj);
+    func_80123C10(obj->beam, &obj->beamFrom, &obj->beamTo, obj);
+    initEye(obj, D_8009C03C + 0xB48, &obj->center, &obj->spin.pos, obj);
+    obj->unk620 = 0;
+    obj->unk624 = 0;
+    obj->unk628 = 0;
+    obj->unk62C = 0;
+    obj->unk630 = 0;
+    obj->unk634 = 0;
+    obj->health = 0xFA0;
+    obj->unk63C = 0;
+    obj->unk640 = 1;
+    obj->unk644 = 0;
+    flags = (Flags7DC0 *) &D_800A7DC0;
+    flags->bit0 = 1;
+    flags->unk10 = (s32) &obj->motion.pos;
+    flags->bit1 = 1;
+    countSpawn();
+    func_80049080(obj, obj->health, 0);
+    playSoundB(4, 4);
+}
+#else
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80124D58);
+#endif
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80125140);
 
