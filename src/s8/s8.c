@@ -996,7 +996,97 @@ void func_80126428(S8Boss *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80126AF4);
+//C
+static __inline__ s32 getPlayerYawFrom(Vec3 *pos) {
+    return func_8007A858(D_8009C064->unk34 - pos->x, D_8009C064->unk3C - pos->z);
+}
+
+void func_80126AF4(S8Boss *obj) {
+    switch (obj->unk1E4) {
+    case 0:
+        obj->unk1E4 = 1;
+        if (obj->unk1D4 == 0) {
+            obj->unk1E8 = 0x1E;
+        } else {
+            obj->unk1E8 = 0x3C;
+        }
+        obj->unk1EC = 0;
+    case 1:
+        obj->spin.accel.y += 0xCA4587;
+        obj->motion.accel.y += 0xE38E;
+        if (--obj->unk1E8 < 0) {
+            obj->unk1EC = 0;
+            obj->unk1E4++;
+        }
+        break;
+    case 2: {
+        Vec3 speed;
+        Vec3 angle;
+
+        obj->spin.accel.x += getTurn(0x40000000, obj->spin.pos.x, 0x28);
+        if (obj->unk1EC > 0) {
+            s32 yaw = getPlayerYawFrom(&obj->motion.pos);
+
+            if (D_800A7C34 != 0) {
+                obj->spin.accel.y += getTurn(yaw, obj->spin.pos.y, 0x3D);
+            } else {
+                obj->spin.accel.y += getTurn(yaw, obj->spin.pos.y, 0x28);
+            }
+            if (--obj->unk1EC <= 0) {
+                obj->unk1EC = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) - 0x2D;
+            }
+        } else if (++obj->unk1EC > 0) {
+            obj->unk1EC = ((s32) ((nextRandom() >> 0x10) * 0x1E) >> 0x10) + 0x1E;
+            speed.x = 0;
+            speed.y = 0xFFCAAAAB;
+            speed.z = 0;
+            {
+                S8BossShot *shot = &obj->shot;
+
+                if (obj->shot.isActive == 0) {
+                    Vec3 *from = shot->muzzle;
+
+                    obj->shot.motion.accel.x = 0;
+                    obj->shot.motion.accel.y = 0;
+                    obj->shot.motion.accel.z = 0;
+                    obj->shot.motion.speed.x = 0;
+                    obj->shot.motion.speed.y = 0;
+                    obj->shot.motion.speed.z = 0;
+                    obj->shot.motion.pos.x = from->x;
+                    obj->shot.motion.pos.y = from->y;
+                    obj->shot.motion.pos.z = from->z;
+                    obj->shot.isActive = 1;
+                    obj->shot.unk120 = 0;
+                    obj->shot.motion.speed.x = speed.x;
+                    obj->shot.motion.speed.y = speed.y;
+                    obj->shot.motion.speed.z = speed.z;
+                    playSoundAtB(shot->muzzle, 2, 2);
+                }
+            }
+            playSoundAt(&obj->motion.pos, 1, 5);
+        }
+            angle.x = 0;
+            angle.y = obj->spin.pos.y;
+            angle.z = 0;
+            if (D_800A7C34 != 0) {
+                func_8007897C(&speed, 0x2AAAA, angle.x, angle.y);
+            } else {
+                func_8007897C(&speed, 0x1C71C, angle.x, angle.y);
+            }
+            obj->motion.accel.x += speed.x;
+            obj->motion.accel.y += speed.y;
+            obj->motion.accel.z += speed.z;
+        break;
+    }
+    }
+    playBossAnim(obj);
+    updateMotion(&obj->motion, 0x199);
+    if (obj->motion.pos.y < 0x680 && obj->motion.speed.y < 0) {
+        obj->motion.pos.y -= obj->motion.speed.y >> 12;
+        obj->motion.speed.y = 0;
+    }
+    updateSpin(&obj->spin, 0x199);
+}
 
 static __inline__ void clearFlag0(void) {
     Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
