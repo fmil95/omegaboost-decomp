@@ -777,17 +777,17 @@ void func_801262B0(S5Gate *obj) {
     }
     target = D_8009C064->unk3C - 0x4000;
     obj->motion.accel.z += (target - obj->motion.pos.z) * 4;
-    if (obj->unk3E4 == 0) {
+    if (obj->gun.isActive == 0) {
         obj->mode = 2;
         obj->step = 0;
         stopRocket(obj->rockets[0]);
         stopRocket(obj->rockets[1]);
     }
-    size = *(u16 *) (obj->unk370 + 8) * 12;
-    if (obj->unk378 < obj->unk37C - size) {
-        obj->unk378 += size;
+    size = obj->gun.anim.model->stride * sizeof(Vec3);
+    if ((u32) obj->gun.anim.frame < (u32) obj->gun.anim.end - size) {
+        obj->gun.anim.frame = (Vec3 *) ((s32) obj->gun.anim.frame + size);
     }
-    obj->unk3F0 = 1;
+    obj->gun.unk80 = 1;
 }
 
 RODATA("asm/s5/data", rodata_EE4);
@@ -935,7 +935,54 @@ void func_80126D24(S5Body_80126D24 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80126E98);
+static __inline__ void drawLock(Lock *lock) {
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && lock->unk24 > 0) {
+        func_80065B0C(lock->pos, &lock->pad34);
+    }
+}
+
+static __inline__ void drawGun(S5Gun *gun) {
+    Vec3 *pos = gun->pos;
+
+    pushTranslateFar(pos);
+    rotateMatrix(gun->angle);
+    func_80066718(&gun->anim);
+    popMatrix();
+}
+
+void func_80126E98(S5Gate *obj) {
+    s32 i;
+
+    func_80124708((S5Obj_80124708 *) &obj->rockets[0]);
+    func_80124708((S5Obj_80124708 *) &obj->rockets[1]);
+    func_80123CB8((S5Obj_80123CB8 *) obj->beam);
+    pushTranslateFar(&obj->motion.pos);
+    if (isOutOfView(0x2000)) {
+        popMatrix();
+        return;
+    }
+    func_80066718(obj->anim);
+    if (obj->hasShell != 0) {
+        func_80077CE0(D_8009C010, &obj->matrix);
+        func_80066718(obj->shellAnim);
+    }
+    popMatrix();
+    if (obj->gun.isActive != 0) {
+        drawGun(&obj->gun);
+    }
+    if (obj->flameSize > 0) {
+        func_8005D88C(&obj->engine, 0x3A1080FF, 0x3A000000, obj->flameSize);
+        func_8005D88C(&obj->engine, 0x3A1080FF, 0x3A000000, obj->flameSize / 2);
+    }
+    for (i = 0; i < 6; i++) {
+        drawLock(&obj->locks[i]);
+    }
+    if (obj->gun.isActive != 0) {
+        if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && obj->gun.lock.unk24 > 0) {
+            func_80065B0C(obj->gun.lock.pos, &obj->gun.lock.pad34);
+        }
+    }
+}
 
 static __inline__ void freeEmitter(S5Emitter *p) {
     stopVoice(&p->voice);

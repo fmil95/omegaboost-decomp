@@ -769,27 +769,41 @@ typedef struct {
     /* 0x90 */ s32 isVisible;
     /* 0x94 */ u8 pad94[0xC];
 } S5Rocket; /* size 0xA0 */
+/* a gun that points in its own direction */
+typedef struct {
+    /* 0x00 */ ModelAnim anim;
+    /* 0x10 */ Vec3 *pos;
+    /* 0x14 */ Vec3 *angle;
+    /* 0x18 */ u8 pad18[0x1C];
+    /* 0x34 */ Lock lock;
+    /* 0x74 */ s32 isActive;
+    /* 0x78 */ u8 pad78[0x8];
+    /* 0x80 */ s32 unk80;
+    /* 0x84 */ u8 pad84[0x4];
+} S5Gun; /* size 0x88 */
 typedef struct {
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
-    /* 0x048 */ u8 pad48[0x31C];
+    /* 0x048 */ u8 pad48[0x90];
+    /* 0x0D8 */ Vec3 engine;
+    /* 0x0E4 */ u8 padE4[0xC0];
+    /* 0x1A4 */ Lock locks[6];
+    /* 0x324 */ Matrix matrix;
+    /* 0x344 */ u8 shellAnim[0x10];
+    /* 0x354 */ u8 anim[0x10];
     /* 0x364 */ s32 unk364;
-    /* 0x368 */ u8 pad368[0x8];
-    /* 0x370 */ u8 *unk370;
-    /* 0x374 */ s32 unk374;
-    /* 0x378 */ u32 unk378;
-    /* 0x37C */ u32 unk37C;
-    /* 0x380 */ u8 pad380[0x64];
-    /* 0x3E4 */ s32 unk3E4;
-    /* 0x3E8 */ u8 pad3E8[0x8];
-    /* 0x3F0 */ s32 unk3F0;
-    /* 0x3F4 */ u8 pad3F4[0x4];
+    /* 0x368 */ u8 pad368[0x4];
+    /* 0x36C */ s32 flameSize;
+    /* 0x370 */ S5Gun gun;
     /* 0x3F8 */ S5Rocket rockets[2];
-    /* 0x538 */ u8 pad538[0xE8];
+    /* 0x538 */ u8 beam[0xE8];
     /* 0x620 */ s32 mode;
     /* 0x624 */ s32 step;
     /* 0x628 */ s32 timer;
+    /* 0x62C */ u8 pad62C[0x14];
+    /* 0x640 */ s32 hasShell;
 } S5Gate;
 void func_801262B0(S5Gate *obj);
+void func_80126E98(S5Gate *obj);
 
 #endif /* S5_H */
