@@ -305,7 +305,6 @@ extern s32 D_8012A494;
 
 void func_80121524(void);
 void func_80121584(void *arg0);
-extern void func_80121AA0();
 void func_80121CE4(void *arg0);
 void *func_80121D50(void *arg0);
 void func_8012269C(void);
@@ -509,5 +508,7 @@ typedef struct {
     /* 0x3C */ s32 state;
 } Bri2Camera; /* size 0x40 */
 void func_801226A4(Bri2Camera *obj);
+extern Image D_80120160;
+void func_80121AA0(Bri2Obj_801215FC *obj);
 
 #endif /* BRI2_H */

@@ -151,7 +151,83 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
 
 RODATA("asm/bri2/data", rodata_148);
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the store of D_8009C08C after the first rectangle comes later */
+static __inline__ void fillRectS(u16 x, u16 y, s16 w, s16 h, s32 color, s32 depth) {
+    func_80037080((y << 16) | x, (h << 16) | w, color, depth);
+}
+
+static __inline__ void drawImageAt(Image *image, u16 x, u16 y, s16 w, s16 h) {
+    func_80037114(image, (y << 16) | x, (h << 16) | w, image->uvClut);
+}
+
+void func_80121AA0(Bri2Obj_801215FC *obj) {
+    Bri2Gradient *prim;
+    Bri2Gradient *next;
+    s32 color;
+    u8 *ot;
+    u8 *ot2;
+
+    switch (obj->step) {
+    case 2:
+    case 9:
+        func_80074BE0(0x60000000);
+        break;
+    case 3:
+    case 8:
+        func_80074BE0(0x60000000);
+        fillRectS(obj->x, 0xF0, obj->width, 1, 0x4CFFFFFF, 1);
+        color = 0x3A202020;
+        prim = (Bri2Gradient *) D_8009C08C;
+        prim->texturePage = 0xE1000220;
+        prim->color0 = 0x3A000000;
+        prim->color1 = 0x3A000000;
+        prim->color2 = color;
+        prim->color3 = color;
+        prim->x0 = obj->x;
+        prim->x1 = obj->x + obj->width;
+        prim->x2 = obj->x;
+        prim->x3 = obj->x + obj->width;
+        prim->y0 = 0xD2;
+        prim->y1 = 0xD2;
+        prim->y2 = 0xF0;
+        prim->y3 = 0xF0;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x74, prim, 9);
+        D_8009C08C = (u8 *) (prim + 1);
+        prim[1].texturePage = 0xE1000220;
+        prim[1].color0 = 0x3A202020;
+        prim[1].color1 = 0x3A202020;
+        prim[1].color2 = 0x3A000000;
+        prim[1].color3 = 0x3A000000;
+        prim[1].x0 = obj->x;
+        prim[1].x1 = obj->x + obj->width;
+        prim[1].x2 = obj->x;
+        prim[1].x3 = obj->x + obj->width;
+        prim[1].y0 = 0xF0;
+        prim[1].y1 = 0xF0;
+        prim[1].y2 = 0x10E;
+        prim[1].y3 = 0x10E;
+        ot2 = D_8009C058;
+        addPrimFast(ot2 + 0x74, (prim + 1), 9);
+        D_8009C08C = (u8 *) (prim + 2);
+        break;
+    case 4:
+    case 7:
+        func_80074BE0(0x60000000);
+        fillRectS(0, obj->y, 0x280, obj->height, 0x4C000080, 1);
+        fillRectS(0, obj->y + 1, 0x280, obj->height, 0x4C000080, 1);
+        drawImageAt(&D_80120160, 0, obj->y, 0x280, obj->height);
+        break;
+    case 5:
+    case 6:
+        func_80074BE0(0x60001800);
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80121AA0);
+#endif
 
 void func_80121CE4(void *arg0) {
     Bri2Obj_801215FC *temp_v0;
