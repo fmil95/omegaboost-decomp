@@ -838,5 +838,33 @@ void func_800530A8();
 void func_8005E150();
 void func_8005C0A4();
 void func_80127AF4(S10Gate *obj);
+/* a piece of the ring around the core */
+typedef struct {
+    /* 0x00 */ Vec3 *pos;
+    /* 0x04 */ u8 pad4[0x18];
+    /* 0x1C */ Vec3 angle;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ void *model;
+    /* 0x30 */ u8 pad30[0xC];
+} S10RingPart; /* size 0x3C */
+typedef struct {
+    /* 0x000 */ S10Anim modelA;
+    /* 0x010 */ S10Anim modelB;
+    /* 0x020 */ Motion motion;
+    /* 0x044 */ u8 pad44[0xFC];
+    /* 0x140 */ Matrix matrix;
+    /* 0x160 */ u8 pad160[0x1C];
+    /* 0x17C */ Lock lock;
+    /* 0x1BC */ u8 pad1BC[0x14];
+    /* 0x1D0 */ s32 isActive;
+    /* 0x1D4 */ s32 hasRing;
+    /* 0x1D8 */ u8 pad1D8[0x3C];
+    /* 0x214 */ S10RingPart ring[22];
+    /* 0x73C */ Obj14_3 trail;
+    /* 0x750 */ s32 phase;
+    /* 0x754 */ s32 color;
+} S10Ringed;
+void func_8006D0BC(void *model, s32 arg1);
+void func_80130D4C(S10Ringed *obj);
 
 #endif /* S10_H */

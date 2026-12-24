@@ -2079,7 +2079,50 @@ void func_80130B5C(S10Obj_80130B5C *arg0) {
 
 
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80130D4C);
+static __inline__ void drawRingPart(S10RingPart *part) {
+    Vec3 *pos = part->pos;
+
+    pushTranslateFar(pos);
+    if (!isOutOfView(0x1000)) {
+        rotateMatrix(&part->angle);
+        func_8006D0BC(part->model, 0);
+    }
+    popMatrix();
+}
+
+void func_80130D4C(S10Ringed *obj) {
+    s32 i;
+
+    if (obj->isActive == 0) {
+        return;
+    }
+    obj->color = func_80079AF4(0x2040C0, 0x208080, (getSine(obj->phase) + 0x1000) / 2);
+    obj->phase += 0x2222222;
+    pushTranslateFar(&obj->motion.pos);
+    if (!isOutOfView(0x2000)) {
+        func_80077CE0(D_8009C010, &obj->matrix);
+        pushRenderTop();
+        setRenderTexture(getTPage(0, 1, 0x340, 0), 0x28, 0xE4);
+        setRenderColor(0x80, 0x80, 0x20);
+        func_80066E88(&obj->modelA);
+        func_80066E88(&obj->modelB);
+        popRenderState();
+    }
+    popMatrix();
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && obj->lock.unk24 > 0) {
+        func_80065B0C(obj->lock.pos, &obj->lock.pad34);
+    }
+    if (obj->hasRing != 0) {
+        pushRenderTop();
+        setRenderTexture(getTPage(0, 1, 0x340, 0), 0x28, 0xE4);
+        setRenderPacked(obj->color);
+        for (i = 0; i < 22; i++) {
+            drawRingPart(&obj->ring[i]);
+        }
+        popRenderState();
+    }
+    func_80125A04(&obj->trail);
+}
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8013157C);
 
