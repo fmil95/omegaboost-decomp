@@ -925,9 +925,14 @@ void func_80127DC0(S8Sparks *obj);
 void func_80127C48(void *parent, Vec3 *pos, Vec3 *speed);
 void func_80128384(S8Sparks *obj);
 void func_80124F3C(S8BossShot *obj, Vec3 *pos, s32 owner);
-void func_801250D0(S8BossShot *obj);
 void func_80125C3C(S8Boss *obj);
 void func_80126428(S8Boss *obj);
 void func_80126AF4(S8Boss *obj);
+/* the scratchpad holds a pointer to the sine table */
+typedef struct {
+    /* 0x0 */ s16 *sine;
+} S8SineTable;
+extern u8 D_80120B54[];
+void func_801250D0(S8BossShot *obj);
 
 #endif /* S8_H */

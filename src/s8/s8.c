@@ -608,7 +608,163 @@ void func_80124F3C(S8BossShot *obj, Vec3 *pos, s32 owner) {
     obj->unk12C = 0;
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801250D0);
+static __inline__ SoundState *getSound(void) {
+    return &D_800A7C20;
+}
+
+static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playBoltSound(getSound(), dir, kind, id);
+}
+
+static __inline__ s32 isEven(u16 v) {
+    return (v & 1) == 0;
+}
+
+static __inline__ s16 shotSine(u32 index) {
+    return ((S8SineTable *) 0x1F80039C)->sine[index];
+}
+
+static __inline__ u32 getHeadingFrom(Vec3 *pos) {
+    return func_8007A858(D_8009C064->unk34 - pos->x, D_8009C064->unk3C - pos->z);
+}
+
+static __inline__ void linkShotGlow(Glow *glow) {
+    Obj20 *list = &D_800A7EF8;
+
+    glow->unk1 = 0;
+    if (!(glow->unk2 & 2)) {
+        glow->unkC = list->unk10;
+        list->unk10 = (s32) glow;
+    }
+}
+
+static __inline__ void copyPoint(Vec3 *out, Vec3 *in) {
+    out->x = in->x;
+    out->y = in->y;
+    out->z = in->z;
+}
+
+static __inline__ void linkShotGlows(S8BossShot *obj) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        linkShotGlow(&obj->glows[i]);
+    }
+}
+
+static __inline__ Vec3 *getPoint(Trail *trail, s32 i) {
+    return (Vec3 *) (i * sizeof(Vec3) + (s32) trail->points);
+}
+
+static __inline__ void placeShotTrail(S8BossShot *obj) {
+    Vec3 step;
+    Vec3 *muzzle = obj->muzzle;
+    Trail *trail;
+    Vec3 *end;
+    s32 i;
+
+    step.x = obj->motion.pos.x - muzzle->x;
+    step.y = obj->motion.pos.y - muzzle->y;
+    step.z = obj->motion.pos.z - muzzle->z;
+    step.x /= 8;
+    step.y /= 8;
+    step.z /= 8;
+    trail = &obj->trail;
+    copyPoint(&trail->points[0], obj->muzzle);
+    end = trail->points;
+    end[7].x = obj->motion.pos.x;
+    end[7].y = obj->motion.pos.y;
+    end[7].z = obj->motion.pos.z;
+    for (i = 1; i < 7; i++) {
+        s32 previous = i - 1;
+        Vec3 *from = &obj->trail.points[previous];
+        Vec3 *to = getPoint(&obj->trail, i);
+
+        to->x = from->x + step.x;
+        to->y = from->y + step.y;
+        to->z = from->z + step.z;
+    }
+}
+
+void func_801250D0(S8BossShot *obj) {
+    s32 i;
+    Vec3 *pos;
+
+    if (obj->isActive == 0) {
+        return;
+    }
+    switch (obj->unk120) {
+    case 0:
+        obj->unk120 = 1;
+        obj->unk124 = 0;
+    case 1:
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        obj->motion.accel.x = 0;
+        obj->motion.accel.y = 0;
+        obj->motion.accel.z = 0;
+        obj->motion.pos.x += obj->motion.speed.x >> 12;
+        obj->motion.pos.y += obj->motion.speed.y >> 12;
+        obj->motion.pos.z += obj->motion.speed.z >> 12;
+        if (obj->motion.pos.y < 0) {
+            u32 index = getHeadingFrom(&obj->motion.pos) >> 0x13;
+
+            obj->motion.speed.x = shotSine(index) * 0x180;
+            obj->motion.speed.y = 0;
+            obj->motion.speed.z = shotSine(index + 0x800) * 0x180;
+            obj->motion.pos.y = 0;
+            obj->unk120++;
+            obj->unk124 = 0x1E;
+        }
+        break;
+    case 2: {
+        u32 index = getHeadingFrom(&obj->motion.pos) >> 0x13;
+
+        obj->motion.accel.x += shotSine(index) * 0x71;
+        obj->motion.accel.z += shotSine(index + 0x800) * 0x71;
+        updateMotion(&obj->motion, 0xCC);
+        pos = &obj->motion.pos;
+        if (!(obj->unk124 & 1)) {
+            func_800547C4(obj->owner, pos, D_80120B54);
+            if (isEven(nextRandom() >> 0x10)) {
+                playSoundAt(pos, 1, 6);
+            }
+        }
+        if (--obj->unk124 < 0) {
+            obj->isActive = 0;
+            return;
+        }
+        break;
+    }
+    }
+    placeShotTrail(obj);
+    if (obj->unk12C <= 0) {
+        for (i = 0; i < 8; i++) {
+            if ((u8) obj->glows[i].unk1 == 1) {
+                playBoltSoundAt(&D_8009C064->unk34, 1, 0xD);
+                obj->unk12C = 0xF;
+            }
+        }
+    }
+    if (obj->unk12C > 0) {
+        obj->unk12C--;
+    }
+    linkShotGlows(obj);
+}
 
 static __inline__ void setLockKind(Lock *lock, s32 kind) {
     lock->unk38 = kind;
@@ -726,27 +882,6 @@ void func_80125804(void *arg0, Vec3 *pos, Vec3 *angle, s32 arg3) {
     setFlag1();
     obj->gauge = func_80049080((s32) obj, obj->health, arg3);
     playSoundB(4, 4);
-}
-
-static __inline__ SoundState *getSound(void) {
-    return &D_800A7C20;
-}
-
-static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
-    s32 x = pos & 0xFFFF;
-    s32 y = pos >> 0x10;
-
-    if (snd->disabled != 0) {
-        return -1;
-    }
-    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
-}
-
-static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
-    u32 dir;
-
-    func_80028400(pos, &dir);
-    return playBoltSound(getSound(), dir, kind, id);
 }
 
 static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base) {
@@ -1178,10 +1313,6 @@ void func_8012739C(S8Body_8012739C *arg0) {
 
 void func_80127780(S8Obj_80127780 *arg0) {
     func_8007A6BC(arg0->unk224);
-}
-
-static __inline__ s32 isEven(u16 v) {
-    return (v & 1) == 0;
 }
 
 static __inline__ void transform(Vec3 *out, SVec4 *in, MATRIX *matrix) {
