@@ -2794,7 +2794,155 @@ void func_8012E948(S5Hive *obj) {
 
 RODATA("asm/s5/data", rodata_16B4);
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012F0D8);
+static __inline__ void bendPod(S5Pod *pod) {
+    pod->motion.accel.x += -0x329161;
+    pod->gun.spinAccel.x += 0x6522C3;
+}
+
+/* shoots from a pod at the axis of the tunnel */
+static __inline__ void shootAcross(S5Hive *obj, Vec3 *from) {
+    Vec3 pos;
+    Vec3 dir;
+
+    pos.x = 0;
+    pos.y = 0;
+    pos.z = obj->motion.pos.z;
+    dir.x = -from->x;
+    dir.y = -from->y;
+    dir.z = pos.z - from->z;
+    func_80050244(obj, from, &dir, D_801216CC);
+}
+
+/* turns the hive by a part of what is left to the wanted angle */
+static __inline__ void turnHiveTo(S5Hive *obj, s32 x, s32 y, s32 z, s32 factor) {
+    Vec3 turn;
+
+    turn.x = x - obj->spin.pos.x;
+    turn.y = y - obj->spin.pos.y;
+    turn.z = z - obj->spin.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    obj->spin.accel.x += turn.x;
+    obj->spin.accel.y += turn.y;
+    obj->spin.accel.z += turn.z;
+}
+
+void func_8012F0D8(S5Hive *obj) {
+    Vec3 target;
+    Vec3 push;
+    Vec3 retreat;
+    s32 i;
+    s32 j;
+    s32 sine;
+    s32 cosine;
+    s32 over;
+    s32 wave;
+    s32 side;
+
+    target.x = 0;
+    target.y = 0;
+    target.z = func_8007A858(obj->motion.pos.y, obj->motion.pos.x) + 0x40000000;
+    switch (obj->step) {
+    case 0:
+        obj->swing = 0;
+        obj->step++;
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x1E;
+    case 1:
+        for (j = 0; j < 6; j++) {
+            openPod(&obj->pods[j]);
+        }
+        if (--obj->timer < 0) {
+            if (isEven(nextRandom() >> 0x10)) {
+                obj->step = 2;
+            } else {
+                obj->step = 3;
+            }
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0x2D) >> 0xF) + 0x96;
+        }
+        break;
+    case 2:
+        func_80079C58(&push, &D_801216B4, &target);
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+        for (j = 0; j < 6; j++) {
+            bendPod(&obj->pods[j]);
+        }
+        if (--obj->timer < 0) {
+            obj->step = 4;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x1E;
+        }
+        if (((nextRandom() >> 0x10) & 0xF) == 0) {
+            playSoundAtB(&obj->points[2], 2, 2);
+            func_8012BAD8(obj, &obj->points[2]);
+        }
+        break;
+    case 3:
+        func_80079C58(&retreat, &D_801216C0, &target);
+        obj->motion.accel.x += retreat.x;
+        obj->motion.accel.y += retreat.y;
+        obj->motion.accel.z += retreat.z;
+        for (j = 0; j < 6; j++) {
+            bendPod(&obj->pods[j]);
+        }
+        if (--obj->timer < 0) {
+            obj->step = 4;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x1E;
+        }
+        if (((nextRandom() >> 0x10) & 0xF) == 0) {
+            func_8012BAD8(obj, &obj->points[2]);
+        }
+        break;
+    case 4:
+        for (i = 0; i < 6; i++) {
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                shootAcross(obj, &obj->pods[i].gun.center);
+            }
+        }
+        if (((nextRandom() >> 0x10) & 0xF) == 0) {
+            func_8012B138(obj, obj->motion.pos.z);
+            playSoundAt(&obj->points[4], 2, 0);
+            playSoundAt(&obj->points[4], 2, 0);
+            playSoundAt(&obj->points[4], 2, 0);
+        }
+        if (--obj->timer < 0) {
+            if (isEven(nextRandom() >> 0x10)) {
+                obj->step = 2;
+            } else {
+                obj->step = 3;
+            }
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0x2D) >> 0xF) + 0x96;
+        }
+        break;
+    }
+    swingPods(obj);
+    over = getOverlap(&obj->motion.pos, 0x1000);
+    if (over > 0) {
+        sinCos(&sine, &cosine, target.z);
+        side = (-over * sine) >> 3;
+        obj->motion.accel.x += side;
+        side = (over * cosine) >> 3;
+        obj->motion.accel.y += side;
+    }
+    wave = cosineOf(target.z) >> 1;
+    addPull(&obj->motion.accel.x, wave, obj->motion.pos.x, 0x14);
+    wave = -getSine(target.z) >> 1;
+    addPull(&obj->motion.accel.y, wave, obj->motion.pos.y, 0x14);
+    if (D_800A7C30.unk4 != 0) {
+        obj->motion.accel.z += getPull(D_8009C064->unk3C - 0x6000, obj->motion.pos.z, 0x14);
+    } else {
+        obj->motion.accel.z += getPull(D_8009C064->unk3C - 0x8000, obj->motion.pos.z, 0x14);
+    }
+    turnHiveTo(obj, target.x, target.y, target.z, 0x51);
+    if (obj->maxHealth - obj->health >= 2001) {
+        obj->maxHealth = obj->health;
+        obj->mode = 1;
+        obj->step = 0;
+    }
+}
+
+RODATA("asm/s5/data", rodata_16F0);
 
 static __inline__ s16 playMonoFromA(SoundState *snd, s32 id, s32 arg) {
     if (snd->disabled != 0) {
