@@ -4144,7 +4144,159 @@ void func_80134C4C(S6Obj_80134C4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
     arg0->unkDC = 0x12C;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 58 instructions are in another order or use other registers */
+static __inline__ void hitGauge2(s32 damage) {
+    if (D_8009C054 != NULL) {
+        Obj24_2 *gauge = D_8009C054;
+
+        if (gauge->unk8 == 1) {
+            gauge->unkC = 0;
+            gauge->unk10 = 0;
+            gauge->unk8 = 0;
+            gauge->unk14 = gauge->unk0 << 12;
+        }
+        gauge->unk0 -= damage;
+        if (gauge->unk18 <= 0) {
+            gauge->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ s32 getSmallTurn(void) {
+    return (nextRandom() >> 0x10) * 0xCA5 - 0x6522C3F;
+}
+
+static __inline__ s32 getLargeTurn(void) {
+    return (nextRandom() >> 0x10) * 0x1949 - 0xCA4587E;
+}
+
+static __inline__ void turnSlightly(S6Segment *obj) {
+    obj->spin.accel.x += getSmallTurn();
+    obj->spin.accel.y += getSmallTurn();
+    obj->spin.accel.z += getSmallTurn();
+}
+
+static __inline__ void turnWidely(S6Segment *obj) {
+    obj->spin.accel.x += getLargeTurn();
+    obj->spin.accel.y += getLargeTurn();
+    obj->spin.accel.z += getLargeTurn();
+}
+
+static __inline__ void unlockSegment(S6Segment *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= damage;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+static __inline__ void linkSegmentGlow(S6Segment *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkSegmentLock(S6Segment *obj) {
+    Lock *lock = &obj->lock;
+    s32 time;
+
+    obj->lock.unk1 = 0;
+    if (!(obj->lock.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->lock.unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+            ((Obj18 *) list->unk4)->unk14 -= obj->lock.unk24;
+            obj->lock.unk24 = 0;
+            obj->lock.unk2C = 0;
+        }
+        time = lock->unk2C;
+        if (time > 0) {
+            lock->unk2C = time - 1;
+        }
+    }
+}
+
+static __inline__ s32 loseHealth(S6Segment *obj, s16 damage) {
+    obj->health -= damage;
+    return obj->health;
+}
+
+static __inline__ void hurtSlightly(S6Segment *obj, s32 damage) {
+    s32 left = loseHealth(obj, damage);
+
+    turnSlightly(obj);
+    if (left < 0) {
+        damage += left;
+    }
+    hitGauge2(damage);
+}
+
+static __inline__ void hurtWidely(S6Segment *obj, s32 damage) {
+    s32 left = loseHealth(obj, damage);
+
+    turnWidely(obj);
+    if (left < 0) {
+        damage += left;
+    }
+    hitGauge2(damage);
+}
+
+void func_80134D8C(S6Segment *obj) {
+    Glow *glow;
+    s32 damage;
+    s32 health;
+
+    if (obj->isVisible != 0) {
+        Vec3 *pos;
+
+        glow = &obj->glow;
+        if ((u8) obj->glow.unk1 == 2) {
+            func_800735E0(obj->owner, obj->glow.unk8, D_80017058);
+            playSoundCycleB(glow->unk8, 1, 4);
+            hurtSlightly(obj, obj->glow.unk6);
+        }
+        switch (obj->lock.unk1) {
+        case 7:
+        case 8:
+            playSoundCycleB(&obj->move.pos, 2, 3);
+            pos = &obj->move.pos;
+            func_8005E150(obj->owner, pos, D_801221B4, 6);
+            func_8005C0A4(obj->owner, pos, D_8012220C);
+            hurtWidely(obj, obj->lock.damage);
+            break;
+        }
+        if (obj->health <= 0) {
+            Vec3 *pos = &obj->move.pos;
+
+            func_8005C0A4(obj->owner, pos, D_8012220C);
+            func_8005E150(obj->owner, pos, D_801221B4, 0xC);
+            func_8005E150(obj->owner, pos, D_801221B4, 0xF);
+            unlockSegment(obj);
+            obj->isVisible = 0;
+        }
+        func_80134008(obj);
+        if (obj->isVisible != 0) {
+            linkSegmentGlow(obj);
+            linkSegmentLock(obj);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80134D8C);
+#endif
 
 void func_801353B8(S6Obj_801353B8 *arg0) {
     if (arg0->unk4C != 0) {
@@ -5059,30 +5211,6 @@ void func_8013A54C(S6Body_8013A54C *arg0) {
         func_80135734(&arg0->unk1308);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_8013A8DC(s32 arg0) {
     s32 var_s0;

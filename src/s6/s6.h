@@ -1078,11 +1078,8 @@ extern u8 D_8012225C[];
 extern u8 D_801221BC[];
 void func_800530A8();
 void func_80135E6C(S6Carrier *obj);
-extern u8 D_801221B4[];
 extern u8 D_801221C4[];
-extern u8 D_8012220C[];
 void func_80049120();
-void func_80134D8C();
 /* where a fighter of a squadron starts and where it turns to when it leaves */
 typedef struct {
     /* 0x00 */ Vec3 pos;
@@ -1218,5 +1215,11 @@ typedef struct {
 extern u8 D_80122174[];
 extern Vec3 D_80122274;
 s32 func_80135A64();
+extern u8 D_801221B4[];
+extern u8 D_8012220C[];
+void func_8005E150();
+void func_8005C0A4();
+void func_80134D8C(S6Segment *obj);
+void func_80134D8C(S6Segment *obj);
 
 #endif /* S6_H */
