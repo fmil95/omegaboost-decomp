@@ -741,7 +741,6 @@ void func_80132720(s32 arg0);
 void func_80132740(TitleObj_80132740 *arg0);
 s32 *func_8013275C(s32 arg0);
 void func_801327A0(s32 arg0);
-void func_801327F8(void *arg0);
 void func_801330EC(TitleObj_801330EC *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_80133158(TitleObj_801330EC *arg0, s32 arg1, s32 arg2);
 u8 *func_80133178();
@@ -1053,5 +1052,20 @@ void func_80122324(TitleRecordMenu *menu);
 void func_80126610(TitleStageMenu *menu);
 extern s32 D_800A7E94;
 void func_80127704(TitleObj_801275D0 *page);
+/* one letter of the name that is entered */
+typedef struct {
+    /* 0x0 */ s16 letter;
+    /* 0x2 */ u8 pad2[0x6];
+} NameLetter; /* size 0x8 */
+/* screen on which a name is entered */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x64];
+    /* 0x64 */ NameLetter letters[8];
+    /* 0xA4 */ u8 padA4[0x4];
+    /* 0xA8 */ s32 length;
+    /* 0xAC */ u8 padAC[0x4];
+    /* 0xB0 */ s32 cursor;
+} NameEntry;
+s32 func_801327F8(NameEntry *entry);
 
 #endif /* TITLE_H */

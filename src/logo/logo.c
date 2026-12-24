@@ -80,7 +80,7 @@ static __inline__ void initQuad(LOGOQuad4 *q, s32 owner) {
     q->owner = owner;
 }
 
-LOGOQuads *func_80120838(LogoObj_80120BA4 *arg0, s32 arg1) {
+LOGOQuads *func_80120838(LogoLanguageMenu *arg0, s32 arg1) {
     LOGOQuads *obj = func_8007A198(arg0, 0x90, func_801203CC, func_80120668, 0);
 
     initQuad(&obj->a, arg1);
@@ -99,7 +99,95 @@ LOGOQuads *func_80120838(LogoObj_80120BA4 *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80120900);
 
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80120BA4);
+static __inline__ void setNextMode(s32 mode) {
+    Obj20_2 *game = &D_8009C5B0;
+    s32 previous = game->unk0;
+
+    game->unk0 = mode;
+    game->unk8 = -1;
+    game->unkC = 0;
+    game->unk4 = previous;
+}
+
+static __inline__ void setMainStep(s32 step, s32 mode) {
+    MainTask *task = &D_800A7940;
+
+    task->unk14 = mode;
+    task->unk4 = step;
+}
+
+static __inline__ void setLanguage(s32 language) {
+    D_800A7DB4 = language;
+}
+
+void func_80120BA4(LogoLanguageMenu *menu) {
+    switch (menu->state) {
+    case 0:
+        menu->state = 1;
+        menu->timer = 0x1E;
+        func_800579BC(menu, D_801201E4);
+    case 1:
+        if (isUpRepeated(0x1E, 4)) {
+            playSoundB(8, 0);
+            menu->idle = 0x708;
+            if (--menu->selected < 0) {
+                menu->selected = 4;
+            }
+        } else if (isDownRepeated(0x1E, 4)) {
+            playSoundB(8, 0);
+            menu->idle = 0x708;
+            if (++menu->selected >= 5) {
+                menu->selected = 0;
+            }
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 4) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 4)) {
+            menu->selected = 1;
+            menu->idle = 0x708;
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 8) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 8)) {
+            menu->selected = 2;
+            menu->idle = 0x708;
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 1) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 1)) {
+            menu->selected = 3;
+            menu->idle = 0x708;
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 2) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 2)) {
+            menu->selected = 4;
+            menu->idle = 0x708;
+        }
+        menu->idle--;
+        if (((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x20) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x20)) || menu->idle < 0) {
+            playSoundB(8, 1);
+            switch (menu->selected) {
+            case 0:
+                setLanguage(1);
+                break;
+            case 1:
+                setLanguage(2);
+                break;
+            case 2:
+                setLanguage(3);
+                break;
+            case 3:
+                setLanguage(4);
+                break;
+            case 4:
+                setLanguage(5);
+                break;
+            }
+            menu->state++;
+            menu->timer = 0x1E;
+            func_800579BC(menu, D_801201F4);
+        }
+        break;
+    case 2:
+        if (--menu->timer < 0) {
+            TASK(menu)->update = 0;
+            setMainStep(1, 5);
+            setNextMode(2);
+        }
+        break;
+    }
+}
+
+RODATA("asm/logo/data", rodata_21C);
 
 static __inline__ u32 getItemColor(s32 *selected, s32 item) {
     u32 color = 0x202020;
@@ -132,13 +220,13 @@ void func_80121230(s32 *selected) {
 }
 
 void func_80121398(void) {
-    LogoObj_80120BA4 *temp_v0;
+    LogoLanguageMenu *temp_v0;
 
-    temp_v0 = func_8007A198(func_8007A2A4(), sizeof(LogoObj_80120BA4), func_80120BA4, func_80121230, 0);
-    temp_v0->unk0 = 0;
-    temp_v0->unk4 = 0;
-    temp_v0->unk8 = 0;
-    temp_v0->unkC = 0x708;
+    temp_v0 = func_8007A198(func_8007A2A4(), sizeof(LogoLanguageMenu), func_80120BA4, func_80121230, 0);
+    temp_v0->selected = 0;
+    temp_v0->state = 0;
+    temp_v0->timer = 0;
+    temp_v0->idle = 0x708;
     func_80120838(temp_v0, 0x38404040);
 }
 

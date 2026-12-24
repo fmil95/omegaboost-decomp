@@ -25,11 +25,11 @@ typedef struct {
 } LogoObj_801217C8; /* size 0xC */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-} LogoObj_80120BA4; /* size 0x10 */
+    /* 0x00 */ s32 selected;
+    /* 0x04 */ s32 state;
+    /* 0x08 */ s32 timer;
+    /* 0x0C */ s32 idle; /* frames left until the language is chosen by itself */
+} LogoLanguageMenu; /* size 0x10 */
 
 typedef struct {
     Vec3 pos[4];
@@ -52,8 +52,7 @@ extern u8 D_801202F0[];
 void func_80120370(void);
 void func_801203A4(void);
 void func_80120668(void *arg0);
-LOGOQuads *func_80120838(LogoObj_80120BA4 *arg0, s32 arg1);
-extern void func_80120BA4();
+LOGOQuads *func_80120838(LogoLanguageMenu *arg0, s32 arg1);
 void func_80121398(void);
 void func_8012150C(LogoTask_8012150C *arg0);
 void func_8012165C(s32 *arg0);
@@ -73,5 +72,8 @@ extern char D_80120258[];
 void func_80120900(LogoSprite *sprite, s32 pos, s32 arg2, u32 color);
 void func_80121230(s32 *selected);
 void func_801203CC(LOGOQuads *obj);
+extern u8 D_801201E4[];
+extern u8 D_801201F4[];
+void func_80120BA4(LogoLanguageMenu *menu);
 
 #endif /* LOGO_H */

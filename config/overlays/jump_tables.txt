@@ -27,3 +27,4 @@ s10 0x372c 0x3740   # func_80132A3C
 s1 0x17d8 0x17f0   # func_801261F4
 bri2 0x1124 0x1138   # func_801289C4
 title 0x118 0x12c   # func_80122324
+logo 0x208 0x21c   # func_80120BA4

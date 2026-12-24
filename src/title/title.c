@@ -2640,7 +2640,43 @@ void func_801327A0(s32 arg0) {
     } while (var_s1 < 5);
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_801327F8);
+static __inline__ s32 isPressed(s32 buttons) {
+    return ((D_8009C590.buttons[0] << 8 | D_8009C590.buttons[1]) & buttons) && !((D_8009C5A0.buttons[0] << 8 | D_8009C5A0.buttons[1]) & buttons);
+}
+
+s32 func_801327F8(NameEntry *entry) {
+    s32 result = -3;
+
+    if (isUpRepeated(0x1E, 4)) {
+        playSound(0, 0);
+        entry->letters[entry->cursor].letter = func_801334E8(entry->letters[entry->cursor].letter);
+    }
+    if (isDownRepeated(0x1E, 4)) {
+        playSound(0, 0);
+        entry->letters[entry->cursor].letter = func_8013355C(entry->letters[entry->cursor].letter);
+    }
+    if (isLeftRepeated(0x1E, 4)) {
+        playSound(0, 0);
+        if (entry->cursor > 0) {
+            entry->cursor--;
+        }
+    }
+    if (isRightRepeated(0x1E, 4)) {
+        playSound(0, 0);
+        if (entry->cursor < entry->length - 1) {
+            entry->cursor++;
+        }
+    }
+    if (isPressed(0x60)) {
+        playSound(0, 1);
+        result = -1;
+    }
+    if (isPressed(0x90)) {
+        playSound(0, 3);
+        result = -2;
+    }
+    return result;
+}
 
 void func_801330EC(TitleObj_801330EC *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     func_80133294(arg0, arg3, arg4);
