@@ -3374,7 +3374,166 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012E178);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_801313D4);
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: two registers of the MOVE_IMAGE packet are swapped */
+#define randomBelow(count) ((s32) ((nextRandom() >> 0x10) * (count)) >> 0x10)
+
+/* turns the wreck to the player */
+static __inline__ void faceWreck(S6Wreck *obj, s32 factor) {
+    s32 angle = func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+
+    obj->spin.accel.y += getTurn(angle, obj->spin.pos.y, factor);
+}
+
+static __inline__ void stopWreckVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+#define pushWreck(obj, push) \
+    { \
+        (obj)->motion.accel.x += (push).x; \
+        (obj)->motion.accel.y += (push).y; \
+        (obj)->motion.accel.z += (push).z; \
+    }
+
+#define hidePod(pod) \
+    { \
+        (pod).glow.unk2 &= 0xFE; \
+        (pod).lock.unk2 &= 0xFE; \
+        (pod).lock.unk38 = 1; \
+        (pod).shielded = 0; \
+    }
+
+static __inline__ s32 playVoiceDir(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bank, arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
+}
+
+static __inline__ s32 playVoiceAt(Vec3 *pos, s32 arg1, s16 arg2) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playVoiceDir(arg1, arg2, dir & 0xFFFF, dir >> 0x10);
+}
+
+static __inline__ void startWreckSound(S6WreckSound *sound, Vec3 *pos, s32 kind, s16 id) {
+    sound->id = playVoiceAt(pos, kind, id);
+    if (sound->id >= 0) {
+        sound->unk2 = 0;
+    }
+}
+
+static __inline__ void hideLock(Lock *lock, s32 *hidden) {
+    lock->unk2 &= 0xFE;
+    *hidden = 1;
+}
+
+void func_80131FA4(S6Wreck *obj) {
+    Vec3 push;
+    s32 i;
+
+    switch (obj->state) {
+    case 0:
+        func_80050A54(obj, &obj->muzzle, D_801214FC);
+        obj->timer = 0xF;
+        obj->state++;
+        /* fallthrough */
+    case 1:
+        faceWreck(obj, 0);
+        if (--obj->timer < 0) {
+            func_8012531C((Obj14_2 *) &obj->charge, (s32) &obj->muzzle);
+            obj->voice = playSound(1, 0);
+            obj->timer = 0xF0;
+            obj->state++;
+        }
+        break;
+    case 2:
+        faceWreck(obj, 4);
+        func_80125344(&obj->charge, 0x16C1);
+        obj->timer--;
+        if (obj->unkD4C != 0 && obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->state++;
+            func_80125338((S6Obj_80125338 *) &obj->charge);
+            func_80124C30(obj, &obj->muzzle, (S6Obj_80124C30 *) &obj->spin.pos);
+            stopWreckVoice(obj->voice);
+            obj->voice = -1;
+            playSound(1, 1);
+            obj->unkD50 = 1;
+            func_8007897C(&push, -0x2C71C7, obj->spin.pos.x, obj->spin.pos.y);
+            pushWreck(obj, push);
+        }
+        break;
+    case 3:
+        if (obj->timer > 0) {
+            func_8007897C(&push, -0x471C7, obj->spin.pos.x, obj->spin.pos.y);
+            pushWreck(obj, push);
+        }
+        if (--obj->timer < 0) {
+            D_800A7DC0.unk8 = 0;
+            D_800A7DC0.unkC = 0;
+            obj->timer = 0x1E;
+            obj->state++;
+            playSound(3, 3);
+        }
+        break;
+    case 4:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            func_8005C0A4(obj, &obj->points[randomBelow(29)], D_801213D4);
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            func_8005C0A4(obj, &obj->points[randomBelow(29)], D_801213E8);
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            func_8005C0A4(obj, &obj->points[randomBelow(29)], D_801213FC);
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->state++;
+        }
+        break;
+    case 5:
+        if (--obj->timer < 0) {
+            obj->timer = 0x3C;
+            obj->state++;
+            for (i = 0; i < 5; i++) {
+                obj->glows[i].unk2 &= 0xFE;
+            }
+            for (i = 0; i < 18; i++) {
+                hideLock(&obj->locks[i], &obj->locks[i].unk38);
+            }
+            obj->unkD30 = 0;
+            hidePod(obj->pods[0]);
+            hidePod(obj->pods[1]);
+            hidePod(obj->pods[2]);
+            hidePod(obj->pods[3]);
+            hidePod(obj->pods[4]);
+            hidePod(obj->pods[5]);
+            func_80049080(obj, obj->health, 0);
+            playSoundB(4, 4);
+            D_800A7DC0.unk10 = 0;
+            D_800A7DC0.unk4 |= 2;
+        }
+        break;
+    case 6:
+        if (--obj->timer < 0) {
+            obj->mode = 2;
+            obj->state = 0;
+            addMoveImage(&D_80121508, 0xEA0280);
+            startWreckSound(&obj->sound, &obj->nozzle, 1, 6);
+        }
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80131FA4);
+#endif
 
 static __inline__ void stopVoice(u16 voice) {
     if (voice < 0x18) {
@@ -3651,19 +3810,6 @@ void func_801337E0(S6Wreck *arg0) {
     arg0->spin.accel.z += getTurn(0, arg0->spin.pos.z, 0x28);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_8013386C(void *arg0) {
     Obj14 *ptr;
 
@@ -3724,33 +3870,6 @@ void func_8013397C(s32 arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_801339F4(s32 arg0) {
     void *obj;
     s32 i;
@@ -3760,33 +3879,6 @@ void func_801339F4(s32 arg0) {
         func_80122C94(arg0, obj, &D_801216A4[i], i);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_80133A6C(s32 arg0) {
     void *obj;
@@ -3798,33 +3890,6 @@ void func_80133A6C(s32 arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_80133AE4(s32 arg0) {
     void *obj;
     s32 i;
@@ -3834,33 +3899,6 @@ void func_80133AE4(s32 arg0) {
         func_80122C94(arg0, obj, &D_801217DC[i], i);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_80133B5C(void *arg0) {
     s32 var_s0;
@@ -3974,22 +4012,6 @@ void func_80133F00(void *arg0) {
     func_800579BC(func_8007A2A4(), (s32) D_80014DF4);
     playSound(3, 0);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_80133FC8(void *arg0) {
     func_80056ED8(arg0);

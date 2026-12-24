@@ -1234,5 +1234,13 @@ typedef struct {
     /* 0x218 */ s32 port;
 } S6Docker;
 void func_80128318(S6Docker *obj);
+extern MoveRect D_80121508;
+extern u8 D_801213D4[];
+extern u8 D_801213E8[];
+extern u8 D_801213FC[];
+extern u8 D_801214FC[];
+void func_80050A54();
+void func_80131FA4(S6Wreck *obj);
+void func_80131FA4(S6Wreck *obj);
 
 #endif /* S6_H */
