@@ -37,100 +37,248 @@ void func_80120A70(void) {
     setMainTask(func_8012089C);
 }
 
-static __inline__ void initGlow(U1Obj_80120CA4 *obj, s32 size, s32 strength) {
-    obj->unk58 = 1;
-    obj->unk59 = 0;
-    obj->unk5A = 0;
-    obj->unk5B = 0;
-    obj->unk5C = strength;
-    obj->unk5E = 0;
-    obj->unk60 = 0;
-    obj->unk64 = 0;
-    obj->unk68 = &obj->unk18;
-    obj->unk6C = size;
-    obj->unk70 = 1;
+static __inline__ void initGlow(U1Drone *obj, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->motion.pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
 }
 
-static __inline__ void initLock(U1Obj_80120CA4 *obj, s32 size) {
-    obj->unk74 = 4;
-    obj->unk75 = 0;
-    obj->unk76 = 0;
-    obj->unk77 = 0;
-    obj->unk80 = 0;
-    obj->unk84 = &obj->unk18;
-    obj->unk88 = size;
-    obj->unk8C = -0x424;
-    obj->unk90 = 1;
-    obj->unk94 = obj;
-    obj->unk9C = 0;
-    obj->unk98 = 0;
-    obj->unkA0 = 0;
-    obj->unkA4 = 0;
-    obj->unkAC = 1;
-    obj->unkB0 = 1;
+static __inline__ void initLock(U1Drone *obj, s32 size) {
+    obj->lock.type = 4;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 = 0;
+    obj->lock.unk3 = 0;
+    obj->lock.unkC = 0;
+    obj->lock.pos = &obj->motion.pos;
+    obj->lock.size = size;
+    obj->lock.unk18 = -0x424;
+    obj->lock.unk1C = 1;
+    obj->lock.owner = obj;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk38 = 1;
+    obj->lock.unk3C = 1;
 }
 
 void func_80120AD0(Obj8_2 *arg0, Vec3 *arg1) {
-    U1Obj_80120CA4 *obj = func_8007A104(arg0, sizeof(U1Obj_80120CA4), func_80120CA4, func_8012168C, 0);
+    U1Drone *obj = func_8007A104(arg0, sizeof(U1Drone), func_80120CA4, func_8012168C, 0);
 
-    obj->unk0 = 0;
-    obj->unk4 = 0;
-    obj->unk8 = 0;
-    obj->unkC = 0;
-    obj->unk10 = 0;
-    obj->unk14 = 0;
-    obj->unk18 = arg1->x + D_8009C064->unk34;
-    obj->unk1C = arg1->y + D_8009C064->unk38;
-    obj->unk20 = arg1->z + D_8009C064->unk3C;
-    obj->unk24 = 0;
-    obj->unk28 = 0;
-    obj->unk2C = 0;
-    obj->unk30 = 0;
-    obj->unk34 = 0;
-    obj->unk38 = 0;
-    obj->unk3C = 0;
-    obj->unk40 = 0;
-    obj->unk44 = 0;
-    obj->unk40 = 0x80000000;
-    func_8003B7A8((u8 *) obj + 0x48, (s32) (&obj->unk18), 0x800);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = arg1->x + D_8009C064->unk34;
+    obj->motion.pos.y = arg1->y + D_8009C064->unk38;
+    obj->motion.pos.z = arg1->z + D_8009C064->unk3C;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->spin.pos.y = 0x80000000;
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
     initGlow(obj, 0x200, 0);
     initLock(obj, 0xA000);
-    func_80072A3C((u8 *) obj + 0xB4);
-    obj->unkB8 = 1;
+    func_80072A3C(&obj->shadow);
+    obj->health = 1;
     obj->unkBC = 0;
     obj->unkC0 = 0x400;
-    obj->unkC4 = (nextRandom() >> 0x10) << 0x10;
-    obj->unkC8 = 0;
-    obj->unkCC = 0;
+    obj->phase = (nextRandom() >> 0x10) << 0x10;
+    obj->step = 0;
+    obj->timer = 0;
     countSpawn();
 }
 
+static __inline__ s32 isDroneNear(U1Drone *obj, s32 range) {
+    s32 d;
 
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
 
+static __inline__ void removeDrone(U1Drone *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= damage;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+    func_8003B7D8(obj->node);
+}
 
+void func_80120CA4(U1Drone *obj) {
+    Vec3 a;
+    Vec3 b;
+    Vec3 c;
+    Vec3 d;
+    Glow *glow;
+    Lock *lock;
+    s32 time;
 
+    if (obj->health > 0) {
+        if (obj->glow.unk1 == 2) {
+            Vec3 *pos = &obj->motion.pos;
 
+            func_80064F04(obj, pos, D_8001567C, 0x1A);
+            func_800733D0(obj, pos, D_80016FD0);
+            playSoundCycleB(pos, 1, 4);
+            obj->health -= obj->glow.unk6;
+        }
+        if (obj->lock.unk1 != 0) {
+            Vec3 *pos = &obj->motion.pos;
 
+            func_80064F04(obj, pos, D_8001567C, 0x1A);
+            func_800733D0(obj, pos, D_80016FD0);
+            playSoundCycleB(pos, 2, 3);
+            obj->health -= obj->lock.damage;
+        }
+        if (obj->health <= 0) {
+            removeDrone(obj);
+            countKill();
+            D_8009C048.unk0 += 0x258;
+            func_80121B88();
+            TASK(obj)->update = 0;
+            return;
+        }
+    }
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x4B0;
+    case 1:
+        if (((nextRandom() >> 0x10) & 0x3F) == 0) {
+            func_80121BF4(obj, &obj->motion.pos, (Obj8_3 *) &obj->spin.pos);
+            playSoundAtB(&obj->motion.pos, 2, 0);
+        }
+        func_80078A9C(&a, &obj->motion.pos, (Vec3 *) &D_8009C064->unk34);
+        b.x = a.x - obj->spin.pos.x;
+        b.y = a.y - obj->spin.pos.y;
+        b.z = a.z - obj->spin.pos.z;
+        b.x = (b.x >> 12) * 4;
+        b.y = (b.y >> 12) * 4;
+        b.z = (b.z >> 12) * 4;
+        obj->spin.accel.x += b.x;
+        obj->spin.accel.y += b.y;
+        obj->spin.accel.z += b.z;
+        func_8007897C(&b, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += b.x;
+        obj->motion.accel.y += b.y;
+        obj->motion.accel.z += b.z;
+        if (--obj->timer < 0) {
+            obj->step++;
+        }
+        break;
+    case 2:
+        func_80078A9C(&c, &obj->motion.pos, (Vec3 *) &D_8009C064->unk34);
+        c.y += 0x80000000;
+        c.x = -c.x;
+        d.x = c.x - obj->spin.pos.x;
+        d.y = c.y - obj->spin.pos.y;
+        d.z = c.z - obj->spin.pos.z;
+        d.x = (d.x >> 12) * 4;
+        d.y = (d.y >> 12) * 4;
+        d.z = (d.z >> 12) * 4;
+        obj->spin.accel.x += d.x;
+        obj->spin.accel.y += d.y;
+        obj->spin.accel.z += d.z;
+        func_8007897C(&d, 0xE38E, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += d.x;
+        obj->motion.accel.y += d.y;
+        obj->motion.accel.z += d.z;
+        if (!isDroneNear(obj, 0x10000)) {
+            removeDrone(obj);
+            func_80121B88();
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    updateMotion(&obj->motion, 0x199);
+    obj->spin.speed.x += obj->spin.accel.x;
+    obj->spin.speed.y += obj->spin.accel.y;
+    obj->spin.speed.z += obj->spin.accel.z;
+    c.x = scaleFixed(obj->spin.speed.x, 0x199);
+    c.y = scaleFixed(obj->spin.speed.y, 0x199);
+    c.z = scaleFixed(obj->spin.speed.z, 0x199);
+    obj->spin.speed.x -= c.x;
+    obj->spin.speed.y -= c.y;
+    obj->spin.speed.z -= c.z;
+    obj->spin.pos.x += obj->spin.speed.x;
+    obj->spin.pos.y += obj->spin.speed.y;
+    obj->spin.pos.z += obj->spin.speed.z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    glow = &obj->glow;
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
 
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+    lock = &obj->lock;
+    obj->lock.unk1 = 0;
+    if (!(obj->lock.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
 
-INCLUDE_ASM("asm/u1/nonmatchings/u1", func_80120CA4);
+        obj->lock.unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+            ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
+            obj->lock.unk24 = 0;
+            obj->lock.unk2C = 0;
+        }
+        time = lock->unk2C;
+        if (time > 0) {
+            lock->unk2C = time - 1;
+        }
+    }
+    obj->phase += 0x55555555;
+}
 
-void func_8012168C(U1Obj_80120CA4 *arg0) {
-    pushTranslateFar((Vec3 *) (&arg0->unk18));
+void func_8012168C(U1Drone *arg0) {
+    pushTranslateFar(&arg0->motion.pos);
     if (isOutOfView(0x80)) {
         popMatrix();
         return;
     }
     if (D_8009C010->t[2] > 0xA000) {
-        func_80072520((u8 *) arg0 + 0xB4);
+        func_80072520(&arg0->shadow);
     } else {
-        rotateMatrix(&arg0->unk3C);
+        rotateMatrix(&arg0->spin.pos);
         func_80068FEC(D_8009C03C + 0x1E6C);
     }
     popMatrix();
-    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk98 > 0)) {
-        func_80065B0C(arg0->unk84, (s32) ((u8 *) arg0 + 0xA8));
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->lock.unk24 > 0)) {
+        func_80065B0C(arg0->lock.pos, (s32) arg0->lock.pad34);
     }
 }
 
@@ -153,17 +301,6 @@ void func_80121A74(Obj8_2 *arg0) {
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
 
 void func_80121B44(void *arg0) {
     Obj8_2 *temp_v0;
