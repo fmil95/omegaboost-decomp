@@ -646,7 +646,6 @@ extern u8 D_801216FC[];
 void func_8005E2D8();
 void func_80125324(S1Boss *obj);
 extern u8 D_801212B4[];
-void func_801242FC(S1Wing *obj);
 void func_801237EC(S1Wing *obj);
 #include "screen.h"
 #include "stars.h"
@@ -679,5 +678,8 @@ typedef struct {
 } ModeQuad;
 extern SVECTOR D_80120D94[6][17];
 void func_80122CAC(S1Ring *obj);
+extern u8 D_801212F4[];
+extern u8 D_80121308[];
+void func_801242FC(S1Wing *obj);
 
 #endif /* S1_H */

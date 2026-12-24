@@ -700,7 +700,100 @@ void func_8012402C(S1Wing *obj) {
     obj->shake.x += 0x38E38;
 }
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_801242FC);
+static __inline__ void unlock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void unlockWing(S1Wing *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= damage;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+/* one of the points of the hull */
+#define randomHullPoint() (((s32) ((nextRandom() >> 0x10) * 25) >> 0x10) + 7)
+
+void func_801242FC(S1Wing *obj) {
+    s32 i;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x5A;
+        obj->step++;
+        for (i = 0; i < 25; i++) {
+            unlock(&obj->locks[i]);
+        }
+        unlockWing(obj);
+        /* fallthrough */
+    case 1:
+        obj->motion.accel.y -= 0x2D82;
+        obj->spin.accel.x -= 0x205D0;
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            s32 i = randomHullPoint();
+
+            func_80064F04(obj, &obj->points[i], (s32) D_80015A24, 0x34);
+            func_8005C0A4(obj, &obj->points[i], D_801212F4);
+            playHitCycle(&obj->points[i], 2, 3);
+        }
+        if (--obj->timer < 0) {
+            obj->step++;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x2D;
+        }
+        break;
+    case 2:
+        obj->motion.accel.y -= 0x15555;
+        obj->spin.accel.x -= 0x205D0;
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            s32 i = randomHullPoint();
+
+            func_80064F04(obj, &obj->points[i], (s32) D_80015A24, 0x34);
+            func_8005C0A4(obj, &obj->points[i], D_801212F4);
+            playHitCycle(&obj->points[i], 2, 3);
+        }
+        if (--obj->timer < 0) {
+            func_8005E3F4(obj, &obj->motion.pos, D_80121308);
+            func_800733D0(obj, &obj->motion.pos, D_80016FD0);
+            playSoundB(1, 0xC);
+            obj->timer = 0x1E;
+            obj->step++;
+        }
+        break;
+    case 3:
+        if (--obj->timer < 0) {
+            obj->isVisible = 0;
+            obj->timer = 0x3C;
+            obj->step++;
+            func_80126CE4();
+        }
+        break;
+    case 4:
+        if (--obj->timer < 0) {
+            obj->isGone = 1;
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    updateMotion(&obj->motion, 0x28);
+    updateSpin(&obj->spin, 0x28);
+}
+
+RODATA("asm/s1/data", rodata_1338);
 
 void func_80124B0C(S1Body_80124B0C *arg0) {
     s32 temp;
@@ -1129,19 +1222,6 @@ static __inline__ void shakePad(s32 frames, s32 power) {
 
 static __inline__ s32 randomPoint(void) {
     return ((s32) ((nextRandom() >> 0x10) * 0x29) >> 0x10) + 10;
-}
-
-static __inline__ void unlock(Lock *lock) {
-    Obj20 *list = &D_800A7EF8;
-    s32 left = lock->unk24 - lock->unk30;
-
-    lock->unk1 = 0;
-    ((Obj18 *) list->unk4)->unk14 -= left;
-    lock->unk28 = 0;
-    lock->unk24 = 0;
-    lock->unk2C = 0;
-    lock->unk30 = 0;
-    lock->unk2 |= 2;
 }
 
 void func_801261F4(S1Boss *obj) {
