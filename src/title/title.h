@@ -733,7 +733,6 @@ s32 func_80131B30(void);
 s32 func_80131B48(void);
 s32 func_80131B60(void);
 s32 func_80131B78(void);
-s32 func_80131B94(void *arg0);
 s32 func_801321EC(MenuCursor *cursor, s32 button);
 void func_801322E8(TitleObj_801322E8 *arg0, s32 arg1, s32 arg2);
 s32 func_8013232C(TitleObj_8013232C *arg0, s32 arg1, s32 arg2);
@@ -1184,5 +1183,6 @@ extern s32 D_801211A4[];
 extern Image D_80121148[];
 extern char D_8013F258[];
 char *func_80133178(NameEntry *entry);
+s32 func_80131B94(MenuCursor *cursor);
 
 #endif /* TITLE_H */

@@ -3617,7 +3617,72 @@ s32 func_80131B78(void) {
     return ((u32) (D_80139348 - 0x11) < 2U) ^ 1;
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80131B94);
+static __inline__ s32 isPressed(s32 buttons) {
+    return ((D_8009C590.buttons[0] << 8 | D_8009C590.buttons[1]) & buttons) && !((D_8009C5A0.buttons[0] << 8 | D_8009C5A0.buttons[1]) & buttons);
+}
+
+s32 func_80131B94(MenuCursor *cursor) {
+    s32 result = -3;
+
+    if (isPadPressed(PADLup)) {
+        playSound(0, 0);
+        if (func_801321EC(cursor, PADLup)) {
+            cursor->firstRow--;
+        } else if (cursor->row <= 0) {
+            if (func_801323EC(cursor, PADLup)) {
+                cursor->row = cursor->rows;
+            }
+        } else {
+            cursor->row--;
+        }
+    }
+    if (isPadPressed(PADLdown)) {
+        playSound(0, 0);
+        if (func_801321EC(cursor, PADLdown)) {
+            cursor->firstRow++;
+        } else if (cursor->row >= cursor->rows - 1) {
+            if (func_801323EC(cursor, PADLdown)) {
+                cursor->row = 0;
+            }
+        } else {
+            cursor->row++;
+        }
+    }
+    if (isPadPressed(PADLleft)) {
+        playSound(0, 0);
+        if (func_801321EC(cursor, PADLleft)) {
+            cursor->firstCol--;
+        } else if (cursor->col <= 0) {
+            if (func_801323EC(cursor, PADLleft)) {
+                cursor->col = cursor->cols;
+            }
+        } else {
+            cursor->col--;
+        }
+    }
+    if (isPadPressed(PADLright)) {
+        playSound(0, 0);
+        if (func_801321EC(cursor, PADLright)) {
+            cursor->firstCol++;
+        } else if (cursor->col >= cursor->cols - 1) {
+            if (func_801323EC(cursor, PADLright)) {
+                cursor->col = 0;
+            }
+        } else {
+            cursor->col++;
+        }
+    }
+    if (isPressed(0x60)) {
+        playSound(0, 1);
+        result = -1;
+    }
+    if (isPressed(0x90)) {
+        playSound(0, 3);
+        result = -2;
+    }
+    return result;
+}
+//C
 
 s32 func_801321EC(MenuCursor *cursor, s32 button) {
     switch (button) {
@@ -3795,10 +3860,6 @@ void func_801327A0(s32 arg0) {
         var_s1 += 1;
         var_s0 += 0x68;
     } while (var_s1 < 5);
-}
-
-static __inline__ s32 isPressed(s32 buttons) {
-    return ((D_8009C590.buttons[0] << 8 | D_8009C590.buttons[1]) & buttons) && !((D_8009C5A0.buttons[0] << 8 | D_8009C5A0.buttons[1]) & buttons);
 }
 
 s32 func_801327F8(NameEntry *entry) {
