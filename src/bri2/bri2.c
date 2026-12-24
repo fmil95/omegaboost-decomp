@@ -1941,7 +1941,38 @@ void func_80128188(s32 arg0, s32 arg1, s32 arg2) {
 
 
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80128264);
+//C
+void func_80128264(Bri2Zoom *obj) {
+    switch (obj->state) {
+    case 0:
+        if (--obj->timer <= 0) {
+            obj->timer = 0;
+            obj->state++;
+            playSound(1, 0xB);
+        }
+        break;
+    case 1:
+        if (--obj->timer <= 0) {
+            obj->timer = 0x18;
+            obj->state++;
+        }
+        break;
+    case 2:
+        obj->x[0] = obj->targetX * obj->timer / 0x18;
+        obj->x[1] = (0x280 - obj->targetX) * (0x18 - obj->timer) / 0x18 + obj->targetX;
+        obj->x[2] = obj->targetX * obj->timer / 0x18;
+        obj->x[3] = (0x280 - obj->targetX) * (0x18 - obj->timer) / 0x18 + obj->targetX;
+        obj->y[0] = obj->targetY * obj->timer / 0x18;
+        obj->y[1] = obj->targetY * obj->timer / 0x18;
+        obj->y[2] = (0x1E0 - obj->targetY) * (0x18 - obj->timer) / 0x18 + obj->targetY;
+        obj->y[3] = (0x1E0 - obj->targetY) * (0x18 - obj->timer) / 0x18 + obj->targetY;
+        if (--obj->timer <= 0) {
+            obj->timer = 0x12;
+            obj->state++;
+        }
+        break;
+    }
+}
 
 static __inline__ s32 packSize(s16 w, s32 h) {
     return (h << 0x10) | w;
@@ -1965,8 +1996,8 @@ static __inline__ void drawInBox(ScreenBox *box, Image *image) {
     func_80037114(image, packPos(x, y), packSize(box->right - x, box->bottom - y), image->uvClut);
 }
 
-void func_80128534(Bri2Obj_80128264 *arg0) {
-    switch (arg0->unk28) {
+void func_80128534(Bri2Zoom *arg0) {
+    switch (arg0->state) {
     case 1:
         fillBox((ScreenBox *) arg0, 0x4C008000, 2);
         break;
@@ -1993,21 +2024,21 @@ void func_80128534(Bri2Obj_80128264 *arg0) {
 
 
 void func_80128670(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Bri2Obj_80128264 *temp_v0;
+    Bri2Zoom *temp_v0;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Bri2Obj_80128264), func_80128264, func_80128534, 0);
-    temp_v0->unk20 = arg1;
-    temp_v0->unk24 = arg2;
-    temp_v0->unk0 = arg1;
-    temp_v0->unk10 = arg2;
-    temp_v0->unk4 = arg1;
-    temp_v0->unk14 = arg2;
-    temp_v0->unk8 = arg1;
-    temp_v0->unk18 = arg2;
-    temp_v0->unkC = arg1;
-    temp_v0->unk1C = arg2;
-    temp_v0->unk28 = 0;
-    temp_v0->unk2C = arg3;
+    temp_v0 = func_8007A198(arg0, sizeof(Bri2Zoom), func_80128264, func_80128534, 0);
+    temp_v0->targetX = arg1;
+    temp_v0->targetY = arg2;
+    temp_v0->x[0] = arg1;
+    temp_v0->y[0] = arg2;
+    temp_v0->x[1] = arg1;
+    temp_v0->y[1] = arg2;
+    temp_v0->x[2] = arg1;
+    temp_v0->y[2] = arg2;
+    temp_v0->x[3] = arg1;
+    temp_v0->y[3] = arg2;
+    temp_v0->state = 0;
+    temp_v0->timer = arg3;
 }
 
 RODATA("asm/bri2/data", rodata_D7C);
