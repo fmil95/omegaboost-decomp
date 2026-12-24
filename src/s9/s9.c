@@ -1951,43 +1951,43 @@ void func_80134A6C(void *arg0) {
     MainTask *task;
     s16 var_v0;
     void *temp_s1;
-    S9Obj_80134C40 *temp_v0;
+    S9SlotMark *obj;
 
-    temp_v0 = func_8007A104(arg0, sizeof(S9Obj_80134C40), func_80134C40, func_801361B4, func_801365D8);
+    obj = func_8007A104(arg0, sizeof(S9SlotMark), func_80134C40, func_801361B4, func_801365D8);
     ptr2 = &D_801243A0;
-    temp_v0->unk0 = ptr2->x;
-    temp_v0->unk4 = ptr2->y;
-    temp_v0->unk8 = ptr2->z;
-    temp_s1 = (u8 *) temp_v0 + 0xC;
-    func_8004CD58(temp_s1, D_80124368, temp_v0);
+    obj->pos.x = ptr2->x;
+    obj->pos.y = ptr2->y;
+    obj->pos.z = ptr2->z;
+    temp_s1 = &obj->set;
+    func_8004CD58(temp_s1, D_80124368, obj);
     func_8004CBAC(temp_s1, &D_801243A0, D_801243AC);
-    func_8003B7A8((u8 *) temp_v0 + 0x1C, temp_v0->unk14 + (temp_v0->unk10 * 0xBC) + 0x18, 0x4000);
-    temp_v0->unk40 = 0x5A;
-    temp_v0->unk48 = 0x1770;
-    temp_v0->unk4C = 1;
-    temp_v0->unk2C = 0;
-    temp_v0->unk30 = 0;
-    temp_v0->unk34 = 0;
-    temp_v0->unk38 = 0;
-    temp_v0->unk3C = 0;
-    temp_v0->unk44 = 0;
+    func_8003B7A8(obj->node, &obj->slots[obj->slot].motion.pos, 0x4000);
+    obj->delay = 0x5A;
+    obj->health = 0x1770;
+    obj->mode = 1;
+    obj->unk2C = 0;
+    obj->unk30 = 0;
+    obj->unk34 = 0;
+    obj->swingX = 0;
+    obj->swingY = 0;
+    obj->unk44 = 0;
     var_v0 = playSound(2, 0);
-    temp_v0->unk50 = (s32) var_v0;
-    temp_v0->unk5C = 0x90000;
-    temp_v0->unk68 = 0x80000;
-    temp_v0->unk74 = 0x20000;
-    temp_v0->unk54 = 0;
-    temp_v0->unk58 = 0;
-    temp_v0->unk60 = 0;
-    temp_v0->unk64 = 0;
-    temp_v0->unk6C = 0;
-    temp_v0->unk70 = 0;
+    obj->unk50 = (s32) var_v0;
+    obj->color[0].value = 0x90000;
+    obj->color[1].value = 0x80000;
+    obj->color[2].value = 0x20000;
+    obj->color[0].pull = 0;
+    obj->color[0].speed = 0;
+    obj->color[1].pull = 0;
+    obj->color[1].speed = 0;
+    obj->color[2].pull = 0;
+    obj->color[2].speed = 0;
     ptr = &D_800A7DC0;
     ptr->unk10 = 0;
     ptr->unk4 |= 1;
     ptr->unk10 = 0;
     ptr->unk4 |= 2;
-    func_80049080((s32) temp_v0, temp_v0->unk48, 0);
+    func_80049080((s32) obj, obj->health, 0);
     playSoundB(4, 4);
     task = &D_800A7940;
     task->unkA++;
@@ -1995,7 +1995,84 @@ void func_80134A6C(void *arg0) {
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80134C40);
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_801354A4);
+static __inline__ s32 multiply(s32 v, s32 factor) {
+    return v * factor;
+}
+
+static __inline__ s32 randomBelow(s32 n) {
+    return (s32) ((nextRandom() >> 0x10) * n) >> 0x10;
+}
+
+static __inline__ s32 randomTorque(void) {
+    return (nextRandom() >> 0x10) * 0x653 - 0x329161F;
+}
+
+static __inline__ void kickX(Vec3 *v, s32 step) {
+    v->x += step;
+}
+
+static __inline__ void kickY(Vec3 *v, s32 step) {
+    v->y += step;
+}
+
+static __inline__ void kickZ(Vec3 *v, s32 step) {
+    v->z += step;
+}
+
+void func_801354A4(S9SlotMark *obj) {
+    Vec3 pull;
+    S9Slot *slot;
+    s32 id;
+    S9Slot *slots;
+
+    slot = &obj->slots[obj->slot];
+    pull.x = obj->pos.x - slot->motion.pos.x;
+    pull.y = obj->pos.y - slot->motion.pos.y;
+    pull.z = obj->pos.z - slot->motion.pos.z;
+    pull.x = multiply(pull.x, 0x199);
+    pull.y = multiply(pull.y, 0x199);
+    pull.z = multiply(pull.z, 0x199);
+    slot->motion.accel.x += pull.x;
+    slot->motion.accel.y += pull.y;
+    slot->motion.accel.z += pull.z;
+    if (obj->unk2C > 0) {
+        if (obj->swingX < 0) {
+            slot->spin.accel.x += 0x329161F;
+            obj->swingX++;
+            if (obj->swingX >= 0) {
+                obj->swingX = ((s32) ((nextRandom() >> 0x10) * 0x39) >> 0x10) + 3;
+            }
+        } else {
+            slot->spin.accel.x -= 0x329161F;
+            obj->swingX--;
+            if (obj->swingX < 0) {
+                obj->swingX = ((s32) ((nextRandom() >> 0x10) * 0x39) >> 0x10) - 0x3C;
+            }
+        }
+        if (obj->swingY < 0) {
+            slot->spin.accel.y += 0x329161F;
+            obj->swingY++;
+            if (obj->swingY >= 0) {
+                obj->swingY = ((s32) ((nextRandom() >> 0x10) * 0x39) >> 0x10) + 3;
+            }
+        } else {
+            slot->spin.accel.y -= 0x329161F;
+            obj->swingY--;
+            if (obj->swingY < 0) {
+                obj->swingY = ((s32) ((nextRandom() >> 0x10) * 0x39) >> 0x10) - 0x3C;
+            }
+        }
+    }
+    if (D_800A7C34 != 0 && --obj->delay < 0) {
+        func_80125B18(obj, &slot->motion.pos);
+        obj->delay = ((s32) ((nextRandom() >> 0x10) * 0x11) >> 0x10) + 7;
+    }
+    id = randomBelow(obj->set->count);
+    slots = obj->slots;
+    kickX(&slots[id].spin.accel, randomTorque());
+    kickY(&slots[id].spin.accel, randomTorque());
+    kickZ(&slots[id].spin.accel, randomTorque());
+}
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8013597C);
 
@@ -2009,10 +2086,10 @@ void func_801361B4(S9SlotMark *obj) {
         color.r = obj->color[0].value >> 0xC;
         color.g = obj->color[1].value >> 0xC;
         color.b = obj->color[2].value >> 0xC;
-        func_8004CF44(&obj->unkC, *(s32 *) &color);
+        func_8004CF44(&obj->set, *(s32 *) &color);
     } else {
         slot = &obj->slots[obj->slot];
-        pushTranslateFar(&slot->pos);
+        pushTranslateFar(&slot->motion.pos);
         if (!isOutOfView(0x1000)) {
             pushRenderMode(tpage, clut, 0x40, 0x4000);
             setRenderColorSemi(0x80, 0x80, 0xFF);
@@ -2020,13 +2097,13 @@ void func_801361B4(S9SlotMark *obj) {
             popRenderState();
         }
         popMatrix();
-        func_80125C18(&D_80124420, &slot->pos);
+        func_80125C18(&D_80124420, &slot->motion.pos);
     }
 }
 
-void func_801365D8(s32 arg0) {
-    func_8003B7D8(arg0 + 0x1C);
-    func_8004CE44(arg0 + 0xC);
+void func_801365D8(S9SlotMark *obj) {
+    func_8003B7D8(obj->node);
+    func_8004CE44(&obj->set);
 }
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80136608);

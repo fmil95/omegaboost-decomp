@@ -289,35 +289,6 @@ typedef struct {
 } S9Obj_8012780C; /* size 0x7C? */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ u8 padC[0x4];
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ u8 pad18[0x14];
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
-    /* 0x5C */ s32 unk5C;
-    /* 0x60 */ s32 unk60;
-    /* 0x64 */ s32 unk64;
-    /* 0x68 */ s32 unk68;
-    /* 0x6C */ s32 unk6C;
-    /* 0x70 */ s32 unk70;
-    /* 0x74 */ s32 unk74;
-} S9Obj_80134C40; /* size 0x78 */
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x7A];
     /* 0x7A */ u8 unk7A;
     /* 0x7B */ u8 pad7B[0x79];
@@ -529,7 +500,6 @@ void func_80134A2C(void);
 void func_80134A4C(void *arg0);
 void func_80134A6C(void *arg0);
 extern void func_80134C40();
-void func_801365D8(s32 arg0);
 s32 func_80136608(void *arg0);
 void func_801366CC(void *arg0);
 extern void func_80136B34();
@@ -543,23 +513,44 @@ void func_80039128();
 void func_800769C0();
 void func_80124528(void *arg0);
 typedef struct {
-    /* 0x00 */ u8 pad0[0x18];
-    /* 0x18 */ Vec3 pos;
-    /* 0x24 */ u8 pad24[0x98];
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ u8 pad48[0x74];
 } S9Slot; /* size 0xBC */
 typedef struct {
-    /* 0x00 */ u8 pad0[0xC];
-    /* 0x0C */ s32 unkC;
+    /* 0x00 */ u8 pad0[2];
+    /* 0x02 */ u16 count;
+} S9SlotSet;
+
+typedef struct {
+    /* 0x0 */ s32 pull;
+    /* 0x4 */ s32 speed;
+    /* 0x8 */ s32 value;
+} ColorSpring;
+
+/* hangs from one of the slots of the boss and pulls it around */
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ S9SlotSet *set;
     /* 0x10 */ s32 slot;
     /* 0x14 */ S9Slot *slots;
-    /* 0x18 */ u8 pad18[0x34];
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ u8 node[0x10];
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 swingX;
+    /* 0x3C */ s32 swingY;
+    /* 0x40 */ s32 delay;
+    /* 0x44 */ s32 unk44;
+    /* 0x48 */ s32 health;
     /* 0x4C */ s32 mode;
     /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ ColorChannel color[3];
-} S9SlotMark;
+    /* 0x54 */ ColorSpring color[3];
+} S9SlotMark; /* size 0x78 */
 extern FlatSprite D_80124420;
 void func_801361B4(S9SlotMark *obj);
+void func_801365D8(S9SlotMark *obj);
 typedef struct {
     /* 0x000 */ Motion motion;
     /* 0x024 */ Vec3 *target;
@@ -746,5 +737,6 @@ extern u8 D_80120574[];
 extern u8 D_8012058C[];
 extern u8 D_801205B0[];
 extern u8 D_801205C0[];
+void func_801354A4(S9SlotMark *obj);
 
 #endif /* S9_H */
