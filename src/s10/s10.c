@@ -936,7 +936,76 @@ void func_8012689C(void *arg0, Vec3 *arg1, s32 arg2) {
     temp_v0->unk50 = 0;
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80126A10);
+static __inline__ void scrollZ(Vec3 *pos, s32 scroll) {
+    pos->z += scroll;
+}
+
+static __inline__ void scrollTrail(S10Spark *obj, s32 scroll) {
+    Trail *trail = &obj->trail;
+    s32 i;
+
+    i = 0;
+    if (i < obj->trail.count << obj->trail.shift) {
+        do {
+            if (i != trail->index) {
+                trail->points[i].z += scroll;
+            }
+            i++;
+        } while (i < trail->count << trail->shift);
+    }
+}
+
+void func_80126A10(S10Spark *obj) {
+    Trail *trail;
+    Vec3 *point;
+    Glow *box;
+    Obj20 *list;
+
+    if (obj->dead == 0 && (u8) obj->glow.unk1 == 1) {
+        func_80064F04(obj, (s32) obj, (s32) D_80015A24, 0x34);
+        obj->dead = 1;
+    }
+    switch (obj->state) {
+    case 0:
+        obj->state = 1;
+        obj->timer = (nextRandom() >> 0x1D) + 7;
+    case 1:
+        obj->pos.x += obj->speed.x;
+        obj->pos.y += obj->speed.y;
+        obj->pos.z += obj->speed.z;
+        if (--obj->timer < 0) {
+            obj->timer = 0x5A;
+            obj->state++;
+        }
+        break;
+    case 2:
+        obj->pos.z -= 0x880;
+        if (--obj->timer < 0) {
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    trail = &obj->trail;
+    if (--obj->trail.index < 0) {
+        obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+    }
+    point = (Vec3 *) (trail->index * sizeof(Vec3) + (s32) trail->points);
+    point->x = obj->pos.x;
+    point->y = obj->pos.y;
+    point->z = obj->pos.z;
+    scrollTrail(obj, D_8009C030->unk4C);
+    scrollZ(&obj->pos, D_8009C030->unk4C);
+    if (obj->dead == 0) {
+        box = &obj->glow;
+        obj->glow.unk1 = 0;
+        if (!(obj->glow.unk2 & 2)) {
+            list = &D_800A7EF8;
+            obj->glow.unkC = list->unk10;
+            list->unk10 = (s32) box;
+        }
+    }
+}
 
 void func_80126C7C(S10Obj_80126A10 *arg0) {
     func_8004B9D8(&arg0->unk18, 0x40, *arg0->unk18);

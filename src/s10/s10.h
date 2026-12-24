@@ -600,7 +600,6 @@ void func_801264E4(void *arg0, Vec3 *arg1, S10Obj_801264E4 *arg2);
 void func_80126624(S10Obj_80126624 *arg0);
 void func_8012683C(S10Obj_80126624 *arg0);
 void func_8012689C(void *arg0, Vec3 *arg1, s32 arg2);
-void func_80126A10(void *arg0);
 void func_80126C7C(S10Obj_80126A10 *arg0);
 void func_80126CA8(S10Obj_80126CA8 *arg0);
 void func_80126CCC(void *arg0, Vec3 *arg1);
@@ -824,5 +823,15 @@ void func_801253CC(S10Bolt *obj);
 void func_801240A0(FlatSprite *sprite, Vec3 *pos);
 extern CVECTOR D_80123908;
 void func_80134604(RainField *field);
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ Vec3 speed;
+    /* 0x18 */ Trail trail;
+    /* 0x2C */ Glow glow;
+    /* 0x48 */ s32 state;
+    /* 0x4C */ s32 timer;
+    /* 0x50 */ s32 dead;
+} S10Spark; /* size 0x54 */
+void func_80126A10(S10Spark *obj);
 
 #endif /* S10_H */
