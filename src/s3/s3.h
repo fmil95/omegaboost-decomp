@@ -604,7 +604,8 @@ typedef struct {
 
 typedef struct {
     /* 0x0000 */ u8 pad0[0x168];
-    /* 0x0168 */ Vec3 points[39];
+    /* 0x0168 */ Vec3 points[13];
+    /* 0x0204 */ Vec3 ports[26]; /* where the missiles come out */
     /* 0x033C */ u8 pad33C[0x54];
     /* 0x0390 */ Vec3 ends[8];
     /* 0x03F0 */ u8 pad3F0[0x348];
@@ -718,5 +719,6 @@ typedef struct {
 void func_8012935C(S3Lancer *obj);
 extern u8 D_80120D1C[];
 void func_8012A34C();
+void func_801327E0(S3Carrier *obj);
 
 #endif /* S3_H */

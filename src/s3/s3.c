@@ -1724,7 +1724,158 @@ void func_80132124(S3Carrier *obj) {
 
 RODATA("asm/s3/data", rodata_1E2C);
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_801327E0);
+/* near = whether the player is less than range away from pos, on each axis */
+#define checkPlayerNear(near, pos, range) \
+    { \
+        Obj7F4 *player = D_8009C064; \
+        s32 max = range; \
+        s32 d; \
+    \
+        d = pos.x - player->unk34; \
+        if (abs(d) > max) { \
+            near = 0; \
+        } else { \
+            d = pos.y - player->unk38; \
+            if (abs(d) > max) { \
+                near = 0; \
+            } else { \
+                d = pos.z - player->unk3C; \
+                near = max >= abs(d); \
+            } \
+        } \
+    }
+
+#define pushCarrier(obj, push, speed) \
+    { \
+        func_8007897C(&push, speed, (obj)->spin.pos.x, (obj)->spin.pos.y); \
+        (obj)->motion.accel.x += push.x; \
+        (obj)->motion.accel.y += push.y; \
+        (obj)->motion.accel.z += push.z; \
+    }
+
+static __inline__ void setBehind(Vec3 *spot, s32 pitch, s32 yaw) {
+    func_8007897C(spot, -0x1800, pitch, yaw);
+}
+
+static __inline__ void emitSmoke(s32 smoke, Vec3 *spot, Vec3 *angle) {
+    func_800539C8(smoke, spot, D_80016FD0, angle);
+}
+
+#define smokeEngine(obj, i, spot) \
+    { \
+        Vec3 *angle = &(obj)->engines[i].spin.pos; \
+    \
+        setBehind(&spot, (obj)->engines[i].spin.pos.x, (obj)->engines[i].spin.pos.y); \
+        spot.x += (obj)->engines[i].motion.pos.x; \
+        spot.y += (obj)->engines[i].motion.pos.y; \
+        spot.z += (obj)->engines[i].motion.pos.z; \
+        emitSmoke((obj)->engines[i].smoke, &spot, angle); \
+    }
+
+void func_801327E0(S3Carrier *obj) {
+    Vec3 push;
+    Vec3 back;
+    Vec3 spot;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x4B;
+        /* fallthrough */
+    case 1: {
+        obj->spin.accel.x -= 0x143A27;
+        pushCarrier(obj, push, 0x2D82);
+        if (--obj->timer < 0) {
+            obj->timer = 0x78;
+            obj->step++;
+            if (obj->engines[0].broken == 0) {
+                obj->engines[0].state = 0;
+            }
+            if (obj->engines[1].broken == 0) {
+                obj->engines[1].state = 0;
+            }
+        }
+        break;
+    }
+    case 2: {
+        obj->spin.accel.y -= 0x28744E;
+        pushCarrier(obj, back, -0x1C71C);
+        if (--obj->timer < 0) {
+            obj->timer = 0x4B;
+            obj->step++;
+            if (obj->engines[0].broken == 0) {
+                obj->engines[0].state = 1;
+            }
+            smokeEngine(obj, 0, spot);
+            if (obj->engines[1].broken == 0) {
+                obj->engines[1].state = 1;
+            }
+            smokeEngine(obj, 1, spot);
+        }
+        break;
+    }
+    case 3: {
+        obj->spin.accel.x += 0x143A27;
+        pushCarrier(obj, spot, 0x2D82);
+        if (--obj->timer < 0) {
+            obj->mode = 1;
+            obj->step = 0;
+        }
+        break;
+    }
+    }
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
+    {
+        s32 i;
+        s32 near;
+        s32 port;
+
+        checkPlayerNear(near, obj->ends[6], 0x6400);
+        if (near) {
+            Vec3 angle;
+
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            for (i = 0; i < 2; i++) {
+                func_80136C48(obj, &obj->ports[(nextRandom() >> 0x10) * 0xC >> 0x10], (Obj8_4 *) &angle, 1);
+            }
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                playSoundAtB(&obj->motion.pos, 2, 0);
+            }
+        }
+        checkPlayerNear(near, obj->ends[7], 0x6400);
+        if (near) {
+            Vec3 angle;
+
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            port = ((s32) ((nextRandom() >> 0x10) * 0xE) >> 0x10) + 12;
+            func_80136C48(obj, &obj->ports[port], (Obj8_4 *) &angle, 1);
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                playSoundAtB(&obj->motion.pos, 2, 0);
+            }
+        }
+        checkPlayerNear(near, obj->ends[4], 0x6400);
+        if (near) {
+            if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->cores[1].broken == 0) {
+                obj->cores[1].state = 1;
+                obj->cores[1].timer = 0;
+            }
+            if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->cores[2].broken == 0) {
+                obj->cores[2].state = 1;
+                obj->cores[2].timer = 0;
+            }
+            if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->leftArm.broken == 0) {
+                obj->leftArm.state = 1;
+                obj->leftArm.timer = 0;
+            }
+            if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->rightArm.broken == 0) {
+                obj->rightArm.state = 1;
+                obj->rightArm.timer = 0;
+            }
+        }
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8013333C);
 
