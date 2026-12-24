@@ -753,13 +753,18 @@ extern Vec3 D_80120E1C;
 void func_80065954();
 void func_80079BD0();
 typedef struct {
+    /* 0x00 */ s32 color[5];
+    /* 0x14 */ Vec3 end;
+    /* 0x20 */ Motion aim;
+} S8Beam; /* size 0x44 */
+typedef struct {
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Glow glow;
     /* 0x02C */ Lock lock;
     /* 0x06C */ u8 node[0x10];
     /* 0x07C */ Motion motion;
     /* 0x0A0 */ Motion spin;
-    /* 0x0C4 */ u8 beam[0x44];
+    /* 0x0C4 */ S8Beam beam;
     /* 0x108 */ s32 delay;
     /* 0x10C */ s32 mode;
     /* 0x110 */ s32 unk110;
@@ -771,7 +776,6 @@ typedef struct {
     /* 0x138 */ void *owner;
 } S8Turret;
 void *func_801336EC(void *arg0, Vec3 *pos, void *owner);
-void func_80133AA4();
 void func_8005C090();
 typedef struct {
     /* 0x000 */ ModelAnim anim;
@@ -860,5 +864,7 @@ extern u8 D_80120904[];
 void func_801305D0(S8Gunship *obj);
 void func_80079E34();
 void func_80131EFC(S8Carrier *obj);
+void func_80133AA4(S8Turret *obj);
+void func_80134D44();
 
 #endif /* S8_H */

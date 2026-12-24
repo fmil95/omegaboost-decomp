@@ -2557,7 +2557,7 @@ void *func_801336EC(void *arg0, Vec3 *pos, void *owner) {
     obj->spin.pos.x = 0;
     obj->spin.pos.y = 0;
     obj->spin.pos.z = 0;
-    func_8005C090(obj->beam, 0x3A000000, 0x3A000080);
+    func_8005C090(&obj->beam, 0x3A000000, 0x3A000080);
     obj->delay = 0xA;
     obj->health = 0x64;
     obj->owner = owner;
@@ -2595,7 +2595,156 @@ void *func_801336EC(void *arg0, Vec3 *pos, void *owner) {
     return obj;
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80133AA4);
+static __inline__ void unlockTurret(S8Turret *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= damage;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+static __inline__ void linkTurretGlow(S8Turret *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkTurretLock(S8Turret *obj) {
+    Lock *lock = &obj->lock;
+    s32 time;
+
+    obj->lock.unk1 = 0;
+    if (!(obj->lock.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->lock.unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+            ((Obj18 *) list->unk4)->unk14 -= obj->lock.unk24;
+            obj->lock.unk24 = 0;
+            obj->lock.unk2C = 0;
+        }
+        time = lock->unk2C;
+        if (time > 0) {
+            lock->unk2C = time - 1;
+        }
+    }
+}
+
+static __inline__ void addTurretBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ s32 randomTwist(void) {
+    return (s32) (nextRandom() >> 0x10) * 0xFCD - 0x7E6B74F;
+}
+
+static __inline__ s32 randomSway(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x195 - 0xCA4587;
+}
+
+static __inline__ void moveBeam(S8Turret *obj, s32 factor) {
+    Vec3 drag;
+
+    obj->beam.aim.speed.x += obj->beam.aim.accel.x;
+    obj->beam.aim.speed.y += obj->beam.aim.accel.y;
+    obj->beam.aim.speed.z += obj->beam.aim.accel.z;
+    drag.x = scaleFixed(obj->beam.aim.speed.x, factor);
+    drag.y = scaleFixed(obj->beam.aim.speed.y, factor);
+    drag.z = scaleFixed(obj->beam.aim.speed.z, factor);
+    obj->beam.aim.speed.x -= drag.x;
+    obj->beam.aim.speed.y -= drag.y;
+    obj->beam.aim.speed.z -= drag.z;
+    obj->beam.aim.pos.x += obj->beam.aim.speed.x;
+    obj->beam.aim.pos.y += obj->beam.aim.speed.y;
+    obj->beam.aim.pos.z += obj->beam.aim.speed.z;
+    obj->beam.aim.accel.x = 0;
+    obj->beam.aim.accel.y = 0;
+    obj->beam.aim.accel.z = 0;
+}
+
+void func_80133AA4(S8Turret *obj) {
+    Vec3 *angle;
+
+    switch (obj->mode) {
+    case 0:
+        func_801359B0(obj);
+        break;
+    case 1:
+        func_80134138(obj);
+        break;
+    case 2:
+        func_801347C0(obj);
+        break;
+    case 3:
+        func_80134D44(obj);
+        break;
+    }
+    if (TASK(obj)->update == 0) {
+        return;
+    }
+    if ((u8) obj->glow.unk1 == 2) {
+        func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
+        playSoundCycleB(&obj->motion.pos, 1, 4);
+        obj->health -= obj->glow.unk6;
+        if (obj->health <= 0) {
+            Lock *bonus = &obj->lock;
+
+            if (obj->lock.unk30 > 0) {
+                addTurretBonus(bonus);
+            }
+        }
+    }
+    switch ((u8) obj->lock.unk1) {
+    case 7:
+    case 8:
+        obj->spin.accel.y += randomTwist();
+        playSoundCycleB(&obj->motion.pos, 2, 3);
+        func_80064F04((s32) obj, &obj->motion.pos, (s32) D_8001567C, 0x1A);
+        obj->health -= obj->lock.damage;
+        break;
+    }
+    if (obj->health <= 0) {
+        func_80064F04((s32) obj, &obj->motion.pos, (s32) D_80015A24, 0x34);
+        func_8005ECA4((s32) obj, obj, &obj->motion.pos, &obj->spin.pos, 0x3C);
+        unlockTurret(obj);
+        countKill();
+        D_8009C048.unk0 += 0x320;
+        killTask(obj);
+        return;
+    }
+    angle = &obj->spin.pos;
+    func_8007897C(&obj->beam.end, 0x400, obj->spin.pos.x, obj->spin.pos.y);
+    obj->beam.end.x += obj->motion.pos.x;
+    obj->beam.end.y += obj->motion.pos.y;
+    obj->beam.end.z += obj->motion.pos.z;
+    obj->beam.aim.accel.x += getTurn(0, obj->beam.aim.pos.x, 0x28);
+    obj->beam.aim.accel.y += getTurn(angle->y, obj->beam.aim.pos.y, 0x28);
+    obj->beam.aim.accel.x += randomSway();
+    obj->beam.aim.accel.y += randomSway();
+    moveBeam(obj, 0x28);
+    if (obj->delay > 0) {
+        obj->delay--;
+    }
+    if (obj->mode != 0) {
+        linkTurretGlow(obj);
+        linkTurretLock(obj);
+    }
+}
 
 static __inline__ void playLanderAnim(S8Lander *obj) {
     if (obj->anim.frame < obj->anim.end - obj->anim.model->stride) {
