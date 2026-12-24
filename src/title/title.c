@@ -503,7 +503,137 @@ void func_801254CC(TitleSave *obj, s32 x, s32 y, s32 color) {
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_80125830);
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80125F28);
+static __inline__ s32 toStageIndex(s32 stage) {
+    if (stage >= 3 && stage < 0x18) {
+        return stage - 3;
+    }
+    return -1;
+}
+
+static __inline__ u8 **getStageWord(u8 **words) {
+    return &words[D_800A7D90.stage];
+}
+
+static __inline__ void drawReplayName(s32 *item) {
+    if (*item == 8 && D_800A7D90.stage == 5) {
+        s32 stage = D_80120360[8].stage - 3;
+
+        func_8003CAE0(D_80120820, D_80097E48[stage][5]);
+    } else {
+        u8 **names = D_80097E48[D_80120360[*item].stage - 3];
+
+        func_8003CAE0(D_80120824, names[D_800A7D90.stage], *getStageWord(D_80096C8C));
+    }
+}
+
+
+static __inline__ s32 getStageFlag(s32 stage) {
+    if (stage < 0 || stage >= 0x14) {
+        return 0;
+    }
+    return D_800A7E20.stageFlags[stage];
+}
+
+static __inline__ s32 getRankFlag(s32 rank) {
+    if (rank < 0 || rank >= 0x14) {
+        return 0;
+    }
+    return D_800A7E20.rankFlags[rank];
+}
+
+static __inline__ s32 isReplayOpen(TitleReplay *replay) {
+    s32 stage = toStageIndex(replay->stage);
+    s32 rank = replay->rank;
+    s32 rankFlag;
+
+    if (stage < 6 && rank < 9) {
+        return 1;
+    }
+    if (getStageFlag(stage)) {
+        rankFlag = getRankFlag(rank);
+        if (rankFlag) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static __inline__ void drawReplayTime(TitleReplay *replay) {
+    s32 minutes = replay->time / 1800;
+    s32 seconds = replay->time % 1800 / 30;
+
+    sprintf(D_801387B0, D_80120834, *getStageWord(D_80096F2C), minutes, seconds, func_800561F0(replay->unk4));
+    func_8003CED8(D_801387B0);
+}
+
+static __inline__ void drawReplay(s32 *item, s32 scroll) {
+    s32 y = *item * 19 + scroll;
+
+    if (y >= 0x4B) {
+        if (y < 0xBC) {
+            if (D_800A7D90.unk4[3] == *item) {
+                func_8003D22C(2, 0);
+                func_8003D2EC(0x48C9);
+                func_8003D194(0x3C, 0x32);
+                drawReplayName(item);
+            }
+            func_80074C74();
+            func_8003D22C(1, 0);
+            func_8003D2EC(D_800A7D90.unk4[3] == *item ? 0x48C9 : 0x2073);
+            func_8003D194(0xA0, *item * 19 + scroll + 2);
+            drawReplayName(item);
+            func_80074CFC(0, 0x5E, 0x140, 0x5E);
+            func_8003D22C(0, 0);
+            func_8003D2EC(0x808080);
+            func_8003D194(0x12C - (strlen(D_80096C38[D_800A7D90.stage]) + 2) * 8, *item * 19 + scroll + 7);
+            func_8003CAE0(D_8012082C, *getStageWord(D_80096C38), func_800561D8(D_80120360[*item].rank));
+            func_8003D22C(0, 0);
+            func_8003D194(0x44, *item * 19 + scroll + 7);
+            if (isReplayOpen(&D_80120360[*item])) {
+                func_8003D2EC(0x808080);
+                func_8003CAE0(D_80096FF0[D_800A7D90.stage]);
+            } else {
+                func_8003D2EC(0x404040);
+                func_8003CAE0(D_80097044[D_800A7D90.stage]);
+            }
+            func_80074CFC(0, 0x84, 0x140, 0x12);
+            if (D_800A7D90.unk4[3] == *item) {
+                func_8003D22C(0, 0);
+                func_8003D2EC(0x808080);
+                func_8003D194(0x78, 0x51);
+                drawReplayTime(&D_80120360[*item]);
+            }
+        }
+    }
+}
+
+void func_80125F28(TitleReplayList *list) {
+    s32 i;
+
+    func_8003D3B8();
+    func_8003D22C(0, 0);
+    func_8003D194(0xBE, 0x3E);
+    func_8003D2EC(0x808080);
+    func_8003CAE0(D_80097220[D_800A7D90.stage]);
+    for (i = 0; i < 0x13; i++) {
+        drawReplay(&list->items[i], list->scroll);
+    }
+    func_8003D410();
+    func_8012F4CC(0x64, 0x7D, list->scroll < list->scrollEnd ? 0x48C9 : 0x2073, 0);
+    func_8012F4CC(0x64, 0x9D, list->scroll > list->scrollEnd ? 0x48C9 : 0x2073, 1);
+    func_8012F8D0(3);
+    func_8012F974(1);
+    func_8012F974(2);
+    func_8012F974(7);
+    func_8012F6B0(0);
+    func_8012F7B0(0x14, 0xBC, 0x118, 0x48C9);
+    func_8012F7B0(0x3C, 0x4A, 0xF0, 0x48C9);
+    func_8012F7B0(0x3C, 0x5D, 0xF0, 0x48C9);
+    for (i = 0; i < 4; i++) {
+        func_8012F7B0(0x3C, 0x70 + i * 0x13, 0xF0, 0x2073);
+    }
+    func_8012F340();
+}
 
 void func_801265B0(TitleObj_801265B0 *arg0) {
     s32 y;

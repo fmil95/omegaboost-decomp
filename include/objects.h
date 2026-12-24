@@ -510,7 +510,9 @@ typedef struct {
 } Obj50; /* size 0x50? */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x30];
+    /* 0x00 */ u8 stageFlags[0x14];
+    /* 0x14 */ u8 rankFlags[0x14];
+    /* 0x28 */ u8 pad28[0x8];
     /* 0x30 */ s32 unk30;
     /* 0x34 */ s32 unk34;
     /* 0x38 */ s32 unk38;

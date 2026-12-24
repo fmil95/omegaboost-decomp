@@ -646,7 +646,6 @@ void func_80123D10();
 void func_801245F8(TitleBody_801245F8 *arg0);
 void func_80125490(void *arg0);
 void func_80125830();
-void func_80125F28();
 void func_801265B0(TitleObj_801265B0 *arg0);
 void func_80126608(s32 *arg0, s32 arg1);
 void func_80126610();
@@ -995,14 +994,9 @@ void func_8012CB0C(TitleSettings *menu);
 typedef struct {
     /* 0x0 */ s32 selected;
 } TitleStageMenu;
-extern u8 *D_80096C38[];
-extern u8 *D_80096C8C[];
 extern u8 *D_800971CC[];
 extern u8 *D_800971E8[];
 extern u8 *D_80097204[];
-extern u8 *D_80097220[];
-extern u8 *D_80096FF0[];
-extern u8 *D_80097044[];
 extern u8 *D_8009723C[];
 extern u8 *D_80097258[];
 extern u8 *D_800978E8[];
@@ -1010,5 +1004,36 @@ extern u8 D_801208C8[];
 extern u8 D_801387D8[];
 s32 func_800561F0(s32 arg0);
 void func_80126D5C(TitleStageMenu *menu);
+/* one line of the list of replays */
+typedef struct {
+    /* 0x00 */ s32 stage;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u8 pad8[0x28];
+    /* 0x30 */ s32 rank;
+    /* 0x34 */ u8 pad34[0x8];
+    /* 0x3C */ s32 time;
+} TitleReplay; /* size 0x40 */
+/* list that scrolls between two lines of the screen */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 scroll;
+    /* 0x0C */ s32 scrollEnd;
+    /* 0x10 */ s32 items[0x13];
+} TitleReplayList;
+extern TitleReplay D_80120360[0x13];
+extern u8 *D_80096C38[];
+extern u8 *D_80096C8C[];
+extern u8 *D_80096FF0[];
+extern u8 *D_80097044[];
+extern u8 *D_80097220[];
+extern u8 D_80120820[];
+extern u8 D_80120824[];
+extern u8 D_8012082C[];
+extern u8 D_80120834[];
+extern u8 D_801387B0[];
+void func_80125F28(TitleReplayList *list);
+void func_80074C74();
+void func_80074CFC();
 
 #endif /* TITLE_H */
