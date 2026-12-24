@@ -117,14 +117,18 @@ typedef struct {
     /* 0x00 */ ModelAnim anim;
     /* 0x10 */ Motion motion;
     /* 0x34 */ Motion spin;
-    /* 0x58 */ u8 pad58[0x20];
-    /* 0x78 */ u8 node[0x2C];
+    /* 0x58 */ Matrix matrix;
+    /* 0x78 */ u8 node[0x10];
+    /* 0x88 */ Glow glow;
     /* 0xA4 */ Lock lock;
-    /* 0xE4 */ u8 padE4[0x14];
+    /* 0xE4 */ Vec3 core;
+    /* 0xF0 */ s32 health;
+    /* 0xF4 */ s32 mode;
     /* 0xF8 */ s32 step;
     /* 0xFC */ s32 unkFC;
     /* 0x100 */ s32 unk100;
-} U4Crawler;
+    /* 0x104 */ s32 unk104;
+} U4Crawler; /* size 0x108 */
 void func_801219F8(U4Crawler *obj);
 extern s32 D_80127020;
 typedef struct {
@@ -184,5 +188,6 @@ extern SVECTOR D_80120904[][8];
 extern BurstUv D_80120F08[];
 void func_80125ADC(void *arg0);
 void func_80124C78(U4Worm *obj);
+void func_801213DC(void *arg0);
 
 #endif /* U4_H */

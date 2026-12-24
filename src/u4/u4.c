@@ -34,7 +34,94 @@ void func_8012137C(void) {
     setMainTask(func_80121198);
 }
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_801213DC);
+//C
+static __inline__ void initCrawlerGlow(U4Crawler *obj, void *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void initCrawlerLock(U4Crawler *obj, void *pos, s32 size) {
+    obj->lock.type = 4;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 = 0;
+    obj->lock.unk3 = 0;
+    obj->lock.unkC = 0;
+    obj->lock.pos = pos;
+    obj->lock.size = size;
+    obj->lock.unk18 = -0x424;
+    obj->lock.unk1C = 1;
+    obj->lock.owner = obj;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk38 = 1;
+    obj->lock.unk3C = 1;
+}
+
+void func_801213DC(void *arg0) {
+    MainTask *task;
+    U4Crawler *obj = func_8007A198(arg0, sizeof(U4Crawler), func_80121624, func_80122664, 0);
+
+    func_8006730C(&obj->anim, D_8009C03C + 0x13B0);
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->spin.pos.y = D_8009C064->unk90 + 0x80000000;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0;
+    obj->motion.pos.x = (((nextRandom() >> 0x10) * 3) >> 4) - 0x1800;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0x8000;
+    obj->motion.pos.x += D_8009C064->unk34;
+    obj->motion.pos.y += D_8009C064->unk38;
+    obj->motion.pos.z += D_8009C064->unk3C;
+    obj->matrix.m[0] = 0x1000;
+    obj->matrix.m[1] = 0;
+    obj->matrix.m[2] = 0x1000;
+    obj->matrix.m[3] = 0;
+    obj->matrix.m[4] = 0x1000;
+    obj->matrix.t[0] = 0;
+    obj->matrix.t[1] = 0;
+    obj->matrix.t[2] = 0;
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x800);
+    initCrawlerGlow(obj, &obj->core, 0x400, 5);
+    initCrawlerLock(obj, &obj->core, 0x7000);
+    obj->core.x = obj->motion.pos.x;
+    obj->core.y = obj->motion.pos.y;
+    obj->core.z = obj->motion.pos.z;
+    obj->health = 0x28;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->unkFC = 0;
+    obj->unk100 = 0;
+    obj->unk104 = 0;
+    task = &D_800A7940;
+    task->unkA++;
+    D_80127020++;
+}
 
 void func_80121624(U4Obj_80121624_2 *arg0) {
     U4Obj_80121624 *box2;
