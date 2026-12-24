@@ -3540,7 +3540,83 @@ void func_80137F28(S10Core *obj) {
     obj->unk4AC += 0x2222222;
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_801386E4);
+static __inline__ void emptyGauge(Obj24_2 *g) {
+    if (g != NULL) {
+        g->unk20 = 2;
+        g->unk0 = 0;
+    }
+}
+
+static __inline__ void clearFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 0;
+}
+
+static __inline__ s32 randomLock(void) {
+    return (s32) ((nextRandom() >> 0x10) * 7) >> 15;
+}
+
+void func_801386E4(S10Core *obj) {
+    switch (obj->unk4F0) {
+    case 0:
+        emptyGauge(D_8009C054);
+        countKill();
+        D_8009C048.unk0 += 0x4E20;
+        obj->unk4F0++;
+        obj->unk4F4 = 0x78;
+    case 1:
+        pullCore(obj, -0x2000);
+        obj->spin.accel.x += 0x205D0;
+        obj->spin.accel.y += 0x205D0;
+        obj->spin.accel.z += 0x205D0;
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            s32 index = randomLock();
+
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            func_80064F04((s32) obj, &obj->points[index], (s32) D_8001567C, 0x1A);
+            func_8005C0A4(obj, &obj->points[index], D_80123CE8);
+        }
+        obj->color[0].accel += pullBack(obj->color[0].value, 4);
+        obj->color[1].accel += fadeTo(0x800, obj->color[1].value, 4);
+        obj->color[2].accel += fadeTo(0x800, obj->color[2].value, 4);
+        if (--obj->unk4F4 < 0) {
+            obj->unk4F4 = 0x96;
+            obj->unk4F0++;
+            clearFlag0();
+        }
+        break;
+    case 2:
+        obj->spin.accel.x += 0x28744E;
+        obj->spin.accel.y += 0x28744E;
+        obj->spin.accel.z += 0x28744E;
+        obj->color[0].accel += fadeTo(0x1000, obj->color[0].value, 4);
+        obj->color[1].accel += pullBack(obj->color[1].value, 4);
+        obj->color[2].accel += pullBack(obj->color[2].value, 4);
+        obj->motion.accel.z -= 0x8E38E;
+        if (--obj->unk4F4 < 0) {
+            obj->unk4F4 = 0x3C;
+            obj->unk4F0++;
+            func_8003B7D8(obj->node);
+            obj->visible = 0;
+        }
+        break;
+    case 3:
+        if (--obj->unk4F4 < 0) {
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    updateMotion(&obj->motion, 0x199);
+    {
+        s32 scroll = D_8009C030->unk4C;
+
+        obj->motion.pos.z += scroll;
+    }
+    updateSpin(&obj->spin, 0x199);
+}
 
 void func_80138D8C(S10FlareRing *obj) {
     s32 tpage = getTPage(0, 1, 0x140, 0x100);
