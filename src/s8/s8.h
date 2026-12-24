@@ -791,7 +791,6 @@ void func_801305D0(S8Gunship *obj);
 void func_80079E34();
 void func_80131EFC(S8Carrier *obj);
 void func_80133AA4(S8Turret *obj);
-void func_80134D44();
 void func_8012DB34(S8Tank *obj);
 void func_8012BB7C(S8Tank *obj);
 extern u8 D_80122700[];
@@ -869,5 +868,6 @@ void func_80131560(S8Carrier *obj);
 void func_801309C4();
 extern u8 D_80122834[];
 void func_8012FBD8(S8Gunship *obj);
+void func_80134D44(S8Walker *obj);
 
 #endif /* S8_H */

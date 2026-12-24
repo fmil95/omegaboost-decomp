@@ -4479,7 +4479,56 @@ void func_801347C0(S8Walker *obj) {
     obj->motion.speed.y = 0;
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80134D44);
+void func_80134D44(S8Walker *obj) {
+    Vec3 angle;
+    Vec3 dir;
+
+    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 0x20);
+    obj->timer--;
+    switch (obj->step) {
+    case 0:
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x3C;
+        obj->step++;
+        /* fallthrough */
+    case 1:
+        if (((nextRandom() >> 0x10) & 0x1F) == 0) {
+            angle.y = obj->spin.pos.y;
+            if (D_800A7C34 != 0) {
+                func_8007897C(&dir, 0x355555, angle.x, angle.y);
+            } else {
+                func_8007897C(&dir, 0x1AAAAA, angle.x, angle.y);
+            }
+            func_80136874(obj, &obj->motion.pos, &dir);
+            playSoundAt(&obj->motion.pos, 0, 2);
+            playSoundAtB(&obj->motion.pos, 2, 0);
+            obj->unk108 = 6;
+        }
+        if (obj->timer < 0) {
+            obj->mode = 2;
+            obj->step = 0;
+        }
+        break;
+    }
+    func_8007897C(&dir, 0x16C1, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    if (!isWalkerNear(obj, 0x10000)) {
+        func_8003B7D8(&obj->node);
+        TASK(obj)->update = 0;
+        return;
+    }
+    stepAnim(&obj->anim);
+    if (obj->anim.frame == obj->anim.start + 0x48 || obj->anim.frame == obj->anim.start + 0x10E) {
+        playSoundAt(&obj->motion.pos, 0, 1);
+    }
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x14);
+    updateMotion(&obj->motion, 0xCC);
+    updateSpin(&obj->spin, 0x333);
+    obj->motion.pos.y -= obj->motion.speed.y >> 12;
+    obj->motion.speed.y = 0;
+}
 
 static __inline__ void getAim(SVec4 *out, s32 length, s32 rx, s32 ry) {
     func_8007A030(out, length, rx, ry);
