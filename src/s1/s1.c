@@ -355,6 +355,36 @@ void func_80123438(void *arg0, Vec3 *target, s32 index) {
     obj->unk98C = 0;
 }
 
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0) {
+            if (--lock->unk28 < 0) {
+                ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
+                lock->unk24 = 0;
+                lock->unk2C = 0;
+            }
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void linkBox(Glow *box) {
+    Obj20 *list = &D_800A7EF8;
+
+    box->unk1 = 0;
+    if (!(box->unk2 & 2)) {
+        box->unkC = list->unkC;
+        list->unkC = (s32) box;
+    }
+}
+
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_801237EC);
 
 void func_8012402C(S1Wing *obj) {
@@ -619,36 +649,6 @@ static __inline__ void setGauge(s32 v) {
 static __inline__ void stopVoice(u16 voice) {
     if (voice < 0x18) {
         func_8008BA70(voice);
-    }
-}
-
-static __inline__ void linkLock(Lock *lock) {
-    Obj20 *list = &D_800A7EF8;
-
-    lock->unk1 = 0;
-    if (!(lock->unk2 & 2)) {
-        lock->unkC = list->unk1C;
-        list->unk1C = (s32) lock;
-        if (lock->unk24 > 0 && lock->unk30 <= 0) {
-            if (--lock->unk28 < 0) {
-                ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
-                lock->unk24 = 0;
-                lock->unk2C = 0;
-            }
-        }
-        if (lock->unk2C > 0) {
-            lock->unk2C--;
-        }
-    }
-}
-
-static __inline__ void linkBox(Glow *box) {
-    Obj20 *list = &D_800A7EF8;
-
-    box->unk1 = 0;
-    if (!(box->unk2 & 2)) {
-        box->unkC = list->unkC;
-        list->unkC = (s32) box;
     }
 }
 
