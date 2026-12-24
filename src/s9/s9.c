@@ -3355,7 +3355,49 @@ void func_801365D8(S9SlotMark *obj) {
     func_8004CE44(&obj->set);
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 5 instructions are in another order or use other registers */
+/* loads one component of the IR vector */
+#define gte_ldIR1(r0) __asm__ volatile("lwc2 $9, 0(%0)" : : "r"(r0))
+#define gte_ldIR2(r0) __asm__ volatile("lwc2 $10, 0(%0)" : : "r"(r0))
+#define gte_ldIR3(r0) __asm__ volatile("mtc2 %0, $11" : : "r"(r0))
+
+static __inline__ s32 isOutside(Vec3 *pos, s32 radius) {
+    s32 range = 0x7800 - radius;
+    s32 out = 0;
+
+    gte_ldIR1(&pos->x);
+    gte_ldIR2(&pos->z);
+    gte_ldIR3(range);
+    gte_sqr12();
+    if (readMac1() + readMac2() > readMac3()) {
+        out = 1;
+    }
+    return out;
+}
+
+static __inline__ s32 isGone(S9Mover *obj, Vec3 *pos, s32 radius) {
+    s32 hit = 0;
+
+    if (obj->motion.pos.y + obj->radius > D_8009C030->unk58 || obj->motion.pos.y - obj->radius < D_8009C030->unk54) {
+        hit = 1;
+    } else if (isOutside(pos, radius)) {
+        hit = 1;
+    }
+    return hit;
+}
+
+s32 func_80136608(S9Mover *obj) {
+    s32 hit = isGone(obj, &obj->motion.pos, obj->radius);
+
+    if (hit) {
+        func_800739AC(obj, &obj->motion.pos, &obj->push, (s32) D_80124510);
+    }
+    return hit;
+}
+#else
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80136608);
+#endif
 
 static __inline__ void setViewRange(s32 a, s32 b, s32 c) {
     GameState *view = D_8009C030;

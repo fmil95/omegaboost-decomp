@@ -495,7 +495,6 @@ void func_80134A0C(void *arg0);
 void func_80134A2C(void);
 void func_80134A4C(void *arg0);
 void func_80134A6C(void *arg0);
-s32 func_80136608(void *arg0);
 void func_801366CC(void *arg0);
 extern void func_80136B34();
 void func_801374A4(void *arg0);
@@ -866,5 +865,14 @@ void func_801312E8(S9Gunship *obj);
 void func_80133510(S9Gunship *obj);
 void func_80129204(NodeTrail *trail);
 void func_80128610(NodeTrail *trail, Vec3 *from);
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Vec3 push;
+    /* 0x30 */ u8 pad30[0x14];
+    /* 0x44 */ s32 radius;
+} S9Mover;
+s32 func_80136608(S9Mover *obj);
+extern u8 D_80124510[];
+s32 func_80136608(S9Mover *obj);
 
 #endif /* S9_H */
