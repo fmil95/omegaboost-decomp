@@ -1258,7 +1258,7 @@ void func_8012A0E4(S9Pod *obj) {
     switch (obj->step) {
     case 0:
         obj->step = 1;
-        obj->moving = 1;
+        obj->trail.unk250 = 1;
     case 1:
         podTo(obj, obj->target, 0x28);
         podTurn(obj, obj->aim, 4);
@@ -1462,7 +1462,7 @@ void func_8012BE88(S9Arm *obj) {
     switch (obj->step) {
     case 0:
         obj->step = 1;
-        obj->moving = 1;
+        obj->trail.unk250 = 1;
     case 1:
         armTo(obj, obj->target, 0x28);
         armTurn(obj, obj->aim, 4);

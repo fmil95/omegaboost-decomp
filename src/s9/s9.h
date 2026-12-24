@@ -591,20 +591,32 @@ typedef struct {
     /* 0x00 */ u8 pad0[0x6C];
     /* 0x6C */ Lock lock;
 } S9Lockable;
+/* entry of the list of targets of the main program */
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s16 unk8;
+    /* 0xA */ s16 unkA;
+    /* 0xC */ s32 unkC;
+} S9Node; /* size 0x10 */
+
 typedef struct {
     /* 0x000 */ s32 unk0;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Vec3 *target;
     /* 0x02C */ Motion spin;
     /* 0x050 */ Vec3 *aim;
-    /* 0x054 */ u8 pad54[0x6C];
+    /* 0x054 */ u8 pad54[0x5C];
+    /* 0x0B0 */ S9Node node;
     /* 0x0C0 */ s32 model;
     /* 0x0C4 */ s32 mode;
     /* 0x0C8 */ s32 step;
-    /* 0x0CC */ u8 padCC[0x14];
+    /* 0x0CC */ s32 timer;
+    /* 0x0D0 */ s32 unkD0;
+    /* 0x0D4 */ s32 delay;
+    /* 0x0D8 */ u8 padD8[0x8];
     /* 0x0E0 */ s32 part;
-    /* 0x0E4 */ u8 padE4[0x250];
-    /* 0x334 */ s32 moving;
+    /* 0x0E4 */ NodeTrail trail;
 } S9Pod;
 void func_8012A0E4(S9Pod *obj);
 typedef struct {
@@ -613,12 +625,15 @@ typedef struct {
     /* 0x028 */ Vec3 *target;
     /* 0x02C */ Motion spin;
     /* 0x050 */ Vec3 *aim;
-    /* 0x054 */ u8 pad54[0x6C];
+    /* 0x054 */ u8 pad54[0x5C];
+    /* 0x0B0 */ S9Node node;
     /* 0x0C0 */ s32 model;
     /* 0x0C4 */ s32 mode;
     /* 0x0C8 */ s32 step;
-    /* 0x0CC */ u8 padCC[0x25C];
-    /* 0x328 */ s32 moving;
+    /* 0x0CC */ s32 timer;
+    /* 0x0D0 */ s32 unkD0;
+    /* 0x0D4 */ s32 delay;
+    /* 0x0D8 */ NodeTrail trail;
     /* 0x32C */ s32 part;
 } S9Arm;
 void func_8012BE88(S9Arm *obj);
