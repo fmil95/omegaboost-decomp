@@ -532,7 +532,37 @@ INCLUDE_ASM("asm/u4/nonmatchings/u4", func_801242C8);
 
 INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80124C78);
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80125434);
+static __inline__ void drawLink(U4Link *link) {
+    if (link->tip.y < 0) {
+        return;
+    }
+    pushTranslateFar(&link->pos);
+    if (isOutOfView(0x1000)) {
+        popMatrix();
+        return;
+    }
+    rotateMatrix(&link->spin.pos);
+    func_80068FEC(link->model);
+    popMatrix();
+}
+
+void func_80125434(U4Worm *obj) {
+    s32 i;
+
+    if (obj->unkB8 != 0) {
+        if (obj->motion.pos.y >= 0) {
+            pushTranslateFar(&obj->motion.pos);
+            if (!isOutOfView(0x1000)) {
+                rotateMatrix(&obj->spin.pos);
+                func_800668F4(&obj->anim);
+            }
+            popMatrix();
+        }
+        for (i = 0; i < 7; i++) {
+            drawLink(&obj->links[i]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80125ADC);
 

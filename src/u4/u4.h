@@ -174,10 +174,11 @@ typedef struct {
 } U4Worm;
 void func_801229CC(void *arg0);
 void func_80122CE8();
-void func_80125434();
 extern U4Worm *D_80127024;
 extern StarColors D_80121064;
 
 void func_80126644(U4Body_80126534 *field);
+void func_800668F4();
+void func_80125434(U4Worm *obj);
 
 #endif /* U4_H */
