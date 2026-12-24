@@ -2429,26 +2429,139 @@ void func_8012C9B0(S10Warship *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012D338);
-
-static __inline__ void levelShip(S10Warship *obj, s32 factor) {
-    obj->motion.accel.x += pullBack(obj->motion.pos.x, 0x28);
-    obj->motion.accel.y += pullBack(obj->motion.pos.y, 0x28);
-    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, factor);
-    obj->spin.accel.y += getTurn(0, obj->spin.pos.y, factor);
-}
-
 static __inline__ s32 randomVent(void) {
     return (s32) ((nextRandom() >> 0x10) * 5) >> 16;
 }
 
 static __inline__ void fireVent(S10Warship *obj, Vec3 *point, void *def) {
     Vec3 dir;
+
     dir.x = point->x - obj->motion.pos.x;
     dir.y = point->y - obj->motion.pos.y;
     dir.z = point->z - obj->motion.pos.z;
     func_80050244(obj, &obj->motion.pos, &dir, def);
 }
+
+static __inline__ Vec3 *getPos(Motion *m) {
+    return &m->pos;
+}
+
+static __inline__ void levelShip(S10Warship *obj, s32 factor) {
+    obj->motion.accel.x += pullBack(getPos(&obj->motion)->x, 0x28);
+    obj->motion.accel.y += pullBack(getPos(&obj->motion)->y, 0x28);
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, factor);
+    obj->spin.accel.y += getTurn(0, obj->spin.pos.y, factor);
+}
+
+static __inline__ void playTriple(s32 kind, s16 id) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return;
+    }
+    func_8008B910(snd->bank, kind, id);
+    if (snd->disabled != 0) {
+        return;
+    }
+    func_8008B910(snd->bank, kind, id);
+    if (snd->disabled != 0) {
+        return;
+    }
+    func_8008B910(snd->bank, kind, id);
+}
+
+void func_8012D338(S10Warship *obj) {
+    s32 i;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x1E;
+        obj->unk470 = -0x6000;
+        obj->step++;
+        obj->unk454 = ((s32) ((nextRandom() >> 0x10) * 15) >> 13) + 0xF0;
+    case 1:
+        rewindAnim(&obj->anim);
+        if (--obj->timer < 0) {
+            if (tossCoin()) {
+                obj->step++;
+            } else {
+                obj->step += 2;
+            }
+            obj->timer = 0xF;
+        }
+        break;
+    case 2:
+        obj->spin.accel.z += 0x143A27;
+        rewindAnim(&obj->anim);
+        obj->flare1.x += 0xE38E;
+        fireVent(obj, &obj->points[22 + randomVent()], D_80122424);
+        fireVent(obj, &obj->points[22 + randomVent()], D_80122424);
+        if (--obj->timer < 0) {
+            for (i = 0; i < 5; i++) {
+                func_80125FD8(obj, &obj->points[22 + i]);
+            }
+            playTriple(1, 0);
+            if (tossCoin()) {
+                obj->step++;
+            }
+            if (D_800A7C34 != 0) {
+                obj->timer = 0x16;
+            } else {
+                obj->timer = 0x1E;
+            }
+        }
+        break;
+    case 3:
+        obj->flare2.x += 0x1C71C;
+        rewindAnim(&obj->anim);
+        if (--obj->timer < 0) {
+            playTriple(1, 1);
+            func_80125EC4(obj, obj->points);
+            if (tossCoin()) {
+                obj->step--;
+            }
+            if (D_800A7C34 != 0) {
+                obj->timer = 0x16;
+            } else {
+                obj->timer = 0x1E;
+            }
+        }
+        break;
+    case 4:
+        obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x14);
+        advanceAnim(&obj->anim);
+        if (--obj->timer < 0) {
+            obj->mode = 5;
+            obj->step = 0;
+        }
+        break;
+    }
+    if (obj->unk454 > 0) {
+        obj->unk454--;
+        if (obj->unk454 <= 0) {
+            obj->step = 4;
+            obj->timer = 0x3C;
+            obj->unk470 = -0x2000;
+            playSoundAt(&obj->motion.pos, 1, 2);
+        }
+    }
+    followShip(obj, 0x14, 0x10);
+    levelShip(obj, 0x51);
+    if (isBeyond(&obj->flare1, 0x400)) {
+        obj->flare1.z = 0x400;
+        obj->flare1.y = 0;
+        obj->flare1.x = 0;
+    }
+    updateMotion(&obj->motion, 0x199);
+    {
+        s32 scroll = D_8009C030->unk4C;
+
+        obj->motion.pos.z += scroll;
+    }
+    updateSpin(&obj->spin, 0x199);
+}
+
+RODATA("asm/s10/data", rodata_2444);
 
 static __inline__ void showVentGlow(Glow *glow) {
     Obj20 *list = &D_800A7EF8;
