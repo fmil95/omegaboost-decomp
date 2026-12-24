@@ -3672,7 +3672,116 @@ void func_80136A74(S6Carrier *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80137424);
+static __inline__ void addTurnX(Vec3 *turn, s32 v) {
+    turn->x += v;
+}
+
+static __inline__ void addTurnY(Vec3 *turn, s32 v) {
+    turn->y += v;
+}
+
+static __inline__ void spinParts(S6Carrier *obj) {
+    s32 i;
+
+    for (i = 0; i < 20; i++) {
+        addTurnX(&obj->parts[i].spin.accel, -0x205D0);
+        addTurnY(&obj->parts[i].spin.accel, 0x3CAE75);
+    }
+}
+
+static __inline__ void fireBeam(S6Carrier *obj, Vec3 *pos, Vec3 *angle, Vec3 *aim) {
+    if (obj->delay <= 0) {
+        if (((nextRandom() >> 0x10) & 7) == 0) {
+            func_800539C8(obj, pos, D_80122200, angle);
+            func_8013A938(obj, pos, aim);
+            playSoundAt(pos, 2, 0);
+            obj->delay = 4;
+        }
+    } else {
+        obj->delay--;
+    }
+}
+
+void func_80137424(S6Carrier *obj) {
+    switch (obj->step) {
+    case 0:
+        obj->step++;
+    case 1:
+        {
+            Vec3 aim;
+            Vec3 push;
+
+            func_80078A9C(&aim, &D_8009C064->unk34, &obj->motion.pos);
+            obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x28);
+            obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x28);
+            func_8007897C(&push, 0x238E3, obj->spin.pos.x, obj->spin.pos.y);
+            obj->motion.accel.x += push.x;
+            obj->motion.accel.y += push.y;
+            obj->motion.accel.z += push.z;
+            updateMotion(&obj->motion, 0xCC);
+            updateSpin(&obj->spin, 0x199);
+        }
+        if (!isCarrierNear(obj, D_8009C064, 0x6000)) {
+            obj->isActive = 1;
+            obj->step++;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 15) >> 0xF) + 30;
+        }
+        break;
+    case 2:
+        {
+            Vec3 aim;
+
+            func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+            obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x51);
+            obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x51);
+            updateMotion(&obj->motion, 0xCC);
+            updateSpin(&obj->spin, 0x199);
+        }
+        spinParts(obj);
+        if (--obj->timer < 0) {
+            obj->timer = 0x78;
+            obj->delay = 0;
+            obj->step++;
+        }
+        break;
+    case 3:
+        {
+            Vec3 aim;
+
+            func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+            obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x51);
+            obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x51);
+            fireBeam(obj, &obj->motion.pos, &obj->spin.pos, &aim);
+            updateMotion(&obj->motion, 0xCC);
+            updateSpin(&obj->spin, 0x199);
+        }
+        spinParts(obj);
+        if (--obj->timer < 0) {
+            obj->timer = 0x3C;
+            obj->isActive = 0;
+            obj->step++;
+        }
+        break;
+    case 4:
+        {
+            Vec3 aim;
+
+            func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+            obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x51);
+            obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x51);
+            updateMotion(&obj->motion, 0xCC);
+            updateSpin(&obj->spin, 0x199);
+        }
+        if (--obj->timer < 0) {
+            obj->mode = 0;
+            obj->step = 0;
+            obj->delay = 0x78;
+        }
+        break;
+    }
+}
+
+RODATA("asm/s6/data", rodata_22AC);
 
 static __inline__ s32 hasParts(S6Carrier *obj) {
     s32 i;
