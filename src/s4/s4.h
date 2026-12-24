@@ -614,7 +614,6 @@ typedef struct {
 } S4LockOn;
 extern u8 D_80120DD8[];
 void func_8012D524(S4Obj_8012D524 *arg0);
-void func_8012DA5C();
 void func_8012E654();
 void func_8012EF18();
 void func_8012F818();
@@ -850,5 +849,6 @@ extern SVECTOR D_80120EDC[][8];
 extern BurstUv D_801214E0[];
 void func_80130204(void *arg0);
 void func_8012C40C(S4Worm *obj);
+void func_8012DA5C(S4Diver *obj);
 
 #endif /* S4_H */

@@ -2186,7 +2186,98 @@ void func_8012D524(S4Obj_8012D524 *arg0) {
 
 RODATA("asm/s4/data", rodata_DF8);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012DA5C);
+#define pushDiver(obj, push, speed) \
+    { \
+        func_8007897C(&push, speed, (obj)->spin.pos.x, (obj)->spin.pos.y); \
+        (obj)->motion.accel.x += push.x; \
+        (obj)->motion.accel.y += push.y; \
+        (obj)->motion.accel.z += push.z; \
+    }
+
+/* turns a part of the way towards the player */
+static __inline__ void turnToPlayer(S4Diver *obj, Obj7F4 *player, s32 factor) {
+    s32 angle = func_8007A858(player->unk34 - obj->motion.pos.x, player->unk3C - obj->motion.pos.z);
+
+    obj->spin.accel.y += getTurn(angle, obj->spin.pos.y, factor);
+}
+
+static __inline__ s32 isDiverNear(S4Diver *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+void func_8012DA5C(S4Diver *obj) {
+    Vec3 push;
+    Vec3 dive;
+    s32 i;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0;
+        obj->life = 0x1E;
+        /* fallthrough */
+    case 1: {
+        if (obj->life > 0) {
+            turnToPlayer(obj, D_8009C064, 0x18);
+            if (--obj->life <= 0) {
+                obj->life = ((s32) ((nextRandom() >> 0x10) * 6) >> 0x10) - 0xF;
+            }
+        } else if (++obj->life > 0) {
+            obj->life = ((s32) ((nextRandom() >> 0x10) * 0x1E) >> 0x10) + 0xF;
+        }
+        if (obj->timer > 0) {
+            obj->spin.accel.y += 0x143A27;
+            if (--obj->timer <= 0) {
+                obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) - 0x1E;
+            }
+        } else if (++obj->timer > 0) {
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0x1E) >> 0x10) + 0x5A;
+        }
+        pushDiver(obj, push, 0x2AAAA);
+        func_80131444(obj, &obj->motion.pos, obj->spin.pos.y);
+        if (isDiverNear(obj, D_8009C064, 0x2000)) {
+            obj->timer = 0x1E;
+            obj->step++;
+        }
+        break;
+    }
+    case 2: {
+        Vec3 *pos = &obj->motion.pos;
+
+        turnToPlayer(obj, D_8009C064, 0x14);
+        pushDiver(obj, dive, 0x2AAAA);
+        func_80131444(obj, pos, obj->spin.pos.y);
+        if (--obj->timer < 0) {
+            Vec3 splash;
+
+            obj->mode = 1;
+            obj->step = 0;
+            func_8013097C(obj, pos);
+            splash.x = obj->motion.pos.x;
+            splash.y = obj->motion.pos.y;
+            splash.z = obj->motion.pos.z;
+            splash.y = 0x400;
+            for (i = 31; i >= 0; i--) {
+                func_80131510(obj, &splash);
+            }
+        }
+        break;
+    }
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 void func_8012E1B0(S4Diver *obj) {
     s32 i;
