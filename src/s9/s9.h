@@ -646,7 +646,8 @@ typedef struct {
 void func_8012BE88(S9Arm *obj);
 typedef struct {
     /* 0x000 */ Vec3 pos;
-    /* 0x00C */ u8 padC[0x84];
+    /* 0x00C */ Motion spin;
+    /* 0x030 */ u8 pad30[0x60];
     /* 0x090 */ Matrix matrix;
     /* 0x0B0 */ u8 padB0[0x1C];
     /* 0x0CC */ void *owner;
@@ -796,5 +797,6 @@ extern u8 D_80121408[];
 extern u8 D_801213AC[];
 extern u8 D_80016FD0[];
 void func_80132214(S9Gunship *obj);
+void func_801309FC(S9Gunship *obj);
 
 #endif /* S9_H */
