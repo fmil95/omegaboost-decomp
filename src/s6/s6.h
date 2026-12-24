@@ -1025,5 +1025,39 @@ typedef struct {
     /* 0x8 */ S6ChainNode *nodes;
 } S6Chain;
 void func_80125600(S6Chain *chain, Vec3 *from, Vec3 *to);
+/* big enemy that is covered in 20 parts */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x48];
+    /* 0x48 */ u32 unk48;
+    /* 0x4C */ s32 isVisible;
+    /* 0x50 */ u8 pad50[0x8C];
+    /* 0xDC */ s32 health;
+} S6CarrierPart; /* size 0xE0 */
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Motion spin;
+    /* 0x048 */ u8 pad48[0x20];
+    /* 0x068 */ Vec3 points[8];
+    /* 0x0C8 */ Matrix matrix;
+    /* 0x0E8 */ s32 unkE8;
+    /* 0x0EC */ u32 unkEC;
+    /* 0x0F0 */ u32 unkF0;
+    /* 0x0F4 */ u8 padF4[0x4];
+    /* 0x0F8 */ Glow glow;
+    /* 0x114 */ Lock lock;
+    /* 0x154 */ u8 pad154[0x10];
+    /* 0x164 */ s32 unk164;
+    /* 0x168 */ s32 isActive;
+    /* 0x16C */ s32 mode;
+    /* 0x170 */ s32 step;
+    /* 0x174 */ s32 timer;
+    /* 0x178 */ s32 delay;
+    /* 0x17C */ s32 alarm; /* until the next warning */
+    /* 0x180 */ s32 unk180;
+    /* 0x184 */ s32 isVisible;
+    /* 0x188 */ S6CarrierPart parts[20];
+    /* 0x1308 */ S6CarrierPart core;
+} S6Carrier;
+void func_80136A74(S6Carrier *obj);
 
 #endif /* S6_H */

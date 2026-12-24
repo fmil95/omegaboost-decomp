@@ -3601,7 +3601,76 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80135A64);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80135E6C);
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80136A74);
+static __inline__ s32 isCarrierNear(S6Carrier *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+void func_80136A74(S6Carrier *obj) {
+    switch (obj->step) {
+    case 0:
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 60) >> 0xF) + 120;
+        obj->step++;
+    case 1:
+        {
+            Vec3 aim;
+            Vec3 push;
+
+            func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+            obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x28);
+            obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x28);
+            func_8007897C(&push, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
+            obj->motion.accel.x += push.x;
+            obj->motion.accel.y += push.y;
+            obj->motion.accel.z += push.z;
+            updateMotion(&obj->motion, 0xCC);
+            updateSpin(&obj->spin, 0x199);
+        }
+        if (--obj->timer < 0) {
+            obj->step++;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 15) >> 0xF) + 30;
+        }
+        break;
+    case 2:
+        {
+            Vec3 push;
+
+            func_8007897C(&push, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
+            obj->motion.accel.x += push.x;
+            obj->motion.accel.y += push.y;
+            obj->motion.accel.z += push.z;
+            updateMotion(&obj->motion, 0xCC);
+            updateSpin(&obj->spin, 0x199);
+        }
+        if (--obj->timer < 0) {
+            obj->step--;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 60) >> 0xF) + 120;
+        }
+        break;
+    }
+    if (obj->alarm <= 0) {
+        if (isCarrierNear(obj, D_8009C064, 0x2000)) {
+            playSound(2, 7);
+            obj->alarm = 0x3C;
+        }
+    }
+    if (--obj->delay < 0) {
+        if (isCarrierNear(obj, D_8009C064, 0x4000)) {
+            obj->mode = 1;
+            obj->step = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80137424);
 
