@@ -729,7 +729,294 @@ void func_80124B0C(Bri2Wreck *obj) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 130 instructions are in another order or use other registers */
+/* the same test, which also rejects boxes that are too big for the GPU */
+#define rejectOutsideSpan(p, axis, size, span, reject) \
+    { \
+        s32 min, max; \
+        s32 v1, v2, v3; \
+        s32 less, more; \
+        s32 limit; \
+        s32 length; \
+ \
+        min = max = (p)[0].axis; \
+        less = (p)[1].axis < min; \
+        v1 = (p)[1].axis; \
+        more = max < v1; \
+        if (less) { \
+            min = v1; \
+        } \
+        less = (p)[2].axis < min; \
+        if (more) { \
+            max = v1; \
+        } \
+        v2 = (p)[2].axis; \
+        more = max < v2; \
+        if (less) { \
+            min = v2; \
+        } \
+        less = (p)[3].axis < min; \
+        if (more) { \
+            max = v2; \
+        } \
+        v3 = (p)[3].axis; \
+        more = max < v3; \
+        if (less) { \
+            min = v3; \
+        } \
+        limit = (span); \
+        if (more) { \
+            max = v3; \
+        } \
+        length = max - min; \
+        if (max <= 0 || min >= (size) || length > limit) { \
+            reject; \
+        } \
+    }
+
+/* how far a position has to be shifted right to fit in 16 bits */
+#define gte_ldmem(reg, p) __asm__ volatile("lwc2 $" #reg ", 0(%0)" : : "r"(p))
+
+#define toDiscDepth(z) \
+    if ((z) < 0x4000) { \
+        depth = (z) >> 5; \
+    } else { \
+        depth = (((z) - 0x4000) >> 8) + 0x200; \
+    } \
+    depth++; \
+    if (depth >= 0x400) { \
+        depth = 0x3FF; \
+    } \
+    (z) = depth;
+
+static __inline__ s32 getPosShift(s32 x, s32 y, s32 z) {
+    s32 a, b;
+
+    a = x;
+    if (a < 0) {
+        a = -a;
+    }
+    b = y;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    b = z;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    return getFarShift(countZeros(a));
+}
+
+static __inline__ s32 isTooClose(s32 z) {
+    if ((D_8009C084 >> 1) >= z) {
+        return 1;
+    }
+    return 0;
+}
+
+/* whether a sphere is outside of what the camera sees */
+static __inline__ s32 isSphereHidden(Vec3 *pos, s32 radius) {
+    s32 x, y, z;
+    s32 shift;
+
+    z = pos->z + radius;
+    if (isTooClose(z)) {
+        return 1;
+    }
+    x = pos->x - radius;
+    y = pos->y - radius;
+    shift = getPosShift(x, y, z);
+    x >>= shift;
+    z >>= shift;
+    if (x * -D_8009C084 + z * 0xA0 < 0) {
+        return 1;
+    }
+    y >>= shift;
+    if (y * -D_8009C084 + z * 0x70 < 0) {
+        return 1;
+    }
+    x = pos->x + radius;
+    y = pos->y + radius;
+    z = pos->z + radius;
+    shift = getPosShift(x, y, z);
+    x >>= shift;
+    z >>= shift;
+    if (x * D_8009C084 + z * 0xA0 < 0) {
+        return 1;
+    }
+    y >>= shift;
+    return y * D_8009C084 + z * 0x70 < 0;
+}
+
+static __inline__ void shiftBy(s32 *v, s32 shift) {
+    *v <<= shift;
+}
+
+static __inline__ void placeDisc(Matrix *m, s32 shift) {
+    ((SVECTOR *) 0x1F80036C)->vx = DISC_REL_X >> shift;
+    ((SVECTOR *) 0x1F80036C)->vy = DISC_REL_Y >> shift;
+    ((SVECTOR *) 0x1F80036C)->vz = DISC_REL_Z >> shift;
+    gte_SetRotMatrix(D_8009C010);
+    gte_ldv0(0x1F80036C);
+    gte_rtv0();
+    m->m[0] = 0x1000;
+    ((Vec3 *) 0x1F800324)->x = 0x0;
+    ((Vec3 *) 0x1F800328)->x = 0x1000;
+    ((Vec3 *) 0x1F80032C)->x = 0x0;
+    ((Vec3 *) 0x1F800330)->x = 0x1000;
+    gte_stlvnl(m->t);
+}
+
+/* gives a matrix to the GTE, shifted right so that the translation fits; returns the shift */
+static __inline__ s32 loadDiscMatrix(Matrix *m) {
+    s32 shift = getFarShift(countZeros(m->t[2]));
+
+    gte_ldcontrol(((((s16 *) m)[1] >> shift) << 0x10) | ((((s16 *) m)[0] >> shift) & 0xFFFF), 0);
+    gte_ldcontrol(((((s16 *) m)[3] >> shift) << 0x10) | ((((s16 *) m)[2] >> shift) & 0xFFFF), 1);
+    gte_ldcontrol(((((s16 *) m)[5] >> shift) << 0x10) | ((((s16 *) m)[4] >> shift) & 0xFFFF), 2);
+    gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
+    gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
+    gte_ldcontrol(m->t[0] >> shift, 5);
+    gte_ldcontrol(m->t[1] >> shift, 6);
+    gte_ldcontrol(m->t[2] >> shift, 7);
+    return shift;
+}
+
+/* next point of the rim: the angle goes on by a sixteenth of a turn */
+#define nextRimPoint(s, point) \
+    { \
+        u32 index; \
+        s32 sine, cosine; \
+ \
+        (s)->angle += 0xF0000000; \
+        index = (s)->angle >> 19; \
+        sine = D_80018338[index]; \
+        cosine = D_80018338[index + 0x800]; \
+        (s)->sine = sine; \
+        (s)->cosine = cosine; \
+        gte_ldmem(9, &(s)->sine); \
+        gte_ldmem(10, &(s)->cosine); \
+        gte_gpf12(); \
+    }
+
+void func_80125034(Vec3 *pos, u32 color, u32 rimColor, s32 radius) {
+    DiscScratch *s = DISC_SCRATCH;
+    Matrix *m;
+    POLY_G4 *prim;
+    DR_MODE *mode;
+    s32 x, y, z;
+    s32 shift;
+    s32 size;
+    s32 depth;
+    s32 i;
+
+    m = D_8009C010;
+    DISC_REL_X = pos->x - m->t[0];
+    DISC_REL_Y = pos->y - m->t[1];
+    DISC_REL_Z = pos->z - m->t[2];
+    DISC_SCRATCH->radius = radius;
+    DISC_SCRATCH->color = color;
+    DISC_SCRATCH->rimColor = rimColor;
+    x = DISC_REL_X;
+    if (x < 0) {
+        x = -x;
+    }
+    y = DISC_REL_Y;
+    if (y < 0) {
+        y = -y;
+    }
+    x |= y;
+    y = DISC_REL_Z;
+    if (y < 0) {
+        y = -y;
+    }
+    x |= y;
+    gte_ldlzc(x);
+    gte_nop();
+    gte_nop();
+    gte_read(z, 31);
+    shift = getFarShift(z);
+    placeDisc(DISC_MATRIX, shift);
+    shiftBy(&DISC_MATRIX->t[0], shift);
+    shiftBy(&DISC_MATRIX->t[1], shift);
+    shiftBy(&DISC_MATRIX->t[2], shift);
+    if (isSphereHidden((Vec3 *) DISC_MATRIX->t, s->radius)) {
+        return;
+    }
+    shift = loadDiscMatrix(DISC_MATRIX);
+    gte_ldVXY0(0);
+    gte_ldVZ0(0);
+    gte_ldcontrol(s->radius >> (shift + 4), 27);
+    z = DISC_MATRIX->t[2];
+    s->depth = z;
+    s->depth = z - s->radius;
+    gte_rtps();
+    if (s->depth < 0) {
+        s->depth = 0;
+    }
+    toDiscDepth(s->depth);
+    s->angle = 0;
+    gte_stsxy(&s->points[2]);
+    gte_read(size, 8);
+    s->points[0].vx = s->points[2].vx;
+    s->points[0].vy = s->points[2].vy + size;
+    prim = (POLY_G4 *) D_8009C08C;
+    for (i = 8; i > 0; i--) {
+        s32 part;
+        u32 c;
+
+        nextRimPoint(s, 1);
+        c = s->color;
+        *(u32 *) &prim->r2 = c;
+        gte_read(part, 25);
+        s->points[1].vx = s->points[2].vx + part;
+        gte_read(part, 26);
+        s->points[1].vy = s->points[2].vy + part;
+        nextRimPoint(s, 3);
+        c = s->rimColor;
+        *(u32 *) &prim->r1 = c;
+        *(u32 *) &prim->r3 = c;
+        *(u32 *) &prim->r0 = c;
+        gte_read(part, 25);
+        s->points[3].vx = s->points[2].vx + part;
+        gte_read(part, 26);
+        s->points[3].vy = s->points[2].vy + part;
+        rejectOutsideSpan(s->points, vx, 0x280, 0x400, *(s32 *) &s->points[0] = *(s32 *) &s->points[3]; continue);
+        rejectOutsideSpan(s->points, vy, 0x1E0, 0x200, *(s32 *) &s->points[0] = *(s32 *) &s->points[3]; continue);
+        {
+            s32 b = *(s32 *) &s->points[1];
+            s32 a = *(s32 *) &s->points[0];
+            s32 c = *(s32 *) &s->points[2];
+            s32 d = *(s32 *) &s->points[3];
+            u8 *ot;
+
+            *(s32 *) &prim->x1 = b;
+            *(s32 *) &prim->x0 = a;
+            *(s32 *) &prim->x2 = c;
+            *(s32 *) &prim->x3 = d;
+            ot = D_8009C058;
+            ot += s->depth * 4 + 0x90;
+            addPrimFast(ot, prim, 8);
+            prim++;
+        }
+        *(s32 *) &s->points[0] = *(s32 *) &s->points[3];
+    }
+    mode = (DR_MODE *) prim;
+    D_8009C08C = (u8 *) mode + 8;
+    mode->code[0] = 0xE1000220;
+    {
+        u8 *ot = D_8009C058;
+
+        ot += s->depth * 4 + 0x90;
+        addPrimFast(ot, mode, 1);
+    }
+}
+#else
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80125034);
+#endif
 
 void func_801258CC(Crosshair *obj) {
     switch (obj->state) {
@@ -813,9 +1100,6 @@ void func_80125B20(Crosshair *arg0) {
         drawCross(arg0->point.x.pos >> 12, arg0->point.y.pos >> 12);
     }
 }
-
-
-
 
 void func_80125C54(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     Crosshair *temp_v0;
