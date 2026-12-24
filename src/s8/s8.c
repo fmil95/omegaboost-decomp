@@ -728,7 +728,185 @@ void func_80125804(void *arg0, Vec3 *pos, Vec3 *angle, s32 arg3) {
     playSoundB(4, 4);
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80125C3C);
+static __inline__ SoundState *getSound(void) {
+    return &D_800A7C20;
+}
+
+static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playBoltSound(getSound(), dir, kind, id);
+}
+
+static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base) {
+    playBoltSoundAt(pos, kind, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ void addLockBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void unlockTarget(Lock *lock) {
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18_2 *) (&D_800A7EF8)->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void linkBossGlow(S8Boss *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void emptyGauge(Obj24_2 *g) {
+    if (g != NULL) {
+        g->unk20 = 2;
+        g->unk0 = 0;
+    }
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0 && --lock->unk28 < 0) {
+            ((Obj18_2 *) list->unk4)->unk14 -= lock->unk24;
+            lock->unk24 = 0;
+            lock->unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void setBossGauge(Obj24_2 *g, s32 v) {
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+void func_80125C3C(S8Boss *obj) {
+    s32 i;
+
+    if (obj->health > 0) {
+        switch ((u8) obj->glow.unk1) {
+        case 2:
+            func_800735E0(obj, &obj->motion.pos, D_80017058);
+            playSoundCycleB(&obj->motion.pos, 1, 4);
+            setBossGauge(obj->gauge, obj->health -= obj->glow.unk6);
+            if (obj->health <= 0) {
+                for (i = 0; i < 4; i++) {
+                    Lock *lock = (Lock *) (i * 0x40 + (u8 *) obj + 0xC4);
+
+                    if (obj->locks[i].unk30 > 0) {
+                        addLockBonus(lock);
+                    }
+                }
+            }
+            break;
+        case 1:
+            setBossGauge(obj->gauge, obj->health = 0);
+            break;
+        }
+        for (i = 0; i < 4; i++) {
+            switch (obj->locks[i].unk1) {
+            case 7:
+            case 8:
+                playBoltSoundCycle(&obj->motion.pos, 2, 3);
+                func_80064F04((s32) obj, &obj->motion.pos, (s32) D_8001567C, 0x1A);
+                setBossGauge(obj->gauge, obj->health -= obj->locks[i].damage);
+                break;
+            }
+        }
+        if (obj->health <= 0) {
+            obj->unk1E0 = 2;
+            obj->unk1E4 = 0;
+            for (i = 0; i < 4; i++) {
+                unlockTarget(&obj->locks[i]);
+            }
+            countKill();
+            emptyGauge(obj->gauge);
+            D_8009C048.unk0 += 0x2710;
+        }
+    }
+    switch (obj->unk1E0) {
+    case 0:
+        func_80126428(obj);
+        break;
+    case 1:
+        func_80126AF4(obj);
+        break;
+    case 2:
+        func_80127234((S8Obj_80127234 *) obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeBoss(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    transformPoint(&obj->points[0], &obj->matrix, &obj->anim.frame[4]);
+    transformPoint(&obj->points[1], &obj->matrix, &obj->anim.frame[3]);
+    transformPoint(&obj->points[2], &obj->matrix, &obj->anim.frame[17]);
+    transformPoint(&obj->points[3], &obj->matrix, &obj->anim.frame[18]);
+    func_801250D0(obj->trail);
+    if (obj->health > 0) {
+        linkBossGlow(obj);
+        for (i = 0; i < 4; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80126428);
 
@@ -843,10 +1021,6 @@ static __inline__ void moveArc(S8Arc *obj, s32 factor) {
     obj->length.y -= scaleFixed(obj->length.y, factor);
     obj->length.z += obj->length.y >> 12;
     obj->length.x = 0;
-}
-
-static __inline__ SoundState *getSound(void) {
-    return &D_800A7C20;
 }
 
 static __inline__ s16 playMonoFrom(SoundState *snd, s32 id, s32 arg) {
@@ -1906,30 +2080,6 @@ static __inline__ void rewardHits(Lock *lock, s32 hits) {
     }
 }
 
-static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
-    s32 x = pos & 0xFFFF;
-    s32 y = pos >> 0x10;
-
-    if (snd->disabled != 0) {
-        return -1;
-    }
-    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
-}
-
-static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
-    u32 dir;
-
-    func_80028400(pos, &dir);
-    return playBoltSound(getSound(), dir, kind, id);
-}
-
-static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base) {
-    playBoltSoundAt(pos, kind, D_8009C018 + base);
-    if (++D_8009C018 >= 3) {
-        D_8009C018 = 0;
-    }
-}
-
 static __inline__ s32 randomJolt(void) {
     return (s32) (nextRandom() >> 0x10) * 0xCA5 - 0x6522C3F;
 }
@@ -1945,26 +2095,6 @@ static __inline__ void unlock(Lock *lock) {
     lock->unk2C = 0;
     lock->unk30 = 0;
     lock->unk2 |= 2;
-}
-
-static __inline__ void linkLock(Lock *lock) {
-    Obj20 *list = &D_800A7EF8;
-
-    lock->unk1 = 0;
-    if (!(lock->unk2 & 2)) {
-        lock->unkC = list->unk1C;
-        list->unk1C = (s32) lock;
-        if (lock->unk24 > 0 && lock->unk30 <= 0) {
-            if (--lock->unk28 < 0) {
-                ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
-                lock->unk24 = 0;
-                lock->unk2C = 0;
-            }
-        }
-        if (lock->unk2C > 0) {
-            lock->unk2C--;
-        }
-    }
 }
 
 static __inline__ void enableLock(Lock *lock) {

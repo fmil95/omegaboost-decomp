@@ -851,7 +851,6 @@ typedef struct {
     /* 0x324 */ void *gauge;
 } S8Boss;
 void func_80125804(void *arg0, Vec3 *pos, Vec3 *angle, s32 arg3);
-void func_80125C3C();
 void func_80135CA8(Missile *obj);
 extern u8 D_80122844[];
 extern u8 D_8012285C[];
@@ -947,5 +946,9 @@ extern CVECTOR D_80120CB4;
 void func_80127DC0(S8Sparks *obj);
 void func_80127C48(void *parent, Vec3 *pos, Vec3 *speed);
 void func_80128384(S8Sparks *obj);
+void func_801250D0(void *arg0);
+void func_80126428(S8Boss *obj);
+void func_80126AF4(S8Boss *obj);
+void func_80125C3C(S8Boss *obj);
 
 #endif /* S8_H */
