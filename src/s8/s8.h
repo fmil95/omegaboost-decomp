@@ -4,6 +4,7 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "missile.h"
+#include "stars.h"
 
 /* S8.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -908,5 +909,42 @@ void func_8012ACB0(void *arg0, Vec3 *pos);
 void func_8012B754();
 void func_8012F8CC();
 extern S8TrailDef D_801226D4;
+/* a line with its own draw mode */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 mode;
+    /* 0x08 */ u8 r0, g0, b0, code;
+    /* 0x0C */ s16 x0, y0;
+    /* 0x10 */ u8 r1, g1, b1, p1;
+    /* 0x14 */ s16 x1, y1;
+} SparkLine; /* size 0x18 */
+typedef struct {
+    /* 0x00 */ SVECTOR pos;
+    /* 0x08 */ u8 pad8[0x8];
+    /* 0x10 */ DVECTOR last; /* on the screen, one frame before */
+} Spark; /* size 0x14 */
+typedef struct {
+    /* 0x000 */ Spark sparks[16];
+    /* 0x140 */ Vec3 pos;
+    /* 0x14C */ u8 pad14C[0xC];
+    /* 0x158 */ CVECTOR color;
+    /* 0x15C */ s32 light; /* fades out below 0 */
+    /* 0x160 */ s32 isNew;
+} S8Sparks; /* size 0x164 */
+/* scratchpad */
+#define SPARK_FAR_COLOR (*(s32 *) 0x1F800004)
+#define SPARK_COLOR (*(s32 *) 0x1F800008)
+#define SPARK_SHIFT (*(s32 *) 0x1F80000C)
+#define SPARK_IS_NEW (*(s32 *) 0x1F800010)
+typedef struct {
+    /* 0x00 */ s32 mode;
+    /* 0x04 */ s32 farColor;
+    /* 0x08 */ s32 color;
+    /* 0x0C */ s32 shift;
+    /* 0x10 */ s32 isNew;
+} SparkScratch;
+#define SPARK_SCRATCH ((SparkScratch *) 0x1F800000)
+extern CVECTOR D_80120CB4;
+void func_80127DC0(S8Sparks *obj);
 
 #endif /* S8_H */

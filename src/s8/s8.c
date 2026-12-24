@@ -978,7 +978,79 @@ void func_80127B98(S8Obj_80127B98 *arg0, Vec3 *arg1) {
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80127C48);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80127DC0);
+static __inline__ s32 toSparkDepth(s32 z) {
+    s32 depth = z >> 5;
+
+    if (z >= 0x4000) {
+        depth = ((z - 0x4000) >> 8) + 0x200;
+    }
+    depth++;
+    if (depth >= 0x400) {
+        depth = 0x3FF;
+    }
+    return depth;
+}
+
+void func_80127DC0(S8Sparks *obj) {
+    SparkLine *prim;
+    Spark *spark;
+    s32 i;
+    s32 depth;
+    SparkScratch *s;
+    s32 color;
+
+    pushTranslateFar(&obj->pos);
+    if (isOutOfView(0x400)) {
+        obj->isNew = 1;
+        popMatrix();
+        return;
+    }
+    SPARK_SHIFT = loadShiftedMatrix(D_8009C010);
+    popMatrix();
+    if (obj->light < 0) {
+        gte_ldrgb(&obj->color);
+        gte_lddp(-obj->light << 8);
+        gte_dpcs();
+        SPARK_IS_NEW = obj->isNew;
+        gte_strgb(&SPARK_COLOR);
+    } else {
+        SPARK_COLOR = *(s32 *) &obj->color;
+        SPARK_IS_NEW = obj->isNew;
+    }
+    spark = obj->sparks;
+    prim = (SparkLine *) D_8009C08C;
+    s = SPARK_SCRATCH;
+    s->mode = 0xE1000220;
+    SPARK_FAR_COLOR = *(s32 *) &D_80120CB4;
+    for (i = 16; i > 0; i--) {
+        gte_ldv0(&spark->pos);
+        color = s->color;
+        gte_nop();
+        gte_rtps_b();
+        *(s32 *) &prim->r1 = s->farColor;
+        *(s32 *) &prim->r0 = color;
+        gte_stsxy(&prim->x0);
+        if (s->isNew) {
+            gte_stsxy(&prim->x1);
+        } else {
+            *(s32 *) &prim->x1 = *(s32 *) &spark->last;
+        }
+        gte_stsxy(&spark->last);
+        prim->mode = s->mode;
+        gte_read(depth, 19);
+        depth <<= s->shift;
+        depth = toSparkDepth(depth);
+        {
+            u8 *ot = D_8009C058;
+            ot += depth * 4 + 0x90;
+            addPrimFast(ot, prim, 5);
+        }
+        prim++;
+        spark++;
+    }
+    D_8009C08C = (u8 *) prim;
+    obj->isNew = 0;
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80128384);
 
