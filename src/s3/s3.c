@@ -780,11 +780,11 @@ void func_801256EC(void *arg0, Vec3 *pos) {
     setupTrail(&obj->trails[0], &D_80120B08, &obj->points[0]);
     setupTrail(&obj->trails[1], &D_80120B08, &obj->points[1]);
     obj->health = 0xFA0;
-    obj->unk240 = 0;
-    obj->unk244 = 0;
-    obj->unk248 = 0;
-    obj->unk24C = 0;
-    obj->unk250 = 0;
+    obj->stunTime = 0;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
+    obj->side = 0;
     startSound(&obj->sound, &obj->motion.pos);
     setFlag0();
     setFlag1();
@@ -793,9 +793,270 @@ void func_801256EC(void *arg0, Vec3 *pos) {
     countSpawn();
 }
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80125C88);
+static __inline__ void unlock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
 
-static __inline__ s32 isStalkerNear(S3Stalker *obj, s32 range) {
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0) {
+            if (--lock->unk28 < 0) {
+                ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
+                lock->unk24 = 0;
+                lock->unk2C = 0;
+            }
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void addLockBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void rewardLock(Lock *lock, s32 hits) {
+    if (hits > 0) {
+        addLockBonus(lock);
+    }
+}
+
+static __inline__ SoundState *getSound(void) {
+    return &D_800A7C20;
+}
+
+static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playBoltSound(getSound(), dir, kind, id);
+}
+
+static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base) {
+    playBoltSoundAt(pos, kind, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ s16 playMonoFrom(SoundState *snd, s32 id, s32 arg) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, id, arg);
+}
+
+static __inline__ void hurtPlayer(s32 time) {
+    Obj7F4 *player = D_8009C064;
+
+    if (player->unk18C <= 0) {
+        playMonoFrom(getSound(), 4, 0xC);
+        player->unk18C = 0x1E;
+    }
+    player->unk13C = time;
+}
+
+static __inline__ s16 sineAt(u32 index) {
+    return ((S3SineTable *) 0x1F80039C)->sine[index];
+}
+
+static __inline__ void setGauge(s32 v) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void emptyGauge(Obj24_2 *g) {
+    if (g != NULL) {
+        g->unk20 = 2;
+        g->unk0 = 0;
+    }
+}
+
+static __inline__ s32 randomJolt(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x97B - 0x4BDA12F;
+}
+
+static __inline__ void linkFlyerGlow(S3Flyer *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+/* the trail keeps the newest point at its index */
+#define addTrailPoint(trail, pos) \
+    { \
+        Trail *_trail = &(trail); \
+        Vec3 *_p; \
+    \
+        if (--(trail).index < 0) { \
+            (trail).index = ((trail).count << (trail).shift) - 1; \
+        } \
+        _p = (Vec3 *) (_trail->index * 0xC + (s32) _trail->points); \
+        _p->x = (pos).x; \
+        _p->y = (pos).y; \
+        _p->z = (pos).z; \
+    }
+
+void func_80125C88(S3Flyer *obj) {
+    Vec3 angle;
+    Vec3 push;
+    Vec3 jolt;
+    s32 i;
+    Vec3 *vertex;
+    SVec4 *offset;
+    s32 sine;
+    s32 cosine;
+    u32 index;
+
+    if (obj->health > 0) {
+        switch (obj->glow.unk1) {
+        case 2:
+            func_800735E0(obj, &obj->motion.pos, D_80017058);
+            playSoundCycleB(&obj->motion.pos, 1, 4);
+            obj->health -= obj->glow.unk6;
+            setGauge(obj->health);
+            if (obj->health <= 0) {
+                for (i = 0; i < 5; i++) {
+                    rewardLock(&obj->locks[i], obj->locks[i].unk30);
+                }
+            }
+            break;
+        case 1:
+            hurtPlayer(0x3C);
+            func_800735E0(obj, &D_8009C064->unk34, D_80017058);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_8007897C(&push, 0xE38E, angle.x, angle.y);
+            D_8009C064->accel.x += push.x;
+            D_8009C064->accel.y += push.y;
+            D_8009C064->accel.z += push.z;
+            index = nextRandom() >> 0x13;
+            cosine = sineAt(index + 0x800) * 0x7E6B;
+            sine = sineAt(index) * 0x7E6B;
+            D_8009C064->unk104 += cosine;
+            D_8009C064->unk108 += sine;
+            playSoundAt(&D_8009C064->unk34, 1, 2);
+            break;
+        }
+        for (i = 0; i < 5; i++) {
+            switch ((u8) obj->locks[i].unk1) {
+            case 7:
+            case 8:
+                playBoltSoundCycle(obj->locks[i].pos, 2, 3);
+                func_80064F04((s32) obj, obj->locks[i].pos, (s32) D_8001567C, 0x1A);
+                obj->health -= obj->locks[i].damage;
+                setGauge(obj->health);
+                jolt.x = randomJolt();
+                jolt.y = randomJolt();
+                jolt.z = randomJolt();
+                obj->spin.accel.x += jolt.x;
+                obj->spin.accel.y += jolt.y;
+                obj->spin.accel.z += jolt.z;
+                func_8005C0A4(obj, obj->locks[i].pos, D_80120B20);
+                break;
+            }
+        }
+        if (obj->health <= 0) {
+            obj->mode = 2;
+            obj->step = 0;
+            emptyGauge(D_8009C054);
+            countKill();
+            D_8009C048.unk0 += 0x2328;
+            for (i = 0; i < 5; i++) {
+                unlock(&obj->locks[i]);
+            }
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        func_80126720(obj);
+        break;
+    case 1:
+        func_80126D14(obj);
+        break;
+    case 2:
+        func_80127588(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeFlyer(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    gte_SetRotMatrix(&obj->matrix);
+    gte_SetTransMatrix(&obj->matrix);
+    vertex = &obj->anim.frame[0];
+    transformPoint(&obj->points[0], vertex);
+    vertex = &obj->anim.frame[1];
+    transformPoint(&obj->points[1], vertex);
+    offset = D_80120B10;
+    transformPoint(&obj->points[2], offset);
+    vertex = (Vec3 *) (offset + 1);
+    transformPoint(&obj->points[3], vertex);
+    addTrailPoint(obj->trails[0], obj->points[0]);
+    addTrailPoint(obj->trails[1], obj->points[1]);
+    if (obj->health > 0) {
+        linkFlyerGlow(obj);
+        for (i = 0; i < 5; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
+
+static __inline__ s32 isStalkerNear(S3Flyer *obj, s32 range) {
     s32 d;
 
     d = obj->motion.pos.x - D_8009C064->unk34;
@@ -840,14 +1101,14 @@ static __inline__ void getAimStalker(Vec3 *angle, Motion *motion) {
         } \
     }
 
-void func_80126720(S3Stalker *obj) {
+void func_80126720(S3Flyer *obj) {
     Vec3 angle;
     Vec3 dir;
 
     switch (obj->step) {
     case 0:
-        resetTrail(obj->trails[0], &obj->muzzles[0]);
-        resetTrail(obj->trails[1], &obj->muzzles[1]);
+        resetTrail(obj->trails[0], &obj->points[0]);
+        resetTrail(obj->trails[1], &obj->points[1]);
         obj->timer = 0x78;
         obj->step++;
     case 1:
@@ -894,7 +1155,7 @@ static __inline__ void setAnimFrame(ModelAnim *anim, s32 frame) {
     anim->frame = anim->start + anim->model->stride * frame;
 }
 
-void func_80126D14(S3Stalker *obj) {
+void func_80126D14(S3Flyer *obj) {
     Vec3 angle;
 
     switch (obj->step) {
@@ -918,10 +1179,10 @@ void func_80126D14(S3Stalker *obj) {
             Vec3 *launcher;
 
             if (obj->side != 0) {
-                launcher = &obj->launchers[0];
+                launcher = &obj->points[2];
                 obj->side = 0;
             } else {
-                launcher = &obj->launchers[1];
+                launcher = &obj->points[3];
                 obj->side = 1;
             }
             func_801280DC(obj, launcher, &obj->spin.pos);
@@ -978,10 +1239,10 @@ void func_80127588(S3Flyer *obj) {
     Vec3 spot;
     Vec3 push;
 
-    switch (obj->unk248) {
+    switch (obj->step) {
     case 0:
-        obj->unk248 = 1;
-        obj->unk24C = 0x5A;
+        obj->step = 1;
+        obj->timer = 0x5A;
         setFocus(&obj->motion.pos);
         stopSound(&obj->sound);
         /* fallthrough */
@@ -997,7 +1258,7 @@ void func_80127588(S3Flyer *obj) {
             func_80064F04(obj, &spot, (s32) D_8001567C, 0x1A);
             func_8005C0A4(obj, &spot, D_80120B20);
         }
-        if (--obj->unk24C < 0) {
+        if (--obj->timer < 0) {
             playSoundB(1, 0xB);
             func_8005EFC0(obj, obj, &obj->motion.pos, &obj->spin.pos, 0x3C);
             func_8005E340(obj, &obj->motion.pos, D_80120B34);
@@ -1436,81 +1697,6 @@ void func_8012912C(void *arg0, Vec3 *arg1) {
 
 
 
-
-static __inline__ void unlock(Lock *lock) {
-    Obj20 *list = &D_800A7EF8;
-    s32 left = lock->unk24 - lock->unk30;
-
-    lock->unk1 = 0;
-    ((Obj18 *) list->unk4)->unk14 -= left;
-    lock->unk28 = 0;
-    lock->unk24 = 0;
-    lock->unk2C = 0;
-    lock->unk30 = 0;
-    lock->unk2 |= 2;
-}
-
-static __inline__ void linkLock(Lock *lock) {
-    Obj20 *list = &D_800A7EF8;
-
-    lock->unk1 = 0;
-    if (!(lock->unk2 & 2)) {
-        lock->unkC = list->unk1C;
-        list->unk1C = (s32) lock;
-        if (lock->unk24 > 0 && lock->unk30 <= 0) {
-            if (--lock->unk28 < 0) {
-                ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
-                lock->unk24 = 0;
-                lock->unk2C = 0;
-            }
-        }
-        if (lock->unk2C > 0) {
-            lock->unk2C--;
-        }
-    }
-}
-
-static __inline__ void addLockBonus(Lock *lock) {
-    s32 *score = (s32 *) &D_8009C048;
-    s32 hp = lock->unk30;
-
-    score[1] = 1;
-    D_8009C048.unk0 += hp * 0x280;
-}
-
-static __inline__ void rewardLock(Lock *lock, s32 hits) {
-    if (hits > 0) {
-        addLockBonus(lock);
-    }
-}
-
-static __inline__ SoundState *getSound(void) {
-    return &D_800A7C20;
-}
-
-static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
-    s32 x = pos & 0xFFFF;
-    s32 y = pos >> 0x10;
-
-    if (snd->disabled != 0) {
-        return -1;
-    }
-    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
-}
-
-static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
-    u32 dir;
-
-    func_80028400(pos, &dir);
-    return playBoltSound(getSound(), dir, kind, id);
-}
-
-static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base) {
-    playBoltSoundAt(pos, kind, D_8009C018 + base);
-    if (++D_8009C018 >= 3) {
-        D_8009C018 = 0;
-    }
-}
 
 void func_8012935C(S3Lancer *obj) {
     s32 i;

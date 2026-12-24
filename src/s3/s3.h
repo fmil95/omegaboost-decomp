@@ -667,28 +667,28 @@ typedef struct {
     s16 unk2;
 } S3Sound;
 
+/* object which hunts the player */
 typedef struct {
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
     /* 0x058 */ Matrix matrix;
-    /* 0x078 */ Vec3 points[4];
+    /* 0x078 */ Vec3 points[4]; /* two muzzles and two launchers */
     /* 0x0A8 */ Glow glow;
     /* 0x0C4 */ Lock locks[5];
     /* 0x204 */ u8 node[0x10];
     /* 0x214 */ Trail trails[2];
     /* 0x23C */ s32 health;
-    /* 0x240 */ s32 unk240;
-    /* 0x244 */ s32 unk244;
-    /* 0x248 */ s32 unk248;
-    /* 0x24C */ s32 unk24C;
-    /* 0x250 */ s32 unk250;
+    /* 0x240 */ s32 stunTime; /* frames left of the animation that plays when the player is close */
+    /* 0x244 */ s32 mode;
+    /* 0x248 */ s32 step;
+    /* 0x24C */ s32 timer;
+    /* 0x250 */ s32 side; /* launcher which fired last */
     /* 0x254 */ S3Sound sound;
     /* 0x258 */ s32 unk258;
     /* 0x25C */ s32 unk25C;
 } S3Flyer; /* size 0x260 */
 void func_801256EC(void *arg0, Vec3 *pos);
-void func_80125C88();
 extern S3TrailDef D_80120B08;
 extern SVec4 D_80120B10[2];
 void func_80124534(void *arg0, Vec3 *pos);
@@ -748,25 +748,12 @@ void func_8005EFC0();
 void func_8012A34C(S3Gunner *obj);
 void func_80136C48(void *arg0, Vec3 *arg1, Vec3 *arg2, s16 arg3);
 void func_801357F0(S3Raider *obj);
-/* object which hunts the player */
+void func_80126720(S3Flyer *obj);
+void func_80126D14(S3Flyer *obj);
+void func_80125C88(S3Flyer *obj);
+/* scratchpad: where the sine table is */
 typedef struct {
-    /* 0x000 */ ModelAnim anim;
-    /* 0x010 */ Motion motion;
-    /* 0x034 */ Motion spin;
-    /* 0x058 */ u8 pad58[0x20];
-    /* 0x078 */ Vec3 muzzles[2];
-    /* 0x090 */ Vec3 launchers[2];
-    /* 0x0A8 */ u8 padA8[0x16C];
-    /* 0x214 */ Trail trails[2];
-    /* 0x23C */ s32 health;
-    /* 0x240 */ s32 stunTime; /* frames left of the animation that plays when the player is close */
-    /* 0x244 */ s32 mode;
-    /* 0x248 */ s32 step;
-    /* 0x24C */ s32 timer;
-    /* 0x250 */ s32 side; /* launcher which fired last */
-    /* 0x254 */ S3Sound sound;
-} S3Stalker;
-void func_80126720(S3Stalker *obj);
-void func_80126D14(S3Stalker *obj);
+    s16 *sine;
+} S3SineTable;
 
 #endif /* S3_H */
