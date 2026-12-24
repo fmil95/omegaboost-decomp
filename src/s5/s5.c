@@ -2728,7 +2728,140 @@ RODATA("asm/s5/data", rodata_16B4);
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012F0D8);
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012FBAC);
+static __inline__ s16 playMonoFromA(SoundState *snd, s32 id, s32 arg) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bank, id, arg);
+}
+
+/* moves a pod and its gun in a square */
+static __inline__ void circlePod(S5Pod *pod, s32 speed) {
+    pod->motion.accel.x += speed;
+    switch (pod->gun.unkB8) {
+    case 0:
+        pod->motion.accel.x -= 0x6522C3;
+        pod->gun.spinAccel.x -= 0x6522C3;
+        break;
+    case 1:
+        pod->motion.accel.x += 0x6522C3;
+        pod->gun.spinAccel.x -= 0x6522C3;
+        break;
+    case 2:
+        pod->motion.accel.x += 0x6522C3;
+        pod->gun.spinAccel.x += 0x6522C3;
+        break;
+    case 3:
+        pod->motion.accel.x -= 0x6522C3;
+        pod->gun.spinAccel.x += 0x6522C3;
+        break;
+    }
+    if (--pod->gun.unkBC < 0) {
+        if (++pod->gun.unkB8 >= 4) {
+            pod->gun.unkB8 = 0;
+        }
+        pod->gun.unkBC = 0xF;
+    }
+}
+
+static __inline__ void startCircle(S5Pod *pod) {
+    pod->gun.unkB8 = nextRandom() >> 0x1E;
+    pod->gun.unkBC = 0xF;
+}
+
+void func_8012FBAC(S5Hive *obj) {
+    s32 i;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0;
+        obj->swing = 0;
+        obj->step++;
+    case 1:
+        obj->spin.accel.x += 0x6522C3;
+        for (i = 0; i < 6; i++) {
+            openPod(&obj->pods[i]);
+        }
+        if (obj->motion.pos.z > D_8009C064->unk3C + 0x4000) {
+            obj->timer = 0x1E;
+            obj->swing = 0;
+            obj->step++;
+        }
+        break;
+    case 2:
+        turnHive(obj, &D_801216F0, 0x28);
+        if (--obj->timer < 0) {
+            obj->timer = 0x2D;
+            obj->step++;
+        }
+        break;
+    case 3:
+        turnHive(obj, &D_801216F0, 0x28);
+        obj->motion.accel.z += getPull(D_8009C064->unk3C + 0x8000, obj->motion.pos.z, 0x14);
+        if (--obj->timer < 0) {
+            obj->swing = 0;
+            obj->step++;
+            for (i = 0; i < 6; i++) {
+                startCircle(&obj->pods[i]);
+            }
+            func_8012A594(obj->spring, &obj->points[4]);
+            obj->charge = 0x78;
+            func_80050A54(obj, &obj->points[4], D_801216FC);
+        }
+        break;
+    case 4:
+        turnHive(obj, &D_801216F0, 0x28);
+        obj->motion.accel.z += getPull(D_8009C064->unk3C + 0x2000, obj->motion.pos.z, 0x14);
+        func_8012A5BC(obj->spring, 0x2D82);
+        if (obj->charge == 0x5A) {
+            {
+                SoundState *snd = &D_800A7C20;
+                s16 voice;
+
+                if (snd->disabled != 0) {
+                    voice = -1;
+                } else {
+                    voice = func_8008B910(snd->bank, 2, 1);
+                }
+                obj->voice = voice;
+            }
+        }
+        if (--obj->charge == 0x3C) {
+            setTarget(&obj->motion.pos);
+        }
+        if (obj->charge < 0) {
+            func_8012A5B0(obj->spring);
+            func_80129E7C(obj, &obj->points[4]);
+            if (obj->voice >= 0) {
+                freeVoice(obj->voice);
+            }
+            playMonoFrom(getSound(), 1, 0xC);
+            playMonoFromA(getSound(), 2, 2);
+            playMonoFromA(getSound(), 2, 2);
+            obj->mode = 2;
+            obj->step = 0;
+        }
+        for (i = 0; i < 6; i++) {
+            circlePod(&obj->pods[i], 0x3CAE75);
+        }
+        swingPods(obj);
+        break;
+    }
+    obj->motion.accel.x += getPull(0, obj->motion.pos.x, 0x14);
+    obj->motion.accel.y += getPull(0, obj->motion.pos.y, 0x14);
+    if (obj->maxHealth - obj->health >= 1501) {
+        func_8012A5B0(obj->spring);
+        obj->maxHealth = obj->health;
+        if (isEven(nextRandom() >> 0x10)) {
+            obj->mode = 3;
+        } else {
+            obj->mode = 1;
+        }
+        obj->step = 0;
+    }
+}
+
+RODATA("asm/s5/data", rodata_1720);
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8013042C);
 
