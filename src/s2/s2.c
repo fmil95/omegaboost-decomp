@@ -532,7 +532,7 @@ s32 func_80128A2C(void *arg0) {
     obj->unk26C = 0;
     obj->animTimer = 0;
     obj->turretTimer = 0;
-    obj->unk334 = 1;
+    obj->thrust = 1;
     obj->angle = 0;
     D_80132CFC = 0;
     D_80132D00 = 0;
@@ -623,7 +623,7 @@ void func_801292CC(S2Body_801292CC *arg0) {
     for (i = 0; i < 5; i++) {
         drawShadow(&arg0->shadows[i]);
     }
-    state = arg0->unk334;
+    state = arg0->thrust;
     if ((state != 0) && (far == 0)) {
         switch (state) {
         case 1:
@@ -915,7 +915,199 @@ void func_8012987C(S2Tank *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012A380);
+/* bits of the current entry of the script; negative entries only mark a wait */
+static __inline__ s32 getCommand(void) {
+    if (D_80121F9C[D_80132CFC] < 0) {
+        return D_80121F9C[D_80132CFC - 1];
+    }
+    return D_80121F9C[D_80132CFC];
+}
+
+static __inline__ s32 isRandomTurn(void) {
+    return ((nextRandom() >> 0x10) & 0xF) == 0;
+}
+
+static __inline__ void setBody(S2Tank *obj, s32 model, s32 frames) {
+    func_80067358(&obj->anim, D_8009C03C + model, frames);
+    obj->animTimer = frames;
+}
+
+static __inline__ void setTurret(S2Tank *obj, s32 model, s32 frames) {
+    func_80067358(&obj->turretAnim, D_8009C03C + model, frames);
+    obj->turretTimer = frames;
+}
+
+static __inline__ s32 isAtPlayer(S2Tank *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+void func_8012A380(S2Tank *obj) {
+    Vec3 dir;
+    Vec3 turn;
+    Vec3 step;
+    Vec3 aim;
+    Vec3 angle;
+
+    if (getCommand() & 1) {
+        obj->spin.accel.y += 0xCA4587;
+    }
+    if (getCommand() & 2) {
+        obj->spin.accel.y += -0xCA4587;
+    }
+    if (getCommand() & 4) {
+        obj->spin.accel.x += -0xCA4587;
+    }
+    if (getCommand() & 8) {
+        obj->spin.accel.x += 0xCA4587;
+    }
+    if (getCommand() & 0x400) {
+        obj->thrust = 0;
+        if (obj->anim.start != D_8009C03C + 0x1DA0C && obj->animTimer == 0) {
+            if (isRandomTurn()) {
+                setBody(obj, 0x1A664, 0x1F);
+            } else if (isRandomTurn()) {
+                setBody(obj, 0x187E0, 0x1F);
+            }
+        }
+        if (obj->turretTimer == 0) {
+            if (isRandomTurn()) {
+                setTurret(obj, 0x1B4EC, 0x1F);
+            } else if (isRandomTurn()) {
+                setTurret(obj, 0x19668, 0x1F);
+            }
+        }
+    } else {
+        func_8007897C(&dir, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        obj->pitch.accel += 0x329161F;
+        obj->thrust = 1;
+        {
+            ModelAnim *anim = &obj->turretAnim;
+
+            if (obj->turretAnim.start != D_8009C03C + 0x1C4E8) {
+                func_80067358(anim, D_8009C03C + 0x1C4E8, 0x1F);
+                obj->turretTimer = 0x1F;
+            }
+        }
+    }
+    if (getCommand() & 0x400000) {
+        {
+            ModelAnim *anim = &obj->turretAnim;
+
+            if (obj->turretAnim.start != D_8009C03C + 0xF338) {
+                func_80067358(anim, D_8009C03C + 0xF338, 0x1F);
+                obj->turretTimer = 0x1F;
+            }
+        }
+    }
+    if (getCommand() & 0x100) {
+        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
+        obj->spin.accel.x += getTurn(turn.x, obj->spin.pos.x, 0x147);
+        obj->spin.accel.y += getTurn(turn.y, obj->spin.pos.y, 0x147);
+        if (!(getCommand() & 0x200)) {
+            obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0xA3);
+        }
+    }
+    if (getCommand() & 0x200000) {
+        obj->unk24C = 1;
+        func_8003B7D8(obj->node);
+        step.x = obj->motion.pos.x - D_8009C064->unk34;
+        step.y = obj->motion.pos.y - D_8009C064->unk38;
+        step.z = obj->motion.pos.z - D_8009C064->unk3C;
+        step.x = D_8009C064->unk34 - step.x;
+        step.y = D_8009C064->unk38 - step.y;
+        step.z = D_8009C064->unk3C - step.z;
+        obj->motion.accel.x = 0;
+        obj->motion.accel.y = 0;
+        obj->motion.accel.z = 0;
+        obj->motion.speed.x = 0;
+        obj->motion.speed.y = 0;
+        obj->motion.speed.z = 0;
+        obj->motion.pos.x = step.x;
+        obj->motion.pos.y = step.y;
+        obj->motion.pos.z = step.z;
+    }
+    if (obj->unk24C != 0) {
+        obj->unk24C = 0;
+        func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+    }
+    if (getCommand() & 0x800000) {
+        func_800733D0(obj, &obj->anchor, D_80122C38);
+        playSoundAt(&obj->motion.pos, 2, 1);
+    }
+    if (getCommand() & 0x800) {
+        func_8007897C(&step, 0x8E38E, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += step.x;
+        obj->motion.accel.y += step.y;
+        obj->motion.accel.z += step.z;
+        obj->thrust = 2;
+    }
+    if (obj->cooldown <= 0) {
+        if (isAtPlayer(obj, D_8009C064, 0x1800)) {
+            if (obj->thrust == 1) {
+                playSound(2, 4);
+                obj->cooldown = 0x3C;
+            } else if (obj->thrust == 2) {
+                playSound(2, 3);
+                obj->cooldown = 0x3C;
+            }
+        }
+    }
+    if (getCommand() & 0x40000) {
+        if (obj->anim.start != D_8009C03C + 0x1DA0C) {
+            setBody(obj, 0x1DA0C, 0x1F);
+        } else {
+            setBody(obj, 0x1D4E4, 0xB);
+        }
+    }
+    if (getCommand() & 0x80) {
+        if (obj->anim.start == D_8009C03C + 0x1DA0C && --obj->unk250 < 0) {
+            if (D_800A7C34 != 0) {
+                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+                func_80079C58(&aim, D_80122C50, &angle);
+            } else {
+                func_80079C58(&aim, D_80122C44, &obj->spin.pos);
+            }
+            func_8012874C(obj, &obj->points[1], &aim);
+            playSoundAt(&obj->points[1], 2, 0);
+            obj->unk250 = 3;
+        }
+    }
+    updateMotion(&obj->motion, 0xCC);
+    obj->spin.speed.x += obj->spin.accel.x;
+    obj->spin.speed.y += obj->spin.accel.y;
+    obj->spin.speed.z += obj->spin.accel.z;
+    aim.x = scaleFixed(obj->spin.speed.x, 0x4CC);
+    aim.y = scaleFixed(obj->spin.speed.y, 0x4CC);
+    aim.z = scaleFixed(obj->spin.speed.z, 0x4CC);
+    obj->spin.speed.x -= aim.x;
+    obj->spin.speed.y -= aim.y;
+    obj->spin.speed.z -= aim.z;
+    obj->spin.pos.x += obj->spin.speed.x;
+    obj->spin.pos.y += obj->spin.speed.y;
+    obj->spin.pos.z += obj->spin.speed.z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->pitch.accel += getTurn(0, obj->pitch.value, 0x199);
+    obj->pitch.speed += obj->pitch.accel;
+    obj->pitch.speed -= scaleFixed(obj->pitch.speed, 0x4CC);
+    obj->pitch.value += obj->pitch.speed;
+    obj->pitch.accel = 0;
+}
 
 INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012B1A0);
 

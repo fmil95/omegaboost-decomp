@@ -23,7 +23,7 @@ typedef struct {
     /* 0x1FC */ u8 pad1FC[0x30];
     /* 0x22C */ s32 unk22C;
     /* 0x230 */ u8 pad230[0x104];
-    /* 0x334 */ s32 unk334;
+    /* 0x334 */ s32 thrust;
     /* 0x338 */ u32 unk338;
 } S2Body_801292CC;
 
@@ -376,7 +376,7 @@ typedef struct {
     /* 0x270 */ u8 pad270[0xBC];
     /* 0x32C */ s32 animTimer;
     /* 0x330 */ s32 turretTimer;
-    /* 0x334 */ s32 unk334;
+    /* 0x334 */ s32 thrust;
     /* 0x338 */ s32 angle;
 } S2Tank;
 void func_80128E6C(S2Tank *obj);
@@ -384,7 +384,6 @@ extern u8 D_80122C0C[];
 extern u8 D_80122C14[];
 extern u8 D_80122C1C[];
 extern u8 D_80122C00[];
-extern s32 D_80121F9C[];
 extern u8 D_80122BF8[];
 extern s32 D_80132CFC;
 extern s32 D_80132D00;
@@ -478,9 +477,15 @@ void func_8012F8AC(void *arg0, Vec3 *offset, Vec3 *angle);
 void func_8012FF40(S2Worm *obj);
 void func_80127F40(S2Boss *obj);
 void func_8012987C(S2Tank *obj);
-void func_8012A380();
 void func_8012B1A0();
 extern u8 D_80015208[];
 extern u8 D_80122C24[];
+void func_80067358();
+void func_80079C58();
+extern s32 D_80121F9C[];
+extern u8 D_80122C38[];
+extern u8 D_80122C44[];
+extern u8 D_80122C50[];
+void func_8012A380(S2Tank *obj);
 
 #endif /* S2_H */
