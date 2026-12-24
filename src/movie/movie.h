@@ -223,7 +223,7 @@ void func_801217F0(MovieObj_80120190 *arg0, s32 arg1, s32 arg2);
 void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void func_801219D4(void);
 s32 func_80121A6C(MovieDecEnv *arg0, void *arg1);
-void func_80121B04(MovieDecodeState *dec);
+void func_80121B04(MovieDecodeState *dec, s32 mode);
 void func_80121B98(s32 arg0);
 void func_80121C0C(void);
 void func_80122208(CreditTask *arg0);
@@ -248,11 +248,13 @@ u8 *func_80121C1C(u8 *dst, u8 *src, u32 size);
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 endFrame;
-    /* 0x08 */ s32 unk8;
+    /* 0x08 */ s16 x;
+    /* 0x0A */ s16 y;
     /* 0x0C */ s16 width;
     /* 0x0E */ s16 height;
     /* 0x10 */ s32 mode; /* bit 0: 24-bit colour */
-} MovieInfo; /* size 0x14? */
+    /* 0x14 */ char *name; /* of the file */
+} MovieInfo; /* size 0x18? */
 extern s32 D_80122DC4;
 extern s32 D_80122DC8;
 typedef struct {

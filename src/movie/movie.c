@@ -264,7 +264,7 @@ s32 func_80121A6C(MovieDecEnv *arg0, void *arg1) {
 /* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
 /* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
 /* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
-void func_80121B04(MovieDecodeState *dec) {
+void func_80121B04(MovieDecodeState *dec, s32 mode) {
     volatile u32 timeout = 0x800000;
     while (dec->done == 0) {
         if (--timeout == 0) {
