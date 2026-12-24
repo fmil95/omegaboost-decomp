@@ -222,7 +222,6 @@ void func_801225C8(void);
 s32 func_80122658(MovieTask *arg0, MovieList *arg1);
 void *func_80122698(void *arg0, s32 arg1);
 s32 func_801226D0(MovieTask *arg0, MovieList *arg1);
-void func_8012273C();
 void func_8012287C(s32 arg0, s32 arg1);
 void func_80122928(s32 arg0);
 s32 func_801229A0(void);
@@ -251,5 +250,14 @@ extern s32 D_8012507C;
 s32 func_80121614(DecEnv *dec, MovieInfo *info);
 void exit(int) __attribute__((noreturn));
 void func_80121934(s32 arg0, void (*callback)(), MovieInfo *info);
+/* a picture strip with one byte per pixel, as it comes from the disc */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ u32 size;
+    /* 0x0C */ u8 padC[0x8];
+    /* 0x14 */ u8 pixels[1];
+} MovieStrip;
+extern MovieStrip *D_80134640;
+void func_8012273C(void);
 
 #endif /* MOVIE_H */

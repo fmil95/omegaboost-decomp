@@ -677,7 +677,37 @@ s32 func_801226D0(MovieTask *arg0, MovieList *arg1) {
 
 
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_8012273C);
+/* turns the gray pixels of the strip into 24-bit ones */
+void func_8012273C(void) {
+    MovieStrip *strip = D_80134640;
+    u32 *dst;
+    u8 *src;
+    u32 size;
+    u32 i;
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 d;
+
+    i = 0;
+    src = strip->pixels;
+    size = (strip->size - 0xC) / 3;
+    dst = (u32 *) D_801255E4.data[D_801255E4.unk14];
+    for (; i < size / 4; i++) {
+        a = src[0];
+        b = src[1];
+        c = src[2];
+        d = src[3];
+        src += 4;
+        dst[0] = (a << 0x18) | (a << 0x10) | (a << 8) | b;
+        dst[1] = (b << 0x18) | (b << 0x10) | (c << 8) | c;
+        dst[2] = (c << 0x18) | (d << 0x10) | (d << 8) | d;
+        dst += 3;
+    }
+    D_80134634.unkC += (size + 0x14) / 4 * 4;
+    D_801255E4.unk18 = D_801255E4.unk14;
+    D_801255E4.unk14 = (D_801255E4.unk14 + 1) % 2;
+}
 
 void func_8012287C(s32 arg0, s32 arg1) {
     if (arg1 != 0) {
