@@ -216,25 +216,6 @@ typedef struct {
 } S2Obj_8012F4BC_3; /* size 0xF8? */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x3A0];
-    /* 0x3A0 */ s32 unk3A0;
-    /* 0x3A4 */ u8 pad3A4[0x8];
-    /* 0x3AC */ s32 unk3AC;
-    /* 0x3B0 */ u8 pad3B0[0x20C];
-    /* 0x5BC */ s32 unk5BC;
-    /* 0x5C0 */ s32 unk5C0;
-    /* 0x5C4 */ u8 pad5C4[0x4];
-    /* 0x5C8 */ s32 unk5C8;
-    /* 0x5CC */ u8 pad5CC[0x8];
-    /* 0x5D4 */ s32 unk5D4;
-    /* 0x5D8 */ u8 pad5D8[0xE8];
-    /* 0x6C0 */ s32 unk6C0;
-    /* 0x6C4 */ s32 unk6C4;
-    /* 0x6C8 */ u8 pad6C8[0x4];
-    /* 0x6CC */ s32 unk6CC;
-} S2Obj_80130C30; /* size 0x6D0? */
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x1690];
     /* 0x1690 */ s32 unk1690;
 } S2Obj_80132CF8; /* size 0x1694? */
@@ -277,8 +258,6 @@ void func_8012CA3C(ObjE4 *arg0);
 s32 func_8012CE1C();
 void func_8012E118(void *arg0, void *arg1, void *arg2);
 void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2);
-void func_8012F8AC(s32 arg0, void *arg1, void *arg2);
-void func_80130C30(S2Obj_80130C30 *arg0);
 void func_80130D00(s32 arg0, s32 arg1, s32 arg2);
 void func_801315F4(void *arg0, Vec3 *arg1, S2Obj_801315F4 *arg2);
 void func_80131734(void *arg0, Vec3 *arg1, s32 arg2);
@@ -391,5 +370,75 @@ typedef struct {
 } Drone; /* size 0xB8 */
 extern u8 D_8012307C[];
 void func_80131C48(Drone *obj);
+
+/* the three coupled parts of a worm: head, body and tail */
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Motion spin;
+    /* 0x048 */ Matrix matrix;
+    /* 0x068 */ Vec3 points[13];
+    /* 0x104 */ Glow glows[4];
+    /* 0x174 */ Lock locks[8];
+    /* 0x374 */ u8 node[0x10];
+    /* 0x384 */ s32 anim;
+    /* 0x388 */ s32 frame;
+    /* 0x38C */ s32 health;
+    /* 0x390 */ s32 unk390;
+    /* 0x394 */ s32 unk394;
+    /* 0x398 */ s32 unk398;
+    /* 0x39C */ s32 unk39C;
+    /* 0x3A0 */ s32 isGone;
+    /* 0x3A4 */ s32 unk3A4;
+    /* 0x3A8 */ s32 phase;
+    /* 0x3AC */ s32 isHit;
+    /* 0x3B0 */ void *owner;
+} S2WormHead;
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Motion spin;
+    /* 0x048 */ Matrix matrix;
+    /* 0x068 */ Vec3 points[7];
+    /* 0x0BC */ Glow glows[2];
+    /* 0x0F4 */ Lock locks[4];
+    /* 0x1F4 */ u8 node[0x10];
+    /* 0x204 */ s32 health;
+    /* 0x208 */ s32 mode;
+    /* 0x20C */ s32 timer;
+    /* 0x210 */ s32 unk210;
+    /* 0x214 */ s32 isGone;
+    /* 0x218 */ s32 unk218;
+    /* 0x21C */ s32 phase;
+    /* 0x220 */ s32 isHit;
+    /* 0x224 */ void *owner;
+} S2WormBody;
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ Matrix matrix;
+    /* 0x68 */ u8 anim[0x10];
+    /* 0x78 */ Glow glow;
+    /* 0x94 */ Lock lock;
+    /* 0xD4 */ u8 padD4[0x10];
+    /* 0xE4 */ s32 mode;
+    /* 0xE8 */ s32 timer;
+    /* 0xEC */ s32 unkEC;
+    /* 0xF0 */ s32 isGone;
+    /* 0xF4 */ void *owner;
+} S2WormTail;
+typedef struct {
+    /* 0x000 */ S2WormHead head;
+    /* 0x3B4 */ S2WormBody body;
+    /* 0x5DC */ S2WormTail tail;
+} S2Worm; /* size 0x6D4 */
+extern s32 D_80122D94[];
+extern s32 D_80122E6C[];
+extern u8 D_80122DA4[];
+extern u8 D_80122E0C[];
+extern u8 D_80122E74[];
+void func_80130C30(S2Worm *obj);
+void func_8012FF40(S2Worm *obj);
+void func_80065954();
+void func_80079BD0();
+void func_8012F8AC(void *arg0, Vec3 *offset, Vec3 *angle);
 
 #endif /* S2_H */

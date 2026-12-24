@@ -930,30 +930,221 @@ void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2) {
 
 
 
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012F8AC);
+//C
+static __inline__ void setupLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+static __inline__ void initWormHead(S2WormHead *head, Vec3 *offset, Vec3 *angle, void *owner) {
+    s32 i;
+    Vec3 *pos;
+
+    head->motion.accel.x = 0;
+    head->motion.accel.y = 0;
+    head->motion.accel.z = 0;
+    head->motion.speed.x = 0;
+    head->motion.speed.y = 0;
+    head->motion.speed.z = 0;
+    head->motion.pos.x = offset->x + D_8009C064->unk34;
+    head->motion.pos.y = offset->y + D_8009C064->unk38;
+    head->motion.pos.z = offset->z + D_8009C064->unk3C;
+    head->spin.accel.x = 0;
+    head->spin.accel.y = 0;
+    head->spin.accel.z = 0;
+    head->spin.speed.x = 0;
+    head->spin.speed.y = 0;
+    head->spin.speed.z = 0;
+    head->spin.pos.x = angle->x;
+    head->spin.pos.y = angle->y;
+    head->spin.pos.z = angle->z;
+    for (i = 0; i < 4; i++) {
+        setupGlow(&head->glows[i], &head->points[i], D_80122D94[i], 0);
+    }
+    for (i = 0; i < 8; i++) {
+        setupLock(&head->locks[i], &head->points[i + 4], 0x11800, 1, owner);
+    }
+    func_80078014(&head->matrix, &head->spin.pos);
+    pos = &head->motion.pos;
+    head->matrix.t[0] = head->motion.pos.x;
+    head->matrix.t[1] = head->motion.pos.y;
+    head->matrix.t[2] = head->motion.pos.z;
+    placeLocks(head->points, head->locks, D_80122DA4, D_80122E0C, 13, 8, &head->matrix);
+    func_8003B7A8(head->node, (s32) pos, 0x4000);
+    func_80072A3C(&head->anim);
+    head->frame = 0;
+    head->health = 0x3C;
+    head->unk390 = 1;
+    head->unk394 = 0;
+    head->unk398 = 0;
+    head->unk39C = 0;
+    head->isGone = 0;
+    head->unk3A4 = 1;
+    head->phase = (nextRandom() >> 0x10) << 0x10;
+    head->isHit = 0;
+    head->owner = owner;
+    countSpawn();
+}
+
+static __inline__ void initWormBody(S2WormBody *body, void *owner) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        setupGlow(&body->glows[i], &body->points[i], D_80122E6C[i], 0);
+    }
+    for (i = 0; i < 4; i++) {
+        setupLock(&body->locks[i], &body->points[i + 2], 0x11800, 1, owner);
+    }
+    func_80078014(&body->matrix, &body->spin.pos);
+    body->matrix.t[0] = body->motion.pos.x;
+    body->matrix.t[1] = body->motion.pos.y;
+    body->matrix.t[2] = body->motion.pos.z;
+    placeLocks(body->points, body->locks, D_80122E74, NULL, 7, 4, &body->matrix);
+    body->health = 0x3C;
+    body->mode = 0;
+    body->timer = 0;
+    body->unk210 = 0;
+    body->isGone = 0;
+    body->unk218 = 0;
+    body->phase = (nextRandom() >> 0x10) << 0x10;
+    body->isHit = 0;
+    body->owner = owner;
+    countSpawn();
+}
+
+static __inline__ void initTailGlow(S2Worm *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->tail.glow.type = 1;
+    obj->tail.glow.unk1 = 0;
+    obj->tail.glow.unk2 = 0;
+    obj->tail.glow.unk3 = 0;
+    obj->tail.glow.strength = strength;
+    obj->tail.glow.unk6 = 0;
+    obj->tail.glow.unk8 = 0;
+    obj->tail.glow.unkC = 0;
+    obj->tail.glow.pos = pos;
+    obj->tail.glow.size = size;
+    obj->tail.glow.unk18 = 1;
+}
+
+static __inline__ void initTailLock(S2Worm *obj, Vec3 *pos, s32 size, s32 kind) {
+    obj->tail.lock.type = 4;
+    obj->tail.lock.unk1 = 0;
+    obj->tail.lock.unk2 = 0;
+    obj->tail.lock.unk3 = 0;
+    obj->tail.lock.unkC = 0;
+    obj->tail.lock.pos = pos;
+    obj->tail.lock.size = size;
+    obj->tail.lock.unk18 = -0x424;
+    obj->tail.lock.unk1C = kind;
+    obj->tail.lock.owner = obj;
+    obj->tail.lock.unk28 = 0;
+    obj->tail.lock.unk24 = 0;
+    obj->tail.lock.unk2C = 0;
+    obj->tail.lock.unk30 = 0;
+    obj->tail.lock.unk38 = 1;
+    obj->tail.lock.unk3C = 1;
+}
+
+void func_8012F8AC(void *arg0, Vec3 *offset, Vec3 *angle) {
+    S2Worm *obj = func_8007A198(arg0, sizeof(S2Worm), func_80130C30, func_8012FF40, 0);
+
+    initWormHead(&obj->head, offset, angle, obj);
+    obj->body.motion.accel.x = 0;
+    obj->body.motion.accel.y = 0;
+    obj->body.motion.accel.z = 0;
+    obj->body.motion.speed.x = 0;
+    obj->body.motion.speed.y = 0;
+    obj->body.motion.speed.z = 0;
+    obj->body.motion.pos.x = obj->head.points[12].x;
+    obj->body.motion.pos.y = obj->head.points[12].y;
+    obj->body.motion.pos.z = obj->head.points[12].z;
+    obj->body.spin.accel.x = 0;
+    obj->body.spin.accel.y = 0;
+    obj->body.spin.accel.z = 0;
+    obj->body.spin.speed.x = 0;
+    obj->body.spin.speed.y = 0;
+    obj->body.spin.speed.z = 0;
+    obj->body.spin.pos.x = obj->head.spin.pos.x;
+    obj->body.spin.pos.y = obj->head.spin.pos.y;
+    obj->body.spin.pos.z = obj->head.spin.pos.z;
+    initWormBody(&obj->body, obj);
+    obj->tail.motion.accel.x = 0;
+    obj->tail.motion.accel.y = 0;
+    obj->tail.motion.accel.z = 0;
+    obj->tail.motion.speed.x = 0;
+    obj->tail.motion.speed.y = 0;
+    obj->tail.motion.speed.z = 0;
+    obj->tail.motion.pos.x = obj->body.points[6].x;
+    obj->tail.motion.pos.y = obj->body.points[6].y;
+    obj->tail.motion.pos.z = obj->body.points[6].z;
+    obj->tail.spin.accel.x = 0;
+    obj->tail.spin.accel.y = 0;
+    obj->tail.spin.accel.z = 0;
+    obj->tail.spin.speed.x = 0;
+    obj->tail.spin.speed.y = 0;
+    obj->tail.spin.speed.z = 0;
+    obj->tail.spin.pos.x = obj->body.spin.pos.x;
+    obj->tail.spin.pos.y = obj->body.spin.pos.y;
+    obj->tail.spin.pos.z = obj->body.spin.pos.z;
+    initTailGlow(obj, &obj->tail.motion.pos, 0x500, 0);
+    initTailLock(obj, &obj->tail.motion.pos, 0x11800, 1);
+    func_8006730C(obj->tail.anim, D_8009C03C);
+    func_80078014(&obj->tail.matrix, &obj->tail.spin.pos);
+    obj->tail.matrix.t[0] = obj->tail.motion.pos.x;
+    obj->tail.matrix.t[1] = obj->tail.motion.pos.y;
+    obj->tail.matrix.t[2] = obj->tail.motion.pos.z;
+    obj->tail.mode = 0;
+    obj->tail.timer = 0;
+    obj->tail.unkEC = 0;
+    obj->tail.isGone = 0;
+    obj->tail.owner = obj;
+}
 
 INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012FF40);
 
-void func_80130C30(S2Obj_80130C30 *arg0) {
+void func_80130C30(S2Worm *obj) {
     func_8012CE1C();
-    if (arg0->unk3AC != 0) {
-        arg0->unk3AC = 0;
-        if (arg0->unk5BC == 0) {
-            arg0->unk5BC = 1;
-            arg0->unk5C0 = 0;
+    if (obj->head.isHit != 0) {
+        obj->head.isHit = 0;
+        if (obj->body.mode == 0) {
+            obj->body.mode = 1;
+            obj->body.timer = 0;
         }
     }
-    func_8012E118((u8 *) arg0 + 0x3B4, (u8 *) arg0 + 0xF8, (u8 *) arg0 + 0x3C);
-    if (arg0->unk5D4 != 0) {
-        arg0->unk5D4 = 0;
-        if (arg0->unk6C0 == 0) {
-            arg0->unk6C0 = 1;
-            arg0->unk6C4 = 0;
+    func_8012E118(&obj->body, &obj->head.points[12], &obj->head.spin.pos);
+    if (obj->body.isHit != 0) {
+        obj->body.isHit = 0;
+        if (obj->tail.mode == 0) {
+            obj->tail.mode = 1;
+            obj->tail.timer = 0;
         }
     }
-    func_8012F4BC((u8 *) arg0 + 0x5DC, (u8 *) arg0 + 0x464, (u8 *) arg0 + 0x3F0);
-    if ((arg0->unk3A0 != 0) && (arg0->unk5C8 != 0) && (arg0->unk6CC != 0)) {
-        TASK(arg0)->update = 0;
+    func_8012F4BC((S2Obj_8012F4BC_3 *) &obj->tail, &obj->body.points[6], &obj->body.spin.pos);
+    if ((obj->head.isGone != 0) && (obj->body.isGone != 0) && (obj->tail.isGone != 0)) {
+        TASK(obj)->update = 0;
     }
 }
 
@@ -1393,7 +1584,7 @@ void func_80132B78(s32 arg0) {
     u32 i;
 
     for (i = 0; i < 1; i++) {
-        func_8012F8AC(arg0, (Vec3 *) D_801233B4 + i, D_801233C0);
+        func_8012F8AC(arg0, (Vec3 *) D_801233B4 + i, (Vec3 *) D_801233C0);
     }
 }
 
@@ -1401,7 +1592,7 @@ void func_80132BDC(s32 arg0) {
     u32 i;
 
     for (i = 0; i < 3; i++) {
-        func_8012F8AC(arg0, (Vec3 *) D_801233CC + i, D_801233F0);
+        func_8012F8AC(arg0, (Vec3 *) D_801233CC + i, (Vec3 *) D_801233F0);
     }
 }
 
