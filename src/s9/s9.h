@@ -646,16 +646,23 @@ typedef struct {
 void func_8012BE88(S9Arm *obj);
 typedef struct {
     /* 0x000 */ Vec3 pos;
-    /* 0x00C */ u8 padC[0xDC];
+    /* 0x00C */ u8 padC[0x84];
+    /* 0x090 */ Matrix matrix;
+    /* 0x0B0 */ u8 padB0[0x1C];
+    /* 0x0CC */ void *owner;
+    /* 0x0D0 */ u8 padD0[0x14];
+    /* 0x0E4 */ s32 health;
     /* 0x0E8 */ s32 color;
     /* 0x0EC */ u8 padEC[0x28C];
 } S9Beam; /* size 0x378 */
 typedef struct {
-    /* 0x000 */ s32 unk0;
+    /* 0x000 */ s32 model;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Vec3 home;
     /* 0x034 */ Motion spin;
-    /* 0x058 */ u8 pad58[0x2D8];
+    /* 0x058 */ Matrix matrix;
+    /* 0x078 */ Vec3 points[2];
+    /* 0x090 */ u8 pad90[0x2A0];
     /* 0x330 */ S9Node node;
     /* 0x340 */ u8 pad340[0x8];
     /* 0x348 */ s32 isVisible;
@@ -668,12 +675,17 @@ typedef struct {
     /* 0x364 */ s32 frames;
     /* 0x368 */ Vec3 aim;
     /* 0x374 */ s32 firing;
-    /* 0x378 */ u8 pad378[0x1C];
+    /* 0x378 */ s32 gunModel;
+    /* 0x37C */ u8 pad37C[0x18];
     /* 0x394 */ Vec3 muzzle;
     /* 0x3A0 */ u8 pad3A0[0x1C];
     /* 0x3BC */ s32 pitch;
     /* 0x3C0 */ s32 yaw;
-    /* 0x3C4 */ u8 pad3C4[0x314];
+    /* 0x3C4 */ u8 pad3C4[0x74];
+    /* 0x438 */ void *gunOwner;
+    /* 0x43C */ u8 pad43C[0x10];
+    /* 0x44C */ s32 gunHealth;
+    /* 0x450 */ u8 pad450[0x288];
     /* 0x6D8 */ S9Beam guns[2];
     /* 0xDC8 */ u8 padDC8[0x634];
     /* 0x13FC */ s32 voice;
@@ -783,5 +795,6 @@ extern u8 D_801213F0[];
 extern u8 D_80121408[];
 extern u8 D_801213AC[];
 extern u8 D_80016FD0[];
+void func_80132214(S9Gunship *obj);
 
 #endif /* S9_H */
