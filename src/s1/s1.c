@@ -357,7 +357,59 @@ void func_80123438(void *arg0, Vec3 *target, s32 index) {
 
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_801237EC);
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_8012402C);
+void func_8012402C(S1Wing *obj) {
+    Vec3 *target;
+
+    switch (obj->unk988) {
+    case 0:
+        obj->unk988 = 1;
+        obj->unk98C = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xD) + 0x78;
+    case 1:
+        if (--obj->unk98C < 0) {
+            obj->unk98C = 9;
+            obj->unk968 = 1;
+            obj->unk988++;
+            playSoundAt(&obj->motion.pos, 1, 1);
+        }
+        break;
+    case 2:
+        if (--obj->unk98C < 0) {
+            obj->unk988++;
+            switch (obj->index) {
+            case 0:
+                func_80122520(&obj->points[7]);
+                break;
+            case 1:
+                func_80122588(&obj->points[7]);
+                break;
+            case 2:
+                func_801225F0(&obj->points[7]);
+                break;
+            }
+            obj->unk98C = 0x1E;
+        }
+        break;
+    case 3:
+        if (--obj->unk98C < 0) {
+            obj->unk988 = 1;
+            obj->unk968 = 0;
+            obj->unk98C = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) + 0x3C;
+            playSoundAt(&obj->motion.pos, 1, 2);
+        }
+        break;
+    }
+    func_80079DA8(&obj->motion.pos, &D_801212AC, &obj->spin.pos);
+    target = obj->target;
+    obj->motion.pos.x += target->x;
+    obj->motion.pos.y += target->y;
+    obj->motion.pos.z += target->z;
+    if (!func_80126D04()) {
+        obj->unk984 = 1;
+        obj->unk988 = 0;
+        obj->health = 0;
+    }
+    obj->unk96C += 0x38E38;
+}
 
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_801242FC);
 

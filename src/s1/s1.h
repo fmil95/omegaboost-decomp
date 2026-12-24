@@ -638,5 +638,6 @@ typedef struct {
 } Drone; /* size 0xB8 */
 extern u8 D_80121D48[];
 void func_8012C220(Drone *obj);
+void func_8012402C(S1Wing *obj);
 
 #endif /* S1_H */
