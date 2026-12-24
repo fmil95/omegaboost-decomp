@@ -790,7 +790,6 @@ s32 func_80122210(s32 arg0);
 void func_80122A68(U7Obj_80122A68 *arg0);
 void func_80122A94(U7Obj_80122A94 *arg0);
 void func_80122AB8(void *arg0, Vec3 *arg1, Vec3 *arg2);
-void func_80122D78(s32 arg0);
 void *func_80122DC0(void *arg0);
 U7Boss *func_80123B80(void);
 void func_80123B90(U7Obj_80123B90 *arg0);
@@ -1128,5 +1127,6 @@ typedef struct {
     /* 0x54 */ s32 fresh;
 } U7Bullet; /* size 0x58 */
 void func_80122BFC(U7Bullet *obj);
+void func_80122D78(U7Bullet *obj);
 
 #endif /* U7_H */
