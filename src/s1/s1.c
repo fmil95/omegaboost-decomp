@@ -1004,7 +1004,95 @@ void func_80126EB0(S1Obj_80126EB0_3 *arg0) {
 
 
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80127254);
+static __inline__ s32 randomTurn(void) {
+    return (nextRandom() >> 0x10) * 0xFCD - 0x7E6B74F;
+}
+
+static __inline__ s32 isNearPlayer(S1Mine *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+void func_80127254(S1Mine *obj) {
+    switch (obj->state) {
+    case 0:
+        obj->state++;
+        obj->isFast = 0;
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0x3C;
+        obj->spin.accel.x += randomTurn();
+        obj->spin.accel.y += randomTurn();
+        /* fallthrough */
+    case 1:
+        if (--obj->timer < 0) {
+            obj->timer = 0xF;
+            obj->isFast = 1;
+            obj->state++;
+        }
+        obj->spin.speed.x += obj->spin.accel.x;
+        obj->spin.speed.y += obj->spin.accel.y;
+        obj->spin.speed.z += obj->spin.accel.z;
+        obj->spin.pos.x += obj->spin.speed.x;
+        obj->spin.pos.y += obj->spin.speed.y;
+        obj->spin.pos.z += obj->spin.speed.z;
+        obj->spin.accel.x = 0;
+        obj->spin.accel.y = 0;
+        obj->spin.accel.z = 0;
+        break;
+    case 2:
+        updateSpin(&obj->spin, 0x199);
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->isFast = 1;
+            obj->state++;
+        }
+        break;
+    case 3: {
+        Vec3 push;
+
+        func_8007897C(&push, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+        updateSpin(&obj->spin, 0x199);
+        if (isNearPlayer(obj, D_8009C064, 0x14000)) {
+            if (--obj->timer < 0) {
+                obj->state++;
+            }
+        } else {
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    case 4: {
+        Vec3 push;
+
+        func_8007897C(&push, 0x71C71, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+        updateSpin(&obj->spin, 0x199);
+        if (!isNearPlayer(obj, D_8009C064, 0x14000)) {
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    }
+    updateMotion(&obj->motion, 0x199);
+}
+
+RODATA("asm/s1/data", rodata_18B4);
 
 void func_80127B08(S1Obj_80126EB0_3 *arg0) {
     SVec4 sp10;

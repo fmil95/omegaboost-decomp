@@ -436,7 +436,6 @@ void func_80126CE4(void);
 s32 func_80126D04(void);
 void func_80126D1C(void *arg0, Vec3 *arg1);
 void func_80126EB0(S1Obj_80126EB0_3 *arg0);
-void func_80127254(void *arg0);
 void func_80127B08(S1Obj_80126EB0_3 *arg0);
 void func_80127F68(S1Obj_80127F68 *arg0);
 void func_80127FC8(void *arg0, Vec3 *arg1, Vec3 *arg2);
@@ -624,5 +623,23 @@ typedef struct {
 extern u8 D_80121D48[];
 void func_8012C220(Drone *obj);
 void func_8012402C(S1Wing *obj);
+/* mine thrown by the stage 1 boss: it swerves, stops, then keeps turning while it moves */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ Motion motion;
+    /* 0x38 */ Motion spin;
+    /* 0x5C */ Glow glow;
+    /* 0x78 */ Lock lock;
+    /* 0xB8 */ u8 node[0x10];
+    /* 0xC8 */ s32 health;
+    /* 0xCC */ s32 isStopped;
+    /* 0xD0 */ s32 state;
+    /* 0xD4 */ s32 timer;
+    /* 0xD8 */ s32 unkD8;
+    /* 0xDC */ Vec3 tail;
+    /* 0xE8 */ s32 isFast;
+    /* 0xEC */ u32 roll;
+} S1Mine; /* size 0xF0 */
+void func_80127254(S1Mine *obj);
 
 #endif /* S1_H */
