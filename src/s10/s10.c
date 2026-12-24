@@ -1378,8 +1378,8 @@ void func_8012799C(void *arg0) {
     S10Gate *obj;
 
     obj = func_8007A198(arg0, sizeof(S10Gate), func_80127AF4, func_80128140, 0);
-    func_8006730C(obj->modelA, D_8009C03C + 0x9E90);
-    func_8006730C(obj->modelB, D_8009C03C + 0x16F28);
+    func_8006730C(&obj->modelA, D_8009C03C + 0x9E90);
+    func_8006730C(&obj->modelB, D_8009C03C + 0x16F28);
     obj->from.x = D_80121700.x;
     obj->from.y = D_80121700.y;
     obj->from.z = D_80121700.z;
@@ -1396,15 +1396,15 @@ void func_8012799C(void *arg0) {
     obj->motion.pos.x = 0;
     obj->motion.pos.y = 0;
     obj->motion.pos.z = 0;
-    obj->fade[0][0] = 0;
-    obj->fade[0][1] = 0;
-    obj->fade[0][2] = 0xD99;
-    obj->fade[1][0] = 0;
-    obj->fade[1][1] = 0;
-    obj->fade[1][2] = 0xC00;
-    obj->fade[2][0] = 0;
-    obj->fade[2][1] = 0;
-    obj->fade[2][2] = 0x666;
+    obj->fade[0].accel = 0;
+    obj->fade[0].speed = 0;
+    obj->fade[0].value = 0xD99;
+    obj->fade[1].accel = 0;
+    obj->fade[1].speed = 0;
+    obj->fade[1].value = 0xC00;
+    obj->fade[2].accel = 0;
+    obj->fade[2].speed = 0;
+    obj->fade[2].value = 0x666;
     obj->effect = func_8007A198(obj, 0, func_8012876C, 0, 0);
     obj->state = 0;
     obj->timer = 0;
@@ -1415,7 +1415,153 @@ void func_8012799C(void *arg0) {
     func_8004EA58(obj, &obj->to, D_8012170C);
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80127AF4);
+static __inline__ s32 getPull(s32 target, s32 value, s32 factor) {
+    s32 pull = target - value;
+
+    pull = pull * factor;
+    return pull;
+}
+
+static __inline__ s32 isAbove(s32 v, s32 max) {
+    return v > max;
+}
+
+#define updateSpring(s) \
+    { \
+ \
+        (s)->speed += (s)->accel; \
+        (s)->value += (s)->speed >> 12; \
+        (s)->accel = 0; \
+        if ((s)->value < 0) { \
+            (s)->value = 0; \
+            (s)->speed = 0; \
+            (s)->accel = 0; \
+        } \
+        if (isAbove((s)->value, 0xFFF)) { \
+            (s)->value = 0xFFF; \
+            (s)->speed = 0; \
+            (s)->accel = 0; \
+        } \
+    }
+
+#define stepAnim(anim) \
+    { \
+        u32 size = (anim).def->vertexCount * 12; \
+    \
+        if ((anim).frame < (anim).end - size) { \
+            (anim).frame += size; \
+        } \
+    }
+
+#define dampMotion(m, drag, factor) \
+    { \
+        (m)->speed.x += (m)->accel.x; \
+        (m)->speed.y += (m)->accel.y; \
+        (m)->speed.z += (m)->accel.z; \
+        (drag).x = getDrag((m)->speed.x, factor); \
+        (drag).y = getDrag((m)->speed.y, factor); \
+        (drag).z = getDrag((m)->speed.z, factor); \
+        (m)->speed.x -= (drag).x; \
+        (m)->speed.y -= (drag).y; \
+        (m)->speed.z -= (drag).z; \
+        (m)->pos.x += (m)->speed.x; \
+        (m)->pos.y += (m)->speed.y; \
+        (m)->pos.z += (m)->speed.z; \
+        (m)->accel.x = 0; \
+        (m)->accel.y = 0; \
+        (m)->accel.z = 0; \
+    }
+
+static __inline__ s32 getDrag(s32 speed, s32 factor) {
+    return (speed >> 12) * factor;
+}
+
+static __inline__ void getDirection(Vec3 *out, s32 length, Vec3 *angle) {
+    func_8007897C(out, length, angle->x, angle->y);
+}
+
+void func_80127AF4(S10Gate *obj) {
+    Vec3 dir;
+    Vec3 angle;
+    Vec3 *pos;
+    s32 i;
+
+    switch (obj->state) {
+    case 0:
+        obj->timer = 0x3C;
+        obj->state++;
+    case 1:
+        if (--obj->timer < 0) {
+            obj->timer = 0x78;
+            obj->state++;
+        }
+        break;
+    case 2:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            func_800530A8(obj->effect, D_80121730, &obj->from, &obj->motion.pos);
+        }
+        if (obj->timer == 0x1E) {
+            func_800579BC(obj, D_80121748);
+            playSound(3, 1);
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 1;
+            obj->unk8C = 1;
+            obj->state++;
+            killTask(obj->effect);
+            playSoundB(5, 0);
+            playSoundB(5, 1);
+            pos = &obj->from;
+            func_8005E150(obj, pos, D_80121758, 0x1E);
+            func_800733D0(obj, pos, D_80121760);
+            for (i = 0; i < 0x20; i++) {
+                randomAngle(&angle);
+                getDirection(&dir, 0xC00, &angle);
+                dir.x += obj->from.x;
+                dir.y += obj->from.y;
+                dir.z += obj->from.z;
+                func_8005C0A4(obj, &dir, D_8012176C);
+            }
+        }
+        break;
+    case 3:
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->unk90 = 0;
+            obj->state++;
+        }
+        break;
+    case 4:
+        if (--obj->timer < 0) {
+            obj->timer = 0x96;
+            obj->state++;
+        }
+        break;
+    case 5:
+        if (obj->timer == 0x5A) {
+            playSoundB(5, 5);
+        }
+        if (obj->timer == 0x3C) {
+            playSound(5, 1);
+        }
+        stepAnim(obj->modelA);
+        stepAnim(obj->modelB);
+        if (--obj->timer < 0) {
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    obj->fade[0].accel += getPull(0x999, obj->fade[0].value, 0x199);
+    obj->fade[1].accel += getPull(0x800, obj->fade[1].value, 0x199);
+    obj->fade[2].accel += getPull(0x199, obj->fade[2].value, 0x199);
+    updateSpring(&obj->fade[0])
+    updateSpring(&obj->fade[1])
+    updateSpring(&obj->fade[2])
+    dampMotion(&obj->motion, dir, 0x199);
+}
+
+RODATA("asm/s10/data", rodata_179C);
 
 static __inline__ void pushRenderTop(void) {
     RenderStack *stack = &D_800A7CD0;
@@ -1468,13 +1614,13 @@ void func_80128140(S10Gate *obj) {
         if (obj->unk8C != 0) {
             setRenderTexture(getTPage(0, 1, 0x340, 0), 0x28, 0xE4);
             setRenderColor(0x80, 0x80, 0x20);
-            func_80066E88(obj->modelA);
+            func_80066E88(&obj->modelA);
             setRenderTexture(getTPage(0, 1, 0x140, 0x100), 0x28, 0xEA);
             setRenderPacked(obj->unk98);
-            func_80066E88(obj->modelB);
+            func_80066E88(&obj->modelB);
         } else {
             setRenderTexture(getTPage(0, 1, 0x140, 0x100), 0x28, 0xEA);
-            setRenderPackedSemi((((obj->fade[2][2] >> 4) & 0xFF) << 16) | (((obj->fade[1][2] >> 4) & 0xFF) << 8) | ((obj->fade[0][2] >> 4) & 0xFF));
+            setRenderPackedSemi((((obj->fade[2].value >> 4) & 0xFF) << 16) | (((obj->fade[1].value >> 4) & 0xFF) << 8) | ((obj->fade[0].value >> 4) & 0xFF));
             func_8006ACD4(D_8009C03C + 0x1FD2C, 0);
         }
         popRenderState();
@@ -1564,40 +1710,11 @@ void func_80128774(void *arg0, Vec3 *arg1) {
 
 
 
-static __inline__ s32 getPull(s32 target, s32 value, s32 factor) {
-    s32 pull = target - value;
-
-    pull = pull * factor;
-    return pull;
-}
-
-static __inline__ void pullSpring(S10Spring *s, s32 target, s32 factor) {
-    s->accel += (target - s->value) * factor;
-}
-
 static __inline__ void setSpring(S10Spring *s, s32 value) {
     s->value = value;
     s->speed = 0;
     s->accel = 0;
 }
-
-#define updateSpring(s) \
-    { \
- \
-        (s)->speed += (s)->accel; \
-        (s)->value += (s)->speed >> 12; \
-        (s)->accel = 0; \
-        if ((s)->value < 0) { \
-            (s)->value = 0; \
-            (s)->speed = 0; \
-            (s)->accel = 0; \
-        } \
-        if (isAbove((s)->value, 0xFFF)) { \
-            (s)->value = 0xFFF; \
-            (s)->speed = 0; \
-            (s)->accel = 0; \
-        } \
-    }
 
 static __inline__ void step(Motion *m, s32 x, s32 y, s32 z) {
     m->speed.x += x;
@@ -1639,10 +1756,6 @@ static __inline__ void spinBy(Motion *m, s32 x, s32 y, s32 z) {
     m->accel.x += x;
     m->accel.y += y;
     m->accel.z += z;
-}
-
-static __inline__ s32 isAbove(s32 v, s32 max) {
-    return v > max;
 }
 
 void func_80128898(S10Debris *obj) {

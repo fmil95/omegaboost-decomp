@@ -637,12 +637,30 @@ typedef struct {
 } S10Bullet; /* size 0x2C? */
 void func_80135AFC(S10Bullet *arg0);
 typedef struct {
-    /* 0x00 */ s32 modelA[4];
-    /* 0x10 */ s32 modelB[4];
+    s32 accel;
+    s32 speed;
+    s32 value;
+} S10Spring;
+
+typedef struct {
+    u8 pad0[8];
+    u16 vertexCount;
+} S10ModelDef;
+
+typedef struct {
+    /* 0x00 */ S10ModelDef *def;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u32 frame; /* vertices of the current frame */
+    /* 0x0C */ u32 end;
+} S10Anim;
+
+typedef struct {
+    /* 0x00 */ S10Anim modelA;
+    /* 0x10 */ S10Anim modelB;
     /* 0x20 */ Vec3 from;
     /* 0x2C */ Vec3 to;
     /* 0x38 */ Motion motion;
-    /* 0x5C */ s32 fade[3][3];
+    /* 0x5C */ S10Spring fade[3]; /* red, green, blue */
     /* 0x80 */ void *effect;
     /* 0x84 */ s32 state;
     /* 0x88 */ s32 timer;
@@ -651,10 +669,10 @@ typedef struct {
     /* 0x94 */ s32 unk94;
     /* 0x98 */ s32 unk98;
 } S10Gate; /* size 0x9C */
+
 extern Vec3 D_80121700;
 extern u8 D_8012170C[];
 void func_8012876C(void);
-void func_80127AF4();
 void func_8012799C(void *arg0);
 extern u8 D_80120718[];
 extern u8 D_80120728[];
@@ -756,12 +774,6 @@ typedef struct {
 } S10Shell;
 void func_80126ED0(S10Shell *obj);
 typedef struct {
-    s32 accel;
-    s32 speed;
-    s32 value;
-} S10Spring;
-
-typedef struct {
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
     /* 0x048 */ Vec3 points[14];
@@ -817,5 +829,14 @@ void func_80126A10(S10Spark *obj);
 extern u8 D_80123994[];
 void func_80134FFC(S10Body_80134ED0 *obj);
 void func_80126148(S10Spiral *obj);
+extern u8 D_80121730[];
+extern u8 D_80121748[];
+extern u8 D_80121758[];
+extern u8 D_80121760[];
+extern u8 D_8012176C[];
+void func_800530A8();
+void func_8005E150();
+void func_8005C0A4();
+void func_80127AF4(S10Gate *obj);
 
 #endif /* S10_H */
