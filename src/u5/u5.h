@@ -49,7 +49,6 @@ void func_801226F4(Obj170 *arg0);
 void func_80122760(void *arg0, Vec3 *arg1, s32 arg2);
 void func_8012294C(Tentacle *obj);
 void func_80122EC8(Tentacle *arg0);
-void func_80122FC0(void *arg0, s32 arg1, s32 arg2, void *arg3);
 void func_80123828(Obj28 *arg0);
 void func_80123A80(Obj30_2 *arg0);
 void func_80123AC0(void *arg0);
@@ -104,8 +103,27 @@ typedef struct {
     /* 0x7C */ s32 pull;
     /* 0x80 */ s32 drag;
 } U5Ring;
-void func_801232AC(U5Ring *obj);
 extern u8 D_8012058C[];
 void func_80079BD0();
+typedef struct {
+    /* 0x0 */ s32 count;
+    /* 0x4 */ s32 *sizes;
+    /* 0x8 */ void *offsets;
+    /* 0xC */ s32 model;
+} U5RingType;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 angle;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+} U5RingDef;
+
+void func_80122FC0(void *arg0, s32 kind, s32 z, U5RingDef *def);
+void func_801232AC();
+extern U5RingType D_8012055C[];
+void func_80122FC0(void *arg0, s32 kind, s32 z, U5RingDef *def);
 
 #endif /* U5_H */

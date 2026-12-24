@@ -507,7 +507,87 @@ void func_80122EC8(Tentacle *arg0) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 49 instructions are in another order or use other registers */
+static __inline__ void *getModel(s32 offset) {
+    return D_8009C03C + offset;
+}
+
+static __inline__ U5RingType *getRingType(s32 kind) {
+    return &D_8012055C[kind];
+}
+
+static __inline__ void setRotZ(U5Matrix *m, u32 angle) {
+    u32 index = angle >> 0x13;
+    s16 *table = *(s16 **) 0x1F80039C;
+    s16 s = table[index];
+    s16 neg = -table[index];
+    s16 c;
+
+    index += 0x800;
+    c = table[index];
+    m->m[0][0] = c;
+    m->m[0][1] = neg;
+    m->m[0][2] = 0;
+    m->m[1][0] = s;
+    m->m[1][1] = c;
+    m->m[1][2] = 0;
+    m->m[2][0] = 0;
+    m->m[2][1] = 0;
+    m->m[2][2] = 0x1000;
+    m->t[0] = m->t[1] = m->t[2] = 0;
+}
+
+static __inline__ void setTranslation(U5Matrix *m, s32 x, s32 y, s32 z) {
+    m->t[0] = x;
+    m->t[1] = y;
+    m->t[2] = z;
+}
+
+void func_80122FC0(void *arg0, s32 kind, s32 z, U5RingDef *def) {
+    s32 i;
+    U5Ring *obj = func_8007A198(arg0, sizeof(U5Ring), func_801232AC, func_80123828, func_80123A80);
+    
+
+    obj->count = D_8012055C[kind].count;
+    obj->model = getModel(D_8012055C[kind].model);
+    obj->points = func_8007A53C(obj->count * sizeof(Vec3));
+    obj->boxes = func_8007A53C(obj->count * sizeof(Glow));
+    obj->startAngle = def->angle;
+    obj->angle = def->angle;
+    obj->step = def->unk8;
+    obj->offsets = D_8012055C[kind].offsets;
+    obj->z = z + D_8009C064->unk3C;
+    obj->timer = def->unkC;
+    obj->turns = 0;
+    obj->delay = def->unkC;
+    obj->mode = def->unk0;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->phase = 0;
+    obj->spin.pos.z = obj->angle;
+    obj->pull = def->unk10;
+    obj->drag = def->unk14;
+    setRotZ(&obj->matrix, obj->angle);
+    setTranslation(&obj->matrix, 0, 0, obj->z);
+    for (i = obj->count - 1; i >= 0; i--) {
+        setupGlow(&obj->boxes[i], &obj->points[i], D_8012055C[kind].sizes[i], 0x3E8);
+        obj->boxes[i].unk18 = 0;
+    }
+    gte_SetRotMatrix(&obj->matrix);
+    gte_SetTransMatrix(&obj->matrix);
+    func_80079BD0(obj->points, getRingType(kind)->offsets, obj->count);
+}
+#else
 INCLUDE_ASM("asm/u5/nonmatchings/u5", func_80122FC0);
+#endif
 
 static __inline__ s16 playHitFrom(SoundState *snd, u32 pos, s32 kind, s16 id) {
     s32 x = pos & 0xFFFF;
