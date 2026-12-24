@@ -2182,7 +2182,87 @@ void func_8012CB0C(TitleSettings *menu) {
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_8012D2F0);
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_8012D640);
+void func_8012D640(TitleCardCheck *check) {
+    switch (check->state) {
+    case 0:
+        func_8012EF88();
+        check->state++;
+        if (D_800A7D90.unk4[7] != 0) {
+            check->result = 0;
+            check->timer = -1;
+            check->fade = 0;
+        } else {
+            check->state++;
+            check->result = -1;
+            check->fade = 0x1000;
+        }
+        break;
+    case 1:
+        if (check->result == 0) {
+            check->result = func_80130698();
+            if (check->result != 0) {
+                D_800A7D90.unk4[7] = 0;
+                if (check->result == 1 || check->result == 3) {
+                    setCdVolume(D_800A7E20.musicVolume);
+                    setVolumeB(D_800A7E20.soundVolume);
+                    setVolume(D_800A7E20.soundVolume);
+                    func_80074C30();
+                }
+                check->timer = 0x78;
+                check->isResultShown = 1;
+                playSound(0, 4);
+            }
+        } else {
+            if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+                check->timer = 0;
+            }
+            if (--check->timer < 0) {
+                check->isResultShown = 0;
+                check->state++;
+                func_80076BBC();
+            }
+        }
+        break;
+    case 2:
+        check->state = 3;
+        check->timer = 0x384;
+        check->unk20 = 0;
+        check->unk24 = 0;
+        check->unk28 = 0;
+    case 3:
+        if (check->fade < 0x1000) {
+            check->fade += 0x44;
+            if (check->fade > 0x1000) {
+                check->fade = 0x1000;
+            }
+        }
+        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+            check->timer = 0xF;
+            check->state++;
+            func_8012EFB4();
+            playSound(0, 5);
+        }
+        if (--check->timer < 0) {
+            func_80076CD4();
+            func_80057378(5);
+            if (check->unk14 != 0) {
+                setNextMode(1);
+            } else {
+                setNextMode(4);
+            }
+            check->state = 0x64;
+        }
+        break;
+    case 4:
+        if (--check->timer < 0) {
+            check->isDone = 1;
+            check->state = 0;
+        }
+        break;
+    case 0x64:
+        break;
+    }
+}
 
 static __inline__ void swapFrameBuffers(void) {
     FrameBuffer *frame;

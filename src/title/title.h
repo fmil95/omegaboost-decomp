@@ -659,7 +659,6 @@ void func_80128D90();
 void func_80129D04(TitleBody_80129D04 *arg0);
 void func_8012B170();
 void func_8012D2F0(s32 arg0, s32 arg1, void *arg2);
-void func_8012D640();
 void func_8012E61C(TitleObj_8012E61C *arg0);
 void func_8012E9BC();
 void func_8012EE4C(TitleObj_8012E61C *arg0);
@@ -1116,5 +1115,22 @@ typedef struct {
 } TitleStageSelect;
 extern s32 D_801380E0[];
 void func_80129DEC(TitleStageSelect *menu);
+/* memory card check when the title screen starts */
+typedef struct {
+    /* 0x00 */ s32 isDone;
+    /* 0x04 */ s32 state;
+    /* 0x08 */ s32 timer;
+    /* 0x0C */ u8 padC[0x8];
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 isResultShown;
+    /* 0x1C */ s32 result;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ u8 pad2C[0x8];
+    /* 0x34 */ s32 fade; /* 0x1000 = fully visible */
+} TitleCardCheck;
+void func_8012D640(TitleCardCheck *check);
+void func_80076BBC();
 
 #endif /* TITLE_H */
