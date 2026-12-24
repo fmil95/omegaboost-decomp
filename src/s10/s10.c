@@ -259,7 +259,200 @@ void func_80124728(void *arg0, Vec3 *arg1) {
     temp_v0->unk4C = (s32) var_v0_2;
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_801248B4);
+static __inline__ s32 multiply(s32 v, s32 factor) {
+    return v * factor;
+}
+
+static __inline__ s32 randomPart(s32 count) {
+    return (s32) ((nextRandom() >> 0x10) * count) >> 0x10;
+}
+
+static __inline__ s32 randomJerk(void) {
+    return (nextRandom() >> 0x10) * 0x7E7 - 0x3F35BA7;
+}
+
+static __inline__ s32 randomTorque(void) {
+    return (nextRandom() >> 0x10) * 0x653 - 0x329161F;
+}
+
+static __inline__ s32 randomOffset(void) {
+    return (nextRandom() >> 0x15) - 0x400;
+}
+
+static __inline__ void kickX(Vec3 *v, s32 step) {
+    v->x += step;
+}
+
+static __inline__ void kickY(Vec3 *v, s32 step) {
+    v->y += step;
+}
+
+static __inline__ void kickZ(Vec3 *v, s32 step) {
+    v->z += step;
+}
+
+static __inline__ s32 flipCoin(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ void stopVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+/* the lowest level of the render stack gets the texture of the sparks */
+static __inline__ void setSparkTexture(void) {
+    RenderStack *stack = &D_800A7CD0;
+    s32 top = stack->top;
+
+    stack->top = 0;
+    setRenderTexture(getTPage(0, 1, 0x340, 0), 0x28, 0xE4);
+    setRenderColorSemi(0xFF, 0xFF, 0x80);
+    stack->top = top;
+}
+
+static __inline__ void playSpark(s16 id) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled == 0) {
+        func_8008B910(snd->bankB, 3, id);
+    }
+}
+
+void func_801248B4(S10Puppet *obj) {
+    S10Part *parts = obj->chain.parts;
+    s32 i;
+    s32 id;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x5A;
+        obj->step++;
+        /* fallthrough */
+    case 1:
+        for (i = 0;; i++) {
+            Vec3 pull;
+
+            if (i >= obj->chain.model->count) {
+                break;
+            }
+            pull.x = D_8009C064->unk34 - parts[i].motion.pos.x;
+            pull.y = D_8009C064->unk38 - parts[i].motion.pos.y;
+            pull.z = D_8009C064->unk3C - parts[i].motion.pos.z;
+            pull.x = multiply(pull.x, 4);
+            pull.y = multiply(pull.y, 4);
+            pull.z = multiply(pull.z, 4);
+            parts[i].motion.accel.x += pull.x;
+            parts[i].motion.accel.y += pull.y;
+            parts[i].motion.accel.z += pull.z;
+        }
+        id = randomPart(obj->chain.model->count);
+        kickX(&parts[id].spin.accel, randomJerk());
+        kickY(&parts[id].spin.accel, randomJerk());
+        kickZ(&parts[id].spin.accel, randomJerk());
+        if (--obj->timer < 0) {
+            obj->timer = 0xB4;
+            obj->step++;
+        }
+        break;
+    case 2:
+        id = randomPart(obj->chain.model->count);
+        kickX(&parts[id].spin.accel, randomTorque());
+        kickY(&parts[id].spin.accel, randomTorque());
+        kickZ(&parts[id].spin.accel, randomTorque());
+        for (i = 0;; i++) {
+            Vec3 pull;
+
+            if (i >= obj->chain.model->count) {
+                break;
+            }
+            pull.x = D_8009C064->unk34 - parts[i].motion.pos.x;
+            pull.y = D_8009C064->unk38 - parts[i].motion.pos.y;
+            pull.z = D_8009C064->unk3C - parts[i].motion.pos.z;
+            pull.x = multiply(pull.x, 6);
+            pull.y = multiply(pull.y, 6);
+            pull.z = multiply(pull.z, 6);
+            parts[i].motion.accel.x += pull.x;
+            parts[i].motion.accel.y += pull.y;
+            parts[i].motion.accel.z += pull.z;
+        }
+        if (obj->timer == 0x2D) {
+            playSound(2, 3);
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0x3C;
+            obj->step++;
+        }
+        break;
+    case 3:
+        for (i = 0;; i++) {
+            Vec3 pull;
+
+            if (i >= obj->chain.model->count) {
+                break;
+            }
+            pull.x = D_8009C064->unk34 - parts[i].motion.pos.x;
+            pull.y = D_8009C064->unk38 - parts[i].motion.pos.y;
+            pull.z = D_8009C064->unk3C - parts[i].motion.pos.z;
+            pull.x = multiply(pull.x, 0x28);
+            pull.y = multiply(pull.y, 0x28);
+            pull.z = multiply(pull.z, 0x28);
+            parts[i].motion.accel.x += pull.x;
+            parts[i].motion.accel.y += pull.y;
+            parts[i].motion.accel.z += pull.z;
+        }
+        if (flipCoin()) {
+            func_800530A8(obj->effect, D_801210E8, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C);
+            playSpark(5 - obj->sparks);
+            if (++obj->sparks >= 6) {
+                obj->sparks = 5;
+            }
+        }
+        if (--obj->timer < 0) {
+            TASK(obj->effect)->update = 0;
+            obj->visible = 0;
+            setStageMode(1);
+            setSparkTexture();
+            obj->timer = 0x5A;
+            obj->step++;
+            func_800579BC(obj, D_80121100);
+            i = 0;
+            func_8008A8E0(0, 0);
+            func_8008A970(0);
+            func_8008AA18(0);
+            func_8008BBF4(1);
+            do {
+                Vec3 pos;
+
+                id = randomPart(obj->chain.model->count);
+                pos.x = parts[id].motion.pos.x;
+                pos.y = parts[id].motion.pos.y;
+                pos.z = parts[id].motion.pos.z;
+                pos.x += randomOffset();
+                pos.y += randomOffset();
+                pos.z += randomOffset();
+                func_8005C0A4(obj, &pos, D_80121110);
+                i++;
+            } while (i < 32);
+            stopVoice(obj->voice1);
+            stopVoice(obj->voice2);
+        }
+        break;
+    case 4:
+        if (--obj->timer < 0) {
+            func_8008A81C(4);
+            func_8008A8E0(0x3C, 0x3C);
+            func_801245F0(D_8009C064);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    func_8004CE7C(&obj->chain, 0);
+}
+
+RODATA("asm/s10/data", rodata_1138);
 
 void func_801251E0(void) {
 }
