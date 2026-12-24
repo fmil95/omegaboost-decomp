@@ -1025,5 +1025,18 @@ extern u8 D_80121340[];
 extern u8 D_801213C0[];
 void func_80132D4C(S6Wreck *obj);
 void func_8005E250();
+typedef struct {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ Motion motion;
+    /* 0x028 */ Motion spin;
+    /* 0x04C */ u8 pad4C[0x44];
+    /* 0x090 */ Vec3 points[3];
+    /* 0x0B4 */ u8 padB4[0x150];
+    /* 0x204 */ s32 step;
+    /* 0x208 */ s32 timer;
+} S6Debris;
+void func_801288DC(S6Debris *obj);
+extern u8 D_80120C48[];
+extern u8 D_80120C50[];
 
 #endif /* S6_H */

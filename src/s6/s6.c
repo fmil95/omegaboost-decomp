@@ -1241,7 +1241,57 @@ void func_80127CB8(S6Sentry *obj) {
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80128318);
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_801288DC);
+static __inline__ s32 randomSide(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ Vec3 *asPoint(Vec3 *point) {
+    return point;
+}
+
+void func_801288DC(S6Debris *obj) {
+    Vec3 spot;
+    Vec3 *point;
+    Vec3 *pos;
+    s32 i;
+
+    switch (obj->step) {
+        case 0:
+            obj->step = 1;
+            obj->timer = 0x5A;
+        case 1:
+            if (randomSide()) {
+                pos = &spot;
+                point = asPoint(&obj->points[(s32) ((nextRandom() >> 0x10) * 3) >> 0x10]);
+                spot.x = ((nextRandom() >> 0x10) * 3 >> 6) - 0x600;
+                spot.y = ((nextRandom() >> 0x10) * 3 >> 6) - 0x600;
+                spot.z = ((nextRandom() >> 0x10) * 3 >> 6) - 0x600;
+                spot.x += point->x;
+                spot.y += point->y;
+                spot.z += point->z;
+                func_8005E150(obj, pos, D_80120C48, 0x1E);
+                obj->spin.accel.x += (s32) ((nextRandom() >> 0x10) << 0x10) >> 0xB;
+                obj->spin.accel.y += (s32) ((nextRandom() >> 0x10) << 0x10) >> 0xB;
+                obj->spin.accel.z += (s32) ((nextRandom() >> 0x10) << 0x10) >> 8;
+                if (randomSide()) {
+                    playSoundCycleB(pos, 2, 3);
+                }
+            }
+            obj->timer--;
+            if (obj->timer == 0) {
+                for (i = 0; i < 3; i++) {
+                    func_8005C0A4(obj, &obj->points[i], D_80120C50);
+                }
+            }
+            if (obj->timer < 0) {
+                TASK(obj)->update = 0;
+                return;
+            }
+            break;
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80128F40);
 
@@ -2194,19 +2244,11 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80131FA4);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8013271C);
 
-static __inline__ s32 randomSide(void) {
-    return ((nextRandom() >> 0x10) ^ 1) & 1;
-}
-
 static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
     if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
         D_8010A100.unk8[port] = time;
         D_8010A100.active[port] = strength;
     }
-}
-
-static __inline__ Vec3 *asPoint(Vec3 *point) {
-    return point;
 }
 
 void func_80132D4C(S6Wreck *obj) {
