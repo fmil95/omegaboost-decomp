@@ -116,73 +116,8 @@ typedef struct {
     /* 0x74 */ u8 pad74[0x10];
 } TuObj_80123954; /* size 0x84 */
 
-typedef struct {
-    /* 0x00 */ u8 pad0[0x75];
-    /* 0x75 */ s8 unk75;
-    /* 0x76 */ u8 unk76;
-    /* 0x77 */ u8 pad77[0x21];
-    /* 0x98 */ s32 unk98;
-    /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ s32 unkA0;
-    /* 0xA4 */ s32 unkA4;
-} TuObj_8012346C; /* size 0xA8? */
 
 
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s8 unk58;
-    /* 0x59 */ s8 unk59;
-    /* 0x5A */ s8 unk5A;
-    /* 0x5B */ s8 unk5B;
-    /* 0x5C */ s16 unk5C;
-    /* 0x5E */ s16 unk5E;
-    /* 0x60 */ s32 unk60;
-    /* 0x64 */ s32 unk64;
-    /* 0x68 */ void *unk68;
-    /* 0x6C */ s32 unk6C;
-    /* 0x70 */ s32 unk70;
-    /* 0x74 */ s8 unk74;
-    /* 0x75 */ s8 unk75;
-    /* 0x76 */ s8 unk76;
-    /* 0x77 */ s8 unk77;
-    /* 0x78 */ u8 pad78[0x8];
-    /* 0x80 */ s32 unk80;
-    /* 0x84 */ void *unk84;
-    /* 0x88 */ s32 unk88;
-    /* 0x8C */ s32 unk8C;
-    /* 0x90 */ s32 unk90;
-    /* 0x94 */ void *unk94;
-    /* 0x98 */ s32 unk98;
-    /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ s32 unkA0;
-    /* 0xA4 */ s32 unkA4;
-    /* 0xA8 */ u8 padA8[0x4];
-    /* 0xAC */ s32 unkAC;
-    /* 0xB0 */ s32 unkB0;
-    /* 0xB4 */ u8 padB4[0x10];
-    /* 0xC4 */ s32 unkC4;
-    /* 0xC8 */ s32 unkC8;
-    /* 0xCC */ s32 unkCC;
-} TuObj_801226EC; /* size 0xD0 */
 
 /* target that the player can fly around */
 typedef struct {
@@ -191,6 +126,19 @@ typedef struct {
     /* 0x8 */ s32 unk8;
     /* 0xC */ s32 unkC;
 } TuNode;
+
+/* machine that the player fights at the end of the training */
+typedef struct {
+    /* 0x00 */ ModelAnim anim;
+    /* 0x10 */ Motion motion;
+    /* 0x34 */ Motion spin;
+    /* 0x58 */ Glow glow;
+    /* 0x74 */ Lock lock;
+    /* 0xB4 */ TuNode node;
+    /* 0xC4 */ s32 health;
+    /* 0xC8 */ s32 unkC8;
+    /* 0xCC */ s32 unkCC;
+} TuBoss; /* size 0xD0 */
 
 /* training target that keeps its place next to the player */
 typedef struct {
@@ -302,10 +250,10 @@ void func_8012217C(TuObj_80121F40 *arg0);
 void func_80122264(TuObj_80122264 *arg0);
 void func_801223D4(TuObj_80122264 *arg0);
 void func_80122564(void *arg0);
-extern void func_801226EC();
-void func_801230A4(TuObj_801226EC *arg0);
+
+void func_801230A4(TuBoss *arg0);
 void func_8012341C(Obj7F4 *arg0);
-void func_8012346C(TuObj_8012346C *arg0);
+void func_8012346C(TuBoss *arg0);
 void func_80123514(TuObj_80122264 *arg0);
 void func_80123680(TuObj_80122264 *arg0);
 void func_80123810();
@@ -393,14 +341,18 @@ extern PadState D_8010A048;
 extern PadState D_8010A120;
 void func_80126B0C(TuObj_80127578 *obj);
 void func_80124F88(TuTarget *obj);
-void func_800735E0();
-void func_80064F04();
 void func_8005E70C();
 void func_80078CBC();
-extern u8 D_80015A24[];
 void func_80123F20(TuDrone *obj);
 extern Vec3 D_801207EC[];
 extern u8 D_80120834[];
 void func_80065954();
+void func_801226EC(TuBoss *obj);
+void func_800735E0();
+void func_80064F04();
+void func_8005C0A4();
+void func_8005ECA4();
+extern u8 D_80015A24[];
+extern u8 D_801206EC[];
 
 #endif /* TU_H */
