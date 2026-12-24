@@ -1136,7 +1136,114 @@ void func_801278A0(S4Obj_801278A0 *arg0) {
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80127AE0);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801280AC);
+static __inline__ s32 multiply(s32 v, s32 factor) {
+    return v * factor;
+}
+
+void func_801280AC(S4Grabber *obj) {
+    Vec3 hand;
+    s32 i;
+    Obj7F4 *player;
+    S4Chain *chain;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x12;
+        obj->step = 1;
+        obj->holdTime = 0x12C;
+        obj->startHealth = obj->health;
+    case 1:
+        if (--obj->timer == 0xF) {
+            playSound(1, 0);
+        }
+        if (obj->timer < 0) {
+            obj->timer = 6;
+            obj->trail.strip.unk18 = 1;
+            obj->trail.strip.color = 0x3A8080FF;
+            obj->step++;
+        }
+        break;
+    case 2:
+        if (--obj->timer < 0) {
+            obj->step--;
+            if (D_800A7C30.unk4 != 0) {
+                obj->timer = 0x12;
+            } else {
+                obj->timer = 0x18;
+            }
+            obj->trail.strip.unk18 = 0;
+            obj->trail.strip.color = 0x3A408080;
+        }
+        break;
+    }
+    applyMatrix(&hand, D_80120C18, &obj->matrix);
+    {
+        Vec3 f;
+
+        f.x = hand.x - obj->trail.drops[0].pos.x;
+        f.y = hand.y - obj->trail.drops[0].pos.y;
+        f.z = hand.z - obj->trail.drops[0].pos.z;
+        f.x = multiply(f.x, 0x14);
+        f.y = multiply(f.y, 0x14);
+        f.z = multiply(f.z, 0x14);
+        obj->trail.drops[0].accel.x += f.x;
+        obj->trail.drops[0].accel.y += f.y;
+        obj->trail.drops[0].accel.z += f.z;
+    }
+    chain = (S4Chain *) &obj->trail;
+    for (i = 15; i >= 0; i--) {
+        addSpeed(&chain->nodes[i], 0x2D82);
+    }
+    player = D_8009C064;
+    /* the player and the end of the chain pull on each other */
+    {
+        Vec3 f;
+
+        f.x = player->unk34 - obj->trail.drops[0].pos.x;
+        f.y = player->unk38 - obj->trail.drops[0].pos.y;
+        f.z = player->unk3C - obj->trail.drops[0].pos.z;
+        f.x = multiply(f.x, 0x51);
+        f.y = multiply(f.y, 0x51);
+        f.z = multiply(f.z, 0x51);
+        obj->trail.drops[0].accel.x += f.x;
+        obj->trail.drops[0].accel.y += f.y;
+        obj->trail.drops[0].accel.z += f.z;
+    }
+    {
+        Vec3 f;
+
+        f.x = obj->trail.drops[0].pos.x - player->unk34;
+        f.y = obj->trail.drops[0].pos.y - player->unk38;
+        f.z = obj->trail.drops[0].pos.z - player->unk3C;
+        f.x = multiply(f.x, 0x199);
+        f.y = multiply(f.y, 0x199);
+        f.z = multiply(f.z, 0x199);
+        player->accel.x += f.x;
+        player->accel.y += f.y;
+        player->accel.z += f.z;
+    }
+    obj->holdTime--;
+    if (obj->health < obj->startHealth - 0x96 || obj->holdTime < 0 || player->unk72C != 0 || (obj->holdTime < 0xF0 && player->unk140 != 0)) {
+        obj->mode = 3;
+        obj->step = 0;
+        obj->trail.strip.unk18 = 0;
+        obj->trail.strip.color = 0x3A404040;
+    }
+    {
+        Vec3 f;
+
+        f.x = -obj->spin.pos.x;
+        f.y = -obj->spin.pos.y;
+        f.z = -obj->spin.pos.z;
+        f.x = scaleFixed(f.x, 0x28);
+        f.y = scaleFixed(f.y, 0x28);
+        f.z = scaleFixed(f.z, 0x28);
+        obj->spin.accel.x += f.x;
+        obj->spin.accel.y += f.y;
+        obj->spin.accel.z += f.z;
+    }
+    updateSpin(&obj->spin, 0x51);
+}
 
 void func_80128624(S4Obj_80128624 *arg0) {
     s32 i;

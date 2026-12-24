@@ -695,7 +695,8 @@ typedef struct {
     /* 0x108 */ s32 unk108;
     /* 0x10C */ u8 pad10C[0x30];
     /* 0x13C */ s32 unk13C;
-    /* 0x140 */ u8 pad140[0x4C];
+    /* 0x140 */ s32 unk140; /* time left of a boost */
+    /* 0x144 */ u8 pad144[0x48];
     /* 0x18C */ s32 unk18C;
     /* 0x190 */ u8 pad190[0x10];
     /* 0x1A0 */ s32 unk1A0;

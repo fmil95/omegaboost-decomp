@@ -805,5 +805,23 @@ extern u8 D_80120874[];
 extern u8 D_80120880[];
 void func_80123E14(S4Body_80123CBC *obj);
 void func_80079C58();
+typedef struct {
+    /* 0x000 */ Vec3 *pos;
+    /* 0x004 */ Motion spin;
+    /* 0x028 */ Matrix matrix;
+    /* 0x048 */ u8 body[0x200];
+    /* 0x248 */ u8 node[0x10];
+    /* 0x258 */ S4Trail trail;
+    /* 0x678 */ u8 pad678[0xC];
+    /* 0x684 */ void *owner;
+    /* 0x688 */ s32 mode;
+    /* 0x68C */ s32 step;
+    /* 0x690 */ s32 timer;
+    /* 0x694 */ s32 startHealth;
+    /* 0x698 */ s32 holdTime;
+    /* 0x69C */ s32 health;
+} S4Grabber; /* holds the player at the end of a chain of 16 links */
+void func_801280AC(S4Grabber *obj);
+extern u8 D_80120C18[];
 
 #endif /* S4_H */
