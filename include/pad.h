@@ -12,9 +12,9 @@ typedef struct {
     /* 0x5 */ s8 rightY;
     /* 0x6 */ s8 x;
     /* 0x7 */ s8 y;
-    /* 0x8 */ u8 pad8[0x8];
-} PadState; /* size 0x10 */
+} PadState; /* size 0x8 */
 
+/* one for each of the two ports; the second follows the first */
 extern PadState D_8009C590; /* now */
 extern PadState D_8009C5A0; /* one frame before */
 /* a direction that is held down repeats: first after a delay, then at a shorter interval */

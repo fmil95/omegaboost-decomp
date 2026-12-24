@@ -1084,7 +1084,8 @@ typedef struct {
 } TitleMainMenu;
 /* what is drawn in one frame */
 typedef struct {
-    /* 0x00000 */ u8 pad0[0x70];
+    /* 0x00000 */ DISPENV disp;
+    /* 0x00014 */ DRAWENV draw;
     /* 0x00070 */ u_long frontOt[8];
     /* 0x00090 */ u_long ot[0x400];
     /* 0x01090 */ u8 primitives[0x30000];
