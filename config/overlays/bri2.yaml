@@ -56,6 +56,7 @@ segments:
       - [0x0, rodata, rodata]
       - [0x120, .rodata, bri2]
       - { start: 0x148, type: rodata, name: rodata_148, linker_entry: False }
+      - [0x29C, .rodata, bri2]
       - [0x2B4, .rodata, bri2]
       - { start: 0x2C8, type: rodata, name: rodata_2C8, linker_entry: False }
       - [0x7EC, .rodata, bri2]

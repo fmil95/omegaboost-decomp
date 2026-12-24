@@ -322,7 +322,75 @@ void func_80121E54(StarField *field) {
 void func_8012269C(void) {
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801226A4);
+#define moveFreely(m) \
+    { \
+        (m)->speed.x += (m)->accel.x; \
+        (m)->speed.y += (m)->accel.y; \
+        (m)->speed.z += (m)->accel.z; \
+        (m)->pos.x += (m)->speed.x >> 12; \
+        (m)->pos.y += (m)->speed.y >> 12; \
+        (m)->pos.z += (m)->speed.z >> 12; \
+        (m)->accel.x = 0; \
+        (m)->accel.y = 0; \
+        (m)->accel.z = 0; \
+    }
+
+static __inline__ void stopVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70((s16) voice);
+    }
+}
+
+void func_801226A4(Bri2Camera *obj) {
+    switch (obj->state) {
+    case 0:
+        if (--obj->timer <= 0) {
+            obj->state++;
+            obj->timer = 0x78;
+            obj->title = func_80129E18(obj, 0);
+            obj->voice = playSound(1, 0x10);
+        }
+        break;
+    case 1:
+        moveFreely(&obj->motion);
+        if (--obj->timer <= 0) {
+            obj->state++;
+            obj->timer = 0x5A;
+            playSound(1, 0xF);
+        }
+        break;
+    case 2:
+        moveFreely(&obj->motion);
+        if (--obj->timer <= 0) {
+            killPart(obj->title);
+            obj->box = func_8012A400(obj, 0x78);
+            obj->timer = 0x78;
+            obj->state++;
+        }
+        break;
+    case 3:
+        moveFreely(&obj->motion);
+        if (--obj->timer <= 0) {
+            obj->state++;
+            obj->timer = 0xEA24;
+            killPart(obj->box);
+            stopVoice(obj->voice);
+            playSound(1, 0xE);
+        }
+        break;
+    case 4:
+        updateMotion(&obj->motion, 0x51);
+        if (--obj->timer <= 0) {
+            obj->state++;
+        }
+        break;
+    case 5:
+        break;
+    }
+    D_800A7D18.unk0 = obj->motion.pos.x;
+    D_800A7D18.unk4 = obj->motion.pos.y;
+    D_800A7D18.unk8 = obj->motion.pos.z;
+}
 
 void *func_80122C34(void *arg0, s32 unused) {
     Bri2Obj_801226A4 *temp_v0;
@@ -2782,7 +2850,7 @@ void func_80129D50(Bri2Obj_80129C1C *arg0) {
     }
 }
 
-void func_80129E18(void *arg0, s32 arg1) {
+void *func_80129E18(void *arg0, s32 arg1) {
     Bri2Obj_80129C1C *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri2Obj_80129C1C), func_80129C1C, func_80129D50, 0);
@@ -2793,6 +2861,7 @@ void func_80129E18(void *arg0, s32 arg1) {
     temp_v0->unk0 = 0;
     temp_v0->unk4 = 0;
     temp_v0->unk8 = 0;
+    return temp_v0;
 }
 
 void func_80129E78(ShakyBox *obj) {

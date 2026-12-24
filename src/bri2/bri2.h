@@ -309,7 +309,6 @@ extern void func_80121AA0();
 void func_80121CE4(void *arg0);
 void *func_80121D50(void *arg0);
 void func_8012269C(void);
-extern void func_801226A4();
 void *func_80122C34(void *arg0, s32 unused);
 void func_80122CB4(Bri2Obj_801226A4 *arg0);
 void func_80122D90(Bri2Obj_80122D90 *arg0);
@@ -365,7 +364,7 @@ void func_801299DC(ShakyBox *arg0);
 void *func_80129B90(void *arg0, s32 arg1);
 void func_80129C1C(void *arg0);
 void func_80129D50(Bri2Obj_80129C1C *arg0);
-void func_80129E18(void *arg0, s32 arg1);
+void *func_80129E18(void *arg0, s32 arg1);
 s32 func_8012A1A4(void *arg0);
 void *func_8012A400(void *arg0, s32 arg1);
 typedef struct {
@@ -499,5 +498,16 @@ void func_801289C4(Bri2TextPage *obj);
 void func_80128264(Bri2Zoom *obj);
 s32 func_8008BBF4();
 void func_801215FC(Bri2Obj_801215FC *obj);
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ void *title;
+    /* 0x08 */ void *box;
+    /* 0x0C */ Motion motion;
+    /* 0x30 */ s32 voice;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 timer;
+    /* 0x3C */ s32 state;
+} Bri2Camera; /* size 0x40 */
+void func_801226A4(Bri2Camera *obj);
 
 #endif /* BRI2_H */
