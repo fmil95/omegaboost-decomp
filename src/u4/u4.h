@@ -65,7 +65,6 @@ extern u8 D_801210F0[];
 
 void func_8012137C(void);
 void func_80121624(U4Obj_80121624_2 *arg0);
-void func_80122064(void *arg0);
 void func_80122664(U4Obj_80122664 *arg0);
 void func_801229B0(void);
 s32 func_801229BC(void);
@@ -189,5 +188,6 @@ extern BurstUv D_80120F08[];
 void func_80125ADC(void *arg0);
 void func_80124C78(U4Worm *obj);
 void func_801213DC(void *arg0);
+void func_80122064(U4Crawler *obj);
 
 #endif /* U4_H */

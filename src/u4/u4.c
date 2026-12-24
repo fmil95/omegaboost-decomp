@@ -300,7 +300,55 @@ void func_801219F8(U4Crawler *obj) {
     }
 }
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80122064);
+//C
+void func_80122064(U4Crawler *obj) {
+    s32 i;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        /* fallthrough */
+    case 1: {
+        Vec3 push;
+
+        stepAnim(&obj->anim);
+        stepAnim(&obj->anim);
+        obj->spin.accel.y += getTurn(getCrawlerHeading(obj) + 0x80000000, obj->spin.pos.y, 0x28);
+        func_8007897C(&push, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            Vec3 dust;
+
+            dust.x = obj->motion.pos.x;
+            dust.y = obj->motion.pos.y;
+            dust.z = obj->motion.pos.z;
+            dust.y = 0;
+            for (i = 3; i >= 0; i--) {
+                func_80126310(obj, &dust);
+            }
+        }
+        break;
+    }
+    }
+    obj->motion.accel.y -= 0x38E38;
+    updateMotion(&obj->motion, 0x199);
+    if (obj->motion.pos.y < 0) {
+        if (obj->motion.speed.y < 0) {
+            obj->motion.pos.y -= obj->motion.speed.y >> 12;
+            obj->motion.speed.y = 0;
+        }
+        obj->motion.pos.y = 0;
+    }
+    updateSpin(&obj->spin, 0x199);
+    if (!isCrawlerNear(obj, 0x8000)) {
+        killCrawler(obj);
+        func_8003B7D8(obj->node);
+        TASK(obj)->update = 0;
+        D_80127020--;
+    }
+}
 
 void func_80122664(U4Obj_80122664 *arg0) {
     pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x28));
