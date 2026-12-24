@@ -54,10 +54,6 @@ typedef struct {
     /* 0x04 */ u32 unk4;
 } S10Obj_8012760C; /* size 0x8? */
 
-typedef struct {
-    /* 0x00 */ u32 unk0;
-    /* 0x04 */ u32 unk4;
-} S10Obj_80135784; /* size 0x8? */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x4];
@@ -388,77 +384,6 @@ typedef struct {
     /* 0xEC */ s32 timer;
 } S10Bolt; /* size 0xF0 */
 
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ void *unk30;
-    /* 0x34 */ s32 *unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s8 unk3C;
-    /* 0x3D */ s8 unk3D;
-    /* 0x3E */ s8 unk3E;
-    /* 0x3F */ s8 unk3F;
-    /* 0x40 */ s16 unk40;
-    /* 0x42 */ s16 unk42;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ void *unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s8 unk58;
-    /* 0x59 */ s8 unk59;
-    /* 0x5A */ s8 unk5A;
-    /* 0x5B */ s8 unk5B;
-    /* 0x5C */ u8 pad5C[0x8];
-    /* 0x64 */ s32 unk64;
-    /* 0x68 */ void *unk68;
-    /* 0x6C */ s32 unk6C;
-    /* 0x70 */ s32 unk70;
-    /* 0x74 */ s32 unk74;
-    /* 0x78 */ void *unk78;
-    /* 0x7C */ s32 unk7C;
-    /* 0x80 */ s32 unk80;
-    /* 0x84 */ s32 unk84;
-    /* 0x88 */ s32 unk88;
-    /* 0x8C */ u8 pad8C[0x4];
-    /* 0x90 */ s32 unk90;
-    /* 0x94 */ s32 unk94;
-    /* 0x98 */ s32 unk98;
-    /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ s32 unkA0;
-    /* 0xA4 */ s32 unkA4;
-    /* 0xA8 */ s32 unkA8;
-    /* 0xAC */ s32 unkAC;
-    /* 0xB0 */ s32 unkB0;
-    /* 0xB4 */ s32 unkB4;
-    /* 0xB8 */ s32 unkB8;
-    /* 0xBC */ s32 unkBC;
-    /* 0xC0 */ s32 unkC0;
-    /* 0xC4 */ s32 unkC4;
-    /* 0xC8 */ s32 unkC8;
-    /* 0xCC */ s32 unkCC;
-    /* 0xD0 */ s32 unkD0;
-    /* 0xD4 */ s32 unkD4;
-    /* 0xD8 */ s32 unkD8;
-    /* 0xDC */ s32 unkDC;
-    /* 0xE0 */ s32 unkE0;
-    /* 0xE4 */ s32 unkE4;
-    /* 0xE8 */ s32 unkE8;
-    /* 0xEC */ s32 unkEC;
-    /* 0xF0 */ s32 unkF0;
-    /* 0xF4 */ s32 unkF4;
-    /* 0xF8 */ s32 unkF8;
-} S10Obj_80135D6C; /* size 0xFC */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x4E4];
@@ -635,10 +560,9 @@ void *func_80134500(S10Obj_801342A4 *arg0);
 void func_80134EC8(void);
 void func_80134ED0(void *arg0, Vec3 *arg1, s32 arg2);
 void func_801356E4(S10Obj_801356E4 *arg0);
-void func_80135784(void *arg0, Vec3 *arg1, S10Obj_80135784 *arg2);
+void func_80135784(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80135914(S10Obj_8012774C *arg0);
 void func_80135B70(void *arg0, Vec3 *arg1, s32 *arg2, s32 arg3);
-extern void func_80135D6C();
 void func_80136C98(void *arg0, Vec3 *owner);
 void func_8013736C(Obj8C *arg0);
 void func_801373A8(S10Obj_801373A8 *arg0);
@@ -739,17 +663,24 @@ typedef struct {
 } S10FlareRing;
 extern FlatSprite D_80123D08;
 void func_80138D8C(S10FlareRing *obj);
+/* orb that circles around a point and glows in a changing colour */
 typedef struct {
-    /* 0x00 */ u8 pad0[0x18];
-    /* 0x18 */ Vec3 pos;
-    /* 0x24 */ u8 pad24[0x34];
-    /* 0x58 */ Shadow shadow;
-    /* 0x98 */ u8 pad98[8];
-    /* 0xA0 */ s32 size;
-    /* 0xA4 */ s32 unkA4;
-    /* 0xA8 */ ColorChannel color[3];
-} S10Marker;
-void func_80136810(S10Marker *obj);
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Vec3 spot; /* where it wants to be */
+    /* 0x30 */ Vec3 *center;
+    /* 0x34 */ s32 *angle;
+    /* 0x38 */ s32 slot; /* place on the circle, in eighths */
+    /* 0x3C */ Glow glow;
+    /* 0x58 */ Lock lock;
+    /* 0x98 */ Vec3 size; /* spring */
+    /* 0xA4 */ S10Spring color[3];
+    /* 0xC8 */ S10Spring echo[3]; /* follows the colour */
+    /* 0xEC */ s32 health;
+    /* 0xF0 */ s32 cooldown;
+    /* 0xF4 */ s32 unkF4;
+    /* 0xF8 */ s32 unkF8;
+} S10Orb; /* size 0xFC */
+void func_80136810(S10Orb *obj);
 typedef struct {
     /* 0x0 */ u32 tag;
     /* 0x4 */ s32 color;
@@ -1025,5 +956,9 @@ extern u8 D_80121110[];
 void func_8004CE7C();
 s32 func_8008BBF4();
 void func_801248B4(S10Puppet *obj);
+extern u8 D_80123AC4[];
+extern u8 D_80123AD8[];
+extern u8 D_80123AEC[];
+void func_80135D6C(S10Orb *obj);
 
 #endif /* S10_H */

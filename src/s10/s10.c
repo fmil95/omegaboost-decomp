@@ -5136,7 +5136,7 @@ void func_801356E4(S10Obj_801356E4 *arg0) {
     func_80059ADC(D_801239A8, temp_s1, sp10_p, 0x03000300);
 }
 
-void func_80135784(void *arg0, Vec3 *arg1, S10Obj_80135784 *arg2) {
+void func_80135784(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     Vec3 sp18;
     Vec3 sp28;
     S10Obj_8012774C *temp_v0;
@@ -5162,15 +5162,15 @@ void func_80135784(void *arg0, Vec3 *arg1, S10Obj_80135784 *arg2) {
     temp_v0->pos.x = arg1->x;
     temp_v0->pos.y = arg1->y;
     temp_v0->pos.z = arg1->z;
-    func_8007A030((s32) ((u8 *) temp_v0 + 0x24), -0x400, arg2->unk0, arg2->unk4);
+    func_8007A030((s32) ((u8 *) temp_v0 + 0x24), -0x400, arg2->x, arg2->y);
     if (D_800A7C34 != 0) {
-        func_8007897C(&sp18, 0x6AAAAA, arg2->unk0, arg2->unk4);
+        func_8007897C(&sp18, 0x6AAAAA, arg2->x, arg2->y);
         temp_v0->vel.x = sp18.x;
         temp_v0->vel.y = sp18.y;
         temp_v0->vel.z = sp18.z;
         temp_v0->vel.z += D_8009C030->unk4C << 0xC;
     } else {
-        func_8007897C(&sp28, 0x355555, arg2->unk0, arg2->unk4);
+        func_8007897C(&sp28, 0x355555, arg2->x, arg2->y);
         temp_v0->vel.x = sp28.x;
         temp_v0->vel.y = sp28.y;
         temp_v0->vel.z = sp28.z;
@@ -5245,94 +5245,254 @@ static __inline__ s16 sineX(u32 angle, s32 offset) {
     return (*(s16 **) 0x1F80039C)[(angle >> 0x13) + offset];
 }
 
-static __inline__ void initGlow(S10Obj_80135D6C *obj, s32 size, s32 strength) {
-    obj->unk3C = 1;
-    obj->unk3D = 0;
-    obj->unk3E = 0;
-    obj->unk3F = 0;
-    obj->unk40 = strength;
-    obj->unk42 = 0;
-    obj->unk44 = 0;
-    obj->unk48 = 0;
-    obj->unk4C = &obj->unk18;
-    obj->unk50 = size;
-    obj->unk54 = 1;
+static __inline__ void initGlow(S10Orb *obj, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->motion.pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
 }
 
-static __inline__ void initLock(S10Obj_80135D6C *obj, s32 size, s32 kind) {
-    obj->unk58 = 4;
-    obj->unk59 = 0;
-    obj->unk5A = 0;
-    obj->unk5B = 0;
-    obj->unk64 = 0;
-    obj->unk68 = &obj->unk18;
-    obj->unk6C = size;
-    obj->unk70 = -0x424;
-    obj->unk74 = kind;
-    obj->unk78 = obj;
-    obj->unk80 = 0;
-    obj->unk7C = 0;
-    obj->unk84 = 0;
-    obj->unk88 = 0;
-    obj->unk90 = 1;
-    obj->unk94 = 1;
+static __inline__ void initLock(S10Orb *obj, s32 size, s32 kind) {
+    obj->lock.type = 4;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 = 0;
+    obj->lock.unk3 = 0;
+    obj->lock.unkC = 0;
+    obj->lock.pos = &obj->motion.pos;
+    obj->lock.size = size;
+    obj->lock.unk18 = -0x424;
+    obj->lock.unk1C = kind;
+    obj->lock.owner = obj;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk38 = 1;
+    obj->lock.unk3C = 1;
 }
 
 void func_80135B70(void *arg0, Vec3 *arg1, s32 *arg2, s32 arg3) {
-    S10Obj_80135D6C *obj = func_8007A198(arg0, sizeof(S10Obj_80135D6C), func_80135D6C, func_80136810, 0);
+    S10Orb *obj = func_8007A198(arg0, sizeof(S10Orb), func_80135D6C, func_80136810, 0);
 
-    obj->unk0 = 0;
-    obj->unk4 = 0;
-    obj->unk8 = 0;
-    obj->unkC = 0;
-    obj->unk10 = 0;
-    obj->unk14 = 0;
-    obj->unk18 = arg1->x;
-    obj->unk1C = arg1->y;
-    obj->unk20 = arg1->z;
-    obj->unk30 = arg1;
-    obj->unk34 = arg2;
-    obj->unk38 = arg3;
-    obj->unk24 = sineS(((u32) ((obj->unk38 << 0x1D) + *obj->unk34) >> 0x13) + 0x800);
-    obj->unk28 = getSine((obj->unk38 << 0x1D) + *obj->unk34);
-    obj->unk2C = ((Vec3 *) obj->unk30)->z - 0x1000;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = arg1->x;
+    obj->motion.pos.y = arg1->y;
+    obj->motion.pos.z = arg1->z;
+    obj->center = arg1;
+    obj->angle = arg2;
+    obj->slot = arg3;
+    obj->spot.x = sineS(((u32) ((obj->slot << 0x1D) + *obj->angle) >> 0x13) + 0x800);
+    obj->spot.y = getSine((obj->slot << 0x1D) + *obj->angle);
+    obj->spot.z = obj->center->z - 0x1000;
     initGlow(obj, 0x800, 0);
     initLock(obj, 0xB400, 4);
-    obj->unk98 = 0;
-    obj->unk9C = 0;
-    obj->unkA0 = 0;
-    obj->unkA4 = 0;
-    obj->unkA8 = 0;
-    obj->unkAC = 0x800;
-    obj->unkB0 = 0;
-    obj->unkB4 = 0;
-    obj->unkB8 = 0x400;
-    obj->unkBC = 0;
-    obj->unkC0 = 0;
-    obj->unkC4 = 0;
-    obj->unkC8 = 0;
-    obj->unkCC = 0;
-    obj->unkD0 = 0x333;
-    obj->unkD4 = 0;
-    obj->unkD8 = 0;
-    obj->unkDC = 0x333;
-    obj->unkE0 = 0;
-    obj->unkE4 = 0;
-    obj->unkE8 = 0x333;
-    obj->unkEC = 0xA0;
-    obj->unkF0 = 0;
+    obj->size.x = 0;
+    obj->size.y = 0;
+    obj->size.z = 0;
+    obj->color[0].accel = 0;
+    obj->color[0].speed = 0;
+    obj->color[0].value = 0x800;
+    obj->color[1].accel = 0;
+    obj->color[1].speed = 0;
+    obj->color[1].value = 0x400;
+    obj->color[2].accel = 0;
+    obj->color[2].speed = 0;
+    obj->color[2].value = 0;
+    obj->echo[0].accel = 0;
+    obj->echo[0].speed = 0;
+    obj->echo[0].value = 0x333;
+    obj->echo[1].accel = 0;
+    obj->echo[1].speed = 0;
+    obj->echo[1].value = 0x333;
+    obj->echo[2].accel = 0;
+    obj->echo[2].speed = 0;
+    obj->echo[2].value = 0x333;
+    obj->health = 0xA0;
+    obj->cooldown = 0;
     obj->unkF4 = 0;
     obj->unkF8 = 0;
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80135D6C);
+static __inline__ void unlockOrb(S10Orb *obj) {
+    s32 left = obj->lock.unk24 - obj->lock.unk30;
 
-void func_80136810(S10Marker *obj) {
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= left;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+static __inline__ void linkOrbGlow(S10Orb *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkOrbLock(S10Orb *obj) {
+    Lock *lock = &obj->lock;
+
+    obj->lock.unk1 = 0;
+    if (!(obj->lock.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->lock.unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+            ((Obj18_2 *) list->unk4)->unk14 -= obj->lock.unk24;
+            obj->lock.unk24 = 0;
+            obj->lock.unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void moveOrbSize(S10Orb *obj, s32 factor) {
+    obj->size.y += obj->size.x;
+    obj->size.y -= springDrag(obj->size.y, factor);
+    obj->size.z += obj->size.y >> 12;
+    obj->size.x = 0;
+}
+
+void func_80135D6C(S10Orb *obj) {
+    Vec3 angle;
+    Vec3 pull;
+    s32 factor;
+
+    if (obj->health > 0) {
+        switch (obj->glow.unk1) {
+        case 1:
+            break;
+        case 2:
+            obj->color[0].accel = 0;
+            obj->color[0].speed = 0;
+            obj->color[0].value = 0;
+            obj->color[1].accel = 0;
+            obj->color[1].speed = 0;
+            obj->color[1].value = 0x1000;
+            obj->color[2].accel = 0;
+            obj->color[2].speed = 0;
+            obj->color[2].value = 0x800;
+            if (obj->cooldown <= 0) {
+                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+                func_80135784(obj, &obj->motion.pos, &angle);
+                playSoundAt(&obj->motion.pos, 0, 2);
+                obj->cooldown = 3;
+            }
+            obj->health -= 2;
+            break;
+        }
+        switch ((u8) obj->lock.unk1) {
+        case 7:
+        case 8:
+            obj->color[0].accel = 0;
+            obj->color[0].speed = 0;
+            obj->color[0].value = 0x1000;
+            obj->color[1].accel = 0;
+            obj->color[1].speed = 0;
+            obj->color[1].value = 0x800;
+            obj->color[2].accel = 0;
+            obj->color[2].speed = 0;
+            obj->color[2].value = 0;
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            func_80064F04((s32) obj, (s32) &obj->motion.pos, (s32) D_8001567C, 0x1A);
+            obj->health -= obj->lock.damage;
+            break;
+        }
+        if (func_8013924C() == 0) {
+            obj->health = 0;
+        }
+        if (obj->health <= 0) {
+            unlockOrb(obj);
+            func_8005C0A4(obj, &obj->motion.pos, D_80123AC4);
+            func_8005C0A4(obj, &obj->motion.pos, D_80123AD8);
+            func_8005C0A4(obj, &obj->motion.pos, D_80123AEC);
+            func_80064F04((s32) obj, (s32) &obj->motion.pos, (s32) D_80015A24, 0x34);
+            func_80139200();
+            D_8009C048.unk0 += 1000;
+            TASK(obj)->update = 0;
+            return;
+        }
+    }
+    if (obj->cooldown > 0) {
+        obj->cooldown--;
+    }
+    obj->spot.x = sineS(((u32) ((obj->slot << 0x1D) + *obj->angle) >> 0x13) + 0x800);
+    obj->spot.y = sineS((u32) ((obj->slot << 0x1D) + *obj->angle) >> 0x13);
+    obj->spot.z = obj->center->z - 0x1000;
+    factor = 0x28;
+    pull.x = obj->spot.x - obj->motion.pos.x;
+    pull.y = obj->spot.y - obj->motion.pos.y;
+    pull.z = obj->spot.z - obj->motion.pos.z;
+    pull.x = pull.x * factor;
+    pull.y = pull.y * factor;
+    pull.z = pull.z * factor;
+    obj->motion.accel.x += pull.x;
+    obj->motion.accel.y += pull.y;
+    obj->motion.accel.z += pull.z;
+    updateMotion(&obj->motion, 0x199);
+    scrollBy(&obj->motion.pos.z, D_8009C030->unk4C);
+    obj->size.x += 0xE38E;
+    moveOrbSize(obj, 0x199);
+    if (isAbove(obj->size.z, 0x600)) {
+        obj->size.z = 0x600;
+        obj->size.y = 0;
+        obj->size.x = 0;
+    }
+    if (obj->size.z < 0) {
+        obj->size.z = 0;
+        obj->size.y = 0;
+        obj->size.x = 0;
+    }
+    obj->color[0].accel += getPull(0xB33, obj->color[0].value, 0x28);
+    obj->color[1].accel += getPull(0x333, obj->color[1].value, 0x28);
+    obj->color[2].accel += getPull(0x333, obj->color[2].value, 0x28);
+    obj->echo[0].accel += getPull(obj->color[0].value, obj->echo[0].value, 0x28);
+    obj->echo[1].accel += getPull(obj->color[1].value, obj->echo[1].value, 0x28);
+    obj->echo[2].accel += getPull(obj->color[2].value, obj->echo[2].value, 0x28);
+    obj->echo[0].accel += getPull(0x333, obj->echo[0].value, 0x28);
+    obj->echo[1].accel += getPull(0x333, obj->echo[1].value, 0x28);
+    obj->echo[2].accel += getPull(0x333, obj->echo[2].value, 0x28);
+    updateSpring(&obj->color[0])
+    updateSpring(&obj->color[1])
+    updateSpring(&obj->color[2])
+    updateSpring(&obj->echo[0])
+    updateSpring(&obj->echo[1])
+    updateSpring(&obj->echo[2])
+    if (obj->health > 0) {
+        linkOrbGlow(obj);
+        linkOrbLock(obj);
+    }
+}
+
+void func_80136810(S10Orb *obj) {
     s32 tpage = getTPage(0, 1, 0x140, 0x100);
     s32 clut = getClut(0x280, 0xEA);
     s32 color = 0x3A000000 | (((obj->color[2].value >> 4) & 0xFF) << 16) | (((obj->color[1].value >> 4) & 0xFF) << 8) | ((obj->color[0].value >> 4) & 0xFF);
 
-    pushTranslateFar(&obj->pos);
+    pushTranslateFar(&obj->motion.pos);
     if (isOutOfView(0x1000)) {
         popMatrix();
         return;
@@ -5342,9 +5502,9 @@ void func_80136810(S10Marker *obj) {
     func_8006ACD4(D_8009C03C + 0x20128, 0);
     popRenderState();
     popMatrix();
-    func_8005D88C(&obj->pos, color, 0x3A000000, obj->size);
-    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (obj->shadow.unk24 > 0)) {
-        func_80065B0C(obj->shadow.model, obj->shadow.unk34);
+    func_8005D88C(&obj->motion.pos, color, 0x3A000000, obj->size.z);
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (obj->lock.unk24 > 0)) {
+        func_80065B0C(obj->lock.pos, obj->lock.pad34);
     }
 }
 
