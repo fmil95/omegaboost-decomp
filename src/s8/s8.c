@@ -1720,7 +1720,78 @@ void func_80130480(S8Obj_80130480 *arg0) {
 
 
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801305D0);
+static __inline__ s32 getPlayerDirection(S8Gunship *obj) {
+    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+}
+
+static __inline__ void movePitch(S8Gunship *obj, s32 factor) {
+    obj->pitch.vel += obj->pitch.accel;
+    obj->pitch.vel -= scaleFixed(obj->pitch.vel, factor);
+    obj->pitch.pos += obj->pitch.vel;
+    obj->pitch.accel = 0;
+}
+
+static __inline__ s32 getBurst(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x1E;
+}
+
+void func_801305D0(S8Gunship *obj) {
+    Vec3 speed;
+    Vec3 dir;
+    Vec3 push;
+    s32 rot[2];
+
+    switch (obj->state) {
+    case 0:
+        obj->state = 1;
+        obj->timer = 0xF0;
+        obj->delay = 0;
+        obj->burst = getBurst();
+    case 1:
+        obj->spin.accel.y += getTurn(getPlayerDirection(obj), obj->spin.pos.y, 8);
+        obj->spin.accel.z = -obj->spin.accel.y >> 2;
+        if (obj->burst > 0) {
+            if (obj->delay <= 0) {
+                getSinCos(rot, obj->pitch.pos);
+                speed.x = 0;
+                if (D_800A7C34 != 0) {
+                    speed.y = rot[0] * -0x445;
+                    speed.z = rot[1] * 0x444;
+                } else {
+                    speed.y = rot[0] * -0x334;
+                    speed.z = rot[1] * 0x333;
+                }
+                func_80079E34(&dir, &speed, &obj->matrix);
+                func_80136874(obj, &obj->guns[1], &dir);
+                func_80136874(obj, &obj->guns[0], &dir);
+                playSoundAt(&obj->motion.pos, 0, 4);
+                obj->delay = 3;
+            } else {
+                obj->delay--;
+            }
+            if (--obj->burst == 0) {
+                obj->burst = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) - 0x1E;
+            }
+        } else if (obj->burst < 0) {
+            obj->pitch.pos = 0x2AAAAAAA;
+            if (++obj->burst == 0) {
+                obj->delay = 0;
+                obj->burst = getBurst();
+            }
+        }
+        if (--obj->timer < 0) {
+            obj->mode = 2;
+            obj->state = 0;
+        }
+        break;
+    }
+    obj->pitch.accel += getTurn(0xE38E38E, obj->pitch.pos, 0x51);
+    movePitch(obj, 0x199);
+    func_8007897C(&push, 0xE38E, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += push.x;
+    obj->motion.accel.y += push.y;
+    obj->motion.accel.z += push.z;
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801309C4);
 

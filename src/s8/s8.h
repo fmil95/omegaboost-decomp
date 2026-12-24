@@ -865,5 +865,28 @@ extern u8 D_801208C8[];
 extern u8 D_801208E0[];
 extern u8 D_801208F8[];
 extern u8 D_80120904[];
+typedef struct {
+    /* 0x000 */ s32 models[4];
+    /* 0x010 */ Motion motion;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ Matrix matrix;
+    /* 0x078 */ Vec3 guns[2];
+    /* 0x090 */ u8 pad90[0x9C];
+    /* 0x12C */ u8 node[0x10];
+    /* 0x13C */ s32 health;
+    /* 0x140 */ struct {
+        s32 accel;
+        s32 vel;
+        s32 pos;
+    } pitch; /* of the guns */
+    /* 0x14C */ s32 mode;
+    /* 0x150 */ s32 state;
+    /* 0x154 */ s32 timer;
+    /* 0x158 */ s32 burst; /* shots left, or time until the next burst below 0 */
+    /* 0x15C */ s32 delay;
+    /* 0x160 */ u8 sound[0xC];
+} S8Gunship;
+void func_801305D0(S8Gunship *obj);
+void func_80079E34();
 
 #endif /* S8_H */
