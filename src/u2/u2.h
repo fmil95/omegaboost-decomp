@@ -43,7 +43,6 @@ void func_80121B84(Obj24 *arg0);
 void func_801223F8(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80122508(Obj4C *arg0);
 void func_80122610(s32 arg0);
-void func_80122678(void *arg0, void *arg1, s32 arg2);
 void func_80122FB0(U2Body_80122FB0 *arg0);
 void func_80126DE0(void *arg0);
 void func_80126E00(void *arg0);
@@ -166,5 +165,9 @@ typedef struct {
 #define RING_Z (((Vec3 *) 0x1F800008)->x)
 void func_80121C0C(Vec3 *center, s32 inner, s32 outer);
 s32 func_8007A938();
+void func_80122678(void *arg0, Vec3 *pos, s32 kind);
+void func_80126DD8();
+extern s32 D_80126E5C[];
+void func_80122678(void *arg0, Vec3 *pos, s32 kind);
 
 #endif /* U2_H */

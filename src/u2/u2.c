@@ -233,7 +233,188 @@ void func_80122610(s32 arg0) {
     func_8005911C(D_801208A4, temp_s1, temp_s0, 0x02000200);
 }
 
+static __inline__ void transformPoint(Vec3 *out, void *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+static __inline__ void placeTank(U2Tank *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: two stores are in another order */
+static __inline__ void setLockKind(Lock *lock, s32 kind) {
+    lock->unk38 = kind;
+}
+
+static __inline__ void initLock(U2Tank *obj, Lock *lock, Vec3 *pos, s32 size, s32 kind) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = obj;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void initMainLock(U2Tank *obj, Vec3 *pos, s32 kind) {
+    obj->locks[4].type = 4;
+    obj->locks[4].unk1 = 0;
+    obj->locks[4].unk2 = 0;
+    obj->locks[4].unk3 = 0;
+    obj->locks[4].unkC = 0;
+    obj->locks[4].pos = pos;
+    obj->locks[4].size = 0xB400;
+    obj->locks[4].unk18 = -0x424;
+    obj->locks[4].unk1C = kind;
+    obj->locks[4].owner = obj;
+    obj->locks[4].unk28 = 0;
+    obj->locks[4].unk24 = 0;
+    obj->locks[4].unk2C = 0;
+    obj->locks[4].unk30 = 0;
+    obj->locks[4].unk38 = 1;
+    obj->locks[4].unk3C = 1;
+}
+
+static __inline__ void initGlow(U2Tank *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void setFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 1;
+}
+
+static __inline__ void setFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 1;
+}
+
+void func_80122678(void *arg0, Vec3 *pos, s32 kind) {
+    U2Tank *obj = func_8007A198(arg0, sizeof(U2Tank), func_80122B5C, func_80122FB0, func_80126DD8);
+    Vec3 rot;
+    Vec3 *center;
+    Vec3 *vertex;
+    s32 i;
+
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x + D_8009C064->unk34;
+    obj->motion.pos.y = pos->y + D_8009C064->unk38;
+    obj->motion.pos.z = pos->z + D_8009C064->unk3C;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->pitch.accel = 0;
+    obj->pitch.speed = 0;
+    obj->pitch.value = 0;
+    obj->anchor.x = 0;
+    obj->anchor.y = 0;
+    obj->anchor.z = 0;
+    switch (kind) {
+        case 0:
+            func_8006730C(&obj->anim, D_8009C03C);
+            func_8006730C(&obj->turretAnim, D_8009C03C + 0x3E80);
+            break;
+        case 1:
+            func_8006730C(&obj->anim, D_8009C03C + 0x6D8C);
+            func_8006730C(&obj->turretAnim, D_8009C03C + 0xAC0C);
+            break;
+        case 2:
+            func_8006730C(&obj->anim, D_8009C03C + 0xDB18);
+            func_8006730C(&obj->turretAnim, D_8009C03C + 0x11998);
+            break;
+    }
+    rot.x = obj->spin.pos.x;
+    rot.y = obj->spin.pos.y;
+    rot.z = obj->spin.pos.z;
+    rot.x += obj->pitch.value;
+    func_80078014(&obj->matrix, &rot);
+    center = &obj->motion.pos;
+    placeTank(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    gte_SetRotMatrix(&obj->matrix);
+    gte_SetTransMatrix(&obj->matrix);
+    vertex = &obj->anim.frame[6];
+    transformPoint(&obj->points[0], vertex);
+    vertex = &obj->anim.frame[7];
+    transformPoint(&obj->points[1], vertex);
+    vertex = &obj->turretAnim.frame[0];
+    transformPoint(&obj->points[2], vertex);
+    vertex = &obj->turretAnim.frame[1];
+    transformPoint(&obj->points[3], vertex);
+    initGlow(obj, center, 0x600, 0x28);
+    for (i = 0; i < 4; i++) {
+        initLock(obj, &obj->locks[i], &obj->points[i], 0xB400, 3);
+        setLockKind(&obj->locks[i], 3);
+    }
+    initMainLock(obj, &obj->motion.pos, 4);
+    obj->locks[4].unk38 = 4;
+    func_80072A3C(&obj->unk22C);
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+    obj->health = 0x1F40;
+    obj->visible = 1;
+    obj->kind = kind;
+    obj->unk24C = 0;
+    obj->unk250 = 0;
+    obj->unk254 = 0;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
+    obj->unk264 = 0;
+    obj->unk268 = 0;
+    obj->cooldown = 0;
+    obj->gauge = func_80049080((s32) obj, obj->health, kind);
+    obj->animTimer = 0;
+    obj->turretTimer = 0;
+    obj->thrust = 1;
+    obj->angle = 0;
+    obj->flicker.index = D_80126E5C[kind];
+    obj->flicker.stopped = 0;
+    obj->flicker.wait = *(D_80120930 + obj->flicker.index);
+    setFlag0();
+    setFlag1();
+    countSpawn();
+}
+#else
 INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80122678);
+#endif
 
 static __inline__ void applyCurrent(void *out, void *in) {
     gte_ldv0(in);
@@ -450,18 +631,6 @@ static __inline__ void playTurret(U2Tank *obj) {
     if (obj->turretAnim.frame < obj->turretAnim.end - obj->turretAnim.model->stride) {
         obj->turretAnim.frame += obj->turretAnim.model->stride;
     }
-}
-
-static __inline__ void transformPoint(Vec3 *out, void *in) {
-    gte_ldv0(in);
-    gte_rtv0tr();
-    gte_stlvnl(out);
-}
-
-static __inline__ void placeTank(U2Tank *obj, s32 x, s32 y, s32 z) {
-    obj->matrix.t[0] = x;
-    obj->matrix.t[1] = y;
-    obj->matrix.t[2] = z;
 }
 
 void func_8012356C(U2Tank *obj) {
