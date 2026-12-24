@@ -3079,7 +3079,166 @@ void func_8012FBAC(S5Hive *obj) {
 
 RODATA("asm/s5/data", rodata_1720);
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8013042C);
+static __inline__ s16 playMonoB(s32 kind, s16 id) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, kind, id);
+}
+
+static __inline__ void shakePad(s32 frames, s32 power) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        Obj_8010A100 *pad = &D_8010A100;
+
+        pad->unk8[1] = frames;
+        pad->active[1] = power;
+    }
+}
+
+/* moves a pod and its gun in a square */
+static __inline__ void whirlPod(S5Pod *pod) {
+    switch (pod->gun.unkB8) {
+    case 0:
+        pod->motion.accel.x -= 0x6522C3;
+        pod->gun.spinAccel.x -= 0x6522C3;
+        break;
+    case 1:
+        pod->motion.accel.x += 0x6522C3;
+        pod->gun.spinAccel.x -= 0x6522C3;
+        break;
+    case 2:
+        pod->motion.accel.x += 0x6522C3;
+        pod->gun.spinAccel.x += 0x6522C3;
+        break;
+    case 3:
+        pod->motion.accel.x -= 0x6522C3;
+        pod->gun.spinAccel.x += 0x6522C3;
+        break;
+    }
+    if (--pod->gun.unkBC < 0) {
+        if (++pod->gun.unkB8 >= 4) {
+            pod->gun.unkB8 = 0;
+        }
+        pod->gun.unkBC = 0xF;
+    }
+}
+
+/* turns the hive a bit to a random side */
+static __inline__ void joltHive(S5Hive *obj) {
+    Vec3 jolt;
+
+    jolt.x = (nextRandom() >> 0x10) * 0x329 - 0x1948B0F;
+    jolt.y = (nextRandom() >> 0x10) * 0x329 - 0x1948B0F;
+    jolt.z = (nextRandom() >> 0x10) * 0x329 - 0x1948B0F;
+    obj->spin.accel.x += jolt.x;
+    obj->spin.accel.y += jolt.y;
+    obj->spin.accel.z += jolt.z;
+}
+
+void func_8013042C(S5Hive *obj) {
+    s32 i;
+    Vec3 *pos;
+
+    switch (obj->step) {
+    case 0:
+        obj->step++;
+        for (i = 0; i < 6; i++) {
+            startCircle(&obj->pods[i]);
+        }
+    case 1:
+        obj->motion.accel.z += 0x38E38;
+        obj->spin.accel.x += 0x6522C3;
+        for (i = 0; i < 6; i++) {
+            whirlPod(&obj->pods[i]);
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            Vec3 pos;
+
+            pos.x = (nextRandom() >> 0x13) - 0x1000;
+            pos.y = (nextRandom() >> 0x13) - 0x1000;
+            pos.z = (nextRandom() >> 0x13) - 0x1000;
+            pos.x += obj->motion.pos.x;
+            pos.y += obj->motion.pos.y;
+            pos.z += obj->motion.pos.z;
+            playSoundCycleB(&pos, 2, 3);
+            func_80064F04(obj, &pos, D_8001567C, 0x1A);
+            joltHive(obj);
+        }
+        pos = &obj->motion.pos;
+        if (obj->motion.pos.z > D_8009C064->unk3C) {
+            obj->step++;
+            obj->timer = 0x5A;
+            setTarget(pos);
+        }
+        break;
+    case 2:
+        obj->spin.accel.x += 0x6522C3;
+        for (i = 0; i < 6; i++) {
+            whirlPod(&obj->pods[i]);
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            Vec3 pos;
+
+            pos.x = (nextRandom() >> 0x13) - 0x1000;
+            pos.y = (nextRandom() >> 0x13) - 0x1000;
+            pos.z = (nextRandom() >> 0x13) - 0x1000;
+            pos.x += obj->motion.pos.x;
+            pos.y += obj->motion.pos.y;
+            pos.z += obj->motion.pos.z;
+            playSoundCycleB(&pos, 2, 3);
+            func_80064F04(obj, &pos, D_8001567C, 0x1A);
+            joltHive(obj);
+        }
+        obj->motion.accel.z += getPull(D_8009C064->unk3C, obj->motion.pos.z, 0x14);
+        if (--obj->timer < 0) {
+            obj->timer = 0x96;
+            obj->swing = 0;
+            obj->step++;
+            func_8003AB8C();
+        }
+        break;
+    case 3:
+        obj->spin.accel.x += 0x6522C3;
+        obj->spin.accel.z += 0x6522C3;
+        for (i = 0; i < 6; i++) {
+            whirlPod(&obj->pods[i]);
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            joltHive(obj);
+        }
+        if (((nextRandom() >> 0x10) & 7) == 0) {
+            func_8012A6B4(obj, D_80121720, &obj->motion.pos, &obj->spin.pos);
+            playMonoB(3, 5 - obj->swing);
+            if (++obj->swing >= 6) {
+                obj->swing = 5;
+            }
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0;
+            obj->step++;
+        }
+        break;
+    case 4:
+        func_8005E150(obj, &obj->motion.pos, D_80121738, 0x3C);
+        func_8005E150(obj, &obj->motion.pos, D_80121740, 0x39);
+        func_8005E150(obj, &obj->motion.pos, D_80121740, 0x36);
+        shakePad(0x3C, 0x80);
+        func_800733D0(obj, &obj->motion.pos, D_80016FD0);
+        playMonoFrom(getSound(), 2, 6);
+        func_8003B7D8(obj->node);
+        clearFlag0();
+        clearFlag1();
+        setTarget(NULL);
+        TASK(obj)->update = 0;
+        return;
+    }
+    obj->motion.accel.x += getPull(0, obj->motion.pos.x, 0x14);
+    obj->motion.accel.y += getPull(0, obj->motion.pos.y, 0x14);
+}
+
+RODATA("asm/s5/data", rodata_1760);
 
 static __inline__ void drawPodGun(S5PodGun *gun) {
     pushTranslate(&gun->pos);

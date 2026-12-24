@@ -825,5 +825,10 @@ void func_80079C58();
 extern Vec3 D_801216B4;
 extern Vec3 D_801216C0;
 extern u8 D_801216CC[];
+void func_8013042C(S5Hive *obj);
+extern u8 D_80121720[];
+extern u8 D_80121738[];
+extern u8 D_80121740[];
+extern u8 D_80016FD0[];
 
 #endif /* S5_H */
