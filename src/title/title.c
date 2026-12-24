@@ -2180,7 +2180,134 @@ void func_8012CB0C(TitleSettings *menu) {
     func_8012F340();
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 12 instructions are in another order or use other registers */
+static __inline__ s32 getStageIndex2(s32 id) {
+    s32 stage = -1;
+
+    id -= 3;
+    if ((u32) id < 0x15) {
+        stage = id;
+    }
+    return stage;
+}
+
+static __inline__ void selectStage(s32 stage) {
+    StageState *state = &D_800A7D90;
+    StageSelection *selection = &D_800A7C30;
+
+    state->unk4[0] = stage + 3;
+    state->unk4[1] = selection->unk30;
+}
+
+static __inline__ void setCursor(TitleMenu *obj, s32 cursor) {
+    obj->unk38 = cursor;
+    obj->unk3C = 0;
+    obj->unk40 = 0;
+}
+
+static __inline__ void initOptions(TitleMenu *obj, s32 cursor) {
+    obj->unk188 = cursor;
+    obj->unk18C = 0x13;
+    obj->unk190 = 0;
+    obj->unk194 = 0;
+}
+
+void func_8012D2F0(s32 mode, s32 arg1, void *arg2) {
+    s32 id;
+    TitleMenu *obj = func_8007A198(func_8007A2A4(), sizeof(TitleMenu), func_8012E61C, func_8012EE4C, 0);
+
+    D_80138800 = (void *) obj;
+    obj->mode = mode;
+    obj->unk4 = 0;
+    obj->unk8 = 0;
+    obj->unk10 = 0;
+    obj->unk14 = 0;
+    obj->unk18 = 0;
+    switch (obj->mode) {
+        case 0:
+            if (D_800A7DB0 == 0) {
+                playSound(0, 4);
+            }
+            obj->screen = 0;
+            break;
+        case 1:
+            playSound(0, 7);
+            obj->screen = arg1;
+            break;
+        case 2:
+            playSound(0, 0xB);
+            obj->screen = 3;
+            break;
+        case 3:
+            playSound(0, 6);
+            obj->screen = 2;
+            break;
+        case 4:
+            playSound(0, 9);
+            obj->screen = 3;
+            break;
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+            obj->screen = 6;
+            break;
+    }
+    obj->color = 0xC0C000;
+    obj->scale = 0x1000;
+    obj->unk20 = 0;
+    obj->unk24 = 0;
+    obj->unk28 = 0;
+    obj->unk2C = 0;
+    if (mode == 2) {
+        setCursor(obj, arg1);
+    } else if (mode == 3) {
+        setCursor(obj, 0);
+    } else if (mode == 4) {
+        setCursor(obj, arg1);
+    } else {
+        setCursor(obj, 0);
+    }
+    if (mode == 3) {
+        s32 id = D_800A7C30.unk0;
+        s32 stage = getStageIndex2(id);
+
+        selectStage(stage);
+        func_80129D04((void *) obj->panel);
+    } else {
+        func_80129D04((void *) obj->panel);
+    }
+    func_801265B0((void *) obj->list);
+    if (mode == 5) {
+        initOptions(obj, arg1);
+    } else {
+        initOptions(obj, 0);
+    }
+    func_8012745C((void *) obj->options);
+    func_80123114((void *) obj->records);
+    obj->unk31C = 0;
+    obj->unk320 = 0;
+    obj->screenX = D_800A7E20.unk58;
+    obj->screenY = D_800A7E20.unk5A;
+    SetDispMask(0);
+    func_80074484(4);
+    if (obj->mode != 0) {
+        func_800748B8();
+    }
+    SetDispMask(1);
+    if (D_800A7DB0 == 0) {
+        obj->music = -1;
+        func_800769C0(D_80120EC0, 2, 0x7BC1, 1);
+    } else {
+        obj->music = func_80130698();
+        func_80076ABC(D_80120EC0, 2, 0x7BC1, 1);
+    }
+    func_801245F8((void *) obj->stars);
+}
+#else
 INCLUDE_ASM("asm/title/nonmatchings/title", func_8012D2F0);
+#endif
 
 void func_8012D640(TitleCardCheck *check) {
     switch (check->state) {

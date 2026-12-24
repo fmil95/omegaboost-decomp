@@ -673,7 +673,6 @@ void func_801275D0(TitleObj_801275D0 *arg0);
 void func_80128D90();
 void func_80129D04(TitleBody_80129D04 *arg0);
 void func_8012B170();
-void func_8012D2F0(s32 arg0, s32 arg1, void *arg2);
 void func_8012E61C(TitleObj_8012E61C *arg0);
 void func_8012EE4C(TitleObj_8012E61C *arg0);
 void func_8012EF88(void);
@@ -1223,5 +1222,41 @@ typedef struct {
     /* 0x28 */ s16 depth;
 } TitleBox; /* size 0x2C */
 void func_8012F9D8(TitleBox *box, s32 idx);
+typedef struct {
+    /* 0x0000 */ s32 mode;
+    /* 0x0004 */ s32 unk4;
+    /* 0x0008 */ s32 unk8;
+    /* 0x000C */ s32 screen;
+    /* 0x0010 */ s32 unk10;
+    /* 0x0014 */ s32 unk14;
+    /* 0x0018 */ s32 unk18;
+    /* 0x001C */ s32 music;
+    /* 0x0020 */ s32 unk20;
+    /* 0x0024 */ s32 unk24;
+    /* 0x0028 */ s32 unk28;
+    /* 0x002C */ s32 unk2C;
+    /* 0x0030 */ s32 color;
+    /* 0x0034 */ s32 scale;
+    /* 0x0038 */ s32 unk38;
+    /* 0x003C */ s32 unk3C;
+    /* 0x0040 */ s32 unk40;
+    /* 0x0044 */ u8 panel[0xE8];
+    /* 0x012C */ u8 list[0x5C];
+    /* 0x0188 */ s32 unk188;
+    /* 0x018C */ s32 unk18C;
+    /* 0x0190 */ s32 unk190;
+    /* 0x0194 */ s32 unk194;
+    /* 0x0198 */ u8 options[0x80];
+    /* 0x0218 */ u8 records[0x104];
+    /* 0x031C */ s32 unk31C;
+    /* 0x0320 */ s32 unk320;
+    /* 0x0324 */ s32 screenX;
+    /* 0x0328 */ s32 screenY;
+    /* 0x032C */ u8 stars[0x3058];
+} TitleMenu;
+void func_8012D2F0(s32 mode, s32 arg1, void *arg2);
+extern s32 D_800A7DB0;
+extern u8 D_80120EC0[];
+void func_8012D2F0(s32 mode, s32 arg1, void *arg2);
 
 #endif /* TITLE_H */
