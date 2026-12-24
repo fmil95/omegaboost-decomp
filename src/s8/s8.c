@@ -1679,7 +1679,6 @@ static __inline__ s16 sineAt(u32 index) {
     return (*(s16 **) 0x1F80039C)[index];
 }
 
-typedef struct { s32 x; s32 y; } Spin2;
 static __inline__ void applyPoint(void *in, void *out) {
     gte_ldv0(in);
     gte_rtv0tr();
