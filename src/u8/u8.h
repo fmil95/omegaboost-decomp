@@ -101,7 +101,8 @@ typedef struct {
 typedef struct {
     /* 0x00 */ U8Motion3 move;
     /* 0x24 */ U8Motion3 spin;
-    /* 0x48 */ u8 pad48[0x34];
+    /* 0x48 */ u8 pad48[0x18];
+    /* 0x60 */ HitBox hit;
     /* 0x7C */ Lock lock;
 } U8Part; /* size 0xBC */
 typedef struct {
@@ -137,11 +138,12 @@ extern u8 D_80128C00[];
 extern u8 D_80122A8C[];
 extern u8 D_80125A30[];
 extern u8 D_80128BC8[];
-void func_80129234();
 void func_8012A9A4();
 void func_80128FA0(void *arg0);
 void func_80129CB8(U8Boss *obj);
 extern u8 D_80128C0C[];
 void func_8012A318(U8Boss *obj);
+void func_8004CE7C(U8Group *group, s32 isAlive);
+void func_80129234(U8Boss *obj);
 
 #endif /* U8_H */

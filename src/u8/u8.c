@@ -33,7 +33,7 @@ void func_80128F40(void) {
     setMainTask(func_80128D84);
 }
 
-static __inline__ void disablePart(U8Part *part) {
+static __inline__ void lockPart(U8Part *part) {
     s32 damage = part->lock.unk24 - part->lock.unk30;
 
     part->lock.unk1 = 0;
@@ -72,7 +72,7 @@ void func_80128FA0(void *arg0) {
             break;
         }
         n++;
-        disablePart(part);
+        lockPart(part);
         part++;
     }
     func_8003B7A8(obj->node, (s32) &obj->groups[0].parts[obj->groups[0].index].move.pos, 0x4000);
@@ -106,7 +106,207 @@ void func_80128FA0(void *arg0) {
     countSpawn();
 }
 
-INCLUDE_ASM("asm/u8/nonmatchings/u8", func_80129234);
+static __inline__ SoundState *getSound(void) {
+    return &D_800A7C20;
+}
+
+static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playBoltSound(getSound(), dir, kind, id);
+}
+
+static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base) {
+    playBoltSoundAt(pos, kind, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ s16 playHitSound(SoundState *snd, s32 kind, s32 id) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, kind, id);
+}
+
+static __inline__ void setGauge(s32 v) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ s32 getHitTurn(void) {
+    return (nextRandom() >> 0x10) * 0x79 - 0x3CAE75;
+}
+
+static __inline__ s32 getHitPush(void) {
+    s32 min = -0x8E38E;
+
+    return (nextRandom() >> 0x10) * 0x11 + min;
+}
+
+static __inline__ s32 getLockTurn(void) {
+    return (nextRandom() >> 0x10) * 0xFCD - 0x7E6B74F;
+}
+
+static __inline__ U8Group *getGroup(U8Boss *obj, s32 stage) {
+    return &((U8Boss *) (stage * 0x10 + (s32) (u8 *) obj))->groups[0];
+}
+
+void func_80129234(U8Boss *obj) {
+    U8Part *part;
+    s32 i;
+    Vec3 turn;
+    Vec3 push;
+    Vec3 spin;
+
+    if (obj->health > 0) {
+        part = getGroup(obj, obj->stage)->parts;
+        for (i = 0; i < getGroup(obj, obj->stage)->model->count; i++) {
+            if (part->hit.unk1 == 2) {
+                func_800735E0(part->lock.owner, (void *) part->hit.unk8, D_80017058);
+                playBoltSoundCycle(&part->move.pos, 1, 4);
+                turn.x = getHitTurn();
+                turn.y = getHitTurn();
+                turn.z = getHitTurn();
+                part->spin.accel.x += turn.x;
+                part->spin.accel.y += turn.y;
+                part->spin.accel.z += turn.z;
+                push.x = getHitPush();
+                push.y = getHitPush();
+                push.z = getHitPush();
+                part->move.accel.x += push.x;
+                part->move.accel.y += push.y;
+                part->move.accel.z += push.z;
+                obj->unk4C = 0x1E;
+                setGauge(obj->health -= part->hit.unk6);
+            }
+            if (part->lock.unk1 != 0) {
+                playHitSound(getSound(), 5, 1);
+                spin.x = getLockTurn();
+                spin.y = getLockTurn();
+                spin.z = getLockTurn();
+                part->spin.accel.x += spin.x;
+                part->spin.accel.y += spin.y;
+                part->spin.accel.z += spin.z;
+                obj->unk4C = 0x1E;
+                setGauge(obj->health -= part->lock.damage);
+            }
+            part++;
+        }
+        if (obj->health <= 0) {
+            part = getGroup(obj, obj->stage)->parts;
+            for (i = 0; i < getGroup(obj, obj->stage)->model->count; i++) {
+                lockPart(part);
+                part++;
+            }
+            if (D_8009C054 != NULL) {
+                D_8009C054->unk20 = 2;
+                D_8009C054->unk0 = 0;
+            }
+            countKill();
+            D_8009C048.unk0 += 0x13880;
+            obj->mode = 2;
+            obj->step = 0;
+        }
+    }
+    if (obj->unk4C > 0) {
+        obj->unk4C--;
+    }
+    switch (obj->mode) {
+    case 0:
+        func_80129ABC((U8Obj_80129ABC *) obj);
+        break;
+    case 1:
+        func_80129CB8(obj);
+        break;
+    case 2:
+        func_8012A318(obj);
+        break;
+    }
+    if (obj->unk64 == 0) {
+        s32 redSpeed;
+        s32 greenSpeed;
+        s32 blueSpeed;
+
+        redSpeed = obj->red.speed + obj->red.accel;
+        redSpeed -= scaleFixed(redSpeed, 0x199);
+        obj->red.accel = 0;
+        obj->red.value += redSpeed >> 12;
+        obj->red.speed = redSpeed;
+        if (obj->red.value > 0xFF000) {
+            obj->red.value = 0xFF000;
+            obj->red.speed = 0;
+            obj->red.accel = 0;
+        }
+        if (obj->red.value < 0) {
+            obj->red.value = 0;
+            obj->red.speed = 0;
+            obj->red.accel = 0;
+        }
+        greenSpeed = obj->green.speed + obj->green.accel;
+        greenSpeed -= scaleFixed(greenSpeed, 0x199);
+        obj->green.accel = 0;
+        obj->green.value += greenSpeed >> 12;
+        obj->green.speed = greenSpeed;
+        if (obj->green.value > 0xFF000) {
+            obj->green.value = 0xFF000;
+            obj->green.speed = 0;
+            obj->green.accel = 0;
+        }
+        if (obj->green.value < 0) {
+            obj->green.value = 0;
+            obj->green.speed = 0;
+            obj->green.accel = 0;
+        }
+        blueSpeed = obj->blue.speed + obj->blue.accel;
+        blueSpeed -= scaleFixed(blueSpeed, 0x199);
+        obj->blue.accel = 0;
+        obj->blue.value += blueSpeed >> 12;
+        obj->blue.speed = blueSpeed;
+        if (obj->blue.value > 0xFF000) {
+            obj->blue.value = 0xFF000;
+            obj->blue.speed = 0;
+            obj->blue.accel = 0;
+        }
+        if (obj->blue.value < 0) {
+            obj->blue.value = 0;
+            obj->blue.speed = 0;
+            obj->blue.accel = 0;
+        }
+        func_8004CE7C(&obj->groups[obj->stage], obj->health > 0);
+    }
+}
 
 static __inline__ s32 scaleInt(s32 v, s32 factor) {
     return v * factor;
@@ -165,17 +365,6 @@ void func_80129ABC(U8Obj_80129ABC *arg0) {
     pullBody(body, (Vec3 *) arg0, 0x199, 0xCC);
 }
 
-
-
-
-
-
-
-
-static __inline__ U8Group *getGroup(U8Boss *obj, s32 stage) {
-    return &((U8Boss *) (stage * 0x10 + (s32) (u8 *) obj))->groups[0];
-}
-
 static __inline__ void pullPart(U8Part *part, Vec3 *target, s32 pull) {
     Vec3 f;
 
@@ -200,18 +389,6 @@ static __inline__ s32 randomBelow(s32 count) {
 
 static __inline__ U8Part *getParts(U8Group *group) {
     return group->parts;
-}
-
-static __inline__ void lockPart(U8Part *part) {
-    s32 damage = part->lock.unk24 - part->lock.unk30;
-
-    part->lock.unk1 = 0;
-    ((Obj18 *) (&D_800A7EF8)->unk4)->unk14 -= damage;
-    part->lock.unk28 = 0;
-    part->lock.unk24 = 0;
-    part->lock.unk2C = 0;
-    part->lock.unk30 = 0;
-    part->lock.unk2 |= 2;
 }
 
 static __inline__ void pullParts(U8Boss *obj, U8Part *parts) {
@@ -420,16 +597,6 @@ void func_8012A944(U8Body_8012A944 *arg0) {
     func_8004CF44(arg0->parts[arg0->unk58], *(s32 *) &color);
 }
 
-
-
-
-
-
-
-
-
-
-
 void func_8012A9A4(s32 arg0) {
     func_8003B7D8(arg0 + 0x3C);
     func_8004CE44(arg0 + 0xC);
@@ -482,14 +649,6 @@ void func_8012AAD4(void *arg0) {
     setView(1, 0xFFFF4000, 0x4000);
 }
 
-
-
-
-
-
-
-
-
 void func_8012ABE4(U8Part_8012AAD4 *parts) {
     s32 i;
     Vec3 *pos;
@@ -514,11 +673,6 @@ void func_8012ABE4(U8Part_8012AAD4 *parts) {
     }
     func_80074B90(0x60000000);
 }
-
-
-
-
-
 
 void func_8012AF88(void) {
 }
