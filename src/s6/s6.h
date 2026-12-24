@@ -1030,6 +1030,7 @@ void func_80125600(S6Chain *chain, Vec3 *from, Vec3 *to);
 /* big enemy that is covered in 20 parts */
 /* big enemy that is covered in 20 parts */
 /* big enemy that is covered in 20 parts */
+/* big enemy that is covered in 20 parts */
 typedef struct {
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
@@ -1044,10 +1045,13 @@ typedef struct {
     /* 0x048 */ u8 pad48[0x20];
     /* 0x068 */ Vec3 points[8];
     /* 0x0C8 */ Matrix matrix;
-    /* 0x0E8 */ s32 unkE8;
+    struct {
+        /* 0x0 */ u8 pad0[0x8];
+        /* 0x8 */ u16 count; /* pieces of 12 bytes in a frame */
+    } *unkE8; /* 0x0E8 */
     /* 0x0EC */ u32 unkEC;
     /* 0x0F0 */ u32 unkF0;
-    /* 0x0F4 */ u8 padF4[0x4];
+    /* 0x0F4 */ u32 unkF4;
     /* 0x0F8 */ Glow glow;
     /* 0x114 */ Lock lock;
     /* 0x154 */ s32 unk154;
@@ -1060,7 +1064,7 @@ typedef struct {
     /* 0x174 */ s32 timer;
     /* 0x178 */ s32 delay;
     /* 0x17C */ s32 alarm; /* until the next warning */
-    /* 0x180 */ s32 unk180;
+    /* 0x180 */ s32 health;
     /* 0x184 */ s32 isVisible;
     /* 0x188 */ S6CarrierPart parts[20];
     /* 0x1308 */ S6CarrierPart core;
@@ -1075,8 +1079,15 @@ void func_80137424(S6Carrier *obj);
 extern u8 D_80122200[];
 void func_80139D74(S6Carrier *obj);
 extern u8 D_8012225C[];
-extern u8 D_801221B4[];
 extern u8 D_801221BC[];
 void func_800530A8();
+void func_80135E6C(S6Carrier *obj);
+extern u8 D_801221B4[];
+extern u8 D_801221C4[];
+extern u8 D_8012220C[];
+extern u8 D_80122174[];
+void func_80049120();
+void func_80134008();
+void func_80134D8C();
 
 #endif /* S6_H */

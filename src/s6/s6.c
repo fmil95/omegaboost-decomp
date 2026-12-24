@@ -3599,8 +3599,6 @@ void func_80135734(S6Obj_80135734 *arg0) {
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80135A64);
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80135E6C);
-
 static __inline__ s32 isCarrierNear(S6Carrier *obj, Obj7F4 *player, s32 range) {
     s32 d;
 
@@ -3615,6 +3613,258 @@ static __inline__ s32 isCarrierNear(S6Carrier *obj, Obj7F4 *player, s32 range) {
     d = obj->motion.pos.z - player->unk3C;
     return abs(d) <= range;
 }
+
+static __inline__ s32 hasParts(S6Carrier *obj) {
+    s32 i;
+
+    for (i = 0; i < 20; i++) {
+        if (obj->parts[i].isVisible != 0 && obj->parts[i].unk48 != 0) {
+            return 1;
+        }
+    }
+    if (obj->core.isVisible != 0 && obj->core.unk48 != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+static __inline__ s16 playMonoB(s32 kind, s16 id) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, kind, id);
+}
+
+static __inline__ void hitGauge(s32 damage) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk8 == 1) {
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk8 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 -= damage;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ s32 randomJolt(void) {
+    return (nextRandom() >> 0x10) * 0x195 - 0xCA4587;
+}
+
+static __inline__ void moveCarrierModel(S6Carrier *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void pullCarrier(S6Carrier *obj, Obj7F4 *player, s32 factor) {
+    Vec3 pull;
+
+    pull.x = player->unk34 - obj->motion.pos.x;
+    pull.y = player->unk38 - obj->motion.pos.y;
+    pull.z = player->unk3C - obj->motion.pos.z;
+    pull.x *= factor;
+    pull.y *= factor;
+    pull.z *= factor;
+    obj->motion.accel.x += pull.x;
+    obj->motion.accel.y += pull.y;
+    obj->motion.accel.z += pull.z;
+}
+
+static __inline__ void unlockCarrier(S6Carrier *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= damage;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+static __inline__ void linkCarrierGlow(S6Carrier *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkCarrierLock(S6Carrier *obj) {
+    Lock *lock = &obj->lock;
+    s32 time;
+
+    obj->lock.unk1 = 0;
+    if (!(obj->lock.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->lock.unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+            ((Obj18 *) list->unk4)->unk14 -= obj->lock.unk24;
+            obj->lock.unk24 = 0;
+            obj->lock.unk2C = 0;
+        }
+        time = lock->unk2C;
+        if (time > 0) {
+            lock->unk2C = time - 1;
+        }
+    }
+}
+
+static __inline__ void hurtPlayer(s32 time) {
+    Obj7F4 *player = D_8009C064;
+
+    if (player->unk18C <= 0) {
+        playMonoB(4, 0xC);
+        player->unk18C = 0x1E;
+    }
+    player->unk13C = time;
+}
+
+void func_80135E6C(S6Carrier *obj) {
+    s32 i;
+    Glow *glow;
+
+    if (obj->health > 0) {
+        glow = &obj->glow;
+        switch ((u8) obj->glow.unk1) {
+        case 2:
+            if (obj->unk164 != 0) {
+                func_80049120(obj, &obj->matrix, obj->glow.unk8, 0x1E);
+                playSoundAt(glow->unk8, 3, 1);
+            } else {
+                obj->spin.accel.x += randomJolt();
+                obj->spin.accel.y += randomJolt();
+                obj->spin.accel.z += randomJolt();
+                func_800735E0(obj, obj->glow.unk8, D_80017058);
+                playSoundCycleB(glow->unk8, 1, 4);
+                obj->health -= obj->glow.unk6;
+                hitGauge(obj->glow.unk6);
+                if (obj->health <= 0) {
+                    Lock *bonus = &obj->lock;
+
+                    if (obj->lock.unk30 > 0) {
+                        addLockBonus(bonus);
+                    }
+                }
+            }
+            break;
+        case 1:
+            if (obj->mode == 0) {
+                Vec3 angle;
+                Vec3 push;
+
+                hurtPlayer(0x3C);
+                playSoundAt(&D_8009C064->unk34, 2, 1);
+                func_800735E0(obj, &D_8009C064->unk34, D_80017058);
+                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+                func_8007897C(&push, 0xE38E, angle.x, angle.y);
+                D_8009C064->accel.x += push.x;
+                D_8009C064->accel.y += push.y;
+                D_8009C064->accel.z += push.z;
+            }
+            break;
+        }
+        switch ((u8) obj->lock.unk1) {
+        case 7:
+        case 8:
+            if (obj->unk164 == 0) {
+                playSoundCycleB(&obj->motion.pos, 2, 3);
+                func_8005E150(obj, &obj->motion.pos, D_801221B4, 6);
+                func_8005C0A4(obj, &obj->motion.pos, D_8012220C);
+                obj->spin.accel.x += randomJolt();
+                obj->spin.accel.y += randomJolt();
+                obj->spin.accel.z += randomJolt();
+                obj->health -= obj->lock.damage;
+                hitGauge(obj->lock.damage);
+            } else {
+                func_8005E2D8(obj, &obj->motion.pos, D_801221C4, 3);
+                playSoundAt(&obj->motion.pos, 3, 2);
+            }
+            break;
+        }
+        if (obj->health <= 0) {
+            unlockCarrier(obj);
+            obj->mode = 4;
+            obj->step = 0;
+            D_8009C064->unk1A0 = 1;
+            countKill();
+            D_8009C048.unk0 += 0xEA60;
+            if (D_8009C054 != NULL) {
+                D_8009C054->unk20 = 2;
+                D_8009C054->unk0 = 0;
+            }
+        }
+    }
+    if (hasParts(obj) && obj->mode != 2 && obj->mode != 4) {
+        playSound(2, 4);
+        obj->mode = 2;
+        obj->step = 0;
+    }
+    switch (obj->mode) {
+    case 0:
+        func_80136A74(obj);
+        break;
+    case 1:
+        func_80137424(obj);
+        break;
+    case 2:
+        func_80138520(obj);
+        break;
+    case 3:
+        func_80139054(obj);
+        break;
+    case 4:
+        func_80139D74(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    if (!isCarrierNear(obj, D_8009C064, 0x20000)) {
+        pullCarrier(obj, D_8009C064, 0x14);
+    }
+    if (obj->isActive) {
+        s32 size = obj->unkE8->count * 0xC;
+
+        if (obj->unkF0 < obj->unkF4 - size) {
+            obj->unkF0 += size;
+        }
+    } else {
+        if (obj->unkF0 > obj->unkEC) {
+            obj->unkF0 -= obj->unkE8->count * 0xC;
+        }
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    moveCarrierModel(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    transformPoints(obj->points, D_80122174, 8, &obj->matrix);
+    if (obj->health > 0) {
+        linkCarrierGlow(obj);
+        linkCarrierLock(obj);
+    }
+    if (obj->alarm > 0) {
+        obj->alarm--;
+    }
+    for (i = 0; i < 20; i++) {
+        func_80134D8C(&obj->parts[i]);
+    }
+    func_80134008(&obj->core);
+}
+
+RODATA("asm/s6/data", rodata_2294);
 
 void func_80136A74(S6Carrier *obj) {
     switch (obj->step) {
@@ -3783,20 +4033,6 @@ void func_80137424(S6Carrier *obj) {
 
 RODATA("asm/s6/data", rodata_22AC);
 
-static __inline__ s32 hasParts(S6Carrier *obj) {
-    s32 i;
-
-    for (i = 0; i < 20; i++) {
-        if (obj->parts[i].isVisible != 0 && obj->parts[i].unk48 != 0) {
-            return 1;
-        }
-    }
-    if (obj->core.isVisible != 0 && obj->core.unk48 != 0) {
-        return 1;
-    }
-    return 0;
-}
-
 /* some of the parts were not destroyed */
 static __inline__ s32 hasHealthyPart(S6Carrier *obj) {
     s32 i;
@@ -3960,15 +4196,6 @@ void func_80139054(S6Carrier *obj) {
         updateSpin(&obj->spin, 0x199);
         break;
     }
-}
-
-static __inline__ s16 playMonoB(s32 kind, s16 id) {
-    SoundState *snd = &D_800A7C20;
-
-    if (snd->disabled != 0) {
-        return -1;
-    }
-    return func_8008B910(snd->bankB, kind, id);
 }
 
 static __inline__ void clearFlag0(void) {
