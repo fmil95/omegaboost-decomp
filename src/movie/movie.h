@@ -160,19 +160,33 @@ typedef struct {
     s32 inMemory;
 } DecEnv;
 
+/* a textured quad */
 typedef struct {
-    s16 v[18];
-} Shape36;
+    /* 0x00 */ CVECTOR color;
+    /* 0x04 */ DVECTOR pos[4];
+    /* 0x14 */ struct {
+        u8 u, v;
+        u16 attr; /* 0: palette, 1: texture page */
+    } tex[4];
+} CreditShape; /* size 0x24 */
+
+/* a quad that comes in from below, waits and leaves */
+typedef struct {
+    /* 0x00 */ CreditShape shape;
+    /* 0x24 */ s16 state; /* 1: enters, 2: waits, 3: leaves */
+    /* 0x26 */ s16 wait; /* -1: does not stop, -2: stays */
+    /* 0x28 */ DVECTOR speed;
+    /* 0x2C */ DVECTOR start;
+    /* 0x30 */ DVECTOR middle;
+    /* 0x34 */ DVECTOR end;
+    /* 0x38 */ DVECTOR pos;
+} Credit; /* size 0x3C */
 
 typedef struct {
-    Shape36 s;
-    s16 pts[3][4];
-} ShapeBody;
-
-typedef struct {
-    s32 pad[2];
-    ShapeBody body;
-} ShapeTask;
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 isActive;
+    /* 0x08 */ Credit credit;
+} CreditTask;
 
 extern u8 D_80122BCC[];
 extern u8 D_80122CC4[];
@@ -183,7 +197,7 @@ extern MovieObj_80120190 D_80122D64;
 extern MovieObj_80120190 D_80122D7C;
 extern MovieObj_80120190 D_80122D94;
 extern MovieObj_80120298 D_80122DAC;
-extern Shape36 D_801238D8[];
+extern CreditShape D_801238D8[];
 extern s32 D_80124904;
 extern DecEnv D_80125048;
 extern s32 D_80125078;
@@ -212,8 +226,8 @@ s32 func_80121A6C(MovieDecEnv *arg0, void *arg1);
 void func_80121B04(MovieDecodeState *dec);
 void func_80121B98(s32 arg0);
 void func_80121C0C(void);
-void func_80122208(ShapeTask *arg0);
-void func_80122354(ShapeTask *arg0);
+void func_80122208(CreditTask *arg0);
+void func_80122354(CreditTask *arg0);
 u32 func_801224AC(MovieObj_801224AC *arg0);
 s32 func_801224C8(void *arg0, MovieObj_801224C8 *arg1);
 void func_80122578(s32 arg0, s16 arg1);

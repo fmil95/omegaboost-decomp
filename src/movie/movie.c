@@ -443,49 +443,49 @@ void func_80121CEC(PackedFrame *frame, u16 *dst) {
 
 INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80121F74);
 
-void func_80122208(ShapeTask *arg0) {
-    ShapeBody *p = &arg0->body;
-    Shape36 *s = &p->s;
+void func_80122208(CreditTask *obj) {
+    Credit *p = &obj->credit;
+    CreditShape *s = &p->shape;
     s32 x;
     s32 y;
     s32 h;
 
-    p->s = D_801238D8[D_80124904++];
-    x = s->v[2];
-    y = s->v[3];
-    h = s->v[7] - s->v[5];
-    p->pts[0][2] = p->pts[2][0] = p->pts[1][2] = -0x8000;
-    p->pts[0][3] = -1;
-    p->pts[0][0] = 1;
-    p->pts[0][1] = -1;
-    p->pts[2][2] = x;
-    p->pts[2][3] = y;
-    p->pts[1][0] = x;
-    p->pts[1][1] = y;
-    p->pts[1][3] = (0xF0 - h) / 2;
-    p->pts[2][1] = -h;
+    p->shape = D_801238D8[D_80124904++];
+    x = s->pos[0].vx;
+    y = s->pos[0].vy;
+    h = s->pos[2].vy - s->pos[1].vy;
+    p->speed.vx = p->end.vx = p->middle.vx = -0x8000;
+    p->speed.vy = -1;
+    p->state = 1;
+    p->wait = -1;
+    p->pos.vx = x;
+    p->pos.vy = y;
+    p->start.vx = x;
+    p->start.vy = y;
+    p->middle.vy = (0xF0 - h) / 2;
+    p->end.vy = -h;
 }
 
 
-void func_80122354(ShapeTask *arg0) {
-    ShapeBody *p = &arg0->body;
-    Shape36 *s = &p->s;
+void func_80122354(CreditTask *obj) {
+    Credit *p = &obj->credit;
+    CreditShape *s = &p->shape;
     s32 x;
     s32 y;
     s32 h;
 
-    p->s = D_801238D8[D_80124904++];
-    x = s->v[2];
-    y = s->v[3];
-    h = s->v[7] - s->v[5];
-    p->pts[0][2] = p->pts[2][0] = p->pts[1][2] = -0x8000;
-    p->pts[0][3] = -1;
-    p->pts[0][0] = 1;
-    p->pts[0][1] = -2;
-    p->pts[1][0] = p->pts[2][2] = x;
-    p->pts[1][1] = p->pts[2][3] = y;
-    p->pts[1][3] = (0xF0 - h) / 2;
-    p->pts[2][1] = -h;
+    p->shape = D_801238D8[D_80124904++];
+    x = s->pos[0].vx;
+    y = s->pos[0].vy;
+    h = s->pos[2].vy - s->pos[1].vy;
+    p->speed.vx = p->end.vx = p->middle.vx = -0x8000;
+    p->speed.vy = -1;
+    p->state = 1;
+    p->wait = -2;
+    p->start.vx = p->pos.vx = x;
+    p->start.vy = p->pos.vy = y;
+    p->middle.vy = (0xF0 - h) / 2;
+    p->end.vy = -h;
 }
 
 
