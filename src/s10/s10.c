@@ -3692,40 +3692,40 @@ void func_80130334(Follower *obj, Vec3 *target, s32 pull, s32 drag) {
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80130598);
 
-static __inline__ s32 isNearPlayer(S10Obj_80130B5C *obj, s32 range) {
+static __inline__ s32 isNearPlayer(S10Ringed *obj, s32 range) {
     s32 d;
 
-    d = obj->unk38 - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->unk34;
     if (abs(d) > range) {
         return 0;
     }
-    d = obj->unk3C - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->unk38;
     if (abs(d) > range) {
         return 0;
     }
-    d = obj->unk40 - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->unk3C;
     return abs(d) <= range;
 }
 
-void func_80130B5C(S10Obj_80130B5C *arg0) {
+void func_80130B5C(S10Ringed *arg0) {
     Vec3 pull;
 
     func_8013157C(arg0);
     func_80133774(arg0);
     if (!isNearPlayer(arg0, 0x20000)) {
         s32 factor = 0x28;
-        pull.x = D_8009C064->unk34 - arg0->unk38;
-        pull.y = D_8009C064->unk38 - arg0->unk3C;
-        pull.z = D_8009C064->unk3C - arg0->unk40;
+        pull.x = D_8009C064->unk34 - arg0->motion.pos.x;
+        pull.y = D_8009C064->unk38 - arg0->motion.pos.y;
+        pull.z = D_8009C064->unk3C - arg0->motion.pos.z;
         pull.x *= factor;
         pull.y *= factor;
         pull.z *= factor;
-        arg0->unk20 += pull.x;
-        arg0->unk24 += pull.y;
-        arg0->unk28 += pull.z;
+        arg0->motion.accel.x += pull.x;
+        arg0->motion.accel.y += pull.y;
+        arg0->motion.accel.z += pull.z;
     }
-    func_80078A9C(&pull, &D_8009C064->unk34, &arg0->unk38);
-    func_80078014((u8 *) arg0 + 0x1F4, &pull);
+    func_80078A9C(&pull, &D_8009C064->unk34, &arg0->motion.pos);
+    func_80078014(&arg0->light, &pull);
     if (D_801397C4 < 0) {
         D_801397C4++;
     } else {
@@ -3759,7 +3759,7 @@ static __inline__ void drawRingPart(S10RingPart *part) {
 
     pushTranslateFar(pos);
     if (!isOutOfView(0x1000)) {
-        rotateMatrix(&part->angle);
+        rotateMatrix(&part->spin.pos);
         func_8006D0BC(part->model, 0);
     }
     popMatrix();
@@ -3803,7 +3803,7 @@ INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8013157C);
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80131E00);
 
-static __inline__ void unlockWarper(S10Warper *obj) {
+static __inline__ void unlockWarper(S10Ringed *obj) {
     Obj20 *list = &D_800A7EF8;
     s32 left = obj->lock.unk24 - obj->lock.unk30;
 
@@ -3818,7 +3818,7 @@ static __inline__ void unlockWarper(S10Warper *obj) {
     obj->lock.unk2 |= 2;
 }
 
-void func_80132A3C(S10Warper *obj) {
+void func_80132A3C(S10Ringed *obj) {
     Vec3 dir;
     Vec3 *pos;
 
@@ -3829,16 +3829,16 @@ void func_80132A3C(S10Warper *obj) {
             playSound(2, 3);
         case 1:
             if (--obj->timer < 0) {
-                obj->visible = 0;
+                obj->isActive = 0;
                 unlockWarper(obj);
                 func_8003B7D8(obj->node);
                 obj->timer = 0x3C;
                 obj->step++;
-                func_8012594C((Obj14_2 *) &obj->flash, (s32) &obj->motion.pos);
+                func_8012594C((Obj14_2 *) &obj->trail, (s32) &obj->motion.pos);
             }
             break;
         case 2:
-            func_80125974(&obj->flash, 0x16C1);
+            func_80125974(&obj->trail, 0x16C1);
             if (--obj->timer < 0) {
                 pos = &obj->motion.pos;
                 obj->timer = 0x1E;
@@ -3856,7 +3856,7 @@ void func_80132A3C(S10Warper *obj) {
                 obj->spin.speed.x = 0;
                 obj->spin.speed.y = 0;
                 obj->spin.speed.z = 0;
-                obj->visible = 1;
+                obj->isActive = 1;
                 obj->lock.unk2 &= ~2;
                 func_8003B7A8(obj->node, (s32) pos, 0x2000);
                 func_80050A54(obj, pos, D_8012371C);
@@ -3865,11 +3865,11 @@ void func_80132A3C(S10Warper *obj) {
             }
             break;
         case 3:
-            func_80125974(&obj->flash, 0x16C1);
+            func_80125974(&obj->trail, 0x16C1);
             if (--obj->timer < 0) {
                 obj->timer = 0x5A;
                 obj->step++;
-                func_80125968((S10Obj_80125968 *) &obj->flash);
+                func_80125968((S10Obj_80125968 *) &obj->trail);
                 func_8012521C(obj, &obj->motion.pos, (S10Obj_8012521C *) &obj->spin.pos);
                 playSoundB(5, 2);
             }
@@ -3891,12 +3891,117 @@ void func_80132A3C(S10Warper *obj) {
 
 RODATA("asm/s10/data", rodata_3740);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8013307C);
+static __inline__ void setLightSource(s32 count, Matrix *light) {
+    Obj18 *render = &D_800A7D18;
+
+    render->unk70 = count;
+    render->unk74 = light;
+}
+
+static __inline__ void unlockRinged(S10Ringed *obj) {
+    s32 left = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    ((Obj18_2 *) (&D_800A7EF8)->unk4)->unk14 -= left;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+static __inline__ void turnSpin(S10Ringed *obj, s32 x, s32 y, s32 z, s32 strength) {
+    Vec3 turn;
+
+    turn.x = x - obj->spin.pos.x;
+    turn.y = y - obj->spin.pos.y;
+    turn.z = z - obj->spin.pos.z;
+    turn.x = scaleFixed(turn.x, strength);
+    turn.y = scaleFixed(turn.y, strength);
+    turn.z = scaleFixed(turn.z, strength);
+    obj->spin.accel.x += turn.x;
+    obj->spin.accel.y += turn.y;
+    obj->spin.accel.z += turn.z;
+}
+
+static __inline__ void moveRinged(S10Ringed *obj) {
+    updateMotion(&obj->motion, 0x199);
+}
+
+static __inline__ void spinRinged(S10Ringed *obj) {
+    updateSpin(&obj->spin, 0x199);
+}
+
+void func_8013307C(S10Ringed *obj) {
+    Vec3 pull;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x3C;
+        obj->step++;
+        unlockRinged(obj);
+        countKill();
+        D_8009C048.unk0 += 0x186A0;
+        emptyGauge(D_8009C054);
+        func_80076CD4();
+    case 1:
+        if (--obj->timer < 0) {
+            obj->timer = 0x5A;
+            obj->step++;
+            obj->marker = func_8004EA58(obj, &obj->motion.pos, D_80123740);
+            playSound(5, 0);
+            setLightSource(0, NULL);
+            func_80067358(&obj->modelA, D_8009C03C + 0x298D8, 0x1F);
+            func_80067358(&obj->modelB, D_8009C03C + 0x2B18C, 0x1F);
+            obj->animTimer = 0;
+        }
+        break;
+    case 2: {
+        pull.x = D_8009C064->unk34 - obj->motion.pos.x;
+        pull.y = D_8009C064->unk38 - obj->motion.pos.y;
+        pull.z = D_8009C064->unk3C - obj->motion.pos.z;
+        pull.x *= 4;
+        pull.y *= 4;
+        pull.z *= 4;
+        obj->motion.accel.x += pull.x;
+        obj->motion.accel.y += pull.y;
+        obj->motion.accel.z += pull.z;
+        func_80078A9C(&pull, &obj->motion.pos, &D_8009C064->unk34);
+        turnSpin(obj, pull.x, pull.y, pull.z, 0x28);
+        if (--obj->timer < 0) {
+            obj->timer = 0x5A;
+            obj->hasRing = 0;
+            obj->step++;
+            playSoundB(5, 1);
+            func_80067358(&obj->modelA, D_8009C03C + 0x2C014, 0x5B);
+            obj->animTimer = 0x5B;
+        }
+        break;
+    }
+    case 3:
+        if (--obj->timer == 1 && obj->marker != NULL) {
+            TASK(obj->marker)->update = 0;
+            return;
+        }
+        if (obj->timer < 0) {
+            obj->step++;
+            func_800579BC(D_8009C064, D_80123764);
+            playSoundB(3, 0);
+            func_80124728(obj, &obj->motion.pos);
+            func_8003B7D8(obj->node);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    moveRinged(obj);
+    spinRinged(obj);
+}
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80133774);
 
 s32 func_80134284(void) {
-    return D_801397C8->unk1CC > 0;
+    return D_801397C8->health > 0;
 }
 
 void func_8013429C(void) {

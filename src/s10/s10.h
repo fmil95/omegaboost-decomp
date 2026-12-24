@@ -165,17 +165,6 @@ typedef struct {
 } S10Obj_80125D50; /* size 0x3C */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ u8 pad2C[0xC];
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-} S10Obj_80130B5C; /* size 0x44? */
-
-typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -472,11 +461,6 @@ typedef struct {
 } S10Obj_80135D6C; /* size 0xFC */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x1CC];
-    /* 0x1CC */ s32 unk1CC;
-} S10Obj_801397C8; /* size 0x1D0? */
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x4E4];
     /* 0x4E4 */ s32 unk4E4;
     /* 0x4E8 */ u8 pad4E8[0x1C];
@@ -541,7 +525,59 @@ extern u8 D_80123E84[];
 extern s32 D_801397BC;
 extern s32 D_801397C0;
 extern s32 D_801397C4;
-extern S10Obj_801397C8 *D_801397C8;
+typedef struct {
+    u8 pad0[8];
+    u16 vertexCount;
+} S10ModelDef;
+
+typedef struct {
+    /* 0x00 */ S10ModelDef *def;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u32 frame; /* vertices of the current frame */
+    /* 0x0C */ u32 end;
+} S10Anim;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+} S10RingDef;
+
+typedef struct {
+    /* 0x00 */ Vec3 *pos;
+    /* 0x04 */ Motion spin;
+    /* 0x28 */ S10RingDef *def;
+    /* 0x2C */ void *model;
+    /* 0x30 */ Vec3 end;
+} S10RingPart; /* size 0x3C */
+
+typedef struct {
+    /* 0x000 */ S10Anim modelA;
+    /* 0x010 */ S10Anim modelB;
+    /* 0x020 */ Motion motion;
+    /* 0x044 */ Motion spin;
+    /* 0x068 */ Vec3 joints[12];
+    /* 0x0F8 */ Vec3 muzzles[6];
+    /* 0x140 */ Matrix matrix;
+    /* 0x160 */ Glow glow;
+    /* 0x17C */ Lock lock;
+    /* 0x1BC */ u8 node[0x10];
+    /* 0x1CC */ s32 health;
+    /* 0x1D0 */ s32 isActive;
+    /* 0x1D4 */ s32 hasRing;
+    /* 0x1D8 */ s32 mode;
+    /* 0x1DC */ s32 step;
+    /* 0x1E0 */ s32 timer;
+    /* 0x1E4 */ s32 unk1E4;
+    /* 0x1E8 */ s32 unk1E8;
+    /* 0x1EC */ s32 unk1EC;
+    /* 0x1F0 */ s32 animTimer;
+    /* 0x1F4 */ Matrix light;
+    /* 0x214 */ S10RingPart ring[22];
+    /* 0x73C */ Obj14_3 trail;
+    /* 0x750 */ s32 phase;
+    /* 0x754 */ s32 color;
+    /* 0x758 */ void *marker;
+} S10Ringed;
+extern S10Ringed *D_801397C8;
 extern S10Obj_801397CC *D_801397CC;
 extern Obj4C_2 *D_801397D0;
 
@@ -592,7 +628,7 @@ void func_8012774C(S10Obj_8012774C *arg0);
 void func_80127934(s32 arg0);
 void func_80128774(void *arg0, Vec3 *arg1);
 s32 func_80130598();
-void func_80130B5C(S10Obj_80130B5C *arg0);
+void func_80130B5C(S10Ringed *arg0);
 void func_80130334(Follower *obj, Vec3 *target, s32 pull, s32 drag);
 s32 func_8013157C();
 void func_80133774(void *arg0);
@@ -640,18 +676,6 @@ typedef struct {
     s32 speed;
     s32 value;
 } S10Spring;
-
-typedef struct {
-    u8 pad0[8];
-    u16 vertexCount;
-} S10ModelDef;
-
-typedef struct {
-    /* 0x00 */ S10ModelDef *def;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ u32 frame; /* vertices of the current frame */
-    /* 0x0C */ u32 end;
-} S10Anim;
 
 typedef struct {
     /* 0x00 */ S10Anim modelA;
@@ -740,23 +764,7 @@ typedef struct {
 void func_80128140(S10Gate *obj);
 void func_80066E88();
 extern FlatSprite D_8012179C;
-typedef struct {
-    /* 0x000 */ u8 pad0[0x20];
-    /* 0x020 */ Motion motion;
-    /* 0x044 */ Motion spin;
-    /* 0x068 */ u8 pad68[0xF8];
-    /* 0x160 */ Glow glow;
-    /* 0x17C */ Lock lock;
-    /* 0x1BC */ u8 node[0x14];
-    /* 0x1D0 */ s32 visible;
-    /* 0x1D4 */ u8 pad1D4[0x4];
-    /* 0x1D8 */ s32 mode;
-    /* 0x1DC */ s32 step;
-    /* 0x1E0 */ s32 timer;
-    /* 0x1E4 */ u8 pad1E4[0x558];
-    /* 0x73C */ Spring flash;
-} S10Warper;
-void func_80132A3C(S10Warper *obj);
+void func_80132A3C(S10Ringed *obj);
 extern u8 D_8012371C[];
 void func_80050A54();
 typedef struct {
@@ -834,31 +842,6 @@ void func_8005E150();
 void func_8005C0A4();
 void func_80127AF4(S10Gate *obj);
 /* a piece of the ring around the core */
-typedef struct {
-    /* 0x00 */ Vec3 *pos;
-    /* 0x04 */ u8 pad4[0x18];
-    /* 0x1C */ Vec3 angle;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ void *model;
-    /* 0x30 */ u8 pad30[0xC];
-} S10RingPart; /* size 0x3C */
-typedef struct {
-    /* 0x000 */ S10Anim modelA;
-    /* 0x010 */ S10Anim modelB;
-    /* 0x020 */ Motion motion;
-    /* 0x044 */ u8 pad44[0xFC];
-    /* 0x140 */ Matrix matrix;
-    /* 0x160 */ u8 pad160[0x1C];
-    /* 0x17C */ Lock lock;
-    /* 0x1BC */ u8 pad1BC[0x14];
-    /* 0x1D0 */ s32 isActive;
-    /* 0x1D4 */ s32 hasRing;
-    /* 0x1D8 */ u8 pad1D8[0x3C];
-    /* 0x214 */ S10RingPart ring[22];
-    /* 0x73C */ Obj14_3 trail;
-    /* 0x750 */ s32 phase;
-    /* 0x754 */ s32 color;
-} S10Ringed;
 void func_8006D0BC(void *model, s32 arg1);
 void func_80130D4C(S10Ringed *obj);
 extern FlatSprite D_801224A0;
@@ -983,5 +966,8 @@ extern u8 D_801223B4[];
 void func_80129748(S10Warship *obj);
 void func_8003B880();
 void func_80049120();
+extern u8 D_80123764[];
+extern u8 D_80123740[];
+void func_8013307C(S10Ringed *obj);
 
 #endif /* S10_H */
