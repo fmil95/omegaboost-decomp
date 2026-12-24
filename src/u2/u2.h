@@ -114,7 +114,6 @@ extern u8 D_80121764[];
 extern u8 D_80121748[];
 extern u8 D_80121740[];
 void func_8012356C(U2Tank *obj);
-void func_80124D28();
 void func_80125ADC();
 extern u8 D_80015208[];
 void func_800735E0();
@@ -128,5 +127,9 @@ extern s32 D_80120930[];
 extern u8 D_80121780[];
 extern u8 D_8012178C[];
 extern u8 D_80121798[];
+void func_80124D28(U2Tank *obj);
+extern u8 D_801217A4[];
+extern u8 D_801217B0[];
+extern u8 D_801217BC[];
 
 #endif /* U2_H */
