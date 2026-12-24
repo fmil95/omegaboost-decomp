@@ -163,12 +163,11 @@ typedef struct {
     /* 0x1CC */ s32 unk1CC;
     /* 0x1D0 */ s32 unk1D0;
     /* 0x1D4 */ s32 unk1D4;
-    /* 0x1D8 */ s32 unk1D8;
+    /* 0x1D8 */ s32 shape;
 } Bri1Obj_80122A44; /* size 0x1DC */
 extern Vec3 D_80120314;
 extern Vec3 D_80120320;
 void func_80122A44();
-void func_80123BFC();
 Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1);
 /* corners and colours of a row of triangles, kept in the scratchpad */
 typedef struct {
@@ -272,5 +271,9 @@ void func_801259B0(Bri1StageInfo *obj);
 void func_8012560C(Bri1StageInfo *obj);
 s32 func_8008BBF4();
 void func_80120F24(Bri1Obj_80120F24 *obj);
+void func_80121F54(Vec3 *pos, s32 color, s32 rim, s32 size);
+void func_8003721C();
+void func_800674D0();
+void func_80123BFC(Bri1Obj_80122A44 *obj);
 
 #endif /* BRI1_H */

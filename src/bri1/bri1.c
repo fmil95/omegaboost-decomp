@@ -312,7 +312,7 @@ static __inline__ void initSpring(Bri1Obj_80122A44 *obj, s32 pos, s32 arg1) {
     obj->unk1CC = 0;
     obj->unk1D0 = pos;
     obj->unk1D4 = arg1;
-    obj->unk1D8 = 0;
+    obj->shape = 0;
 }
 
 Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1) {
@@ -435,7 +435,56 @@ Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_80122A44);
 
-INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_80123BFC);
+void func_80123BFC(Bri1Obj_80122A44 *obj) {
+    switch (obj->shape) {
+    case 0:
+        break;
+    case 1:
+    case 2:
+    case 3:
+        func_80121F54(&obj->joints[2].pos, 0x3A000080, 0x3A000000, 0x300);
+        pushTranslateFar(&obj->joints[2].pos);
+        rotateMatrix(&obj->joints[3].pos);
+        func_8003721C(obj->models[2], 0x280, 0x1E0);
+        popMatrix();
+        pushTranslateFar(&obj->joints[0].pos);
+        rotateMatrix(&obj->joints[1].pos);
+        func_8003721C(obj->models[0], 0x280, 0x1E0);
+        popMatrix();
+        pushTranslateFar(&obj->joints[0].pos);
+        rotateMatrix(&obj->joints[1].pos);
+        func_800674D0(obj->models[1], 0x280, 0x1E0);
+        popMatrix();
+        break;
+    case 4:
+        func_80121F54(&obj->joints[0].pos, 0x3A000080, 0x3A000000, 0x500);
+        pushTranslateFar(&obj->joints[0].pos);
+        rotateMatrix(&obj->joints[1].pos);
+        func_8003721C(obj->models[0], 0x280, 0x1E0);
+        func_8003721C(obj->models[3], 0x280, 0x1E0);
+        func_8003721C(obj->models[4], 0x280, 0x1E0);
+        popMatrix();
+        pushTranslateFar(&obj->joints[0].pos);
+        rotateMatrix(&obj->joints[1].pos);
+        func_800674D0(obj->models[1], 0x280, obj->unk1D4 * 0x1E0 / 0x4E);
+        popMatrix();
+        break;
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+        func_80121F54(&obj->joints[0].pos, 0x3A000080, 0x3A000000, 0x500);
+        pushTranslateFar(&obj->joints[0].pos);
+        rotateMatrix(&obj->joints[1].pos);
+        func_8003721C(obj->models[0], 0x280, 0x1E0);
+        func_8003721C(obj->models[3], 0x280, 0x1E0);
+        func_8003721C(obj->models[4], 0x280, 0x1E0);
+        popMatrix();
+        break;
+    }
+}
+
+RODATA("asm/bri1/data", rodata_39C);
 
 void func_80124A70(Crosshair *obj) {
     switch (obj->state) {
