@@ -458,7 +458,6 @@ extern S9Obj_80137508 *D_801375CC;
 
 void func_80124708(void);
 void func_80124768(void *arg0, S9Shape *shape, Vec3 *pos, Vec3 *arg3, s32 arg4);
-void func_801249F8(void *arg0);
 void func_801251E0(S9Obj_801251E0 *arg0);
 extern void func_80125204();
 void func_80125B18(void *arg0, void *arg1);
@@ -874,5 +873,29 @@ s32 func_80136608(S9Mover *obj);
 extern u8 D_80124510[];
 void func_801270A4(S9Missile *obj);
 extern u8 D_801206C4[];
+typedef struct {
+    /* 0x00 */ SVec4 pos;
+    /* 0x08 */ SVec4 speed;
+    /* 0x10 */ u32 angle; /* ten bits per axis */
+    /* 0x14 */ s32 spinX;
+    /* 0x18 */ s32 spinY;
+    /* 0x1C */ s32 visible;
+    /* 0x20 */ s32 delay;
+} S9Shard;
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ Vec3 pos;
+    /* 0x10 */ Vec3 angle;
+    /* 0x1C */ u8 *data;
+    /* 0x20 */ S9Shard *pieces;
+    /* 0x24 */ s32 timer;
+} S9Shatter;
+void func_801249F8(S9Shatter *obj);
+#define SHARD_MATRIX ((Matrix *) 0x1F800000)
+#define SHARD_POINT ((Vec3 *) 0x1F800000)
+#define SHARD_X (((Vec3 *) 0x1F800014)->x)
+#define SHARD_Y (((Vec3 *) 0x1F800018)->x)
+#define SHARD_Z (((Vec3 *) 0x1F80001C)->x)
+void func_801249F8(S9Shatter *obj);
 
 #endif /* S9_H */

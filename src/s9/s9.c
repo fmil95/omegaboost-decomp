@@ -80,7 +80,68 @@ void func_80124768(void *arg0, S9Shape *shape, Vec3 *pos, Vec3 *arg3, s32 arg4) 
 
 
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 57 instructions are in another order or use other registers */
+static __inline__ void addPacked(SVec4 *a, SVec4 *b) {
+    s32 xy = *(s32 *) &a->x;
+    s32 step = *(s32 *) &b->x;
+    s32 y = (xy >> 0x10) + (step >> 0x10);
+    s32 x = (s16) xy + (s16) step;
+
+    *(s32 *) &a->x = (y << 0x10) | (x & 0xFFFF);
+    *(s32 *) &a->z = (a->z + b->z) & 0xFFFF;
+}
+
+static __inline__ void turnShard(S9Shard *shard) {
+    u32 angle = shard->angle;
+    s32 x = (angle & 0x3FF) + shard->spinX;
+    s32 y = ((angle << 0xC) >> 0x16) + shard->spinY;
+
+    shard->angle = (angle & 0x3FF00000) | ((y & 0x3FF) << 0xA) | (x & 0x3FF);
+}
+
+void func_801249F8(S9Shatter *obj) {
+    S9Shard *piece;
+    Vec3 *pos = &obj->pos;
+    s32 i;
+
+    for (i = 0; i < obj->count; i++) {
+        piece = (S9Shard *) (i * sizeof(S9Shard) + (s32) obj->pieces);
+        if (piece->visible != 0) {
+            addPacked(&piece->pos, &piece->speed);
+            turnShard(piece);
+            if (piece->delay > 0 && --piece->delay <= 0) {
+                func_80078014(SHARD_MATRIX, &obj->angle);
+                SHARD_X = obj->pos.x;
+                SHARD_Y = obj->pos.y;
+                SHARD_Z = obj->pos.z;
+                gte_SetRotMatrix(SHARD_MATRIX);
+                gte_SetTransMatrix(SHARD_MATRIX);
+                gte_ldv0(&piece->pos);
+                gte_rtv0tr();
+                gte_stlvnl(SHARD_POINT);
+                func_80064F04(obj, (s32) SHARD_POINT, (s32) D_8001567C, 0x1A);
+                playSoundCycleB(pos, 2, 3);
+                piece->visible = 0;
+            }
+            if (D_8009C030->unk40 != 0) {
+                piece->speed.y -= 5;
+                if (piece->pos.y + pos->y < 0) {
+                    piece->visible = 0;
+                }
+            }
+            if (D_8009C030->unk48 != 0) {
+                piece->pos.z += D_8009C030->unk4C / 2;
+            }
+        }
+    }
+    if (--obj->timer <= 0) {
+        TASK(obj)->update = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_801249F8);
+#endif
 
 static __inline__ void spinMatrix(s32 angle) {
     Matrix *m = D_8009C010;
