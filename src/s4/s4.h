@@ -425,7 +425,8 @@ typedef struct {
     /* 0x4C */ s32 unk4C;
     /* 0x50 */ s32 unk50;
     /* 0x54 */ s32 unk54;
-    /* 0x58 */ u8 pad58[0x28];
+    /* 0x58 */ u8 pad58[0x24];
+    /* 0x7C */ s32 unk7C;
     /* 0x80 */ s16 unk80;
     /* 0x82 */ u8 pad82[0x9AA];
     /* 0xA2C */ s32 unkA2C;
@@ -443,7 +444,9 @@ typedef struct {
     /* 0xB50 */ Vec3 unkB50;
     /* 0xB5C */ u8 padB5C[0x64];
     /* 0xBC0 */ s32 unkBC0;
-    /* 0xBC4 */ u8 padBC4[0x38];
+    /* 0xBC4 */ u8 padBC4[0x28];
+    /* 0xBEC */ Vec3 unkBEC;
+    /* 0xBF8 */ s32 unkBF8;
     /* 0xBFC */ s32 unkBFC;
     /* 0xC00 */ u8 padC00[0x3C];
     /* 0xC3C */ s32 unkC3C;
@@ -457,7 +460,9 @@ typedef struct {
     /* 0xD3C */ s32 unkD3C;
     /* 0xD40 */ u8 padD40[0x14];
     /* 0xD54 */ s32 unkD54;
-    /* 0xD58 */ u8 padD58[0x4C];
+    /* 0xD58 */ u8 padD58[0x3C];
+    /* 0xD94 */ Vec3 unkD94;
+    /* 0xDA0 */ u8 padDA0[0x4];
     /* 0xDA4 */ s32 unkDA4;
     /* 0xDA8 */ u8 padDA8[0x14];
     /* 0xDBC */ s32 unkDBC;
@@ -473,7 +478,8 @@ typedef struct {
     /* 0x1036 */ s16 voiceTime;
     /* 0x1038 */ u8 pad1038[0x8];
     /* 0x1040 */ s32 unk1040;
-    /* 0x1044 */ u8 pad1044[0x14];
+    /* 0x1044 */ u8 pad1044[0x10];
+    /* 0x1054 */ s32 unk1054;
     /* 0x1058 */ s32 unk1058;
     /* 0x105C */ s32 unk105C;
     /* 0x1060 */ s32 unk1060;
@@ -849,5 +855,14 @@ extern u8 D_80120C18[];
 void func_80127AE0(S4Grabber *obj);
 void func_801350DC(S4Obj_80123CBC *obj);
 void func_8013543C(S4Obj_80123CBC *obj);
+void func_800530A8();
+void func_80026EC8();
+extern u8 D_801225D0[];
+extern u8 D_801225E8[];
+extern u8 D_80122600[];
+extern u8 D_80122618[];
+extern u8 D_8012262C[];
+extern u8 D_801229BC[];
+void func_801362B0(S4Obj_80123CBC *obj);
 
 #endif /* S4_H */

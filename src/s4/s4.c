@@ -2603,7 +2603,145 @@ void func_80136134(S4Obj_80123CBC *arg0) {
     arg0->unkD38 -= speed;
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801362B0);
+static __inline__ s32 randomSide(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ void clearFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 0;
+}
+
+static __inline__ s32 randomJolt(void) {
+    return (nextRandom() >> 0x10) * 0x329 - 0x1948B0F;
+}
+
+static __inline__ s16 playVariantB(s32 sound, s16 variant) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, sound, variant);
+}
+
+#define randomSpot(spot, center) \
+    { \
+        (spot).x = (nextRandom() >> 0x13) - 0x1000; \
+        (spot).y = (nextRandom() >> 0x13) - 0x1000; \
+        (spot).z = (nextRandom() >> 0x13) - 0x1000; \
+        (spot).x += (center).x; \
+        (spot).y += (center).y; \
+        (spot).z += (center).z; \
+    }
+
+#define explodeAround(obj, spot, center) \
+    if (((nextRandom() >> 0x10) & 0xF) == 0) { \
+        randomSpot(spot, center); \
+        playSoundCycleB(&(obj)->pos, 2, 3); \
+        func_8005E340(obj, &(spot), D_801225D0); \
+        func_800733D0(obj, &(spot), D_80016FD0); \
+    }
+
+static __inline__ void burnAt(void *obj, Vec3 *pos) {
+    func_8005E340(obj, pos, D_801225E8);
+    func_8005C0A4(obj, pos, D_80122618);
+}
+
+#define burnAround(obj, spot, center) \
+    randomSpot(spot, center); \
+    burnAt(obj, &(spot));
+
+void func_801362B0(S4Obj_80123CBC *obj) {
+    Vec3 spot;
+    s32 speed;
+
+    switch (obj->unk1064) {
+    case 0:
+        if (obj->voice >= 0) {
+            stopVoice(obj->voice);
+            obj->voice = -1;
+        }
+        obj->unk1068 = 0x5A;
+        obj->unk1064++;
+        obj->unkFB8 = 0;
+        if (obj->unk1074 >= 0) {
+            stopVoice(obj->unk1074);
+        }
+    case 1:
+        func_80026EC8(obj, D_801229BC, &obj->pos);
+        if (--obj->unk1068 < 0) {
+            obj->unk1068 = 0x3C;
+            obj->unk1064++;
+            obj->unk106C = 0;
+            if (obj->voice >= 0) {
+                stopVoice(obj->voice);
+                obj->voice = -1;
+            }
+            setFocus(&obj->pos);
+        }
+        break;
+    case 2:
+        explodeAround(obj, spot, obj->pos);
+        explodeAround(obj, spot, obj->unkBEC);
+        explodeAround(obj, spot, obj->unkD94);
+        if (randomSide()) {
+            func_800530A8(obj, D_8012262C, &obj->pos, &obj->unk40);
+            playVariantB(3, 5 - obj->unk106C);
+            if (++obj->unk106C >= 6) {
+                obj->unk106C = 5;
+            }
+            obj->unk30 += randomJolt();
+        }
+        if (--obj->unk1068 < 0) {
+            obj->unk1068 = 0xF;
+            obj->unk1064++;
+            shakePad(0x3C, 0x58);
+        }
+        break;
+    case 3:
+        if (randomSide()) {
+            burnAround(obj, spot, obj->pos);
+        }
+        if (randomSide()) {
+            burnAround(obj, spot, obj->unkBEC);
+        }
+        if (randomSide()) {
+            burnAround(obj, spot, obj->unkD94);
+            if (randomSide()) {
+                playSoundCycleB(&spot, 2, 3);
+            }
+        }
+        if (--obj->unk1068 < 0) {
+            playSoundB(2, 6);
+            func_8005E340(obj, &obj->pos, D_80122600);
+            func_800733D0(obj, &obj->pos, D_80016FD0);
+            obj->unk7C = 0x6000;
+            obj->unk1068 = 0x1E;
+            obj->unk1054 = 0;
+            obj->unk1064++;
+        }
+        break;
+    case 4:
+        if (--obj->unk1068 < 0) {
+            clearFlag0();
+            clearFlag1();
+            setFocus(NULL);
+            ((s32 *) obj)[-4] = 0;
+            return;
+        }
+        break;
+    }
+    speed = 0xFFE1A8C6;
+    obj->unkBF8 += speed;
+    obj->unkB2C += speed;
+    obj->unkA6C += speed;
+    obj->unkD38 += 0xFFCD6E9F;
+}
+
+RODATA("asm/s4/data", rodata_29E0);
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80136ED8);
 
