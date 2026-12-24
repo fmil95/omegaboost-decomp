@@ -723,7 +723,6 @@ void func_80129DB0(S8Strider *obj);
 extern Vec3 D_80120E28[4];
 extern Vec3 D_80120E58[];
 void func_80079DA8();
-void func_80127C48();
 typedef struct {
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
@@ -920,13 +919,13 @@ typedef struct {
 } SparkLine; /* size 0x18 */
 typedef struct {
     /* 0x00 */ SVECTOR pos;
-    /* 0x08 */ u8 pad8[0x8];
+    /* 0x08 */ SVECTOR speed;
     /* 0x10 */ DVECTOR last; /* on the screen, one frame before */
 } Spark; /* size 0x14 */
 typedef struct {
     /* 0x000 */ Spark sparks[16];
     /* 0x140 */ Vec3 pos;
-    /* 0x14C */ u8 pad14C[0xC];
+    /* 0x14C */ Vec3 speed;
     /* 0x158 */ CVECTOR color;
     /* 0x15C */ s32 light; /* fades out below 0 */
     /* 0x160 */ s32 isNew;
@@ -946,5 +945,7 @@ typedef struct {
 #define SPARK_SCRATCH ((SparkScratch *) 0x1F800000)
 extern CVECTOR D_80120CB4;
 void func_80127DC0(S8Sparks *obj);
+void func_80127C48(void *parent, Vec3 *pos, Vec3 *speed);
+void func_80128384(S8Sparks *obj);
 
 #endif /* S8_H */
