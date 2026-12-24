@@ -72,8 +72,8 @@ extern volatile u8 *D_8012210C;
 extern volatile u8 *D_80122110;
 extern u8 D_80122114[];
 extern u8 D_8012211C[];
-s32 func_80121A20(s32 index);
 s32 func_80121874(s32 minute, s32 second, s32 frame);
 void func_80121D94(u8 *text, Rect *rect);
+s32 func_80121A20(s32 index);
 
 #endif /* CDCHECK_H */

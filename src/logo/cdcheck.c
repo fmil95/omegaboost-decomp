@@ -72,7 +72,71 @@ error:
 INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121874);
 #endif
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 61 instructions are in another order or use other registers */
+static __inline__ void waitCd(void) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        *(volatile s32 *) 0 = i;
+    }
+}
+
+static __inline__ s32 waitIrq(s32 index) {
+    s32 sum = 0;
+    u8 irq = 0;
+
+    while (sum < D_801220DC[index].irqSum) {
+        *D_80122104 = 1;
+        do {
+            irq = *D_80122110 & 7;
+        } while (irq != (*D_80122110 & 7));
+        sum += irq;
+        if (irq != 0) {
+            *D_80122104 = 1;
+            *D_80122110 = 7;
+            waitCd();
+        }
+    }
+    if (irq == 5) {
+        return -1;
+    }
+    return 0;
+}
+
+static __inline__ s32 sendCommand(s32 index) {
+    s32 i;
+
+    *D_80122104 = 1;
+    *D_80122110 = 7;
+    waitCd();
+    *D_80122104 = 1;
+    *D_8012210C = 0x18;
+    *D_80122104 = 0;
+    for (i = 0; i < D_801220DC[index].paramCount; i++) {
+        *D_8012210C = D_80122114[i];
+    }
+    *D_80122104 = 0;
+    *D_80122108 = D_801220DC[index].command;
+    if (waitIrq(index) < 0) {
+        return -1;
+    }
+    for (i = 0; i < D_801220DC[index].resultCount; i++) {
+        D_8012211C[i] = *D_80122108;
+    }
+    return 0;
+}
+
+s32 func_80121A20(s32 index) {
+    s32 result = sendCommand(index);
+
+    *D_80122104 = 1;
+    *D_8012210C = 0x1F;
+    return result;
+}
+#else
 INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121A20);
+#endif
 
 void func_80121C4C(void) {
     DrawEnv draw;
