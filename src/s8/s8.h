@@ -311,24 +311,8 @@ typedef struct {
 } S8Obj_80128564_2; /* size 0xCC? */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
     /* 0x48 */ s8 unk48;
     /* 0x49 */ s8 unk49;
     /* 0x4A */ s8 unk4A;
@@ -368,8 +352,8 @@ typedef struct {
     /* 0xC0 */ s32 unkC0;
     /* 0xC4 */ s32 unkC4;
     /* 0xC8 */ s32 unkC8;
-    /* 0xCC */ s32 unkCC;
-} S8Obj_80128438; /* size 0xD0? */
+    /* 0xCC */ s32 alive;
+} S8Arm; /* size 0xD0 */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x74];
@@ -582,7 +566,7 @@ void func_8012739C(S8Body_8012739C *arg0);
 void func_80127780(S8Obj_80127780 *arg0);
 void func_80127B1C(S8Obj_80127B1C *arg0, s32 arg1, s32 arg2);
 void func_80127B98(S8Obj_80127B98 *arg0, Vec3 *arg1);
-void func_80128438(S8Obj_80128438 *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);
+void func_80128438(S8Arm *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);
 void func_80128564(S8Obj_80128564_2 *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_801287AC(S8Obj_801287AC *arg0);
 void func_8012A8EC(void *arg0);
@@ -787,9 +771,9 @@ typedef struct {
     /* 0x36C */ u8 node[0x10];
     /* 0x37C */ s32 health;
     /* 0x380 */ s32 unk380;
-    /* 0x384 */ s32 unk384;
-    /* 0x388 */ s32 unk388;
-    /* 0x38C */ S8Obj_80128438 arms[2];
+    /* 0x384 */ s32 step;
+    /* 0x388 */ s32 timer;
+    /* 0x38C */ S8Arm arms[2];
     /* 0x52C */ S8Obj_80127B1C trails[2];
     /* 0x5D4 */ S8SoundHandle sound;
     /* 0x5D8 */ s32 unk5D8;
@@ -907,5 +891,9 @@ extern u8 D_80120C08[];
 void func_801277A4(S8Arc *obj, Vec3 *from, MATRIX *matrix);
 void func_8013260C(S8Carrier *obj);
 extern u8 D_80122930[];
+void func_8012A3D8(S8Core *obj);
+extern u8 D_80120D3C[];
+extern u8 D_80120D44[];
+extern u8 D_80016174[];
 
 #endif /* S8_H */

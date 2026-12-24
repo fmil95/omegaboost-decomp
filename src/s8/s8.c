@@ -868,28 +868,28 @@ INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80127DC0);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80128384);
 
-void func_80128438(S8Obj_80128438 *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
+void func_80128438(S8Arm *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
     void *temp_a1;
 
-    arg0->unk0 = 0;
-    arg0->unk4 = 0;
-    arg0->unk8 = 0;
-    arg0->unkC = 0;
-    arg0->unk10 = 0;
-    arg0->unk14 = 0;
-    arg0->unk18 = arg1->x;
-    arg0->unk1C = arg1->y;
-    arg0->unk20 = arg1->z;
-    arg0->unk24 = 0;
-    arg0->unk28 = 0;
-    arg0->unk2C = 0;
-    arg0->unk30 = 0;
-    arg0->unk34 = 0;
-    arg0->unk38 = 0;
-    arg0->unk3C = arg2->x;
-    arg0->unk40 = arg2->y;
-    temp_a1 = &arg0->unk18;
-    arg0->unk44 = arg2->z;
+    arg0->motion.accel.x = 0;
+    arg0->motion.accel.y = 0;
+    arg0->motion.accel.z = 0;
+    arg0->motion.speed.x = 0;
+    arg0->motion.speed.y = 0;
+    arg0->motion.speed.z = 0;
+    arg0->motion.pos.x = arg1->x;
+    arg0->motion.pos.y = arg1->y;
+    arg0->motion.pos.z = arg1->z;
+    arg0->spin.accel.x = 0;
+    arg0->spin.accel.y = 0;
+    arg0->spin.accel.z = 0;
+    arg0->spin.speed.x = 0;
+    arg0->spin.speed.y = 0;
+    arg0->spin.speed.z = 0;
+    arg0->spin.pos.x = arg2->x;
+    arg0->spin.pos.y = arg2->y;
+    temp_a1 = &arg0->motion.pos.x;
+    arg0->spin.pos.z = arg2->z;
     arg0->unk48 = 1;
     arg0->unk49 = 0;
     arg0->unk4A = 0;
@@ -927,7 +927,7 @@ void func_80128438(S8Obj_80128438 *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
     arg0->unkC0 = 0;
     arg0->unkC4 = arg3;
     arg0->unkC8 = 1;
-    arg0->unkCC = 1;
+    arg0->alive = 1;
 }
 
 static __inline__ s32 pull(s32 v, s32 factor) {
@@ -1139,8 +1139,8 @@ void func_80128B14(void *arg0) {
     func_8003B7A8(obj->node, (s32) pos, 0x2000);
     obj->health = 0xFA0;
     obj->unk380 = 0;
-    obj->unk384 = 0;
-    obj->unk388 = 0;
+    obj->step = 0;
+    obj->timer = 0;
     func_80128438(&obj->arms[0], &D_80120E10, &D_80120E1C, (s32) obj);
     func_80128438(&obj->arms[1], &D_80120E10, &D_80120E1C, (s32) obj);
     func_80127B1C(&obj->trails[0], (s32) obj, 0);
@@ -1256,7 +1256,79 @@ void func_80129DB0(S8Strider *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012A3D8);
+static __inline__ s32 randomSide(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ s32 randomSwing(void) {
+    return (nextRandom() >> 0x10) * 0x653 - 0x329161F;
+}
+
+void func_8012A3D8(S8Core *obj) {
+    Vec3 spot;
+    Vec3 push;
+    Vec3 burst;
+    Vec3 *pos;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x5A;
+    case 1:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            spot.x = (nextRandom() >> 0x14) - 0x800;
+            spot.y = (nextRandom() >> 0x14) - 0x800;
+            spot.z = (nextRandom() >> 0x14) - 0x800;
+            spot.x += obj->motion.pos.x;
+            spot.y += obj->motion.pos.y;
+            spot.z += obj->motion.pos.z;
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            func_80064F04((s32) obj, &spot, (s32) D_80016174, 0x1A);
+            obj->spin.accel.z += randomSwing();
+        }
+        obj->spin.accel.y += getTurn(func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z), obj->spin.pos.y, 4);
+        func_8007897C(&push, 0x4444, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+        obj->arms[0].spin.accel.z += 0x50E89C;
+        obj->arms[1].spin.accel.z += 0x50E89C;
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->step++;
+        }
+        break;
+    case 2:
+        if (randomSide()) {
+            pos = &burst;
+            burst.x = (nextRandom() >> 0x14) - 0x800;
+            burst.y = (nextRandom() >> 0x14) - 0x800;
+            burst.z = (nextRandom() >> 0x14) - 0x800;
+            burst.x += obj->motion.pos.x;
+            burst.y += obj->motion.pos.y;
+            burst.z += obj->motion.pos.z;
+            func_8005E150((s32) obj, pos, D_80120D3C, 0x1E);
+            func_8005C0A4(obj, pos, D_80120D44);
+            playSoundCycleB(pos, 2, 3);
+        }
+        if (obj->timer == 0xF) {
+            Vec3 *angle = &obj->arms[0].spin.pos;
+
+            obj->arms[0].alive = 0;
+            func_80125804(obj, &obj->arms[0].motion.pos, angle, 0);
+            obj->arms[1].alive = 0;
+            func_80125804(obj, &obj->arms[1].motion.pos, angle, 1);
+        }
+        if (--obj->timer < 0) {
+            obj->step++;
+        }
+        break;
+    case 3:
+        func_8003B7D8(obj->node);
+        TASK(obj)->update = 0;
+        break;
+    }
+}
 
 void func_8012A8EC(void *arg0) {
     s32 var_s0;
@@ -1537,10 +1609,6 @@ void func_80130480(S8Obj_80130480 *arg0) {
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801305D0);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801309C4);
-
-static __inline__ s32 randomSide(void) {
-    return ((nextRandom() >> 0x10) ^ 1) & 1;
-}
 
 void func_80130B18(S8Wreck *obj) {
     Vec3 push;
