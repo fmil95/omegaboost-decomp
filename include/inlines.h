@@ -618,7 +618,7 @@ static __inline__ void addMoveImage(MoveRect *rect, s32 dest) {
 
 /* trail of points left behind by a moving object */
 typedef struct {
-    s32 unk0;
+    s32 *style; /* starts with a value that func_8004B9D8 draws it with */
     s32 count;
     Vec3 *points;
     s32 index;

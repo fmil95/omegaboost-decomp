@@ -485,7 +485,7 @@ void func_80126E68(void *arg0, Vec3 *arg1, s32 *arg2) {
     obj->speed.y += speed.y;
     obj->speed.z += speed.z;
     data = D_801206BC;
-    obj->trail.unk0 = (s32) data;
+    obj->trail.style = (s32 *) data;
     obj->trail.count = 0x14;
     obj->trail.index = 0;
     obj->trail.shift = data[4];

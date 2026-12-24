@@ -311,7 +311,7 @@ static __inline__ void initSeekerGlow(S3Seeker *obj, Vec3 *pos, s32 size, s32 st
         Vec3 *from; \
         s32 n; \
     \
-        (trail)->unk0 = (s32) (def); \
+        (trail)->style = (s32 *) (def); \
         (trail)->count = 10; \
         (trail)->index = 0; \
         (trail)->shift = ((S3TrailDef *) (def))->shift; \
@@ -651,7 +651,7 @@ static __inline__ void transformPoint(Vec3 *out, void *in) {
         Vec3 *from; \
         s32 n; \
     \
-        (trail)->unk0 = (s32) (def); \
+        (trail)->style = (s32 *) (def); \
         (trail)->count = 5; \
         (trail)->index = 0; \
         (trail)->shift = (def)->shift; \

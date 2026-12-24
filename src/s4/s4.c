@@ -492,7 +492,7 @@ void func_8012476C(void *arg0, Vec3 *pos, Vec3 *dir) {
     obj->motion.pos.y = pos->y;
     obj->motion.pos.z = pos->z;
     func_8007897C(&obj->motion.speed, 0x888888, dir->x, dir->y);
-    obj->trail.unk0 = (s32) &D_80120948;
+    obj->trail.style = (s32 *) &D_80120948;
     obj->trail.count = 0xA;
     obj->trail.index = 0;
     obj->trail.shift = D_80120948.shift;

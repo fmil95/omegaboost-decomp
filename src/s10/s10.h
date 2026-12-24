@@ -307,35 +307,6 @@ typedef struct {
 } Follower; /* size 0x2C */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ u8 pad14[0xC];
-    /* 0x20 */ s32 *unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ void *unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ u16 unk30;
-    /* 0x32 */ s16 unk32;
-    /* 0x34 */ s8 unk34;
-    /* 0x35 */ s8 unk35;
-    /* 0x36 */ s8 unk36;
-    /* 0x37 */ s8 unk37;
-    /* 0x38 */ s16 unk38;
-    /* 0x3A */ s16 unk3A;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ void *unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
-} S10Obj_80126148; /* size 0x5C */
-
-typedef struct {
     /* 0x00 */ Vec3 accel;
     /* 0x0C */ Vec3 vel;
     /* 0x18 */ Vec3 pos;
@@ -594,7 +565,18 @@ void func_80125D50(S10Obj_80125D50 *arg0);
 void func_80125EC4(void *arg0, Vec3 *arg1);
 void func_80125F74(s32 arg0);
 void func_80125FD8(void *arg0, Vec3 *arg1);
-void func_8012646C(S10Obj_80126148 *arg0);
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ u32 angle;
+    /* 0x14 */ u8 pad14[0xC];
+    /* 0x20 */ Trail trail;
+    /* 0x34 */ Glow glow;
+    /* 0x50 */ s32 step;
+    /* 0x54 */ s32 timer;
+    /* 0x58 */ s32 exploded;
+} S10Spiral;
+void func_8012646C(S10Spiral *arg0);
 void func_801264C0(S10Obj_801264C0 *arg0);
 void func_801264E4(void *arg0, Vec3 *arg1, S10Obj_801264E4 *arg2);
 void func_80126624(S10Obj_80126624 *arg0);
@@ -834,17 +816,6 @@ typedef struct {
 void func_80126A10(S10Spark *obj);
 extern u8 D_80123994[];
 void func_80134FFC(S10Body_80134ED0 *obj);
-typedef struct {
-    /* 0x00 */ Vec3 pos;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ u32 angle;
-    /* 0x14 */ u8 pad14[0xC];
-    /* 0x20 */ Trail trail;
-    /* 0x34 */ Glow glow;
-    /* 0x50 */ s32 step;
-    /* 0x54 */ s32 timer;
-    /* 0x58 */ s32 exploded;
-} S10Spiral;
 void func_80126148(S10Spiral *obj);
 
 #endif /* S10_H */

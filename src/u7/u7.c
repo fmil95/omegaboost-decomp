@@ -140,7 +140,7 @@ void func_80122244(void *arg0, s32 arg1, s32 delay) {
     obj->port = id;
     placeAtPort(obj, &func_80123B80()->ports[id]);
     def = (U7TrailDef *) D_80012F44 + ((U7Level *) &D_800A7EE0)->index;
-    obj->trail.unk0 = (s32) def;
+    obj->trail.style = (s32 *) def;
     obj->trail.count = 0x10;
     obj->trail.index = 0;
     obj->trail.shift = def->shift;
@@ -517,7 +517,7 @@ static __inline__ s32 isBossArmed(void) {
 }
 
 static __inline__ void drawTrail(Trail *trail, s32 width) {
-    func_8004B9D8(trail, width, *(s32 *) trail->unk0);
+    func_8004B9D8(trail, width, *trail->style);
 }
 
 void func_801236A4(U7Rig *obj) {
@@ -1653,7 +1653,7 @@ void func_8012C5B0(U7Obj_8012C5B0 *arg0) {
 static __inline__ void setupTrail(Trail *trail, U7TrailDef *def, Vec3 *start) {
     s32 i;
 
-    trail->unk0 = (s32) def;
+    trail->style = (s32 *) def;
     trail->count = 10;
     trail->index = 0;
     trail->shift = def->shift;
@@ -1690,7 +1690,7 @@ void func_8012C620(U7Beams *obj) {
     obj->unk8 = 0x2710;
     obj->health = 0;
     boss = func_80123B80();
-    obj->main.unk0 = (s32) &D_80121A68;
+    obj->main.style = (s32 *) &D_80121A68;
     obj->main.count = 10;
     obj->main.index = 0;
     obj->main.shift = D_80121A68.shift;

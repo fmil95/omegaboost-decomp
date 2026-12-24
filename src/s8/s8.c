@@ -333,7 +333,7 @@ void func_80124860(void *arg0, Vec3 *pos, Vec3 *dir) {
     angle.z = dir->z;
     angle.z += randomSpread();
     func_80079C58(&obj->motion.speed, &D_80120A90, &angle);
-    obj->trail.unk0 = (s32) &D_80120A64;
+    obj->trail.style = (s32 *) &D_80120A64;
     obj->trail.count = 0xA;
     obj->trail.index = 0;
     obj->trail.shift = D_80120A64.shift;

@@ -704,47 +704,47 @@ void func_80125F74(s32 arg0) {
 }
 
 void func_80125FD8(void *arg0, Vec3 *arg1) {
-    S10Obj_80126148 *temp_v0;
-    S10Obj_80125FD8 *t;
+    S10Spiral *temp_v0;
+    Trail *t;
     s32 i;
 
-    temp_v0 = func_8007A198(arg0, sizeof(S10Obj_80126148), func_80126148, func_8012646C, func_801264C0);
-    temp_v0->unk0 = arg1->x;
-    temp_v0->unk4 = arg1->y;
-    temp_v0->unk8 = arg1->z;
+    temp_v0 = func_8007A198(arg0, sizeof(S10Spiral), func_80126148, func_8012646C, func_801264C0);
+    temp_v0->pos.x = arg1->x;
+    temp_v0->pos.y = arg1->y;
+    temp_v0->pos.z = arg1->z;
     temp_v0->unkC = 0x1800;
-    temp_v0->unk10 = func_8007A858(arg1->y, arg1->x);
-    temp_v0->unk20 = &D_801213DC;
-    temp_v0->unk24 = 0x10;
-    temp_v0->unk2C = 0;
-    temp_v0->unk30 = D_801213DC.unk4;
-    temp_v0->unk32 = 0;
-    t = &temp_v0->unk20;
-    temp_v0->unk28 = func_8007A53C((0x10 << temp_v0->unk30) * 0xC);
+    temp_v0->angle = func_8007A858(arg1->y, arg1->x);
+    temp_v0->trail.style = (s32 *) &D_801213DC;
+    temp_v0->trail.count = 0x10;
+    temp_v0->trail.index = 0;
+    temp_v0->trail.shift = D_801213DC.unk4;
+    temp_v0->trail.age = 0;
+    t = &temp_v0->trail;
+    temp_v0->trail.points = func_8007A53C((0x10 << temp_v0->trail.shift) * sizeof(Vec3));
     i = 0;
-    if (i < (temp_v0->unk24 << temp_v0->unk30)) {
+    if (i < (temp_v0->trail.count << temp_v0->trail.shift)) {
         do {
-            Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
-            p->x = ((Vec3 *) temp_v0)->x;
-            p->y = ((Vec3 *) temp_v0)->y;
-            p->z = ((Vec3 *) temp_v0)->z;
+            Vec3 *p = (Vec3 *) (i * sizeof(Vec3) + (s32) t->points);
+            p->x = temp_v0->pos.x;
+            p->y = temp_v0->pos.y;
+            p->z = temp_v0->pos.z;
             i++;
-        } while (i < (t->unk4 << t->unk10));
+        } while (i < (t->count << t->shift));
     }
-    temp_v0->unk34 = 1;
-    temp_v0->unk35 = 0;
-    temp_v0->unk36 = 0;
-    temp_v0->unk37 = 0;
-    temp_v0->unk38 = 0x28;
-    temp_v0->unk3A = 0;
-    temp_v0->unk3C = 0;
-    temp_v0->unk40 = 0;
-    temp_v0->unk44 = temp_v0;
-    temp_v0->unk48 = 0x800;
-    temp_v0->unk4C = 1;
-    temp_v0->unk50 = 0;
-    temp_v0->unk54 = 0;
-    temp_v0->unk58 = 0;
+    temp_v0->glow.type = 1;
+    temp_v0->glow.unk1 = 0;
+    temp_v0->glow.unk2 = 0;
+    temp_v0->glow.unk3 = 0;
+    temp_v0->glow.strength = 0x28;
+    temp_v0->glow.unk6 = 0;
+    temp_v0->glow.unk8 = 0;
+    temp_v0->glow.unkC = 0;
+    temp_v0->glow.pos = temp_v0;
+    temp_v0->glow.size = 0x800;
+    temp_v0->glow.unk18 = 1;
+    temp_v0->step = 0;
+    temp_v0->timer = 0;
+    temp_v0->exploded = 0;
 }
 
 static __inline__ s16 sineAt(u32 index) {
@@ -831,12 +831,11 @@ void func_80126148(S10Spiral *obj) {
     }
 }
 
-void func_8012646C(S10Obj_80126148 *arg0) {
-    void *temp_s1;
+void func_8012646C(S10Spiral *arg0) {
+    Trail *trail = &arg0->trail;
 
-    temp_s1 = &arg0->unk20;
-    func_8004B9D8(temp_s1, 0x40, *arg0->unk20);
-    func_8004B9D8(temp_s1, 0x40, *arg0->unk20);
+    func_8004B9D8(trail, 0x40, *arg0->trail.style);
+    func_8004B9D8(trail, 0x40, *arg0->trail.style);
 }
 
 void func_801264C0(S10Obj_801264C0 *arg0) {
@@ -1742,7 +1741,7 @@ void func_8012FD18(void *arg0, Vec3 *pos, Vec3 *dir) {
     angle.z = dir->z;
     angle.z += randomSpread();
     func_80079C58(&obj->motion.speed, &D_80122578, &angle);
-    obj->trail.unk0 = (s32) &D_80122570;
+    obj->trail.style = (s32 *) &D_80122570;
     obj->trail.count = 0xA;
     obj->trail.index = 0;
     obj->trail.shift = D_80122570.shift;
@@ -2798,7 +2797,7 @@ void func_80136C98(void *arg0, Vec3 *owner) {
     obj->glow.size = 0x400;
     obj->glow.unk18 = 1;
     def = (S10TrailDef *) D_80012F44 + ((S10Level *) &D_800A7EE0)->index;
-    obj->trail.unk0 = (s32) def;
+    obj->trail.style = (s32 *) def;
     obj->trail.count = 0x10;
     obj->trail.index = 0;
     obj->trail.shift = def->shift;

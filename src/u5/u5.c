@@ -231,7 +231,7 @@ void func_801220B8(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     obj->prev.y = arg2->y;
     obj->prev.z = arg2->z;
     obj->prev.z += D_8009C064->unk3C;
-    obj->trails[0].unk0 = (s32) &D_80120350;
+    obj->trails[0].style = (s32 *) &D_80120350;
     obj->trails[0].count = 8;
     obj->trails[0].index = 0;
     obj->trails[0].shift = D_80120350.shift;
@@ -249,7 +249,7 @@ void func_801220B8(void *arg0, Vec3 *arg1, Vec3 *arg2) {
             j++;
         } while (j < (trail->count << trail->shift));
     }
-    obj->trails[1].unk0 = (s32) &D_80120358;
+    obj->trails[1].style = (s32 *) &D_80120358;
     obj->trails[1].count = 8;
     obj->trails[1].index = 0;
     obj->trails[1].shift = D_80120358.shift;
