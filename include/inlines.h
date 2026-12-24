@@ -68,12 +68,10 @@ static __inline__ s16 playSoundDir(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
 }
 
 static __inline__ s16 playSoundDirB(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
-    SoundState *snd = &D_800A7C20;
-
-    if (snd->disabled != 0) {
+    if (D_800A7C20.disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bankB, arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
+    return func_8008B978(D_800A7C20.bankB, arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
 }
 
 static __inline__ s16 playSoundAt(void *pos, s32 arg1, s16 arg2) {

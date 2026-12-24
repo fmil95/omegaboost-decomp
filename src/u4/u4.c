@@ -530,7 +530,275 @@ void func_801229CC(void *arg0) {
     func_801229B0();
 }
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80122CE8);
+static __inline__ s32 randomJolt(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x195 - 0xCA4587;
+}
+
+static __inline__ void hitWorm(U4Worm *obj) {
+    Glow *glow = &obj->glow;
+
+    switch (obj->glow.unk1) {
+    case 1:
+        break;
+    case 2:
+        obj->spin.accel.x += randomJolt();
+        obj->spin.accel.y += randomJolt();
+        obj->spin.accel.z += randomJolt();
+        func_800735E0(obj, obj->glow.unk8, D_80017058);
+        playSoundCycleB((void *) glow->unk8, 1, 4);
+        obj->unkB4 -= obj->glow.unk6;
+        break;
+    }
+}
+
+static __inline__ s32 hitLink(U4Link *link) {
+    Glow *glow = &link->glow;
+    s32 damage = 0;
+
+    switch (link->glow.unk1) {
+    case 1:
+        break;
+    case 2:
+        link->spin.accel.x += randomJolt();
+        link->spin.accel.y += randomJolt();
+        link->spin.accel.z += randomJolt();
+        func_800735E0(D_80127024, link->glow.unk8, D_80017058);
+        playSoundCycleB((void *) glow->unk8, 1, 4);
+        damage += link->glow.unk6;
+        break;
+    }
+    return damage;
+}
+
+static __inline__ void linkWormGlow(U4Worm *obj) {
+    Obj20 *list;
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        list = &D_800A7EF8;
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkWormBody(U4Worm *obj) {
+    Obj20 *list;
+    Glow *glow = &obj->body;
+
+    obj->body.unk1 = 0;
+    if (!(obj->body.unk2 & 2)) {
+        list = &D_800A7EF8;
+        obj->body.unkC = list->unk8;
+        list->unk8 = (s32) glow;
+    }
+}
+
+static __inline__ void linkLinkGlow(U4Link *obj) {
+    Obj20 *list;
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        list = &D_800A7EF8;
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkLinkBody(U4Link *obj) {
+    Obj20 *list;
+    Glow *glow = &obj->body;
+
+    obj->body.unk1 = 0;
+    if (!(obj->body.unk2 & 2)) {
+        list = &D_800A7EF8;
+        obj->body.unkC = list->unk8;
+        list->unk8 = (s32) glow;
+    }
+}
+
+static __inline__ void disableLink(U4Link *link) {
+    link->glow.unk1 = 0;
+}
+
+static __inline__ void listLink(U4Link *link, s32 ridden) {
+    if (link->tip.y > 0) {
+        if (ridden) {
+            linkLinkBody(link);
+            link->glow.unk1 = 0;
+        } else {
+            link->body.unk1 = 0;
+            linkLinkGlow(link);
+        }
+    } else {
+        link->glow.unk1 = 0;
+        link->body.unk1 = 0;
+    }
+}
+
+static __inline__ void followParent(U4Link *link, Vec3 *rot, s32 factor) {
+    Vec3 step;
+
+    step.x = rot->x - link->spin.pos.x;
+    step.y = rot->y - link->spin.pos.y;
+    step.z = rot->z - link->spin.pos.z;
+    step.x = scaleFixed(step.x, factor);
+    step.y = scaleFixed(step.y, factor);
+    step.z = scaleFixed(step.z, factor);
+    link->spin.accel.x += step.x;
+    link->spin.accel.y += step.y;
+    link->spin.accel.z += step.z;
+}
+
+static __inline__ void addVec(Vec3 *out, Vec3 *v) {
+    out->x += v->x;
+    out->y += v->y;
+    out->z += v->z;
+}
+
+static __inline__ void setHeight(Vec3 *pos, s32 y) {
+    pos->y = y;
+}
+
+static __inline__ void copyTip(Vec3 *out, U4Link *link) {
+    out->x = link->tip.x;
+    out->y = link->tip.y;
+    out->z = link->tip.z;
+}
+
+static __inline__ void turnLink(U4Link *link, s32 factor) {
+    updateSpin(&link->spin, factor);
+}
+
+static __inline__ void splashLink(U4Link *link) {
+    Vec3 spot;
+    s32 i;
+
+    if (link->tip.y <= -0x800) {
+        return;
+    }
+    if (link->tip.y < 0 && ((nextRandom() >> 0x10) & 7) == 0) {
+        func_80126254(D_80127024, &link->tip);
+        copyTip(&spot, link);
+        spot.y = 0x100;
+        for (i = 7; i >= 0; i--) {
+            func_80126310(D_80127024, &spot);
+        }
+    }
+}
+
+static __inline__ void updateLink(U4Link *link) {
+    if (D_800A7C30.unk4 != 0) {
+        followParent(link, link->parentRot, 0x51);
+    } else {
+        followParent(link, link->parentRot, 0x28);
+    }
+    func_8007897C(&link->pos, link->length, link->parentRot->x, link->parentRot->y);
+    addVec(&link->pos, link->parentPos);
+    if (D_800A7C30.unk4 != 0) {
+        turnLink(link, 0x333);
+    } else {
+        turnLink(link, 0x199);
+    }
+    func_8007897C(&link->tip, -0x500, link->spin.pos.x, link->spin.pos.y);
+    link->tip.x += link->pos.x;
+    link->tip.y += link->pos.y;
+    link->tip.z += link->pos.z;
+    splashLink(link);
+}
+
+void func_80122CE8(U4Worm *obj) {
+    Vec3 spot;
+    Vec3 *pos;
+    s32 k;
+    s32 n;
+    s32 i;
+
+    if (obj->unkB4 > 0) {
+        s32 damage;
+        s32 i;
+
+        hitWorm(obj);
+        damage = 0;
+        for (i = 0; i < 7; i++) {
+            damage += hitLink(&obj->links[i]);
+        }
+        if (damage > 0) {
+            obj->unkB4 -= damage;
+        }
+        if (obj->unkB4 <= 0) {
+            s32 j;
+
+            obj->glow.unk1 = 0;
+            obj->unkA4 = 3;
+            obj->step = 0;
+            obj->unkC8 = 0;
+            for (j = 0; j < 7; j++) {
+                disableLink(&obj->links[j]);
+            }
+        }
+    }
+    switch (obj->unkA4) {
+    case 0:
+        func_80123844((U4Swooper *) obj);
+        break;
+    case 1:
+        func_80123D7C((U4Glider *) obj);
+        break;
+    case 2:
+        func_801242C8(obj);
+        break;
+    case 3:
+        func_80124C78(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    pos = &obj->motion.pos;
+    if (obj->motion.pos.y <= -0x400) {
+        goto quiet;
+    }
+    if (obj->motion.pos.y < 0x400 && ((nextRandom() >> 0x10) & 7) == 0) {
+        func_80126254(obj, pos);
+        spot.x = obj->motion.pos.x;
+        spot.y = obj->motion.pos.y;
+        spot.z = obj->motion.pos.z;
+        setHeight(&spot, 0x100);
+        for (k = 0xF; k >= 0; k--) {
+            func_80126310(obj, &spot);
+        }
+        if (obj->unkB0 <= 0) {
+            playSoundAt(&obj->motion.pos, 0, 2);
+            obj->unkB0 = 0x1E;
+        }
+    }
+quiet:
+    if (obj->unkB0 > 0) {
+        obj->unkB0--;
+    }
+    if (obj->unkB4 > 0) {
+        if (obj->motion.pos.y > 0) {
+            if (obj->unkC8 == 0) {
+                linkWormGlow(obj);
+                obj->body.unk1 = 0;
+            } else {
+                obj->glow.unk1 = 0;
+                linkWormBody(obj);
+            }
+        } else {
+            obj->glow.unk1 = 0;
+            obj->body.unk1 = 0;
+        }
+        for (n = 0; n < 7; n++) {
+            listLink(&obj->links[n], obj->unkC8);
+        }
+    }
+    for (i = 0; i < 7; i++) {
+        updateLink(&obj->links[i]);
+    }
+}
 
 static __inline__ void playAnim(U4Swooper *obj) {
     if (obj->anim.frame < obj->anim.end - obj->anim.model->stride) {

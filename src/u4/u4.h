@@ -175,7 +175,6 @@ typedef struct {
     /* 0x0D8 */ U4Link links[7];
 } U4Worm;
 void func_801229CC(void *arg0);
-void func_80122CE8();
 extern U4Worm *D_80127024;
 extern StarColors D_80121064;
 
@@ -194,5 +193,6 @@ extern u8 D_8010A120[];
 extern s16 D_80120818[];
 void func_801242C8(U4Worm *obj);
 void func_80079DA8();
+void func_80122CE8(U4Worm *obj);
 
 #endif /* U4_H */

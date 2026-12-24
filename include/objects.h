@@ -318,7 +318,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ void *unk4;
-    /* 0x08 */ u8 pad8[0x4];
+    /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ void *unk10;
     /* 0x14 */ s32 unk14;
