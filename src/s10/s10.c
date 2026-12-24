@@ -3692,7 +3692,208 @@ void func_80130334(Follower *obj, Vec3 *target, s32 pull, s32 drag) {
     }
 }
 
+static __inline__ void setFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 1;
+}
+
+static __inline__ void setLightSource(s32 count, Matrix *light) {
+    Obj18 *render = &D_800A7D18;
+
+    render->unk70 = count;
+    render->unk74 = light;
+}
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 8 instructions are in another order or use other registers */
+static __inline__ void initBossLock(S10Ringed *obj, Vec3 *pos, s32 size, s32 kind) {
+    obj->lock.type = 4;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 = 0;
+    obj->lock.unk3 = 0;
+    obj->lock.unkC = 0;
+    obj->lock.pos = pos;
+    obj->lock.size = size;
+    obj->lock.unk18 = -0x424;
+    obj->lock.unk1C = kind;
+    obj->lock.owner = obj;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk38 = 1;
+    obj->lock.unk3C = 1;
+}
+
+static __inline__ void initBossGlow(S10Ringed *obj, Vec3 *pos, s32 size) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = 0;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void clearVec(Vec3 *v) {
+    v->x = 0;
+    v->y = 0;
+    v->z = 0;
+}
+
+static __inline__ void initPart(S10RingPart *part, void *joint, void *def, void *model) {
+    part->pos = joint;
+    part->spin.accel.x = 0;
+    part->spin.accel.y = 0;
+    part->spin.accel.z = 0;
+    part->spin.speed.x = 0;
+    part->spin.speed.y = 0;
+    part->spin.speed.z = 0;
+    part->spin.pos.x = 0;
+    part->spin.pos.y = 0;
+    part->spin.pos.z = 0;
+    part->end.x = 0;
+    part->end.y = 0;
+    part->end.z = 0;
+    part->def = def;
+    part->model = model;
+}
+
+/* sets the first render state, whatever the current one is */
+static __inline__ void setBaseTexture(s32 tpage, s32 x, s32 y) {
+    RenderStack *stack = &D_800A7CD0;
+    s32 top = stack->top;
+
+    stack->top = 0;
+    setRenderTexture(tpage, x, y);
+    setRenderPackedSemi(0x808080);
+    stack->top = top;
+}
+
+static __inline__ void setFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 1;
+}
+
+static __inline__ void initLinked2(S10RingPart *prev, S10RingPart *part, void *def, void *model) {
+    initPart(part, &prev->end, def, model);
+}
+
+static __inline__ s16 lookSine(s32 index) {
+    return ((S10SinTab *) 0x1F80039C)->sine[index];
+}
+
+s32 func_80130598(void *arg0) {
+    S10Ringed *obj = func_8007A198(arg0, sizeof(S10Ringed), func_80130B5C, func_80130D4C, func_8013429C);
+    Obj7F4 *player;
+    Vec3 *tip;
+    s16 *trig;
+    S10RingPart *prev;
+    s32 i;
+    s32 j;
+    s16 sine;
+    s16 cosine;
+
+    player = D_8009C064;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = D_801236B8.x + player->unk34;
+    obj->motion.pos.y = D_801236B8.y + player->unk38;
+    obj->motion.pos.z = D_801236B8.z + player->unk3C;
+    D_801397C8 = (void *) obj;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    func_8006730C(&obj->modelA, D_8009C03C + 0x1E54);
+    func_8006730C(&obj->modelB, D_8009C03C + 0x65C8);
+    obj->matrix.m[0] = 0x1000;
+    obj->matrix.m[1] = 0;
+    obj->matrix.m[2] = 0x1000;
+    obj->matrix.m[3] = 0;
+    obj->matrix.m[4] = 0x1000;
+    obj->matrix.t[0] = 0;
+    obj->matrix.t[1] = 0;
+    obj->matrix.t[2] = 0;
+    for (i = 0; i < 12; i++) {
+        clearVec(&obj->joints[i]);
+    }
+    for (i = 0; i < 6; i++) {
+        clearVec(&obj->muzzles[i]);
+    }
+    initBossGlow(obj, &obj->motion.pos, 0x600);
+    initBossLock(obj, &obj->motion.pos, 0x20000, 0x10);
+    obj->lock.unk38 = 0x10;
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x2000);
+    obj->health = 0x3A98;
+    obj->isActive = 1;
+    obj->hasRing = 1;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
+    obj->unk1E4 = 0;
+    obj->unk1E8 = 0;
+    obj->unk1EC = 0;
+    obj->animTimer = 0;
+    sine = lookSine(0x40000000 >> 0x13);
+    cosine = lookSine((0x40000000 >> 0x13) + 0x800);
+    ((s16 (*)[3]) obj->light.m)[0][0] = 0x1000;
+    ((s16 (*)[3]) obj->light.m)[0][1] = 0;
+    ((s16 (*)[3]) obj->light.m)[0][2] = 0;
+    ((s16 (*)[3]) obj->light.m)[1][0] = 0;
+    ((s16 (*)[3]) obj->light.m)[1][1] = cosine;
+    ((s16 (*)[3]) obj->light.m)[1][2] = -sine;
+    ((s16 (*)[3]) obj->light.m)[2][0] = 0;
+    ((s16 (*)[3]) obj->light.m)[2][1] = sine;
+    ((s16 (*)[3]) obj->light.m)[2][2] = cosine;
+    obj->light.t[0] = obj->light.t[1] = obj->light.t[2] = 0;
+    setBaseTexture(0x2E, 0x28, 0xE6);
+    setLightSource(5, &obj->light);
+    for (j = 0; j < 6; j++) {
+        initPart(&obj->ring[j], &obj->joints[j], &D_80122698[j], (void *) (D_80139760[j] + D_8009C03C));
+    }
+    for (j = 0; j < 5; j++) {
+        initLinked2(&obj->ring[j + 5], &obj->ring[j + 6], &D_80122728[j], (void *) (D_80139760[j + 6] + D_8009C03C));
+    }
+    for (j = 0; j < 6; j++) {
+        initPart(&obj->ring[j + 11], &obj->joints[j + 6], &D_801227A0[j], (void *) (D_80139760[j + 11] + D_8009C03C));
+    }
+    for (j = 0; j < 5; j++) {
+        initLinked2(&obj->ring[j + 16], &obj->ring[j + 17], &D_80122830[j], (void *) (D_80139760[j + 17] + D_8009C03C));
+    }
+    func_80125968(&obj->trail);
+    obj->phase = 0;
+    obj->color = 0;
+    obj->marker = 0;
+    D_801397BC = 0;
+    D_801397C0 = 0;
+    setFlag0();
+    setFlag1();
+    D_801397C4 = D_801228A8[0];
+    func_80049080((s32) obj, obj->health, 0);
+    countSpawn();
+    func_8013962C();
+}
+#else
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80130598);
+#endif
 
 static __inline__ s32 isNearPlayer(S10Ringed *obj, s32 range) {
     s32 d;
@@ -3744,17 +3945,6 @@ void func_80130B5C(S10Ringed *arg0) {
         D_801397BC = 0;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
 
 static __inline__ void drawRingPart(S10RingPart *part) {
     Vec3 *pos = part->pos;
@@ -4185,13 +4375,6 @@ void func_80132A3C(S10Ringed *obj) {
 
 RODATA("asm/s10/data", rodata_3740);
 
-static __inline__ void setLightSource(s32 count, Matrix *light) {
-    Obj18 *render = &D_800A7D18;
-
-    render->unk70 = count;
-    render->unk74 = light;
-}
-
 static __inline__ void unlockRinged(S10Ringed *obj) {
     s32 left = obj->lock.unk24 - obj->lock.unk30;
 
@@ -4436,32 +4619,6 @@ void func_801342A4(S10Obj_801342A4 *arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_801344B4(void *arg0) {
     Vec4 *p;
 
@@ -4649,20 +4806,6 @@ void func_80134ED0(void *arg0, Vec3 *arg1, s32 arg2) {
     obj->step = 0;
     obj->timer = 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 static __inline__ s32 isEven(u16 v) {
     return (v & 1) == 0;
@@ -4890,13 +5033,6 @@ void func_80135914(S10Obj_8012774C *arg0) {
     }
 }
 
-
-
-
-
-
-
-
 void func_80135AFC(S10Bullet *arg0) {
     Vec3 end;
     s32 *table = (s32 *) D_80012FB4;
@@ -4995,17 +5131,6 @@ void func_80135B70(void *arg0, Vec3 *arg1, s32 *arg2, s32 arg3) {
     obj->unkF4 = 0;
     obj->unkF8 = 0;
 }
-
-
-
-
-
-
-
-
-
-
-
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80135D6C);
 
@@ -5106,12 +5231,6 @@ void func_80136C98(void *arg0, Vec3 *owner) {
     obj->unk88 = 0;
 }
 
-
-
-
-
-
-
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80136EC0);
 
 void func_8013736C(Obj8C *arg0) {
@@ -5122,13 +5241,6 @@ void func_8013736C(Obj8C *arg0) {
 
 void func_801373A8(S10Obj_801373A8 *arg0) {
     func_8007A6BC(arg0->unk70);
-}
-
-static __inline__ void setFlag0(void) {
-    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
-
-    p->unk10 = 0;
-    p->bit0 = 1;
 }
 
 static __inline__ void setupLock(Lock *lock, void *pos, s32 size, s32 on, void *owner) {

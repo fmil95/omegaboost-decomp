@@ -627,7 +627,6 @@ void func_8012760C(void *arg0, Vec3 *arg1, S10Obj_8012760C *arg2);
 void func_8012774C(S10Obj_8012774C *arg0);
 void func_80127934(s32 arg0);
 void func_80128774(void *arg0, Vec3 *arg1);
-s32 func_80130598();
 void func_80130B5C(S10Ringed *arg0);
 void func_80130334(Follower *obj, Vec3 *target, s32 pull, s32 drag);
 s32 func_80134284(void);
@@ -983,5 +982,13 @@ typedef struct {
 
 extern SVECTOR D_80123774[];
 void func_80133774(S10Ringed *obj);
+void func_8013429C();
+extern Vec3 D_801236B8;
+extern s32 D_80139760[];
+extern S10RingDef D_80122698[];
+extern S10RingDef D_80122728[];
+extern S10RingDef D_801227A0[];
+extern S10RingDef D_80122830[];
+s32 func_80130598(void *arg0);
 
 #endif /* S10_H */
