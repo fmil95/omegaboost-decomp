@@ -3,6 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "pad.h"
 #include "stars.h"
 #include "screen_point.h"
 
@@ -76,19 +77,19 @@ typedef struct {
 } Bri1Obj_80126CFC; /* size 0x18 */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
+    /* 0x00 */ s32 step;
+    /* 0x04 */ s32 timer;
+    /* 0x08 */ s32 x;
+    /* 0x0C */ s32 width;
+    /* 0x10 */ s32 y;
+    /* 0x14 */ s32 height;
+    /* 0x18 */ void *part18;
+    /* 0x1C */ void *part1C;
+    /* 0x20 */ void *part20;
+    /* 0x24 */ void *part24;
+    /* 0x28 */ void *part28;
+    /* 0x2C */ void *part2C;
+    /* 0x30 */ s32 voice;
 } Bri1Obj_80120F24; /* size 0x34 */
 
 typedef struct {
@@ -115,7 +116,6 @@ extern s32 D_80127CE4;
 
 void func_80120E4C(void);
 void func_80120EAC(void *arg0);
-extern void func_80120F24();
 extern void func_8012134C();
 void func_8012158C(void *arg0);
 void *func_80121600(void *arg0);
@@ -130,9 +130,9 @@ void func_8012627C(Obj18_3 *arg0);
 void *func_801263D8(void *arg0, s32 arg1);
 void func_80126468(Obj18_4 *arg0);
 void func_801265B0(Obj18_4 *arg0);
-void func_80126704(void *arg0, s32 arg1);
+void *func_80126704(void *arg0, s32 arg1);
 void func_8012675C(Bri1Body_8012675C *arg0);
-void func_80126830(void *arg0, s32 arg1);
+void *func_80126830(void *arg0, s32 arg1);
 void func_8012687C(ObjC_10 *arg0);
 void func_801268EC(Bri1Alarm *arg0);
 void *func_80126C64(void *arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -270,5 +270,7 @@ extern Image D_80120694;
 extern Image D_801206A0;
 void func_801259B0(Bri1StageInfo *obj);
 void func_8012560C(Bri1StageInfo *obj);
+s32 func_8008BBF4();
+void func_80120F24(Bri1Obj_80120F24 *obj);
 
 #endif /* BRI1_H */

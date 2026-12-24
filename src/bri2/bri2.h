@@ -3,6 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
+#include "pad.h"
 #include "stars.h"
 #include "screen_point.h"
 
@@ -159,17 +160,17 @@ typedef struct {
 } Bri2Obj_801273D0; /* size 0x24 */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
+    /* 0x00 */ s32 step;
+    /* 0x04 */ s32 timer;
+    /* 0x08 */ s32 x;
+    /* 0x0C */ s32 width;
+    /* 0x10 */ s32 y;
+    /* 0x14 */ s32 height;
+    /* 0x18 */ void *part18;
+    /* 0x1C */ void *part1C;
+    /* 0x20 */ void *part20;
+    /* 0x24 */ void *part24;
+    /* 0x28 */ void *part28;
     /* 0x2C */ u8 pad2C[0x4];
 } Bri2Obj_801215FC; /* size 0x30 */
 
@@ -310,10 +311,10 @@ void func_80121CE4(void *arg0);
 void *func_80121D50(void *arg0);
 void func_8012269C(void);
 extern void func_801226A4();
-void func_80122C34(void *arg0);
+void *func_80122C34(void *arg0, s32 unused);
 void func_80122CB4(Bri2Obj_801226A4 *arg0);
 void func_80122D90(Bri2Obj_80122D90 *arg0);
-void func_80122F08(void *arg0, s32 arg1);
+void *func_80122F08(void *arg0, s32 arg1);
 void func_80122F68(void);
 void func_80125B20(Crosshair *arg0);
 void func_80125C54(void *arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -326,7 +327,7 @@ void func_80126790(Obj18_4 *arg0);
 void func_801268D8(Obj18_4 *arg0);
 void func_80126A2C(void *arg0, s32 arg1);
 void func_80126A84(Bri2Body_80126A84 *arg0);
-void func_80126B58(void *arg0, s32 arg1);
+void *func_80126B58(void *arg0, s32 arg1);
 void func_80126BA4(ObjC_10 *arg0);
 void func_80126C14(Bri2Body_80126C14 *arg0);
 void *func_80126F18(void *arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -397,7 +398,7 @@ extern Vec3 D_80120428[20];
 extern Vec3 D_80120518;
 extern Vec3 D_80120524;
 void func_801231A4();
-Bri2Obj_801231A4 *func_80122F70(void *arg0);
+Bri2Obj_801231A4 *func_80122F70(void *arg0, s32 unused);
 
 /* corners of a screen area as four x, y pairs of 32-bit values */
 typedef struct {

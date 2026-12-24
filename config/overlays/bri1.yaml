@@ -54,6 +54,8 @@ segments:
     vram: 0x80120000
     subsegments:
       - [0x0, rodata, rodata]
+      - [0x124, .rodata, bri1]
+      - { start: 0x140, type: rodata, name: rodata_140, linker_entry: False }
       - [0x734, .rodata, bri1]
       - { start: 0x748, type: rodata, name: rodata_748, linker_entry: False }
       - [0x7F4, .rodata, bri1]

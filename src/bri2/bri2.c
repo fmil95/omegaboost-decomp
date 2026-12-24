@@ -31,17 +31,17 @@ void func_80121CE4(void *arg0) {
     Bri2Obj_801215FC *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri2Obj_801215FC), func_801215FC, func_80121AA0, 0);
-    temp_v0->unk4 = 0x1A4;
-    temp_v0->unk8 = 0x140;
-    temp_v0->unk0 = 0;
-    temp_v0->unkC = 0;
-    temp_v0->unk10 = 0xF0;
-    temp_v0->unk14 = 0;
-    temp_v0->unk18 = 0;
-    temp_v0->unk1C = 0;
-    temp_v0->unk20 = 0;
-    temp_v0->unk24 = 0;
-    temp_v0->unk28 = 0;
+    temp_v0->timer = 0x1A4;
+    temp_v0->x = 0x140;
+    temp_v0->step = 0;
+    temp_v0->width = 0;
+    temp_v0->y = 0xF0;
+    temp_v0->height = 0;
+    temp_v0->part18 = 0;
+    temp_v0->part1C = 0;
+    temp_v0->part20 = 0;
+    temp_v0->part24 = 0;
+    temp_v0->part28 = 0;
 }
 
 void *func_80121D50(void *arg0) {
@@ -198,7 +198,7 @@ void func_8012269C(void) {
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801226A4);
 
-void func_80122C34(void *arg0) {
+void *func_80122C34(void *arg0, s32 unused) {
     Bri2Obj_801226A4 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri2Obj_801226A4), func_801226A4, func_80122CB4, 0);
@@ -219,6 +219,7 @@ void func_80122C34(void *arg0) {
     temp_v0->unk38 = 0;
     temp_v0->unk30 = 0;
     temp_v0->unk34 = 0;
+    return temp_v0;
 }
 
 void func_80122CB4(Bri2Obj_801226A4 *arg0) {
@@ -313,7 +314,7 @@ void func_80122D90(Bri2Obj_80122D90 *arg0) {
 
 
 
-void func_80122F08(void *arg0, s32 arg1) {
+void *func_80122F08(void *arg0, s32 arg1) {
     s32 *var_v1;
     s32 var_a0;
     Bri2Obj_80122D90 *temp_v0;
@@ -329,6 +330,7 @@ void func_80122F08(void *arg0, s32 arg1) {
     temp_v0->unk10 = 0;
     temp_v0->unk18 = 0;
     temp_v0->unk14 = arg1;
+    return temp_v0;
 }
 
 void func_80122F68(void) {
@@ -355,7 +357,7 @@ static __inline__ void initPart(Motion *motion, Motion *angle, Vec3 *pos) {
     angle->pos.z = 0;
 }
 
-Bri2Obj_801231A4 *func_80122F70(void *arg0) {
+Bri2Obj_801231A4 *func_80122F70(void *arg0, s32 unused) {
     s32 i;
     Bri2Obj_801231A4 *obj;
 
@@ -909,13 +911,14 @@ void func_80126A84(Bri2Body_80126A84 *arg0) {
 
 
 
-void func_80126B58(void *arg0, s32 arg1) {
+void *func_80126B58(void *arg0, s32 arg1) {
     ObjC_10 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(ObjC_10), func_80126BA4, func_80126A84, 0);
     temp_v0->unk0 = -0x8C;
     temp_v0->unk4 = 0;
     temp_v0->unk8 = arg1;
+    return temp_v0;
 }
 
 void func_80126BA4(ObjC_10 *arg0) {

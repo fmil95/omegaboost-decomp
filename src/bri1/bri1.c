@@ -23,7 +23,114 @@ void func_80120EAC(void *arg0) {
     func_8012158C(arg0);
 }
 
-INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_80120F24);
+static __inline__ void killTask(void *obj) {
+    TASK(obj)->update = 0;
+}
+
+static __inline__ void killPart(void *part) {
+    if (part != NULL) {
+        killTask(part);
+    }
+}
+
+static __inline__ void stopVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+static __inline__ void endTask(void) {
+    MainTask *task = &D_800A7940;
+
+    task->unk14 = 0;
+    task->unk4 = 1;
+}
+
+void func_80120F24(Bri1Obj_80120F24 *obj) {
+    if (obj->step == 3 && (((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x800)) {
+        killPart(obj->part18);
+        killPart(obj->part1C);
+        killPart(obj->part20);
+        killPart(obj->part24);
+        killPart(obj->part28);
+        killPart(obj->part2C);
+        obj->step = 4;
+        obj->timer = 0x18;
+        func_8008BBF4(1);
+        playSound(1, 1);
+    }
+    switch (obj->step) {
+    case 0:
+        if (--obj->timer <= 0) {
+            obj->timer = 0x18;
+            obj->step++;
+            playSound(1, 0);
+        }
+        break;
+    case 1:
+        obj->x -= 0xD;
+        obj->width = (0x140 - obj->x) * 2;
+        if (--obj->timer <= 0) {
+            obj->timer = 0x18;
+            obj->step++;
+            playSound(1, 1);
+        }
+        break;
+    case 2:
+        obj->y -= 0xA;
+        obj->height = (0xF0 - obj->y) * 2;
+        if (--obj->timer <= 0) {
+            obj->timer = 0x618;
+            obj->step++;
+            obj->part18 = func_80126830(obj, 0x3C);
+            obj->part1C = func_80126704(obj, 0);
+            obj->part20 = func_801263D8(obj, 0);
+            obj->part24 = func_801227EC(obj, 0x78);
+            obj->part2C = func_80121600(obj);
+            obj->voice = playSound(1, 0x10);
+        }
+        break;
+    case 3:
+        if (--obj->timer <= 0) {
+            obj->timer = 0x18;
+            obj->step++;
+            killPart(obj->part18);
+            killPart(obj->part1C);
+            killPart(obj->part20);
+            killPart(obj->part24);
+            killPart(obj->part28);
+            killPart(obj->part2C);
+            playSound(1, 1);
+            stopVoice(obj->voice);
+        }
+        break;
+    case 4:
+        obj->y += 0xA;
+        obj->height = (0xF0 - obj->y) * 2;
+        if (--obj->timer <= 0) {
+            obj->timer = 0x18;
+            obj->step++;
+            playSound(1, 0);
+        }
+        break;
+    case 5:
+        obj->x += 0xD;
+        obj->width = (0x140 - obj->x) * 2;
+        if (--obj->timer <= 0) {
+            obj->timer = 0x30;
+            obj->step++;
+        }
+        break;
+    case 6:
+        if (--obj->timer <= 0) {
+            killTask(obj);
+            endTask();
+        }
+        break;
+    }
+}
+
+RODATA("asm/bri1/data", rodata_140);
 
 INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_8012134C);
 
@@ -31,19 +138,19 @@ void func_8012158C(void *arg0) {
     Bri1Obj_80120F24 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri1Obj_80120F24), func_80120F24, func_8012134C, 0);
-    temp_v0->unk4 = 0x30;
-    temp_v0->unk8 = 0x140;
-    temp_v0->unk0 = 0;
-    temp_v0->unkC = 0;
-    temp_v0->unk10 = 0xF0;
-    temp_v0->unk14 = 0;
-    temp_v0->unk18 = 0;
-    temp_v0->unk1C = 0;
-    temp_v0->unk20 = 0;
-    temp_v0->unk24 = 0;
-    temp_v0->unk28 = 0;
-    temp_v0->unk2C = 0;
-    temp_v0->unk30 = 0;
+    temp_v0->timer = 0x30;
+    temp_v0->x = 0x140;
+    temp_v0->step = 0;
+    temp_v0->width = 0;
+    temp_v0->y = 0xF0;
+    temp_v0->height = 0;
+    temp_v0->part18 = 0;
+    temp_v0->part1C = 0;
+    temp_v0->part20 = 0;
+    temp_v0->part24 = 0;
+    temp_v0->part28 = 0;
+    temp_v0->part2C = 0;
+    temp_v0->voice = 0;
 }
 
 void *func_80121600(void *arg0) {
@@ -533,10 +640,6 @@ void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 
 //C
-static __inline__ void killTask(void *obj) {
-    TASK(obj)->update = 0;
-}
-
 static __inline__ void stopSound(s16 voice) {
     if (voice >= 0 && voice < 0x18) {
         func_8008BA70(voice);
@@ -1018,7 +1121,7 @@ void func_801265B0(Obj18_4 *arg0) {
 
 
 
-void func_80126704(void *arg0, s32 arg1) {
+void *func_80126704(void *arg0, s32 arg1) {
     Obj18_4 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj18_4), func_80126468, func_801265B0, 0);
@@ -1027,6 +1130,7 @@ void func_80126704(void *arg0, s32 arg1) {
     temp_v0->unk8 = 0;
     temp_v0->unkC = arg1;
     temp_v0->unk10 = arg1;
+    return temp_v0;
 }
 
 void func_8012675C(Bri1Body_8012675C *arg0) {
@@ -1075,13 +1179,14 @@ void func_8012675C(Bri1Body_8012675C *arg0) {
 
 
 
-void func_80126830(void *arg0, s32 arg1) {
+void *func_80126830(void *arg0, s32 arg1) {
     ObjC_10 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(ObjC_10), func_8012687C, func_8012675C, 0);
     temp_v0->unk0 = -0x8C;
     temp_v0->unk4 = 0;
     temp_v0->unk8 = arg1;
+    return temp_v0;
 }
 
 void func_8012687C(ObjC_10 *arg0) {
