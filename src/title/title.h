@@ -650,7 +650,6 @@ void func_80125F28();
 void func_801265B0(TitleObj_801265B0 *arg0);
 void func_80126608(s32 *arg0, s32 arg1);
 void func_80126610();
-void func_80126D5C();
 void func_80127368(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801273B8(s32 arg0);
 void func_8012745C(TitleBody_8012745C *arg0);
@@ -903,7 +902,6 @@ typedef struct {
 } TitleSave;
 extern u8 *D_800972AC[];
 extern u8 **D_80097E48[];
-extern u8 *D_80096C38[];
 extern u8 *D_80096F2C[];
 extern u8 D_801202A8[];
 extern u8 D_801202AC[];
@@ -980,7 +978,6 @@ extern u8 **D_80138118[];
 extern u8 D_80120E34[];
 extern u8 *D_80096C54[];
 extern u8 *D_80096C70[];
-extern u8 *D_80096C8C[];
 extern u8 *D_800974DC[];
 extern u8 *D_80097514[];
 extern u8 *D_8009754C[];
@@ -995,5 +992,23 @@ extern u8 *D_8009769C[];
 extern u8 *D_80097744[];
 extern u8 *D_80097760[];
 void func_8012CB0C(TitleSettings *menu);
+typedef struct {
+    /* 0x0 */ s32 selected;
+} TitleStageMenu;
+extern u8 *D_80096C38[];
+extern u8 *D_80096C8C[];
+extern u8 *D_800971CC[];
+extern u8 *D_800971E8[];
+extern u8 *D_80097204[];
+extern u8 *D_80097220[];
+extern u8 *D_80096FF0[];
+extern u8 *D_80097044[];
+extern u8 *D_8009723C[];
+extern u8 *D_80097258[];
+extern u8 *D_800978E8[];
+extern u8 D_801208C8[];
+extern u8 D_801387D8[];
+s32 func_800561F0(s32 arg0);
+void func_80126D5C(TitleStageMenu *menu);
 
 #endif /* TITLE_H */

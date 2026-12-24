@@ -468,5 +468,15 @@ extern u8 *D_80096B58[];
 extern u8 *D_80096B74[];
 extern u8 *D_80096BAC[];
 void func_801270E4(TuLessonScreen *obj);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x64];
+    /* 0x64 */ s32 selected;
+} TuMenu;
+extern u8 **D_80127638[];
+extern u8 *D_80096A5C[];
+extern u8 *D_80096A94[];
+extern u8 *D_80096ACC[];
+extern u8 *D_80096B04[];
+void func_80126DB4(TuMenu *menu);
 
 #endif /* TU_H */

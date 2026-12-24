@@ -1577,7 +1577,75 @@ void func_801267B0(TuObj_80127578 *arg0) {
 
 INCLUDE_ASM("asm/tu/nonmatchings/tu", func_80126B0C);
 
-INCLUDE_ASM("asm/tu/nonmatchings/tu", func_80126DB4);
+static __inline__ s32 getStage(void) {
+    return D_800A7D90.stage;
+}
+
+void func_80126DB4(TuMenu *menu) {
+    s32 row = 5;
+    s32 color;
+    s32 i;
+
+    func_8003D3B8();
+    func_8003D22C(2, 0);
+    func_8003D2EC(0x48C9);
+    func_8003D194(0x3C, 0x32);
+    switch (menu->selected) {
+    case 1:
+        func_8003CAE0(D_80096A5C[D_800A7DB4]);
+        break;
+    case 2:
+        func_8003CAE0(D_80096A94[D_800A7DB4]);
+        break;
+    case 3:
+        func_8003CAE0(D_80096ACC[D_800A7DB4]);
+        break;
+    case 4:
+        func_8003CAE0(D_80096B04[D_800A7DB4]);
+        break;
+    }
+    func_8003D22C(0, 0);
+    func_8003D2EC(0x808080);
+    func_8003D194(0x44, 0x51);
+    func_8003CED8(D_80127638[menu->selected - 1][getStage()]);
+    for (i = 1; i < 5; i++) {
+        func_8003D22C(1, 0);
+        func_8003D194(0x50, row * 19);
+        color = 0x2073;
+        if (menu->selected == i) {
+            color = 0x48C9;
+        }
+        func_8003D2EC(color);
+        switch (i) {
+        case 1:
+            func_8003CAE0(D_80096A5C[getStage()]);
+            break;
+        case 2:
+            func_8003CAE0(D_80096A94[getStage()]);
+            break;
+        case 3:
+            func_8003CAE0(D_80096ACC[getStage()]);
+            break;
+        case 4:
+            func_8003CAE0(D_80096B04[getStage()]);
+            break;
+        }
+        row++;
+    }
+    func_8003D410();
+    func_801212E0(4);
+    func_80121384(1);
+    func_80121384(2);
+    func_80121384(5);
+    func_80121154(0);
+    func_801211C0(0x14, 0xBC, 0x118, 0x48C9);
+    func_801211C0(0x3C, 0x4A, 0xF0, 0x48C9);
+    func_801211C0(0x3C, 0x5D, 0xF0, 0x48C9);
+    for (i = 0; i < 4; i++) {
+        func_801211C0(0x3C, 0x70 + i * 0x13, 0xF0, 0x2073);
+    }
+    func_80120DE4();
+}
 
 static __inline__ void drawPicture(TuPicture *picture, s16 x, s16 y) {
     func_80036F18(picture, (y << 0x10) | (x & 0xFFFF), 1, 0x64808080);
