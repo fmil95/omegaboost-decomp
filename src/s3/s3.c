@@ -1593,7 +1593,7 @@ INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012C73C);
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012DCEC);
 
-static __inline__ s32 isCruiserNear(S3Cruiser *obj, s32 range) {
+static __inline__ s32 isCruiserNear(S3Carrier *obj, s32 range) {
     s32 d;
 
     d = obj->motion.pos.x - D_8009C064->unk34;
@@ -1608,7 +1608,7 @@ static __inline__ s32 isCruiserNear(S3Cruiser *obj, s32 range) {
     return abs(d) <= range;
 }
 
-void func_801310FC(S3Cruiser *obj) {
+void func_801310FC(S3Carrier *obj) {
     Vec3 dir;
 
     if (D_800A7C34 != 0) {
@@ -1641,7 +1641,7 @@ static __inline__ void resetBeam(S3BeamGun *beam) {
     beam->width = 0x400;
 }
 
-void func_80132124(S3Cruiser *obj) {
+void func_80132124(S3Carrier *obj) {
     Vec3 thrust;
     s32 i;
 
@@ -1759,19 +1759,19 @@ void func_80133F1C(S3Carrier *obj) {
     Vec3 *pos;
 
     if (obj->visible != 0) {
-        pushTranslateFar(&obj->pos);
+        pushTranslateFar(&obj->motion.pos);
         if (isOutOfView(0x5000)) {
             popMatrix();
             return;
         }
         func_80077CE0(D_8009C010, obj->matrix);
         func_800512B4(D_8009C03C + 0xECAC);
-        if (obj->leftHealth > 0) {
+        if (obj->leftArm.health > 0) {
             func_800512B4(D_8009C03C + 0x17BC8);
         } else {
             func_800512B4(D_8009C03C + 0x18A88);
         }
-        if (obj->rightHealth > 0) {
+        if (obj->rightArm.health > 0) {
             func_800512B4(D_8009C03C + 0x1814C);
         } else {
             func_800512B4(D_8009C03C + 0x18B5C);
@@ -1787,20 +1787,20 @@ void func_80133F1C(S3Carrier *obj) {
             drawShadow(&obj->shadows[i]);
         }
     }
-    func_8012B2C0((S3Body_8012B2C0 *) obj->guns[0]);
-    func_8012B2C0((S3Body_8012B2C0 *) obj->guns[1]);
-    func_8012B6B4((S3Body_8012B6B4 *) obj->leftArm);
-    func_8012B6B4((S3Body_8012B6B4 *) obj->rightArm);
-    pos = &obj->corePos[0];
+    func_8012B2C0((S3Body_8012B2C0 *) &obj->engines[0]);
+    func_8012B2C0((S3Body_8012B2C0 *) &obj->engines[1]);
+    func_8012B6B4((S3Body_8012B6B4 *) &obj->leftArm);
+    func_8012B6B4((S3Body_8012B6B4 *) &obj->rightArm);
+    pos = &obj->points[4];
     if (obj->cores[1].broken == 0 && obj->cores[1].glow > 0) {
         func_8005D88C(pos, 0x3A10C0FF, 0x3A000000, obj->cores[1].glow);
     }
-    pos = &obj->corePos[1];
+    pos = &obj->points[5];
     if (obj->cores[2].broken == 0 && obj->cores[2].glow > 0) {
         func_8005D88C(pos, 0x3A10C0FF, 0x3A000000, obj->cores[2].glow);
     }
     for (j = 3; j >= 0; j--) {
-        drawBeam(&obj->beams[j], &obj->starts[j], &obj->ends[j]);
+        drawBeam(&obj->beams[j], &obj->points[j], &obj->ends[j]);
     }
 }
 

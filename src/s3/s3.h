@@ -500,32 +500,6 @@ typedef struct {
 } S3Fighter;
 void func_8013666C(S3Fighter *obj);
 typedef struct {
-    /* 0x00 */ s32 model;
-    /* 0x04 */ u8 pad4[0x4];
-    /* 0x08 */ s32 recoil;
-    /* 0x0C */ s32 recoilSpeed;
-    /* 0x10 */ s32 width;
-    /* 0x14 */ u8 pad14[0x8];
-    /* 0x1C */ s32 broken;
-    /* 0x20 */ s32 state;
-    /* 0x24 */ s32 timer;
-    /* 0x28 */ u8 pad28[0x4];
-    /* 0x2C */ s32 step;
-} S3BeamGun; /* size 0x30 */
-
-typedef struct {
-    /* 0x0000 */ u8 pad0[0x1128];
-    /* 0x1128 */ Motion motion;
-    /* 0x114C */ Motion spin;
-    /* 0x1170 */ u8 pad1170[0x28];
-    /* 0x1198 */ s32 mode;
-    /* 0x119C */ s32 step;
-    /* 0x11A0 */ s32 timer;
-    /* 0x11A4 */ u8 pad11A4[0xA78];
-    /* 0x1C1C */ S3BeamGun beams[4];
-} S3Cruiser;
-void func_801310FC(S3Cruiser *obj);
-typedef struct {
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
@@ -583,36 +557,76 @@ extern u8 D_80121FB4[];
 
 typedef struct {
     /* 0x00 */ s32 model;
+    /* 0x04 */ u8 pad4[0x4];
+    /* 0x08 */ s32 recoil;
+    /* 0x0C */ s32 recoilSpeed;
+    /* 0x10 */ s32 width;
+    /* 0x14 */ u8 pad14[0x8];
+    /* 0x1C */ s32 broken;
+    /* 0x20 */ s32 state;
+    /* 0x24 */ s32 timer;
+    /* 0x28 */ u8 pad28[0x4];
+    /* 0x2C */ s32 step;
+} S3BeamGun; /* size 0x30 */
+
+typedef struct {
+    /* 0x00 */ s32 model;
     /* 0x04 */ u8 pad4[0xC];
     /* 0x10 */ s32 broken;
-    /* 0x14 */ u8 pad14[0x14];
+    /* 0x14 */ s32 state;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ u8 pad1C[0xC];
     /* 0x28 */ s32 glow;
 } S3Core; /* size 0x2C */
 
+/* one of the two engines of the carrier */
+typedef struct {
+    /* 0x000 */ u8 pad0[0x14];
+    /* 0x014 */ Motion motion;
+    /* 0x038 */ Motion spin;
+    /* 0x05C */ u8 pad5C[0x110];
+    /* 0x16C */ s32 smoke;
+    /* 0x170 */ u8 pad170[0xC];
+    /* 0x17C */ s32 state;
+    /* 0x180 */ u8 pad180[0x8];
+    /* 0x188 */ s32 broken;
+} S3Engine; /* size 0x18C */
+
+typedef struct {
+    /* 0x000 */ u8 pad0[0x384];
+    /* 0x384 */ s32 state;
+    /* 0x388 */ s32 timer;
+    /* 0x38C */ u8 pad38C[0x4];
+    /* 0x390 */ s32 health;
+    /* 0x394 */ s32 broken;
+    /* 0x398 */ u8 pad398[0xC];
+} S3Arm; /* size 0x3A4 */
+
 typedef struct {
     /* 0x0000 */ u8 pad0[0x168];
-    /* 0x0168 */ Vec3 starts[4];
-    /* 0x0198 */ Vec3 corePos[2];
-    /* 0x01B0 */ u8 pad1B0[0x1E0];
-    /* 0x0390 */ Vec3 ends[4];
-    /* 0x03C0 */ u8 pad3C0[0x378];
+    /* 0x0168 */ Vec3 points[39];
+    /* 0x033C */ u8 pad33C[0x54];
+    /* 0x0390 */ Vec3 ends[8];
+    /* 0x03F0 */ u8 pad3F0[0x348];
     /* 0x0738 */ Shadow shadows[39];
-    /* 0x10F8 */ u8 pad10F8[0x48];
-    /* 0x1140 */ Vec3 pos;
-    /* 0x114C */ u8 pad114C[0x24];
+    /* 0x10F8 */ u8 pad10F8[0x30];
+    /* 0x1128 */ Motion motion;
+    /* 0x114C */ Motion spin;
     /* 0x1170 */ s32 matrix[8];
-    /* 0x1190 */ u8 pad1190[0x28];
+    /* 0x1190 */ u8 pad1190[0x8];
+    /* 0x1198 */ s32 mode;
+    /* 0x119C */ s32 step;
+    /* 0x11A0 */ s32 timer;
+    /* 0x11A4 */ u8 pad11A4[0x14];
     /* 0x11B8 */ s32 visible;
-    /* 0x11BC */ u8 guns[2][0x18C];
-    /* 0x14D4 */ u8 leftArm[0x390];
-    /* 0x1864 */ s32 leftHealth;
-    /* 0x1868 */ u8 pad1868[0x10];
-    /* 0x1878 */ u8 rightArm[0x390];
-    /* 0x1C08 */ s32 rightHealth;
-    /* 0x1C0C */ u8 pad1C0C[0x10];
+    /* 0x11BC */ S3Engine engines[2];
+    /* 0x14D4 */ S3Arm leftArm;
+    /* 0x1878 */ S3Arm rightArm;
     /* 0x1C1C */ S3BeamGun beams[4];
     /* 0x1CDC */ S3Core cores[3];
 } S3Carrier;
+void func_801310FC(S3Carrier *obj);
+void func_80132124(S3Carrier *obj);
 void func_80133F1C(S3Carrier *obj);
 extern u8 D_80121DD8[];
 typedef struct {
@@ -704,6 +718,5 @@ typedef struct {
 void func_8012935C(S3Lancer *obj);
 extern u8 D_80120D1C[];
 void func_8012A34C();
-void func_80132124(S3Cruiser *obj);
 
 #endif /* S3_H */
