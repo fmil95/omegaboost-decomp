@@ -795,7 +795,96 @@ void func_801256EC(void *arg0, Vec3 *pos) {
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80125C88);
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 131 instructions are in another order or use other registers */
+static __inline__ s32 isStalkerNear(S3Stalker *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ void rewindAnim(ModelAnim *anim) {
+    if (anim->frame > anim->start) {
+        anim->frame -= anim->model->stride;
+    }
+}
+
+void func_80126720(S3Stalker *obj) {
+    Vec3 angle;
+    Vec3 dir;
+    Trail *trail;
+    Vec3 *start;
+    s32 i;
+    Motion *motion;
+
+    switch (obj->step) {
+    case 0:
+        i = 0;
+        trail = &obj->trails[0];
+        start = &obj->muzzles[0];
+        if (i < obj->trails[0].count << obj->trails[0].shift) {
+            do {
+                Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
+
+                p->x = start->x;
+                p->y = start->y;
+                p->z = start->z;
+                i++;
+            } while (i < trail->count << trail->shift);
+        }
+        i = 0;
+        trail = &obj->trails[1];
+        start = &obj->muzzles[1];
+        if (i < obj->trails[1].count << obj->trails[1].shift) {
+            do {
+                Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
+
+                p->x = start->x;
+                p->y = start->y;
+                p->z = start->z;
+                i++;
+            } while (i < trail->count << trail->shift);
+        }
+        obj->timer = 0x78;
+        obj->step++;
+    case 1:
+        obj->timer--;
+        if (isStalkerNear(obj, 0x6000) && obj->timer < 0) {
+            obj->mode = 1;
+            obj->step = 0;
+        }
+        break;
+    }
+    rewindAnim(&obj->anim);
+    motion = &obj->motion;
+    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 8);
+    obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 8);
+    obj->spin.accel.z = -obj->spin.accel.y >> 2;
+    func_8007897C(&dir, 0x471C7, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    obj->motion.speed.x += obj->motion.accel.x;
+    obj->motion.speed.y += obj->motion.accel.y;
+    obj->motion.speed.z += obj->motion.accel.z;
+    applyDrag(motion, 0xA3);
+    updateSpin(&obj->spin, 0x51);
+}
+#else
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80126720);
+#endif
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80126D14);
 
