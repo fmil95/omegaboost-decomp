@@ -55,7 +55,6 @@ extern Dirs D_8012035C;
 extern u8 D_80122124[][2];
 extern s32 D_80122154;
 void func_80121C4C(void);
-void func_80121D94(u8 *text, Rect *rect);
 void func_80121ED4(u16 *out, u8 *bits, u32 range, s32 rows);
 void func_80121F48(void);
 /* a command of the CD drive */
@@ -75,5 +74,6 @@ extern u8 D_80122114[];
 extern u8 D_8012211C[];
 s32 func_80121A20(s32 index);
 s32 func_80121874(s32 minute, s32 second, s32 frame);
+void func_80121D94(u8 *text, Rect *rect);
 
 #endif /* CDCHECK_H */

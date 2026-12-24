@@ -114,7 +114,42 @@ void func_80121C4C(void) {
     exit();
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the original keeps one more value in a register and reads the character again */
+/* writes a text that mixes Shift-JIS characters and new lines straight to the screen */
+void func_80121D94(u8 *text, Rect *rect) {
+    u16 pixels[256];
+    u8 *end = text + strlen(text);
+    s32 left = rect->x;
+    u8 *glyph;
+    s32 range;
+    s32 rows;
+
+    while (text < end) {
+        if (*text == '\n') {
+            rect->x = left;
+            rect->y += rect->h + 3;
+        } else {
+            if (*text & 0x80) {
+                u32 high = *text++;
+
+                range = 7; /* from bit 7 down to bit 0 */
+                rows = 30;
+                glyph = (u8 *) Krom2RawAdd((high << 8) | *text);
+            }
+            DrawSync(0);
+            func_80121ED4(pixels, glyph, range, rows);
+            LoadImage(rect, pixels);
+            rect->x++; /* again, one pixel to the right, to make it bold */
+            LoadImage(rect, pixels);
+            rect->x += rect->w;
+        }
+        text++;
+    }
+}
+#else
 INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121D94);
+#endif
 
 /* turns the bits of a character, one byte per row, into pixels */
 void func_80121ED4(u16 *out, u8 *bits, u32 range, s32 rows) {
