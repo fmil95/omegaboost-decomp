@@ -704,7 +704,6 @@ typedef struct {
     /* 0xD8 */ s32 life;
 } S4Drone;
 void func_80124DC0(S4Drone *obj);
-void func_80125278();
 typedef struct {
     /* 0x00 */ u8 *frames;
     /* 0x04 */ s32 count;
@@ -865,5 +864,17 @@ void func_8012C40C(S4Worm *obj);
 void func_8012DA5C(S4Diver *obj);
 void func_8012EF18(S4Diver *obj);
 void func_8012F818(S4Diver *obj);
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ Glow glow;
+    /* 0x64 */ Lock lock;
+    /* 0xA4 */ u8 padA4[0x10];
+    /* 0xB4 */ u8 node[0x18];
+    /* 0xCC */ s32 mode;
+    /* 0xD0 */ s32 step;
+} S4Bomb;
+void func_80125278(S4Bomb *obj);
+void func_80125278(S4Bomb *obj);
 
 #endif /* S4_H */

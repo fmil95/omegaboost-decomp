@@ -820,7 +820,74 @@ void func_80124DC0(S4Drone *obj) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 4 instructions are in another order or use other registers */
+static __inline__ void unlockBomb(S4Bomb *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= damage;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+static __inline__ void explodeB(S4Bomb *obj) {
+    s32 i;
+
+    func_8013097C(obj, &obj->motion.pos);
+    for (i = 15; i >= 0; i--) {
+        func_80131510(obj, &obj->motion.pos);
+    }
+}
+
+void func_80125278(S4Bomb *obj) {
+    s32 i;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+    case 1:
+        if (D_800A7C34 != 0) {
+            obj->motion.accel.y += -0x13E93;
+        } else {
+            obj->motion.accel.y += -0xB60B;
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            Vec3 target;
+
+            func_8007897C(&target, 0x1000, D_8009C064->unk8C, D_8009C064->unk90);
+            target.x += D_8009C064->unk34;
+            target.y += D_8009C064->unk38;
+            target.z += D_8009C064->unk3C;
+            if (D_800A7C34 != 0) {
+                obj->motion.accel.x += getPull(target.x, obj->motion.pos.x, 0x28);
+                obj->motion.accel.z += getPull(target.z, obj->motion.pos.z, 0x28);
+            } else {
+                obj->motion.accel.x += getPull(target.x, obj->motion.pos.x, 0x14);
+                obj->motion.accel.z += getPull(target.z, obj->motion.pos.z, 0x14);
+            }
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            obj->spin.accel.y += 0x28744E;
+        }
+        if (obj->motion.pos.y < -0x7F) {
+            explodeB(obj);
+            unlockBomb(obj);
+            func_8003B7D8(obj->node);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    updateMotion(&obj->motion, 0x28);
+    updateSpin(&obj->spin, 0x28);
+}
+#else
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80125278);
+#endif
 
 static __inline__ void placeAtPlayer(Matrix *m, s32 scale, Obj7F4 *player) {
     ((s32 *) m)[0] = scale;
