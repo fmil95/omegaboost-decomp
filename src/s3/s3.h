@@ -475,7 +475,6 @@ void func_80128E60(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80128F74(S3Obj_80128F74 *arg0);
 void func_80129094(S3Obj_80128F74 *arg0);
 void func_8012912C(void *arg0, Vec3 *arg1);
-extern void func_8012935C();
 void func_8012AF38(void *arg0);
 void func_8012B2C0(S3Body_8012B2C0 *arg0);
 void func_8012B6B4(S3Body_8012B6B4 *arg0);
@@ -727,5 +726,21 @@ typedef struct {
 extern StarColors D_80121EEC;
 void func_80123254(Missile *obj);
 void func_8012832C(Missile *obj);
+typedef struct {
+    /* 0x000 */ ModelAnim anim;
+    /* 0x010 */ Motion motion;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ Matrix matrix;
+    /* 0x078 */ Vec3 points[3];
+    /* 0x09C */ Glow glow;
+    /* 0x0B8 */ Lock locks[3];
+    /* 0x178 */ u8 node[0x10];
+    /* 0x188 */ s32 health;
+    /* 0x18C */ s32 mode;
+    /* 0x190 */ s32 step;
+} S3Lancer;
+void func_8012935C(S3Lancer *obj);
+extern u8 D_80120D1C[];
+void func_8012A34C();
 
 #endif /* S3_H */

@@ -1202,7 +1202,163 @@ void func_8012912C(void *arg0, Vec3 *arg1) {
 
 
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012935C);
+static __inline__ void unlock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0) {
+            if (--lock->unk28 < 0) {
+                ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
+                lock->unk24 = 0;
+                lock->unk2C = 0;
+            }
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void addLockBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ SoundState *getSound(void) {
+    return &D_800A7C20;
+}
+
+static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playBoltSound(getSound(), dir, kind, id);
+}
+
+static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base) {
+    playBoltSoundAt(pos, kind, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+void func_8012935C(S3Lancer *obj) {
+    s32 i;
+    Vec3 *point;
+    Glow *box;
+    Obj20 *list;
+
+    if (obj->health > 0) {
+        Glow *glow = &obj->glow;
+
+        if ((u8) obj->glow.unk1 == 2) {
+            func_800735E0(obj, obj->glow.unk8, (s32) D_80017058);
+            playSoundCycleB(glow->unk8, 1, 4);
+            obj->health -= obj->glow.unk6;
+            if (obj->health <= 0) {
+                for (i = 0; i < 3; i++) {
+                    Lock *part = (Lock *) (i * 0x40 + (u8 *) obj + 0xB8);
+
+                    if (obj->locks[i].unk30 > 0) {
+                        addLockBonus(part);
+                    }
+                }
+            }
+        }
+        for (i = 0; i < 3; i++) {
+            switch (obj->locks[i].unk1) {
+                case 7:
+                case 8:
+                    playBoltSoundCycle(&obj->points[i], 2, 3);
+                    func_80064F04((s32) obj, &obj->points[i], (s32) D_8001567C, 0x1A);
+                    obj->health -= obj->locks[i].damage;
+                    break;
+            }
+        }
+        if (obj->health <= 0) {
+            obj->mode = 3;
+            obj->step = 0;
+            countKill();
+            D_8009C048.unk0 += 0x258;
+            for (i = 0; i < 3; i++) {
+                unlock(&obj->locks[i]);
+            }
+            if (isLinked(obj->node)) {
+                func_8003B7D8(obj->node);
+            }
+        }
+    }
+    switch (obj->mode) {
+        case 0:
+            func_80129918(obj);
+            break;
+        case 1:
+            func_80129DB0(obj);
+            break;
+        case 2:
+            func_8012A34C(obj);
+            if (TASK(obj)->update == 0) {
+                return;
+            }
+            break;
+        case 3:
+            func_8012A8B4(obj);
+            if (TASK(obj)->update == 0) {
+                return;
+            }
+            break;
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    obj->matrix.t[0] = obj->motion.pos.x;
+    obj->matrix.t[1] = obj->motion.pos.y;
+    obj->matrix.t[2] = obj->motion.pos.z;
+    point = &obj->anim.frame[3];
+    applyMatrix(&obj->points[0], point, &obj->matrix);
+    point = &obj->anim.frame[4];
+    transformPoint(&obj->points[1], point);
+    transformPoint(&obj->points[2], D_80120D1C);
+    if (obj->health > 0) {
+        box = &obj->glow;
+        obj->glow.unk1 = 0;
+        if (!((u8) obj->glow.unk2 & 2)) {
+            list = &D_800A7EF8;
+            obj->glow.unkC = list->unkC;
+            list->unkC = (s32) box;
+        }
+        for (i = 0; i < 3; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
 
 static __inline__ s32 isChaserNear(S3Chaser *obj, s32 range) {
     s32 d;
