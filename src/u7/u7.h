@@ -790,7 +790,6 @@ s32 func_80122210(s32 arg0);
 void func_80122A68(U7Obj_80122A68 *arg0);
 void func_80122A94(U7Obj_80122A94 *arg0);
 void func_80122AB8(void *arg0, Vec3 *arg1, Vec3 *arg2);
-void func_80122BFC(void *arg0);
 void func_80122D78(s32 arg0);
 void *func_80122DC0(void *arg0);
 U7Boss *func_80123B80(void);
@@ -1120,5 +1119,14 @@ void func_8012C8BC(U7Beams *obj);
 extern u8 D_80121AA0[];
 extern u8 D_80121AAC[];
 void func_80026EC8();
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Vec3 last;
+    /* 0x30 */ Glow glow;
+    /* 0x4C */ s32 life;
+    /* 0x50 */ s32 hit;
+    /* 0x54 */ s32 fresh;
+} U7Bullet; /* size 0x58 */
+void func_80122BFC(U7Bullet *obj);
 
 #endif /* U7_H */

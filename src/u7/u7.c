@@ -352,7 +352,64 @@ void func_80122AB8(void *arg0, Vec3 *arg1, Vec3 *arg2) {
 
 
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80122BFC);
+static __inline__ void moveBullet(Motion *m) {
+    m->speed.x += m->accel.x;
+    m->speed.y += m->accel.y;
+    m->speed.z += m->accel.z;
+    m->pos.x += m->speed.x >> 12;
+    m->pos.y += m->speed.y >> 12;
+    m->pos.z += m->speed.z >> 12;
+    m->accel.x = 0;
+    m->accel.y = 0;
+    m->accel.z = 0;
+}
+
+static __inline__ void linkBulletGlow(U7Bullet *obj) {
+    Glow *glow = &obj->glow;
+
+    if (obj->hit == 0) {
+        obj->glow.unk1 = 0;
+        if (!(obj->glow.unk2 & 2)) {
+            Obj20 *list = &D_800A7EF8;
+
+            obj->glow.unkC = list->unk10;
+            list->unk10 = (s32) glow;
+        }
+    }
+}
+
+void func_80122BFC(U7Bullet *obj) {
+    if (obj->hit == 0 && obj->glow.unk1 == 1) {
+        TASK(obj)->update = 0;
+        return;
+    }
+    if (obj->motion.pos.y < 0) {
+        TASK(obj)->update = 0;
+        return;
+    }
+    obj->last.x = obj->motion.pos.x;
+    obj->last.y = obj->motion.pos.y;
+    obj->last.z = obj->motion.pos.z;
+    if (obj->fresh) {
+        s32 scroll = D_8009C030->unk4C;
+
+        obj->motion.pos.z -= scroll;
+        obj->fresh = 0;
+    } else {
+        obj->last.z += D_8009C030->unk4C;
+    }
+    moveBullet(&obj->motion);
+    {
+        s32 scroll = D_8009C030->unk4C;
+
+        obj->motion.pos.z += scroll;
+    }
+    if (--obj->life < 0) {
+        TASK(obj)->update = 0;
+        return;
+    }
+    linkBulletGlow(obj);
+}
 
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80122D78);
 
