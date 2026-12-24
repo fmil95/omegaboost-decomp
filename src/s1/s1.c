@@ -355,6 +355,31 @@ void func_80123438(void *arg0, Vec3 *target, s32 index) {
     obj->unk98C = 0;
 }
 
+static __inline__ s16 playDirFrom(SoundState *snd, s32 id, s16 arg, s32 pitch, s32 yaw) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, id, arg, (s16) pitch, (s16) yaw, 0x1000);
+}
+
+static __inline__ s16 playHitAt(void *pos, s32 id, s16 arg) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playDirFrom(getSound(), id, arg, dir & 0xFFFF, dir >> 0x10);
+}
+
+static __inline__ void playHitCycle(void *pos, s32 id, s32 base) {
+    playHitAt(pos, id, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ void playGlowHit(Glow *glow) {
+    playHitCycle((void *) glow->unk8, 1, 4);
+}
+
 static __inline__ void linkLock(Lock *lock) {
     Obj20 *list = &D_800A7EF8;
 
@@ -670,31 +695,6 @@ static __inline__ s32 isBossNear(S1Boss *obj, Obj7F4 *player, s32 range) {
     }
     d = obj->motion.pos.z - player->unk3C;
     return abs(d) <= range;
-}
-
-static __inline__ s16 playDirFrom(SoundState *snd, s32 id, s16 arg, s32 pitch, s32 yaw) {
-    if (snd->disabled != 0) {
-        return -1;
-    }
-    return func_8008B978(snd->bankB, id, arg, (s16) pitch, (s16) yaw, 0x1000);
-}
-
-static __inline__ s16 playHitAt(void *pos, s32 id, s16 arg) {
-    u32 dir;
-
-    func_80028400(pos, &dir);
-    return playDirFrom(getSound(), id, arg, dir & 0xFFFF, dir >> 0x10);
-}
-
-static __inline__ void playHitCycle(void *pos, s32 id, s32 base) {
-    playHitAt(pos, id, D_8009C018 + base);
-    if (++D_8009C018 >= 3) {
-        D_8009C018 = 0;
-    }
-}
-
-static __inline__ void playGlowHit(Glow *glow) {
-    playHitCycle((void *) glow->unk8, 1, 4);
 }
 
 void func_80125324(S1Boss *obj) {
