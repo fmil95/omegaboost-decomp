@@ -519,19 +519,19 @@ s32 func_80128A2C(void *arg0) {
     func_80072A3C(&obj->unk22C);
     func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x2000);
     obj->health = 0xFA0;
-    obj->unk244[0] = 0;
-    obj->unk244[1] = 0;
-    obj->unk244[2] = 0;
-    obj->unk244[3] = 0;
-    obj->unk244[4] = 0;
-    obj->unk244[5] = 0;
-    obj->unk244[6] = 0;
-    obj->unk244[7] = 0;
-    obj->unk244[8] = 0;
-    obj->unk244[9] = 0;
-    obj->unk244[10] = 0;
-    obj->unk32C = 0;
-    obj->unk330 = 0;
+    obj->unk244 = 0;
+    obj->unk248 = 0;
+    obj->unk24C = 0;
+    obj->unk250 = 0;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
+    obj->unk260 = 0;
+    obj->hitDelay = 0;
+    obj->cooldown = 0;
+    obj->unk26C = 0;
+    obj->animTimer = 0;
+    obj->turretTimer = 0;
     obj->unk334 = 1;
     obj->angle = 0;
     D_80132CFC = 0;
@@ -641,7 +641,279 @@ void func_801292CC(S2Body_801292CC *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012987C);
+static __inline__ SoundState *getSound(void) {
+    return &D_800A7C20;
+}
+
+static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playBoltSound(getSound(), dir, kind, id);
+}
+
+static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base) {
+    playBoltSoundAt(pos, kind, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ s16 playMonoFrom(SoundState *snd, s32 id, s32 arg) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, id, arg);
+}
+
+static __inline__ void hurtPlayer(s32 time) {
+    Obj7F4 *player = D_8009C064;
+
+    if (player->unk18C <= 0) {
+        playMonoFrom(getSound(), 4, 0xC);
+        player->unk18C = 0x1E;
+    }
+    player->unk13C = time;
+}
+
+static __inline__ s16 sineAt(u32 index) {
+    return (*(s16 **) 0x1F80039C)[index];
+}
+
+static __inline__ void setGauge(s32 v) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void unlock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0 && --lock->unk28 < 0) {
+            ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
+            lock->unk24 = 0;
+            lock->unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void linkTankGlow(S2Tank *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void addTankBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void rewardHits(Lock *lock, s32 hits) {
+    if (hits > 0) {
+        addTankBonus(lock);
+    }
+}
+
+static __inline__ s32 randomJolt(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x653 - 0x329161F;
+}
+
+static __inline__ void playBody(S2Tank *obj) {
+    if (obj->anim.frame < obj->anim.end - obj->anim.model->stride) {
+        obj->anim.frame += obj->anim.model->stride;
+    }
+}
+
+static __inline__ void playTurret(S2Tank *obj) {
+    if (obj->turretAnim.frame < obj->turretAnim.end - obj->turretAnim.model->stride) {
+        obj->turretAnim.frame += obj->turretAnim.model->stride;
+    }
+}
+
+void func_8012987C(S2Tank *obj) {
+    Vec3 angle;
+    Vec3 push;
+    s32 i;
+    Vec3 *vertex;
+    s32 sine;
+    s32 cosine;
+    u32 index;
+
+    if (obj->health > 0) {
+        if (obj->hitDelay <= 0) {
+            switch ((u8) obj->glow.unk1) {
+            case 2:
+                func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
+                playSoundCycleB(&obj->motion.pos, 1, 4);
+                if (obj->health > 0) {
+                    obj->health -= obj->glow.unk6;
+                    setGauge(obj->health);
+                } else {
+                    for (i = 0; i < 5; i++) {
+                        rewardHits(&obj->locks[i], obj->locks[i].unk30);
+                    }
+                }
+                break;
+            case 1:
+                hurtPlayer(0x1E);
+                obj->hitDelay = 0xF;
+                func_8005C0A4(obj, &obj->motion.pos, D_80015208);
+                playSoundAt(&obj->motion.pos, 2, 6);
+                index = nextRandom() >> 0x13;
+                cosine = sineAt(index + 0x800) * 0x7E6B;
+                sine = sineAt(index) * 0x7E6B;
+                D_8009C064->unk104 += cosine;
+                D_8009C064->unk108 += sine;
+                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+                func_8007897C(&push, 0x8E38E, angle.x, angle.y);
+                D_8009C064->accel.x += push.x;
+                D_8009C064->accel.y += push.y;
+                D_8009C064->accel.z += push.z;
+                break;
+            }
+        }
+        for (i = 0; i < 5; i++) {
+            switch ((u8) obj->locks[i].unk1) {
+            case 7:
+            case 8:
+                playBoltSoundCycle(obj->locks[i].pos, 2, 3);
+                func_80064F04((s32) obj, obj->locks[i].pos, (s32) D_8001567C, 0x1A);
+                func_8005C0A4(obj, obj->locks[i].pos, D_80122C24);
+                if (obj->health > 0) {
+                    obj->health -= obj->locks[i].damage;
+                    setGauge(obj->health);
+                }
+                angle.x = randomJolt();
+                angle.y = randomJolt();
+                angle.z = randomJolt();
+                obj->spin.accel.x += angle.x;
+                obj->spin.accel.y += angle.y;
+                obj->spin.accel.z += angle.z;
+                break;
+            }
+        }
+        if (obj->health <= 0) {
+            obj->mode = 1;
+            obj->step = 0;
+            for (i = 0; i < 5; i++) {
+                unlock(&obj->locks[i]);
+            }
+            D_8009C064->unk1A0 = 1;
+            countKill();
+            D_8009C048.unk0 += 0x2710;
+            if (D_8009C054 != NULL) {
+                D_8009C054->unk20 = 2;
+                D_8009C054->unk0 = 0;
+            }
+        }
+    }
+    if (obj->hitDelay > 0) {
+        obj->hitDelay--;
+    }
+    switch (obj->mode) {
+    case 0:
+        func_8012A380(obj);
+        break;
+    case 1:
+        func_8012B1A0(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    if (obj->cooldown > 0) {
+        obj->cooldown--;
+    }
+    if (obj->animTimer > 0) {
+        playBody(obj);
+        obj->animTimer--;
+    }
+    if (obj->turretTimer > 0) {
+        playTurret(obj);
+        obj->turretTimer--;
+    }
+    angle.x = obj->spin.pos.x;
+    angle.y = obj->spin.pos.y;
+    angle.z = obj->spin.pos.z;
+    angle.x += obj->pitch.value;
+    func_80078014(&obj->matrix, &angle);
+    placeTank(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    gte_SetRotMatrix(&obj->matrix);
+    gte_SetTransMatrix(&obj->matrix);
+    vertex = &obj->anim.frame[6];
+    transformPoint(&obj->points[0], vertex);
+    vertex = &obj->anim.frame[7];
+    transformPoint(&obj->points[1], vertex);
+    vertex = &obj->turretAnim.frame[0];
+    transformPoint(&obj->points[2], vertex);
+    vertex = &obj->turretAnim.frame[1];
+    transformPoint(&obj->points[3], vertex);
+    if (obj->health > 0) {
+        if (obj->hitDelay <= 0) {
+            linkTankGlow(obj);
+        }
+        for (i = 0; i < 5; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012A380);
 
