@@ -2093,7 +2093,102 @@ INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80129748);
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012B5E0);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012B9E4);
+static __inline__ s32 fadeTo(s32 target, s32 value, s32 factor) {
+    s32 pull = target - value;
+
+    pull *= factor;
+    return pull;
+}
+
+static __inline__ void steadyShip(S10Warship *obj) {
+    obj->motion.accel.x += pullBack(obj->motion.pos.x, 0x28);
+    obj->motion.accel.y += pullBack(obj->motion.pos.y, 0x28);
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x28);
+    obj->spin.accel.y += getTurn(0, obj->spin.pos.y, 0x28);
+}
+
+static __inline__ void moveShip(S10Warship *obj) {
+    updateMotion(&obj->motion, 0x199);
+    {
+        s32 scroll = D_8009C030->unk4C;
+
+        obj->motion.pos.z += scroll;
+    }
+    updateSpin(&obj->spin, 0x199);
+}
+
+static __inline__ s32 randomTurn(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 45) >> 14) - 0x5A;
+}
+
+static __inline__ s32 randomRest(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 15) >> 15) - 0x3C;
+}
+
+static __inline__ s32 randomPush(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 15) >> 15) + 0x1E;
+}
+
+void func_8012B9E4(S10Warship *obj) {
+    Vec3 push;
+    Vec3 *target;
+
+    if (obj->step == 0) {
+        obj->step = 1;
+        obj->unk464 = 0;
+        obj->unk468 = 0;
+        obj->unk46C = 0;
+    }
+    if (obj->unk464 > 0) {
+        obj->spin.accel.x += 0x28744E;
+        obj->unk464--;
+    } else if (obj->unk464 < 0) {
+        obj->spin.accel.x -= 0x28744E;
+        obj->unk464++;
+    } else if (((nextRandom() >> 0x10) & 0x3F) == 0) {
+        obj->unk464 = randomTurn();
+    }
+    if (obj->unk468 > 0) {
+        obj->spin.accel.y += 0x28744E;
+        obj->unk468--;
+    } else if (obj->unk468 < 0) {
+        obj->spin.accel.y -= 0x28744E;
+        obj->unk468++;
+    } else if (((nextRandom() >> 0x10) & 0x3F) == 0) {
+        obj->unk468 = randomTurn();
+    }
+    if (D_800A7C34 != 0) {
+        if (obj->unk46C > 0) {
+            obj->unk46C--;
+            if (obj->unk46C <= 0) {
+                obj->unk46C = randomRest();
+            }
+        } else {
+            obj->motion.accel.z -= 0x471C7;
+            obj->unk46C++;
+            if (obj->unk46C > 0) {
+                obj->unk46C = randomPush();
+            }
+        }
+    }
+    func_8007897C(&push, 0xE38E, obj->spin.pos.x, obj->spin.pos.y);
+    push.z = 0;
+    obj->motion.accel.x += push.x;
+    obj->motion.accel.y += push.y;
+    obj->motion.accel.z += push.z;
+    if (obj->partsLeft < 5) {
+        obj->mode = 2;
+        obj->step = 0;
+    }
+    target = (Vec3 *) &D_8009C064->unk34;
+    if (obj->motion.pos.z < D_8009C064->unk3C + obj->unk470) {
+        obj->motion.accel.z += fadeTo(target->z + obj->unk470, obj->motion.pos.z, 0x14);
+    } else {
+        obj->motion.accel.z += fadeTo(target->z + obj->unk470, obj->motion.pos.z, 0x20);
+    }
+    steadyShip(obj);
+    moveShip(obj);
+}
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012C110);
 
@@ -3637,13 +3732,6 @@ static __inline__ void pullCore(S10Core *obj, s32 offset) {
     s32 depth = D_8009C064->unk3C + offset;
 
     obj->motion.accel.z += (depth - obj->motion.pos.z) * 4;
-}
-
-static __inline__ s32 fadeTo(s32 target, s32 value, s32 factor) {
-    s32 pull = target - value;
-
-    pull *= factor;
-    return pull;
 }
 
 void func_80137F28(S10Core *obj) {
