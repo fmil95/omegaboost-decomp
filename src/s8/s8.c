@@ -1475,9 +1475,9 @@ static __inline__ void placeWork(S8Tank *obj) {
     Matrix *m = WORK_MATRIX;
 
     resetWorkRotation();
-    m->t[0] = obj->pos.x;
-    m->t[1] = obj->pos.y;
-    m->t[2] = obj->pos.z;
+    m->t[0] = obj->motion.pos.x;
+    m->t[1] = obj->motion.pos.y;
+    m->t[2] = obj->motion.pos.z;
 }
 
 /* the more damage, the more often it gives off sparks */
@@ -1504,7 +1504,7 @@ void func_8012B374(S8Tank *obj) {
     if (hasSparks(obj->health)) {
         randomAngle(&angle);
         placeWork(obj);
-        pos = &obj->pos;
+        pos = &obj->motion.pos;
         func_80078014(WORK_ROTATION, &angle);
         func_80077CE0(WORK_MATRIX, WORK_ROTATION);
         applyMatrix(&points[0], D_801226E8, WORK_MATRIX);
@@ -1564,7 +1564,87 @@ INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012BB7C);
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012C6F8);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012DB34);
+static __inline__ s32 randomShake(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x7E7 - 0x3F35BA7;
+}
+
+static __inline__ void moveTilt(S8Tank *obj, s32 factor) {
+    obj->tilt.vel += obj->tilt.accel;
+    obj->tilt.vel -= scaleFixed(obj->tilt.vel, factor);
+    obj->tilt.pos += obj->tilt.vel;
+    obj->tilt.accel = 0;
+}
+
+static __inline__ void spinTank(S8Tank *obj, s32 factor) {
+    Vec3 drag;
+
+    obj->spin.speed.x += obj->spin.accel.x;
+    obj->spin.speed.y += obj->spin.accel.y;
+    obj->spin.speed.z += obj->spin.accel.z;
+    drag.x = scaleFixed(obj->spin.speed.x, factor);
+    drag.y = scaleFixed(obj->spin.speed.y, factor);
+    drag.z = scaleFixed(obj->spin.speed.z, factor);
+    obj->spin.speed.x -= drag.x;
+    obj->spin.speed.y -= drag.y;
+    obj->spin.speed.z -= drag.z;
+    obj->spin.pos.x += obj->spin.speed.x;
+    obj->spin.pos.y += obj->spin.speed.y;
+    obj->spin.pos.z += obj->spin.speed.z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+}
+
+void func_8012DB34(S8Tank *obj) {
+    Vec3 spot;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x1E;
+        obj->step = 1;
+        if (obj->anims[0].start == (Vec3 *) (D_8009C03C + 0x208FC)) {
+            func_80067358(obj, (s32) (D_8009C03C + 0x203D4), 0xB);
+            obj->unk368 = 0xB;
+        }
+    case 1:
+        if (--obj->timer < 0) {
+            obj->timer = 0x78;
+            obj->step++;
+        }
+        break;
+    case 2:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            Vec3 shake;
+
+            spot.x = (nextRandom() >> 0x16) - 0x200;
+            spot.y = (nextRandom() >> 0x16) - 0x200;
+            spot.z = (nextRandom() >> 0x16) - 0x200;
+            spot.x += obj->motion.pos.x;
+            spot.y += obj->motion.pos.y;
+            spot.z += obj->motion.pos.z;
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            func_80064F04((s32) obj, &spot, (s32) D_80016174, 0x1A);
+            shake.x = randomShake();
+            shake.y = randomShake();
+            shake.z = randomShake();
+            obj->spin.accel.x += shake.x;
+            obj->spin.accel.y += shake.y;
+            obj->spin.accel.z += shake.z;
+        }
+        if (--obj->timer < 0) {
+            obj->mode = 2;
+            obj->glow.strength = 0x50;
+            obj->step = 0;
+        }
+        break;
+    }
+    obj->tilt.accel += getTurn(0, obj->tilt.pos, 0x199);
+    moveTilt(obj, 0x4CC);
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x28);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
+    updateMotion(&obj->motion, 0xCC);
+    spinTank(obj, 0x4CC);
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012E230);
 

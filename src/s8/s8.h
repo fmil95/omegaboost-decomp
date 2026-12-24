@@ -795,10 +795,21 @@ void func_80134138(S8Lander *obj);
 extern SVec4 D_80122E00;
 extern SVec4 D_80122E08;
 typedef struct {
-    /* 0x000 */ u8 pad0[0x38];
-    /* 0x038 */ Vec3 pos;
-    /* 0x044 */ u8 pad44[0x23C];
+    /* 0x000 */ ModelAnim anims[2];
+    /* 0x020 */ Motion motion;
+    /* 0x044 */ Motion spin;
+    /* 0x068 */ S8Pitch tilt;
+    /* 0x074 */ Matrix matrix;
+    /* 0x094 */ Glow glow;
+    /* 0x0B0 */ Lock locks[5];
+    /* 0x1F0 */ u8 pad1F0[0x90];
     /* 0x280 */ s32 health;
+    /* 0x284 */ u8 pad284[0x10];
+    /* 0x294 */ s32 mode;
+    /* 0x298 */ s32 step;
+    /* 0x29C */ s32 timer;
+    /* 0x2A0 */ u8 pad2A0[0xC8];
+    /* 0x368 */ s32 unk368;
 } S8Tank;
 void func_8012B374(S8Tank *obj);
 extern u8 D_801226E8[];
@@ -866,5 +877,6 @@ void func_80079E34();
 void func_80131EFC(S8Carrier *obj);
 void func_80133AA4(S8Turret *obj);
 void func_80134D44();
+void func_8012DB34(S8Tank *obj);
 
 #endif /* S8_H */
