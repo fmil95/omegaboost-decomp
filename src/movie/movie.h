@@ -219,7 +219,6 @@ void func_80120310(void);
 void func_80120390(void);
 void func_80120410(void);
 void func_80120490(void);
-void func_80120510(void *arg0, void (*arg1)(), s32 arg2, s32 arg3);
 void func_80121500(void);
 void func_801217F0(MovieObj_80120190 *arg0, s32 arg1, s32 arg2);
 void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -317,5 +316,9 @@ s32 func_80120A8C(MovieInfo *movie);
 void func_8008ABBC();
 void func_801224A4();
 void func_801225C0();
+extern RECT D_80120124; /* all of the video memory */
+s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movie), s32 arg2, s32 arg3);
+void func_801213D0();
+void func_80122920();
 
 #endif /* MOVIE_H */

@@ -99,8 +99,6 @@ void func_80120490(void) {
     func_801217F0(&D_80122D94, 0, 0);
 }
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_80120510);
-
 static __inline__ void swapFrameBuffers(void) {
     FrameBuffer *frame;
     u8 *current;
@@ -167,9 +165,102 @@ static __inline__ void showFrame(void) {
     frame = (FrameBuffer *) D_8009C058;
     PutDispEnv(&frame->disp);
     PutDrawEnv(&frame->draw);
+    drawFrame(frame);
 }
 
 #define PRESSED(pad, mask) ((((pad).buttons[0] << 8) | (pad).buttons[1]) & (mask))
+
+/* plays a movie; returns whether it was shown to the end */
+s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movie), s32 arg2, s32 arg3) {
+    DslFILE file;
+    DslLOC pos;
+    DslATV volume;
+    s16 status;
+    s16 sector;
+    s32 backloc;
+    s32 isTrueColor = movie->mode & 1;
+    s32 height = movie->height;
+    s32 x = movie->x;
+    s32 y = movie->y;
+
+    SetDispMask(0);
+    if (DsSearchFile(&file, movie->name) == 0) {
+        PadStop();
+        ResetGraph(3);
+        StopCallback();
+        return 0;
+    }
+    func_8012287C(arg2, arg3);
+    func_80121820(&D_80125048, x, y, x, y + height, isTrueColor);
+    if (isTrueColor) {
+        func_80121934(&file, func_801213D0, movie);
+    } else {
+        func_80121934(&file, func_80121500, movie);
+    }
+    while (getFrame(&D_80125048, movie) == -1) {
+        pos = file.pos;
+        func_80121B98(&pos);
+    }
+    func_8008ABBC(0x7F, 0x7F);
+    volume.val0 = 0x7F;
+    volume.val1 = 0;
+    volume.val2 = 0x7F;
+    volume.val3 = 0;
+    DsMix(&volume);
+    D_8012507C = 0;
+    ClearImage(&D_80120124, 0, 0, 0);
+    DrawSync(0);
+    VSync(0);
+    for (;;) {
+        SetGeomScreen(D_8009C084);
+        swapFrameBuffers();
+        readPads();
+        StRingStatus(&status, &sector);
+        if (movie->mode & 1) {
+            DecDCTin(D_80125048.vlcbuf[D_80125048.vlcid], 3);
+        } else {
+            DecDCTin(D_80125048.vlcbuf[D_80125048.vlcid], 2);
+        }
+        DecDCTout(D_80125048.imgbuf[D_80125048.imgid], D_80125048.slice.w * ((D_80125048.slice.h + 0xF) & ~0xF) / 2);
+        while (getFrame(&D_80125048, movie) == -1) {
+            backloc = StGetBackloc(&pos);
+            if (movie->endFrame < backloc || backloc <= 0) {
+                pos = file.pos;
+            }
+            func_80121B98(&pos);
+        }
+        func_80122928(D_80125038.frame);
+        func_80121B04(&D_80125048, 0);
+        showFrame();
+        SetDispMask(1);
+        do {
+            if (D_8012507C == 1 || (PRESSED(D_8009C590, 0x800) && !PRESSED(D_8009C5A0, 0x800))) {
+                goto done;
+            }
+        } while (0);
+    }
+done:
+    func_801219D4();
+    func_80122920();
+    if (D_8012507C != 0) {
+        return 1;
+    }
+    SetDispMask(0);
+    ClearImage(&D_80120124, 0, 0, 0);
+    DrawSync(0);
+    SetDispMask(1);
+    return 0;
+}
+
+static __inline__ void flipFrame(void) {
+    FrameBuffer *frame;
+
+    DrawSync(0);
+    VSync(0);
+    frame = (FrameBuffer *) D_8009C058;
+    PutDispEnv(&frame->disp);
+    PutDrawEnv(&frame->draw);
+}
 
 /* plays the movie behind the credits; returns whether it was shown to the end */
 s32 func_80120A8C(MovieInfo *movie) {
@@ -238,7 +329,7 @@ s32 func_80120A8C(MovieInfo *movie) {
             printf(D_80120134);
         }
         drawFrame((FrameBuffer *) D_8009C058);
-        showFrame();
+        flipFrame();
         SetDispMask(1);
         if (D_8012507C == 1) {
             break;
@@ -854,7 +945,7 @@ s32 func_801225C8(void) {
         }
         task++;
     }
-    func_80122658(D_80125084, &D_801255D4);
+    return func_80122658(D_80125084, &D_801255D4);
 }
 
 
