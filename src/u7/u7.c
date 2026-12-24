@@ -1756,102 +1756,102 @@ void func_80128260(U7PilotBody *body) {
     body->limbs[3].hand.y = 0;
     body->limbs[3].hand.z = 0;
     initLimb(&body->limbs[4], models + 0x5f10, offsets, 19);
-    body->unk3F0.x = 0;
-    body->unk3F0.y = 0;
-    body->unk3F0.z = -0x24;
-    body->unk3FC.x = 0;
-    body->unk3FC.y = 0;
-    body->unk3FC.z = 0;
-    body->unk408.x = 0;
-    body->unk408.y = 0;
-    body->unk408.z = 0;
+    body->idleTime = 0;
+    body->sway = 0;
+    body->breath = -0x24;
+    body->side = 0;
+    body->isBraking = 0;
+    body->unk404 = 0;
+    body->unk408 = 0;
+    body->unk40C = 0;
+    body->unk410 = 0;
 }
 #else
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80128260);
 #endif
 
-void func_80128764(U7Obj_80128764 *arg0) {
-    arg0->unk4 += 0xFE6B74F1;
-    arg0->unk22C += 0xF2B9D6;
-    arg0->unk244 += 0xF2B9D6;
-    arg0->unk25C += 0x01900000;
-    arg0->unk274 += 0x01900000;
-    arg0->unk7C += getTurn(0x2AAAAAAA, arg0->unk94, 0xCC);
-    arg0->unkAC += getTurn(0xD5555556, arg0->unkC4, 0xCC);
-    arg0->unkDC += getTurn(0xD5555556, arg0->unkF4, 0xCC);
-    arg0->unkB4 += getTurn(0xF8E38E39, arg0->unkCC, 0xCC);
-    arg0->unkE4 += getTurn(0x071C71C7, arg0->unkFC, 0xCC);
+void func_80128764(U7PilotBody *body) {
+    body->head.motion.accel.x += 0xFE6B74F1;
+    body->covers[0].angle.x += 0xF2B9D6;
+    body->covers[1].angle.x += 0xF2B9D6;
+    body->covers[2].angle.x += 0x01900000;
+    body->covers[3].angle.x += 0x01900000;
+    body->joints[1].motion.accel.x += getTurn(0x2AAAAAAA, body->joints[1].motion.pos.x, 0xCC);
+    body->joints[2].motion.accel.x += getTurn(0xD5555556, body->joints[2].motion.pos.x, 0xCC);
+    body->joints[3].motion.accel.x += getTurn(0xD5555556, body->joints[3].motion.pos.x, 0xCC);
+    body->joints[2].motion.accel.z += getTurn(0xF8E38E39, body->joints[2].motion.pos.z, 0xCC);
+    body->joints[3].motion.accel.z += getTurn(0x071C71C7, body->joints[3].motion.pos.z, 0xCC);
 }
 
-void func_8012887C(U7Obj_8012887C *arg0) {
-    arg0->unk8 += 0x0329161F;
-    arg0->unk110 -= 0x0329161F;
+void func_8012887C(U7PilotBody *body) {
+    body->head.motion.accel.y += 0x0329161F;
+    body->joints[4].motion.accel.y -= 0x0329161F;
     if (func_80123B80()->unk168 == 0) {
-        arg0->unk80 += getTurn(0xD5555556, arg0->unk98, 0xCC);
-        arg0->unkB0 += getTurn(0xD5555556, arg0->unkC8, 0xCC);
-        arg0->unkE0 += getTurn(0xD5555556, arg0->unkF8, 0xCC);
+        body->joints[1].motion.accel.y += getTurn(0xD5555556, body->joints[1].motion.pos.y, 0xCC);
+        body->joints[2].motion.accel.y += getTurn(0xD5555556, body->joints[2].motion.pos.y, 0xCC);
+        body->joints[3].motion.accel.y += getTurn(0xD5555556, body->joints[3].motion.pos.y, 0xCC);
     } else {
-        arg0->unk80 += 0xFE1A8C54;
-        arg0->unkAC += 0xFE1A8C54;
+        body->joints[1].motion.accel.y += 0xFE1A8C54;
+        body->joints[2].motion.accel.x += 0xFE1A8C54;
     }
-    arg0->unk22C += 0xCA4587;
+    body->covers[0].angle.x += 0xCA4587;
 }
 
-void func_80128974(U7Obj_80128974 *arg0) {
-    arg0->unk8 += 0xFCD6E9E1;
-    arg0->unk110 += 0x0329161F;
+void func_80128974(U7PilotBody *body) {
+    body->head.motion.accel.y += 0xFCD6E9E1;
+    body->joints[4].motion.accel.y += 0x0329161F;
     if (func_80123B80()->unk168 == 0) {
-        arg0->unk80 += getTurn(0x2AAAAAAA, arg0->unk98, 0xCC);
-        arg0->unkB0 += getTurn(0x2AAAAAAA, arg0->unkC8, 0xCC);
-        arg0->unkE0 += getTurn(0x2AAAAAAA, arg0->unkF8, 0xCC);
+        body->joints[1].motion.accel.y += getTurn(0x2AAAAAAA, body->joints[1].motion.pos.y, 0xCC);
+        body->joints[2].motion.accel.y += getTurn(0x2AAAAAAA, body->joints[2].motion.pos.y, 0xCC);
+        body->joints[3].motion.accel.y += getTurn(0x2AAAAAAA, body->joints[3].motion.pos.y, 0xCC);
     } else {
-        arg0->unk80 += 0x01E573AC;
-        arg0->unkDC -= 0x01E573AC;
+        body->joints[1].motion.accel.y += 0x01E573AC;
+        body->joints[3].motion.accel.x -= 0x01E573AC;
     }
-    arg0->unk244 += 0xCA4587;
+    body->covers[1].angle.x += 0xCA4587;
 }
 
-void func_80128A74(U7Obj_80128A74 *arg0) {
-    arg0->unk4C += 0x049C0000;
-    arg0->unkB4 += 0x640000;
-    arg0->unkE4 -= 0x640000;
-    arg0->unk25C += 0x01900000;
-    arg0->unk7C += getTurn(0x471C71C7, arg0->unk94, 0x333);
-    arg0->unk274 += 0x01900000;
-    arg0->unkAC += getTurn((arg0->unk94), arg0->unkC4, 0x199);
-    arg0->unkDC += getTurn((arg0->unk94), arg0->unkF4, 0x199);
+void func_80128A74(U7PilotBody *body) {
+    body->joints[0].motion.accel.x += 0x049C0000;
+    body->joints[2].motion.accel.z += 0x640000;
+    body->joints[3].motion.accel.z -= 0x640000;
+    body->covers[2].angle.x += 0x01900000;
+    body->joints[1].motion.accel.x += getTurn(0x471C71C7, body->joints[1].motion.pos.x, 0x333);
+    body->covers[3].angle.x += 0x01900000;
+    body->joints[2].motion.accel.x += getTurn((body->joints[1].motion.pos.x), body->joints[2].motion.pos.x, 0x199);
+    body->joints[3].motion.accel.x += getTurn((body->joints[1].motion.pos.x), body->joints[3].motion.pos.x, 0x199);
 }
 
-void func_80128B38(U7Obj_80128B38 *arg0) {
-    arg0->unk7C += 0xFED40000;
-    if (arg0->unk3FC != 0) {
-        arg0->unkAC += 0xFDD00000;
-        arg0->unkB0 += 0x01720000;
-        arg0->unkB4 += 0xFF1A0000;
-        arg0->unkDC += 0xFCC20000;
-        arg0->unkE0 += 0xFF1A0000;
-        arg0->unkE4 += 0x820000;
-        arg0->unk22C += 0xF00000;
-        arg0->unk244 += 0x03E80000;
-        arg0->unk25C += 0x02300000;
-        arg0->unk274 += 0xDC0000;
+void func_80128B38(U7PilotBody *body) {
+    body->joints[1].motion.accel.x += 0xFED40000;
+    if (body->side != 0) {
+        body->joints[2].motion.accel.x += 0xFDD00000;
+        body->joints[2].motion.accel.y += 0x01720000;
+        body->joints[2].motion.accel.z += 0xFF1A0000;
+        body->joints[3].motion.accel.x += 0xFCC20000;
+        body->joints[3].motion.accel.y += 0xFF1A0000;
+        body->joints[3].motion.accel.z += 0x820000;
+        body->covers[0].angle.x += 0xF00000;
+        body->covers[1].angle.x += 0x03E80000;
+        body->covers[2].angle.x += 0x02300000;
+        body->covers[3].angle.x += 0xDC0000;
     } else {
-        arg0->unkAC += 0xFCC20000;
-        arg0->unkB0 += 0xE60000;
-        arg0->unkB4 += 0xFF7E0000;
-        arg0->unkDC += 0xFDD00000;
-        arg0->unkE0 += 0xFE8E0000;
-        arg0->unkE4 += 0xE60000;
-        arg0->unk22C += 0x03E80000;
-        arg0->unk244 += 0xF00000;
-        arg0->unk25C += 0xDC0000;
-        arg0->unk274 += 0x02300000;
+        body->joints[2].motion.accel.x += 0xFCC20000;
+        body->joints[2].motion.accel.y += 0xE60000;
+        body->joints[2].motion.accel.z += 0xFF7E0000;
+        body->joints[3].motion.accel.x += 0xFDD00000;
+        body->joints[3].motion.accel.y += 0xFE8E0000;
+        body->joints[3].motion.accel.z += 0xE60000;
+        body->covers[0].angle.x += 0x03E80000;
+        body->covers[1].angle.x += 0xF00000;
+        body->covers[2].angle.x += 0xDC0000;
+        body->covers[3].angle.x += 0x02300000;
     }
 }
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 34 instructions are in another order or use other registers */
-void func_80128C8C(U7Joints *obj) {
+void func_80128C8C(U7PilotBody *body) {
     s32 x2, y2, z2;
     s32 x3, y3, z3;
     s32 factor = 0x199;
@@ -1859,160 +1859,160 @@ void func_80128C8C(U7Joints *obj) {
     s32 y;
     s32 z;
 
-    x2 = 0xc0000000 - obj->joints[2].angle.x;
+    x2 = 0xc0000000 - body->joints[2].motion.pos.x;
     x2 = (x2 >> 12) * factor;
-    y2 = 0x15555555 - obj->joints[2].angle.y;
+    y2 = 0x15555555 - body->joints[2].motion.pos.y;
     y2 = (y2 >> 12) * factor;
-    z2 = 0xeeeeeeef - obj->joints[2].angle.z;
+    z2 = 0xeeeeeeef - body->joints[2].motion.pos.z;
     z2 = (z2 >> 12) * factor;
-    x3 = 0xc71c71c8 - obj->joints[3].angle.x;
+    x3 = 0xc71c71c8 - body->joints[3].motion.pos.x;
     x3 = (x3 >> 12) * factor;
-    y3 = 0xd5555556 - obj->joints[3].angle.y;
+    y3 = 0xd5555556 - body->joints[3].motion.pos.y;
     y3 = (y3 >> 12) * factor;
-    z3 = 0xe38e38e - obj->joints[3].angle.z;
+    z3 = 0xe38e38e - body->joints[3].motion.pos.z;
     z3 = (z3 >> 12) * factor;
-    obj->joints[0].accel.x += 0x7800000;
-    y = obj->joints[0].accel.y + 0;
-    obj->joints[0].accel.y = y;
-    z = obj->joints[0].accel.z + 0;
-    obj->joints[0].accel.z = z;
-    obj->joints[1].accel.x += 0xFE200000;
-    y = obj->joints[1].accel.y + 0;
-    obj->joints[1].accel.y = y;
-    z = obj->joints[1].accel.z + 0;
-    obj->joints[1].accel.z = z;
-    obj->joints[3].accel.x += 0xFE700000;
-    y = obj->joints[3].accel.y + 0;
-    obj->joints[3].accel.y = y;
-    z = obj->joints[3].accel.z + 0;
-    obj->joints[3].accel.z = z;
-    obj->joints[2].accel.x += x2;
-    obj->joints[2].accel.z += z2;
-    obj->joints[2].accel.y += y2;
-    z = obj->joints[3].accel.z + z3;
-    obj->joints[3].accel.z = z;
-    y = obj->joints[3].accel.y + y3;
-    obj->joints[3].accel.y = y;
-    x = obj->joints[3].accel.x + x3;
-    obj->joints[3].accel.x = x;
-    obj->unk22C += 0x1A40000;
-    obj->unk244 += 0x3980000;
+    body->joints[0].motion.accel.x += 0x7800000;
+    y = body->joints[0].motion.accel.y + 0;
+    body->joints[0].motion.accel.y = y;
+    z = body->joints[0].motion.accel.z + 0;
+    body->joints[0].motion.accel.z = z;
+    body->joints[1].motion.accel.x += 0xFE200000;
+    y = body->joints[1].motion.accel.y + 0;
+    body->joints[1].motion.accel.y = y;
+    z = body->joints[1].motion.accel.z + 0;
+    body->joints[1].motion.accel.z = z;
+    body->joints[3].motion.accel.x += 0xFE700000;
+    y = body->joints[3].motion.accel.y + 0;
+    body->joints[3].motion.accel.y = y;
+    z = body->joints[3].motion.accel.z + 0;
+    body->joints[3].motion.accel.z = z;
+    body->joints[2].motion.accel.x += x2;
+    body->joints[2].motion.accel.z += z2;
+    body->joints[2].motion.accel.y += y2;
+    z = body->joints[3].motion.accel.z + z3;
+    body->joints[3].motion.accel.z = z;
+    y = body->joints[3].motion.accel.y + y3;
+    body->joints[3].motion.accel.y = y;
+    x = body->joints[3].motion.accel.x + x3;
+    body->joints[3].motion.accel.x = x;
+    body->covers[0].angle.x += 0x1A40000;
+    body->covers[1].angle.x += 0x3980000;
 }
 #else
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80128C8C);
 #endif
 
-void func_80128DE8(U7Obj_80128DE8 *obj) {
-    obj->unk4C += getTurn(0x471C71C7, obj->unk64, 0x666);
-    obj->unk7C += getTurn(0x471C71C7, obj->unk94, 0x666);
-    obj->unkAC += getTurn(obj->unk94, obj->unkC4, 0x333);
-    obj->unkB4 += 0xFF380000;
-    obj->unkDC += getTurn(obj->unk94, obj->unkF4, 0x333);
-    obj->unkE4 += 0xC80000;
-    obj->unk10C += getTurn(0x55555555, obj->unk124, 0x666);
-    obj->unk13C += getTurn(0x55555555, obj->unk154, 0x666);
-    obj->unk22C += 0x1400000;
-    obj->unk244 += 0x1A40000;
-    obj->unk25C += 0x2580000;
-    obj->unkDC += 0xFC180000;
-    obj->unk274 += 0x2580000;
-    obj->unk28C += getTurn(0x40000000, obj->unk2A4, 0x666);
-    obj->unk28C += 0x17700000;
-    obj->unk110 += 0x6400000;
-    obj->unk140 -= 0x6400000;
-    obj->unk170 += 0xFB500000;
-    obj->unk1A0 += 0x4B00000;
-    obj->unk1D0 += 0xFC180000;
-    obj->unk200 += 0x3E80000;
-    obj->unk1CC += 0x7D00000;
-    obj->unk1FC += 0x7D00000;
-    obj->unk290 += 0x3E80000;
-    obj->unk2D4 += 0x3840000;
-    obj->unk2D8 += 0xFCE00000;
-    obj->unk31C += 0x3840000;
-    obj->unk320 += 0x3200000;
-    obj->unk364 -= 0x3840000;
-    obj->unk368 -= 0x3200000;
-    obj->unk3AC -= 0x3840000;
-    obj->unk3B0 += 0x3200000;
-    obj->unk2DC += getTurn(0xE0000000, obj->unk2F4, 0x199);
-    obj->unk324 += getTurn(0x20000000, obj->unk33C, 0x199);
-    obj->unk36C += getTurn(0xA0000000, obj->unk384, 0x199);
-    obj->unk3B4 += getTurn(0x60000000, obj->unk3CC, 0x199);
+void func_80128DE8(U7PilotBody *body) {
+    body->joints[0].motion.accel.x += getTurn(0x471C71C7, body->joints[0].motion.pos.x, 0x666);
+    body->joints[1].motion.accel.x += getTurn(0x471C71C7, body->joints[1].motion.pos.x, 0x666);
+    body->joints[2].motion.accel.x += getTurn(body->joints[1].motion.pos.x, body->joints[2].motion.pos.x, 0x333);
+    body->joints[2].motion.accel.z += 0xFF380000;
+    body->joints[3].motion.accel.x += getTurn(body->joints[1].motion.pos.x, body->joints[3].motion.pos.x, 0x333);
+    body->joints[3].motion.accel.z += 0xC80000;
+    body->joints[4].motion.accel.x += getTurn(0x55555555, body->joints[4].motion.pos.x, 0x666);
+    body->joints[5].motion.accel.x += getTurn(0x55555555, body->joints[5].motion.pos.x, 0x666);
+    body->covers[0].angle.x += 0x1400000;
+    body->covers[1].angle.x += 0x1A40000;
+    body->covers[2].angle.x += 0x2580000;
+    body->joints[3].motion.accel.x += 0xFC180000;
+    body->covers[3].angle.x += 0x2580000;
+    body->limbs[0].motion.accel.x += getTurn(0x40000000, body->limbs[0].motion.pos.x, 0x666);
+    body->limbs[0].motion.accel.x += 0x17700000;
+    body->joints[4].motion.accel.y += 0x6400000;
+    body->joints[5].motion.accel.y -= 0x6400000;
+    body->joints[6].motion.accel.y += 0xFB500000;
+    body->joints[7].motion.accel.y += 0x4B00000;
+    body->joints[8].motion.accel.y += 0xFC180000;
+    body->joints[9].motion.accel.y += 0x3E80000;
+    body->joints[8].motion.accel.x += 0x7D00000;
+    body->joints[9].motion.accel.x += 0x7D00000;
+    body->limbs[0].motion.accel.y += 0x3E80000;
+    body->limbs[1].motion.accel.x += 0x3840000;
+    body->limbs[1].motion.accel.y += 0xFCE00000;
+    body->limbs[2].motion.accel.x += 0x3840000;
+    body->limbs[2].motion.accel.y += 0x3200000;
+    body->limbs[3].motion.accel.x -= 0x3840000;
+    body->limbs[3].motion.accel.y -= 0x3200000;
+    body->limbs[4].motion.accel.x -= 0x3840000;
+    body->limbs[4].motion.accel.y += 0x3200000;
+    body->limbs[1].motion.accel.z += getTurn(0xE0000000, body->limbs[1].motion.pos.z, 0x199);
+    body->limbs[2].motion.accel.z += getTurn(0x20000000, body->limbs[2].motion.pos.z, 0x199);
+    body->limbs[3].motion.accel.z += getTurn(0xA0000000, body->limbs[3].motion.pos.z, 0x199);
+    body->limbs[4].motion.accel.z += getTurn(0x60000000, body->limbs[4].motion.pos.z, 0x199);
 }
 
-void func_801290E4(U7Obj_801290E4 *arg0) {
-    arg0->unk50 = (s32) (arg0->unk50 + 0xFE480000);
-    arg0->unk10C = (s32) (arg0->unk10C + 0xFB3C0000);
-    arg0->unk110 = (s32) (arg0->unk110 + 0xFCB80000);
-    arg0->unk144 = (s32) (arg0->unk144 + 0xFF380000);
-    arg0->unk16C = (s32) (arg0->unk16C + 0xFEAC0000);
-    arg0->unk19C = (s32) (arg0->unk19C + 0xF00000);
-    arg0->unk1A0 = (s32) (arg0->unk1A0 + 0xFDE40000);
-    arg0->unk1CC = (s32) (arg0->unk1CC + 0xF5880000);
-    arg0->unk1D0 = (s32) (arg0->unk1D0 + 0xF1500000);
-    arg0->unk1FC = (s32) (arg0->unk1FC + 0xEEE40000);
-    arg0->unk200 = (s32) (arg0->unk200 + 0x0BE00000);
-    arg0->unk28C = (s32) (arg0->unk28C + 0xE7500000);
-    arg0->unk290 = (s32) (arg0->unk290 + 0xB40000);
+void func_801290E4(U7PilotBody *body) {
+    body->joints[0].motion.accel.y = (s32) (body->joints[0].motion.accel.y + 0xFE480000);
+    body->joints[4].motion.accel.x = (s32) (body->joints[4].motion.accel.x + 0xFB3C0000);
+    body->joints[4].motion.accel.y = (s32) (body->joints[4].motion.accel.y + 0xFCB80000);
+    body->joints[5].motion.accel.z = (s32) (body->joints[5].motion.accel.z + 0xFF380000);
+    body->joints[6].motion.accel.x = (s32) (body->joints[6].motion.accel.x + 0xFEAC0000);
+    body->joints[7].motion.accel.x = (s32) (body->joints[7].motion.accel.x + 0xF00000);
+    body->joints[7].motion.accel.y = (s32) (body->joints[7].motion.accel.y + 0xFDE40000);
+    body->joints[8].motion.accel.x = (s32) (body->joints[8].motion.accel.x + 0xF5880000);
+    body->joints[8].motion.accel.y = (s32) (body->joints[8].motion.accel.y + 0xF1500000);
+    body->joints[9].motion.accel.x = (s32) (body->joints[9].motion.accel.x + 0xEEE40000);
+    body->joints[9].motion.accel.y = (s32) (body->joints[9].motion.accel.y + 0x0BE00000);
+    body->limbs[0].motion.accel.x = (s32) (body->limbs[0].motion.accel.x + 0xE7500000);
+    body->limbs[0].motion.accel.y = (s32) (body->limbs[0].motion.accel.y + 0xB40000);
 }
 
-void func_801291B8(U7Obj_801291B8 *arg0) {
-    arg0->unk50 += 0x3E80000;
+void func_801291B8(U7PilotBody *body) {
+    body->joints[0].motion.accel.y += 0x3E80000;
     {
-        s32 x = arg0->unk10C;
-        s32 y = arg0->unk110;
-        s32 z = arg0->unk114;
-        arg0->unk10C = x + 0x44C0000;
-        arg0->unk110 = y + 0x5DC0000;
-        arg0->unk114 = z + 0x1E00000;
+        s32 x = body->joints[4].motion.accel.x;
+        s32 y = body->joints[4].motion.accel.y;
+        s32 z = body->joints[4].motion.accel.z;
+        body->joints[4].motion.accel.x = x + 0x44C0000;
+        body->joints[4].motion.accel.y = y + 0x5DC0000;
+        body->joints[4].motion.accel.z = z + 0x1E00000;
     }
     {
-        s32 x = arg0->unk13C;
-        s32 y = arg0->unk140;
-        s32 z = arg0->unk144;
-        arg0->unk13C = x + 0xF77C0000;
-        arg0->unk140 = y;
-        arg0->unk144 = z;
+        s32 x = body->joints[5].motion.accel.x;
+        s32 y = body->joints[5].motion.accel.y;
+        s32 z = body->joints[5].motion.accel.z;
+        body->joints[5].motion.accel.x = x + 0xF77C0000;
+        body->joints[5].motion.accel.y = y;
+        body->joints[5].motion.accel.z = z;
     }
     {
-        s32 x = arg0->unk16C;
-        s32 y = arg0->unk170;
-        s32 z = arg0->unk174;
-        arg0->unk16C = x;
-        arg0->unk170 = y;
-        arg0->unk174 = z + 0x35C0000;
+        s32 x = body->joints[6].motion.accel.x;
+        s32 y = body->joints[6].motion.accel.y;
+        s32 z = body->joints[6].motion.accel.z;
+        body->joints[6].motion.accel.x = x;
+        body->joints[6].motion.accel.y = y;
+        body->joints[6].motion.accel.z = z + 0x35C0000;
     }
     {
-        s32 x = arg0->unk19C;
-        s32 y = arg0->unk1A0;
-        s32 z = arg0->unk1A4;
-        arg0->unk19C = x + 0xFF100000;
-        arg0->unk1A0 = y;
-        arg0->unk1A4 = z;
+        s32 x = body->joints[7].motion.accel.x;
+        s32 y = body->joints[7].motion.accel.y;
+        s32 z = body->joints[7].motion.accel.z;
+        body->joints[7].motion.accel.x = x + 0xFF100000;
+        body->joints[7].motion.accel.y = y;
+        body->joints[7].motion.accel.z = z;
     }
     {
-        s32 x = arg0->unk1CC;
-        s32 y = arg0->unk1D0;
-        s32 z = arg0->unk1D4;
-        arg0->unk1CC = x + 0xEEF80000;
-        arg0->unk1D0 = y;
-        arg0->unk1D4 = z;
+        s32 x = body->joints[8].motion.accel.x;
+        s32 y = body->joints[8].motion.accel.y;
+        s32 z = body->joints[8].motion.accel.z;
+        body->joints[8].motion.accel.x = x + 0xEEF80000;
+        body->joints[8].motion.accel.y = y;
+        body->joints[8].motion.accel.z = z;
     }
-    arg0->unk1FC += 0xFB3C0000;
+    body->joints[9].motion.accel.x += 0xFB3C0000;
     {
-        s32 y = arg0->unk200;
-        s32 z = arg0->unk204;
-        arg0->unk200 = y;
-        arg0->unk204 = z;
+        s32 y = body->joints[9].motion.accel.y;
+        s32 z = body->joints[9].motion.accel.z;
+        body->joints[9].motion.accel.y = y;
+        body->joints[9].motion.accel.z = z;
     }
     {
-        s32 x = arg0->unk28C;
-        s32 y = arg0->unk290;
-        s32 z = arg0->unk294;
-        arg0->unk28C = x + 0xE87C0000;
-        arg0->unk290 = y;
-        arg0->unk294 = z;
+        s32 x = body->limbs[0].motion.accel.x;
+        s32 y = body->limbs[0].motion.accel.y;
+        s32 z = body->limbs[0].motion.accel.z;
+        body->limbs[0].motion.accel.x = x + 0xE87C0000;
+        body->limbs[0].motion.accel.y = y;
+        body->limbs[0].motion.accel.z = z;
     }
 }
 
@@ -2020,46 +2020,46 @@ static __inline__ void addAccel(s32 *p, s32 v) {
     *p += v;
 }
 
-void func_8012928C(U7Obj_8012928C *arg0) {
+void func_8012928C(U7PilotBody *body) {
     s32 k = 0xC80000;
 
-    arg0->unkAC -= k;
-    addAccel(&arg0->unkB0, 0x0);
-    arg0->unkB4 += 0xC80000;
-    arg0->unkDC -= 0xC80000;
-    addAccel(&arg0->unkE0, 0x0);
-    arg0->unkE4 -= 0xC80000;
-    arg0->unk22C += 0x1900000;
-    arg0->unk244 += 0x1900000;
-    arg0->unk25C += 0x1900000;
-    arg0->unk274 += 0x1900000;
-    addAccel(&arg0->unk10C, 0x0);
-    addAccel(&arg0->unk110, 0x0);
-    arg0->unk114 += 0x2580000;
-    addAccel(&arg0->unk13C, 0x0);
-    addAccel(&arg0->unk140, 0x0);
-    arg0->unk144 -= 0x2580000;
-    addAccel(&arg0->unk16C, 0x0);
-    addAccel(&arg0->unk170, 0x0);
-    arg0->unk174 += 0x4B00000;
-    addAccel(&arg0->unk19C, 0x0);
-    addAccel(&arg0->unk1A0, 0x0);
-    arg0->unk1A4 -= 0x4B00000;
-    addAccel(&arg0->unk28C, 0x0);
-    addAccel(&arg0->unk290, 0x0);
-    arg0->unk294 -= 0x7D00000;
-    arg0->unk2D4 += 0x3840000;
-    arg0->unk2D8 -= 0x3200000;
-    arg0->unk31C += 0x3840000;
-    arg0->unk320 += 0x3200000;
-    arg0->unk364 -= 0x3840000;
-    arg0->unk368 -= 0x3200000;
-    arg0->unk3AC -= 0x3840000;
-    arg0->unk3B0 += 0x3200000;
-    arg0->unk2DC += getTurn(0x638E38E3, arg0->unk2F4, 0x199);
-    arg0->unk324 += getTurn(0x9C71C71D, arg0->unk33C, 0x199);
-    arg0->unk36C += getTurn(0x1C71C71C, arg0->unk384, 0x199);
-    arg0->unk3B4 += getTurn(0xE38E38E4, arg0->unk3CC, 0x199);
+    body->joints[2].motion.accel.x -= k;
+    addAccel(&body->joints[2].motion.accel.y, 0x0);
+    body->joints[2].motion.accel.z += 0xC80000;
+    body->joints[3].motion.accel.x -= 0xC80000;
+    addAccel(&body->joints[3].motion.accel.y, 0x0);
+    body->joints[3].motion.accel.z -= 0xC80000;
+    body->covers[0].angle.x += 0x1900000;
+    body->covers[1].angle.x += 0x1900000;
+    body->covers[2].angle.x += 0x1900000;
+    body->covers[3].angle.x += 0x1900000;
+    addAccel(&body->joints[4].motion.accel.x, 0x0);
+    addAccel(&body->joints[4].motion.accel.y, 0x0);
+    body->joints[4].motion.accel.z += 0x2580000;
+    addAccel(&body->joints[5].motion.accel.x, 0x0);
+    addAccel(&body->joints[5].motion.accel.y, 0x0);
+    body->joints[5].motion.accel.z -= 0x2580000;
+    addAccel(&body->joints[6].motion.accel.x, 0x0);
+    addAccel(&body->joints[6].motion.accel.y, 0x0);
+    body->joints[6].motion.accel.z += 0x4B00000;
+    addAccel(&body->joints[7].motion.accel.x, 0x0);
+    addAccel(&body->joints[7].motion.accel.y, 0x0);
+    body->joints[7].motion.accel.z -= 0x4B00000;
+    addAccel(&body->limbs[0].motion.accel.x, 0x0);
+    addAccel(&body->limbs[0].motion.accel.y, 0x0);
+    body->limbs[0].motion.accel.z -= 0x7D00000;
+    body->limbs[1].motion.accel.x += 0x3840000;
+    body->limbs[1].motion.accel.y -= 0x3200000;
+    body->limbs[2].motion.accel.x += 0x3840000;
+    body->limbs[2].motion.accel.y += 0x3200000;
+    body->limbs[3].motion.accel.x -= 0x3840000;
+    body->limbs[3].motion.accel.y -= 0x3200000;
+    body->limbs[4].motion.accel.x -= 0x3840000;
+    body->limbs[4].motion.accel.y += 0x3200000;
+    body->limbs[1].motion.accel.z += getTurn(0x638E38E3, body->limbs[1].motion.pos.z, 0x199);
+    body->limbs[2].motion.accel.z += getTurn(0x9C71C71D, body->limbs[2].motion.pos.z, 0x199);
+    body->limbs[3].motion.accel.z += getTurn(0x1C71C71C, body->limbs[3].motion.pos.z, 0x199);
+    body->limbs[4].motion.accel.z += getTurn(0xE38E38E4, body->limbs[4].motion.pos.z, 0x199);
 }
 
 static __inline__ s32 getTurnFrom(s32 *angle, s32 target, s32 factor) {
@@ -2073,19 +2073,19 @@ static __inline__ void turnTo(Motion *m, s32 target, s32 factor) {
     m->accel.z += getTurn(target, m->pos.z, factor);
 }
 
-static __inline__ void turnAll(U7Obj_80129484 *arg0, s32 a, s32 b, s32 c, s32 d) {
-    s32 t0 = getTurn(a, arg0->unk2F4, 0x199);
-    s32 t1 = getTurn(b, arg0->unk33C, 0x199);
-    s32 t2 = getTurn(c, arg0->unk384, 0x199);
-    s32 t3 = getTurn(d, arg0->unk3CC, 0x199);
+static __inline__ void turnAll(U7PilotBody *body, s32 a, s32 b, s32 c, s32 d) {
+    s32 t0 = getTurn(a, body->limbs[1].motion.pos.z, 0x199);
+    s32 t1 = getTurn(b, body->limbs[2].motion.pos.z, 0x199);
+    s32 t2 = getTurn(c, body->limbs[3].motion.pos.z, 0x199);
+    s32 t3 = getTurn(d, body->limbs[4].motion.pos.z, 0x199);
 
-    arg0->unk2DC += t0;
-    arg0->unk324 += t1;
-    arg0->unk36C += t2;
-    arg0->unk3B4 += t3;
+    body->limbs[1].motion.accel.z += t0;
+    body->limbs[2].motion.accel.z += t1;
+    body->limbs[3].motion.accel.z += t2;
+    body->limbs[4].motion.accel.z += t3;
 }
 
-void func_80129484(U7Obj_80129484 *arg0) {
+void func_80129484(U7PilotBody *body) {
     U7Boss *state;
     s32 k;
 
@@ -2094,57 +2094,57 @@ void func_80129484(U7Obj_80129484 *arg0) {
     if (state->unk168 == 0) {
         k = 0x3840000;
     }
-    arg0->unk2D4 += k;
-    arg0->unk2D8 -= 0x3200000;
-    arg0->unk31C += k;
-    arg0->unk320 += 0x3200000;
-    arg0->unk364 -= k;
-    arg0->unk368 -= 0x3200000;
-    arg0->unk3AC -= k;
-    arg0->unk3B0 += 0x3200000;
-    if (func_80123B80()->unk158 != 0 && arg0->unk400 == 0) {
-        arg0->unk2DC += getTurn(0xE0000000, arg0->unk2F4, 0x199);
-        arg0->unk324 += getTurn(0x20000000, arg0->unk33C, 0x199);
-        arg0->unk36C += getTurn(0xA0000000, arg0->unk384, 0x199);
-        arg0->unk3B4 += getTurn(0x60000000, arg0->unk3CC, 0x199);
+    body->limbs[1].motion.accel.x += k;
+    body->limbs[1].motion.accel.y -= 0x3200000;
+    body->limbs[2].motion.accel.x += k;
+    body->limbs[2].motion.accel.y += 0x3200000;
+    body->limbs[3].motion.accel.x -= k;
+    body->limbs[3].motion.accel.y -= 0x3200000;
+    body->limbs[4].motion.accel.x -= k;
+    body->limbs[4].motion.accel.y += 0x3200000;
+    if (func_80123B80()->unk158 != 0 && body->isBraking == 0) {
+        body->limbs[1].motion.accel.z += getTurn(0xE0000000, body->limbs[1].motion.pos.z, 0x199);
+        body->limbs[2].motion.accel.z += getTurn(0x20000000, body->limbs[2].motion.pos.z, 0x199);
+        body->limbs[3].motion.accel.z += getTurn(0xA0000000, body->limbs[3].motion.pos.z, 0x199);
+        body->limbs[4].motion.accel.z += getTurn(0x60000000, body->limbs[4].motion.pos.z, 0x199);
     } else {
-        arg0->unk2DC += getTurn(0x638E38E3, arg0->unk2F4, 0x199);
-        arg0->unk324 += getTurn(0x9C71C71D, arg0->unk33C, 0x199);
-        arg0->unk36C += getTurn(0x1C71C71C, arg0->unk384, 0x199);
-        arg0->unk3B4 += getTurn(0xE38E38E4, arg0->unk3CC, 0x199);
+        body->limbs[1].motion.accel.z += getTurn(0x638E38E3, body->limbs[1].motion.pos.z, 0x199);
+        body->limbs[2].motion.accel.z += getTurn(0x9C71C71D, body->limbs[2].motion.pos.z, 0x199);
+        body->limbs[3].motion.accel.z += getTurn(0x1C71C71C, body->limbs[3].motion.pos.z, 0x199);
+        body->limbs[4].motion.accel.z += getTurn(0xE38E38E4, body->limbs[4].motion.pos.z, 0x199);
     }
 }
 
-void func_80129644(U7Obj_80129644 *arg0) {
-    arg0->unk7C += 0x05A00000;
-    arg0->unkB0 -= 0x8C0000;
-    arg0->unkE0 += 0x8C0000;
-    arg0->unk22C += 0x500000;
-    arg0->unk244 += 0x500000;
-    arg0->unk25C += 0x02A80000;
-    arg0->unk274 += 0x02A80000;
-    arg0->unk10C += 0x09B00000;
-    arg0->unk110 -= 0x01B80000;
-    arg0->unk114 += 0x01B80000;
-    arg0->unk13C += 0x09B00000;
-    arg0->unk140 += 0x01B80000;
-    arg0->unk144 -= 0x01B80000;
-    arg0->unk170 -= 0x03200000;
-    arg0->unk1A0 += 0x03200000;
-    arg0->unk28C += 0x18880000;
-    arg0->unk290 += 0x04B00000;
-    arg0->unk2D4 += 0x01C20000;
-    arg0->unk2D8 -= 0x01900000;
-    arg0->unk2DC += getTurn(0xE0000000, arg0->unk2F4, 0x199);
-    arg0->unk31C += 0x01C20000;
-    arg0->unk320 += 0x01900000;
-    arg0->unk324 += getTurn(0x20000000, arg0->unk33C, 0x199);
-    arg0->unk364 -= 0x01C20000;
-    arg0->unk368 -= 0x01900000;
-    arg0->unk36C += getTurn(0xA0000000, arg0->unk384, 0x199);
-    arg0->unk3AC -= 0x01C20000;
-    arg0->unk3B0 += 0x01900000;
-    arg0->unk3B4 += getTurn(0x60000000, arg0->unk3CC, 0x199);
+void func_80129644(U7PilotBody *body) {
+    body->joints[1].motion.accel.x += 0x05A00000;
+    body->joints[2].motion.accel.y -= 0x8C0000;
+    body->joints[3].motion.accel.y += 0x8C0000;
+    body->covers[0].angle.x += 0x500000;
+    body->covers[1].angle.x += 0x500000;
+    body->covers[2].angle.x += 0x02A80000;
+    body->covers[3].angle.x += 0x02A80000;
+    body->joints[4].motion.accel.x += 0x09B00000;
+    body->joints[4].motion.accel.y -= 0x01B80000;
+    body->joints[4].motion.accel.z += 0x01B80000;
+    body->joints[5].motion.accel.x += 0x09B00000;
+    body->joints[5].motion.accel.y += 0x01B80000;
+    body->joints[5].motion.accel.z -= 0x01B80000;
+    body->joints[6].motion.accel.y -= 0x03200000;
+    body->joints[7].motion.accel.y += 0x03200000;
+    body->limbs[0].motion.accel.x += 0x18880000;
+    body->limbs[0].motion.accel.y += 0x04B00000;
+    body->limbs[1].motion.accel.x += 0x01C20000;
+    body->limbs[1].motion.accel.y -= 0x01900000;
+    body->limbs[1].motion.accel.z += getTurn(0xE0000000, body->limbs[1].motion.pos.z, 0x199);
+    body->limbs[2].motion.accel.x += 0x01C20000;
+    body->limbs[2].motion.accel.y += 0x01900000;
+    body->limbs[2].motion.accel.z += getTurn(0x20000000, body->limbs[2].motion.pos.z, 0x199);
+    body->limbs[3].motion.accel.x -= 0x01C20000;
+    body->limbs[3].motion.accel.y -= 0x01900000;
+    body->limbs[3].motion.accel.z += getTurn(0xA0000000, body->limbs[3].motion.pos.z, 0x199);
+    body->limbs[4].motion.accel.x -= 0x01C20000;
+    body->limbs[4].motion.accel.y += 0x01900000;
+    body->limbs[4].motion.accel.z += getTurn(0x60000000, body->limbs[4].motion.pos.z, 0x199);
 }
 
 static __inline__ s32 randomSpread(void) {
@@ -2232,41 +2232,41 @@ void func_80129E08(void) {
     obj->unk4CC += push.z;
 }
 
-void func_80129FC0(U7Obj_80129FC0 *arg0) {
-    arg0->unk4 += 0x6A40000;
-    arg0->unk4C += 0x7D00000;
-    arg0->unk7C -= 0x1040000;
-    arg0->unkAC -= 0x2800000;
-    arg0->unkB0 += 0x500000;
-    addAccel(&arg0->unkB4, 0x0);
-    arg0->unkDC -= 0x280000;
-    arg0->unkE0 -= 0x1F40000;
-    arg0->unkE4 -= 0x500000;
-    arg0->unk22C += 0x5780000;
-    arg0->unk244 += 0x3700000;
-    arg0->unk10C -= 0x5A00000;
-    addAccel(&arg0->unk110, 0x0);
-    arg0->unk114 -= 0x1F40000;
-    arg0->unk13C -= 0x7BC0000;
-    addAccel(&arg0->unk140, 0x0);
-    arg0->unk144 += 0x1F40000;
-    arg0->unk174 -= 0x2080000;
-    arg0->unk1A4 += 0x2080000;
-    arg0->unk1D4 -= 0x5DC0000;
-    arg0->unk204 += 0x6400000;
-    arg0->unk294 += 0x17700000;
-    arg0->unk2D4 += 0x3840000;
-    arg0->unk2D8 -= 0x3200000;
-    arg0->unk31C += 0x3840000;
-    arg0->unk320 += 0x3200000;
-    arg0->unk364 -= 0x3840000;
-    arg0->unk368 -= 0x3200000;
-    arg0->unk3AC -= 0x3840000;
-    arg0->unk3B0 += 0x3200000;
-    arg0->unk2DC += getTurn(0x638E38E3, arg0->unk2F4, 0x199);
-    arg0->unk324 += getTurn(0x9C71C71D, arg0->unk33C, 0x199);
-    arg0->unk36C += getTurn(0x1C71C71C, arg0->unk384, 0x199);
-    arg0->unk3B4 += getTurn(0xE38E38E4, arg0->unk3CC, 0x199);
+void func_80129FC0(U7PilotBody *body) {
+    body->head.motion.accel.x += 0x6A40000;
+    body->joints[0].motion.accel.x += 0x7D00000;
+    body->joints[1].motion.accel.x -= 0x1040000;
+    body->joints[2].motion.accel.x -= 0x2800000;
+    body->joints[2].motion.accel.y += 0x500000;
+    addAccel(&body->joints[2].motion.accel.z, 0x0);
+    body->joints[3].motion.accel.x -= 0x280000;
+    body->joints[3].motion.accel.y -= 0x1F40000;
+    body->joints[3].motion.accel.z -= 0x500000;
+    body->covers[0].angle.x += 0x5780000;
+    body->covers[1].angle.x += 0x3700000;
+    body->joints[4].motion.accel.x -= 0x5A00000;
+    addAccel(&body->joints[4].motion.accel.y, 0x0);
+    body->joints[4].motion.accel.z -= 0x1F40000;
+    body->joints[5].motion.accel.x -= 0x7BC0000;
+    addAccel(&body->joints[5].motion.accel.y, 0x0);
+    body->joints[5].motion.accel.z += 0x1F40000;
+    body->joints[6].motion.accel.z -= 0x2080000;
+    body->joints[7].motion.accel.z += 0x2080000;
+    body->joints[8].motion.accel.z -= 0x5DC0000;
+    body->joints[9].motion.accel.z += 0x6400000;
+    body->limbs[0].motion.accel.z += 0x17700000;
+    body->limbs[1].motion.accel.x += 0x3840000;
+    body->limbs[1].motion.accel.y -= 0x3200000;
+    body->limbs[2].motion.accel.x += 0x3840000;
+    body->limbs[2].motion.accel.y += 0x3200000;
+    body->limbs[3].motion.accel.x -= 0x3840000;
+    body->limbs[3].motion.accel.y -= 0x3200000;
+    body->limbs[4].motion.accel.x -= 0x3840000;
+    body->limbs[4].motion.accel.y += 0x3200000;
+    body->limbs[1].motion.accel.z += getTurn(0x638E38E3, body->limbs[1].motion.pos.z, 0x199);
+    body->limbs[2].motion.accel.z += getTurn(0x9C71C71D, body->limbs[2].motion.pos.z, 0x199);
+    body->limbs[3].motion.accel.z += getTurn(0x1C71C71C, body->limbs[3].motion.pos.z, 0x199);
+    body->limbs[4].motion.accel.z += getTurn(0xE38E38E4, body->limbs[4].motion.pos.z, 0x199);
 }
 
 void func_8012A208(void) {
