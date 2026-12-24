@@ -719,5 +719,23 @@ void func_8012AA00(S5Shell *obj);
 void func_8012A014(S5Bolt *obj);
 extern CVECTOR D_80120A0C;
 void func_801228CC(RainField *field);
+typedef struct {
+    s32 accel;
+    s32 speed;
+    s32 value;
+} S5Spring;
+
+typedef struct {
+    /* 0x00 */ S5Spring reach;
+    /* 0x0C */ Vec3 *from;
+    /* 0x10 */ Vec3 *to;
+    /* 0x14 */ Vec3 points[5];
+    /* 0x50 */ Glow boxes[5];
+    /* 0xDC */ void *owner;
+    /* 0xE0 */ s32 cooldown;
+    /* 0xE4 */ s32 active;
+} S5Beam;
+void func_801238C8(S5Beam *obj);
+extern u8 D_80120C2C[];
 
 #endif /* S5_H */
