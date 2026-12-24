@@ -410,7 +410,147 @@ static __inline__ void linkBox(Glow *box) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the address of the hit box is not kept in a register */
+static __inline__ s32 getPull(s32 target, s32 value, s32 factor) {
+    s32 pull = target - value;
+
+    pull = pull * factor;
+    return pull;
+}
+
+static __inline__ void moveShake(S1Wing *obj, s32 factor) {
+    obj->shake.y += obj->shake.x;
+    obj->shake.y -= scaleFixed(obj->shake.y, factor);
+    obj->shake.z += obj->shake.y >> 12;
+    obj->shake.x = 0;
+}
+
+static __inline__ void setWingModel(S1Wing *obj) {
+    obj->model = (void *) (D_8012D1E8[obj->frame] + D_8009C03C);
+    obj->frameTime = 2;
+}
+
+static __inline__ void linkWingGlow(S1Wing *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkWingLock(S1Wing *obj) {
+    Lock *lock = &obj->lock;
+
+    obj->lock.unk1 = 0;
+    if (!(obj->lock.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->lock.unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+            ((Obj18 *) list->unk4)->unk14 -= obj->lock.unk24;
+            obj->lock.unk24 = 0;
+            obj->lock.unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+void func_801237EC(S1Wing *obj) {
+    Glow *glow;
+    s32 i;
+
+    if (obj->health > 0) {
+        for (i = 0; i < 7; i++) {
+            if ((u8) obj->boxes[i].unk1 == 2) {
+                func_800735E0(obj, (void *) obj->boxes[i].unk8, (s32) D_80017058);
+                playGlowHit(&obj->boxes[i]);
+                obj->health -= obj->boxes[i].unk6;
+            }
+        }
+        glow = &obj->glow;
+        if ((u8) obj->glow.unk1 == 2) {
+            func_800735E0(obj, (void *) obj->glow.unk8, (s32) D_80017058);
+            playGlowHit(glow);
+            obj->health -= obj->glow.unk6;
+        }
+        for (i = 0; i < 25; i++) {
+            if (obj->locks[i].unk1 != 0) {
+                if (obj->locks[i].unk2 & 1) {
+                    func_8005E2D8(obj, &obj->points[i + 7], D_801212B4, 4);
+                    obj->shake.x += 0xE38E;
+                } else {
+                    func_80064F04(obj, &obj->points[i + 7], (s32) D_80015A24, 0x34);
+                    playHitCycle(&obj->points[i + 7], 2, 3);
+                    obj->health -= obj->locks[i].damage;
+                }
+            }
+        }
+        if (obj->lock.unk1 != 0) {
+            func_80064F04(obj, &obj->points[32], (s32) D_80015A24, 0x34);
+            playHitCycle(&obj->points[32], 2, 3);
+            obj->health -= obj->lock.damage;
+        }
+        if (obj->health <= 0) {
+            D_8009C048.unk0 += 0x3E8;
+            playSoundAt(&obj->motion.pos, 2, 3);
+            obj->mode = 1;
+            obj->step = 0;
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        func_8012402C(obj);
+        break;
+    case 1:
+        func_801242FC(obj);
+        if (obj->isGone != 0) {
+            return;
+        }
+        break;
+    }
+    obj->shake.x += getPull(0, obj->shake.z, 0x28);
+    moveShake(obj, 0x199);
+    springKeep(obj->shake, 0x800);
+    if (obj->isOpening != 0) {
+        if (--obj->frameTime < 0) {
+            if (++obj->frame >= 9) {
+                obj->frame = 8;
+            }
+            setWingModel(obj);
+        }
+    } else {
+        if (--obj->frameTime < 0) {
+            if (--obj->frame < 0) {
+                obj->frame = 0;
+            }
+            setWingModel(obj);
+        }
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    setTranslation(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, obj->locks, D_801210DC, D_801211E4, 33, 25, &obj->matrix);
+    if (obj->health > 0) {
+        for (i = 0; i < 7; i++) {
+            linkBox(&obj->boxes[i]);
+        }
+        linkWingGlow(obj);
+        for (i = 0; i < 25; i++) {
+            linkLock(&obj->locks[i]);
+        }
+        linkWingLock(obj);
+    }
+}
+#else
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_801237EC);
+#endif
 
 void func_8012402C(S1Wing *obj) {
     Vec3 *target;

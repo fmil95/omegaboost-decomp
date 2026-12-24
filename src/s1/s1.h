@@ -528,7 +528,6 @@ typedef struct {
     /* 0x98C */ s32 timer;
 } S1Wing;
 void func_80123438(void *arg0, Vec3 *target, s32 index);
-void func_801237EC();
 void func_80124B0C();
 extern s32 D_801210C0[];
 extern u8 D_801210DC[];
@@ -647,5 +646,9 @@ void func_80129C68(S1Mothership *obj);
 extern u8 D_801216FC[];
 void func_8005E2D8();
 void func_80125324(S1Boss *obj);
+extern u8 D_801212B4[];
+void func_801242FC(S1Wing *obj);
+void func_801237EC(S1Wing *obj);
+void func_801237EC(S1Wing *obj);
 
 #endif /* S1_H */
