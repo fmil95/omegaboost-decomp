@@ -690,11 +690,16 @@ typedef struct {
     /* 0x8C */ s32 unk8C; /* heading, as angles around x and y */
     /* 0x90 */ s32 unk90;
     /* 0x94 */ s32 unk94;
-    /* 0x98 */ u8 pad98[0xA4];
+    /* 0x98 */ u8 pad98[0x6C];
+    /* 0x104 */ s32 unk104; /* push that a hit gives to the view */
+    /* 0x108 */ s32 unk108;
+    /* 0x10C */ u8 pad10C[0x30];
     /* 0x13C */ s32 unk13C;
     /* 0x140 */ u8 pad140[0x4C];
     /* 0x18C */ s32 unk18C;
-    /* 0x190 */ u8 pad190[0x90];
+    /* 0x190 */ u8 pad190[0x10];
+    /* 0x1A0 */ s32 unk1A0;
+    /* 0x1A4 */ u8 pad1A4[0x7C];
     /* 0x220 */ s32 unk220;
     /* 0x224 */ s32 unk224;
     /* 0x228 */ s32 unk228;

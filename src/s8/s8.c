@@ -1560,7 +1560,278 @@ void func_8012B754(void *arg0) {
 
 
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012BB7C);
+static __inline__ void setGauge(s32 v) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void addTankBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void rewardHits(Lock *lock, s32 hits) {
+    if (hits > 0) {
+        addTankBonus(lock);
+    }
+}
+
+static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playBoltSound(getSound(), dir, kind, id);
+}
+
+static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base) {
+    playBoltSoundAt(pos, kind, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ s32 randomJolt(void) {
+    return (s32) (nextRandom() >> 0x10) * 0xCA5 - 0x6522C3F;
+}
+
+static __inline__ void unlock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0) {
+            if (--lock->unk28 < 0) {
+                ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
+                lock->unk24 = 0;
+                lock->unk2C = 0;
+            }
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void enableLock(Lock *lock) {
+    lock->unk2 &= ~2;
+}
+
+static __inline__ void linkTankGlow(S8Tank *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ s16 sineAt(u32 index) {
+    return (*(s16 **) 0x1F80039C)[index];
+}
+
+typedef struct { s32 x; s32 y; } Spin2;
+static __inline__ void applyPoint(void *in, void *out) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+static __inline__ void setPointMatrix(Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+}
+
+static __inline__ void placeTank(S8Tank *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+void func_8012BB7C(S8Tank *obj) {
+    Vec3 angle;
+    Vec3 push;
+    s32 i;
+    Vec3 *vertex;
+    s32 sine;
+    s32 cosine;
+    u32 index;
+
+    if (obj->unk284 == 0) {
+        switch ((u8) obj->glow.unk1) {
+        case 2:
+            func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
+            playSoundCycleB(&obj->motion.pos, 1, 4);
+            if (obj->health > 0) {
+                obj->health -= obj->glow.unk6;
+                setGauge(obj->health);
+            } else {
+                for (i = 0; i < 5; i++) {
+                    rewardHits(&obj->locks[i], obj->locks[i].unk30);
+                }
+            }
+            break;
+        case 1:
+            hurtPlayer(0x3C);
+            func_8005C0A4(obj, &obj->motion.pos, D_80015208);
+            playSoundAt(&obj->motion.pos, 2, 4);
+            index = nextRandom() >> 0x13;
+            cosine = sineAt(index + 0x800) * 0x7E6B;
+            sine = sineAt(index) * 0x7E6B;
+            D_8009C064->unk104 += cosine;
+            D_8009C064->unk108 += sine;
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_8007897C(&push, 0x8E38E, angle.x, angle.y);
+            D_8009C064->accel.x += push.x;
+            D_8009C064->accel.y += push.y;
+            D_8009C064->accel.z += push.z;
+            break;
+        }
+        for (i = 0; i < 5; i++) {
+            switch ((u8) obj->locks[i].unk1) {
+            case 7:
+            case 8:
+                playBoltSoundCycle(obj->locks[i].pos, 2, 3);
+                func_80064F04((s32) obj, obj->locks[i].pos, (s32) D_8001567C, 0x1A);
+                func_8005C0A4(obj, obj->locks[i].pos, D_80122700);
+                if (obj->health > 0) {
+                    obj->health -= obj->locks[i].damage;
+                    setGauge(obj->health);
+                }
+                obj->spin.accel.x += randomJolt();
+                obj->spin.accel.y += randomJolt();
+                obj->spin.accel.z += randomJolt();
+                break;
+            }
+        }
+        if (obj->mode == 0 && obj->health <= 0) {
+            obj->mode = 1;
+            obj->step = 0;
+            for (i = 0; i < 5; i++) {
+                enableLock(&obj->locks[i]);
+            }
+            D_8009C064->unk1A0 = 1;
+            countKill();
+            D_8009C048.unk0 += 0x13880;
+            if (D_8009C054 != NULL) {
+                D_8009C054->unk20 = 2;
+                D_8009C054->unk0 = 0;
+            }
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        func_8012C6F8(obj);
+        break;
+    case 1:
+        func_8012DB34(obj);
+        break;
+    case 2:
+        func_8012E230(obj);
+        if (obj->unk284 != 0) {
+            for (i = 0; i < 5; i++) {
+                unlock(&obj->locks[i]);
+            }
+            obj->mode = 3;
+            obj->step = 0;
+        }
+        break;
+    case 3:
+        func_8012F04C(obj);
+        break;
+    }
+    if (obj->unk2A8 > 0) {
+        obj->unk2A8--;
+    }
+    if (obj->unk368 > 0) {
+        s32 size = obj->anims[0].model->stride * sizeof(Vec3);
+        if ((u32) obj->anims[0].frame < (u32) obj->anims[0].end - size) {
+            obj->anims[0].frame = (Vec3 *) ((u8 *) obj->anims[0].frame + size);
+        }
+        obj->unk368--;
+    }
+    if (obj->unk36C > 0) {
+        s32 size = obj->anims[1].model->stride * sizeof(Vec3);
+        if ((u32) obj->anims[1].frame < (u32) obj->anims[1].end - size) {
+            obj->anims[1].frame = (Vec3 *) ((u8 *) obj->anims[1].frame + size);
+        }
+        obj->unk36C--;
+    }
+    if (obj->motion.pos.y < 0x800 && obj->motion.speed.y < 0) {
+        obj->motion.pos.y -= obj->motion.speed.y >> 12;
+        obj->motion.speed.y = 0;
+    }
+    angle.x = obj->spin.pos.x;
+    angle.y = obj->spin.pos.y;
+    angle.z = obj->spin.pos.z;
+    angle.x += obj->tilt.pos;
+    func_80078014(&obj->matrix, &angle);
+    placeTank(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    setPointMatrix(&obj->matrix);
+    vertex = &obj->anims[0].frame[6];
+    applyPoint(vertex, &obj->points[0]);
+    vertex = &obj->anims[0].frame[7];
+    applyPoint(vertex, &obj->points[1]);
+    vertex = &obj->anims[1].frame[0];
+    applyPoint(vertex, &obj->points[2]);
+    vertex = &obj->anims[1].frame[1];
+    applyPoint(vertex, &obj->points[3]);
+    if (obj->unk284 == 0) {
+        linkTankGlow(obj);
+        for (i = 0; i < 5; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012C6F8);
 

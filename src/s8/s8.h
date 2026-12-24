@@ -802,15 +802,24 @@ typedef struct {
     /* 0x074 */ Matrix matrix;
     /* 0x094 */ Glow glow;
     /* 0x0B0 */ Lock locks[5];
-    /* 0x1F0 */ u8 pad1F0[0x90];
+    /* 0x1F0 */ Vec3 points[4];
+    /* 0x220 */ u8 node[0x10];
+    /* 0x230 */ Trail trails[4];
     /* 0x280 */ s32 health;
-    /* 0x284 */ u8 pad284[0x10];
+    /* 0x284 */ s32 unk284;
+    /* 0x288 */ s32 unk288;
+    /* 0x28C */ s32 unk28C;
+    /* 0x290 */ s32 unk290;
     /* 0x294 */ s32 mode;
     /* 0x298 */ s32 step;
     /* 0x29C */ s32 timer;
-    /* 0x2A0 */ u8 pad2A0[0xC8];
+    /* 0x2A0 */ s32 unk2A0;
+    /* 0x2A4 */ s32 unk2A4;
+    /* 0x2A8 */ s32 unk2A8;
+    /* 0x2AC */ u8 pad2AC[0xBC];
     /* 0x368 */ s32 unk368;
-} S8Tank;
+    /* 0x36C */ s32 unk36C;
+} S8Tank; /* size 0x370 */
 void func_8012B374(S8Tank *obj);
 extern u8 D_801226E8[];
 extern u8 D_801226F0[];
@@ -820,7 +829,6 @@ extern s32 D_80121844[];
 extern s32 D_80136B88;
 extern s32 D_80136B8C;
 extern s32 D_80136B90;
-void func_8012BB7C();
 typedef struct {
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
@@ -878,5 +886,12 @@ void func_80131EFC(S8Carrier *obj);
 void func_80133AA4(S8Turret *obj);
 void func_80134D44();
 void func_8012DB34(S8Tank *obj);
+void func_8012BB7C(S8Tank *obj);
+extern u8 D_80122700[];
+extern u8 D_80015208[];
+void func_80078A9C();
+void func_8012C6F8();
+void func_8012E230();
+void func_8012F04C();
 
 #endif /* S8_H */
