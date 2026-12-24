@@ -3259,7 +3259,113 @@ s32 func_8013120C(s32 (*arg0)(), s32 (*arg1)(), s32 (*arg2)()) {
     return 0;
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80131380);
+/* the same as swapFrameBuffers, for the loops that draw frame after frame */
+static __inline__ void startFrame(void) {
+    FrameBuffer *frame;
+    u8 *current;
+
+    do {
+        frame = &D_800A7F28[0];
+        current = D_8009C058;
+        if (current == (u8 *) frame) {
+            frame++;
+        }
+    } while (0);
+    D_8009C058 = (u8 *) frame;
+    ClearOTagR(frame->frontOt, 8);
+    ClearOTagR(frame->ot, 0x400);
+    D_8009C08C = frame->primitives;
+}
+
+static __inline__ void copyPad(PadState *to, PadState *from) {
+    to->status = from->status;
+    to->type = from->type;
+    to->buttons[0] = from->buttons[0];
+    to->buttons[1] = from->buttons[1];
+    to->rightX = from->rightX;
+    to->rightY = from->rightY;
+    to->x = from->x;
+    to->y = from->y;
+}
+
+static __inline__ void readPads(void) {
+    s32 i;
+    PadState *now;
+    PadState *last;
+
+    for (i = 0; i < 2; i++) {
+        last = &(&D_8009C5A0)[i];
+        now = &(&D_8009C590)[i];
+        copyPad(last, now);
+        now->status = D_800A7DD8[i].status;
+        if (now->status != 0) {
+            bzero(&now->type, 3);
+        } else {
+            now->type = D_800A7DD8[i].type;
+            now->buttons[0] = ~D_800A7DD8[i].buttons[0];
+            now->buttons[1] = ~D_800A7DD8[i].buttons[1];
+            now->rightX = (D_800A7DD8[i].sticks[0] + 0x80) & 0xF0;
+            now->rightY = (D_800A7DD8[i].sticks[1] + 0x80) & 0xF0;
+            now->x = (D_800A7DD8[i].sticks[2] + 0x80) & 0xF0;
+            now->y = (D_800A7DD8[i].sticks[3] + 0x80) & 0xF0;
+        }
+    }
+}
+
+static __inline__ s32 isCardMenuOpen(void) {
+    s32 open = 0;
+
+    if (D_80139324 != 0) {
+        open = D_80139324 != 3;
+    }
+    return open;
+}
+
+static __inline__ void showFrame(void) {
+    FrameBuffer *frame;
+
+    DrawSync(0);
+    VSync(0);
+    frame = (FrameBuffer *) D_8009C058;
+    PutDispEnv(&frame->disp);
+    PutDrawEnv(&frame->draw);
+    addPrims(&frame->frontOt[3], &frame->ot[0x3FF], &frame->ot[0]);
+    DrawOTag(&frame->frontOt[7]);
+    D_8009C038 = 0;
+}
+
+void func_80131380(s32 (*arg0)(), s32 (*arg1)(), s32 (*arg2)()) {
+    func_80131AC4();
+    while (arg2() == 0) {
+        SetGeomScreen(D_8009C084);
+        startFrame();
+        readPads();
+        func_80074B90(0x60000000);
+        if (isCardMenuOpen()) {
+            func_801352A0();
+            func_80131010();
+        } else {
+            if (func_80130258() == 0) {
+                arg0();
+            } else {
+                arg0();
+                arg1();
+            }
+            func_801301D4();
+        }
+        D_80138190++;
+        if (D_80138194++ >= 6) {
+            D_80138194 = 0;
+            D_80138E98.unk318 = (D_80138E98.unk318 + 1) % 2;
+        }
+        func_8003D0F4();
+        func_80076C28();
+        showFrame();
+    }
+    func_80131B28();
+    SetGeomScreen(D_8009C084);
+    swapFrameBuffers();
+}
 
 void func_8013175C(void) {
 }

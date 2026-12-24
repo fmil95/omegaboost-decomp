@@ -728,7 +728,6 @@ void func_801307FC(void);
 s32 func_80130964();
 void func_80131010(void);
 s32 func_8013120C(s32 (*arg0)(), s32 (*arg1)(), s32 (*arg2)());
-void func_80131380(s32 (*arg0)(), s32 (*arg1)(), s32 (*arg2)());
 void func_80131764(void);
 void func_801317EC(void);
 void func_80131874(void);
@@ -1167,5 +1166,20 @@ typedef struct {
 } OptionImage;
 extern OptionImage D_80120F40[]; /* 1 and 2: the frame of a row, from 3 on: the names of the rows */
 void func_8012E9BC(OptionsMenu *obj);
+/* what the BIOS leaves for each pad */
+typedef struct {
+    /* 0x00 */ u8 status;
+    /* 0x01 */ u8 type;
+    /* 0x02 */ u8 buttons[2];
+    /* 0x04 */ u8 sticks[4];
+    /* 0x08 */ u8 pad8[0x1A];
+} PadBuffer; /* size 0x22 */
+extern PadBuffer D_800A7DD8[2];
+extern s32 D_80138194;
+extern s32 D_8009C038;
+void func_80074B90();
+void func_8003D0F4();
+void func_80076C28();
+void func_80131380(s32 (*arg0)(), s32 (*arg1)(), s32 (*arg2)());
 
 #endif /* TITLE_H */
