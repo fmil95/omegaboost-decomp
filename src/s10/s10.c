@@ -2091,20 +2091,15 @@ void func_80129014(void *arg0) {
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80129748);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012B5E0);
-
-static __inline__ s32 fadeTo(s32 target, s32 value, s32 factor) {
-    s32 pull = target - value;
-
-    pull *= factor;
-    return pull;
-}
-
 static __inline__ void steadyShip(S10Warship *obj) {
     obj->motion.accel.x += pullBack(obj->motion.pos.x, 0x28);
     obj->motion.accel.y += pullBack(obj->motion.pos.y, 0x28);
     obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x28);
     obj->spin.accel.y += getTurn(0, obj->spin.pos.y, 0x28);
+}
+
+static __inline__ s32 isAhead(Motion *m, s32 z) {
+    return isBeyond(&m->pos, z);
 }
 
 static __inline__ void moveShip(S10Warship *obj) {
@@ -2115,6 +2110,24 @@ static __inline__ void moveShip(S10Warship *obj) {
         obj->motion.pos.z += scroll;
     }
     updateSpin(&obj->spin, 0x199);
+}
+
+void func_8012B5E0(S10Warship *obj) {
+    steadyShip(obj);
+    obj->spin.accel.z += 0x143A27;
+    obj->motion.accel.z += 0x38E38;
+    if (isAhead(&obj->motion, D_8009C064->unk3C + obj->unk470 + 0x1000)) {
+        obj->mode = 1;
+        obj->step = 0;
+    }
+    moveShip(obj);
+}
+
+static __inline__ s32 fadeTo(s32 target, s32 value, s32 factor) {
+    s32 pull = target - value;
+
+    pull *= factor;
+    return pull;
 }
 
 static __inline__ s32 randomTurn(void) {
