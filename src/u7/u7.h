@@ -806,7 +806,6 @@ void func_8012782C(void *arg0, s32 arg1);
 void func_801279D8(void *arg0);
 void func_80127B78(U7Obj_80127B78 *arg0, Vec3 *arg1);
 void func_80127D4C(void *arg0);
-void func_80128260(void *arg0);
 void func_80128764(U7Obj_80128764 *arg0);
 void func_8012887C(U7Obj_8012887C *arg0);
 void func_80128974(U7Obj_80128974 *arg0);
@@ -1153,5 +1152,33 @@ typedef struct {
     /* 0x244 */ s32 unk244;
 } U7Joints;
 void func_80128C8C(U7Joints *obj);
+typedef struct {
+    /* 0x00 */ s32 model;
+    /* 0x04 */ Motion motion;
+    /* 0x28 */ WordPair offset;
+} U7Bone;
+typedef struct {
+    /* 0x00 */ s32 model;
+    /* 0x04 */ Vec3 angle;
+    /* 0x10 */ WordPair offset;
+} U7Cover;
+typedef struct {
+    /* 0x00 */ s32 model;
+    /* 0x04 */ Motion motion;
+    /* 0x28 */ WordPair offset;
+    /* 0x30 */ Vec3 hand;
+    /* 0x3C */ Vec3 direction;
+} U7Limb;
+typedef struct {
+    /* 0x000 */ U7Limb head;
+    /* 0x048 */ U7Bone joints[10];
+    /* 0x228 */ U7Cover covers[4];
+    /* 0x288 */ U7Limb limbs[5];
+    /* 0x3F0 */ Vec3 unk3F0;
+    /* 0x3FC */ Vec3 unk3FC;
+    /* 0x408 */ Vec3 unk408;
+} U7PilotBody;
+void func_80128260(U7PilotBody *body);
+void func_80128260(U7PilotBody *body);
 
 #endif /* U7_H */

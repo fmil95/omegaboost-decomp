@@ -1591,7 +1591,104 @@ void func_80127EEC(U7Arm *obj, PackedVec *pos, Vec3 *angle, s32 joint, s32 hand)
     rotateCurrent(&obj->direction, WORK_NORMAL);
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 112 instructions are in another order or use other registers */
+#define initJoint(joint, file, index) \
+    { \
+        (joint).model = file; \
+        (joint).motion.accel.x = 0; \
+        (joint).motion.accel.y = 0; \
+        (joint).motion.accel.z = 0; \
+        (joint).motion.speed.x = 0; \
+        (joint).motion.speed.y = 0; \
+        (joint).motion.speed.z = 0; \
+        (joint).motion.pos.x = 0; \
+        (joint).motion.pos.y = 0; \
+        (joint).motion.pos.z = 0; \
+        ((s32 *) &(joint).offset)[0] = ((s32 *) &offsets[index])[0]; \
+        ((s32 *) &(joint).offset)[1] = ((s32 *) &offsets[index])[1]; \
+    }
+
+#define initCover(joint, file, index) \
+    { \
+        (joint).model = file; \
+        (joint).angle.x = 0; \
+        (joint).angle.y = 0; \
+        (joint).angle.z = 0; \
+        ((s32 *) &(joint).offset)[0] = ((s32 *) &offsets[index])[0]; \
+        ((s32 *) &(joint).offset)[1] = ((s32 *) &offsets[index])[1]; \
+    }
+
+static __inline__ void initLimb(U7Limb *limb, s32 model, WordPair *offsets, s32 index) {
+    limb->model = model;
+    ((s32 *) &limb->offset)[0] = ((s32 *) &offsets[index])[0];
+    ((s32 *) &limb->offset)[1] = ((s32 *) &offsets[index])[1];
+    limb->motion.accel.x = 0;
+    limb->motion.accel.y = 0;
+    limb->motion.accel.z = 0;
+    limb->motion.speed.x = 0;
+    limb->motion.speed.y = 0;
+    limb->motion.speed.z = 0;
+    limb->motion.pos.x = 0;
+    limb->motion.pos.y = 0;
+    limb->motion.pos.z = 0;
+    limb->hand.x = 0;
+    limb->hand.y = 0;
+    limb->hand.z = 0;
+}
+
+void func_80128260(U7PilotBody *body) {
+    WordPair *offsets = (WordPair *) D_80121870;
+    s32 models = D_8009C03C;
+
+    initJoint(body->head, models + 0x379c, 8);
+    body->head.hand.x = 0;
+    body->head.hand.y = 0;
+    body->head.hand.z = 0;
+    initJoint(body->joints[0], models + 0x1464, 7);
+    initJoint(body->joints[1], models + 0xdd4, 0);
+    initJoint(body->joints[2], models + 0x2d6c, 1);
+    initJoint(body->joints[3], models + 0x328c, 2);
+    initCover(body->covers[0], models + 0x4888, 3);
+    initCover(body->covers[1], models + 0x5864, 4);
+    initCover(body->covers[2], models + 0x3638, 5);
+    initCover(body->covers[3], models + 0x4f34, 6);
+    initJoint(body->joints[4], models + 0x40bc, 9);
+    initJoint(body->joints[5], models + 0x5098, 10);
+    initJoint(body->joints[6], models + 0x2bf8, 11);
+    initJoint(body->joints[7], models + 0x3118, 12);
+    initJoint(body->joints[8], models + 0x2098, 13);
+    initJoint(body->joints[9], models + 0x2490, 14);
+    initJoint(body->limbs[0], models + 0x2758, 15);
+    body->limbs[0].hand.x = 0;
+    body->limbs[0].hand.y = 0;
+    body->limbs[0].hand.z = 0;
+    initJoint(body->limbs[1], models + 0x5f10, 16);
+    body->limbs[1].hand.x = 0;
+    body->limbs[1].hand.y = 0;
+    body->limbs[1].hand.z = 0;
+    initJoint(body->limbs[2], models + 0x5f10, 17);
+    body->limbs[2].hand.x = 0;
+    body->limbs[2].hand.y = 0;
+    body->limbs[2].hand.z = 0;
+    initJoint(body->limbs[3], models + 0x5f10, 18);
+    body->limbs[3].hand.x = 0;
+    body->limbs[3].hand.y = 0;
+    body->limbs[3].hand.z = 0;
+    initLimb(&body->limbs[4], models + 0x5f10, offsets, 19);
+    body->unk3F0.x = 0;
+    body->unk3F0.y = 0;
+    body->unk3F0.z = -0x24;
+    body->unk3FC.x = 0;
+    body->unk3FC.y = 0;
+    body->unk3FC.z = 0;
+    body->unk408.x = 0;
+    body->unk408.y = 0;
+    body->unk408.z = 0;
+}
+#else
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80128260);
+#endif
 
 void func_80128764(U7Obj_80128764 *arg0) {
     arg0->unk4 += 0xFE6B74F1;
@@ -1839,15 +1936,6 @@ void func_801291B8(U7Obj_801291B8 *arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
 static __inline__ void addAccel(s32 *p, s32 v) {
     *p += v;
 }
@@ -1893,9 +1981,6 @@ void func_8012928C(U7Obj_8012928C *arg0) {
     arg0->unk36C += getTurn(0x1C71C71C, arg0->unk384, 0x199);
     arg0->unk3B4 += getTurn(0xE38E38E4, arg0->unk3CC, 0x199);
 }
-
-
-
 
 static __inline__ s32 getTurnFrom(s32 *angle, s32 target, s32 factor) {
     s32 turn = target - *angle;
@@ -1950,10 +2035,6 @@ void func_80129484(U7Obj_80129484 *arg0) {
     }
 }
 
-
-
-
-
 void func_80129644(U7Obj_80129644 *arg0) {
     arg0->unk7C += 0x05A00000;
     arg0->unkB0 -= 0x8C0000;
@@ -1986,16 +2067,6 @@ void func_80129644(U7Obj_80129644 *arg0) {
     arg0->unk3B4 += getTurn(0x60000000, arg0->unk3CC, 0x199);
 }
 
-
-
-
-
-
-
-
-
-
-
 static __inline__ s32 randomSpread(void) {
     return (nextRandom() >> 0x10) * 0xFCD - 0x7E6B74F;
 }
@@ -2010,13 +2081,6 @@ void func_80129844(void) {
     obj->unk438 += randomSpread();
     obj->unk43C += randomSpread();
 }
-
-
-
-
-
-
-
 
 void func_80129A70(void) {
     Vec3 push;
@@ -2040,13 +2104,6 @@ void func_80129A70(void) {
     obj->unk4CC += push.z;
 }
 
-
-
-
-
-
-
-
 void func_80129C3C(void) {
     Vec3 push;
     U7Obj_80129A70_2 *obj = (void *) func_80123B80();
@@ -2068,13 +2125,6 @@ void func_80129C3C(void) {
     obj->unk4C8 += push.y;
     obj->unk4CC += push.z;
 }
-
-
-
-
-
-
-
 
 static __inline__ s32 randomWideSpread(void) {
     return (nextRandom() >> 0x10) * 0x1F9B - 0xFCD6E9E;
@@ -2101,13 +2151,6 @@ void func_80129E08(void) {
     obj->unk4C8 += push.y;
     obj->unk4CC += push.z;
 }
-
-
-
-
-
-
-
 
 void func_80129FC0(U7Obj_80129FC0 *arg0) {
     arg0->unk4 += 0x6A40000;
@@ -2145,9 +2188,6 @@ void func_80129FC0(U7Obj_80129FC0 *arg0) {
     arg0->unk36C += getTurn(0x1C71C71C, arg0->unk384, 0x199);
     arg0->unk3B4 += getTurn(0xE38E38E4, arg0->unk3CC, 0x199);
 }
-
-
-
 
 void func_8012A208(void) {
     U7Boss *temp_v0;
@@ -2670,10 +2710,6 @@ void func_8012D4C8(void *arg0, Vec3 *arg1, void *arg2) {
     func_8007A030((SVec4 *) ((u8 *) obj + 8), 0x19, angles.x, angles.y);
 }
 
-
-
-
-
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 4 instructions are in another order or use other registers */
 static __inline__ void addAngles(SVec4 *angles, SVec4 *step) {
@@ -2741,30 +2777,6 @@ void func_8012D714(void *arg0) {
     temp_v0->unk280 = 0;
     temp_v0->unk284 = 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 //C
 static __inline__ s32 springDrag(s32 vel, s32 factor) {
