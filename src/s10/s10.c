@@ -1806,7 +1806,288 @@ void func_80128C20(S10Flare *obj) {
     func_801240A0(&D_80121844, &obj->pos);
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80129014);
+static __inline__ void setupHullLock(Lock *lock, void *pos, s32 size, s32 kind, void *owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void setLockKind(Lock *lock, s32 kind) {
+    lock->unk38 = kind;
+}
+
+static __inline__ void unlockTarget(Lock *lock) {
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18_2 *) (&D_800A7EF8)->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void placeShipLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+static __inline__ void setShipPosition(S10Warship *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void setPartPosition(S10HullPart *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void initShipGlow(S10Warship *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void initPartLock(S10HullPart *part, void *pos, s32 size, s32 kind, void *owner) {
+    part->lock.type = 4;
+    part->lock.unk1 = 0;
+    part->lock.unk2 = 0;
+    part->lock.unk3 = 0;
+    part->lock.unkC = 0;
+    part->lock.pos = pos;
+    part->lock.size = size;
+    part->lock.unk18 = -0x424;
+    part->lock.unk1C = kind;
+    part->lock.owner = owner;
+    part->lock.unk28 = 0;
+    part->lock.unk24 = 0;
+    part->lock.unk2C = 0;
+    part->lock.unk30 = 0;
+    part->lock.unk38 = 1;
+    part->lock.unk3C = 1;
+}
+
+static __inline__ void initPartGlow(S10HullPart *part, Vec3 *pos, s32 size, s32 strength) {
+    part->glow.type = 1;
+    part->glow.unk1 = 0;
+    part->glow.unk2 = 0;
+    part->glow.unk3 = 0;
+    part->glow.strength = strength;
+    part->glow.unk6 = 0;
+    part->glow.unk8 = 0;
+    part->glow.unkC = 0;
+    part->glow.pos = pos;
+    part->glow.size = size;
+    part->glow.unk18 = 1;
+}
+
+static __inline__ void setPartModel(S10HullPart *part, void *model, s32 on) {
+    part->model = model;
+    part->unkA8 = on;
+    part->unkBC = 0;
+}
+
+static __inline__ void setShipTarget0(Vec3 *pos) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = (s32) pos;
+    p->bit0 = 1;
+}
+
+static __inline__ void setShipTarget1(Vec3 *pos) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = (s32) pos;
+    p->bit1 = 1;
+}
+
+static __inline__ s16 playShipAlarm(void) {
+    SoundState *p = &D_800A7C20;
+
+    if (p->disabled != 0) {
+        return -1;
+    }
+    func_8008B910(p->bankB, 4, 4);
+    if (p->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(p->bankB, 5, 4);
+}
+
+static __inline__ void initHullPart(S10HullPart *part, s32 index, Vec3 *from, Vec3 *angle) {
+    s32 kind;
+
+    part->pos.x = from->x;
+    part->pos.y = from->y;
+    part->pos.z = from->z;
+    part->spin.accel.x = 0;
+    part->spin.accel.y = 0;
+    part->spin.accel.z = 0;
+    part->spin.speed.x = 0;
+    part->spin.speed.y = 0;
+    part->spin.speed.z = 0;
+    part->spin.pos.x = angle->x;
+    part->spin.pos.y = angle->y;
+    part->spin.pos.z = angle->z;
+    kind = D_801223E4[index];
+    func_80078014(&part->matrix, &part->spin.pos);
+    part->from = from;
+    part->fromAngle = angle;
+    setPartPosition(part, part->pos.x, part->pos.y, part->pos.z);
+    placeShipLocks(part->points, NULL, D_8012224C, NULL, 6, 0, &part->matrix);
+    part->index = index;
+    part->isActive = 1;
+    part->unkB0 = 0;
+    initPartLock(part, part->points, 0x5C00, 0x10, D_801397B8);
+    setLockKind(&part->lock, 4);
+    initPartGlow(part, part->points, 0xA00, 0);
+    func_8003B7A8(part->node, (s32) part->points, 0x1800);
+    switch (kind) {
+    case 0:
+        setPartModel(part, D_8009C03C + 0x23CA8, 1);
+        break;
+    case 1:
+        setPartModel(part, D_8009C03C + 0x21830, 1);
+        break;
+    case 2:
+        setPartModel(part, D_8009C03C + 0x22A7C, 1);
+        break;
+    case 3:
+        setPartModel(part, D_8009C03C + 0x25820, 1);
+        break;
+    }
+    part->kind = kind;
+    part->unk124 = 0;
+    part->unk128 = 0;
+    part->unk12C = 0;
+    part->unk130 = 0;
+    part->health = 0x258;
+}
+
+static __inline__ Vec3 *getPartAngle(S10HullPart *part) {
+    return &part->spin.pos;
+}
+
+void func_80129014(void *arg0) {
+    S10Warship *obj = func_8007A198(arg0, sizeof(S10Warship), func_80129748, func_8012F434, 0);
+    Vec3 *from;
+    Vec3 *angle;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    D_801397B8 = obj;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0;
+    obj->motion.pos.z = D_8009C064->unk3C - 0x15000;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    setShipPosition(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeShipLocks(obj->points, obj->locks, D_8012229C, D_80122384, 29, 6, &obj->matrix);
+    func_8006730C(&obj->anim, D_8009C03C);
+    obj->anim.frame = obj->anim.end - obj->anim.def->vertexCount * 12;
+    initShipGlow(obj, obj->points, 0x300, 0);
+    for (i = 0; i < 5; i++) {
+        setupGlow(&obj->vents[i], &obj->points[22 + i], 0x800, 0x14);
+    }
+    for (j = 0; j < 6; j++) {
+        setupHullLock(&obj->locks[j], &obj->points[1 + j], 0xA000, 1, obj);
+        setLockKind(&obj->locks[j], 4);
+        unlockTarget(&obj->locks[j]);
+    }
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x2000);
+    obj->unk404 = 0;
+    obj->unk40C = 0;
+    func_8003ACC8();
+    obj->unk410 = 0;
+    obj->color[0].speed = 0;
+    obj->color[0].value = 0x800;
+    obj->color[0].target = 0;
+    obj->color[1].speed = 0;
+    obj->color[1].value = 0x1000;
+    obj->color[1].target = 0;
+    obj->color[2].speed = 0;
+    obj->color[2].value = 0x800;
+    obj->color[2].target = 0;
+    obj->unk43C = 0;
+    obj->unk438 = 0;
+    obj->unk440 = 1;
+    obj->partsLeft = 9;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
+    obj->unk454 = 0;
+    obj->unk458 = 0;
+    obj->health = 0x26AC;
+    obj->isActive = 1;
+    obj->unk464 = 0;
+    obj->unk468 = 0;
+    obj->unk46C = 0;
+    obj->unk470 = 0xEA80;
+    obj->flare1.x = 0;
+    obj->flare1.y = 0;
+    obj->flare1.z = 0;
+    obj->flare2.x = 0;
+    obj->flare2.y = 0;
+    obj->flare2.z = 0;
+    from = &obj->points[27];
+    angle = &obj->spin.pos;
+    for (k = 0; k < 9; k++) {
+        initHullPart(&obj->parts[k], k, from, angle);
+        from = &obj->parts[k].points[1];
+        angle = getPartAngle(&obj->parts[k]);
+    }
+    func_80025BC8(obj, &obj->motion.pos, &obj->spin.pos, D_801223F0);
+    countSpawn();
+    setShipTarget0(&obj->motion.pos);
+    setShipTarget1(&obj->motion.pos);
+    func_80049080((s32) obj, obj->health, 0);
+    obj->voice = playShipAlarm();
+    obj->unk490 = 0x96;
+}
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80129748);
 
@@ -3225,8 +3506,8 @@ void func_8013928C(void *arg0) {
     func_80056ED8(arg0);
 }
 
-void func_801392AC(void) {
-    func_80129014();
+void func_801392AC(void *arg0) {
+    func_80129014(arg0);
 }
 
 void func_801392CC(void *arg0) {
