@@ -1012,5 +1012,18 @@ void func_8012E178();
 void func_80065954();
 void func_80079BD0();
 s32 func_8012D940(void *arg0, Vec3 *pos, Vec3 *angle);
+typedef struct {
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 speed;
+    /* 0x18 */ Vec3 pos;
+} S6ChainNode; /* size 0x24 */
+/* chain of nodes that pull each other */
+typedef struct {
+    /* 0x0 */ s16 count;
+    /* 0x2 */ s16 isLoose;
+    /* 0x4 */ s32 timer;
+    /* 0x8 */ S6ChainNode *nodes;
+} S6Chain;
+void func_80125600(S6Chain *chain, Vec3 *from, Vec3 *to);
 
 #endif /* S6_H */

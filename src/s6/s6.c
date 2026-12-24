@@ -765,7 +765,103 @@ void func_8012543C(S6Obj_8012543C *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
 
 
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80125600);
+static __inline__ void scaleLead(Vec3 *v, s32 k) {
+    v->x = v->x * k;
+    v->y = v->y * k;
+    v->z = v->z * k;
+}
+
+static __inline__ void initNode(S6ChainNode *node, Vec3 *pos) {
+    node->accel.x = 0;
+    node->accel.y = 0;
+    node->accel.z = 0;
+    node->speed.x = 0;
+    node->speed.y = 0;
+    node->speed.z = 0;
+    node->pos.x = pos->x;
+    node->pos.y = pos->y;
+    node->pos.z = pos->z;
+}
+
+static __inline__ void pullNode(S6ChainNode *to, S6ChainNode *node, s32 factor) {
+    Vec3 v;
+
+    v.x = to->pos.x - node->pos.x;
+    v.y = to->pos.y - node->pos.y;
+    v.z = to->pos.z - node->pos.z;
+    scaleLead(&v, factor);
+    node->accel.x += v.x;
+    node->accel.y += v.y;
+    node->accel.z += v.z;
+}
+
+static __inline__ void pullToNext(S6ChainNode *node, s32 factor) {
+    Vec3 v;
+
+    v.x = node[1].pos.x - node->pos.x;
+    v.y = node[1].pos.y - node->pos.y;
+    v.z = node[1].pos.z - node->pos.z;
+    scaleLead(&v, factor);
+    node->accel.x += v.x;
+    node->accel.y += v.y;
+    node->accel.z += v.z;
+}
+
+static __inline__ Vec3 *accelerate(S6ChainNode *node) {
+    Vec3 *speed = &node->speed;
+
+    node->speed.x += node->accel.x;
+    node->speed.y += node->accel.y;
+    node->speed.z += node->accel.z;
+    return speed;
+}
+
+static __inline__ void moveNode(S6ChainNode *node, s32 factor) {
+    Vec3 drag;
+
+    scaleFar(&drag, accelerate(node), factor);
+    node->speed.x -= drag.x;
+    node->speed.y -= drag.y;
+    node->speed.z -= drag.z;
+    node->pos.x += node->speed.x >> 12;
+    node->pos.y += node->speed.y >> 12;
+    node->pos.z += node->speed.z >> 12;
+    node->accel.x = 0;
+    node->accel.y = 0;
+    node->accel.z = 0;
+}
+
+void func_80125600(S6Chain *chain, Vec3 *from, Vec3 *to) {
+    s32 i;
+
+    if (chain->nodes == NULL) {
+        return;
+    }
+    if (chain->isLoose == 0) {
+        initNode(&chain->nodes[0], from);
+        initNode(&chain->nodes[chain->count - 1], to);
+        for (i = 1; i < chain->count - 1; i++) {
+            pullNode(&chain->nodes[i - 1], &chain->nodes[i], 4);
+            pullNode(&chain->nodes[i + 1], &chain->nodes[i], 4);
+        }
+        for (i = 1; i < chain->count - 1; i++) {
+            moveNode(&chain->nodes[i], 0xCC);
+        }
+    } else {
+        pullToNext(chain->nodes, 0x28);
+        for (i = 1; i < chain->count - 1; i++) {
+            pullNode(&chain->nodes[i - 1], &chain->nodes[i], 0x28);
+            pullNode(&chain->nodes[i + 1], &chain->nodes[i], 0x28);
+        }
+        pullNode(&chain->nodes[i - 1], &chain->nodes[i], 0x28);
+        for (i = 0; i < chain->count; i++) {
+            moveNode(&chain->nodes[i], 0xCC);
+        }
+    }
+    if (chain->timer > 0) {
+        chain->timer--;
+    }
+}
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80125F90);
 
@@ -1024,12 +1120,6 @@ void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index) {
     obj->unk214 = 0;
     obj->index = index;
     countSpawn();
-}
-
-static __inline__ void scaleLead(Vec3 *v, s32 k) {
-    v->x = v->x * k;
-    v->y = v->y * k;
-    v->z = v->z * k;
 }
 
 static __inline__ void scaleTurn(Vec3 *v, s32 k) {
