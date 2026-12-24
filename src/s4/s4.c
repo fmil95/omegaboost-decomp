@@ -1506,47 +1506,96 @@ void func_80128828(S4Turret *obj) {
 RODATA("asm/s4/data", rodata_C50);
 
 void func_80128C0C(void *arg0, Vec3 *arg1) {
-    S4Obj_80128DA0 *obj;
+    S4Pod *obj;
     void *rot;
     void *mtx;
     void *vec;
 
-    obj = func_8007A198(arg0, sizeof(S4Obj_80128DA0), func_80128DA0, func_80129B9C, 0);
-    obj->unk0 = 0;
-    obj->unk4 = 0;
-    obj->unk8 = 0;
-    obj->unkC = 0;
-    obj->unk10 = 0;
-    obj->unk14 = 0;
-    obj->unk18 = arg1->x;
-    obj->unk1C = arg1->y;
-    obj->unk20 = arg1->z;
-    obj->unk18 += D_8009C064->unk34;
-    obj->unk20 += D_8009C064->unk3C;
-    obj->unk24 = 0;
-    obj->unk28 = 0;
-    obj->unk2C = 0;
-    obj->unk30 = 0;
-    obj->unk34 = 0;
-    obj->unk38 = 0;
-    obj->unk3C = 0;
-    obj->unk40 = 0;
-    obj->unk44 = 0;
-    func_8006730C((u8 *) obj + 0x48, D_8009C03C + 0x5598);
-    rot = &obj->unk3C;
-    mtx = (u8 *) obj + 0x64;
+    obj = func_8007A198(arg0, sizeof(S4Pod), func_80128DA0, func_80129B9C, 0);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = arg1->x;
+    obj->motion.pos.y = arg1->y;
+    obj->motion.pos.z = arg1->z;
+    obj->motion.pos.x += D_8009C064->unk34;
+    obj->motion.pos.z += D_8009C064->unk3C;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    func_8006730C(&obj->anim, D_8009C03C + 0x5598);
+    rot = &obj->spin.pos.x;
+    mtx = &obj->matrix;
     func_80078014(mtx, rot);
-    obj->unk78 = obj->unk18;
-    obj->unk7C = obj->unk1C;
-    obj->unk80 = obj->unk20;
-    vec = (u8 *) obj + 0x58;
-    applyMatrix(vec, obj->unk50, mtx);
-    func_801275E4((u8 *) obj + 0x84, vec, rot, (s32) obj);
+    obj->matrix.t[0] = obj->motion.pos.x;
+    obj->matrix.t[1] = obj->motion.pos.y;
+    obj->matrix.t[2] = obj->motion.pos.z;
+    vec = &obj->corePos;
+    applyMatrix(vec, obj->anim.frame, mtx);
+    func_801275E4(&obj->core, vec, rot, (s32) obj);
 }
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80128DA0);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80129B9C);
+//C
+static __inline__ void drawLock(Lock *lock) {
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && lock->unk24 > 0) {
+        func_80065B0C(lock->pos, &lock->pad34);
+    }
+}
+
+static __inline__ void drawCore(S4Pod *obj) {
+    S4Core *core = &obj->core;
+    s32 i;
+    Vec3 *pos;
+
+    if (--obj->core.unk6A0 < 0) {
+        obj->core.unk6A0 = 2;
+        if (++obj->core.unk6A4 >= 8) {
+            obj->core.unk6A4 = 0;
+        }
+        addMoveImage(&D_80120C50[core->unk6A4], 0xDA0340);
+    }
+    pos = core->target;
+    pushTranslateFar(pos);
+    if (!isOutOfView(0x400)) {
+        func_80077CE0(D_8009C010, &core->matrix);
+        func_80066718(&core->anim);
+    }
+    popMatrix();
+    func_801275AC((s32) &core->trail);
+    for (i = 0; i < 6; i++) {
+        drawLock(&core->locks[i]);
+    }
+    if (core->unk688 == 2) {
+        if (core->unk68C == 2) {
+            func_8005D88C(&D_8009C064->unk34, 0x3A000000, 0x3A404080, 0x500);
+            func_8005D88C(&D_8009C064->unk34, 0x3A000000, 0x3A404080, 0x500);
+        } else {
+            func_8005D88C(&D_8009C064->unk34, 0x3A000000, 0x3A204040, 0x500);
+            func_8005D88C(&D_8009C064->unk34, 0x3A000000, 0x3A204040, 0x500);
+        }
+    }
+}
+
+void func_80129B9C(S4Pod *obj) {
+    pushTranslateFar(&obj->motion.pos);
+    if (!isOutOfView(0x1000)) {
+        func_80077CE0(D_8009C010, &obj->matrix);
+        func_80066718(&obj->anim);
+    }
+    popMatrix();
+    drawCore(obj);
+}
 
 static __inline__ void initWormLock(S4Worm *obj, Vec3 *pos, s32 size, s32 kind, void *owner) {
     obj->lock.type = 4;

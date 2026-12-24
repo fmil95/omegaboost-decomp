@@ -381,34 +381,6 @@ typedef struct {
 } S4Obj_80128624; /* size 0x694? */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ u8 pad48[0x8];
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ u8 pad54[0x24];
-    /* 0x78 */ s32 unk78;
-    /* 0x7C */ s32 unk7C;
-    /* 0x80 */ s32 unk80;
-    /* 0x84 */ u8 pad84[0x6A8];
-} S4Obj_80128DA0; /* size 0x72C */
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ Vec3 speed;
     /* 0x10 */ u8 pad10[0xC];
@@ -550,7 +522,6 @@ void func_801278A0(S4Obj_801278A0 *arg0);
 void func_80128624(S4Obj_80128624 *arg0);
 void func_80128C0C(void *arg0, Vec3 *arg1);
 extern void func_80128DA0();
-extern void func_80129B9C();
 void func_8012D2D8(s32 arg0);
 void func_8012D324(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_8012FEA0(S4Obj_8012D524 *arg0);
@@ -864,5 +835,16 @@ extern u8 D_8012262C[];
 extern u8 D_801229BC[];
 void func_801362B0(S4Obj_80123CBC *obj);
 void func_8012CB90(S4Worm *obj);
+
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ ModelAnim anim;
+    /* 0x58 */ Vec3 corePos;
+    /* 0x64 */ Matrix matrix;
+    /* 0x84 */ S4Core core;
+} S4Pod; /* size 0x72C */
+extern MoveRect D_80120C50[];
+void func_80129B9C(S4Pod *obj);
 
 #endif /* S4_H */
