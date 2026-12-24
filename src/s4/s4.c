@@ -2283,7 +2283,69 @@ void *func_8013A920(S4Obj_8013B72C *arg0, SVec4 *from, SVec4 *to) {
 
 
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8013AAAC);
+void func_8013AAAC(Arc *arc) {
+    ArcLine *prim;
+    s32 flag;
+
+    gte_SetRotMatrix(D_8009C010);
+    gte_ldcontrol(0, 5);
+    gte_ldcontrol(0, 6);
+    gte_ldcontrol(0, 7);
+    prim = (ArcLine *) D_8009C08C;
+    gte_ldv0(&arc->points[0]);
+    gte_ldv1(&arc->points[1]);
+    gte_ldv2(&arc->points[2]);
+    gte_rtpt();
+    prim->mode = 0xE1000220;
+    prim->end = 0x55555555;
+    gte_readcontrol(flag, 31);
+    if (flag & 0x20000) {
+        return;
+    }
+    gte_stsxy0(&ARC_SCREEN[0]);
+    gte_stsxy1(&ARC_SCREEN[1]);
+    gte_stsxy(&ARC_SCREEN[2]);
+    gte_ldv0(&arc->points[3]);
+    gte_ldv1(&arc->points[4]);
+    gte_ldv2(&arc->points[5]);
+    gte_rtpt();
+    prim->points[0] = ARC_SCREEN[0];
+    prim->points[1] = ARC_SCREEN[1];
+    prim->points[2] = ARC_SCREEN[2];
+    gte_readcontrol(flag, 31);
+    if (flag & 0x20000) {
+        return;
+    }
+    gte_stsxy0(&ARC_SCREEN[3]);
+    gte_stsxy1(&ARC_SCREEN[4]);
+    gte_stsxy(&ARC_SCREEN[5]);
+    gte_ldv0(&arc->points[6]);
+    gte_ldv1(&arc->points[7]);
+    gte_ldv2(&arc->points[8]);
+    gte_rtpt();
+    prim->points[3] = ARC_SCREEN[3];
+    prim->points[4] = ARC_SCREEN[4];
+    prim->points[5] = ARC_SCREEN[5];
+    gte_readcontrol(flag, 31);
+    if (flag & 0x20000) {
+        return;
+    }
+    gte_stsxy0(&ARC_SCREEN[6]);
+    gte_stsxy1(&ARC_SCREEN[7]);
+    gte_stsxy(&ARC_SCREEN[8]);
+    gte_ldrgb(&D_80122BD8);
+    gte_lddpm(&arc->unk48);
+    gte_dpcs();
+    prim->points[6] = ARC_SCREEN[6];
+    prim->points[7] = ARC_SCREEN[7];
+    prim->points[8] = ARC_SCREEN[8];
+    gte_strgb(&prim->color);
+    {
+        u8 *ot = D_8009C058;
+        addPrimFast(ot + 0x80, prim, 0xC);
+    }
+    D_8009C08C = (u8 *) (prim + 1);
+}
 
 void func_8013AD04(S4Obj_8013AD04 *arg0) {
     s32 temp_v0;

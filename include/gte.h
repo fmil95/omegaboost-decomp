@@ -51,6 +51,12 @@
         "mtc2 %0, $8" \
         : : "r"(r0))
 
+/* the same from memory */
+#define gte_lddpm(r0) \
+    __asm__ volatile( \
+        "lwc2 $8, 0(%0)" \
+        : : "r"(r0))
+
 #define gte_ldlzc(r0) \
     __asm__ volatile( \
         "mtc2 %0, $30" \
@@ -70,6 +76,11 @@
     __asm__ volatile( \
         "ctc2 %0, $" #reg \
         : : "r"(r0))
+
+#define gte_readcontrol(r0, reg) \
+    __asm__ volatile( \
+        "cfc2 %0, $" #reg \
+        : "=r"(r0) : "r"(0) : "memory")
 
 #define gte_ldtr(r0, r1, r2) \
     __asm__ volatile( \

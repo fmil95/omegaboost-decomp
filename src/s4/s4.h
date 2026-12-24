@@ -537,7 +537,6 @@ void func_8013A60C(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_8013A738(Obj4C *arg0);
 void func_8013A8C0(Obj4C *arg0);
 void *func_8013A920(S4Obj_8013B72C *arg0, SVec4 *from, SVec4 *to);
-void func_8013AAAC();
 void func_8013AD04(S4Obj_8013AD04 *arg0);
 void func_8013AD30(void *arg0);
 void func_8013B724(void);
@@ -768,5 +767,17 @@ extern u8 D_80120A04[];
 extern StarColors D_80122C60;
 
 void func_8013AE40(S4Body_8013AD30 *field);
+/* a line through nine points */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u32 mode;
+    /* 0x08 */ s32 color;
+    /* 0x0C */ s32 points[9];
+    /* 0x30 */ u32 end;
+} ArcLine; /* size 0x34 */
+/* its points on the screen, while they are being transformed (in the scratchpad) */
+#define ARC_SCREEN ((s32 *) 0x1F800000)
+extern CVECTOR D_80122BD8;
+void func_8013AAAC(Arc *arc);
 
 #endif /* S4_H */
