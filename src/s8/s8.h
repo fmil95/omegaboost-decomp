@@ -522,10 +522,7 @@ void func_80128438(S8Arm *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);
 void func_80128564(S8Obj_80128564_2 *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_801287AC(S8Obj_801287AC *arg0);
 void func_8012A8EC(void *arg0);
-void func_8012ACB0(void *arg0, void *arg1);
-void func_8012B754(void *arg0);
 void func_8012F7A4(S8Obj_8012B754 *arg0);
-void func_8012F8CC(S8Obj_8012F8CC *arg0);
 void func_8012F91C(void *arg0, Vec3 *arg1);
 extern void func_8012FBD8();
 typedef struct {
@@ -907,5 +904,9 @@ extern S8TrailDef D_8012267C;
 extern S8TrailDef D_801226AC;
 extern u8 D_801226B4[];
 extern u8 D_80122750[];
+void func_8012ACB0(void *arg0, Vec3 *pos);
+void func_8012B754();
+void func_8012F8CC();
+extern S8TrailDef D_801226D4;
 
 #endif /* S8_H */

@@ -1463,7 +1463,243 @@ void func_8012A8EC(void *arg0) {
     func_80127B98(arg0 + 0x580, arg0 + 0x340);
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012ACB0);
+static __inline__ void initTankGlow(S8Tank *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void setupTankLock(S8Tank *obj, Lock *lock, Vec3 *pos, s32 size, s32 kind) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = obj;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void initTankLock(S8Tank *obj, Vec3 *pos, s32 size, s32 kind) {
+    obj->locks[4].type = 4;
+    obj->locks[4].unk1 = 0;
+    obj->locks[4].unk2 = 0;
+    obj->locks[4].unk3 = 0;
+    obj->locks[4].unkC = 0;
+    obj->locks[4].pos = pos;
+    obj->locks[4].size = size;
+    obj->locks[4].unk18 = -0x424;
+    obj->locks[4].unk1C = kind;
+    obj->locks[4].owner = obj;
+    obj->locks[4].unk28 = 0;
+    obj->locks[4].unk24 = 0;
+    obj->locks[4].unk2C = 0;
+    obj->locks[4].unk30 = 0;
+    obj->locks[4].unk38 = 1;
+    obj->locks[4].unk3C = 1;
+}
+
+static __inline__ void applyPoint(void *in, void *out) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+static __inline__ void setPointMatrix(Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+}
+
+static __inline__ void placeTank(S8Tank *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+void func_8012ACB0(void *arg0, Vec3 *pos) {
+    Vec3 rot;
+    s32 i;
+    s32 j;
+    void *ptr;
+    Vec3 *vertex;
+    Vec3 *middle;
+    S8Tank *obj = func_8007A198(arg0, sizeof(S8Tank), func_8012B374, func_8012B754, func_8012F8CC);
+    Obj7F4 *player = D_8009C064;
+
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x + player->unk34;
+    obj->motion.pos.y = pos->y + player->unk38;
+    obj->motion.pos.z = pos->z + player->unk3C;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->tilt.accel = 0;
+    obj->tilt.vel = 0;
+    obj->tilt.pos = 0;
+    func_8006730C(&obj->anims[0], D_8009C03C + 0xC458);
+    func_8006730C(&obj->anims[1], D_8009C03C + 0x102D8);
+    rot.x = obj->spin.pos.x;
+    rot.y = obj->spin.pos.y;
+    rot.z = obj->spin.pos.z;
+    rot.x += obj->tilt.pos;
+    ptr = (Vec3 *) &obj->matrix;
+    func_80078014(ptr, &rot);
+    middle = &obj->motion.pos;
+    placeTank(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    setPointMatrix(ptr);
+    vertex = &obj->anims[0].frame[6];
+    applyPoint(vertex, &obj->points[0]);
+    vertex = &obj->anims[0].frame[7];
+    applyPoint(vertex, &obj->points[1]);
+    vertex = &obj->anims[1].frame[0];
+    applyPoint(vertex, &obj->points[2]);
+    vertex = &obj->anims[1].frame[1];
+    applyPoint(vertex, &obj->points[3]);
+    initTankGlow(obj, middle, 0x600, 0xA);
+    for (i = 0; i < 4; i++) {
+        setupTankLock(obj, &obj->locks[i], &obj->points[i], 0xB400, 3);
+        setLockKind(&obj->locks[i], 3);
+    }
+    ptr = &obj->motion.pos;
+    initTankLock(obj, ptr, 0xB400, 4);
+    setLockKind(&obj->locks[4], 4);
+    func_8003B7A8(obj->node, (s32) ptr, 0x800);
+    {
+        Trail *trail = &obj->trails[0];
+        Vec3 *start = &obj->motion.pos;
+
+        obj->trails[0].style = (s32 *) &D_801226D4;
+        obj->trails[0].count = 5;
+        obj->trails[0].index = 0;
+        obj->trails[0].shift = D_801226D4.shift;
+        obj->trails[0].age = 0;
+        obj->trails[0].points = func_8007A53C((5 << obj->trails[0].shift) * sizeof(Vec3));
+        j = 0;
+        if ((obj->trails[0].count << obj->trails[0].shift) > 0) {
+            do {
+                Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
+
+                p->x = start->x;
+                p->y = start->y;
+                p->z = start->z;
+                j++;
+            } while (j < (trail->count << trail->shift));
+        }
+    }
+    {
+        Trail *trail = &obj->trails[1];
+        Vec3 *start = &obj->motion.pos;
+
+        obj->trails[1].style = (s32 *) &D_801226D4;
+        obj->trails[1].count = 5;
+        obj->trails[1].index = 0;
+        obj->trails[1].shift = D_801226D4.shift;
+        obj->trails[1].age = 0;
+        obj->trails[1].points = func_8007A53C((5 << obj->trails[1].shift) * sizeof(Vec3));
+        j = 0;
+        if ((obj->trails[1].count << obj->trails[1].shift) > 0) {
+            do {
+                Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
+
+                p->x = start->x;
+                p->y = start->y;
+                p->z = start->z;
+                j++;
+            } while (j < (trail->count << trail->shift));
+        }
+    }
+    {
+        Trail *trail = &obj->trails[2];
+        Vec3 *start = &obj->motion.pos;
+
+        obj->trails[2].style = (s32 *) &D_801226D4;
+        obj->trails[2].count = 5;
+        obj->trails[2].index = 0;
+        obj->trails[2].shift = D_801226D4.shift;
+        obj->trails[2].age = 0;
+        obj->trails[2].points = func_8007A53C((5 << obj->trails[2].shift) * sizeof(Vec3));
+        j = 0;
+        if ((obj->trails[2].count << obj->trails[2].shift) > 0) {
+            do {
+                Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
+
+                p->x = start->x;
+                p->y = start->y;
+                p->z = start->z;
+                j++;
+            } while (j < (trail->count << trail->shift));
+        }
+    }
+    {
+        Trail *trail = &obj->trails[3];
+        Vec3 *start = &obj->motion.pos;
+
+        obj->trails[3].style = (s32 *) &D_801226D4;
+        obj->trails[3].count = 5;
+        obj->trails[3].index = 0;
+        obj->trails[3].shift = D_801226D4.shift;
+        obj->trails[3].age = 0;
+        obj->trails[3].points = func_8007A53C((5 << obj->trails[3].shift) * sizeof(Vec3));
+        j = 0;
+        if ((obj->trails[3].count << obj->trails[3].shift) > 0) {
+            do {
+                Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
+
+                p->x = start->x;
+                p->y = start->y;
+                p->z = start->z;
+                j++;
+            } while (j < (trail->count << trail->shift));
+        }
+    }
+    obj->health = 0x36B0;
+    D_80136B88 = 0;
+    obj->unk284 = 0;
+    obj->unk288 = 0;
+    obj->unk28C = 0;
+    obj->unk290 = 0;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
+    obj->dashes = 0;
+    obj->dashShift = 0;
+    obj->unk2A8 = 0;
+    obj->unk368 = 0;
+    obj->unk36C = 0;
+    D_80136B8C = 0;
+    D_80136B90 = D_80121844[0];
+    setFlag0();
+    setFlag1();
+    func_80049080((s32) obj, obj->health, 0);
+    countSpawn();
+}
 
 static __inline__ void applyCurrent(void *out, void *in) {
     gte_ldv0(in);
@@ -1677,23 +1913,6 @@ static __inline__ void linkTankGlow(S8Tank *obj) {
 
 static __inline__ s16 sineAt(u32 index) {
     return (*(s16 **) 0x1F80039C)[index];
-}
-
-static __inline__ void applyPoint(void *in, void *out) {
-    gte_ldv0(in);
-    gte_rtv0tr();
-    gte_stlvnl(out);
-}
-
-static __inline__ void setPointMatrix(Matrix *m) {
-    gte_SetRotMatrix(m);
-    gte_SetTransMatrix(m);
-}
-
-static __inline__ void placeTank(S8Tank *obj, s32 x, s32 y, s32 z) {
-    obj->matrix.t[0] = x;
-    obj->matrix.t[1] = y;
-    obj->matrix.t[2] = z;
 }
 
 void func_8012BB7C(S8Tank *obj) {
