@@ -312,12 +312,19 @@ typedef struct {
     /* 0x54 */ s32 unk54;
 } TitleObj_8013120C; /* size 0x58? */
 
+/* one of a few values */
+typedef struct {
+    /* 0x0 */ s32 value;
+    /* 0x4 */ s32 count;
+} TitleChoice;
+
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
-    /* 0x10 */ u8 pad10[0x68];
+    /* 0x10 */ TitleChoice choices[4];
+    /* 0x30 */ u8 pad30[0x48];
     /* 0x78 */ s32 unk78;
     /* 0x7C */ u32 unk7C;
 } TitleObj_801275D0; /* size 0x80? */
@@ -649,7 +656,6 @@ void func_80127368(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801273B8(s32 arg0);
 void func_8012745C(TitleBody_8012745C *arg0);
 void func_801275D0(TitleObj_801275D0 *arg0);
-void func_80127704(void *arg0);
 void func_80128064(void *arg0);
 void func_80128D90();
 void func_80129D04(TitleBody_80129D04 *arg0);
@@ -1045,5 +1051,7 @@ void func_80125830(TitleReplayList *list);
 void func_80057378();
 void func_80122324(TitleRecordMenu *menu);
 void func_80126610(TitleStageMenu *menu);
+extern s32 D_800A7E94;
+void func_80127704(TitleObj_801275D0 *page);
 
 #endif /* TITLE_H */

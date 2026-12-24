@@ -73,7 +73,7 @@ typedef struct {
 
 /* two slots that are cleared together when the tutorial is left */
 typedef struct {
-    s8 active[8];
+    u8 active[8];
     s32 unk8[2];
 } Obj_8010A100;
 

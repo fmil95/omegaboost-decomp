@@ -1219,7 +1219,108 @@ void func_801275D0(TitleObj_801275D0 *arg0) {
     arg0->unk7C += 0x22222222;
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80127704);
+static __inline__ void previousChoice(TitleChoice *choice) {
+    if (choice->value > 0) {
+        choice->value--;
+    }
+}
+
+static __inline__ void nextChoice(TitleChoice *choice) {
+    if (choice->value < choice->count - 1) {
+        choice->value++;
+    }
+}
+
+void func_80127704(TitleObj_801275D0 *page) {
+    switch (page->unk8) {
+    case 0:
+        page->unk8 = 1;
+        page->unkC = 0;
+    case 1:
+        if (isLeftPressed()) {
+            switch (page->unk0) {
+            case 0:
+                if (D_800A7E20.unk30 != 0) {
+                    playSound(0, 1);
+                    D_800A7E20.unk30 = 0;
+                }
+                break;
+            case 1:
+                if (D_800A7E20.unk34 != 0) {
+                    playSound(0, 1);
+                    D_800A7E20.unk34 = 0;
+                }
+                break;
+            case 2:
+                if (D_8009C014 == 0) {
+                    D_8009C014 = 1;
+                    if (D_800A7E94 == 0) {
+                        D_8010A100.unk8[1] = 4;
+                        D_8010A100.active[1] = 0xFF;
+                    }
+                    playSound(0, 1);
+                }
+                break;
+            }
+            previousChoice(&page->choices[page->unk0]);
+        }
+        if (isRightPressed()) {
+            switch (page->unk0) {
+            case 0:
+                if (D_800A7E20.unk30 != 1) {
+                    D_800A7E20.unk30 = 1;
+                    playSound(0, 1);
+                }
+                break;
+            case 1:
+                if (D_800A7E20.unk34 != 1) {
+                    D_800A7E20.unk34 = 1;
+                    playSound(0, 1);
+                }
+                break;
+            case 2:
+                if (D_8009C014 != 0) {
+                    D_8009C014 = 0;
+                    playSound(0, 1);
+                }
+                break;
+            }
+            nextChoice(&page->choices[page->unk0]);
+        }
+        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+            if (page->unk0 == 3) {
+                playSound(0, 1);
+                page->unk8++;
+                page->unkC = 0;
+            }
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+            playSound(0, 3);
+            page->unk4 = 3;
+            page->unk8 = 0;
+        }
+        if (isUpRepeated(0x1E, 4)) {
+            playSound(0, 0);
+            if (--page->unk0 < 0) {
+                page->unk0 = 3;
+            }
+        }
+        if (isDownRepeated(0x1E, 4)) {
+            playSound(0, 0);
+            if (++page->unk0 >= 4) {
+                page->unk0 = 0;
+            }
+        }
+        break;
+    case 2:
+        if (--page->unkC < 0) {
+            func_8012EF88();
+            page->unk4 = 2;
+            page->unk8 = 0;
+            page->unk0 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_80128064);
 
