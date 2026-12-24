@@ -1578,7 +1578,46 @@ void func_80127DC0(S8Sparks *obj) {
     obj->isNew = 0;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 10 instructions are in another order or use other registers */
+static __inline__ s32 sumXY(s32 a, s32 b) {
+    s32 y;
+    s32 v;
+    s32 x;
+    s32 w;
+
+    y = a >> 16;
+    x = (s16) a;
+    v = b >> 16;
+    y += v;
+    w = (s16) b;
+    y = y << 16;
+    x += w;
+    x &= 0xFFFF;
+    return y | x;
+}
+
+static __inline__ void addPacked(S8Packed *v, S8Packed *d) {
+    v->xy = sumXY(v->xy, d->xy);
+    v->z = ((s16) v->z + (s16) d->z) & 0xFFFF;
+}
+
+void func_80128384(S8Shards *obj) {
+    s32 i;
+
+    for (i = 15; i >= 0; i--) {
+        addPacked(&obj->shards[i].pos, &obj->shards[i].vel);
+    }
+    obj->pos.x += obj->vel.x;
+    obj->pos.y += obj->vel.y;
+    obj->pos.z += obj->vel.z;
+    if (--obj->timer < -15) {
+        TASK(obj)->update = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80128384);
+#endif
 
 void func_80128438(S8Arm *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
     void *temp_a1;
