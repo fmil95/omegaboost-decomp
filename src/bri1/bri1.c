@@ -1000,7 +1000,57 @@ void func_80124E7C(OpeningFrame *obj) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 27 instructions are in another order or use other registers */
+/* flat triangle, the corners go through the scratchpad */
+#define drawCorner(ax, ay, bx, by, cx, cy) \
+    { \
+        x0->word = ax; \
+        ((Bri1Scratch *) 0x1F80000C)->word = ay; \
+        ((Bri1Scratch *) 0x1F800004)->word = bx; \
+        ((Bri1Scratch *) 0x1F800010)->word = by; \
+        ((Bri1Scratch *) 0x1F800008)->word = cx; \
+        ((Bri1Scratch *) 0x1F800014)->word = cy; \
+        prim->x0 = x0->half; \
+        prim->y0 = ((Bri1Scratch *) 0x1F80000C)->half; \
+        prim->x1 = ((Bri1Scratch *) 0x1F800004)->half; \
+        prim->y1 = ((Bri1Scratch *) 0x1F800010)->half; \
+        prim->x2 = ((Bri1Scratch *) 0x1F800008)->half; \
+        prim->y2 = ((Bri1Scratch *) 0x1F800014)->half; \
+        prim->color = 0x20000000 | ((((Bri1Scratch *) 0x1F80001A)->byte << 0x10) & 0xFF0000) | (((Bri1Scratch *) 0x1F800019)->byte << 8) | ((Bri1Scratch *) 0x1F800018)->byte; \
+        { \
+            u32 _new, _old; \
+            u8 *_ot = D_8009C058; \
+\
+            LWL(_old, ((u8 *) (_ot + 0x74))[2]); \
+            ((u8 *) prim)[3] = 4; \
+            _new = (u32) prim << 8; \
+            SWL(_new, ((u8 *) (_ot + 0x74))[2]); \
+            SWL(_old, ((u8 *) prim)[2]); \
+        } \
+        prim++; \
+    }
+
+void func_801251A0(OpeningFrame *arg0) {
+    Bri1Scratch *x0 = (Bri1Scratch *) 0x1F800000;
+    TriF3 *prim = (TriF3 *) D_8009C08C;
+
+    ((Bri1Scratch *) 0x1F800018)->byte = arg0->r;
+    ((Bri1Scratch *) 0x1F800019)->byte = arg0->g;
+    ((Bri1Scratch *) 0x1F80001A)->byte = arg0->b;
+    if (arg0->state < 3) {
+    if (arg0->state > 0) {
+        drawCorner(arg0->cornerX[0], arg0->cornerY[0], arg0->cornerX[0], arg0->cornerY[0] - 10, arg0->cornerX[0] - 10, arg0->cornerY[0]);
+        drawCorner(arg0->cornerX[1], arg0->cornerY[1], arg0->cornerX[1] + 10, arg0->cornerY[1], arg0->cornerX[1], arg0->cornerY[1] - 10);
+        drawCorner(arg0->cornerX[2], arg0->cornerY[2], arg0->cornerX[2] - 10, arg0->cornerY[2], arg0->cornerX[2], arg0->cornerY[2] + 10);
+        drawCorner(arg0->cornerX[3], arg0->cornerY[3], arg0->cornerX[3], arg0->cornerY[3] + 10, arg0->cornerX[3] + 10, arg0->cornerY[3]);
+        D_8009C08C = (u8 *) prim;
+    }
+    }
+}
+#else
 INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_801251A0);
+#endif
 
 void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     OpeningFrame *temp_v0;
@@ -1019,37 +1069,6 @@ void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_v0->state = 0;
     temp_v0->timer = arg3;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 //C
 static __inline__ void stopSound(s16 voice) {
@@ -1356,33 +1375,6 @@ void func_8012612C(Obj18_3 *arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 static __inline__ void drawBar(Image *p, s32 x, s32 y, s32 w, s16 h) {
     func_80037114(p, (x << 0x10) | (y & 0xFFFF), (w << 0x10) | h, p->uvClut);
 }
@@ -1403,20 +1395,6 @@ void func_8012627C(Obj18_3 *arg0) {
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void *func_801263D8(void *arg0, s32 arg1) {
     SoundState *ptr;
@@ -1475,33 +1453,6 @@ void func_80126468(Obj18_4 *arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_801265B0(Obj18_4 *arg0) {
     if (arg0->unk8 == 1) {
         s32 t = 6 - arg0->unkC;
@@ -1518,20 +1469,6 @@ void func_801265B0(Obj18_4 *arg0) {
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void *func_80126704(void *arg0, s32 arg1) {
     Obj18_4 *temp_v0;
@@ -1577,19 +1514,6 @@ void func_8012675C(Bri1Body_8012675C *arg0) {
         break;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void *func_80126830(void *arg0, s32 arg1) {
     ObjC_10 *temp_v0;
@@ -1662,13 +1586,6 @@ void func_801268EC(Bri1Alarm *arg0) {
         break;
     }
 }
-
-
-
-
-
-
-
 
 /* colour and primitive code of a flat triangle */
 static __inline__ s32 packTriangle(s32 r, s32 g, s32 b) {
@@ -1755,24 +1672,6 @@ void *func_80126C64(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return obj;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 RODATA("asm/bri1/data", rodata_808);
 
 void func_80126CFC(Bri1Obj_80126CFC_2 *arg0) {
@@ -1813,33 +1712,6 @@ void func_80126CFC(Bri1Obj_80126CFC_2 *arg0) {
         break;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_80126E30(Bri1TextPage *obj) {
     LINE_F2 *prim;
@@ -1977,35 +1849,6 @@ void func_80127230(Callout *arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_80127398(Obj28_4 *arg0, s32 arg1) {
     CalloutTimer *temp_v0;
 
@@ -2072,35 +1915,6 @@ void func_80127428(Callout *arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_80127590(Obj28_4 *arg0, s32 arg1) {
     CalloutTimer *temp_v0;
 
@@ -2150,35 +1964,6 @@ void func_80127620(ResultPanel *arg0) {
         break;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 static __inline__ void setPanelTextAt(s32 x, s32 y, s32 color) {
     func_8003D2EC(color);

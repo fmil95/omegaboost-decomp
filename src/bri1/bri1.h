@@ -121,7 +121,6 @@ void *func_80121600(void *arg0);
 void func_80121F4C(void);
 void func_80124CCC(Crosshair *arg0);
 void func_80124E00(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 func_801251A0(void *arg0);
 void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80126058(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void func_8012612C(Obj18_3 *arg0);
@@ -292,5 +291,19 @@ typedef struct {
 #define DISC_REL_Y (((Vec3 *) 0x1F800364)->x)
 #define DISC_REL_Z (((Vec3 *) 0x1F800368)->x)
 void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius);
+typedef union {
+    s32 word;
+    s16 half;
+    u8 byte;
+} Bri1Scratch;
+typedef struct {
+    u32 tag;
+    u32 color;
+    s16 x0, y0;
+    s16 x1, y1;
+    s16 x2, y2;
+} TriF3; /* size 0x14 */
+void func_801251A0(OpeningFrame *arg0);
+void func_801251A0(OpeningFrame *arg0);
 
 #endif /* BRI1_H */
