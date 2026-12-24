@@ -490,7 +490,7 @@ void func_80130654(S9Obj_80130654 *arg0);
 s32 func_8013497C(void);
 void func_8013499C(s32 arg0);
 void func_80134A0C(void *arg0);
-void func_80134A2C(void);
+void func_80134A2C(void *arg0);
 void func_80134A4C(void *arg0);
 void func_80134A6C(void *arg0);
 void func_801366CC(void *arg0);

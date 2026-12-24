@@ -3231,8 +3231,8 @@ void func_80134A0C(void *arg0) {
     func_80063C5C(arg0, 0x78);
 }
 
-void func_80134A2C(void) {
-    func_8012D338();
+void func_80134A2C(void *arg0) {
+    func_8012D338(arg0);
 }
 
 void func_80134A4C(void *arg0) {
