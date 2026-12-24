@@ -55,22 +55,16 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 modelA;
     /* 0x04 */ s32 modelB;
-    /* 0x08 */ u8 *unk8;
+    /* 0x08 */ Vec3 *pos;
 } S9Part_801366CC;
 typedef struct {
-    /* 0x00 */ S9Part_801366CC parts[4];
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
+    /* 0x00 */ S9Part_801366CC parts[6];
     /* 0x48 */ s32 state;
     /* 0x4C */ s32 timer;
     /* 0x50 */ s32 isOpening;
     /* 0x54 */ s32 speed;
     /* 0x58 */ s32 isTimeUp;
-    /* 0x5C */ s32 unk5C;
+    /* 0x5C */ s32 showTime;
     /* 0x60 */ s32 timeLeft;
     /* 0x64 */ s32 tick;
     /* 0x68 */ s32 voice;
@@ -452,7 +446,7 @@ extern u8 D_80121420[];
 extern u8 D_80124368[];
 extern Vec3 D_801243A0;
 extern u8 D_801243AC[];
-extern u8 D_801244C8[];
+extern Vec3 D_801244C8[];
 extern S9Obj_8012D0B0_3 *D_801375C8;
 extern S9Obj_80137508 *D_801375CC;
 
@@ -492,7 +486,6 @@ void func_80134A2C(void *arg0);
 void func_80134A4C(void *arg0);
 void func_80134A6C(void *arg0);
 void func_801366CC(void *arg0);
-extern void func_80136B34();
 void func_801374A4(void *arg0);
 void func_80137508(void);
 void func_80137558(void);
@@ -933,5 +926,16 @@ typedef struct {
     /* 0x1C */ s32 health;
 } S9Snake; /* size 0x20 */
 void func_80125204(S9Snake *obj);
+void func_80136B34(S9Body_801366CC *obj);
+extern u8 D_8012451C[];
+/* starts a division, with the checks that ASPSX adds to one; the results stay in LO and HI until they are read */
+#define startDivide(a, b) __asm__ volatile( \
+    "div $0,%0,%1\n\t" \
+    ".set noat; bnez %1,1f; nop; break 7; 1: " \
+    "addiu $1,$0,-1; bne %1,$1,2f; lui $1,0x8000; bne %0,$1,2f; nop; break 6; 2: " \
+    "mflo $0; .set at" \
+    : : "r"(a), "r"(b) : "$1")
+#define readQuotient(q) __asm__ volatile("mflo %0" : "=r"(q))
+#define readRemainder(r) __asm__ volatile("mfhi %0" : "=r"(r))
 
 #endif /* S9_H */

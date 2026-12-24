@@ -4229,18 +4229,18 @@ void func_801366CC(void *arg0) {
     S9Body_801366CC *obj = func_8007A198(arg0, sizeof(S9Body_801366CC), func_80136814, func_80136B34, 0);
 
     for (i = 0; i < 6; i++) {
-        *(u8 **) ((u8 *) obj + i * 0xC + 8) = &D_801244C8[i * 0xC];
+        obj->parts[i].pos = &D_801244C8[i];
     }
-    obj->unk30 = 0;
-    obj->unk3C = 0;
-    obj->unk34 = 0;
-    obj->unk40 = 0;
+    obj->parts[4].modelA = 0;
+    obj->parts[5].modelA = 0;
+    obj->parts[4].modelB = 0;
+    obj->parts[5].modelB = 0;
     obj->state = 0;
     obj->timer = 0;
     obj->speed = 0;
     obj->isOpening = 1;
     obj->isTimeUp = 1;
-    obj->unk5C = 0;
+    obj->showTime = 0;
     setCallback(func_80136608);
     obj->parts[0].modelA = D_8009C03C + 0x9CF0;
     obj->parts[1].modelA = D_8009C03C + 0xB65C;
@@ -4331,7 +4331,71 @@ void func_80136814(S9Body_801366CC *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80136B34);
+void func_80136B34(S9Body_801366CC *obj) {
+    s32 i;
+
+    if (obj->isOpening != 0) {
+        Vec3 pos;
+        Vec3 *at;
+
+        at = obj->parts[0].pos;
+        pos.x = at->x;
+        pos.y = at->y;
+        pos.z = at->z;
+        pos.x += obj->speed;
+        pos.y += 0x280;
+        pushTranslateFar(&pos);
+        func_800512B4(D_8009C03C + 0xA870);
+        popMatrix();
+        at = obj->parts[0].pos;
+        pos.x = at->x;
+        pos.y = at->y;
+        pos.z = at->z;
+        pos.x -= obj->speed;
+        pos.y += 0x280;
+        pushTranslateFar(&pos);
+        func_800512B4(D_8009C03C + 0xAC1C);
+        popMatrix();
+    }
+    for (i = 0; i < 6; i++) {
+        if (obj->parts[i].modelA != 0) {
+            Vec3 *at = obj->parts[i].pos;
+
+            pushTranslateFar(at);
+            if (isFarOutOfView(0x7800)) {
+                popMatrix();
+                continue;
+            }
+            if (D_8009C010->t[2] < 0x10000) {
+                func_800512B4(obj->parts[i].modelA);
+            } else if (D_8009C010->t[2] < 0x14000) {
+                func_80068FEC(obj->parts[i].modelA);
+            } else {
+                func_80068FEC(obj->parts[i].modelB);
+            }
+            popMatrix();
+        }
+    }
+    if (D_800A7E90.unk4 == 0 && D_800A7D90.unk0 != 0 && obj->showTime != 0) {
+        s32 seconds;
+        s32 frames;
+
+        startDivide(obj->timeLeft, 30);
+        func_8003D3B8();
+        func_8003D22C(4, 0);
+        func_8003D194(0x80, 0x10);
+        if (obj->timeLeft > 0x384) {
+            func_8003D2EC(0xE0E020);
+        } else {
+            func_8003D2EC(0x2020E0);
+        }
+        readQuotient(seconds);
+        readRemainder(frames);
+        func_8003CAE0(D_8012451C, seconds, frames * 100 / 30);
+        func_8003D410();
+    }
+    func_80074B90(0x60000000);
+}
 
 static __inline__ void setView(s32 a, s32 b, s32 c) {
     S9Obj_801374A4 *view = D_8009C030;
