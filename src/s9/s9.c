@@ -177,7 +177,206 @@ void func_801251E0(S9Obj_801251E0 *arg0) {
     func_8007A6BC(arg0->unk20);
 }
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80125204);
+static __inline__ SoundState *getSound(void) {
+    return &D_800A7C20;
+}
+
+static __inline__ void unlockSlot(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ s32 randomPush(void) {
+    return (nextRandom() >> 0x10) * 0x29 - 0x143A27;
+}
+
+static __inline__ s32 randomShove(void) {
+    return (nextRandom() >> 0x10) * 0xFCD - 0x7E6B74F;
+}
+
+static __inline__ s16 playDirFrom(SoundState *snd, s32 id, s16 arg, s32 pitch, s32 yaw) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(getSound()->bankB, id, arg, (s16) pitch, (s16) yaw, 0x1000);
+}
+
+static __inline__ void playCycleFrom(SoundState *snd, Vec3 *pos, s32 id, s32 base) {
+    s16 sound = D_8009C018 + base;
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    playDirFrom(snd, id, sound, dir & 0xFFFF, dir >> 0x10);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ s32 randomBelow(s32 n) {
+    return (s32) ((nextRandom() >> 0x10) * n) >> 0x10;
+}
+
+static __inline__ s32 randomTorque(void) {
+    return (nextRandom() >> 0x10) * 0x653 - 0x329161F;
+}
+
+static __inline__ void kickX(Vec3 *v, s32 step) {
+    v->x += step;
+}
+
+static __inline__ void kickY(Vec3 *v, s32 step) {
+    v->y += step;
+}
+
+static __inline__ void kickZ(Vec3 *v, s32 step) {
+    v->z += step;
+}
+
+/* the parts let go of the player's missiles and the snake blows up */
+static __inline__ void explodeSnake(S9Snake *obj) {
+    func_80064F04(obj, &obj->parts[obj->head].motion.pos, D_80015A24, 0x34);
+}
+
+static __inline__ void steerPart(S9Slot *part, Vec3 *angle, s32 factor) {
+    Vec3 turn;
+
+    turn.x = angle->x - part->spin.pos.x;
+    turn.y = angle->y - part->spin.pos.y;
+    turn.z = angle->z - part->spin.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    part->spin.accel.x += turn.x;
+    part->spin.accel.y += turn.y;
+    part->spin.accel.z += turn.z;
+}
+
+static __inline__ void pushSnake(S9Snake *obj) {
+    Vec3 turn;
+    S9Slot *parts;
+    S9Slot *head;
+
+    parts = obj->parts;
+    head = &parts[obj->head];
+    func_8007897C(&turn, 0x2AAAA, head->spin.pos.x, head->spin.pos.y);
+    parts[0].motion.accel.x += turn.x;
+    parts[0].motion.accel.y += turn.y;
+    parts[0].motion.accel.z += turn.z;
+    func_8007897C(&turn, 0x1C71C, head->spin.pos.x, head->spin.pos.y);
+    parts[1].motion.accel.x += turn.x;
+    parts[1].motion.accel.y += turn.y;
+    parts[1].motion.accel.z += turn.z;
+}
+
+static __inline__ void twistSnake(S9Snake *obj) {
+    s32 id = randomBelow(obj->def->partCount);
+    S9Slot *parts = obj->parts;
+
+    kickX(&parts[id].spin.accel, randomTorque());
+    kickY(&parts[id].spin.accel, randomTorque());
+    kickZ(&parts[id].spin.accel, randomTorque());
+}
+
+void func_80125204(S9Snake *obj) {
+    Vec3 kick;
+    Vec3 shove;
+    S9Slot *part;
+    SoundState *snd;
+    s32 i;
+
+    if (obj->health > 0) {
+        snd = &D_800A7C20;
+        part = obj->parts;
+        for (i = 0;; part++, i++) {
+            Lock *lock = &part->lock;
+
+            if (i >= obj->def->partCount) {
+                break;
+            }
+            switch (part->box.unk1) {
+            case 2:
+                func_800735E0(lock->owner, part->box.unk8, D_80017058);
+                playCycleFrom(snd, &part->motion.pos, 1, 4);
+                kick.x = randomPush();
+                kick.y = randomPush();
+                kick.z = randomPush();
+                part->spin.accel.x += kick.x;
+                part->spin.accel.y += kick.y;
+                part->spin.accel.z += kick.z;
+                obj->health -= part->box.unk6;
+                break;
+            case 1:
+                obj->health = 0;
+                break;
+            }
+            if (lock->unk1 != 0) {
+                func_80064F04(lock->owner, &part->motion.pos, D_80015A24, 0x34);
+                playCycleFrom(snd, &part->motion.pos, 2, 3);
+                shove.x = randomShove();
+                shove.y = randomShove();
+                shove.z = randomShove();
+                part->spin.accel.x += shove.x;
+                part->spin.accel.y += shove.y;
+                part->spin.accel.z += shove.z;
+                obj->health -= lock->damage;
+            }
+        }
+        if (obj->health <= 0) {
+            for (i = 0, part = obj->parts;; i++, part++) {
+                Lock *lock = &part->lock;
+
+                if (i >= obj->def->partCount) {
+                    break;
+                }
+                unlockSlot(lock);
+            }
+            explodeSnake(obj);
+            D_8009C048.unk0 += 0xFA0;
+            TASK(obj)->update = 0;
+            return;
+        }
+    }
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x5A;
+        /* fallthrough */
+    case 1: {
+        Vec3 angle;
+        S9Slot *head = &obj->parts[obj->head];
+
+        func_80078A9C(&angle, &head->motion.pos, &D_8009C064->unk34);
+        steerPart(head, &angle, 0x333);
+        pushSnake(obj);
+        if (--obj->timer < 0) {
+            S9Slot *link;
+
+            for (i = 0, link = obj->parts;; i++, link++) {
+                Lock *lock = &link->lock;
+
+                if (i >= obj->def->partCount) {
+                    break;
+                }
+                unlockSlot(lock);
+            }
+            explodeSnake(obj);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    }
+    twistSnake(obj);
+    func_8004CE7C(obj, obj->health > 0);
+}
 
 void func_80125B18(void *arg0, void *arg1) {
     S9Obj_80125204 *temp_v0;
@@ -2914,10 +3113,6 @@ static __inline__ s32 isEven(u16 v) {
     return (v & 1) == 0;
 }
 
-static __inline__ SoundState *getSound(void) {
-    return &D_800A7C20;
-}
-
 static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
     s32 x = pos & 0xFFFF;
     s32 y = pos >> 0x10;
@@ -3652,45 +3847,6 @@ void func_80134A6C(void *arg0) {
     task->unkA++;
 }
 
-static __inline__ void unlockSlot(Lock *lock) {
-    Obj20 *list = &D_800A7EF8;
-    s32 left = lock->unk24 - lock->unk30;
-
-    lock->unk1 = 0;
-    ((Obj18 *) list->unk4)->unk14 -= left;
-    lock->unk28 = 0;
-    lock->unk24 = 0;
-    lock->unk2C = 0;
-    lock->unk30 = 0;
-    lock->unk2 |= 2;
-}
-
-static __inline__ s32 randomPush(void) {
-    return (nextRandom() >> 0x10) * 0x29 - 0x143A27;
-}
-
-static __inline__ s32 randomShove(void) {
-    return (nextRandom() >> 0x10) * 0xFCD - 0x7E6B74F;
-}
-
-static __inline__ s16 playDirFrom(SoundState *snd, s32 id, s16 arg, s32 pitch, s32 yaw) {
-    if (snd->disabled != 0) {
-        return -1;
-    }
-    return func_8008B978(getSound()->bankB, id, arg, (s16) pitch, (s16) yaw, 0x1000);
-}
-
-static __inline__ void playCycleFrom(SoundState *snd, Vec3 *pos, s32 id, s32 base) {
-    s16 sound = D_8009C018 + base;
-    u32 dir;
-
-    func_80028400(pos, &dir);
-    playDirFrom(snd, id, sound, dir & 0xFFFF, dir >> 0x10);
-    if (++D_8009C018 >= 3) {
-        D_8009C018 = 0;
-    }
-}
-
 void func_80134C40(S9SlotMark *obj) {
     s32 i;
     S9Slot *slot;
@@ -3781,26 +3937,6 @@ void func_80134C40(S9SlotMark *obj) {
 
 static __inline__ s32 multiply(s32 v, s32 factor) {
     return v * factor;
-}
-
-static __inline__ s32 randomBelow(s32 n) {
-    return (s32) ((nextRandom() >> 0x10) * n) >> 0x10;
-}
-
-static __inline__ s32 randomTorque(void) {
-    return (nextRandom() >> 0x10) * 0x653 - 0x329161F;
-}
-
-static __inline__ void kickX(Vec3 *v, s32 step) {
-    v->x += step;
-}
-
-static __inline__ void kickY(Vec3 *v, s32 step) {
-    v->y += step;
-}
-
-static __inline__ void kickZ(Vec3 *v, s32 step) {
-    v->z += step;
 }
 
 void func_801354A4(S9SlotMark *obj) {

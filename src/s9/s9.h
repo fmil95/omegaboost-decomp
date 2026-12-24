@@ -459,7 +459,6 @@ extern S9Obj_80137508 *D_801375CC;
 void func_80124708(void);
 void func_80124768(void *arg0, S9Shape *shape, Vec3 *pos, Vec3 *arg3, s32 arg4);
 void func_801251E0(S9Obj_801251E0 *arg0);
-extern void func_80125204();
 void func_80125B18(void *arg0, void *arg1);
 void func_80125BD4(void *arg0);
 void func_80125BF8(void *arg0);
@@ -923,5 +922,16 @@ extern u8 D_8012158C[];
 extern MoveRect D_80121450[];
 extern u8 D_801214B0[];
 extern u8 D_801214B8[];
+typedef struct {
+    /* 0x00 */ S9ModelDef *def;
+    /* 0x04 */ s32 head; /* part which steers the others */
+    /* 0x08 */ S9Slot *parts;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 step;
+    /* 0x14 */ s32 timer;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 health;
+} S9Snake; /* size 0x20 */
+void func_80125204(S9Snake *obj);
 
 #endif /* S9_H */
