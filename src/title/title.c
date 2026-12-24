@@ -36,19 +36,6 @@ void func_801221F4(void) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_801222C4(void) {
     func_80067244(&D_80120088, 0, D_8009C03C);
     setMainTask(func_801221F4);
@@ -160,31 +147,6 @@ void func_80123114(TitleObj_80123114 *arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_801231CC(TitleObj_801231CC *arg0, s32 arg1) {
     if (arg1 < 5) {
         arg0->unk0 = 0;
@@ -200,7 +162,41 @@ void func_801231CC(TitleObj_801231CC *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_8012324C);
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80123D10);
+void func_80123D10(void *menu) {
+    s32 i;
+
+    func_8003D3B8();
+    func_8003D22C(2, 0);
+    func_8003D2EC(0x48C9);
+    func_8003D194(0x3C, 0x32);
+    func_8003CAE0(D_8009769C[D_800A7D90.stage]);
+    func_8003D22C(0, 0);
+    func_8003D2EC(0x808080);
+    func_8003D194(0x16, 0xB0);
+    func_8003CED8(D_800976D4[D_800A7D90.stage]);
+    func_8003D22C(0, 0);
+    func_8003D2EC(0x808080);
+    func_8003D194(0xC8, 0x77);
+    func_8003CAE0(D_801201D0, D_800A7E20.unk58);
+    func_8003D194(0xF0, 0x77);
+    func_8003CAE0(D_801201D8, D_800A7E20.unk5A - 0xA);
+    func_8003D410();
+    func_8012F4CC(0x8C, 0x79, isLeftRepeated(0x1E, 4) ? 0x48C9 : 0x2073, 2);
+    func_8012F4CC(0xB4, 0x79, isRightRepeated(0x1E, 4) ? 0x48C9 : 0x2073, 3);
+    func_8012F4CC(0xA0, 0x68, isUpRepeated(0x1E, 4) ? 0x48C9 : 0x2073, 0);
+    func_8012F4CC(0xA0, 0x8B, isDownRepeated(0x1E, 4) ? 0x48C9 : 0x2073, 1);
+    func_8012F8D0(1);
+    func_8012F974(3);
+    func_8012F974(0);
+    func_8012F974(7);
+    func_8012F6B0(0);
+    func_8012F7B0(0x14, 0xBC, 0x118, 0x48C9);
+    func_8012F7B0(0x3C, 0x4A, 0xF0, 0x48C9);
+    for (i = 0; i < 5; i++) {
+        func_8012F7B0(0x3C, 0x5D + i * 0x13, 0xF0, 0x2073);
+    }
+    func_8012F340();
+}
 
 static __inline__ void initStar(TitleStar *p) {
     p->x = ((nextRandom() >> 0x10) * 3) >> 4;
@@ -250,17 +246,6 @@ void func_801245F8(TitleBody_801245F8 *arg0) {
     arg0->view.z = (s32) (arg0->view.z + D_800A7D18.unk8);
     arg0->unk3054 = 0;
 }
-
-
-
-
-
-
-
-
-
-
-
 
 /* time until the roll changes direction */
 static __inline__ u32 nextMenuRandom(void) {
@@ -526,7 +511,6 @@ static __inline__ void drawReplayName(s32 *item) {
     }
 }
 
-
 static __inline__ s32 getStageFlag(s32 stage) {
     if (stage < 0 || stage >= 0x14) {
         return 0;
@@ -652,31 +636,6 @@ loop:
         goto loop;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_80126608(s32 *arg0, s32 arg1) {
     *arg0 = arg1;
@@ -858,19 +817,6 @@ s32 func_801273B8(s32 arg0) {
     return 6;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 static __inline__ void setItem(TitleBody_8012745C_Item *item, s32 value, s32 id) {
     item->value = value;
     item->id = id;
@@ -911,16 +857,6 @@ void func_8012745C(TitleBody_8012745C *arg0) {
     arg0->unk7C = 0;
     arg0->unk78 = func_80079AF4(0x480050E8, 0x48002880, (((TitleSineTable *) 0x1F80039C)->sine[0] + 0x1000) / 2);
 }
-
-
-
-
-
-
-
-
-
-
 
 void func_801275D0(TitleObj_801275D0 *arg0) {
     u32 temp_a2;
@@ -995,16 +931,6 @@ loop_2:
     arg0->unk24 = arg0->unk1C = 0x9C - D_800A7D90.unk4[1] * 0x10;
     arg0->unk28 = arg0->unk20 = 0x83 - (D_800A7D90.unk4[0] - 3) * 0x13;
 }
-
-
-
-
-
-
-
-
-
-
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_80129DEC);
 
@@ -1234,28 +1160,6 @@ void func_8012E61C(TitleObj_8012E61C *arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 static __inline__ void pullFade(TitleQuestion *obj, s32 target, s32 strength) {
     s32 pull = target - obj->fade;
 
@@ -1345,28 +1249,6 @@ void func_8012EE4C(TitleObj_8012E61C *arg0) {
     func_80074B90(0x60000000);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_8012EF88(void) {
     func_800579BC(D_80138800, D_80120FE0);
 }
@@ -1416,28 +1298,6 @@ void func_8012EFE0(s32 arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 s32 func_8012F09C(void) {
     return D_80138800->unk30;
 }
@@ -1475,26 +1335,6 @@ void func_8012F0DC(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     D_8009C08C = prim;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_8012F190(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     ModeSprt *prim;
     u8 *ot;
@@ -1519,29 +1359,6 @@ void func_8012F190(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     }
     D_8009C08C = (u8 *) prim;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_8012F244(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     ModeSprt *prim = (ModeSprt *) D_8009C08C;
@@ -1575,7 +1392,6 @@ void func_8012F244(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     }
     D_8009C08C = (u8 *) prim;
 }
-
 
 static __inline__ void drawBorder(void) {
     TILE *prim = (TILE *) D_8009C08C;
@@ -1638,26 +1454,6 @@ void func_8012F340(void) {
     drawGrid();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_8012F4CC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     POLY_F3 *prim;
     u8 *ot;
@@ -1674,29 +1470,6 @@ void func_8012F4CC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     addPrimFast(ot + 0x74, prim, 4);
     D_8009C08C = (u8 *) (prim + 1);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_8012F578(void) {
     s32 time = D_800A7E80;
@@ -1716,29 +1489,6 @@ void func_8012F578(void) {
     func_8003D194(220, 28);
     func_8003CAE0(D_801210F0, hour, min, sec);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 RODATA("asm/title/data", rodata_1028);
 
@@ -1764,28 +1514,6 @@ void func_8012F6B0(s32 arg0) {
         break;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_8012F7B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *ot;
@@ -1900,29 +1628,6 @@ s32 func_80130258(void) {
     return 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_801302C4(void) {
     if (D_8013816C <= 0) {
         ((TitleSnapshot *) &D_80138808)[D_8013816C] = *(TitleSnapshot *) &D_80138E98;
@@ -1933,12 +1638,6 @@ void func_801302C4(void) {
     }
 }
 
-
-
-
-
-
-
 void func_8013037C(void) {
     if (D_8013816C > 0) {
         D_8013816C--;
@@ -1947,16 +1646,6 @@ void func_8013037C(void) {
         printf((s32) D_80121298, D_8013816C);
     }
 }
-
-
-
-
-
-
-
-
-
-
 
 void func_80130420(void) {
     func_80130684();
@@ -2084,17 +1773,6 @@ s32 func_80130698(void) {
     return var_s3;
 }
 
-
-
-
-
-
-
-
-
-
-
-
 RODATA("asm/title/data", rodata_11D8);
 
 void func_801307FC(void) {
@@ -2160,8 +1838,8 @@ void func_801307FC(void) {
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_80130964);
 
-static __inline__ s32 padWord(u8 *p) {
-    return (p[2] << 8) | p[3];
+static __inline__ s32 padWord(PadState *pad) {
+    return (pad->buttons[0] << 8) | pad->buttons[1];
 }
 
 void func_80131010(void) {
@@ -2170,7 +1848,7 @@ void func_80131010(void) {
     switch (menu->unk54) {
     case 1:
     case 2:
-        if (padWord(D_8009C590) != 0 && padWord(D_8009C5A0) == 0) {
+        if (padWord(&D_8009C590) != 0 && padWord(&D_8009C5A0) == 0) {
             playSound(0, 1);
             D_80139348 = 0;
             menu->unk54 = 0;
@@ -2180,7 +1858,7 @@ void func_80131010(void) {
         }
         break;
     case 5:
-        if (padWord(D_8009C590) != 0 && padWord(D_8009C5A0) == 0) {
+        if (padWord(&D_8009C590) != 0 && padWord(&D_8009C5A0) == 0) {
             playSound(0, 1);
             func_80134930();
             D_80139348 = 0;
@@ -2215,7 +1893,6 @@ void func_80131010(void) {
         break;
     }
 }
-
 
 s32 func_8013120C(s32 (*arg0)(), s32 (*arg1)(), s32 (*arg2)()) {
     TitleObj_801301F4 *first;
@@ -2265,16 +1942,6 @@ s32 func_8013120C(s32 (*arg0)(), s32 (*arg1)(), s32 (*arg2)()) {
     }
     return 0;
 }
-
-
-
-
-
-
-
-
-
-
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_80131380);
 
@@ -2400,12 +2067,6 @@ s32 func_801321EC(TitleObj_801321EC *arg0, s32 arg1) {
     }
 }
 
-
-
-
-
-
-
 void func_801322E8(TitleObj_801322E8 *arg0, s32 arg1, s32 arg2) {
     func_801323A4(arg0, 0, 0, arg1, arg2, 0, 0, 0, 0, arg1, arg2);
 }
@@ -2454,25 +2115,6 @@ s32 func_801323EC(TitleObj_801323EC *arg0, s32 arg1) {
     return 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 static __inline__ void drawSpriteAt(MenuSprite *s, u16 x, u16 y, s16 width) {
     func_80036F18(s, (y << 0x10) | x, width, 0x64808080);
 }
@@ -2500,7 +2142,6 @@ void func_8013244C(SpriteMenu *menu) {
         }
     }
 }
-
 
 void func_801325FC(s32 arg0) {
     func_80131B94(arg0 + 0x14);
@@ -2537,19 +2178,6 @@ void func_80132650(TitleBody_80132650 *arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_80132720(s32 arg0) {
     func_80131B94(arg0 + 0x14);
 }
@@ -2570,24 +2198,6 @@ s32 *func_8013275C(s32 arg0) {
     }
     return getEntry(D_80138198, arg0);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_801327A0(s32 arg0) {
     s32 var_s0;
@@ -2610,24 +2220,6 @@ void func_801330EC(TitleObj_801330EC *arg0, s32 arg1, s32 arg2, s32 arg3, s32 ar
     func_80133344(arg0);
     func_801322E8((u8 *) arg0 + 0xA0, 8, 1);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_80133158(TitleObj_801330EC *arg0, s32 arg1, s32 arg2) {
     func_80133360(arg0);
@@ -2662,31 +2254,6 @@ void func_80133294(TitleObj_80133294 *arg0, u8 *arg1, s32 arg2) {
         arg0->glyphs[i].glyph = func_80133494(i < arg2 ? arg1[i] : '.');
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_8013330C(TitleObj_801330EC *arg0) {
     s32 i;
@@ -2723,16 +2290,6 @@ void func_80133360(TitleBody_80133360 *arg0) {
     func_8003D410();
 }
 
-
-
-
-
-
-
-
-
-
-
 void func_8013343C(TitleObj_8013343C *arg0) {
     func_8003D194((s32) arg0->unk0, (s32) arg0->unk2);
     func_8003D22C(1, 0);
@@ -2759,23 +2316,6 @@ s32 func_801334E8(s32 arg0) {
     return next % strlen(D_801381AC);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 s32 func_8013355C(s32 arg0) {
     arg0++;
     return arg0 % strlen(D_801381AC);
@@ -2792,7 +2332,6 @@ void func_801335B4(SaveHeader *header, s32 blocks) {
     header->frames[1] = D_80138274;
     header->frames[2] = D_801382F4;
 }
-
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_8013387C);
 
@@ -2849,16 +2388,6 @@ void func_8013471C(TitleObj_8013471C *arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_8003D410();
 }
 
-
-
-
-
-
-
-
-
-
-
 void func_801348E4(TitleObj_801301F4 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 *arg5, u8 *arg6) {
     arg0->unk0 = arg1;
     arg0->unk4 = arg2;
@@ -2872,15 +2401,15 @@ s32 func_80134930(void) {
 }
 
 static __inline__ s32 padButtons(void) {
-    u8 *p = D_8009C590;
+    PadState *pad = &D_8009C590;
 
-    return (p[2] << 8) | p[3];
+    return (pad->buttons[0] << 8) | pad->buttons[1];
 }
 
 static __inline__ s32 padButtonsB(void) {
-    u8 *p = D_8009C5A0;
+    PadState *pad = &D_8009C5A0;
 
-    return (p[2] << 8) | p[3];
+    return (pad->buttons[0] << 8) | pad->buttons[1];
 }
 
 static __inline__ void setState(s32 v) {
@@ -2944,19 +2473,6 @@ s32 func_80134960(void) {
     return ret;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 s32 func_80134B14(void) {
     s32 state = D_8013F268;
     s32 ret = 0;
@@ -3010,19 +2526,6 @@ s32 func_80134B14(void) {
     }
     return ret;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_80134CC0(void) {
     if (func_80134930() == 0) {
@@ -3273,7 +2776,6 @@ void func_80135354(TextMenu *menu) {
     func_8003D410();
 }
 
-
 void func_801354B4(TextMenu *menu) {
     s32 i;
     s32 j;
@@ -3321,7 +2823,6 @@ void func_801354B4(TextMenu *menu) {
     func_8012F6B0(1);
     func_8012F7B0(0x14, 0xBC, 0x118, 0x48C9);
 }
-
 
 void func_80135760(void) {
     MenuDef4 def = D_80121C30;
@@ -3373,7 +2874,6 @@ void func_80135760(void) {
     func_801322E8(&D_8013F270.cursor, 1, 4);
 }
 
-
 void func_80135A08(void) {
     MenuDef def = D_80121DB0;
     s32 lang = D_800A7DB4;
@@ -3420,7 +2920,6 @@ void func_80135A08(void) {
     func_801322E8(&D_8013F490.cursor, 1, 2);
 }
 
-
 void func_80135C54(void) {
     MenuDef def = D_80121E70;
     s32 lang = D_800A7DB4;
@@ -3466,7 +2965,6 @@ void func_80135C54(void) {
     }
     func_801322E8(&D_8013F490.cursor, 1, 2);
 }
-
 
 RODATA("asm/title/data", rodata_14FC);
 
@@ -3531,12 +3029,6 @@ s32 func_80135F48(void) {
     return 0;
 }
 
-
-
-
-
-
-
 s32 func_801360D8(void) {
     s32 ret = 0;
     s32 i;
@@ -3579,7 +3071,7 @@ s32 func_801360D8(void) {
             } else {
                 func_80137804();
             }
-            if (padWord(D_8009C590) != 0 && padWord(D_8009C5A0) == 0) {
+            if (padWord(&D_8009C590) != 0 && padWord(&D_8009C5A0) == 0) {
                 ret = 2;
                 D_801391B8 = 0;
                 D_80140134 = 0;
@@ -3596,7 +3088,6 @@ s32 func_801360D8(void) {
     }
     return ret;
 }
-
 
 void func_80136334(void) {
     Vec3 sp10;
@@ -3619,33 +3110,6 @@ void func_80136334(void) {
     }
     func_801379A0();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_8013647C(void) {
     MenuDef def = D_80121FA8;
@@ -3694,7 +3158,6 @@ void func_8013647C(void) {
     cursor->row = 1;
 }
 
-
 void func_80136690(void) {
     MenuDef def = D_80121FA8;
     s32 lang = D_800A7DB4;
@@ -3741,7 +3204,6 @@ void func_80136690(void) {
     func_801322E8(cursor, 1, 2);
     cursor->row = 0;
 }
-
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_801368A0);
 
@@ -3864,29 +3326,6 @@ s32 func_80136FC8(void) {
     return ((func_80132358(&D_8013F270.cursor, ptr->cursor.col, ptr->cursor.row) >> 1) != 0) * 0x10;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_80137038(void) {
     func_80136690();
     D_8013F8A8 = 1;
@@ -3934,45 +3373,11 @@ s32 func_8013713C(void) {
     return 0;
 }
 
-
-
-
-
-
-
-
-
-
 s32 func_80137238(void) {
     TitlePager *pager = (TitlePager *) D_8013FBC0;
 
     return ((u32) (((TitlePage *) pager)[pager->page].kind - 3) < 0x13U) ^ 1;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_80137278(void) {
     func_80137CDC((s8 *) D_8013FBC0);
@@ -4019,25 +3424,6 @@ void func_801373BC(void) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_80137454(void) {
     func_80135EA0(3);
     func_801327F8(D_8013FAF0);
@@ -4046,24 +3432,6 @@ void func_80137454(void) {
 void func_80137480(void) {
     func_80133158(D_8013FAF0, 0, 0);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 s16 func_801374AC(s32 arg0) {
     return ((struct { u8 pad[0x60]; struct { s16 a, b, c, d; } e[1]; } *) D_8013FAF0)->e[arg0].c;
@@ -4239,29 +3607,6 @@ void func_80137A7C(s32 arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_80137B08(void) {
     Vec3 sp10;
     Vec3 sp20;
@@ -4285,29 +3630,6 @@ void func_80137B98(void) {
 void func_80137C24(TitleObj_80137C24 *arg0) {
     drawSprite(arg0, (0x140 - arg0->unk8) / 2, 0x67, 1, 0x808080);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_80137C70(TitleObj_80137C24 *arg0) {
     func_80137C24(arg0);
@@ -4345,12 +3667,6 @@ void func_80137CDC(TitleSlotMenu *menu) {
     func_801322E8((TitleObj_801322E8 *) menu->pad1A4, D_801391C4, 1);
 }
 
-
-
-
-
-
-
 static __inline__ void drawFrame(s32 x, s32 y, s32 size, s32 color) {
     func_8012F7B0(x, y, size, color);
     func_8012F7B0(x, y + size, size, color);
@@ -4381,12 +3697,6 @@ void func_80137DF8(TitleSlotMenu *menu) {
     }
 }
 
-
-
-
-
-
-
 void func_80137F78(TitleSlotMenu *menu) {
     s32 i;
 
@@ -4403,14 +3713,6 @@ void func_80137F78(TitleSlotMenu *menu) {
         }
     }
 }
-
-
-
-
-
-
-
-
 
 void func_801380A0(TitleObj_80137DF8 *arg0) {
     arg0->unk1CC = 0;

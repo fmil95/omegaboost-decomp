@@ -173,8 +173,8 @@ void func_801213FC(LogoTask_8012150C *arg0) {
     }
 }
 
-static __inline__ s32 padBytes(u8 *pad) {
-    return (pad[2] << 8) | pad[3];
+static __inline__ s32 padBytes(PadState *pad) {
+    return (pad->buttons[0] << 8) | pad->buttons[1];
 }
 
 static __inline__ void setMode(s32 mode) {
@@ -201,7 +201,7 @@ void func_8012150C(LogoTask_8012150C *arg0) {
         arg0->state++;
         arg0->timer = 0xB4;
     case 1:
-        if (arg0->timer < 0x96 && (padBytes(D_8009C590) & 0x860)) {
+        if (arg0->timer < 0x96 && (padBytes(&D_8009C590) & 0x860)) {
             arg0->timer = 0;
         }
         if (--arg0->timer < 0) {

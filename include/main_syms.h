@@ -8,6 +8,7 @@
  * Argument and return types are inferred from the assembly, not confirmed.
  */
 
+#include "pad.h"
 #include "inlines.h"
 
 extern u8 D_80012F44[];
@@ -50,9 +51,7 @@ extern s32 D_8009C06C;
 extern void (*D_8009C078)(void *, void *);
 extern void *D_8009C07C;
 extern s32 (*D_8009C088)(void *);
-extern u8 D_8009C590[];
 extern u8 D_8009C593;
-extern u8 D_8009C5A0[];
 extern u8 D_8009C5A3;
 extern Obj20_2 D_8009C5B0;
 extern s32 D_8009C5CC;

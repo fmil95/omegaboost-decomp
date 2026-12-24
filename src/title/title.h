@@ -642,7 +642,6 @@ void func_80122324();
 void func_80123114(TitleObj_80123114 *arg0);
 void func_801231CC(TitleObj_801231CC *arg0, s32 arg1);
 void func_8012324C();
-void func_80123D10();
 void func_801245F8(TitleBody_801245F8 *arg0);
 void func_80125490(void *arg0);
 void func_80125830();
@@ -987,7 +986,6 @@ extern u8 *D_800975BC[];
 extern u8 *D_800975F4[];
 extern u8 *D_8009762C[];
 extern u8 *D_80097664[];
-extern u8 *D_8009769C[];
 extern u8 *D_80097744[];
 extern u8 *D_80097760[];
 void func_8012CB0C(TitleSettings *menu);
@@ -1035,5 +1033,10 @@ extern u8 D_801387B0[];
 void func_80125F28(TitleReplayList *list);
 void func_80074C74();
 void func_80074CFC();
+extern u8 *D_8009769C[];
+extern u8 *D_800976D4[];
+extern u8 D_801201D0[];
+extern u8 D_801201D8[];
+void func_80123D10(void *menu);
 
 #endif /* TITLE_H */

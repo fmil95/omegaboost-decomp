@@ -98,26 +98,6 @@ void func_80120DE4(void) {
     drawGrid();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_80120F70(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     POLY_F3 *prim;
     u8 *ot;
@@ -134,29 +114,6 @@ void func_80120F70(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     addPrimFast(ot + 0x74, prim, 4);
     D_8009C08C = (u8 *) (prim + 1);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_8012101C(void) {
     s32 time = D_800A7E80;
@@ -176,29 +133,6 @@ void func_8012101C(void) {
     func_8003D194(220, 28);
     func_8003CAE0(D_8012010C, hour, min, sec);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_80121154(s32 arg0) {
     s32 var_a0;
@@ -280,23 +214,6 @@ void func_80121384(s32 arg0) {
 
     func_80036F18(&t[arg0], D_801201AC[arg0], 1, 0x64808080);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 static __inline__ s16 sineAt(u32 index) {
     return (*(s16 **) 0x1F80039C)[index];
@@ -794,29 +711,6 @@ void func_801223D4(TuObj_80122264 *arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_80122564(void *arg0) {
     Obj7F4 *ptr;
     Vec3 *ptr2;
@@ -1000,29 +894,6 @@ void func_80123680(TuObj_80122264 *arg0) {
         func_80037178(1, 0x8C, 0x80, 1);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void func_80123810(void *arg0) {
     s32 tmp;
@@ -1290,29 +1161,6 @@ void func_80124C7C(TuObj_80122264 *arg0) {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void func_80124E0C(TuObj_80122264 *arg0, Vec3 *arg1) {
     void *temp_a1;
     TuObj_80124F88 *temp_v0;
@@ -1495,13 +1343,13 @@ void func_801267B0(TuObj_80127578 *arg0) {
         arg0->unk6C = 0;
         arg0->unk68++;
     case 1:
-        if ((((D_8009C590[2] << 8) | D_8009C590[3]) & 0x860) && !(((D_8009C5A0[2] << 8) | D_8009C5A0[3]) & 0x860)) {
+        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
             playSoundB(8, 1);
             arg0->unk4 = 0;
             func_80127388(arg0);
             arg0->unk18 = 1;
             arg0->unk68++;
-        } else if ((((D_8009C590[2] << 8) | D_8009C590[3]) & 0x90) && !(((D_8009C5A0[2] << 8) | D_8009C5A0[3]) & 0x90)) {
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
             playSoundB(1, 1);
             arg0->unk0 = 0;
             func_800579BC(func_8007A2A4(), D_80120A94);
@@ -1509,7 +1357,7 @@ void func_801267B0(TuObj_80127578 *arg0) {
         }
         break;
     case 2:
-        if (arg0->unk14 == 0 && (((D_8009C590[2] << 8) | D_8009C590[3]) & 0x800) && !(((D_8009C5A0[2] << 8) | D_8009C5A0[3]) & 0x800)) {
+        if (arg0->unk14 == 0 && (((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x800) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x800)) {
             func_8003D158();
             if (D_800A7A18 == 0) {
                 clearSlot(0);
@@ -1552,28 +1400,6 @@ void func_801267B0(TuObj_80127578 *arg0) {
         break;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 INCLUDE_ASM("asm/tu/nonmatchings/tu", func_80126B0C);
 
@@ -1721,28 +1547,6 @@ void func_80127388(s32 *arg0) {
         break;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 s32 func_80127490(void) {
     return D_8012765C;
