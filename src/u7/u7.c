@@ -1170,8 +1170,6 @@ void func_80125838(U7Boost *obj) {
     boss->unk3C4 = 0;
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80125AD4);
-
 static __inline__ void playPilotSound(s32 kind, s32 id) {
     playSoundAtB(&func_80123B80()->unk34, kind, id);
 }
@@ -1189,6 +1187,88 @@ static __inline__ void stopRise(U7Pilot *obj) {
         obj->motion.pos.y -= obj->motion.speed.y >> 12;
         obj->motion.speed.y = 0;
     }
+}
+
+void func_80125AD4(U7Pilot *obj) {
+    Motion *motion;
+    Vec3 drag;
+    s32 x;
+    s32 y;
+
+    if (--obj->boostTime < 2) {
+        func_801271E0((U7Obj_801271E0 *) obj);
+    }
+    x = getSpring(obj->lean.pos.x, 0xF5);
+    y = getSpring(obj->lean.pos.y, 0xF5);
+    obj->force.x += obj->boost.x;
+    obj->force.y += obj->boost.y;
+    obj->force.z += obj->boost.z;
+    {
+        s32 roll = obj->roll;
+
+        obj->lean.accel.z += roll;
+    }
+    obj->lean.accel.x += x;
+    obj->lean.accel.y += y;
+    obj->lean.speed.x += obj->lean.accel.x;
+    obj->lean.speed.y += obj->lean.accel.y;
+    obj->lean.speed.z += obj->lean.accel.z;
+    drag.x = scaleFixed(obj->lean.speed.x, 0x400);
+    drag.y = scaleFixed(obj->lean.speed.y, 0x400);
+    drag.z = scaleFixed(obj->lean.speed.z, 0x400);
+    obj->lean.speed.x -= drag.x;
+    obj->lean.speed.y -= drag.y;
+    obj->lean.speed.z -= drag.z;
+    obj->lean.pos.x += obj->lean.speed.x;
+    obj->lean.pos.y += obj->lean.speed.y;
+    obj->lean.pos.z += obj->lean.speed.z;
+    obj->lean.accel.x = 0;
+    obj->lean.accel.y = 0;
+    obj->lean.accel.z = 0;
+    copyMatrix(obj);
+    rotateBy(&obj->view, &obj->lean.pos);
+    invertView(obj);
+    getAngles(obj);
+    if (obj->boostStarted != 0 && obj->muted == 0) {
+        playPilotSound(1, 0xA);
+    }
+    if (obj->dashStarted != 0) {
+        if (obj->muted == 0) {
+            playPilotSound(1, 0xA);
+        }
+        func_801271E0((U7Obj_801271E0 *) obj);
+    }
+    motion = &obj->motion;
+    obj->motion.accel.x += obj->force.x;
+    obj->motion.accel.y += obj->force.y;
+    obj->motion.accel.z += obj->force.z;
+    if (obj->hurtTime <= 0) {
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        applyDrag(motion, 0x199);
+    } else {
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        applyDrag(motion, 0xCC);
+    }
+    if (D_8009C030->unk40 != 0 && obj->motion.pos.y < 0x400) {
+        stopFall(obj);
+        obj->motion.pos.y = 0x400;
+    }
+    obj->motion.pos.z += D_8009C030->unk4C;
+    if (D_8009C030->unk50 != 0) {
+        if (obj->motion.pos.y < D_8009C030->unk54 + 0x400) {
+            stopFall(obj);
+        }
+        if (obj->motion.pos.y > D_8009C030->unk58 - 0x400) {
+            stopRise(obj);
+        }
+    }
+    obj->view.pos.x = obj->motion.pos.x;
+    obj->view.pos.y = obj->motion.pos.y;
+    obj->view.pos.z = obj->motion.pos.z;
 }
 
 void func_80126308(U7Pilot *obj) {

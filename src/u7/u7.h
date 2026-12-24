@@ -1179,5 +1179,6 @@ typedef struct {
     /* 0x408 */ Vec3 unk408;
 } U7PilotBody;
 void func_80128260(U7PilotBody *body);
+void func_80125AD4(U7Pilot *obj);
 
 #endif /* U7_H */
