@@ -3,7 +3,74 @@
 
 /* Built with GCC 2.7.2, unlike the rest of the overlay (see the Makefile). */
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 60 instructions are in another order or use other registers */
+s32 func_80121874(s32 minute, s32 second, s32 frame) {
+    s32 result = 0;
+
+    D_80122114[0] = 0x20;
+    if (func_80121A20(5) < 0) {
+        goto error;
+    }
+    if (func_80121A20(0) < 0) {
+        goto error;
+    }
+    if (D_8012211C[0] & 0xF0) {
+        goto error;
+    }
+    if (!(D_8012211C[0] & 2)) {
+        if (func_80121A20(1) < 0) {
+            goto error;
+        }
+    }
+    D_80122114[0] = minute;
+    D_80122114[1] = second;
+    D_80122114[2] = frame;
+    if (func_80121A20(2) < 0) {
+        goto error;
+    }
+    D_80122114[0] = 1;
+    if (func_80121A20(4) < 0) {
+        goto error;
+    }
+    VSync(3);
+    if (func_80121A20(3) < 0) {
+        goto error;
+    }
+    if (func_80121A20(6) < 0) {
+        goto error;
+    }
+    if (func_80121A20(7) < 0) {
+        goto error;
+    }
+    D_80122114[0] = 4;
+    if (func_80121A20(8) < 0) {
+        goto error;
+    }
+    VSync(0xC8);
+    D_80122114[0] = 5;
+    if (func_80121A20(8) < 0) {
+        goto error;
+    }
+    if (D_8012211C[1] != 0) {
+        if (func_80121A20(0) < 0) {
+            goto error;
+        }
+        if (D_8012211C[0] & 0x10) {
+error:
+            result = -1;
+        } else {
+            func_80121C4C();
+        }
+    }
+    if (func_80121A20(9) < 0) {
+        result = -1;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121874);
+#endif
 
 INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121A20);
 
@@ -46,7 +113,6 @@ void func_80121C4C(void) {
     SetDispMask(1);
     exit();
 }
-
 
 INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121D94);
 
