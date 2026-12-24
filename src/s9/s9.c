@@ -661,7 +661,109 @@ void func_80126E68(void *arg0, Vec3 *arg1, s32 *arg2) {
 
 
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 27 instructions are in another order or use other registers */
+#define turnToAngle(obj, angle, turn, factor) \
+    { \
+        s32 k = factor; \
+ \
+        (turn).x = (angle).x - (obj)->spin.pos.x; \
+        (turn).y = (angle).y - (obj)->spin.pos.y; \
+        (turn).z = (angle).z - (obj)->spin.pos.z; \
+        (turn).x = ((turn).x >> 12) * k; \
+        (turn).y = ((turn).y >> 12) * k; \
+        (turn).z = ((turn).z >> 12) * k; \
+        (obj)->spin.accel.x += (turn).x; \
+        (obj)->spin.accel.y += (turn).y; \
+        (obj)->spin.accel.z += (turn).z; \
+    }
+
+/* counts the time the trail stays behind; whether it is over */
+static __inline__ s32 isTrailGone(S9Missile *obj) {
+    return ++obj->trail.age >= obj->trail.count - 1;
+}
+
+static __inline__ void followMissile(S9Missile *obj) {
+    Trail *trail = &obj->trail;
+    Vec3 *point;
+
+    if (--obj->trail.index < 0) {
+        obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+    }
+    point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
+    point->x = obj->motion.pos.x;
+    point->y = obj->motion.pos.y;
+    point->z = obj->motion.pos.z;
+}
+
+#define pushMissile(obj, push, speed) \
+    { \
+        func_8007897C(&push, speed, (obj)->spin.pos.x, (obj)->spin.pos.y); \
+        (obj)->motion.accel.x += push.x; \
+        (obj)->motion.accel.y += push.y; \
+        (obj)->motion.accel.z += push.z; \
+    }
+
+void func_801270A4(S9Missile *obj) {
+    Vec3 angle;
+    Vec3 turn;
+
+    if (obj->exploded == 0 && obj->glow.unk1 == 1) {
+        playSoundCycleB(&obj->motion.pos, 2, 3);
+    }
+    if (obj->exploded != 0) {
+        if (isTrailGone(obj)) {
+            TASK(obj)->update = 0;
+            return;
+        }
+    } else {
+        Glow *glow = &obj->glow;
+
+        obj->glow.unk1 = 0;
+        if (!(obj->glow.unk2 & 2)) {
+            Obj20 *list = &D_800A7EF8;
+
+            obj->glow.unkC = (s32) list->unk10;
+            list->unk10 = glow;
+        }
+    }
+    if (obj->homing > 0) {
+        func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+        turnToAngle(obj, angle, turn, 0x199);
+        obj->homing--;
+        if (func_8013497C()) {
+            obj->homing = 0;
+        }
+        if (obj->coast <= 0) {
+            pushMissile(obj, turn, 0x471C7);
+        } else {
+            obj->coast--;
+        }
+        if (((nextRandom() >> 0x10) & 0x3F) == 0) {
+            obj->coast = ((s32) ((nextRandom() >> 0x10) * 8) >> 0x10) + 7;
+        }
+    } else {
+        pushMissile(obj, turn, 0x471C7);
+    }
+    updateSpin(&obj->spin, 0x199);
+    {
+        Motion *motion = &obj->motion;
+
+        updateMotion(motion, 0x199);
+    }
+    if (obj->exploded == 0) {
+        if (func_8003B8D8(&obj->motion.pos) == 0) {
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            func_8005E340(obj, &obj->motion.pos, D_801206C4);
+            func_800733D0(obj, &obj->motion.pos, (s32) D_80016FD0);
+            obj->exploded = 1;
+        }
+    }
+    followMissile(obj);
+}
+#else
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_801270A4);
+#endif
 
 void func_8012780C(S9Obj_8012780C *arg0) {
     void *temp_s0;

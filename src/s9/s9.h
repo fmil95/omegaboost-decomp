@@ -469,7 +469,6 @@ void func_80126890(S9Obj_80126358 *arg0);
 void func_80126D98(void *arg0);
 void func_80126E30(void);
 void func_80126E68(void *arg0, Vec3 *arg1, s32 *arg2);
-extern void func_801270A4();
 void func_8012780C(S9Obj_8012780C *arg0);
 void func_80127880(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80127A28(S9Obj_80127A28_2 *arg0);
@@ -873,5 +872,8 @@ typedef struct {
 } S9Mover;
 s32 func_80136608(S9Mover *obj);
 extern u8 D_80124510[];
+void func_801270A4(S9Missile *obj);
+extern u8 D_801206C4[];
+void func_801270A4(S9Missile *obj);
 
 #endif /* S9_H */
