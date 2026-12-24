@@ -1076,7 +1076,44 @@ void func_80128B38(U7Obj_80128B38 *arg0) {
 
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80128C8C);
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80128DE8);
+void func_80128DE8(U7Obj_80128DE8 *obj) {
+    obj->unk4C += getTurn(0x471C71C7, obj->unk64, 0x666);
+    obj->unk7C += getTurn(0x471C71C7, obj->unk94, 0x666);
+    obj->unkAC += getTurn(obj->unk94, obj->unkC4, 0x333);
+    obj->unkB4 += 0xFF380000;
+    obj->unkDC += getTurn(obj->unk94, obj->unkF4, 0x333);
+    obj->unkE4 += 0xC80000;
+    obj->unk10C += getTurn(0x55555555, obj->unk124, 0x666);
+    obj->unk13C += getTurn(0x55555555, obj->unk154, 0x666);
+    obj->unk22C += 0x1400000;
+    obj->unk244 += 0x1A40000;
+    obj->unk25C += 0x2580000;
+    obj->unkDC += 0xFC180000;
+    obj->unk274 += 0x2580000;
+    obj->unk28C += getTurn(0x40000000, obj->unk2A4, 0x666);
+    obj->unk28C += 0x17700000;
+    obj->unk110 += 0x6400000;
+    obj->unk140 -= 0x6400000;
+    obj->unk170 += 0xFB500000;
+    obj->unk1A0 += 0x4B00000;
+    obj->unk1D0 += 0xFC180000;
+    obj->unk200 += 0x3E80000;
+    obj->unk1CC += 0x7D00000;
+    obj->unk1FC += 0x7D00000;
+    obj->unk290 += 0x3E80000;
+    obj->unk2D4 += 0x3840000;
+    obj->unk2D8 += 0xFCE00000;
+    obj->unk31C += 0x3840000;
+    obj->unk320 += 0x3200000;
+    obj->unk364 -= 0x3840000;
+    obj->unk368 -= 0x3200000;
+    obj->unk3AC -= 0x3840000;
+    obj->unk3B0 += 0x3200000;
+    obj->unk2DC += getTurn(0xE0000000, obj->unk2F4, 0x199);
+    obj->unk324 += getTurn(0x20000000, obj->unk33C, 0x199);
+    obj->unk36C += getTurn(0xA0000000, obj->unk384, 0x199);
+    obj->unk3B4 += getTurn(0x60000000, obj->unk3CC, 0x199);
+}
 
 void func_801290E4(U7Obj_801290E4 *arg0) {
     arg0->unk50 = (s32) (arg0->unk50 + 0xFE480000);
