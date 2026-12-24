@@ -3799,7 +3799,156 @@ void func_80130D4C(S10Ringed *obj) {
     func_80125A04(&obj->trail);
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8013157C);
+static __inline__ s32 randomKick(void) {
+    return (nextRandom() >> 0x10) * 1619 - 0x329161F;
+}
+
+static __inline__ void setRingedPosition(S10Ringed *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void advanceRinged(S10Ringed *obj) {
+    {
+        s32 size = obj->modelA.def->vertexCount * 12;
+
+        if (obj->modelA.frame < obj->modelA.end - size) {
+            obj->modelA.frame += size;
+        }
+    }
+    {
+        s32 size = obj->modelB.def->vertexCount * 12;
+
+        if (obj->modelB.frame < obj->modelB.end - size) {
+            obj->modelB.frame += size;
+        }
+    }
+}
+
+static __inline__ void linkRinged(S10Ringed *obj) {
+    Lock *lock = &obj->lock;
+    Glow *glow = &obj->glow;
+
+    if (obj->isActive != 0) {
+        obj->glow.unk1 = 0;
+        if (!(obj->glow.unk2 & 2)) {
+            Obj20 *list = &D_800A7EF8;
+
+            obj->glow.unkC = list->unkC;
+            list->unkC = (s32) glow;
+        }
+        obj->lock.unk1 = 0;
+        if (!(obj->lock.unk2 & 2)) {
+            Obj20 *list = &D_800A7EF8;
+
+            obj->lock.unkC = list->unk1C;
+            list->unk1C = (s32) lock;
+            if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+                ((Obj18_2 *) list->unk4)->unk14 -= obj->lock.unk24;
+                obj->lock.unk24 = 0;
+                obj->lock.unk2C = 0;
+            }
+            if (lock->unk2C > 0) {
+                lock->unk2C--;
+            }
+        }
+    }
+}
+
+static __inline__ void placeMuzzles(S10Ringed *obj) {
+    Matrix matrix;
+
+    func_80078014(&matrix, &obj->ring[0].spin.pos);
+    matrix.t[0] = obj->joints[0].x;
+    matrix.t[1] = obj->joints[0].y;
+    matrix.t[2] = obj->joints[0].z;
+    placeShipLocks(&obj->muzzles[0], NULL, &D_80122668[0], NULL, 3, 0, &matrix);
+    func_80078014(&matrix, &obj->ring[11].spin.pos);
+    matrix.t[0] = obj->joints[6].x;
+    matrix.t[1] = obj->joints[6].y;
+    matrix.t[2] = obj->joints[6].z;
+    placeShipLocks(&obj->muzzles[3], NULL, &D_80122668[3], NULL, 3, 0, &matrix);
+}
+
+static __inline__ s32 randomBelow6(void) {
+    return (nextRandom() >> 0x10) * 6 >> 16;
+}
+
+void func_8013157C(S10Ringed *obj) {
+    if (obj->health > 0) {
+        switch ((u8) obj->glow.unk1) {
+        case 1:
+            break;
+        case 2:
+            func_800735E0(obj, &obj->motion.pos, D_80017058);
+            playSoundCycleB(&obj->motion.pos, 1, 4);
+            if (obj->health > 0) {
+                setBossGauge(D_8009C054, obj->health -= obj->glow.unk6);
+            } else {
+                Lock *bonus = &obj->lock;
+
+                if (obj->lock.unk30 > 0) {
+                    addLockBonus(bonus);
+                }
+            }
+            break;
+        }
+        switch (obj->lock.unk1) {
+        case 7:
+        case 8: {
+            Vec3 kick;
+
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            func_80064F04((s32) obj, (s32) &obj->motion.pos, (s32) D_8001567C, 0x1A);
+            if (obj->health > 0) {
+                setBossGauge(D_8009C054, obj->health -= obj->lock.damage);
+            }
+            kick.x = randomKick();
+            kick.y = randomKick();
+            kick.z = randomKick();
+            obj->spin.accel.x += kick.x;
+            obj->spin.accel.y += kick.y;
+            obj->spin.accel.z += kick.z;
+            func_8005C0A4(obj, &obj->motion.pos, D_801236C4);
+            break;
+        }
+        }
+        if (obj->health <= 0) {
+            D_8009C064->unk1A0 = 1;
+            obj->mode = 2;
+            obj->step = 0;
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        func_80131E00(obj);
+        break;
+    case 1:
+        func_80132A3C(obj);
+        break;
+    case 2:
+        func_8013307C(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    if (obj->animTimer > 0) {
+        advanceRinged(obj);
+        obj->animTimer--;
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    setRingedPosition(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeShipLocks(obj->joints, NULL, D_80122608, NULL, 18, 0, &obj->matrix);
+    placeMuzzles(obj);
+    if (obj->isActive != 0 && obj->hasRing != 0) {
+        func_80073CB0(obj, &obj->muzzles[randomBelow6()], D_801236D8);
+    }
+    if (obj->health > 0 && !(obj->lock.unk2 & 2)) {
+        linkRinged(obj);
+    }
+}
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80131E00);
 

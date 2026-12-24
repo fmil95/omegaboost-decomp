@@ -630,7 +630,6 @@ void func_80128774(void *arg0, Vec3 *arg1);
 s32 func_80130598();
 void func_80130B5C(S10Ringed *arg0);
 void func_80130334(Follower *obj, Vec3 *target, s32 pull, s32 drag);
-s32 func_8013157C();
 void func_80133774(void *arg0);
 s32 func_80134284(void);
 void func_801342A4(S10Obj_801342A4 *arg0);
@@ -969,5 +968,11 @@ void func_80049120();
 extern u8 D_80123764[];
 extern u8 D_80123740[];
 void func_8013307C(S10Ringed *obj);
+extern u8 D_80122608[];
+extern SVECTOR D_80122668[];
+extern u8 D_801236D8[];
+extern u8 D_801236C4[];
+void func_8013157C(S10Ringed *obj);
+void func_80131E00();
 
 #endif /* S10_H */
