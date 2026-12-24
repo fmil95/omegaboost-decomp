@@ -1824,7 +1824,70 @@ INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012DDE4);
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012E878);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012F434);
+static __inline__ void drawLock(Lock *lock) {
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && lock->unk24 > 0) {
+        func_80065B0C(lock->pos, &lock->pad34);
+    }
+}
+
+static __inline__ void drawHullPart(S10HullPart *part) {
+    if (part->isActive == 0) {
+        return;
+    }
+    pushTranslateFar(&part->pos);
+    if (isOutOfView(0x1800)) {
+        popMatrix();
+        return;
+    }
+    func_80077CE0(D_8009C010, &part->matrix);
+    func_80068FEC(part->model);
+    popMatrix();
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && part->lock.unk24 > 0) {
+        func_80065B0C(part->lock.pos, &part->lock.pad34);
+    }
+}
+
+void func_8012F434(S10Warship *obj) {
+    s32 i;
+
+    if (obj->isActive == 0) {
+        return;
+    }
+    pushTranslateFar(&obj->motion.pos);
+    if (!isOutOfView(0x1800)) {
+        func_80077CE0(D_8009C010, &obj->matrix);
+        func_80066718(&obj->anim);
+        pushRenderTop();
+        setRenderTexture(0x35, 0x28, 0xEA);
+        setRenderPackedSemi((((obj->color[2].value >> 4) & 0xFF) << 16) | (((obj->color[1].value >> 4) & 0xFF) << 8) | ((obj->color[0].value >> 4) & 0xFF));
+        func_8006ACD4(D_8009C03C + 0x20524, 0);
+        popRenderState();
+    }
+    popMatrix();
+    for (i = 0; i < 6; i++) {
+        drawLock(&obj->locks[i]);
+    }
+    for (i = 0; i < 9; i++) {
+        drawHullPart(&obj->parts[i]);
+    }
+    if (obj->flare1.z > 0) {
+        if (obj->mode == 4) {
+            for (i = 0; i < 5; i++) {
+                func_8005D88C(&obj->points[22 + i], 0x3A80FFFF, 0x3A000000, obj->flare1.z);
+            }
+        } else {
+            for (i = 0; i < 5; i++) {
+                func_8005D88C(&obj->points[22 + i], 0x3A1080FF, 0x3A000000, obj->flare1.z);
+                func_8005D88C(&obj->points[22 + i], 0x3A1080FF, 0x3A000000, obj->flare1.z);
+            }
+        }
+    }
+    if (obj->flare2.z > 0) {
+        func_8005D88C(&obj->points[0], 0x3AFF10FF, 0x3A000000, obj->flare2.z);
+        func_8005D88C(&obj->points[0], 0x3AFF10FF, 0x3A000000, obj->flare2.z);
+    }
+    func_801240A0(&D_801224A0, &obj->points[28]);
+}
 
 static __inline__ s32 randomSpread(void) {
     return (nextRandom() >> 0x10) * 0x2AAB - 0x15555555;

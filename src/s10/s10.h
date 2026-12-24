@@ -866,5 +866,38 @@ typedef struct {
 } S10Ringed;
 void func_8006D0BC(void *model, s32 arg1);
 void func_80130D4C(S10Ringed *obj);
+extern FlatSprite D_801224A0;
+/* a piece of the hull that can be shot off */
+typedef struct {
+    /* 0x000 */ void *model;
+    /* 0x004 */ Vec3 pos;
+    /* 0x010 */ u8 pad10[0x24];
+    /* 0x034 */ Matrix matrix;
+    /* 0x054 */ u8 pad54[0x58];
+    /* 0x0AC */ s32 isActive;
+    /* 0x0B0 */ u8 padB0[0x30];
+    /* 0x0E0 */ Lock lock;
+    /* 0x120 */ u8 pad120[0x18];
+} S10HullPart; /* size 0x138 */
+typedef struct {
+    /* 0x000 */ S10Anim anim;
+    /* 0x010 */ Motion motion;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ Matrix matrix;
+    /* 0x078 */ Vec3 points[43];
+    /* 0x27C */ Lock locks[6];
+    /* 0x3FC */ u8 pad3FC[0x18];
+    /* 0x414 */ ColorChannel color[3];
+    /* 0x438 */ u8 pad438[0x10];
+    /* 0x448 */ s32 mode;
+    /* 0x44C */ u8 pad44C[0x14];
+    /* 0x460 */ s32 isActive;
+    /* 0x464 */ u8 pad464[0x10];
+    /* 0x474 */ Vec3 flare1; /* a spring: force, speed and size */
+    /* 0x480 */ Vec3 flare2;
+    /* 0x48C */ u8 pad48C[0x8];
+    /* 0x494 */ S10HullPart parts[9];
+} S10Warship;
+void func_8012F434(S10Warship *obj);
 
 #endif /* S10_H */
