@@ -75,27 +75,27 @@ void func_80128FA0(void *arg0) {
         disablePart(part);
         part++;
     }
-    func_8003B7A8(obj->node, (s32) &obj->groups[0].parts[obj->groups[0].index].pos, 0x4000);
+    func_8003B7A8(obj->node, (s32) &obj->groups[0].parts[obj->groups[0].index].move.pos, 0x4000);
     obj->health = 0x4E20;
     obj->unk6C = 1;
     obj->unk4C = 0;
-    obj->unk50 = 0;
-    obj->unk54 = 0;
-    obj->unk58 = 0;
-    obj->unk5C = 0;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->stage = 0;
+    obj->timer = 0;
     obj->unk60 = 0;
     obj->unk64 = 0;
     voice = playSound(2, 0);
     obj->voice = voice;
-    obj->unk74.z = 0x90000;
-    obj->unk80.z = 0x80000;
-    obj->unk8C.z = 0x20000;
-    obj->unk74.x = 0;
-    obj->unk74.y = 0;
-    obj->unk80.x = 0;
-    obj->unk80.y = 0;
-    obj->unk8C.x = 0;
-    obj->unk8C.y = 0;
+    obj->red.value = 0x90000;
+    obj->green.value = 0x80000;
+    obj->blue.value = 0x20000;
+    obj->red.accel = 0;
+    obj->red.speed = 0;
+    obj->green.accel = 0;
+    obj->green.speed = 0;
+    obj->blue.accel = 0;
+    obj->blue.speed = 0;
     ptr = &D_800A7DC0;
     ptr->unk10 = 0;
     ptr->unk4 |= 1;
@@ -172,7 +172,158 @@ void func_80129ABC(U8Obj_80129ABC *arg0) {
 
 
 
-INCLUDE_ASM("asm/u8/nonmatchings/u8", func_80129CB8);
+static __inline__ U8Group *getGroup(U8Boss *obj, s32 stage) {
+    return &((U8Boss *) (stage * 0x10 + (s32) (u8 *) obj))->groups[0];
+}
+
+static __inline__ void pullPart(U8Part *part, Vec3 *target, s32 pull) {
+    Vec3 f;
+
+    f.x = target->x - part->move.pos.x;
+    f.y = target->y - part->move.pos.y;
+    f.z = target->z - part->move.pos.z;
+    f.x = f.x * pull;
+    f.y = f.y * pull;
+    f.z = f.z * pull;
+    part->move.accel.x += f.x;
+    part->move.accel.y += f.y;
+    part->move.accel.z += f.z;
+}
+
+static __inline__ s32 getPartTurn(void) {
+    return (nextRandom() >> 0x10) * 0x17B5 - 0xBDA12F6;
+}
+
+static __inline__ s32 randomBelow(s32 count) {
+    return (s32) ((nextRandom() >> 0x10) * count) >> 0x10;
+}
+
+static __inline__ U8Part *getParts(U8Group *group) {
+    return group->parts;
+}
+
+static __inline__ void lockPart(U8Part *part) {
+    s32 damage = part->lock.unk24 - part->lock.unk30;
+
+    part->lock.unk1 = 0;
+    ((Obj18 *) (&D_800A7EF8)->unk4)->unk14 -= damage;
+    part->lock.unk28 = 0;
+    part->lock.unk24 = 0;
+    part->lock.unk2C = 0;
+    part->lock.unk30 = 0;
+    part->lock.unk2 |= 2;
+}
+
+static __inline__ void pullParts(U8Boss *obj, U8Part *parts) {
+    s32 i;
+
+    for (i = 0; i < getGroup(obj, obj->stage)->model->count; i++) {
+        pullPart(&parts[i], &obj->pos, 0xCC);
+    }
+}
+
+static __inline__ void lockParts(U8Boss *obj, U8Part *part) {
+    s32 i;
+
+    for (i = 0; i < getGroup(obj, obj->stage)->model->count; i++) {
+        lockPart(part);
+        part++;
+    }
+}
+
+static __inline__ void resetPart(U8Part *part, Vec3 *pos) {
+    Vec3 angle;
+
+    part->lock.unk2 &= ~2;
+    angle.x = nextRandom();
+    angle.y = nextRandom();
+    angle.z = nextRandom();
+    part->move.accel.x = 0;
+    part->move.accel.y = 0;
+    part->move.accel.z = 0;
+    part->move.speed.x = 0;
+    part->move.speed.y = 0;
+    part->move.speed.z = 0;
+    part->move.pos.x = pos->x;
+    part->move.pos.y = pos->y;
+    part->move.pos.z = pos->z;
+    part->spin.accel.x = 0;
+    part->spin.accel.y = 0;
+    part->spin.accel.z = 0;
+    part->spin.speed.x = 0;
+    part->spin.speed.y = 0;
+    part->spin.speed.z = 0;
+    part->spin.pos.x = angle.x;
+    part->spin.pos.y = angle.y;
+    part->spin.pos.z = angle.z;
+}
+
+static __inline__ void resetParts(U8Boss *obj, U8Part *part) {
+    s32 i;
+
+    for (i = 0; i < getGroup(obj, obj->stage)->model->count; i++) {
+        resetPart(part, &obj->pos);
+        part++;
+    }
+}
+
+static __inline__ void watchBoss(void *obj, s32 time) {
+    Obj14 *stage = &D_800A7DC0;
+
+    stage->unk8 = obj;
+    stage->unkC = time;
+}
+
+static __inline__ void turnX(Vec3 *accel) {
+    accel->x += getPartTurn();
+}
+
+static __inline__ void turnY(Vec3 *accel) {
+    accel->y += getPartTurn();
+}
+
+static __inline__ void turnZ(Vec3 *accel) {
+    accel->z += getPartTurn();
+}
+
+static __inline__ U8Part *getCore(U8Group *group) {
+    return &group->parts[group->index];
+}
+
+void func_80129CB8(U8Boss *obj) {
+    U8Part *core = getCore(&obj->groups[obj->stage]);
+    U8Part *parts = getParts(&obj->groups[obj->stage]);
+    s32 n;
+
+    switch (obj->step) {
+    case 0:
+        lockParts(obj, getParts(&obj->groups[obj->stage]));
+        watchBoss(obj, 0x78);
+        obj->timer = 0x1E;
+        obj->step++;
+    case 1:
+        pullParts(obj, parts);
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->step++;
+        }
+        break;
+    case 2:
+        n = randomBelow(getGroup(obj, obj->stage)->model->count);
+        turnX(&parts[n].spin.accel);
+        turnY(&parts[n].spin.accel);
+        turnZ(&parts[n].spin.accel);
+        pullParts(obj, parts);
+        if (--obj->timer < 0) {
+            obj->stage++;
+            resetParts(obj, getParts(&obj->groups[obj->stage]));
+            obj->mode = 0;
+            obj->step = 0;
+        }
+        break;
+    }
+    pullPart(core, &obj->pos, 0x199);
+}
 
 INCLUDE_ASM("asm/u8/nonmatchings/u8", func_8012A318);
 

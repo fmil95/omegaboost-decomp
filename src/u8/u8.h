@@ -93,9 +93,15 @@ void func_80039128();
 void func_800769C0();
 void func_80128D84(void *arg0);
 typedef struct {
-    /* 0x00 */ u8 pad0[0x18];
-    /* 0x18 */ Vec3 pos;
-    /* 0x24 */ u8 pad24[0x58];
+    s32 accel;
+    s32 speed;
+    s32 value;
+} U8Color;
+
+typedef struct {
+    /* 0x00 */ U8Motion3 move;
+    /* 0x24 */ U8Motion3 spin;
+    /* 0x48 */ u8 pad48[0x34];
     /* 0x7C */ Lock lock;
 } U8Part; /* size 0xBC */
 typedef struct {
@@ -113,18 +119,18 @@ typedef struct {
     /* 0x0C */ U8Group groups[3];
     /* 0x3C */ u8 node[0x10];
     /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
-    /* 0x5C */ s32 unk5C;
+    /* 0x50 */ s32 mode;
+    /* 0x54 */ s32 step;
+    /* 0x58 */ s32 stage;
+    /* 0x5C */ s32 timer;
     /* 0x60 */ s32 unk60;
     /* 0x64 */ s32 unk64;
     /* 0x68 */ s32 health;
     /* 0x6C */ s32 unk6C;
     /* 0x70 */ s32 voice;
-    /* 0x74 */ Vec3 unk74;
-    /* 0x80 */ Vec3 unk80;
-    /* 0x8C */ Vec3 unk8C;
+    /* 0x74 */ U8Color red;
+    /* 0x80 */ U8Color green;
+    /* 0x8C */ U8Color blue;
 } U8Boss; /* size 0x98 */
 extern Vec3 D_80128BF4;
 extern u8 D_80128C00[];
@@ -134,5 +140,6 @@ extern u8 D_80128BC8[];
 void func_80129234();
 void func_8012A9A4();
 void func_80128FA0(void *arg0);
+void func_80129CB8(U8Boss *obj);
 
 #endif /* U8_H */
