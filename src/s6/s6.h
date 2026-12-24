@@ -919,7 +919,6 @@ typedef struct {
     /* 0x218 */ s32 index;
 } S6Guard;
 void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index);
-void func_80128F40();
 void func_80129AA8();
 void func_8012954C();
 extern u8 D_80120C10[];
@@ -969,5 +968,10 @@ extern u8 D_80121390[];
 extern SVec4 D_80121410[];
 void func_8005E2D8();
 void func_8012CE90(S6Pod *obj, s32 canFire);
+void func_80128F40(S6Guard *obj);
+void func_800735E0();
+void func_80064F04();
+void func_8003B7D8();
+void func_80128318();
 
 #endif /* S6_H */

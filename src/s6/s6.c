@@ -1293,7 +1293,142 @@ void func_801288DC(S6Debris *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80128F40);
+static __inline__ void addLockBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void unlockTarget(Lock *lock) {
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18_2 *) (&D_800A7EF8)->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void linkGlow(Glow *glow) {
+    Obj20 *list = &D_800A7EF8;
+
+    glow->unk1 = 0;
+    if (!(glow->unk2 & 2)) {
+        glow->unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0 && --lock->unk28 < 0) {
+            ((Obj18_2 *) list->unk4)->unk14 -= lock->unk24;
+            lock->unk24 = 0;
+            lock->unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base) {
+    playBoltSoundAt(pos, kind, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+void func_80128F40(S6Guard *obj) {
+    s32 i;
+    Vec3 *offset;
+
+    if (obj->health > 0) {
+        if (obj->unk214 != 0) {
+            obj->health = 0;
+        }
+        for (i = 0; i < 3; i++) {
+            if ((u8) obj->boxes[i].unk1 == 2) {
+                func_800735E0(obj, obj->boxes[i].unk8, D_80017058);
+                playBoltSoundCycle(&obj->points[i], 1, 4);
+                obj->health -= obj->boxes[i].unk6 / 2;
+            }
+        }
+        if (obj->health <= 0) {
+            for (i = 0; i < 3; i++) {
+                Lock *lock = (Lock *) (i * 0x40 + (u8 *) obj + 0x120);
+
+                if (obj->locks[i].unk30 > 0) {
+                    addLockBonus(lock);
+                }
+            }
+        }
+        for (i = 0; i < 3; i++) {
+            if (obj->locks[i].unk1 != 0) {
+                func_80064F04(obj, &obj->points[i], D_80015A24, 0x34);
+                playBoltSoundCycle(&obj->points[i], 2, 3);
+                obj->spin.accel.z += (s32) ((nextRandom() >> 0x10) << 0x10) >> 7;
+                obj->health -= obj->locks[i].damage;
+            }
+        }
+        if (obj->health <= 0) {
+            for (i = 0; i < 3; i++) {
+                unlockTarget(&obj->locks[i]);
+            }
+            obj->timer = 0x2D;
+            func_8003B7D8(obj->node);
+            countKill();
+            D_8009C048.unk0 += 0x7D0;
+            obj->unk200 = 3;
+            obj->unk204 = 0;
+        }
+    }
+    switch (obj->unk200) {
+    case 0:
+        func_8012751C((S6Sentry *) obj);
+        break;
+    case 1:
+        func_80127CB8((S6Sentry *) obj);
+        break;
+    case 2:
+        func_80128318((S6Sentry *) obj);
+        break;
+    case 3:
+        func_801288DC((S6Debris *) obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    offset = (Vec3 *) func_80133920(obj->index);
+    obj->target.x = obj->home.x + offset->x;
+    obj->target.y = obj->home.y + offset->y;
+    obj->target.z = obj->home.z + offset->z;
+    if (obj->unk200 != 2 && obj->unk200 != 3 && func_80133930((S6Wreck *) obj->index) != 0) {
+        obj->unk200 = 2;
+        obj->unk204 = 0;
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    setTranslation(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    gte_SetRotMatrix(&obj->matrix);
+    gte_SetTransMatrix(&obj->matrix);
+    func_80079BD0(obj->points, D_80120C10, 5);
+    if (obj->health > 0) {
+        for (i = 0; i < 3; i++) {
+            linkGlow(&obj->boxes[i]);
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
 
 void func_8012954C(S6Body_8012954C *arg0) {
     Vec3 *pos;
@@ -1596,14 +1731,6 @@ void func_8012A134(Obj40_2 *arg0, s32 arg1) {
     task->unkA++;
 }
 
-static __inline__ void addDroneBonus(Lock *lock) {
-    s32 *score = (s32 *) &D_8009C048;
-    s32 hp = lock->unk30;
-
-    score[1] = 1;
-    D_8009C048.unk0 += hp * 0x280;
-}
-
 static __inline__ void unlockDrone(Drone *obj) {{
     Obj20 *list = &D_800A7EF8;
     s32 left = obj->lock.unk24 - obj->lock.unk30;
@@ -1670,7 +1797,7 @@ void func_8012A310(Drone *obj) {
                 Lock *bonus = &obj->lock;
 
                 if (obj->lock.unk30 > 0) {
-                    addDroneBonus(bonus);
+                    addLockBonus(bonus);
                 }
             }
         }
