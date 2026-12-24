@@ -3240,16 +3240,16 @@ static __inline__ void initCarrierGlow(S8Carrier *obj, s32 size, s32 strength) {
     obj->glow.unk18 = 1;
 }
 
-static __inline__ void setLockOn(S8LockOn *lock, Vec3 *pos, s32 size, s32 on, void *owner) {
-    lock->kind = 4;
+static __inline__ void setLockOn(Lock *lock, Vec3 *pos, s32 size, s32 on, void *owner) {
+    lock->type = 4;
     lock->unk1 = 0;
     lock->unk2 = 0;
     lock->unk3 = 0;
-    lock->next = 0;
+    lock->unkC = 0;
     lock->pos = pos;
     lock->size = size;
-    lock->offset = -0x424;
-    lock->on = on;
+    lock->unk18 = -0x424;
+    lock->unk1C = on;
     lock->owner = owner;
     lock->unk28 = 0;
     lock->unk24 = 0;
@@ -3312,14 +3312,14 @@ void func_80131220(void *arg0, Vec3 *offset) {
     obj->spin.pos.x = rot.x;
     obj->spin.pos.y = rot.y;
     obj->spin.pos.z = rot.z;
-    obj->mtx[0] = 0x1000;
-    obj->mtx[1] = 0;
-    obj->mtx[2] = 0x1000;
-    obj->mtx[3] = 0;
-    obj->mtx[4] = 0x1000;
-    obj->mtx[5] = 0;
-    obj->mtx[6] = 0;
-    obj->mtx[7] = 0;
+    obj->mtx.m[0] = 0x1000;
+    obj->mtx.m[1] = 0;
+    obj->mtx.m[2] = 0x1000;
+    obj->mtx.m[3] = 0;
+    obj->mtx.m[4] = 0x1000;
+    obj->mtx.t[0] = 0;
+    obj->mtx.t[1] = 0;
+    obj->mtx.t[2] = 0;
     initDamage(obj, &obj->motion.pos, &obj->spin.pos, 0x2BC);
     for (j = 0; j < 3; j++) {
         obj->turrets[j] = func_801336EC(arg0, &obj->motion.pos, obj);
@@ -3328,7 +3328,140 @@ void func_80131220(void *arg0, Vec3 *offset) {
     countSpawn();
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80131560);
+static __inline__ void placeCarrierWork(S8Carrier *obj) {
+    Matrix *m = WORK_MATRIX;
+
+    resetWorkRotation();
+    m->t[0] = obj->motion.pos.x;
+    m->t[1] = obj->motion.pos.y;
+    m->t[2] = obj->motion.pos.z;
+}
+
+static __inline__ void linkCarrierGlow(S8Carrier *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void stopSound(S8SoundHandle *sound) {
+    if (sound->id >= 0) {
+        if ((u16) sound->id < 0x18) {
+            func_8008BA70(sound->id);
+        }
+        sound->id = -1;
+    }
+}
+
+static __inline__ void placeCarrier(S8Carrier *obj, s32 x, s32 y, s32 z) {
+    obj->mtx.t[0] = x;
+    obj->mtx.t[1] = y;
+    obj->mtx.t[2] = z;
+}
+
+/* where a turret is on the carrier */
+static __inline__ void getMount(Vec3 *out, SVec4 *offset, S8Carrier *obj) {
+    placeCarrierWork(obj);
+    func_80078014(WORK_ROTATION, &obj->spin.pos);
+    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+    applyMatrix(out, offset, WORK_MATRIX);
+}
+
+static __inline__ void placeTurrets(S8Carrier *obj) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        if (obj->turrets[i] != NULL) {
+            Vec3 pos;
+            S8Turret *turret;
+
+            getMount(&pos, &D_80122918[i], obj);
+            turret = obj->turrets[i];
+            turret->motion.pos.x = pos.x;
+            turret->motion.pos.y = pos.y;
+            turret->motion.pos.z = pos.z;
+            turret->spin.pos.x = obj->spin.pos.x;
+            turret->spin.pos.y = obj->spin.pos.y;
+            turret->spin.pos.z = obj->spin.pos.z;
+        }
+    }
+}
+
+void func_80131560(S8Carrier *obj) {
+    s32 i;
+
+    switch (obj->mode) {
+    case 0:
+        func_80131EFC(obj);
+        break;
+    case 1:
+        func_801322F4((S8Body_801322F4 *) obj);
+        break;
+    case 2:
+        func_8013250C((S8Obj_8013250C *) obj);
+        break;
+    case 3:
+        func_8013260C(obj);
+        break;
+    }
+    placeTurrets(obj);
+    if (obj->health > 0) {
+        Glow *glow = &obj->glow;
+
+        if ((u8) obj->glow.unk1 == 2) {
+            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            playSoundCycleB((void *) glow->unk8, 1, 4);
+            obj->health -= obj->glow.unk6;
+            if (obj->health <= 0) {
+                for (i = 0; i < 4; i++) {
+                    Lock *lock = (Lock *) (i * 0x40 + (u8 *) obj + 0xC4);
+
+                    if (obj->locks[i].unk30 > 0) {
+                        addLockBonus(lock);
+                    }
+                }
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            switch (obj->locks[i].unk1) {
+            case 7:
+            case 8:
+                playBoltSoundCycle(&obj->lockPos[i], 2, 3);
+                func_80064F04((s32) obj, &obj->lockPos[i], (s32) D_8001567C, 0x1A);
+                obj->health -= obj->locks[i].damage;
+                break;
+            }
+        }
+        if (obj->health <= 0) {
+            obj->mode = 3;
+            obj->step = 0;
+            for (i = 0; i < 4; i++) {
+                unlockTarget(&obj->locks[i]);
+            }
+            countKill();
+            D_8009C048.unk0 += 0x640;
+            stopSound(&obj->sound);
+        }
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    updateMotion(&obj->motion, 0x28);
+    updateSpin(&obj->spin, 0x28);
+    func_80078014(&obj->mtx, &obj->spin.pos);
+    placeCarrier(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->lockPos, obj->locks, D_801228F8, NULL, 4, 0, &obj->mtx);
+    if (obj->health > 0) {
+        linkCarrierGlow(obj);
+        for (i = 0; i < 4; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
 
 static __inline__ s32 isCarrierNear(S8Carrier *obj, Obj7F4 *player, s32 range) {
     s32 d;
@@ -3906,7 +4039,7 @@ static __inline__ void initTurretLock(S8Turret *obj, Vec3 *pos, s32 size, s32 ki
     obj->lock.unk3C = 1;
 }
 
-void *func_801336EC(void *arg0, Vec3 *pos, void *owner) {
+S8Turret *func_801336EC(void *arg0, Vec3 *pos, void *owner) {
     s32 scale;
     S8Turret *obj = func_8007A198(arg0, sizeof(S8Turret), func_80133AA4, func_80135450, func_801359BC);
 
