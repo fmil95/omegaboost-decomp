@@ -675,7 +675,122 @@ void func_801261E8(S5Obj_801261E8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_801262B0);
+#define fillTrail(trail, from) \
+    { \
+        Trail *_trail; \
+        s32 _i; \
+        Vec3 *_from; \
+    \
+        _trail = &(trail); \
+        _from = from; \
+        _i = 0; \
+        if (_i < ((trail).count << (trail).shift)) { \
+            do { \
+                Vec3 *_point = (Vec3 *) (_i * 0xC + (s32) _trail->points); \
+                _point->x = _from->x; \
+                _point->y = _from->y; \
+                _point->z = _from->z; \
+                _i++; \
+            } while (_i < (_trail->count << _trail->shift)); \
+        } \
+    }
+
+static __inline__ void startVoice(s16 *voice, Vec3 *pos, s32 sound, s16 variant) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    voice[0] = playSoundDir(sound, variant, dir & 0xFFFF, dir >> 0x10);
+    if (voice[0] >= 0) {
+        voice[1] = 0;
+    }
+}
+
+static __inline__ void freeVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+#define startRocket(rocket) \
+    { \
+        S5Rocket *_rocket = &(rocket); \
+        Vec3 *_source; \
+    \
+        (rocket).isOn = 1; \
+        (rocket).isFading = 0; \
+        (rocket).isVisible = 1; \
+        _source = _rocket->source; \
+        (rocket).motion.accel.x = 0; \
+        (rocket).motion.accel.y = 0; \
+        (rocket).motion.accel.z = 0; \
+        (rocket).motion.speed.x = 0; \
+        (rocket).motion.speed.y = 0; \
+        (rocket).motion.speed.z = 0; \
+        (rocket).motion.pos.x = _source->x; \
+        (rocket).motion.pos.y = _source->y; \
+        (rocket).motion.pos.z = _source->z; \
+        fillTrail((rocket).trail, _rocket->source); \
+        startVoice(&_rocket->voice, &_rocket->motion.pos, 1, 0); \
+    }
+
+#define stopRocket(rocket) \
+    (rocket).isFading = 1; \
+    if ((rocket).voice >= 0) { \
+        freeVoice((rocket).voice); \
+        (rocket).voice = -1; \
+    }
+
+void func_801262B0(S5Gate *obj) {
+    s32 target;
+    u32 size;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x1E;
+        obj->step++;
+    case 1:
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->step++;
+        }
+        break;
+    case 2:
+        obj->spin.accel.z += 0x205D0;
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->step++;
+        }
+        break;
+    case 3:
+        obj->spin.accel.z += 0x205D0;
+        obj->unk364 += 0x16C1;
+        if (--obj->timer < 0) {
+            startRocket(obj->rockets[0]);
+            startRocket(obj->rockets[1]);
+            obj->step++;
+        }
+        break;
+    case 4:
+        obj->spin.accel.z += 0x205D0;
+        obj->unk364 += 0x16C1;
+        break;
+    }
+    target = D_8009C064->unk3C - 0x4000;
+    obj->motion.accel.z += (target - obj->motion.pos.z) * 4;
+    if (obj->unk3E4 == 0) {
+        obj->mode = 2;
+        obj->step = 0;
+        stopRocket(obj->rockets[0]);
+        stopRocket(obj->rockets[1]);
+    }
+    size = *(u16 *) (obj->unk370 + 8) * 12;
+    if (obj->unk378 < obj->unk37C - size) {
+        obj->unk378 += size;
+    }
+    obj->unk3F0 = 1;
+}
+
+RODATA("asm/s5/data", rodata_EE4);
 
 static __inline__ s32 addOff(s32 a, s32 b) {
     return a + b;

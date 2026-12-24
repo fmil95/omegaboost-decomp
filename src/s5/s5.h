@@ -754,5 +754,42 @@ void func_8012C088(void *arg0);
 void func_8012C3E4();
 void func_80131160();
 extern S5Hive *D_80132984;
+/* rocket at the back of the gate */
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ u8 pad24[0x24];
+    /* 0x48 */ Vec3 *source;
+    /* 0x4C */ Trail trail;
+    /* 0x60 */ u8 pad60[0x1C];
+    /* 0x7C */ s16 voice;
+    /* 0x7E */ s16 voiceTime;
+    /* 0x80 */ u8 pad80[0x8];
+    /* 0x88 */ s32 isOn;
+    /* 0x8C */ s32 isFading;
+    /* 0x90 */ s32 isVisible;
+    /* 0x94 */ u8 pad94[0xC];
+} S5Rocket; /* size 0xA0 */
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Motion spin;
+    /* 0x048 */ u8 pad48[0x31C];
+    /* 0x364 */ s32 unk364;
+    /* 0x368 */ u8 pad368[0x8];
+    /* 0x370 */ u8 *unk370;
+    /* 0x374 */ s32 unk374;
+    /* 0x378 */ u32 unk378;
+    /* 0x37C */ u32 unk37C;
+    /* 0x380 */ u8 pad380[0x64];
+    /* 0x3E4 */ s32 unk3E4;
+    /* 0x3E8 */ u8 pad3E8[0x8];
+    /* 0x3F0 */ s32 unk3F0;
+    /* 0x3F4 */ u8 pad3F4[0x4];
+    /* 0x3F8 */ S5Rocket rockets[2];
+    /* 0x538 */ u8 pad538[0xE8];
+    /* 0x620 */ s32 mode;
+    /* 0x624 */ s32 step;
+    /* 0x628 */ s32 timer;
+} S5Gate;
+void func_801262B0(S5Gate *obj);
 
 #endif /* S5_H */
