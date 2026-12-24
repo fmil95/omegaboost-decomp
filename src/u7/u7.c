@@ -1672,7 +1672,58 @@ void func_80128B38(U7Obj_80128B38 *arg0) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 34 instructions are in another order or use other registers */
+void func_80128C8C(U7Joints *obj) {
+    s32 x2, y2, z2;
+    s32 x3, y3, z3;
+    s32 factor = 0x199;
+    s32 x;
+    s32 y;
+    s32 z;
+
+    x2 = 0xc0000000 - obj->joints[2].angle.x;
+    x2 = (x2 >> 12) * factor;
+    y2 = 0x15555555 - obj->joints[2].angle.y;
+    y2 = (y2 >> 12) * factor;
+    z2 = 0xeeeeeeef - obj->joints[2].angle.z;
+    z2 = (z2 >> 12) * factor;
+    x3 = 0xc71c71c8 - obj->joints[3].angle.x;
+    x3 = (x3 >> 12) * factor;
+    y3 = 0xd5555556 - obj->joints[3].angle.y;
+    y3 = (y3 >> 12) * factor;
+    z3 = 0xe38e38e - obj->joints[3].angle.z;
+    z3 = (z3 >> 12) * factor;
+    obj->joints[0].accel.x += 0x7800000;
+    y = obj->joints[0].accel.y + 0;
+    obj->joints[0].accel.y = y;
+    z = obj->joints[0].accel.z + 0;
+    obj->joints[0].accel.z = z;
+    obj->joints[1].accel.x += 0xFE200000;
+    y = obj->joints[1].accel.y + 0;
+    obj->joints[1].accel.y = y;
+    z = obj->joints[1].accel.z + 0;
+    obj->joints[1].accel.z = z;
+    obj->joints[3].accel.x += 0xFE700000;
+    y = obj->joints[3].accel.y + 0;
+    obj->joints[3].accel.y = y;
+    z = obj->joints[3].accel.z + 0;
+    obj->joints[3].accel.z = z;
+    obj->joints[2].accel.x += x2;
+    obj->joints[2].accel.z += z2;
+    obj->joints[2].accel.y += y2;
+    z = obj->joints[3].accel.z + z3;
+    obj->joints[3].accel.z = z;
+    y = obj->joints[3].accel.y + y3;
+    obj->joints[3].accel.y = y;
+    x = obj->joints[3].accel.x + x3;
+    obj->joints[3].accel.x = x;
+    obj->unk22C += 0x1A40000;
+    obj->unk244 += 0x3980000;
+}
+#else
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80128C8C);
+#endif
 
 void func_80128DE8(U7Obj_80128DE8 *obj) {
     obj->unk4C += getTurn(0x471C71C7, obj->unk64, 0x666);

@@ -1138,5 +1138,21 @@ typedef struct {
     /* 0x8 */ SVec4 step;
 } U7Drift; /* size 0x10 */
 void func_8012D63C(U7Drift *obj);
+typedef struct {
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 speed;
+    /* 0x18 */ Vec3 angle;
+    /* 0x24 */ u8 pad24[0xC];
+} U7Joint; /* size 0x30 */
+typedef struct {
+    /* 0x000 */ u8 pad0[0x4C];
+    /* 0x04C */ U7Joint joints[4];
+    /* 0x10C */ u8 pad10C[0x120];
+    /* 0x22C */ s32 unk22C;
+    /* 0x230 */ u8 pad230[0x14];
+    /* 0x244 */ s32 unk244;
+} U7Joints;
+void func_80128C8C(U7Joints *obj);
+void func_80128C8C(U7Joints *obj);
 
 #endif /* U7_H */
