@@ -24,7 +24,7 @@ typedef struct {
     /* 0x230 */ u8 pad230[0x14];
     /* 0x244 */ s32 unk244;
     /* 0x248 */ u8 pad248[0xF0];
-    /* 0x338 */ s32 unk338;
+    /* 0x338 */ s32 thrust;
     /* 0x33C */ u32 unk33C;
 } U2Body_80122FB0;
 
@@ -101,7 +101,7 @@ typedef struct {
     /* 0x274 */ u8 pad274[0xBC];
     /* 0x330 */ s32 animTimer;
     /* 0x334 */ s32 turretTimer;
-    /* 0x338 */ s32 unk338;
+    /* 0x338 */ s32 thrust;
     /* 0x33C */ s32 angle;
     /* 0x340 */ Flicker flicker;
 } U2Tank;
@@ -112,10 +112,8 @@ extern u8 D_80121754[];
 extern u8 D_8012175C[];
 extern u8 D_80121764[];
 extern u8 D_80121748[];
-extern s32 D_80120930[];
 extern u8 D_80121740[];
 void func_8012356C(U2Tank *obj);
-void func_80123F7C();
 void func_80124D28();
 void func_80125ADC();
 extern u8 D_80015208[];
@@ -123,5 +121,12 @@ void func_800735E0();
 void func_80064F04();
 void func_8005C0A4();
 extern u8 D_8012176C[];
+void func_80123F7C(U2Tank *obj);
+void func_80067358();
+void func_80079C58();
+extern s32 D_80120930[];
+extern u8 D_80121780[];
+extern u8 D_8012178C[];
+extern u8 D_80121798[];
 
 #endif /* U2_H */
