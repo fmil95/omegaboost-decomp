@@ -186,10 +186,19 @@ typedef struct {
     /* 0x1D0 */ s32 colors[2];
 } TitleSlotMenu;
 
+/* cursor of a menu; when there are more columns or rows than fit, only some of them are visible */
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
-} TitleObj_801323EC; /* size 0x8? */
+    /* 0x08 */ s32 cols;
+    /* 0x0C */ s32 rows;
+    /* 0x10 */ s32 col;
+    /* 0x14 */ s32 row;
+    /* 0x18 */ s32 firstCol;
+    /* 0x1C */ s32 firstRow;
+    /* 0x20 */ s32 visibleCols;
+    /* 0x24 */ s32 visibleRows;
+} MenuCursor; /* size 0x28 */
 
 typedef struct {
     /* 0x00 */ s16 unk0;
@@ -221,26 +230,6 @@ typedef struct {
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
 } TitleObj_8013232C; /* size 0x18? */
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x8];
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-} TitleObj_80132358; /* size 0x18? */
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x8];
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-} TitleObj_801321EC; /* size 0x28? */
 
 typedef struct {
     /* 0x00 */ u16 unk0;
@@ -486,16 +475,6 @@ typedef struct {
 
 typedef struct {
     s32 unk0;
-    s32 unk4;
-    s32 cols;
-    s32 rows;
-    s32 col;
-    s32 row;
-    s32 unk18[4];
-} MenuCursor;
-
-typedef struct {
-    s32 unk0;
     MenuLine lines[5];
     MenuCursor cursor;
     s32 hidden;
@@ -661,7 +640,7 @@ extern u8 D_801396E8[];
 extern u8 D_801398E8[];
 extern s32 D_8013F268;
 extern TextMenu D_8013F270;
-extern TitleObj_80132358 D_8013F454;
+extern MenuCursor D_8013F454;
 extern s32 D_8013F47C;
 extern TextMenu D_8013F490;
 extern s32 D_8013F69C;
@@ -755,12 +734,12 @@ s32 func_80131B48(void);
 s32 func_80131B60(void);
 s32 func_80131B78(void);
 s32 func_80131B94(void *arg0);
-s32 func_801321EC(TitleObj_801321EC *arg0, s32 arg1);
+s32 func_801321EC(MenuCursor *cursor, s32 button);
 void func_801322E8(TitleObj_801322E8 *arg0, s32 arg1, s32 arg2);
 s32 func_8013232C(TitleObj_8013232C *arg0, s32 arg1, s32 arg2);
-s32 func_80132358(TitleObj_80132358 *arg0, s32 arg1, s32 arg2);
+s32 func_80132358(MenuCursor *cursor, s32 arg1, s32 arg2);
 void func_801323A4(TitleObj_801322E8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA);
-s32 func_801323EC(TitleObj_801323EC *arg0, s32 arg1);
+s32 func_801323EC(MenuCursor *cursor, s32 button);
 void func_8013244C(SpriteMenu *menu);
 void func_801325FC(s32 arg0);
 void func_8013261C(s16 *arg0, s32 arg1, s32 arg2);

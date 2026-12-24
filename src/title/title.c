@@ -3619,32 +3619,32 @@ s32 func_80131B78(void) {
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_80131B94);
 
-s32 func_801321EC(TitleObj_801321EC *arg0, s32 arg1) {
-    switch (arg1) {
+s32 func_801321EC(MenuCursor *cursor, s32 button) {
+    switch (button) {
     case 0x1000:
-        if (arg0->unkC > arg0->unk24) {
-            return arg0->unk14 < 1;
+        if (cursor->rows > cursor->visibleRows) {
+            return cursor->row < 1;
         }
         return 0;
     case 0x4000:
-        if (arg0->unkC > arg0->unk24) {
-            if (arg0->unk1C + arg0->unk14 < arg0->unkC) {
+        if (cursor->rows > cursor->visibleRows) {
+            if (cursor->firstRow + cursor->row < cursor->rows) {
                 return 0;
             }
-            return arg0->unk14 >= arg0->unk24;
+            return cursor->row >= cursor->visibleRows;
         }
         return 0;
     case 0x8000:
-        if (arg0->unk8 > arg0->unk20) {
-            return arg0->unk10 < 1;
+        if (cursor->cols > cursor->visibleCols) {
+            return cursor->col < 1;
         }
         return 0;
     case 0x2000:
-        if (arg0->unk8 > arg0->unk20) {
-            if (arg0->unk18 + arg0->unk10 < arg0->unk8) {
+        if (cursor->cols > cursor->visibleCols) {
+            if (cursor->firstCol + cursor->col < cursor->cols) {
                 return 0;
             }
-            return arg0->unk10 >= arg0->unk20;
+            return cursor->col >= cursor->visibleCols;
         }
         return 0;
     default:
@@ -3663,12 +3663,12 @@ s32 func_8013232C(TitleObj_8013232C *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-s32 func_80132358(TitleObj_80132358 *arg0, s32 arg1, s32 arg2) {
+s32 func_80132358(MenuCursor *cursor, s32 arg1, s32 arg2) {
     s32 temp_v1;
 
     if (arg1 >= 0) {
-        temp_v1 = arg0->unk8;
-        if ((arg1 < temp_v1) && (arg2 >= 0) && (arg2 < arg0->unkC)) {
+        temp_v1 = cursor->cols;
+        if ((arg1 < temp_v1) && (arg2 >= 0) && (arg2 < cursor->rows)) {
             return (temp_v1 * arg2) + arg1;
         }
     }
@@ -3688,14 +3688,14 @@ void func_801323A4(TitleObj_801322E8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 ar
     arg0->unk24 = argA;
 }
 
-s32 func_801323EC(TitleObj_801323EC *arg0, s32 arg1) {
-    switch (arg1) {
+s32 func_801323EC(MenuCursor *cursor, s32 button) {
+    switch (button) {
     case 0x1000:
     case 0x4000:
-        return arg0->unk4;
+        return cursor->unk4;
     case 0x2000:
     case 0x8000:
-        return arg0->unk0;
+        return cursor->unk0;
     }
     return 0;
 }
@@ -5016,7 +5016,7 @@ void func_80136CC0(void) {
 }
 
 s32 func_80136DBC(void) {
-    return func_80132358(&D_8013F454, D_8013F454.unk10, D_8013F454.unk14) % 2;
+    return func_80132358(&D_8013F454, D_8013F454.col, D_8013F454.row) % 2;
 }
 
 void func_80136DFC(void) {
