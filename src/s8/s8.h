@@ -108,14 +108,6 @@ typedef struct {
     /* 0x08 */ void *unk8;
     /* 0x0C */ u8 padC[0x4];
     /* 0x10 */ u16 unk10;
-} S8Obj_80124F3C; /* size 0x12? */
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x4];
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ void *unk8;
-    /* 0x0C */ u8 padC[0x4];
-    /* 0x10 */ u16 unk10;
 } S8Obj_80135A58; /* size 0x12? */
 
 typedef struct {
@@ -341,31 +333,6 @@ typedef struct {
 } S8Obj_801358F4; /* size 0x114? */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ void *unk24;
-    /* 0x28 */ u8 *unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ void *unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ u16 unk38;
-    /* 0x3A */ s16 unk3A;
-    /* 0x3C */ u8 pad3C[0xE0];
-    /* 0x11C */ s32 unk11C;
-    /* 0x120 */ s32 unk120;
-    /* 0x124 */ s32 unk124;
-    /* 0x128 */ s32 unk128;
-    /* 0x12C */ s32 unk12C;
-} S8Obj_80124F3C_2; /* size 0x130? */
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
@@ -513,7 +480,6 @@ void func_801243F8(S8Blade *arg0);
 void func_80124560(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80124670(Obj4C *arg0);
 void func_801247F8(s32 arg0);
-void func_80124F3C(S8Obj_80124F3C_2 *arg0, Vec3 *arg1, s32 arg2);
 void func_80127234(S8Obj_80127234 *arg0);
 void func_8012739C(S8Body_8012739C *arg0);
 void func_80127780(S8Obj_80127780 *arg0);
@@ -830,6 +796,18 @@ extern s32 D_80121844[];
 extern s32 D_80136B88;
 extern s32 D_80136B8C;
 extern s32 D_80136B90;
+/* the shot of the boss: a trail with a glow on every point */
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Vec3 *muzzle;
+    /* 0x028 */ Trail trail;
+    /* 0x03C */ Glow glows[8];
+    /* 0x11C */ s32 isActive;
+    /* 0x120 */ s32 unk120;
+    /* 0x124 */ s32 unk124;
+    /* 0x128 */ s32 owner;
+    /* 0x12C */ s32 unk12C;
+} S8BossShot; /* size 0x130 */
 typedef struct {
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
@@ -847,7 +825,7 @@ typedef struct {
     /* 0x1E8 */ s32 unk1E8;
     /* 0x1EC */ s32 unk1EC;
     /* 0x1F0 */ s32 unk1F0;
-    /* 0x1F4 */ u8 trail[0x130];
+    /* 0x1F4 */ S8BossShot shot;
     /* 0x324 */ void *gauge;
 } S8Boss;
 void func_80125804(void *arg0, Vec3 *pos, Vec3 *angle, s32 arg3);
@@ -946,9 +924,10 @@ extern CVECTOR D_80120CB4;
 void func_80127DC0(S8Sparks *obj);
 void func_80127C48(void *parent, Vec3 *pos, Vec3 *speed);
 void func_80128384(S8Sparks *obj);
-void func_801250D0(void *arg0);
-void func_80126428(S8Boss *obj);
+void func_80124F3C(S8BossShot *obj, Vec3 *pos, s32 owner);
+void func_801250D0(S8BossShot *obj);
 void func_80126AF4(S8Boss *obj);
 void func_80125C3C(S8Boss *obj);
+void func_80126428(S8Boss *obj);
 
 #endif /* S8_H */

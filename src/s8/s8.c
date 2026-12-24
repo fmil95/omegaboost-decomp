@@ -565,47 +565,47 @@ void func_80124F18(S8Obj_80124F18 *arg0) {
     func_8007A6BC(arg0->unk34);
 }
 
-void func_80124F3C(S8Obj_80124F3C_2 *arg0, Vec3 *arg1, s32 arg2) {
-    S8Obj_80124F3C *t;
+void func_80124F3C(S8BossShot *obj, Vec3 *pos, s32 owner) {
+    Trail *trail;
     s32 i;
     s32 j;
 
-    arg0->unk0 = 0;
-    arg0->unk4 = 0;
-    arg0->unk8 = 0;
-    arg0->unkC = 0;
-    arg0->unk10 = 0;
-    arg0->unk14 = 0;
-    arg0->unk18 = arg1->x;
-    arg0->unk1C = arg1->y;
-    arg0->unk20 = arg1->z;
-    arg0->unk24 = arg1;
-    arg0->unk28 = &D_80120B4C;
-    arg0->unk2C = 8;
-    arg0->unk34 = 0;
-    arg0->unk38 = D_80120B4C.unk4;
-    arg0->unk3A = 0;
-    t = &arg0->unk28;
-    arg0->unk30 = func_8007A53C((8 << arg0->unk38) * 0xC);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x;
+    obj->motion.pos.y = pos->y;
+    obj->motion.pos.z = pos->z;
+    obj->muzzle = pos;
+    obj->trail.style = (s32 *) &D_80120B4C;
+    obj->trail.count = 8;
+    obj->trail.index = 0;
+    obj->trail.shift = D_80120B4C.unk4;
+    obj->trail.age = 0;
+    trail = &obj->trail;
+    obj->trail.points = func_8007A53C((8 << obj->trail.shift) * 0xC);
     i = 0;
-    if (i < (arg0->unk2C << arg0->unk38)) {
+    if (i < (obj->trail.count << obj->trail.shift)) {
         do {
-            Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
-            p->x = ((Vec3 *) (arg1))->x;
-            p->y = ((Vec3 *) (arg1))->y;
-            p->z = ((Vec3 *) (arg1))->z;
+            Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
+            p->x = pos->x;
+            p->y = pos->y;
+            p->z = pos->z;
             i++;
-        } while (i < (t->unk4 << t->unk10));
+        } while (i < (trail->count << trail->shift));
     }
     for (j = 0; j < 8; j++) {
-        Vec3 *pos = (Vec3 *) (arg0->unk30 + j * 0xC);
-        setupGlow((Glow *) (j * 0x1C + (u8 *) arg0 + 0x3C), pos, 0x300, 0x14);
+        Vec3 *point = (Vec3 *) ((s32) obj->trail.points + j * 0xC);
+        setupGlow((Glow *) (j * 0x1C + (u8 *) obj + 0x3C), point, 0x300, 0x14);
     }
-    arg0->unk120 = 0;
-    arg0->unk124 = 0;
-    arg0->unk11C = 0;
-    arg0->unk128 = arg2;
-    arg0->unk12C = 0;
+    obj->unk120 = 0;
+    obj->unk124 = 0;
+    obj->isActive = 0;
+    obj->owner = owner;
+    obj->unk12C = 0;
 }
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801250D0);
@@ -720,7 +720,7 @@ void func_80125804(void *arg0, Vec3 *pos, Vec3 *angle, s32 arg3) {
     obj->unk1E8 = 0;
     obj->unk1EC = 0;
     obj->unk1F0 = 1;
-    func_80124F3C((void *) obj->trail, obj->points, (s32) obj);
+    func_80124F3C(&obj->shot, obj->points, (s32) obj);
     countSpawn();
     setFlag0();
     setFlag1();
@@ -899,7 +899,7 @@ void func_80125C3C(S8Boss *obj) {
     transformPoint(&obj->points[1], &obj->matrix, &obj->anim.frame[3]);
     transformPoint(&obj->points[2], &obj->matrix, &obj->anim.frame[17]);
     transformPoint(&obj->points[3], &obj->matrix, &obj->anim.frame[18]);
-    func_801250D0(obj->trail);
+    func_801250D0(&obj->shot);
     if (obj->health > 0) {
         linkBossGlow(obj);
         for (i = 0; i < 4; i++) {
@@ -908,7 +908,93 @@ void func_80125C3C(S8Boss *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80126428);
+//C
+static __inline__ void playBossAnim(S8Boss *obj) {
+    if (obj->anim.frame < obj->anim.end - obj->anim.model->stride) {
+        obj->anim.frame += obj->anim.model->stride;
+    }
+}
+
+static __inline__ s32 getBossHeading(S8Boss *obj) {
+    if (obj->unk1D4 == 0) {
+        return obj->spin.pos.y + 0xC0000000;
+    }
+    return obj->spin.pos.y + 0x40000000;
+}
+
+static __inline__ void getBossTurn(Vec3 *out, Vec3 *aim, S8Boss *obj, s32 factor) {
+    out->x = aim->x - obj->spin.pos.x;
+    out->y = aim->y - obj->spin.pos.y;
+    out->z = aim->z - obj->spin.pos.z;
+    out->x = scaleFixed(out->x, factor);
+    out->y = scaleFixed(out->y, factor);
+    out->z = scaleFixed(out->z, factor);
+}
+
+void func_80126428(S8Boss *obj) {
+    Vec3 push;
+    Vec3 sway;
+    Vec3 aim;
+
+    switch (obj->unk1E4) {
+    case 0:
+        obj->unk1E4 = 1;
+        obj->unk1E8 = 0x3C;
+        func_8007897C(&push, 0x1AAAAA, 0xD5555556, getBossHeading(obj));
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+        obj->spin.accel.z += 0x28744E;
+    case 1:
+        if (obj->motion.pos.y < 0x680 && obj->motion.speed.y < 0) {
+            obj->motion.pos.y -= obj->motion.speed.y >> 12;
+            obj->motion.speed.y = -obj->motion.speed.y;
+        }
+        func_8007897C(&sway, 0x5B05, 0, getBossHeading(obj));
+        obj->motion.accel.x += sway.x;
+        obj->motion.accel.y += sway.y;
+        obj->motion.accel.z += sway.z;
+        if (--obj->unk1E8 < 0) {
+            obj->unk1F0 = 0;
+            obj->unk1E4++;
+            obj->unk1E8 = 0x3C;
+            playSoundAt(&obj->motion.pos, 1, 4);
+        }
+        break;
+    case 2:
+        playBossAnim(obj);
+        obj->motion.accel.y += spring(0x1000, obj->motion.pos.y, 0x51);
+        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+        {
+            Vec3 turn;
+
+            getBossTurn(&turn, &aim, obj, 0x28);
+            obj->spin.accel.x += turn.x;
+            obj->spin.accel.y += turn.y;
+            obj->spin.accel.z += turn.z;
+        }
+        if (--obj->unk1E8 < 0) {
+            obj->unk1E0 = 1;
+            obj->unk1E4 = 0;
+        }
+        break;
+    }
+    obj->motion.accel.y += 0xFFFF1C72;
+    updateMotion(&obj->motion, 0x199);
+    if (obj->unk1E4 < 2) {
+        obj->spin.speed.x += obj->spin.accel.x;
+        obj->spin.speed.y += obj->spin.accel.y;
+        obj->spin.speed.z += obj->spin.accel.z;
+        obj->spin.pos.x += obj->spin.speed.x;
+        obj->spin.pos.y += obj->spin.speed.y;
+        obj->spin.pos.z += obj->spin.speed.z;
+        obj->spin.accel.x = 0;
+        obj->spin.accel.y = 0;
+        obj->spin.accel.z = 0;
+    } else {
+        updateSpin(&obj->spin, 0x199);
+    }
+}
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80126AF4);
 
