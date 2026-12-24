@@ -1916,7 +1916,222 @@ void func_8012DB34(S8Tank *obj) {
     spinTank(obj, 0x4CC);
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012E230);
+static __inline__ void startTrail(Trail *trail, S8TrailDef *def, Vec3 *pos, s32 count) {
+    s32 i;
+
+    trail->style = (s32 *) def;
+    trail->count = count;
+    trail->index = 0;
+    trail->shift = def->shift;
+    trail->age = 0;
+    trail->points = func_8007A53C((count << trail->shift) * sizeof(Vec3));
+    for (i = 0; i < (trail->count << trail->shift); i++) {
+        Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
+
+        p->x = pos->x;
+        p->y = pos->y;
+        p->z = pos->z;
+    }
+}
+
+static __inline__ void freeTrail(Trail *trail) {
+    func_8007A6BC((s32) trail->points);
+}
+
+static __inline__ void freeBeams(S8Tank *obj) {
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        freeTrail(&obj->beams[i]);
+    }
+}
+
+static __inline__ void getStep(Vec3 *step, s32 length, Vec3 *angle) {
+    func_8007897C(step, length, angle->x, angle->y);
+}
+
+static __inline__ void shootTrail(Trail *trail, S8Tank *obj, Vec3 *step) {
+    s32 i;
+    Vec3 *first = trail->points;
+
+    first->x = obj->motion.pos.x;
+    first->y = obj->motion.pos.y;
+    first->z = obj->motion.pos.z;
+    for (i = 1; i < (trail->count << trail->shift); i++) {
+        Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
+
+        p->x = p[-1].x + step->x;
+        p->y = p[-1].y + step->y;
+        p->z = p[-1].z + step->z;
+    }
+}
+
+static __inline__ s32 randomBend(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x16C + 0x16C16C1;
+}
+
+static __inline__ void addSpeed(S8Tank *obj) {
+    obj->motion.pos.x += obj->motion.speed.x >> 12;
+    obj->motion.pos.y += obj->motion.speed.y >> 12;
+    obj->motion.pos.z += obj->motion.speed.z >> 12;
+}
+
+static __inline__ void aimDash(S8Tank *obj, Obj7F4 *player, s32 shift) {
+    s32 pull = shift * 2 - 1;
+    s32 drag = shift - 1;
+
+    obj->motion.accel.x = (((player->unk34 - obj->motion.pos.x) << 12) >> pull) - (obj->motion.speed.x >> drag);
+    obj->motion.accel.y = (((player->unk38 - obj->motion.pos.y) << 12) >> pull) - (obj->motion.speed.y >> drag);
+    obj->motion.accel.z = (((player->unk3C - obj->motion.pos.z) << 12) >> pull) - (obj->motion.speed.z >> drag);
+}
+
+void func_8012E230(S8Tank *obj) {
+    Vec3 step;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 shift;
+    s32 value;
+    s32 pull;
+    s32 drag;
+    Obj7F4 *player;
+    Trail *trail;
+    Trail *path;
+    Vec3 *start;
+    Vec3 *point;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x78;
+        obj->step++;
+        func_80067358(&obj->anims[0], (s32) (D_8009C03C + 0x21784), 0x79);
+        obj->unk368 = 0x79;
+        func_80067358(&obj->anims[1], (s32) (D_8009C03C + 0x2503C), 0x79);
+        obj->unk36C = 0x79;
+        trail = &obj->trail;
+        start = &obj->motion.pos;
+        obj->trail.style = (s32 *) &D_8012267C;
+        obj->trail.count = 0xA;
+        obj->trail.index = 0;
+        obj->trail.shift = D_8012267C.shift;
+        obj->trail.age = 0;
+        obj->trail.points = func_8007A53C((0xA << obj->trail.shift) * sizeof(Vec3));
+        j = 0;
+        if ((obj->trail.count << obj->trail.shift) > 0) {
+            do {
+                Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
+
+                p->x = start->x;
+                p->y = start->y;
+                p->z = start->z;
+                j++;
+            } while (j < (trail->count << trail->shift));
+        }
+        for (i = 0; i < 5; i++) {
+            startTrail(&obj->beams[i], &D_801226AC, &obj->motion.pos, 0xA);
+            obj->beamAngles[i].x = (nextRandom() >> 0x10) << 0x10;
+            obj->beamAngles[i].y = (nextRandom() >> 0x10) << 0x10;
+            obj->beamAngles[i].z = 0;
+        }
+        obj->beamsOn = 1;
+        obj->beamFade = 0;
+        playSoundB(0, 0);
+    case 1:
+        for (k = 0; k < 5; k++) {
+            getStep(&step, 0x400, &obj->beamAngles[k]);
+            shootTrail(&obj->beams[k], obj, &step);
+            obj->beamAngles[k].x += randomBend();
+            obj->beamAngles[k].y += randomBend();
+        }
+        obj->beamFade += 0x22;
+        if (obj->timer >= 0x10) {
+            func_80026EC8(obj, D_80122750, &obj->motion.pos);
+        }
+        if (--obj->timer < 0) {
+            obj->dashes = 0xC;
+            obj->beamFade = 0x60;
+            obj->beamsOn = 0;
+            obj->step++;
+            obj->motion.speed.y += 0x10AAAAA;
+        }
+        updateMotion(&obj->motion, 0xCC);
+        spinTank(obj, 0x333);
+        break;
+    case 2:
+        obj->timer = 0x10;
+        obj->step++;
+        obj->dashShift = 4;
+        addSpeed(obj);
+        break;
+    case 3:
+        value = obj->timer;
+        if (value >= 5 && value == 1 << obj->dashShift) {
+            aimDash(obj, D_8009C064, obj->dashShift);
+            obj->dashShift--;
+        }
+        if (--obj->timer == 0) {
+            Vec3 dir;
+
+            func_8007897C(&dir, 0xA00000, ((nextRandom() >> 0x10) << 0xE) | 0xC0000000, (nextRandom() >> 0x10) << 0x10);
+            obj->motion.speed.x = dir.x;
+            obj->motion.speed.y = dir.y;
+            obj->motion.speed.z = dir.z;
+            playSoundAtB(&obj->motion.pos, 0, 1);
+            if (--obj->dashes <= 0) {
+                obj->step++;
+            } else {
+                obj->step--;
+            }
+        }
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        addSpeed(obj);
+        if (D_8009C030->unk40 != 0 && obj->motion.pos.y < 0x800) {
+            if (obj->motion.speed.y < 0) {
+                obj->motion.pos.y -= obj->motion.speed.y >> 12;
+                obj->motion.speed.y = -obj->motion.speed.y;
+            }
+            shift = obj->dashShift;
+            shift++;
+            obj->dashShift = shift;
+            obj->timer = 1 << shift;
+            player = D_8009C064; /* same as aimDash */
+            pull = shift * 2 - 1;
+            drag = shift - 1;
+            value = player->unk34 - obj->motion.pos.x;
+            obj->motion.accel.x = ((value << 12) >> pull) - (obj->motion.speed.x >> drag);
+            obj->motion.accel.y = (((player->unk38 - obj->motion.pos.y) << 12) >> pull) - (obj->motion.speed.y >> drag);
+            obj->motion.accel.z = (((player->unk3C - obj->motion.pos.z) << 12) >> pull) - (obj->motion.speed.z >> drag);
+        }
+        func_800735E0(obj, &obj->motion.pos, (s32) D_801226B4);
+        break;
+    case 4:
+        func_8007A6BC((s32) obj->trail.points);
+        freeBeams(obj);
+        obj->unk284 = 1;
+        break;
+    }
+    path = &obj->trail;
+    if (--obj->trail.index < 0) {
+        obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+    }
+    point = (Vec3 *) (path->index * 0xC + (s32) path->points);
+    point->x = obj->motion.pos.x;
+    point->y = obj->motion.pos.y;
+    point->z = obj->motion.pos.z;
+    if (obj->step < 2) {
+        obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x28);
+        obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
+        spinTank(obj, 0x199);
+    } else {
+        func_80078CBC(&obj->spin.pos, &obj->motion.speed);
+        obj->tilt.accel += getTurn(0x40000000, obj->tilt.pos, 0x199);
+        moveTilt(obj, 0x4CC);
+    }
+}
+
+RODATA("asm/s8/data", rodata_2774);
 
 static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
     if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {

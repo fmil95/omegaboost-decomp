@@ -813,10 +813,14 @@ typedef struct {
     /* 0x294 */ s32 mode;
     /* 0x298 */ s32 step;
     /* 0x29C */ s32 timer;
-    /* 0x2A0 */ s32 unk2A0;
-    /* 0x2A4 */ s32 unk2A4;
+    /* 0x2A0 */ s32 dashes; /* left to do */
+    /* 0x2A4 */ s32 dashShift; /* a dash speeds up over 1 << dashShift frames */
     /* 0x2A8 */ s32 unk2A8;
-    /* 0x2AC */ u8 pad2AC[0xBC];
+    /* 0x2AC */ Trail trail;
+    /* 0x2C0 */ s32 beamFade;
+    /* 0x2C4 */ Trail beams[5];
+    /* 0x328 */ Vec3 beamAngles[5];
+    /* 0x364 */ s32 beamsOn;
     /* 0x368 */ s32 unk368;
     /* 0x36C */ s32 unk36C;
 } S8Tank; /* size 0x370 */
@@ -891,12 +895,17 @@ extern u8 D_80122700[];
 extern u8 D_80015208[];
 void func_80078A9C();
 void func_8012C6F8();
-void func_8012E230();
 void func_8012F04C(S8Tank *obj);
 extern u8 D_80122774[];
 extern u8 D_80122780[];
 extern u8 D_80122798[];
 extern u8 D_801227A4[];
 void func_8005E9D8();
+void func_8012E230(S8Tank *obj);
+void func_80026EC8();
+extern S8TrailDef D_8012267C;
+extern S8TrailDef D_801226AC;
+extern u8 D_801226B4[];
+extern u8 D_80122750[];
 
 #endif /* S8_H */
