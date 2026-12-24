@@ -966,5 +966,7 @@ static __inline__ s32 isOver(s32 value, s32 max) {
 void func_801376C4(S10Core *obj);
 extern s32 D_800A7C34;
 void func_8012B9E4(S10Warship *obj);
+extern s32 D_8012241C[];
+void func_8012C110(S10Warship *obj);
 
 #endif /* S10_H */

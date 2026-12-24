@@ -2190,7 +2190,121 @@ void func_8012B9E4(S10Warship *obj) {
     moveShip(obj);
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012C110);
+static __inline__ void turnPart(S10HullPart *part) {
+    part->spin.accel.z += getTurn(func_8007A858(part->pos.y, part->pos.x) + 0x40000000, part->spin.pos.z, 0xA3);
+}
+
+static __inline__ void followShip(S10Warship *obj, s32 near, s32 far) {
+    Vec3 *target = (Vec3 *) &D_8009C064->unk34;
+
+    if (obj->motion.pos.z < D_8009C064->unk3C + obj->unk470) {
+        obj->motion.accel.z += fadeTo(target->z + obj->unk470, obj->motion.pos.z, near);
+    } else {
+        obj->motion.accel.z += fadeTo(target->z + obj->unk470, obj->motion.pos.z, far);
+    }
+}
+
+static __inline__ void aimShip(S10Warship *obj) {
+    s32 q[4];
+    Vec3 angle;
+    Vec3 turn;
+    s32 factor = 0x28;
+
+    func_80079F48(q, D_8012241C, &obj->matrix);
+    func_80078CBC(&angle, q);
+    turn.x = angle.x - obj->spin.pos.x;
+    turn.y = angle.y - obj->spin.pos.y;
+    turn.z = angle.z - obj->spin.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    obj->spin.accel.x += turn.x;
+    obj->spin.accel.y += turn.y;
+    obj->spin.accel.z += turn.z;
+    func_8007897C(&turn, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
+    turn.z = 0;
+    obj->motion.accel.x += turn.x;
+    obj->motion.accel.y += turn.y;
+    obj->motion.accel.z += turn.z;
+}
+
+static __inline__ s32 isNearWall(GameState *view, void *pos, s32 radius) {
+    if (view->unk48 == NULL) {
+        return 0;
+    }
+    return func_80071444(view->unk48, pos, radius);
+}
+
+static __inline__ void scrapeWall(S10Warship *obj) {
+    if (!isNearWall(D_8009C030, &obj->motion.pos, 0x800)) {
+        obj->spin.accel.x -= obj->motion.pos.y << 8;
+        obj->spin.accel.y += obj->motion.pos.x << 8;
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            Vec3 pos;
+            s32 s;
+            s32 c;
+            s32 angle = func_8007A858(obj->motion.pos.y, obj->motion.pos.x);
+
+            sinCos(&s, &c, angle);
+            pos.x = c * 2;
+            pos.y = s * 2;
+            pos.z = obj->motion.pos.z;
+            func_80073B30(D_801397B8, (s32) &pos, angle + 0x40000000, (s32) D_80017058);
+        }
+    }
+}
+
+void func_8012C110(S10Warship *obj) {
+    s32 i;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x3C;
+        obj->unk46C = 0;
+    case 1:
+        obj->motion.accel.x += pullBack(obj->motion.pos.x, 0x28);
+        obj->motion.accel.y += fadeTo(-0x1000, obj->motion.pos.y, 0x51);
+        obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x28);
+        obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
+        if (--obj->timer < 0) {
+            obj->parts[0].unk130 = 1;
+            obj->parts[1].unk130 = 1;
+            obj->parts[2].unk130 = 1;
+            obj->parts[3].unk130 = 1;
+            obj->step++;
+        }
+        break;
+    case 2:
+        for (i = 0; i < 4; i++) {
+            turnPart(&obj->parts[i]);
+        }
+        aimShip(obj);
+        obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x28);
+        obj->spin.accel.y += getTurn(0, obj->spin.pos.y, 0x28);
+        obj->spin.accel.z += getTurn(func_8007A858(obj->motion.pos.y, obj->motion.pos.x) + 0x40000000, obj->spin.pos.z, 0x147);
+        if (obj->unk46C > 0) {
+            obj->unk46C--;
+            if (obj->unk46C <= 0) {
+                obj->unk46C = randomRest();
+            }
+        } else {
+            obj->motion.accel.z -= 0x471C7;
+            obj->unk46C++;
+            if (obj->unk46C > 0) {
+                obj->unk46C = randomPush();
+            }
+        }
+        break;
+    }
+    scrapeWall(obj);
+    if (obj->partsLeft == 0) {
+        obj->mode = 3;
+        obj->step = 0;
+    }
+    followShip(obj, 0x14, 0x10);
+    moveShip(obj);
+}
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012C9B0);
 
