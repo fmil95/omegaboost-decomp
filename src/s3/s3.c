@@ -795,8 +795,6 @@ void func_801256EC(void *arg0, Vec3 *pos) {
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80125C88);
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: about 131 instructions are in another order or use other registers */
 static __inline__ s32 isStalkerNear(S3Stalker *obj, s32 range) {
     s32 d;
 
@@ -818,42 +816,38 @@ static __inline__ void rewindAnim(ModelAnim *anim) {
     }
 }
 
+static __inline__ void getAimStalker(Vec3 *angle, Motion *motion) {
+    func_80078A9C(angle, &motion->pos, &D_8009C064->unk34);
+}
+
+#define resetTrail(trail, start) \
+    {  \
+        s32 _i; \
+        Trail *_trail; \
+        Vec3 *_start; \
+     \
+        _i = 0; \
+        _trail = &(trail); \
+        _start = (start); \
+        if (_i < (trail).count << (trail).shift) { \
+            do { \
+                Vec3 *_p = (Vec3 *) (_i * 0xC + (s32) _trail->points); \
+                _p->x = _start->x; \
+                _p->y = _start->y; \
+                _p->z = _start->z; \
+                _i++; \
+            } while (_i < _trail->count << _trail->shift); \
+        } \
+    }
+
 void func_80126720(S3Stalker *obj) {
     Vec3 angle;
     Vec3 dir;
-    Trail *trail;
-    Vec3 *start;
-    s32 i;
-    Motion *motion;
 
     switch (obj->step) {
     case 0:
-        i = 0;
-        trail = &obj->trails[0];
-        start = &obj->muzzles[0];
-        if (i < obj->trails[0].count << obj->trails[0].shift) {
-            do {
-                Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
-
-                p->x = start->x;
-                p->y = start->y;
-                p->z = start->z;
-                i++;
-            } while (i < trail->count << trail->shift);
-        }
-        i = 0;
-        trail = &obj->trails[1];
-        start = &obj->muzzles[1];
-        if (i < obj->trails[1].count << obj->trails[1].shift) {
-            do {
-                Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
-
-                p->x = start->x;
-                p->y = start->y;
-                p->z = start->z;
-                i++;
-            } while (i < trail->count << trail->shift);
-        }
+        resetTrail(obj->trails[0], &obj->muzzles[0]);
+        resetTrail(obj->trails[1], &obj->muzzles[1]);
         obj->timer = 0x78;
         obj->step++;
     case 1:
@@ -865,8 +859,7 @@ void func_80126720(S3Stalker *obj) {
         break;
     }
     rewindAnim(&obj->anim);
-    motion = &obj->motion;
-    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    getAimStalker(&angle, &obj->motion);
     obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 8);
     obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 8);
     obj->spin.accel.z = -obj->spin.accel.y >> 2;
@@ -876,15 +869,9 @@ void func_80126720(S3Stalker *obj) {
     obj->motion.accel.z += dir.z;
     obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
     obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
-    obj->motion.speed.x += obj->motion.accel.x;
-    obj->motion.speed.y += obj->motion.accel.y;
-    obj->motion.speed.z += obj->motion.accel.z;
-    applyDrag(motion, 0xA3);
+    updateMotion(&obj->motion, 0xA3);
     updateSpin(&obj->spin, 0x51);
 }
-#else
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80126720);
-#endif
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80126D14);
 
