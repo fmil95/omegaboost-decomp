@@ -2148,26 +2148,26 @@ static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
 static __inline__ void fireLeftBeam(S9Gunship *obj) {
     Vec3 angle;
 
-    func_80079E34(&angle, &D_801214C0, &obj->guns[0].matrix);
-    func_80127880(obj->guns[0].owner, &obj->guns[0].pos, &angle);
-    playBoltSoundAt(&obj->guns[0].pos, 2, 2);
+    func_80079E34(&angle, &D_801214C0, &obj->beams[0].matrix);
+    func_80127880(obj->beams[0].owner, &obj->beams[0].pos, &angle);
+    playBoltSoundAt(&obj->beams[0].pos, 2, 2);
 }
 
 static __inline__ void fireRightBeam(S9Gunship *obj) {
     Vec3 angle;
 
-    func_80079E34(&angle, &D_801214C0, &obj->guns[1].matrix);
-    func_80127880(obj->guns[1].owner, &obj->guns[1].pos, &angle);
-    playBoltSoundAt(&obj->guns[1].pos, 2, 2);
+    func_80079E34(&angle, &D_801214C0, &obj->beams[1].matrix);
+    func_80127880(obj->beams[1].owner, &obj->beams[1].pos, &angle);
+    playBoltSoundAt(&obj->beams[1].pos, 2, 2);
 }
 
-static __inline__ void returnHome(S9Gunship *obj) {
+static __inline__ void returnHome(S9Gunship *obj, s32 factor) {
     Vec3 v;
 
     v.x = obj->home.x - obj->motion.pos.x;
     v.y = obj->home.y - obj->motion.pos.y;
     v.z = obj->home.z - obj->motion.pos.z;
-    scaleLead(&v, 4);
+    scaleLead(&v, factor);
     obj->motion.accel.x += v.x;
     obj->motion.accel.y += v.y;
     obj->motion.accel.z += v.z;
@@ -2198,11 +2198,11 @@ void func_801309FC(S9Gunship *obj) {
     case 2:
         if (((nextRandom() >> 0x10) & 0xF) == 0) {
             if (isEven(nextRandom() >> 0x10)) {
-                if (obj->guns[0].health > 0) {
+                if (obj->beams[0].health > 0) {
                     fireLeftBeam(obj);
                 }
             } else {
-                if (obj->guns[1].health > 0) {
+                if (obj->beams[1].health > 0) {
                     fireRightBeam(obj);
                 }
             }
@@ -2214,7 +2214,7 @@ void func_801309FC(S9Gunship *obj) {
         if (++obj->frames > 0x78) {
             s32 pick;
 
-            obj->unk350 = 2;
+            obj->mode = 2;
             obj->step = 0;
             pick = nextRandom() >> 0x1E;
             if (pick == 0) {
@@ -2226,8 +2226,8 @@ void func_801309FC(S9Gunship *obj) {
         }
         break;
     case 3:
-        obj->guns[0].spin.accel.x += getTurn(0x471C71C7, obj->guns[0].spin.pos.x, 0x7A);
-        obj->guns[1].spin.accel.x += getTurn(0x471C71C7, obj->guns[1].spin.pos.x, 0xA3);
+        obj->beams[0].spin.accel.x += getTurn(0x471C71C7, obj->beams[0].spin.pos.x, 0x7A);
+        obj->beams[1].spin.accel.x += getTurn(0x471C71C7, obj->beams[1].spin.pos.x, 0xA3);
         obj->timer--;
         if ((obj->timer & 3) == 0 && obj->model == D_8009C03C + 0x50C) {
             func_80127CFC(obj, &obj->points[0], &obj->spin.pos);
@@ -2257,7 +2257,7 @@ void func_801309FC(S9Gunship *obj) {
         obj->motion.accel.x += v.x;
         obj->motion.accel.y += v.y;
         obj->motion.accel.z += v.z;
-        returnHome(obj);
+        returnHome(obj, 4);
     }
     obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 2);
     obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 2);
@@ -2268,7 +2268,112 @@ void func_801309FC(S9Gunship *obj) {
     updateSpin(&obj->spin, 0xCC);
 }
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_801312E8);
+static __inline__ void turnGunship(S9Gunship *obj, s32 x, s32 y, s32 z, s32 factor) {
+    Vec3 v;
+
+    v.x = x - obj->spin.pos.x;
+    v.y = y - obj->spin.pos.y;
+    v.z = z - obj->spin.pos.z;
+    scaleVec(&v, factor);
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
+}
+
+static __inline__ void freeVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+static __inline__ void openPart(s32 *mode, s32 *step) {
+    *mode = 1;
+    *step = 0;
+}
+
+static __inline__ void closePart(s32 *mode, s32 *step) {
+    if (*mode == 1) {
+        *mode = 2;
+        *step = 0;
+    }
+}
+
+static __inline__ s32 isHome(S9Gunship *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - obj->home.x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - obj->home.y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - obj->home.z;
+    return abs(d) <= range;
+}
+
+void func_801312E8(S9Gunship *obj) {
+    Vec3 angle;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x1E;
+    case 1:
+        func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+        turnGunship(obj, angle.x, angle.y, angle.z, 8);
+        returnHome(obj, 8);
+        if (isHome(obj, 0x1000)) {
+            obj->step++;
+        }
+        break;
+    case 2:
+        turnGunship(obj, 0, 0, 0, 0x14);
+        returnHome(obj, 8);
+        if (isHome(obj, 0x400)) {
+            openPart(&obj->gun.mode, &obj->gun.step);
+            openPart(&obj->rearGun.mode, &obj->rearGun.step);
+            openPart(&obj->beams[0].mode, &obj->beams[0].step);
+            openPart(&obj->beams[1].mode, &obj->beams[1].step);
+            openPart(&obj->hatchMode, &obj->hatchStep);
+            obj->frames = 0;
+            obj->step++;
+            obj->voice = playMono(0, 1);
+        }
+        break;
+    case 3:
+        if (++obj->frames > 0x78) {
+            closePart(&obj->gun.mode, &obj->gun.step);
+            closePart(&obj->beams[0].mode, &obj->beams[0].step);
+            closePart(&obj->beams[1].mode, &obj->beams[1].step);
+            closePart(&obj->rearGun.mode, &obj->rearGun.step);
+            closePart(&obj->hatchMode, &obj->hatchStep);
+        }
+        turnGunship(obj, 0, 0, 0, 0x14);
+        if (obj->gun.mode == 0 && obj->beams[0].mode == 0 && obj->beams[1].mode == 0 && obj->rearGun.mode == 0 && obj->hatchMode == 0) {
+            if (obj->isSecond) {
+                obj->mode = 4;
+                obj->isSecond = 0;
+                obj->frames = 0;
+            } else {
+                obj->mode = 3;
+                obj->isSecond = 1;
+                obj->frames = 0;
+            }
+            obj->step = 0;
+            if (obj->voice >= 0) {
+                freeVoice(obj->voice);
+            }
+            obj->voice = -1;
+        }
+        break;
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 2);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 2);
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0xCC);
+}
 
 void func_80131BDC(S9Gunship *obj) {
     Motion *motion;
@@ -2281,8 +2386,8 @@ void func_80131BDC(S9Gunship *obj) {
     case 1:
         if (--obj->timer < 0) {
             obj->timer = 0x1E;
-            obj->guns[0].color = 0x3A10FFFF;
-            obj->guns[1].color = 0x3A10FFFF;
+            obj->beams[0].color = 0x3A10FFFF;
+            obj->beams[1].color = 0x3A10FFFF;
             obj->firing = 1;
             obj->step++;
         }
@@ -2291,25 +2396,25 @@ void func_80131BDC(S9Gunship *obj) {
         Vec3 dir;
 
         aim = &obj->aim;
-        func_8007897C(aim, 0x1000, obj->pitch, obj->yaw);
-        obj->aim.x += obj->muzzle.x;
-        obj->aim.y += obj->muzzle.y;
-        obj->aim.z += obj->muzzle.z;
-        dir.x = obj->aim.x - obj->guns[0].pos.x;
-        dir.y = obj->aim.y - obj->guns[0].pos.y;
-        dir.z = obj->aim.z - obj->guns[0].pos.z;
-        func_80050244(obj, &obj->guns[0].pos, &dir, D_801213A0);
-        dir.x = obj->aim.x - obj->guns[1].pos.x;
-        dir.y = obj->aim.y - obj->guns[1].pos.y;
-        dir.z = obj->aim.z - obj->guns[1].pos.z;
-        func_80050244(obj, &obj->guns[1].pos, &dir, D_801213A0);
+        func_8007897C(aim, 0x1000, obj->gun.pitch, obj->gun.yaw);
+        obj->aim.x += obj->gun.pos.x;
+        obj->aim.y += obj->gun.pos.y;
+        obj->aim.z += obj->gun.pos.z;
+        dir.x = obj->aim.x - obj->beams[0].pos.x;
+        dir.y = obj->aim.y - obj->beams[0].pos.y;
+        dir.z = obj->aim.z - obj->beams[0].pos.z;
+        func_80050244(obj, &obj->beams[0].pos, &dir, D_801213A0);
+        dir.x = obj->aim.x - obj->beams[1].pos.x;
+        dir.y = obj->aim.y - obj->beams[1].pos.y;
+        dir.z = obj->aim.z - obj->beams[1].pos.z;
+        func_80050244(obj, &obj->beams[1].pos, &dir, D_801213A0);
         obj->frames++;
         if (--obj->timer < 0) {
             if (obj->frames > 0x96) {
-                obj->guns[0].color = 0x3A1010FF;
-                obj->guns[1].color = 0x3A1010FF;
+                obj->beams[0].color = 0x3A1010FF;
+                obj->beams[1].color = 0x3A1010FF;
                 obj->firing = 0;
-                obj->unk350 = 2;
+                obj->mode = 2;
                 obj->step = 0;
             } else {
                 func_80126E68(obj, aim, &obj->spin.pos);
@@ -2356,8 +2461,8 @@ void func_80131BDC(S9Gunship *obj) {
 static __inline__ void fireGun(S9Gunship *obj) {
     Vec3 angle;
 
-    func_80078A9C(&angle, &obj->muzzle, &D_8009C064->unk34);
-    func_80127CFC(obj->gunOwner, &obj->muzzle, &angle);
+    func_80078A9C(&angle, &obj->gun.pos, &D_8009C064->unk34);
+    func_80127CFC(obj->gun.owner, &obj->gun.pos, &angle);
 }
 
 static __inline__ void chaseSpot(S9Gunship *obj, Vec3 *spot) {
@@ -2372,18 +2477,6 @@ static __inline__ void chaseSpot(S9Gunship *obj, Vec3 *spot) {
     obj->motion.accel.z += dir.z;
 }
 
-static __inline__ void turnGunship(S9Gunship *obj, s32 x, s32 y, s32 z) {
-    Vec3 v;
-
-    v.x = x - obj->spin.pos.x;
-    v.y = y - obj->spin.pos.y;
-    v.z = z - obj->spin.pos.z;
-    scaleVec(&v, 8);
-    obj->spin.accel.x += v.x;
-    obj->spin.accel.y += v.y;
-    obj->spin.accel.z += v.z;
-}
-
 void func_80132214(S9Gunship *obj) {
     Vec3 angle;
 
@@ -2394,12 +2487,12 @@ void func_80132214(S9Gunship *obj) {
         obj->firing = 0;
     case 1:
         func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
-        turnGunship(obj, angle.x, angle.y, angle.z);
-        returnHome(obj);
+        turnGunship(obj, angle.x, angle.y, angle.z, 8);
+        returnHome(obj, 4);
         if (--obj->timer < 0) {
             obj->timer = 0;
-            obj->guns[0].color = 0x3A1010FF;
-            obj->guns[1].color = 0x3A1010FF;
+            obj->beams[0].color = 0x3A1010FF;
+            obj->beams[1].color = 0x3A1010FF;
             obj->step++;
         }
         break;
@@ -2430,11 +2523,11 @@ void func_80132214(S9Gunship *obj) {
         chaseSpot(obj, &spot);
         if (((nextRandom() >> 0x10) & 0xF) == 0) {
             if (isEven(nextRandom() >> 0x10)) {
-                if (obj->guns[0].health > 0) {
+                if (obj->beams[0].health > 0) {
                     fireLeftBeam(obj);
                 }
             } else {
-                if (obj->guns[1].health > 0) {
+                if (obj->beams[1].health > 0) {
                     fireRightBeam(obj);
                 }
             }
@@ -2443,7 +2536,7 @@ void func_80132214(S9Gunship *obj) {
             if ((obj->timer & 3) == 0 && obj->model == D_8009C03C + 0x50C) {
                 func_80127CFC(obj, &obj->points[0], &obj->spin.pos);
                 func_80127CFC(obj, &obj->points[1], &obj->spin.pos);
-                if (obj->gunHealth > 0 && obj->gunModel == D_8009C03C + 0x10) {
+                if (obj->gun.health > 0 && obj->gun.model == D_8009C03C + 0x10) {
                     fireGun(obj);
                 }
                 playSoundAtB(&obj->motion.pos, 2, 0);
@@ -2460,18 +2553,12 @@ void func_80132214(S9Gunship *obj) {
     }
     }
     if (++obj->frames > 0x12C) {
-        obj->unk350 = 2;
+        obj->mode = 2;
         obj->step = 0;
     }
     obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 2);
     updateMotion(&obj->motion, 0x199);
     updateSpin(&obj->spin, 0xCC);
-}
-
-static __inline__ void freeVoice(u16 voice) {
-    if (voice < 0x18) {
-        func_8008BA70(voice);
-    }
 }
 
 static __inline__ void setTarget(void *pos) {

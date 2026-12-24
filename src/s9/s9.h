@@ -644,17 +644,38 @@ typedef struct {
     /* 0x32C */ s32 part;
 } S9Arm;
 void func_8012BE88(S9Arm *obj);
+/* one of the two guns of the gunship */
 typedef struct {
-    /* 0x000 */ Vec3 pos;
-    /* 0x00C */ Motion spin;
-    /* 0x030 */ u8 pad30[0x60];
-    /* 0x090 */ Matrix matrix;
-    /* 0x0B0 */ u8 padB0[0x1C];
-    /* 0x0CC */ void *owner;
-    /* 0x0D0 */ u8 padD0[0x14];
-    /* 0x0E4 */ s32 health;
-    /* 0x0E8 */ s32 color;
-    /* 0x0EC */ u8 padEC[0x28C];
+    /* 0x000 */ s32 model;
+    /* 0x004 */ u8 pad4[0x18];
+    /* 0x01C */ Vec3 pos;
+    /* 0x028 */ u8 pad28[0x1C];
+    /* 0x044 */ s32 pitch;
+    /* 0x048 */ s32 yaw;
+    /* 0x04C */ u8 pad4C[0x74];
+    /* 0x0C0 */ void *owner;
+    /* 0x0C4 */ s32 mode;
+    /* 0x0C8 */ s32 step;
+    /* 0x0CC */ u8 padCC[0x8];
+    /* 0x0D4 */ s32 health;
+    /* 0x0D8 */ u8 padD8[0x260];
+} S9Gun; /* size 0x338 */
+/* one of the two beams of the gunship */
+typedef struct {
+    /* 0x000 */ s32 model;
+    /* 0x004 */ u8 pad4[0x24];
+    /* 0x028 */ Vec3 pos;
+    /* 0x034 */ Motion spin;
+    /* 0x058 */ u8 pad58[0x60];
+    /* 0x0B8 */ Matrix matrix;
+    /* 0x0D8 */ u8 padD8[0x1C];
+    /* 0x0F4 */ void *owner;
+    /* 0x0F8 */ s32 mode;
+    /* 0x0FC */ s32 step;
+    /* 0x100 */ u8 pad100[0xC];
+    /* 0x10C */ s32 health;
+    /* 0x110 */ s32 color;
+    /* 0x114 */ u8 pad114[0x264];
 } S9Beam; /* size 0x378 */
 typedef struct {
     /* 0x000 */ s32 model;
@@ -668,27 +689,21 @@ typedef struct {
     /* 0x340 */ u8 pad340[0x8];
     /* 0x348 */ s32 isVisible;
     /* 0x34C */ u8 pad34C[0x4];
-    /* 0x350 */ s32 unk350;
-    /* 0x354 */ u8 pad354[0x4];
+    /* 0x350 */ s32 mode;
+    /* 0x354 */ s32 isSecond;
     /* 0x358 */ s32 step;
     /* 0x35C */ s32 timer;
     /* 0x360 */ s32 salvo;
     /* 0x364 */ s32 frames;
     /* 0x368 */ Vec3 aim;
     /* 0x374 */ s32 firing;
-    /* 0x378 */ s32 gunModel;
-    /* 0x37C */ u8 pad37C[0x18];
-    /* 0x394 */ Vec3 muzzle;
-    /* 0x3A0 */ u8 pad3A0[0x1C];
-    /* 0x3BC */ s32 pitch;
-    /* 0x3C0 */ s32 yaw;
-    /* 0x3C4 */ u8 pad3C4[0x74];
-    /* 0x438 */ void *gunOwner;
-    /* 0x43C */ u8 pad43C[0x10];
-    /* 0x44C */ s32 gunHealth;
-    /* 0x450 */ u8 pad450[0x288];
-    /* 0x6D8 */ S9Beam guns[2];
-    /* 0xDC8 */ u8 padDC8[0x634];
+    /* 0x378 */ S9Gun gun;
+    /* 0x6B0 */ S9Beam beams[2];
+    /* 0xDA0 */ S9Gun rearGun;
+    /* 0x10D8 */ u8 pad10D8[0xB8];
+    /* 0x1190 */ s32 hatchMode;
+    /* 0x1194 */ s32 hatchStep;
+    /* 0x1198 */ u8 pad1198[0x264];
     /* 0x13FC */ s32 voice;
 } S9Gunship;
 void func_80131BDC(S9Gunship *obj);
@@ -798,5 +813,6 @@ extern u8 D_801213AC[];
 extern u8 D_80016FD0[];
 void func_80132214(S9Gunship *obj);
 void func_801309FC(S9Gunship *obj);
+void func_801312E8(S9Gunship *obj);
 
 #endif /* S9_H */
