@@ -97,7 +97,72 @@ LOGOQuads *func_80120838(LogoLanguageMenu *arg0, s32 arg1) {
 
 
 
-INCLUDE_ASM("asm/logo/nonmatchings/logo", func_80120900);
+static __inline__ u8 **getTable(void) {
+    return &D_8009C058;
+}
+
+void func_80120900(LogoSprite *sprite, s32 pos, s32 depth, u32 color) {
+    StripScratch *s = STRIP_SCRATCH;
+    POLY_FT4 *prim;
+
+    STRIP_LEFT = sprite->w - 1;
+    STRIP_HEIGHT = sprite->h - 1;
+    STRIP_POS = pos;
+    STRIP_U = sprite->u;
+    STRIP_V = sprite->v;
+    STRIP_TPAGE = sprite->mode;
+    STRIP_CLUT = sprite->clut;
+    STRIP_COLOR = color;
+    if (STRIP_CODE != 0x2C && STRIP_CODE != 0x2E) {
+        STRIP_CODE = 0x2C;
+    }
+    s->depth = depth;
+    if (((s->tpage >> 7) & 3) == 0) {
+        s->strip = 0x40;
+    } else {
+        s->strip = 0x20;
+    }
+    prim = (POLY_FT4 *) D_8009C08C;
+    s->w = 0;
+    s->h = sprite->h;
+    do {
+        if (s->strip < s->left) {
+            s->w = s->strip;
+        } else {
+            s->w = s->left;
+        }
+        *(u32 *) &prim->r0 = s->color;
+        prim->x0 = s->x;
+        prim->y0 = s->y;
+        prim->x1 = s->x + s->w * 2;
+        prim->y1 = s->y;
+        prim->x2 = s->x;
+        prim->y2 = s->y + s->height * 2;
+        prim->x3 = s->x + s->w * 2;
+        prim->y3 = s->y + s->height * 2;
+        prim->u0 = s->u;
+        prim->v0 = s->v;
+        prim->clut = s->clut;
+        prim->u1 = s->u + s->w;
+        prim->v1 = s->v;
+        prim->tpage = s->tpage;
+        prim->u2 = s->u;
+        prim->v2 = s->v + s->height;
+        prim->u3 = s->u + s->w;
+        prim->v3 = s->v + s->height;
+        {
+            s32 *ot = (s32 *) *getTable();
+
+            ot += depth + 0x1C;
+            addPrimFast(ot, prim, 9);
+        }
+        prim++;
+        s->x += s->strip * 2;
+        s->u += s->strip;
+        s->left -= s->strip;
+    } while (s->left > 0);
+    D_8009C08C = (u8 *) prim;
+}
 
 static __inline__ void setNextMode(s32 mode) {
     Obj20_2 *game = &D_8009C5B0;
