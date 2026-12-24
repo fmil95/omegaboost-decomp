@@ -1159,6 +1159,5 @@ typedef struct {
 #define TRAIL_IS_PLAIN (*(s32 *) 0x1F800038)
 #define TRAIL_SCRATCH ((TrailScratch *) 0x1F800000)
 void func_80125F90(TrailStrip *obj);
-void func_80125F90(TrailStrip *obj);
 
 #endif /* S6_H */

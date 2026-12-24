@@ -2903,7 +2903,33 @@ void func_8012F974(s32 id) {
 INCLUDE_ASM("asm/title/nonmatchings/title", func_8012F974);
 #endif
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_8012F9D8);
+static __inline__ void drawF4(s32 depth, u8 r, u8 g, u8 b, s16 x0, s16 y0, s16 x1, s16 y1, s16 x2, s16 y2, s16 x3, s16 y3) {
+    POLY_F4 *prim = (POLY_F4 *) D_8009C08C;
+    u8 *ot;
+
+    setPolyF4(prim);
+    setRGB0(prim, r, g, b);
+    setXY4(prim, x0, y0, x1, y1, x2, y2, x3, y3);
+    ot = D_8009C058 + (depth * 4 + 0x70);
+    addPrimFast(ot, prim, 5);
+    D_8009C08C = (u8 *) (prim + 1);
+}
+
+static __inline__ s32 packFrameColor(u8 r, u8 g, u8 b) {
+    s32 code = 0x4C000000;
+
+    return ((b << 16) | (code | (g << 8))) | r;
+}
+
+static __inline__ void fillRectS(u16 x, u16 y, s16 w, s16 h, s32 color, s32 depth) {
+    func_80037080((y << 16) | x, (h << 16) | w, color, depth);
+}
+
+void func_8012F9D8(TitleBox *box, s32 idx) {
+    drawF4(box->depth, box->r, box->g, box->b, box->x0, box->y0, box->x1, box->y1, box->x2, box->y2, box->x3, box->y3);
+    fillRectS(box->x, box->y, box->w, box->h, packFrameColor(box->colors[idx][0], box->colors[idx][1], box->colors[idx][2]), box->depth);
+    fillRectS(box->x - 1, box->y - 1, box->w + 2, box->h + 2, packFrameColor(box->colors[idx][0], box->colors[idx][1], box->colors[idx][2]), box->depth);
+}
 
 void func_8012FB6C(TitleObj_8012FB6C *arg0, s16 arg1) {
     arg0->unk28 = arg1;

@@ -1206,5 +1206,22 @@ extern u8 *D_800972C8[];
 extern u8 *D_800972E4[];
 extern u8 *D_80097300[];
 void func_801368A0(void);
+typedef struct {
+    /* 0x00 */ u16 x;
+    /* 0x02 */ u16 y;
+    /* 0x04 */ s16 w;
+    /* 0x06 */ s16 h;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ u8 r;
+    /* 0x0D */ u8 g;
+    /* 0x0E */ u8 b;
+    /* 0x10 */ s16 x0, y0;
+    /* 0x14 */ s16 x1, y1;
+    /* 0x18 */ s16 x2, y2;
+    /* 0x1C */ s16 x3, y3;
+    /* 0x20 */ u8 colors[2][4];
+    /* 0x28 */ s16 depth;
+} TitleBox; /* size 0x2C */
+void func_8012F9D8(TitleBox *box, s32 idx);
 
 #endif /* TITLE_H */
