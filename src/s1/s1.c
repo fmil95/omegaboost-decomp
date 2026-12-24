@@ -1715,7 +1715,120 @@ void func_801297A0(void *arg0) {
 
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80129C68);
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_8012A3D0);
+static __inline__ void unlockMothership(S1Mothership *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= damage;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+static __inline__ s32 randomShake(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x4BD + 0xFDA12F69;
+}
+
+static __inline__ void clearFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 0;
+}
+
+/* an explosion with smoke and sound */
+static __inline__ void explodeAt(S1Mothership *obj, Vec3 *pos) {
+    func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
+    func_80128304(obj, pos);
+    func_800733D0(obj, pos, (s32) D_80121BD0);
+    playSoundCycleB(pos, 2, 3);
+}
+
+void func_8012A3D0(S1Mothership *obj) {
+    Vec3 spot;
+    Vec3 spark;
+    Vec3 flare;
+    s32 i;
+
+    switch (obj->unk348) {
+    case 0:
+        obj->unk348++;
+        unlockMothership(obj);
+        if (D_8009C054 != NULL) {
+            D_8009C054->unk20 = 2;
+            D_8009C054->unk0 = 0;
+        }
+        countKill();
+        D_8009C048.unk0 += 0xBB8;
+        obj->unk34C = 0x3C;
+        /* fallthrough */
+    case 1:
+        if (--obj->unk34C < 0) {
+            obj->unk34C = 0x5A;
+            obj->unk348++;
+        }
+        break;
+    case 2:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            func_8007897C(&spot, 0x1800, ((nextRandom() >> 0x10) << 0xF) + 0xC0000000, (nextRandom() >> 0x10) << 0x10);
+            spot.x += obj->motion.pos.x;
+            spot.y += obj->motion.pos.y;
+            spot.z += obj->motion.pos.z;
+            explodeAt(obj, &spot);
+            obj->spin.accel.x += randomShake();
+            obj->spin.accel.y += randomShake();
+        }
+        if (obj->unk34C == 0x1E) {
+            setFocus(&obj->motion.pos);
+        }
+        if (--obj->unk34C < 0) {
+            obj->unk34C = 0x2D;
+            obj->unk348++;
+            playSoundB(2, 6);
+            func_8005E340(obj, &obj->motion.pos, D_80121BDC);
+            func_800733D0(obj, &obj->motion.pos, (s32) D_80121BF4);
+            shakePad(0x1E, 0x40);
+            for (i = 0; i < 16; i++) {
+                func_8007897C(&spark, 0x1000, ((nextRandom() >> 0x10) << 0xF) + 0xC0000000, (nextRandom() >> 0x10) << 0x10);
+                spark.x += obj->motion.pos.x;
+                spark.y += obj->motion.pos.y;
+                spark.z += obj->motion.pos.z;
+                func_8005C0A4(obj, &spark, D_80121C00);
+            }
+            clearFlag0();
+            clearFlag1();
+        }
+        break;
+    case 3:
+        if (--obj->unk34C < 0) {
+            obj->unk348++;
+            setFocus(NULL);
+            func_8003B7D8(obj->node);
+            obj->unk33C = 0;
+            obj->unk34C = 0x2D;
+        }
+        break;
+    case 4:
+        if (--obj->unk34C < 0) {
+            for (i = 0; i < 6; i++) {
+                func_8007897C(&flare, 0xC00, ((nextRandom() >> 0x10) << 0xF) + 0xC0000000, (nextRandom() >> 0x10) << 0x10);
+                flare.x += obj->motion.pos.x;
+                flare.y += obj->motion.pos.y;
+                flare.z += obj->motion.pos.z;
+                func_80126D1C(obj, &flare);
+            }
+            obj->unk340 = 1;
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    updateSpin(&obj->spin, 0x333);
+}
+
+RODATA("asm/s1/data", rodata_1C28);
 
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_8012AB28);
 

@@ -641,5 +641,10 @@ typedef struct {
     /* 0xEC */ u32 roll;
 } S1Mine; /* size 0xF0 */
 void func_80127254(S1Mine *obj);
+void func_8012A3D0(S1Mothership *obj);
+extern u8 D_80121BD0[];
+extern u8 D_80121BDC[];
+extern u8 D_80121BF4[];
+extern u8 D_80121C00[];
 
 #endif /* S1_H */
