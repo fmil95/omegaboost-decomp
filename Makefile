@@ -4,6 +4,7 @@
 #   make main         build only SCUS_944.49
 #   make s1 title ... build individual overlays (lower-case name of the .BIN)
 #   make split        (re)run splat for the main EXE and every overlay
+#   make check-nonmatching  compile the C of functions that are equivalent but do not match
 #   make progress     measure progress and build the progress page in build/site
 
 # Compile errors happen in the middle of a pipeline; without pipefail make would not notice them.
@@ -71,7 +72,7 @@ MAIN_BIN    := $(shell find assets -name '*.bin' 2>/dev/null)
 MAIN_O      := $(MAIN_C:%.c=$(BUILD_DIR)/%.c.o) $(MAIN_S:%.s=$(BUILD_DIR)/%.s.o) \
                $(MAIN_BIN:%.bin=$(BUILD_DIR)/%.bin.o)
 
-.PHONY: all check main overlays split progress clean distclean setup diff psyq-version $(OVERLAYS)
+.PHONY: check-nonmatching all check main overlays split progress clean distclean setup diff psyq-version $(OVERLAYS)
 .DEFAULT_GOAL := all
 
 all: check
@@ -198,3 +199,12 @@ setup:
 	    mkdir -p tools/gcc-$$v && \
 	    curl -sL https://github.com/decompals/old-gcc/releases/download/0.17/gcc-$$v-psx.tar.gz | tar xz -C tools/gcc-$$v; \
 	done
+
+# Functions under "#ifdef NON_MATCHING" do the same as the original but compile to other instructions, so
+# the normal build uses their assembly. This only checks that their C still compiles.
+NONMATCHING_C = $(shell grep -rl '^#ifdef NON_MATCHING' src --include='*.c')
+check-nonmatching:
+	@for f in $(NONMATCHING_C); do echo "$$f"; \
+	    case $$f in src/logo/cdcheck.c) v=2.7.2 ;; *) v=$(GCC_VERSION) ;; esac; \
+	    case $$f in src/*/*) g=0 ;; *) g=8 ;; esac; \
+	    $(CPP) $(CPP_FLAGS) -DNON_MATCHING $$f | tools/gcc-$$v/cc1 $(filter-out -G%,$(CC_FLAGS)) -G$$g -o /dev/null || exit 1; done
