@@ -938,5 +938,6 @@ void func_80025BC8();
 void func_80065954();
 void func_80079BD0();
 void func_80129014(void *arg0);
+void func_80137F28(S10Core *obj);
 
 #endif /* S10_H */

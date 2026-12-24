@@ -3451,7 +3451,94 @@ void func_801373CC(void *arg0) {
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_801376C4);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80137F28);
+static __inline__ s32 randomWait(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 15) >> 13) + 0x78;
+}
+
+static __inline__ void pullCore(S10Core *obj, s32 offset) {
+    s32 depth = D_8009C064->unk3C + offset;
+
+    obj->motion.accel.z += (depth - obj->motion.pos.z) * 4;
+}
+
+static __inline__ s32 fadeTo(s32 target, s32 value, s32 factor) {
+    s32 pull = target - value;
+
+    pull *= factor;
+    return pull;
+}
+
+void func_80137F28(S10Core *obj) {
+    s32 i;
+
+    switch (obj->unk4F0) {
+    case 0:
+        obj->unk508 = 0;
+        obj->unk4F0++;
+        obj->unk4F4 = ((s32) ((nextRandom() >> 0x10) * 15) >> 15) + 0x78;
+    case 1:
+        pullCore(obj, 0x2000);
+        if (--obj->unk4F4 < 0) {
+            obj->unk4F4 = randomWait();
+            obj->unk4F0++;
+        }
+        break;
+    case 2:
+        pullCore(obj, 0x3000);
+        if (--obj->unk4F4 < 0) {
+            obj->unk4F4 = randomWait();
+            obj->unk4F0--;
+        }
+        break;
+    }
+    obj->spin.accel.x += 0x143A27;
+    obj->spin.accel.y += 0x143A27;
+    obj->spin.accel.z += 0x143A27;
+    updateMotion(&obj->motion, 0x199);
+    {
+        s32 scroll = D_8009C030->unk4C;
+
+        obj->motion.pos.z += scroll;
+    }
+    updateSpin(&obj->spin, 0x199);
+    if (obj->unk500 > 0) {
+        obj->color[0].accel += fadeTo(0xB33, obj->color[0].value, 0x333);
+        obj->color[1].accel += fadeTo(0x800, obj->color[1].value, 0x333);
+        obj->color[2].accel += pullBack(obj->color[2].value, 0x333);
+        obj->unk500--;
+    } else {
+        if (obj->unk4FC > 0) {
+            obj->color[0].accel += fadeTo(0x333, obj->color[0].value, 0x666);
+            obj->color[1].accel += fadeTo(0xB33, obj->color[1].value, 0x666);
+            obj->color[2].accel += fadeTo(0xB33, obj->color[2].value, 0x666);
+            obj->unk4FC--;
+        } else {
+            obj->color[0].accel += pullBack(obj->color[0].value, 0x199);
+        }
+        obj->color[1].accel += fadeTo(0x800, obj->color[1].value, 0x199);
+        obj->color[2].accel += fadeTo(0x800, obj->color[2].value, 0x199);
+    }
+    if (obj->health < 0x51D) {
+        if (obj->unk50C > 0) {
+            obj->unk50C--;
+            if ((obj->unk50C & 0x1F) == 0) {
+                func_80134ED0(obj, &obj->motion.pos, nextRandom());
+            }
+        } else if (((nextRandom() >> 0x10) & 0x7F) == 0) {
+            obj->unk50C = 0x78;
+        }
+    }
+    if (obj->unk508 > 0) {
+        obj->unk508--;
+    } else if (obj->health < 0x465 && obj->unk504 <= 0) {
+        for (i = 0; i < 8; i++) {
+            func_80135B70(obj, &obj->motion.pos, &obj->unk4AC, i);
+            obj->unk504++;
+        }
+        playSoundAt(&obj->motion.pos, 0, 1);
+    }
+    obj->unk4AC += 0x2222222;
+}
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_801386E4);
 
