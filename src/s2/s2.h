@@ -381,14 +381,14 @@ typedef struct {
     /* 0x174 */ Lock locks[8];
     /* 0x374 */ u8 node[0x10];
     /* 0x384 */ s32 anim;
-    /* 0x388 */ s32 frame;
+    /* 0x388 */ s32 isFar;
     /* 0x38C */ s32 health;
     /* 0x390 */ s32 unk390;
     /* 0x394 */ s32 unk394;
     /* 0x398 */ s32 unk398;
     /* 0x39C */ s32 unk39C;
     /* 0x3A0 */ s32 isGone;
-    /* 0x3A4 */ s32 unk3A4;
+    /* 0x3A4 */ s32 hasFlame;
     /* 0x3A8 */ s32 phase;
     /* 0x3AC */ s32 isHit;
     /* 0x3B0 */ void *owner;
@@ -406,7 +406,7 @@ typedef struct {
     /* 0x20C */ s32 timer;
     /* 0x210 */ s32 unk210;
     /* 0x214 */ s32 isGone;
-    /* 0x218 */ s32 unk218;
+    /* 0x218 */ s32 hasFlame;
     /* 0x21C */ s32 phase;
     /* 0x220 */ s32 isHit;
     /* 0x224 */ void *owner;
@@ -436,9 +436,9 @@ extern u8 D_80122DA4[];
 extern u8 D_80122E0C[];
 extern u8 D_80122E74[];
 void func_80130C30(S2Worm *obj);
-void func_8012FF40(S2Worm *obj);
 void func_80065954();
 void func_80079BD0();
 void func_8012F8AC(void *arg0, Vec3 *offset, Vec3 *angle);
+void func_8012FF40(S2Worm *obj);
 
 #endif /* S2_H */

@@ -995,14 +995,14 @@ static __inline__ void initWormHead(S2WormHead *head, Vec3 *offset, Vec3 *angle,
     placeLocks(head->points, head->locks, D_80122DA4, D_80122E0C, 13, 8, &head->matrix);
     func_8003B7A8(head->node, (s32) pos, 0x4000);
     func_80072A3C(&head->anim);
-    head->frame = 0;
+    head->isFar = 0;
     head->health = 0x3C;
     head->unk390 = 1;
     head->unk394 = 0;
     head->unk398 = 0;
     head->unk39C = 0;
     head->isGone = 0;
-    head->unk3A4 = 1;
+    head->hasFlame = 1;
     head->phase = (nextRandom() >> 0x10) << 0x10;
     head->isHit = 0;
     head->owner = owner;
@@ -1028,7 +1028,7 @@ static __inline__ void initWormBody(S2WormBody *body, void *owner) {
     body->timer = 0;
     body->unk210 = 0;
     body->isGone = 0;
-    body->unk218 = 0;
+    body->hasFlame = 0;
     body->phase = (nextRandom() >> 0x10) << 0x10;
     body->isHit = 0;
     body->owner = owner;
@@ -1123,7 +1123,102 @@ void func_8012F8AC(void *arg0, Vec3 *offset, Vec3 *angle) {
     obj->tail.owner = obj;
 }
 
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012FF40);
+static __inline__ void drawWormLock(Lock *lock) {
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && lock->unk24 > 0) {
+        func_80065B0C(lock->pos, &lock->pad34);
+    }
+}
+
+static __inline__ void drawWormHead(S2WormHead *head) {
+    s32 i;
+    s32 size;
+    Vec3 pos;
+    SVec4 dir;
+
+    head->isFar = 0;
+    if (head->isGone == 0) {
+        pushTranslateFar(&head->motion.pos);
+        if (isOutOfView(0x1800)) {
+            popMatrix();
+        } else {
+            if (D_8009C010->t[2] > 0x18000) {
+                func_80072520(&head->anim);
+                head->isFar = 1;
+            } else {
+                func_80077CE0(D_8009C010, &head->matrix);
+                func_80068FEC(D_8009C03C + 0x10850);
+            }
+            popMatrix();
+            for (i = 0; i < 8; i++) {
+                drawWormLock(&head->locks[i]);
+            }
+            if (head->hasFlame != 0 && head->isFar == 0) {
+                size = (getSine(head->phase) >> 3) + 0x2000;
+                func_8007897C(&pos, -0x1800, head->spin.pos.x, head->spin.pos.y);
+                pos.x += head->motion.pos.x;
+                pos.y += head->motion.pos.y;
+                pos.z += head->motion.pos.z;
+                getVectorBehind(&dir, size, head->spin.pos.x, head->spin.pos.y);
+                size = (getSine(head->phase) * 0x33 >> 12) + 0x800;
+                drawFlame(&pos, &dir, size);
+            }
+        }
+    }
+}
+
+static __inline__ void drawWormBody(S2Worm *obj) {
+    S2WormBody *body = &obj->body;
+    s32 i;
+    s32 size;
+    Vec3 pos;
+    SVec4 dir;
+
+    if (obj->body.isGone == 0) {
+        pushTranslateFar(&obj->body.motion.pos);
+        if (!isOutOfView(0x800)) {
+            func_80077CE0(D_8009C010, &body->matrix);
+            func_80068FEC(D_8009C03C + 0x1142C);
+        }
+        popMatrix();
+        for (i = 0; i < 4; i++) {
+            drawWormLock(&body->locks[i]);
+        }
+        if (body->hasFlame != 0) {
+            size = (getSine(body->phase) >> 4) + 0x1000;
+            func_8007897C(&pos, -0xC00, body->spin.pos.x, body->spin.pos.y);
+            pos.x += body->motion.pos.x;
+            pos.y += body->motion.pos.y;
+            pos.z += body->motion.pos.z;
+            getVectorBehind(&dir, size, body->spin.pos.x, body->spin.pos.y);
+            size = (getSine(body->phase) * 0x19 >> 12) + 0x400;
+            drawFlame(&pos, &dir, size);
+        }
+    }
+}
+
+static __inline__ void drawWormTail(S2Worm *obj) {
+    S2WormTail *tail = &obj->tail;
+
+    if (obj->tail.isGone == 0) {
+        pushTranslateFar(&obj->tail.motion.pos);
+        if (!isOutOfView(0x400)) {
+            func_80077CE0(D_8009C010, &tail->matrix);
+            func_80066718(tail->anim);
+        }
+        popMatrix();
+        if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && tail->lock.unk24 > 0) {
+            func_80065B0C(tail->lock.pos, &tail->lock.pad34);
+        }
+    }
+}
+
+void func_8012FF40(S2Worm *obj) {
+    drawWormHead(&obj->head);
+    if (obj->head.isFar == 0 || obj->body.mode != 0) {
+        drawWormBody(obj);
+        drawWormTail(obj);
+    }
+}
 
 void func_80130C30(S2Worm *obj) {
     func_8012CE1C();
