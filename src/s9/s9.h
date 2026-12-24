@@ -644,51 +644,106 @@ typedef struct {
     /* 0x32C */ s32 part;
 } S9Arm;
 void func_8012BE88(S9Arm *obj);
-/* one of the two guns of the gunship */
+/* gun of the gunship; it hangs from a chain that ends at a point of the ship */
 typedef struct {
     /* 0x000 */ s32 model;
-    /* 0x004 */ u8 pad4[0x18];
-    /* 0x01C */ Vec3 pos;
-    /* 0x028 */ u8 pad28[0x1C];
-    /* 0x044 */ s32 pitch;
-    /* 0x048 */ s32 yaw;
-    /* 0x04C */ u8 pad4C[0x74];
+    /* 0x004 */ Motion motion;
+    /* 0x028 */ Vec3 *spot;
+    /* 0x02C */ Motion spin;
+    /* 0x050 */ Vec3 *angle;
+    /* 0x054 */ Glow glow;
+    /* 0x070 */ Lock lock;
+    /* 0x0B0 */ u8 padB0[0x10];
     /* 0x0C0 */ void *owner;
     /* 0x0C4 */ s32 mode;
     /* 0x0C8 */ s32 step;
-    /* 0x0CC */ u8 padCC[0x8];
+    /* 0x0CC */ s32 timer;
+    /* 0x0D0 */ s32 unkD0;
     /* 0x0D4 */ s32 health;
-    /* 0x0D8 */ u8 padD8[0x260];
+    /* 0x0D8 */ s32 frame;
+    /* 0x0DC */ s32 delay;
+    /* 0x0E0 */ Vec3 *target;
+    /* 0x0E4 */ NodeTrail trail;
 } S9Gun; /* size 0x338 */
 /* one of the two beams of the gunship */
 typedef struct {
-    /* 0x000 */ s32 model;
-    /* 0x004 */ u8 pad4[0x24];
-    /* 0x028 */ Vec3 pos;
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Vec3 *spot;
+    /* 0x028 */ Vec3 muzzle;
     /* 0x034 */ Motion spin;
-    /* 0x058 */ u8 pad58[0x60];
+    /* 0x058 */ Vec3 *angle;
+    /* 0x05C */ Glow glow;
+    /* 0x078 */ Lock lock;
     /* 0x0B8 */ Matrix matrix;
-    /* 0x0D8 */ u8 padD8[0x1C];
+    /* 0x0D8 */ s32 model;
+    /* 0x0DC */ void *offsets;
+    /* 0x0E0 */ s32 isLeft;
+    /* 0x0E4 */ u8 padE4[0x10];
     /* 0x0F4 */ void *owner;
     /* 0x0F8 */ s32 mode;
     /* 0x0FC */ s32 step;
-    /* 0x100 */ u8 pad100[0xC];
+    /* 0x100 */ s32 timer;
+    /* 0x104 */ s32 delay;
+    /* 0x108 */ s32 unk108;
     /* 0x10C */ s32 health;
     /* 0x110 */ s32 color;
-    /* 0x114 */ u8 pad114[0x264];
+    /* 0x114 */ s32 unk114;
+    /* 0x118 */ s32 unk118;
+    /* 0x11C */ s32 flameSize;
+    /* 0x120 */ NodeTrail trail;
+    /* 0x374 */ Vec3 *target;
 } S9Beam; /* size 0x378 */
+/* gun at the back of the gunship */
+typedef struct {
+    /* 0x000 */ s32 model;
+    /* 0x004 */ Motion motion;
+    /* 0x028 */ Vec3 *spot;
+    /* 0x02C */ Motion spin;
+    /* 0x050 */ Vec3 *angle;
+    /* 0x054 */ Glow glow;
+    /* 0x070 */ Lock lock;
+    /* 0x0B0 */ u8 padB0[0x10];
+    /* 0x0C0 */ void *owner;
+    /* 0x0C4 */ s32 mode;
+    /* 0x0C8 */ s32 step;
+    /* 0x0CC */ s32 timer;
+    /* 0x0D0 */ s32 unkD0;
+    /* 0x0D4 */ s32 health;
+    /* 0x0D8 */ NodeTrail trail;
+    /* 0x32C */ Vec3 *target;
+} S9RearGun; /* size 0x330 */
+/* hatch of the gunship */
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Vec3 *spot;
+    /* 0x028 */ Motion spin;
+    /* 0x04C */ Vec3 *angle;
+    /* 0x050 */ Glow glow;
+    /* 0x06C */ Lock lock;
+    /* 0x0AC */ u8 padAC[0x10];
+    /* 0x0BC */ void *owner;
+    /* 0x0C0 */ s32 mode;
+    /* 0x0C4 */ s32 step;
+    /* 0x0C8 */ s32 timer;
+    /* 0x0CC */ s32 unkCC;
+    /* 0x0D0 */ s32 health;
+    /* 0x0D4 */ NodeTrail trail;
+    /* 0x328 */ Vec3 *target;
+} S9Hatch; /* size 0x32C */
 typedef struct {
     /* 0x000 */ s32 model;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Vec3 home;
     /* 0x034 */ Motion spin;
     /* 0x058 */ Matrix matrix;
-    /* 0x078 */ Vec3 points[2];
-    /* 0x090 */ u8 pad90[0x2A0];
+    /* 0x078 */ Vec3 points[13];
+    /* 0x114 */ Glow glow;
+    /* 0x130 */ Lock locks[8];
     /* 0x330 */ S9Node node;
-    /* 0x340 */ u8 pad340[0x8];
+    /* 0x340 */ s32 health;
+    /* 0x344 */ s32 unk344;
     /* 0x348 */ s32 isVisible;
-    /* 0x34C */ u8 pad34C[0x4];
+    /* 0x34C */ s32 unk34C;
     /* 0x350 */ s32 mode;
     /* 0x354 */ s32 isSecond;
     /* 0x358 */ s32 step;
@@ -699,13 +754,11 @@ typedef struct {
     /* 0x374 */ s32 firing;
     /* 0x378 */ S9Gun gun;
     /* 0x6B0 */ S9Beam beams[2];
-    /* 0xDA0 */ S9Gun rearGun;
-    /* 0x10D8 */ u8 pad10D8[0xB8];
-    /* 0x1190 */ s32 hatchMode;
-    /* 0x1194 */ s32 hatchStep;
-    /* 0x1198 */ u8 pad1198[0x264];
+    /* 0xDA0 */ S9RearGun rearGun;
+    /* 0x10D0 */ S9Hatch hatch;
     /* 0x13FC */ s32 voice;
-} S9Gunship;
+    /* 0x1400 */ s32 voiceTimer;
+} S9Gunship; /* size 0x1404 */
 void func_80131BDC(S9Gunship *obj);
 extern u8 D_801213A0[];
 typedef struct {
@@ -814,5 +867,7 @@ extern u8 D_80016FD0[];
 void func_80132214(S9Gunship *obj);
 void func_801309FC(S9Gunship *obj);
 void func_801312E8(S9Gunship *obj);
+void func_80133510(S9Gunship *obj);
+void func_80129204(NodeTrail *trail);
 
 #endif /* S9_H */

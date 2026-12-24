@@ -2149,16 +2149,16 @@ static __inline__ void fireLeftBeam(S9Gunship *obj) {
     Vec3 angle;
 
     func_80079E34(&angle, &D_801214C0, &obj->beams[0].matrix);
-    func_80127880(obj->beams[0].owner, &obj->beams[0].pos, &angle);
-    playBoltSoundAt(&obj->beams[0].pos, 2, 2);
+    func_80127880(obj->beams[0].owner, &obj->beams[0].muzzle, &angle);
+    playBoltSoundAt(&obj->beams[0].muzzle, 2, 2);
 }
 
 static __inline__ void fireRightBeam(S9Gunship *obj) {
     Vec3 angle;
 
     func_80079E34(&angle, &D_801214C0, &obj->beams[1].matrix);
-    func_80127880(obj->beams[1].owner, &obj->beams[1].pos, &angle);
-    playBoltSoundAt(&obj->beams[1].pos, 2, 2);
+    func_80127880(obj->beams[1].owner, &obj->beams[1].muzzle, &angle);
+    playBoltSoundAt(&obj->beams[1].muzzle, 2, 2);
 }
 
 static __inline__ void returnHome(S9Gunship *obj, s32 factor) {
@@ -2336,7 +2336,7 @@ void func_801312E8(S9Gunship *obj) {
             openPart(&obj->rearGun.mode, &obj->rearGun.step);
             openPart(&obj->beams[0].mode, &obj->beams[0].step);
             openPart(&obj->beams[1].mode, &obj->beams[1].step);
-            openPart(&obj->hatchMode, &obj->hatchStep);
+            openPart(&obj->hatch.mode, &obj->hatch.step);
             obj->frames = 0;
             obj->step++;
             obj->voice = playMono(0, 1);
@@ -2348,10 +2348,10 @@ void func_801312E8(S9Gunship *obj) {
             closePart(&obj->beams[0].mode, &obj->beams[0].step);
             closePart(&obj->beams[1].mode, &obj->beams[1].step);
             closePart(&obj->rearGun.mode, &obj->rearGun.step);
-            closePart(&obj->hatchMode, &obj->hatchStep);
+            closePart(&obj->hatch.mode, &obj->hatch.step);
         }
         turnGunship(obj, 0, 0, 0, 0x14);
-        if (obj->gun.mode == 0 && obj->beams[0].mode == 0 && obj->beams[1].mode == 0 && obj->rearGun.mode == 0 && obj->hatchMode == 0) {
+        if (obj->gun.mode == 0 && obj->beams[0].mode == 0 && obj->beams[1].mode == 0 && obj->rearGun.mode == 0 && obj->hatch.mode == 0) {
             if (obj->isSecond) {
                 obj->mode = 4;
                 obj->isSecond = 0;
@@ -2396,18 +2396,18 @@ void func_80131BDC(S9Gunship *obj) {
         Vec3 dir;
 
         aim = &obj->aim;
-        func_8007897C(aim, 0x1000, obj->gun.pitch, obj->gun.yaw);
-        obj->aim.x += obj->gun.pos.x;
-        obj->aim.y += obj->gun.pos.y;
-        obj->aim.z += obj->gun.pos.z;
-        dir.x = obj->aim.x - obj->beams[0].pos.x;
-        dir.y = obj->aim.y - obj->beams[0].pos.y;
-        dir.z = obj->aim.z - obj->beams[0].pos.z;
-        func_80050244(obj, &obj->beams[0].pos, &dir, D_801213A0);
-        dir.x = obj->aim.x - obj->beams[1].pos.x;
-        dir.y = obj->aim.y - obj->beams[1].pos.y;
-        dir.z = obj->aim.z - obj->beams[1].pos.z;
-        func_80050244(obj, &obj->beams[1].pos, &dir, D_801213A0);
+        func_8007897C(aim, 0x1000, obj->gun.spin.pos.x, obj->gun.spin.pos.y);
+        obj->aim.x += obj->gun.motion.pos.x;
+        obj->aim.y += obj->gun.motion.pos.y;
+        obj->aim.z += obj->gun.motion.pos.z;
+        dir.x = obj->aim.x - obj->beams[0].muzzle.x;
+        dir.y = obj->aim.y - obj->beams[0].muzzle.y;
+        dir.z = obj->aim.z - obj->beams[0].muzzle.z;
+        func_80050244(obj, &obj->beams[0].muzzle, &dir, D_801213A0);
+        dir.x = obj->aim.x - obj->beams[1].muzzle.x;
+        dir.y = obj->aim.y - obj->beams[1].muzzle.y;
+        dir.z = obj->aim.z - obj->beams[1].muzzle.z;
+        func_80050244(obj, &obj->beams[1].muzzle, &dir, D_801213A0);
         obj->frames++;
         if (--obj->timer < 0) {
             if (obj->frames > 0x96) {
@@ -2461,8 +2461,8 @@ void func_80131BDC(S9Gunship *obj) {
 static __inline__ void fireGun(S9Gunship *obj) {
     Vec3 angle;
 
-    func_80078A9C(&angle, &obj->gun.pos, &D_8009C064->unk34);
-    func_80127CFC(obj->gun.owner, &obj->gun.pos, &angle);
+    func_80078A9C(&angle, &obj->gun.motion.pos, &D_8009C064->unk34);
+    func_80127CFC(obj->gun.owner, &obj->gun.motion.pos, &angle);
 }
 
 static __inline__ void chaseSpot(S9Gunship *obj, Vec3 *spot) {
@@ -2682,7 +2682,109 @@ void func_80132B78(S9Gunship *obj) {
 
 RODATA("asm/s9/data", rodata_15C4);
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80133510);
+static __inline__ void drawLock(Lock *lock) {
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && lock->unk24 > 0) {
+        func_80065B0C(lock->pos, lock->pad34);
+    }
+}
+
+static __inline__ void drawGun(S9Gunship *obj) {
+    S9Gun *gun = &obj->gun;
+
+    pushTranslateFar(&obj->gun.motion.pos);
+    if (!isOutOfView(0x400)) {
+        rotateMatrix(&gun->spin.pos);
+        func_80068FEC(gun->model);
+    }
+    popMatrix();
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && gun->lock.unk24 > 0) {
+        func_80065B0C(gun->lock.pos, gun->lock.pad34);
+    }
+    func_80129204(&gun->trail);
+}
+
+static __inline__ void drawBeam(S9Beam *beam) {
+    if (!isOutOfView(0x400)) {
+        func_80077CE0(D_8009C010, &beam->matrix);
+        func_80068FEC(beam->model);
+    }
+    popMatrix();
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && beam->lock.unk24 > 0) {
+        func_80065B0C(beam->lock.pos, beam->lock.pad34);
+    }
+    func_80129204(&beam->trail);
+    if (beam->flameSize > 0) {
+        func_8005D88C(&beam->muzzle, beam->color, 0x3A000000, beam->flameSize);
+    }
+}
+
+static __inline__ void drawLeftBeam(S9Gunship *obj) {
+    S9Beam *beam = &obj->beams[0];
+
+    pushTranslateFar(&obj->beams[0].motion.pos);
+    drawBeam(beam);
+}
+
+static __inline__ void drawRightBeam(S9Gunship *obj) {
+    S9Beam *beam = &obj->beams[1];
+
+    pushTranslateFar(&obj->beams[1].motion.pos);
+    drawBeam(beam);
+}
+
+static __inline__ void drawRearGun(S9Gunship *obj) {
+    S9RearGun *gun = &obj->rearGun;
+
+    pushTranslateFar(&obj->rearGun.motion.pos);
+    if (!isOutOfView(0x800)) {
+        rotateMatrix(&gun->spin.pos);
+        func_80068FEC(gun->model);
+    }
+    popMatrix();
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && gun->lock.unk24 > 0) {
+        func_80065B0C(gun->lock.pos, gun->lock.pad34);
+    }
+    func_80129204(&gun->trail);
+}
+
+static __inline__ void drawHatch(S9Gunship *obj) {
+    S9Hatch *hatch = &obj->hatch;
+
+    pushTranslateFar(&obj->hatch.motion.pos);
+    if (!isOutOfView(0x400)) {
+        rotateMatrix(&hatch->spin.pos);
+        func_80068FEC(D_8009C03C + 0xC38);
+    }
+    popMatrix();
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && hatch->lock.unk24 > 0) {
+        func_80065B0C(hatch->lock.pos, hatch->lock.pad34);
+    }
+    func_80129204(&hatch->trail);
+}
+
+void func_80133510(S9Gunship *obj) {
+    s32 i;
+
+    if (obj->isVisible) {
+        pushTranslateFar(&obj->motion.pos);
+        if (!isOutOfView(0x1000)) {
+            func_80077CE0(D_8009C010, &obj->matrix);
+            func_80068FEC(obj->model);
+        }
+        popMatrix();
+        for (i = 0; i < 8; i++) {
+            drawLock(&obj->locks[i]);
+        }
+        if (obj->firing) {
+            func_8005D88C(&obj->aim, 0x3A0080FF, 0x3A000000, 0x400);
+        }
+        drawGun(obj);
+        drawLeftBeam(obj);
+        drawRightBeam(obj);
+        drawRearGun(obj);
+        drawHatch(obj);
+    }
+}
 
 s32 func_8013497C(void) {
     return D_801375C8->unk350 == 5;
