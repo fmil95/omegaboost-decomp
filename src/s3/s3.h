@@ -614,11 +614,15 @@ typedef struct {
     /* 0x1128 */ Motion motion;
     /* 0x114C */ Motion spin;
     /* 0x1170 */ s32 matrix[8];
-    /* 0x1190 */ u8 pad1190[0x8];
+    /* 0x1190 */ s32 health;
+    /* 0x1194 */ u8 pad1194[0x4];
     /* 0x1198 */ s32 mode;
     /* 0x119C */ s32 step;
     /* 0x11A0 */ s32 timer;
-    /* 0x11A4 */ u8 pad11A4[0x14];
+    /* 0x11A4 */ s32 elapsed;
+    /* 0x11A8 */ s32 nearTime;
+    /* 0x11AC */ s32 startHealth;
+    /* 0x11B0 */ u8 pad11B0[0x8];
     /* 0x11B8 */ s32 visible;
     /* 0x11BC */ S3Engine engines[2];
     /* 0x14D4 */ S3Arm leftArm;
@@ -720,5 +724,6 @@ void func_8012935C(S3Lancer *obj);
 extern u8 D_80120D1C[];
 void func_8012A34C();
 void func_801327E0(S3Carrier *obj);
+void func_80131530(S3Carrier *obj);
 
 #endif /* S3_H */

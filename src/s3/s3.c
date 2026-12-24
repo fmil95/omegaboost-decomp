@@ -1628,7 +1628,147 @@ void func_801310FC(S3Carrier *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80131530);
+/* near = whether the player is less than range away from pos, on each axis */
+#define checkPlayerNear(near, pos, range) \
+    { \
+        Obj7F4 *player = D_8009C064; \
+        s32 max = range; \
+        s32 d; \
+    \
+        d = pos.x - player->unk34; \
+        if (abs(d) > max) { \
+            near = 0; \
+        } else { \
+            d = pos.y - player->unk38; \
+            if (abs(d) > max) { \
+                near = 0; \
+            } else { \
+                d = pos.z - player->unk3C; \
+                near = max >= abs(d); \
+            } \
+        } \
+    }
+
+#define pushCarrier(obj, push, speed) \
+    { \
+        func_8007897C(&push, speed, (obj)->spin.pos.x, (obj)->spin.pos.y); \
+        (obj)->motion.accel.x += push.x; \
+        (obj)->motion.accel.y += push.y; \
+        (obj)->motion.accel.z += push.z; \
+    }
+
+static __inline__ s32 randomStep(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 2) >> 0x10) + 1;
+}
+
+static __inline__ void shootNear(S3Carrier *obj) {
+    s32 i;
+    s32 near;
+
+    checkPlayerNear(near, obj->ends[6], 0x6400);
+    if (near) {
+        Vec3 angle;
+
+        func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+        for (i = 0; i < 2; i++) {
+            func_80136C48(obj, &obj->ports[(nextRandom() >> 0x10) * 0xC >> 0x10], (Obj8_4 *) &angle, 1);
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            playSoundAtB(&obj->motion.pos, 2, 0);
+        }
+    }
+}
+
+void func_80131530(S3Carrier *obj) {
+    Vec3 push;
+    s32 near;
+    s32 port;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x1E;
+        obj->elapsed = 0;
+        obj->nearTime = 0;
+        obj->startHealth = obj->health;
+        /* fallthrough */
+    case 1:
+        if (--obj->timer < 0) {
+            obj->step += randomStep();
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0x3C) >> 0x10) + 0x5A;
+        }
+        break;
+    case 2:
+        obj->spin.accel.y -= 0x143A27;
+        obj->spin.accel.z += 0x61172;
+        if (--obj->timer < 0) {
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0x3C) >> 0x10) + 0x3C;
+            obj->step = 1;
+        }
+        break;
+    case 3:
+        obj->spin.accel.y += 0x143A27;
+        obj->spin.accel.z -= 0x61172;
+        if (--obj->timer < 0) {
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0x3C) >> 0x10) + 0x3C;
+            obj->step = 1;
+        }
+        break;
+    }
+    if (D_800A7C34 != 0) {
+        pushCarrier(obj, push, 0xE38E);
+    } else {
+        pushCarrier(obj, push, 0x2D82);
+    }
+    shootNear(obj);
+    checkPlayerNear(near, obj->ends[7], 0x6400);
+    if (near) {
+        if (isEven(nextRandom() >> 0x10)) {
+            port = ((s32) ((nextRandom() >> 0x10) * 0xE) >> 0x10) + 12;
+            func_80123C74(obj, &obj->ports[port], &obj->spin.pos);
+            if (isEven(nextRandom() >> 0x10)) {
+                playSound(2, ((s32) ((nextRandom() >> 0x10) * 5) >> 0x10) + 5);
+            }
+        }
+    }
+    checkPlayerNear(near, obj->ends[4], 0x6400);
+    if (near) {
+        if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->cores[1].broken == 0) {
+            obj->cores[1].state = 1;
+            obj->cores[1].timer = 0;
+        }
+        if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->cores[2].broken == 0) {
+            obj->cores[2].state = 1;
+            obj->cores[2].timer = 0;
+        }
+        if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->leftArm.broken == 0) {
+            obj->leftArm.state = 1;
+            obj->leftArm.timer = 0;
+        }
+        if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->rightArm.broken == 0) {
+            obj->rightArm.state = 1;
+            obj->rightArm.timer = 0;
+        }
+    }
+    obj->elapsed++;
+    if (obj->health < obj->startHealth - 0x7D0 || obj->elapsed > 0x12C) {
+        if (isCruiserNear(obj, 0xA000)) {
+            obj->mode = 2;
+            obj->step = 0;
+        }
+    }
+    checkPlayerNear(near, obj->ends[7], 0x6400);
+    if (near) {
+        if (++obj->nearTime > 0xB4) {
+            obj->mode = 3;
+            obj->step = 0;
+        }
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 static __inline__ void closeBeam(S3BeamGun *beam) {
     beam->state = 2;
@@ -1723,35 +1863,6 @@ void func_80132124(S3Carrier *obj) {
 }
 
 RODATA("asm/s3/data", rodata_1E2C);
-
-/* near = whether the player is less than range away from pos, on each axis */
-#define checkPlayerNear(near, pos, range) \
-    { \
-        Obj7F4 *player = D_8009C064; \
-        s32 max = range; \
-        s32 d; \
-    \
-        d = pos.x - player->unk34; \
-        if (abs(d) > max) { \
-            near = 0; \
-        } else { \
-            d = pos.y - player->unk38; \
-            if (abs(d) > max) { \
-                near = 0; \
-            } else { \
-                d = pos.z - player->unk3C; \
-                near = max >= abs(d); \
-            } \
-        } \
-    }
-
-#define pushCarrier(obj, push, speed) \
-    { \
-        func_8007897C(&push, speed, (obj)->spin.pos.x, (obj)->spin.pos.y); \
-        (obj)->motion.accel.x += push.x; \
-        (obj)->motion.accel.y += push.y; \
-        (obj)->motion.accel.z += push.z; \
-    }
 
 static __inline__ void setBehind(Vec3 *spot, s32 pitch, s32 yaw) {
     func_8007897C(spot, -0x1800, pitch, yaw);
