@@ -3779,7 +3779,79 @@ void func_80138520(S6Carrier *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80139054);
+void func_80139054(S6Carrier *obj) {
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+    case 1:
+        {
+            Vec3 aim;
+            Vec3 push;
+
+            func_80078A9C(&aim, &D_8009C064->unk34, &obj->motion.pos);
+            obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x28);
+            obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x28);
+            func_8007897C(&push, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
+            obj->motion.accel.x += push.x;
+            obj->motion.accel.y += push.y;
+            obj->motion.accel.z += push.z;
+            updateMotion(&obj->motion, 0xCC);
+            updateSpin(&obj->spin, 0x199);
+        }
+        if (!isCarrierNear(obj, D_8009C064, 0x6000)) {
+            obj->timer = 0x1E;
+            obj->isActive = 1;
+            obj->step++;
+            playSound(2, 6);
+        }
+        break;
+    case 2:
+        {
+            Vec3 aim;
+
+            func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+            obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x51);
+            obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x51);
+            updateMotion(&obj->motion, 0xCC);
+            updateSpin(&obj->spin, 0x199);
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0;
+            obj->delay = 0;
+            obj->step++;
+        }
+        break;
+    case 3:
+        if (obj->timer > 0) {
+            obj->isActive = 1;
+            obj->spin.accel.x += 0xCA4587;
+            obj->spin.accel.y += 0xCA4587;
+            obj->spin.accel.z += 0xCA4587;
+            if (obj->delay <= 0) {
+                func_800539C8(obj, &obj->motion.pos, D_80122200, &obj->spin.pos);
+                func_8013A938(obj, &obj->motion.pos, &obj->spin.pos);
+                playSoundAt(&obj->motion.pos, 2, 0);
+                obj->delay = 4;
+            } else {
+                obj->delay--;
+            }
+            if (--obj->timer <= 0) {
+                obj->timer = ((s32) ((nextRandom() >> 0x10) * 15) >> 0x10) - 0x1E;
+            }
+        } else {
+            obj->isActive = 0;
+            obj->spin.accel.x -= 0x50E89C;
+            obj->spin.accel.y -= 0x50E89C;
+            obj->spin.accel.z -= 0x50E89C;
+            if (++obj->timer > 0) {
+                obj->timer = ((s32) ((nextRandom() >> 0x10) * 60) >> 0x10) + 0x5A;
+            }
+        }
+        updateMotion(&obj->motion, 0xCC);
+        updateSpin(&obj->spin, 0x199);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80139D74);
 
