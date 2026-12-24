@@ -459,7 +459,6 @@ typedef struct {
     /* 0x160 */ S8SoundHandle sound;
     /* 0x164 */ u8 pad164[8];
 } S8Gunship;
-void func_8012FBD8(S8Gunship *obj);
 void func_80130480(S8Gunship *arg0);
 void func_80130E94(S8Gunship *obj);
 void func_801322F4(S8Body_801322F4 *arg0);
@@ -867,5 +866,8 @@ void func_801250D0(S8BossShot *obj);
 extern SVec4 D_80122918[];
 extern u8 D_801228F8[];
 void func_80131560(S8Carrier *obj);
+void func_801309C4();
+extern u8 D_80122834[];
+void func_8012FBD8(S8Gunship *obj);
 
 #endif /* S8_H */

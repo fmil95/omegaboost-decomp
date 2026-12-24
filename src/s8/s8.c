@@ -3047,7 +3047,112 @@ void func_8012F91C(void *arg0, Vec3 *arg1) {
     countSpawn();
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012FBD8);
+static __inline__ void stopSound(S8SoundHandle *sound) {
+    if (sound->id >= 0) {
+        if ((u16) sound->id < 0x18) {
+            func_8008BA70(sound->id);
+        }
+        sound->id = -1;
+    }
+}
+
+static __inline__ void linkGunshipGlow(S8Gunship *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void placeGunship(S8Gunship *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+void func_8012FBD8(S8Gunship *obj) {
+    s32 i;
+    Vec3 *angle;
+
+    switch (obj->mode) {
+    case 0:
+        func_80130480(obj);
+        break;
+    case 1:
+        func_801305D0(obj);
+        break;
+    case 2:
+        func_801309C4(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    case 3:
+        func_80130B18(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    if (obj->health > 0) {
+        Glow *glow = &obj->glow;
+
+        if (obj->glow.unk1 == 2) {
+            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            playSoundCycleB((void *) glow->unk8, 1, 4);
+            obj->health -= obj->glow.unk6;
+            if (obj->health <= 0) {
+                for (i = 0; i < 2; i++) {
+                    rewardLock(&obj->locks[i], obj->locks[i].unk30);
+                }
+            }
+        }
+        for (i = 0; i < 2; i++) {
+            switch (obj->locks[i].unk1) {
+            case 7:
+            case 8:
+                playBoltSoundCycle(&obj->guns[i], 2, 3);
+                func_80064F04((s32) obj, &obj->guns[i], (s32) D_8001567C, 0x1A);
+                obj->health -= obj->locks[i].damage;
+                break;
+            }
+        }
+        if (obj->health <= 0) {
+            obj->mode = 3;
+            obj->state = 0;
+            for (i = 0; i < 2; i++) {
+                unlockTarget(&obj->locks[i]);
+            }
+            countKill();
+            D_8009C048.unk0 += 1000;
+            stopSound(&obj->sound);
+        }
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
+    if (obj->mode != 3) {
+        obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    }
+    updateMotion(&obj->motion, 0xA3);
+    updateSpin(&obj->spin, 0x51);
+    angle = &obj->spin.pos;
+    obj->anim.frame += obj->anim.model->stride;
+    if (obj->anim.frame >= obj->anim.end) {
+        obj->anim.frame = obj->anim.start;
+    }
+    func_80078014(&obj->matrix, angle);
+    placeGunship(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->guns, obj->locks, D_80122834, NULL, 2, 0, &obj->matrix);
+    if (obj->health > 0) {
+        linkGunshipGlow(obj);
+        for (i = 0; i < 2; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
 
 static __inline__ s32 dist(Vec3 *a, Vec3 *b) {
     return abs(a->x - b->x) + abs(a->y - b->y) + abs(a->z - b->z);
@@ -3343,15 +3448,6 @@ static __inline__ void linkCarrierGlow(S8Carrier *obj) {
 
         obj->glow.unkC = list->unkC;
         list->unkC = (s32) glow;
-    }
-}
-
-static __inline__ void stopSound(S8SoundHandle *sound) {
-    if (sound->id >= 0) {
-        if ((u16) sound->id < 0x18) {
-            func_8008BA70(sound->id);
-        }
-        sound->id = -1;
     }
 }
 
