@@ -30,18 +30,14 @@ typedef struct {
 } S9Obj_80125204; /* size 0x20 */
 
 typedef struct {
-    /* 0x00 */ Vec3 speed;
-    /* 0x0C */ Vec3 unkC;
-    /* 0x18 */ Vec3 pos;
-    /* 0x24 */ Vec3 unk24;
-    /* 0x30 */ Vec3 unk30;
-    /* 0x3C */ s32 rot[3];
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
     /* 0x48 */ Trail trail;
     /* 0x5C */ Glow glow;
-    /* 0x78 */ s32 unk78;
-    /* 0x7C */ s32 timer;
-    /* 0x80 */ s32 unk80;
-} S9Body_80126E68; /* size 0x84 */
+    /* 0x78 */ s32 exploded;
+    /* 0x7C */ s32 coast; /* time without thrust */
+    /* 0x80 */ s32 homing;
+} S9Missile; /* size 0x84 */
 
 typedef struct {
     /* 0x00 */ s32 unk0;

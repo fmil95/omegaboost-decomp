@@ -588,34 +588,34 @@ void func_80126E30(void) {
 
 void func_80126E68(void *arg0, Vec3 *arg1, s32 *arg2) {
     Vec3 speed;
-    S9Body_80126E68 *obj;
+    S9Missile *obj;
     Trail *trail;
     u8 *data;
     s32 i;
 
-    obj = func_8007A198(arg0, sizeof(S9Body_80126E68), func_801270A4, func_8012780C, 0);
-    obj->speed.x = 0;
-    obj->speed.y = 0;
-    obj->speed.z = 0;
-    obj->unkC.x = 0;
-    obj->unkC.y = 0;
-    obj->unkC.z = 0;
-    obj->pos.x = arg1->x;
-    obj->pos.y = arg1->y;
-    obj->pos.z = arg1->z;
-    obj->unk24.x = 0;
-    obj->unk24.y = 0;
-    obj->unk24.z = 0;
-    obj->unk30.x = 0;
-    obj->unk30.y = 0;
-    obj->unk30.z = 0;
-    obj->rot[0] = arg2[0];
-    obj->rot[1] = arg2[1];
-    obj->rot[2] = arg2[2];
-    func_8007897C(&speed, 0x8E38E, obj->rot[0], obj->rot[1]);
-    obj->speed.x += speed.x;
-    obj->speed.y += speed.y;
-    obj->speed.z += speed.z;
+    obj = func_8007A198(arg0, sizeof(S9Missile), func_801270A4, func_8012780C, 0);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = arg1->x;
+    obj->motion.pos.y = arg1->y;
+    obj->motion.pos.z = arg1->z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = arg2[0];
+    obj->spin.pos.y = arg2[1];
+    obj->spin.pos.z = arg2[2];
+    func_8007897C(&speed, 0x8E38E, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += speed.x;
+    obj->motion.accel.y += speed.y;
+    obj->motion.accel.z += speed.z;
     data = D_801206BC;
     obj->trail.style = (s32 *) data;
     obj->trail.count = 0x14;
@@ -640,14 +640,14 @@ void func_80126E68(void *arg0, Vec3 *arg1, s32 *arg2) {
     obj->glow.unk2 = 0;
     obj->glow.strength = 0x14;
     obj->glow.unk3 = 0;
-    obj->glow.pos = &obj->pos;
+    obj->glow.pos = &obj->motion.pos;
     obj->glow.size = 0x180;
     obj->glow.unk8 = 0;
     obj->glow.unkC = 0;
     obj->glow.unk18 = 1;
-    obj->unk78 = 0;
-    obj->unk80 = 0x96;
-    obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0xF;
+    obj->exploded = 0;
+    obj->homing = 0x96;
+    obj->coast = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0xF;
 }
 
 
