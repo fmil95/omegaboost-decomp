@@ -2042,16 +2042,16 @@ void func_80129014(void *arg0) {
     obj->unk404 = 0;
     obj->unk40C = 0;
     func_8003ACC8();
-    obj->unk410 = 0;
+    obj->color[0].accel = 0;
     obj->color[0].speed = 0;
     obj->color[0].value = 0x800;
-    obj->color[0].target = 0;
+    obj->color[1].accel = 0;
     obj->color[1].speed = 0;
     obj->color[1].value = 0x1000;
-    obj->color[1].target = 0;
+    obj->color[2].accel = 0;
     obj->color[2].speed = 0;
     obj->color[2].value = 0x800;
-    obj->color[2].target = 0;
+    obj->isGlowing = 0;
     obj->unk43C = 0;
     obj->unk438 = 0;
     obj->unk440 = 1;
@@ -2645,7 +2645,168 @@ void func_8012DDE4(S10Warship *obj) {
 
 RODATA("asm/s10/data", rodata_2464);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012E878);
+static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        D_8010A100.unk8[port] = time;
+        D_8010A100.active[port] = strength;
+    }
+}
+
+static __inline__ void clearFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 0;
+}
+
+static __inline__ void clearFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 0;
+}
+
+static __inline__ s32 randomShift(void) {
+    return ((nextRandom() >> 0x10) * 3 >> 5) - 0xC00;
+}
+
+static __inline__ s32 randomShake(void) {
+    return (nextRandom() >> 0x10) * 2023 - 0x3F35BA7;
+}
+
+static __inline__ void unlockPart(S10HullPart *part) {
+    s32 left = part->lock.unk24 - part->lock.unk30;
+
+    part->lock.unk1 = 0;
+    ((Obj18_2 *) (&D_800A7EF8)->unk4)->unk14 -= left;
+    part->lock.unk28 = 0;
+    part->lock.unk24 = 0;
+    part->lock.unk2C = 0;
+    part->lock.unk30 = 0;
+    part->lock.unk2 |= 2;
+}
+
+static __inline__ void blowPart(S10HullPart *part) {
+    if (isLinked(part->node)) {
+        func_8003B7D8(part->node);
+    }
+    unlockPart(part);
+    part->health = 0;
+    part->unkB0 = 0xF;
+    func_8005E3F4(D_801397B8, part->points, D_801223CC);
+    func_800733D0(D_801397B8, part->points, D_80016FD0);
+    func_8005C0A4(D_801397B8, part->points, D_8012227C);
+    playSoundAtB(part->points, 1, 0xB);
+    setTarget(part->points);
+}
+
+static __inline__ void blastShip(S10Warship *obj, Vec3 *pos) {
+    func_80064F04((s32) obj, (s32) pos, (s32) D_8001567C, 0x1A);
+    playSoundCycleB(pos, 2, 3);
+}
+
+static __inline__ void shakeShip(S10Warship *obj) {
+    if (tossCoin()) {
+        Vec3 pos;
+        Vec3 *center = &pos;
+
+        pos.x = obj->points[0].x;
+        pos.y = obj->points[0].y;
+        pos.z = obj->points[0].z;
+        pos.x += randomShift();
+        pos.y += randomShift();
+        pos.z += randomShift();
+        blastShip(obj, center);
+        obj->spin.accel.x += randomShake();
+        obj->spin.accel.y += randomShake();
+    }
+}
+
+void func_8012E878(S10Warship *obj) {
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x3C;
+        obj->unk470 = -0x2000;
+        obj->step++;
+    case 1:
+        if (--obj->timer < 0) {
+            obj->timer = 0x3C;
+            obj->step++;
+            clearFlag0();
+            clearFlag1();
+            setTarget(&obj->motion.pos);
+        }
+        break;
+    case 2:
+        shakeShip(obj);
+        advanceAnim(&obj->anim);
+        obj->color[0].accel += pullBack(obj->color[0].value, 0x28);
+        obj->color[1].accel += pullBack(obj->color[1].value, 0x28);
+        obj->color[2].accel += pullBack(obj->color[2].value, 0x28);
+        if (--obj->timer < 0) {
+            obj->timer = 6;
+            obj->unk454 = 8;
+            obj->step++;
+        }
+        break;
+    case 3:
+        obj->spin.accel.z += 0x3CAE75;
+        rewindAnim(&obj->anim);
+        if (--obj->timer < 0) {
+            obj->timer = 6;
+            blowPart(&obj->parts[obj->unk454]);
+            if (--obj->unk454 == 3) {
+                playSound(1, 4);
+            }
+            if (obj->unk454 < 0) {
+                obj->timer = 0x18;
+                obj->step++;
+                setTarget(&obj->motion.pos);
+            }
+        }
+        break;
+    case 4:
+        obj->spin.accel.z += 0x795CEB;
+        if (--obj->timer < 0) {
+            obj->timer = 0xF;
+            obj->step++;
+            func_8005E3F4(obj, obj->points, D_80122464);
+            func_8005C0A4(obj, obj->points, D_8012227C);
+            playSoundB(2, 6);
+        }
+        break;
+    case 5:
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->isActive = 0;
+            obj->step++;
+            func_8005E70C(obj, obj, &obj->motion.pos, &obj->spin.pos, 0x1E);
+            vibrate(1, 0x58, 0x1E);
+        }
+        break;
+    case 6:
+        if (--obj->timer < 0) {
+            obj->timer = 0x5A;
+            obj->step++;
+            func_8003B7D8(obj->node);
+            setTarget(NULL);
+            func_8003AE00();
+            func_80128774(obj, &obj->motion.pos);
+        }
+        break;
+    case 7:
+        if (--obj->timer < 0) {
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    followShip(obj, 0x14, 0x20);
+    levelShip(obj, 0xF5);
+    moveShip(obj);
+}
+
+RODATA("asm/s10/data", rodata_24A0);
 
 static __inline__ void drawLock(Lock *lock) {
     if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && lock->unk24 > 0) {
@@ -4258,13 +4419,6 @@ static __inline__ void emptyGauge(Obj24_2 *g) {
         g->unk20 = 2;
         g->unk0 = 0;
     }
-}
-
-static __inline__ void clearFlag0(void) {
-    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
-
-    p->unk10 = 0;
-    p->bit0 = 0;
 }
 
 static __inline__ s32 randomLock(void) {

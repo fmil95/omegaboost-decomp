@@ -902,8 +902,8 @@ typedef struct {
     /* 0x406 */ s16 unk406;
     /* 0x408 */ s32 unk408;
     /* 0x40C */ s32 unk40C;
-    /* 0x410 */ s32 unk410;
-    /* 0x414 */ ColorChannel color[3];
+    /* 0x410 */ S10Spring color[3];
+    /* 0x434 */ s32 isGlowing;
     /* 0x438 */ s32 unk438;
     /* 0x43C */ s32 unk43C;
     /* 0x440 */ s32 unk440;
@@ -975,5 +975,9 @@ void func_80050244();
 void func_8012DDE4(S10Warship *obj);
 extern u8 D_80122424[];
 void func_8012D338(S10Warship *obj);
+extern u8 D_801223CC[];
+extern u8 D_80122464[];
+extern u8 D_8012227C[];
+void func_8012E878(S10Warship *obj);
 
 #endif /* S10_H */
