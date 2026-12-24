@@ -759,17 +759,19 @@ extern S5Hive *D_80132984;
 /* rocket at the back of the gate */
 typedef struct {
     /* 0x00 */ Motion motion;
-    /* 0x24 */ u8 pad24[0x24];
+    /* 0x24 */ Motion spin;
     /* 0x48 */ Vec3 *source;
     /* 0x4C */ Trail trail;
-    /* 0x60 */ u8 pad60[0x1C];
+    /* 0x60 */ Glow glow;
     /* 0x7C */ s16 voice;
     /* 0x7E */ s16 voiceTime;
     /* 0x80 */ u8 pad80[0x8];
     /* 0x88 */ s32 isOn;
     /* 0x8C */ s32 isFading;
     /* 0x90 */ s32 isVisible;
-    /* 0x94 */ u8 pad94[0xC];
+    /* 0x94 */ s32 coast;
+    /* 0x98 */ s32 hitTimer;
+    /* 0x9C */ void *owner;
 } S5Rocket; /* size 0xA0 */
 /* a gun that points in its own direction */
 typedef struct {
@@ -878,5 +880,7 @@ typedef struct {
 } S5Part;
 void func_801249A4(S5Part *obj);
 extern u8 D_80120D8C[];
+extern u8 D_80120CFC[];
+void func_80123F38(S5Rocket *obj);
 
 #endif /* S5_H */

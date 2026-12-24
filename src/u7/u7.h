@@ -1153,6 +1153,5 @@ typedef struct {
     /* 0x244 */ s32 unk244;
 } U7Joints;
 void func_80128C8C(U7Joints *obj);
-void func_80128C8C(U7Joints *obj);
 
 #endif /* U7_H */

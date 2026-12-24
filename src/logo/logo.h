@@ -113,6 +113,5 @@ typedef struct {
 } PolyG4; /* size 0x24 */
 extern const u32 D_8012010C[20];
 void func_80120668(LOGOQuads *obj);
-void func_80120668(LOGOQuads *obj);
 
 #endif /* LOGO_H */

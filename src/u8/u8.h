@@ -152,6 +152,5 @@ typedef struct {
 } S9Mover;
 s32 func_8012AA10(S9Mover *obj);
 extern u8 D_80128D78[];
-s32 func_8012AA10(S9Mover *obj);
 
 #endif /* U8_H */

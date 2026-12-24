@@ -158,6 +158,5 @@ void func_80123854(U9Tank *obj);
 void func_80079C58();
 extern Vec3 D_80121694[];
 void func_80121C8C(HomingShot *obj);
-void func_80121C8C(HomingShot *obj);
 
 #endif /* U9_H */

@@ -897,6 +897,5 @@ typedef struct {
     /* 0x15C */ s32 timer;
 } S8Shards;
 void func_80128384(S8Shards *obj);
-void func_80128384(S8Shards *obj);
 
 #endif /* S8_H */

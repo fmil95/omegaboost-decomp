@@ -649,6 +649,5 @@ void func_80129C68(S1Mothership *obj);
 extern u8 D_801216FC[];
 void func_8005E2D8();
 void func_80125324(S1Boss *obj);
-void func_80125324(S1Boss *obj);
 
 #endif /* S1_H */

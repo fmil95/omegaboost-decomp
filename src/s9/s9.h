@@ -874,6 +874,5 @@ s32 func_80136608(S9Mover *obj);
 extern u8 D_80124510[];
 void func_801270A4(S9Missile *obj);
 extern u8 D_801206C4[];
-void func_801270A4(S9Missile *obj);
 
 #endif /* S9_H */
