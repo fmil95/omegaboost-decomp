@@ -747,7 +747,89 @@ void func_80125FD8(void *arg0, Vec3 *arg1) {
     temp_v0->unk58 = 0;
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80126148);
+static __inline__ s16 sineAt(u32 index) {
+    return (*(s16 **) 0x1F80039C)[index];
+}
+
+static __inline__ s32 getScroll(void) {
+    return D_8009C030->unk4C;
+}
+
+static __inline__ void scrollSpiral(S10Spiral *obj, s32 scroll) {
+    Trail *trail = &obj->trail;
+    s32 i;
+
+    i = 0;
+    if (i < obj->trail.count << obj->trail.shift) {
+        do {
+            if (i != trail->index) {
+                trail->points[i].z += scroll;
+            }
+            i++;
+        } while (i < trail->count << trail->shift);
+    }
+}
+
+static __inline__ void setRadius(s32 *out, s32 wave) {
+    *out = wave * 3 >> 1;
+}
+
+static __inline__ void copyPoint(Vec3 *dst, Vec3 *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+void func_80126148(S10Spiral *obj) {
+    Glow *box;
+    Obj20 *list;
+    Trail *trail;
+    Vec3 *point;
+
+    if (obj->exploded == 0 && (u8) obj->glow.unk1 == 1) {
+        func_80064F04((s32) obj, obj, (s32) D_80015A24, 0x34);
+        playSoundCycleB(obj, 2, 3);
+        obj->exploded = 1;
+    }
+    switch (obj->step) {
+        case 0:
+            obj->step = 1;
+            obj->timer = 0x5A;
+        case 1:
+            if (--obj->timer < 0) {
+                obj->exploded = 1;
+                obj->step++;
+            }
+            break;
+        case 2:
+            if (isPast(++obj->trail.age, obj->trail.count - 1)) {
+                TASK(obj)->update = 0;
+                return;
+            }
+            break;
+    }
+    obj->pos.z += 0x400;
+    setRadius(&obj->pos.x, sineAt((obj->angle >> 19) + 0x800));
+    setRadius(&obj->pos.y, sineAt(obj->angle >> 19));
+    obj->angle += 0x08888888;
+    trail = &obj->trail;
+    if (--obj->trail.index < 0) {
+        obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+    }
+    point = (Vec3 *) (trail->index * sizeof(Vec3) + (s32) trail->points);
+    copyPoint(point, &obj->pos);
+    scrollSpiral(obj, getScroll());
+    obj->pos.z += getScroll();
+    if (obj->exploded == 0) {
+        box = &obj->glow;
+        obj->glow.unk1 = 0;
+        if (!(obj->glow.unk2 & 2)) {
+            list = &D_800A7EF8;
+            obj->glow.unkC = (s32) list->unk10;
+            list->unk10 = box;
+        }
+    }
+}
 
 void func_8012646C(S10Obj_80126148 *arg0) {
     void *temp_s1;
@@ -2317,10 +2399,6 @@ static __inline__ void moveLength(S10Body_80134ED0 *obj, s32 factor) {
     obj->length.y -= scaleFixed(obj->length.y, factor);
     obj->length.z += obj->length.y >> 12;
     obj->length.x = 0;
-}
-
-static __inline__ s16 sineAt(u32 index) {
-    return (*(s16 **) 0x1F80039C)[index];
 }
 
 static __inline__ void scrollBy(s32 *z, s32 scroll) {

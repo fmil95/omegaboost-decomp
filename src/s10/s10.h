@@ -594,7 +594,6 @@ void func_80125D50(S10Obj_80125D50 *arg0);
 void func_80125EC4(void *arg0, Vec3 *arg1);
 void func_80125F74(s32 arg0);
 void func_80125FD8(void *arg0, Vec3 *arg1);
-void func_80126148(void *arg0);
 void func_8012646C(S10Obj_80126148 *arg0);
 void func_801264C0(S10Obj_801264C0 *arg0);
 void func_801264E4(void *arg0, Vec3 *arg1, S10Obj_801264E4 *arg2);
@@ -835,5 +834,17 @@ typedef struct {
 void func_80126A10(S10Spark *obj);
 extern u8 D_80123994[];
 void func_80134FFC(S10Body_80134ED0 *obj);
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ u32 angle;
+    /* 0x14 */ u8 pad14[0xC];
+    /* 0x20 */ Trail trail;
+    /* 0x34 */ Glow glow;
+    /* 0x50 */ s32 step;
+    /* 0x54 */ s32 timer;
+    /* 0x58 */ s32 exploded;
+} S10Spiral;
+void func_80126148(S10Spiral *obj);
 
 #endif /* S10_H */
