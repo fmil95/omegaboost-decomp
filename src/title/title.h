@@ -396,13 +396,25 @@ typedef struct {
 } TitleObj_8012EFE0; /* size 0x32C? */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ u8 pad14[0x300];
-    /* 0x314 */ u8 *unk314;
+    /* 0x00 */ char name[20];
+    /* 0x14 */ s32 attr;
+    /* 0x18 */ s32 size;
+    /* 0x1C */ void *next;
+    /* 0x20 */ s32 head;
+    /* 0x24 */ char system[4];
+} CardDirEntry; /* DIRENTRY of the kernel, size 0x28 */
+
+/* what the next memory card command works on */
+typedef struct {
+    /* 0x000 */ s32 port;
+    /* 0x004 */ s32 offset;
+    /* 0x008 */ s32 size;
+    /* 0x00C */ s32 count;
+    /* 0x010 */ s32 buffer;
+    /* 0x014 */ char path[0x100];
+    /* 0x114 */ char pattern[0x100];
+    /* 0x214 */ char unk214[0x100];
+    /* 0x314 */ CardDirEntry *entries;
     /* 0x318 */ s32 unk318;
     /* 0x31C */ s32 unk31C;
     /* 0x320 */ s32 unk320;
@@ -411,7 +423,7 @@ typedef struct {
     /* 0x32C */ u8 pad32C[0x4];
     /* 0x330 */ s32 unk330;
     /* 0x334 */ u16 unk334;
-} TitleObj_801301F4; /* size 0x336? */
+} CardRequest; /* size 0x338 */
 
 typedef struct {
     s32 words[16];
@@ -452,7 +464,8 @@ typedef struct {
     s32 unk0;
     u8 pad4[0x50];
     s32 unk54;
-    s32 unk58;
+    s32 hasNoCard : 1;
+    s32 isWatched : 1; /* looks for a card all the time */
 } CardMenu;
 
 typedef struct {
@@ -631,7 +644,7 @@ extern s32 D_801386C0;
 extern TitleObj_80138800 *D_80138800;
 extern u8 D_80138808[];
 extern u8 D_80138C40[];
-extern TitleObj_801301F4 D_80138E98;
+extern CardRequest D_80138E98;
 extern void *D_80138EA8;
 extern s32 D_801391B4;
 extern s32 D_801391B8;
@@ -705,7 +718,6 @@ void func_8012F8D0(s32 arg0);
 void func_8012F974(s32 arg0);
 void func_8012FB6C(TitleObj_8012FB6C *arg0, s16 arg1);
 void func_8012FBFC(TitleObj_8012FB6C *arg0);
-s32 func_8012FC28();
 void func_801301D4(void);
 void func_801301F4(u8 *arg0, u8 *arg1, s32 arg2);
 s32 func_80130258(void);
@@ -775,7 +787,7 @@ s32 func_80063BE0(void); /* kind of memory card icon */
 void func_8013387C(SaveHeader *header, s32 blocks);
 void func_80134028(SaveHeader *header, ReplayTitle *save);
 void func_8013471C(TitleObj_8013471C *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801348E4(TitleObj_801301F4 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 *arg5, u8 *arg6);
+void func_801348E4(CardRequest *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 *arg5, u8 *arg6);
 s32 func_80134930(void);
 s32 func_80134960(void);
 s32 func_80134B14(void);
@@ -1181,5 +1193,13 @@ void func_80074B90();
 void func_8003D0F4();
 void func_80076C28();
 void func_80131380(s32 (*arg0)(), s32 (*arg1)(), s32 (*arg2)());
+extern s32 D_80138170;
+extern s32 D_801391C8;
+extern char D_801212CC[];
+extern char D_801212F8[];
+extern char D_801212FC[];
+extern char D_80121314[];
+extern char D_80121330[];
+void func_8012FC28(void);
 
 #endif /* TITLE_H */

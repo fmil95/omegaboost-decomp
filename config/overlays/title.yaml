@@ -70,6 +70,8 @@ segments:
       - { start: 0x1028, type: rodata, name: rodata_1028, linker_entry: False }
       - [0x11C4, .rodata, title]
       - { start: 0x11D8, type: rodata, name: rodata_11D8, linker_entry: False }
+      - [0x136C, .rodata, title]
+      - { start: 0x13A4, type: rodata, name: rodata_13A4, linker_entry: False }
       - [0x14AC, .rodata, title]
       - { start: 0x14FC, type: rodata, name: rodata_14FC, linker_entry: False }
       - [0x1704, .rodata, title]
