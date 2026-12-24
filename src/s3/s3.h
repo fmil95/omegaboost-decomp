@@ -748,19 +748,25 @@ void func_8005EFC0();
 void func_8012A34C(S3Gunner *obj);
 void func_80136C48(void *arg0, Vec3 *arg1, Vec3 *arg2, s16 arg3);
 void func_801357F0(S3Raider *obj);
+/* object which hunts the player */
 typedef struct {
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
     /* 0x058 */ u8 pad58[0x20];
     /* 0x078 */ Vec3 muzzles[2];
-    /* 0x090 */ u8 pad90[0x184];
+    /* 0x090 */ Vec3 launchers[2];
+    /* 0x0A8 */ u8 padA8[0x16C];
     /* 0x214 */ Trail trails[2];
-    /* 0x23C */ u8 pad23C[0x8];
+    /* 0x23C */ s32 health;
+    /* 0x240 */ s32 stunTime; /* frames left of the animation that plays when the player is close */
     /* 0x244 */ s32 mode;
     /* 0x248 */ s32 step;
     /* 0x24C */ s32 timer;
+    /* 0x250 */ s32 side; /* launcher which fired last */
+    /* 0x254 */ S3Sound sound;
 } S3Stalker;
 void func_80126720(S3Stalker *obj);
+void func_80126D14(S3Stalker *obj);
 
 #endif /* S3_H */

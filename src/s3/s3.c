@@ -873,8 +873,6 @@ void func_80126720(S3Stalker *obj) {
     updateSpin(&obj->spin, 0x51);
 }
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80126D14);
-
 static __inline__ void stopSound(S3Sound *sound) {
     if (sound->handle >= 0) {
         if ((u16) sound->handle < 0x18) {
@@ -882,6 +880,89 @@ static __inline__ void stopSound(S3Sound *sound) {
         }
         sound->handle = -1;
     }
+}
+
+static __inline__ void playAnim(ModelAnim *anim) {
+    s32 size = anim->model->stride * sizeof(Vec3);
+
+    if (anim->frame < (Vec3 *) ((s32) anim->end - size)) {
+        anim->frame = (Vec3 *) ((s32) anim->frame + size);
+    }
+}
+
+static __inline__ void setAnimFrame(ModelAnim *anim, s32 frame) {
+    anim->frame = anim->start + anim->model->stride * frame;
+}
+
+void func_80126D14(S3Stalker *obj) {
+    Vec3 angle;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x3D;
+        obj->side = 0;
+        playVoiceAt(&obj->motion.pos, 1, 4);
+        stopSound(&obj->sound);
+        /* fallthrough */
+    case 1:
+        playAnim(&obj->anim);
+        if (--obj->timer < 0) {
+            obj->timer = 0x78;
+            obj->side = 0;
+            obj->step++;
+        }
+        break;
+    case 2:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            Vec3 *launcher;
+
+            if (obj->side != 0) {
+                launcher = &obj->launchers[0];
+                obj->side = 0;
+            } else {
+                launcher = &obj->launchers[1];
+                obj->side = 1;
+            }
+            func_801280DC(obj, launcher, &obj->spin.pos);
+            playVoiceAt(&obj->motion.pos, 1, 1);
+        }
+        if (obj->stunTime == 0 && isStalkerNear(obj, 0xC00)) {
+            obj->stunTime = 0x1F;
+            func_80067358(obj, D_8009C03C + 0x1B26C, 0x1F);
+        }
+        if (--obj->timer < 0 && obj->stunTime == 0) {
+            obj->timer = 0x1E;
+            obj->step++;
+        }
+        break;
+    case 3:
+        rewindAnim(&obj->anim);
+        if (--obj->timer == 0xF) {
+            playVoiceAt(&obj->motion.pos, 1, 5);
+        }
+        if (obj->timer < 0) {
+            startSound(&obj->sound, &obj->motion.pos);
+            obj->mode = 0;
+            obj->step = 0;
+        }
+        break;
+    }
+    if (obj->stunTime > 0) {
+        playAnim(&obj->anim);
+        if (--obj->stunTime == 0) {
+            func_80067358(obj, D_8009C03C + 0x6F84, 0x3D);
+            setAnimFrame(&obj->anim, 0x3C);
+        }
+    }
+    getAimStalker(&angle, &obj->motion);
+    obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 8);
+    obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 8);
+    obj->spin.accel.z = -obj->spin.accel.y >> 2;
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 4);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
+    updateMotion(&obj->motion, 0xA3);
+    updateSpin(&obj->spin, 0x51);
 }
 
 static __inline__ s32 randomOffset(void) {
@@ -1551,14 +1632,6 @@ void func_80129918(S3Chaser *obj) {
     obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 4);
     updateMotion(&obj->motion, 0xA3);
     updateSpin(&obj->spin, 0x51);
-}
-
-static __inline__ void playAnim(ModelAnim *anim) {
-    s32 size = anim->model->stride * sizeof(Vec3);
-
-    if (anim->frame < (Vec3 *) ((s32) anim->end - size)) {
-        anim->frame = (Vec3 *) ((s32) anim->frame + size);
-    }
 }
 
 static __inline__ void aimShot(Vec3 *dir, s32 speed, S3Gunner *obj) {
