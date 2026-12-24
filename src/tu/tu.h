@@ -426,7 +426,6 @@ void func_80125B10(TuObj_80125B10 *arg0);
 void func_80125BB8(s32 arg0);
 void func_80125C3C(void *arg0);
 void func_801267B0(TuObj_80127578 *arg0);
-void func_80126B0C(void *arg0);
 void func_80127388(s32 *arg0);
 s32 func_80127490(void);
 void func_801274A0(void);
@@ -489,5 +488,8 @@ void func_80126DB4(TuMenu *menu);
 void func_80125D10(TuMenu *menu);
 void func_80056138();
 void func_80057378();
+extern PadState D_8010A048;
+extern PadState D_8010A120;
+void func_80126B0C(TuObj_80127578 *obj);
 
 #endif /* TU_H */

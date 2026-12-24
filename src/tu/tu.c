@@ -1481,7 +1481,59 @@ void func_801267B0(TuObj_80127578 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/tu/nonmatchings/tu", func_80126B0C);
+static __inline__ void copyPad(PadState *to, PadState *from) {
+    to->status = from->status;
+    to->type = from->type;
+    to->buttons[0] = from->buttons[0];
+    to->buttons[1] = from->buttons[1];
+    to->rightX = from->rightX;
+    to->rightY = from->rightY;
+    to->x = from->x;
+    to->y = from->y;
+}
+
+void func_80126B0C(TuObj_80127578 *obj) {
+    switch (obj->unk0) {
+    case 0:
+        func_80126DB4(obj);
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        if (obj->unk4 != 0) {
+            func_801270E4(obj);
+        }
+        if (obj->unk8 != 0) {
+            obj->unk10++;
+            if (((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x60) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x60)) || (obj->unk10 >= 0x10 && (((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x800) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x800))) {
+                obj->unkC = 1;
+                obj->unk8 = 0;
+                D_800A7A10 = 0;
+                if (func_80127490() != 0) {
+                    D_8009C064->unk230 = 0;
+                    D_8009C064->unk220 = 0;
+                    D_8009C064->unk224 = 0;
+                    D_8009C064->unk228 = 0;
+                }
+                copyPad(&D_8010A120, &D_8010A048);
+                copyPad(&D_8010A048, &D_8009C590);
+            } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+                obj->unkC = 0;
+                obj->unk8 = 0;
+                playSoundB(1, 1);
+                D_800A7A10 = 0;
+            }
+        } else {
+            obj->unk10 = 0;
+        }
+        break;
+    case 5:
+        break;
+    }
+    obj->unk74 = func_80079AF4(0x48C9, 0x2073, (getSine(obj->unk70) + 0x1000) / 2);
+    obj->unk70 += 0x22222222;
+}
 
 static __inline__ s32 getStage(void) {
     return D_800A7D90.stage;
