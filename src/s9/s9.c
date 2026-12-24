@@ -884,7 +884,7 @@ void func_80127E54(S9Body_80127CFC *arg0) {
     arg0->unk8 = 0;
     arg0->pos.z += arg0->speed.z >> 0xC;
     box = &arg0->glow;
-    if ((u8) arg0->glow.unk1 != 0) {
+    if (arg0->glow.unk1 != 0) {
         func_800735E0(arg0, pos, &D_8012082C);
         func_80028400(pos, &screenPos);
         playHitSound(screenPos, 0xF);

@@ -384,7 +384,7 @@ void func_8012356C(U2Tank *obj) {
     u32 index;
 
     if (obj->health > 0) {
-        switch ((u8) obj->glow.unk1) {
+        switch (obj->glow.unk1) {
         case 2:
             func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);

@@ -1081,18 +1081,18 @@ void func_80129094(S3Obj_80128F74 *arg0) {
     func_8005911C(D_80120C90, temp_s1, (s32) &sp10, 0x02000200);
 }
 
-static __inline__ void initGlow(S3Obj_8012935C *obj, s32 size, s32 strength) {
-    obj->unk9C = 1;
-    obj->unk9D = 0;
-    obj->unk9E = 0;
-    obj->unk9F = 0;
-    obj->unkA0 = strength;
-    obj->unkA2 = 0;
-    obj->unkA4 = 0;
-    obj->unkA8 = 0;
-    obj->unkAC = &obj->unk28;
-    obj->unkB0 = size;
-    obj->unkB4 = 1;
+static __inline__ void initGlow(S3Lancer *obj, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->motion.pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
 }
 
 static __inline__ void setupLock(Lock *lock, void *pos, s32 size, s32 on, void *owner) {
@@ -1120,18 +1120,6 @@ static __inline__ void setVec(Vec3 *p, s32 x, s32 y, s32 z) {
     p->z = z;
 }
 
-static __inline__ void setRot(S3Obj_8012935C *obj, Vec3 *r) {
-    obj->unk4C = r->x;
-    obj->unk50 = r->y;
-    obj->unk54 = r->z;
-}
-
-static __inline__ void setRot2(S3Obj_8012935C *obj, s32 x, s32 y, s32 z) {
-    obj->unk4C = x;
-    obj->unk50 = y;
-    obj->unk54 = z;
-}
-
 static __inline__ s32 getLevel(s32 easy, s32 hard) {
     if (D_800A7C34 == 0) {
         return easy;
@@ -1142,51 +1130,51 @@ static __inline__ s32 getLevel(s32 easy, s32 hard) {
 void func_8012912C(void *arg0, Vec3 *arg1) {
     Vec3 rot;
     s32 i;
-    S3Obj_8012935C *obj = func_8007A198(arg0, sizeof(S3Obj_8012935C), func_8012935C, func_8012AF38, 0);
+    S3Lancer *obj = func_8007A198(arg0, sizeof(S3Lancer), func_8012935C, func_8012AF38, 0);
 
     func_8006730C(obj, (*(void **) &D_8009C03C));
     initGlow(obj, 0x600, 0);
     for (i = 0; i < 3; i++) {
-        setupLock((Lock *) (i * 0x40 + (u8 *) obj + 0xB8), i * 0xC + (u8 *) obj + 0x78, 0x10000, 1, obj);
+        setupLock(&obj->locks[i], &obj->points[i], 0x10000, 1, obj);
     }
-    obj->unk10 = 0;
-    obj->unk14 = 0;
-    obj->unk18 = 0;
-    obj->unk1C = 0;
-    obj->unk20 = 0;
-    obj->unk24 = 0;
-    obj->unk28 = (s32) (arg1->x + D_8009C064->unk34);
-    obj->unk2C = (s32) (arg1->y + D_8009C064->unk38);
-    obj->unk30 = arg1->z + D_8009C064->unk3C;
-    rot.y = func_8007A858(D_8009C064->unk34 - obj->unk28, D_8009C064->unk3C - obj->unk30);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = arg1->x + D_8009C064->unk34;
+    obj->motion.pos.y = arg1->y + D_8009C064->unk38;
+    obj->motion.pos.z = arg1->z + D_8009C064->unk3C;
+    rot.y = func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
     rot.x = 0;
     rot.z = 0;
-    obj->unk34 = 0;
-    obj->unk38 = 0;
-    obj->unk3C = 0;
-    obj->unk40 = 0;
-    obj->unk44 = 0;
-    obj->unk48 = 0;
-    obj->unk4C = rot.x;
-    obj->unk50 = rot.y;
-    obj->unk54 = rot.z;
-    obj->unk58 = 0x1000;
-    obj->unk5C = 0;
-    obj->unk60 = 0x1000;
-    obj->unk64 = 0;
-    obj->unk68 = 0x1000;
-    obj->unk6C = 0;
-    obj->unk70 = 0;
-    obj->unk74 = 0;
-    func_8003B7A8((u8 *) obj + 0x178, (s32) (&obj->unk28), 0x1800);
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = rot.x;
+    obj->spin.pos.y = rot.y;
+    obj->spin.pos.z = rot.z;
+    obj->matrix.m[0] = 0x1000;
+    obj->matrix.m[1] = 0;
+    obj->matrix.m[2] = 0x1000;
+    obj->matrix.m[3] = 0;
+    obj->matrix.m[4] = 0x1000;
+    obj->matrix.t[0] = 0;
+    obj->matrix.t[1] = 0;
+    obj->matrix.t[2] = 0;
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x1800);
     if (D_800A7C34 == 0) {
-        obj->unk188 = 0x69;
+        obj->health = 0x69;
     } else {
-        obj->unk188 = 0x9C;
+        obj->health = 0x9C;
     }
-    obj->unk18C = 0;
-    obj->unk190 = 0;
-    obj->unk194 = 0;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
     countSpawn();
 }
 
@@ -1243,6 +1231,12 @@ static __inline__ void addLockBonus(Lock *lock) {
     D_8009C048.unk0 += hp * 0x280;
 }
 
+static __inline__ void rewardLock(Lock *lock, s32 hits) {
+    if (hits > 0) {
+        addLockBonus(lock);
+    }
+}
+
 static __inline__ SoundState *getSound(void) {
     return &D_800A7C20;
 }
@@ -1280,17 +1274,13 @@ void func_8012935C(S3Lancer *obj) {
     if (obj->health > 0) {
         Glow *glow = &obj->glow;
 
-        if ((u8) obj->glow.unk1 == 2) {
+        if (obj->glow.unk1 == 2) {
             func_800735E0(obj, obj->glow.unk8, (s32) D_80017058);
             playSoundCycleB(glow->unk8, 1, 4);
             obj->health -= obj->glow.unk6;
             if (obj->health <= 0) {
                 for (i = 0; i < 3; i++) {
-                    Lock *part = (Lock *) (i * 0x40 + (u8 *) obj + 0xB8);
-
-                    if (obj->locks[i].unk30 > 0) {
-                        addLockBonus(part);
-                    }
+                    rewardLock(&obj->locks[i], obj->locks[i].unk30);
                 }
             }
         }
@@ -2055,7 +2045,7 @@ void func_80135258(S3Raider *obj) {
 
     if (obj->health > 0) {
         falls = 0;
-        switch ((u8) obj->glow.unk1) {
+        switch (obj->glow.unk1) {
             case 2:
                 playSoundCycleB(&obj->motion.pos, 1, 4);
                 falls = 1;

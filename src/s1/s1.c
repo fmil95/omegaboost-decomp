@@ -1325,7 +1325,7 @@ void func_80128A68(S1Escort *obj) {
     if (obj->dead == 0) {
     if (obj->health > 0 && obj->mode != 1) {
         hit = &obj->glow;
-        switch ((u8) obj->glow.unk1) {
+        switch (obj->glow.unk1) {
         case 2:
             func_800735E0(obj->lock.owner, (void *) obj->glow.unk8, (s32) D_80017058);
             playSoundCycleB((void *) hit->unk8, 1, 4);
@@ -1873,7 +1873,7 @@ void func_8012C220(Drone *obj) {
     Glow *glow;
 
     if (obj->life > 0) {
-        if ((u8) obj->glow.unk1 == 2) {
+        if (obj->glow.unk1 == 2) {
             obj->life -= obj->glow.unk6;
             if (obj->life <= 0) {
                 Lock *bonus = &obj->lock;

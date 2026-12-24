@@ -308,7 +308,7 @@ void func_80121844(U3Raider *obj) {
 
     if (obj->health > 0) {
         falls = 0;
-        switch ((u8) obj->glow.unk1) {
+        switch (obj->glow.unk1) {
             case 2:
                 playSoundCycleB(&obj->motion.pos, 1, 4);
                 falls = 1;

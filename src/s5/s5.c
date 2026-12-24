@@ -1230,7 +1230,7 @@ void func_80127914(S5Raider *obj) {
     Vec3 tip;
 
     if (obj->health > 0) {
-        if ((u8) obj->glow.unk1 == 2) {
+        if (obj->glow.unk1 == 2) {
             playSoundCycleB(&obj->motion.pos, 1, 4);
             obj->health -= obj->glow.unk6;
             if (obj->health <= 0) {
@@ -1619,7 +1619,7 @@ void func_801295DC(S5Turret *obj) {
     Vec3 angle;
 
     if (obj->health > 0) {
-        if ((u8) obj->glow.unk1 == 2) {
+        if (obj->glow.unk1 == 2) {
             playSoundCycleB(&obj->pos, 1, 4);
             obj->health -= obj->glow.unk6;
             if (obj->health <= 0) {
@@ -2058,7 +2058,7 @@ void func_8012AA00(S5Shell *obj) {
     Vec3 last;
 
     if (obj->exploded == 0) {
-        if ((u8) obj->glow.unk1 != 0) {
+        if (obj->glow.unk1 != 0) {
             explodeShell(obj);
         }
         if (--obj->life < 0) {

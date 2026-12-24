@@ -678,7 +678,7 @@ typedef struct {
 /* glow around a position: size it is drawn with and strength (?) */
 typedef struct {
     s8 type;
-    s8 unk1;
+    u8 unk1;
     s8 unk2;
     s8 unk3;
     s16 strength;

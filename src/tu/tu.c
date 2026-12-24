@@ -865,7 +865,7 @@ void func_801226EC(TuBoss *obj) {
     s32 pullFactor;
 
     if (obj->health > 0) {
-        if ((u8) obj->glow.unk1 == 2) {
+        if (obj->glow.unk1 == 2) {
             func_800735E0(obj, obj->glow.unk8, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             obj->health -= obj->glow.unk6;
@@ -1252,7 +1252,7 @@ void func_80123F20(TuDrone *obj) {
     s32 factor;
 
     if (obj->health > 0) {
-        if ((u8) obj->glow.unk1 == 2) {
+        if (obj->glow.unk1 == 2) {
             func_800735E0(obj, obj->glow.unk8, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             obj->health -= obj->glow.unk6;
@@ -1572,7 +1572,7 @@ void func_80124F88(TuTarget *obj) {
     Vec3 *place;
 
     if (obj->health > 0) {
-        if ((u8) obj->glow.unk1 == 2) {
+        if (obj->glow.unk1 == 2) {
             func_800735E0(obj, obj->glow.unk8, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             obj->health -= obj->glow.unk6;

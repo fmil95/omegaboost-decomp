@@ -798,7 +798,7 @@ void func_8012987C(S2Tank *obj) {
 
     if (obj->health > 0) {
         if (obj->hitDelay <= 0) {
-            switch ((u8) obj->glow.unk1) {
+            switch (obj->glow.unk1) {
             case 2:
                 func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
                 playSoundCycleB(&obj->motion.pos, 1, 4);
@@ -2172,7 +2172,7 @@ void func_80131C48(Drone *obj) {
     Glow *glow;
 
     if (obj->life > 0) {
-        if ((u8) obj->glow.unk1 == 2) {
+        if (obj->glow.unk1 == 2) {
             obj->life -= obj->glow.unk6;
             if (obj->life <= 0) {
                 Lock *bonus = &obj->lock;

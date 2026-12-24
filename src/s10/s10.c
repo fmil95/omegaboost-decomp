@@ -786,7 +786,7 @@ void func_80126148(S10Spiral *obj) {
     Trail *trail;
     Vec3 *point;
 
-    if (obj->exploded == 0 && (u8) obj->glow.unk1 == 1) {
+    if (obj->exploded == 0 && obj->glow.unk1 == 1) {
         func_80064F04((s32) obj, obj, (s32) D_80015A24, 0x34);
         playSoundCycleB(obj, 2, 3);
         obj->exploded = 1;
@@ -1042,7 +1042,7 @@ void func_80126A10(S10Spark *obj) {
     Glow *box;
     Obj20 *list;
 
-    if (obj->dead == 0 && (u8) obj->glow.unk1 == 1) {
+    if (obj->dead == 0 && obj->glow.unk1 == 1) {
         func_80064F04(obj, (s32) obj, (s32) D_80015A24, 0x34);
         obj->dead = 1;
     }
@@ -1186,7 +1186,7 @@ void func_80126ED0(S10Shell *obj) {
     Vec3 last;
 
     if (obj->exploded == 0) {
-        if ((u8) obj->glow.unk1 != 0) {
+        if (obj->glow.unk1 != 0) {
             explodeShell(obj);
         }
         if (--obj->life < 0) {
@@ -2139,6 +2139,12 @@ static __inline__ void addLockBonus(Lock *lock) {
     D_8009C048.unk0 += hp * 0x280;
 }
 
+static __inline__ void rewardLock(Lock *lock, s32 hits) {
+    if (hits > 0) {
+        addLockBonus(lock);
+    }
+}
+
 static __inline__ void setBossGauge(Obj24_2 *g, s32 v) {
     if (g != NULL) {
         if (g->unk0 < v) {
@@ -2318,7 +2324,7 @@ static __inline__ s32 hitPart(S10HullPart *part) {
     if (part->unkA8 != 0 && part->health > 0) {
         Glow *glow = &part->glow;
 
-        switch ((u8) part->glow.unk1) {
+        switch (part->glow.unk1) {
         case 1:
             break;
         case 2:
@@ -2343,7 +2349,7 @@ static __inline__ s32 hitPart(S10HullPart *part) {
             breakPart(part);
         }
     } else {
-        switch ((u8) part->glow.unk1) {
+        switch (part->glow.unk1) {
         case 1:
             break;
         case 2:
@@ -2565,7 +2571,7 @@ void func_80129748(S10Warship *obj) {
         s32 total;
         Glow *glow = &obj->glow;
 
-        switch ((u8) obj->glow.unk1) {
+        switch (obj->glow.unk1) {
         case 1:
             break;
         case 2:
@@ -2578,11 +2584,7 @@ void func_80129748(S10Warship *obj) {
                 setBossGauge(D_8009C054, obj->health);
                 if (obj->health <= 0) {
                     for (i = 0; i < 6; i++) {
-                        Lock *lock = (Lock *) (i * 0x40 + (u8 *) obj + 0x27C);
-
-                        if (obj->locks[i].unk30 > 0) {
-                            addLockBonus(lock);
-                        }
+                        rewardLock(&obj->locks[i], obj->locks[i].unk30);
                     }
                 }
             } else {
@@ -3877,7 +3879,7 @@ static __inline__ s32 randomBelow6(void) {
 
 void func_8013157C(S10Ringed *obj) {
     if (obj->health > 0) {
-        switch ((u8) obj->glow.unk1) {
+        switch (obj->glow.unk1) {
         case 1:
             break;
         case 2:
@@ -5263,7 +5265,7 @@ void func_801376C4(S10Core *obj) {
     if (obj->health > 0) {
         Glow *glow = &obj->glow;
 
-        switch ((u8) obj->glow.unk1) {
+        switch (obj->glow.unk1) {
         case 2:
             func_800735E0(obj, obj->glow.unk8, D_80017058);
             playSoundCycleB((void *) glow->unk8, 1, 4);
@@ -5272,11 +5274,7 @@ void func_801376C4(S10Core *obj) {
             setBossGauge(D_8009C054, obj->health);
             if (obj->health <= 0) {
                 for (i = 0; i < 14; i++) {
-                    Lock *lock = (Lock *) (i * 0x40 + (u8 *) obj + 0x12C);
-
-                    if (obj->locks[i].unk30 > 0) {
-                        addLockBonus(lock);
-                    }
+                    rewardLock(&obj->locks[i], obj->locks[i].unk30);
                 }
             }
             break;

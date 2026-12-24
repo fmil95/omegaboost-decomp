@@ -747,7 +747,7 @@ void func_80124DC0(S4Drone *obj) {
             playSoundCycleB(&obj->pos, 2, 3);
             obj->life -= obj->lock.damage;
         }
-        switch ((u8) obj->glow.unk1) {
+        switch (obj->glow.unk1) {
             case 2:
                 playSoundCycleB(&obj->pos, 1, 4);
                 obj->life -= obj->glow.unk6;
@@ -3114,7 +3114,7 @@ void func_8013A0CC(S4Homing *obj) {
     Vec3 *center;
     Vec3 hit;
 
-    if (obj->done == 0 && (u8) obj->glow.unk1 == 1) {
+    if (obj->done == 0 && obj->glow.unk1 == 1) {
         pos = &obj->motion.pos;
         func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
         playSoundCycleB(pos, 2, 3);

@@ -1391,6 +1391,12 @@ static __inline__ void addLockBonus(Lock *lock) {
     D_8009C048.unk0 += hp * 0x280;
 }
 
+static __inline__ void rewardLock(Lock *lock, s32 hits) {
+    if (hits > 0) {
+        addLockBonus(lock);
+    }
+}
+
 static __inline__ void unlockTarget(Lock *lock) {
     s32 left = lock->unk24 - lock->unk30;
 
@@ -1455,11 +1461,7 @@ void func_80128F40(S6Guard *obj) {
         }
         if (obj->health <= 0) {
             for (i = 0; i < 3; i++) {
-                Lock *lock = (Lock *) (i * 0x40 + (u8 *) obj + 0x120);
-
-                if (obj->locks[i].unk30 > 0) {
-                    addLockBonus(lock);
-                }
+                rewardLock(&obj->locks[i], obj->locks[i].unk30);
             }
         }
         for (i = 0; i < 3; i++) {
@@ -1881,7 +1883,7 @@ void func_8012A310(Drone *obj) {
     Glow *glow;
 
     if (obj->life > 0) {
-        if ((u8) obj->glow.unk1 == 2) {
+        if (obj->glow.unk1 == 2) {
             obj->life -= obj->glow.unk6;
             if (obj->life <= 0) {
                 Lock *bonus = &obj->lock;
@@ -2502,7 +2504,7 @@ void func_8012C7B4(S6Pod *obj, s32 canFire) {
     Vec3 *pos;
 
     if (obj->health > 0) {
-        if ((u8) obj->glow.unk1 == 2 && obj->shielded == 0) {
+        if (obj->glow.unk1 == 2 && obj->shielded == 0) {
             func_800735E0(obj->lock.owner, obj->glow.unk8, (s32) D_80017058);
             playSoundCycleB(&obj->pos, 1, 4);
             obj->health -= obj->glow.unk6;
@@ -2573,7 +2575,7 @@ void func_8012CE90(S6Pod *obj, s32 canFire) {
     Vec3 *pos;
 
     if (obj->health > 0) {
-        if ((u8) obj->glow.unk1 == 2 && obj->shielded == 0) {
+        if (obj->glow.unk1 == 2 && obj->shielded == 0) {
             func_800735E0(obj->lock.owner, obj->glow.unk8, (s32) D_80017058);
             playSoundCycleB(&obj->pos, 1, 4);
             obj->health -= obj->glow.unk6;
@@ -3740,7 +3742,7 @@ void func_80135E6C(S6Carrier *obj) {
 
     if (obj->health > 0) {
         glow = &obj->glow;
-        switch ((u8) obj->glow.unk1) {
+        switch (obj->glow.unk1) {
         case 2:
             if (obj->unk164 != 0) {
                 func_80049120(obj, &obj->matrix, obj->glow.unk8, 0x1E);

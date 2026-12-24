@@ -507,7 +507,7 @@ void func_80122FCC(U9Tank *obj) {
     s32 i;
 
     if (obj->health > 0) {
-        switch ((u8) obj->glow.unk1) {
+        switch (obj->glow.unk1) {
         case 1:
             break;
         case 2:

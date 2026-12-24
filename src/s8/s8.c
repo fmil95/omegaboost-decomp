@@ -201,7 +201,7 @@ void func_80123EA0(S8Blade *obj) {
     s32 age;
     Vec3 *angle;
 
-    if ((u8) obj->glow.unk1 != 0) {
+    if (obj->glow.unk1 != 0) {
         playSoundCycleB(&obj->motion.pos, 2, 3);
         pos = &obj->motion.pos;
         func_8005E340(obj, pos, D_801208C8);
@@ -502,7 +502,7 @@ void func_80124B10(S8Homing *obj) {
     Vec3 *point;
     Vec3 hit;
 
-    if (obj->unk64 == 0 && (u8) obj->glow.unk1 == 1) {
+    if (obj->unk64 == 0 && obj->glow.unk1 == 1) {
         pos = &obj->motion.pos;
         func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
         playSoundCycleB(pos, 2, 3);
@@ -754,7 +754,7 @@ void func_801250D0(S8BossShot *obj) {
     placeShotTrail(obj);
     if (obj->unk12C <= 0) {
         for (i = 0; i < 8; i++) {
-            if ((u8) obj->glows[i].unk1 == 1) {
+            if (obj->glows[i].unk1 == 1) {
                 playBoltSoundAt(&D_8009C064->unk34, 1, 0xD);
                 obj->unk12C = 0xF;
             }
@@ -899,6 +899,12 @@ static __inline__ void addLockBonus(Lock *lock) {
     D_8009C048.unk0 += hp * 0x280;
 }
 
+static __inline__ void rewardLock(Lock *lock, s32 hits) {
+    if (hits > 0) {
+        addLockBonus(lock);
+    }
+}
+
 static __inline__ void unlockTarget(Lock *lock) {
     s32 left = lock->unk24 - lock->unk30;
 
@@ -974,18 +980,14 @@ void func_80125C3C(S8Boss *obj) {
     s32 i;
 
     if (obj->health > 0) {
-        switch ((u8) obj->glow.unk1) {
+        switch (obj->glow.unk1) {
         case 2:
             func_800735E0(obj, &obj->motion.pos, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             setBossGauge(obj->gauge, obj->health -= obj->glow.unk6);
             if (obj->health <= 0) {
                 for (i = 0; i < 4; i++) {
-                    Lock *lock = (Lock *) (i * 0x40 + (u8 *) obj + 0xC4);
-
-                    if (obj->locks[i].unk30 > 0) {
-                        addLockBonus(lock);
-                    }
+                    rewardLock(&obj->locks[i], obj->locks[i].unk30);
                 }
             }
             break;
@@ -2434,7 +2436,7 @@ void func_8012BB7C(S8Tank *obj) {
     u32 index;
 
     if (obj->unk284 == 0) {
-        switch ((u8) obj->glow.unk1) {
+        switch (obj->glow.unk1) {
         case 2:
             func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
@@ -3408,17 +3410,13 @@ void func_80131560(S8Carrier *obj) {
     if (obj->health > 0) {
         Glow *glow = &obj->glow;
 
-        if ((u8) obj->glow.unk1 == 2) {
+        if (obj->glow.unk1 == 2) {
             func_800735E0(obj, obj->glow.unk8, D_80017058);
             playSoundCycleB((void *) glow->unk8, 1, 4);
             obj->health -= obj->glow.unk6;
             if (obj->health <= 0) {
                 for (i = 0; i < 4; i++) {
-                    Lock *lock = (Lock *) (i * 0x40 + (u8 *) obj + 0xC4);
-
-                    if (obj->locks[i].unk30 > 0) {
-                        addLockBonus(lock);
-                    }
+                    rewardLock(&obj->locks[i], obj->locks[i].unk30);
                 }
             }
         }
@@ -4192,7 +4190,7 @@ void func_80133AA4(S8Turret *obj) {
     if (TASK(obj)->update == 0) {
         return;
     }
-    if ((u8) obj->glow.unk1 == 2) {
+    if (obj->glow.unk1 == 2) {
         func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
         playSoundCycleB(&obj->motion.pos, 1, 4);
         obj->health -= obj->glow.unk6;
