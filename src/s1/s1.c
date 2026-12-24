@@ -571,20 +571,20 @@ void func_80124F5C(void *arg0) {
     obj->locks[0].unk38 = 0x20;
     func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x8000);
     obj->health = 0x5DC;
-    obj->unkE44 = 1;
-    obj->unkE48 = 0x1E;
-    obj->unkE4C = 0;
-    obj->unkE50 = 0;
-    obj->unkE54 = 0;
+    obj->visible = 1;
+    obj->leaveTime = 0x1E;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
     for (i = 0; i < 3; i++) {
         func_80123438(obj, &obj->motion.pos, i);
     }
-    obj->unkE64 = 3;
+    obj->partsLeft = 3;
     obj->unkE68 = 7;
     obj->unkE6C = 0;
     func_8004EA58(obj, &obj->motion.pos, D_801216D8);
     obj->sound = playSound(2, 0);
-    obj->unkE60 = 0x96;
+    obj->soundTime = 0x96;
     setFlag0();
     func_80049080((s32) obj, obj->health, 0);
     countSpawn();
@@ -597,7 +597,7 @@ static __inline__ s32 isEven(u16 v) {
 }
 
 /* is the player near the lower end of the carrier? */
-static __inline__ s32 isPlayerBelow(S1Carrier *obj, Obj7F4 *player, s32 range) {
+static __inline__ s32 isPlayerBelow(S1Boss *obj, Obj7F4 *player, s32 range) {
     s32 d;
 
     d = obj->points[51].x - player->unk34;
@@ -620,7 +620,7 @@ static __inline__ s32 randomOffset(void) {
     return (nextRandom() >> 0x14) - 0x800;
 }
 
-void func_80125C5C(S1Carrier *obj) {
+void func_80125C5C(S1Boss *obj) {
     s32 i;
     s32 fired;
 
@@ -628,19 +628,19 @@ void func_80125C5C(S1Carrier *obj) {
         obj->step = 1;
         obj->timer = 0;
         obj->launchTime = 0x12C;
-        func_80122370(&obj->core);
+        func_80122370(&obj->motion.pos);
     }
     if (D_800A7C34 != 0 && obj->launchTime > 0 && obj->health > 0x96 && obj->partsLeft > 0) {
         if (--obj->launchTime <= 0) {
             if (isEven(nextRandom() >> 0x10)) {
-                func_80122448(&obj->core);
+                func_80122448(&obj->motion.pos);
             } else {
-                func_801224B4(&obj->core);
+                func_801224B4(&obj->motion.pos);
             }
             obj->launchTime = ((s32) ((nextRandom() >> 0x10) * 0xB4) >> 0x10) + 0x10E;
         }
     }
-    if (D_8009C064->unk38 < obj->core.y - 0x2000) {
+    if (D_8009C064->unk38 < obj->motion.pos.y - 0x2000) {
         fired = 0;
         for (i = 19; i < 41; i++) {
             if (isShown(&obj->locks[i]) && ((nextRandom() >> 0x10) & 0xF) == 0) {
@@ -659,7 +659,7 @@ void func_80125C5C(S1Carrier *obj) {
             }
         }
         if (fired && ((nextRandom() >> 0x10) & 3) == 0) {
-            playSoundAtB(&obj->core, 2, 0);
+            playSoundAtB(&obj->motion.pos, 2, 0);
         }
     }
     if (isPlayerBelow(obj, D_8009C064, 0x4000)) {
@@ -680,7 +680,7 @@ void func_80125C5C(S1Carrier *obj) {
             obj->thrust = 0x6000;
         }
     }
-    updateSpin(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
 }
 
 static __inline__ void clearFlag0(void) {
@@ -723,7 +723,7 @@ static __inline__ void unlock(Lock *lock) {
     lock->unk2 |= 2;
 }
 
-void func_801261F4(S1Carrier *obj) {
+void func_801261F4(S1Boss *obj) {
     s32 i;
 
     switch (obj->step) {
@@ -772,9 +772,9 @@ void func_801261F4(S1Carrier *obj) {
                 playSoundCycleB(&obj->points[i], 2, 3);
             }
             if (--obj->timer < 0) {
-                func_8005E340(obj, &obj->core, D_801217AC);
+                func_8005E340(obj, &obj->motion.pos, D_801217AC);
                 shakePad(0x5A, 0x4B);
-                setFocus(&obj->core);
+                setFocus(&obj->motion.pos);
                 clearFlag0();
                 obj->timer = 0x1E;
                 obj->step++;
@@ -795,15 +795,15 @@ void func_801261F4(S1Carrier *obj) {
                 func_8003B7D8(obj->node);
                 setFocus(NULL);
                 TASK(obj)->update = 0;
-                func_8005C0A4(D_8009C064, &obj->core, D_801217C4);
-                func_8005C0A4(D_8009C064, &obj->core, D_801217C4);
-                func_8005C0A4(D_8009C064, &obj->core, D_801217C4);
-                func_8005C0A4(D_8009C064, &obj->core, D_801217C4);
+                func_8005C0A4(D_8009C064, &obj->motion.pos, D_801217C4);
+                func_8005C0A4(D_8009C064, &obj->motion.pos, D_801217C4);
+                func_8005C0A4(D_8009C064, &obj->motion.pos, D_801217C4);
+                func_8005C0A4(D_8009C064, &obj->motion.pos, D_801217C4);
                 return;
             }
             break;
     }
-    updateSpin(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
 }
 
 RODATA("asm/s1/data", rodata_17F0);

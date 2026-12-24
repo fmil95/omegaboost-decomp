@@ -497,28 +497,6 @@ typedef struct {
 } S1Escort;
 void func_80128A68(S1Escort *obj);
 extern u8 D_80121A50[];
-typedef struct {
-    /* 0x000 */ u8 pad0[0x18];
-    /* 0x018 */ Vec3 core;
-    /* 0x024 */ Motion motion;
-    /* 0x048 */ u8 pad48[0x20];
-    /* 0x068 */ Vec3 points[52];
-    /* 0x2D8 */ u8 pad2D8[0x118];
-    /* 0x3F0 */ Lock locks[41];
-    /* 0xE30 */ u8 node[4];
-    /* 0xE34 */ s32 thrust;
-    /* 0xE38 */ u8 padE38[0x8];
-    /* 0xE40 */ s32 health;
-    /* 0xE44 */ s32 visible;
-    /* 0xE48 */ s32 leaveTime;
-    /* 0xE4C */ u8 padE4C[4];
-    /* 0xE50 */ u32 step;
-    /* 0xE54 */ s32 timer;
-    /* 0xE58 */ s32 launchTime;
-    /* 0xE5C */ u8 padE5C[0x8];
-    /* 0xE64 */ s32 partsLeft;
-} S1Carrier;
-void func_801261F4(S1Carrier *obj);
 extern u8 D_8012173C[];
 extern u8 D_80121754[];
 extern u8 D_80121768[];
@@ -569,20 +547,24 @@ typedef struct {
     /* 0x068 */ Vec3 points[52];
     /* 0x2D8 */ Glow glows[10];
     /* 0x3F0 */ Lock locks[41];
-    /* 0xE30 */ u8 node[0x10];
+    /* 0xE30 */ u8 node[4];
+    /* 0xE34 */ s32 thrust;
+    /* 0xE38 */ u8 padE38[0x8];
     /* 0xE40 */ s32 health;
-    /* 0xE44 */ s32 unkE44;
-    /* 0xE48 */ s32 unkE48;
-    /* 0xE4C */ s32 unkE4C;
-    /* 0xE50 */ s32 unkE50;
-    /* 0xE54 */ s32 unkE54;
-    /* 0xE58 */ s32 unkE58;
+    /* 0xE44 */ s32 visible;
+    /* 0xE48 */ s32 leaveTime;
+    /* 0xE4C */ s32 mode;
+    /* 0xE50 */ s32 step;
+    /* 0xE54 */ s32 timer;
+    /* 0xE58 */ s32 launchTime;
     /* 0xE5C */ s32 sound;
-    /* 0xE60 */ s32 unkE60;
-    /* 0xE64 */ s32 unkE64;
+    /* 0xE60 */ s32 soundTime;
+    /* 0xE64 */ s32 partsLeft;
     /* 0xE68 */ s32 unkE68;
     /* 0xE6C */ s32 unkE6C;
 } S1Boss; /* size 0xE70 */
+void func_80125C5C(S1Boss *obj);
+void func_801261F4(S1Boss *obj);
 void func_80125324();
 void func_80065954();
 extern Vec3 D_801216CC;
@@ -642,6 +624,5 @@ typedef struct {
 extern u8 D_80121D48[];
 void func_8012C220(Drone *obj);
 void func_8012402C(S1Wing *obj);
-void func_80125C5C(S1Carrier *obj);
 
 #endif /* S1_H */
