@@ -564,7 +564,6 @@ typedef struct {
 } S1Boss; /* size 0xE70 */
 void func_80125C5C(S1Boss *obj);
 void func_801261F4(S1Boss *obj);
-void func_80125324();
 void func_80065954();
 extern Vec3 D_801216CC;
 extern u8 D_801213E4[];
@@ -647,5 +646,9 @@ extern u8 D_80121BDC[];
 extern u8 D_80121BF4[];
 extern u8 D_80121C00[];
 void func_80129C68(S1Mothership *obj);
+extern u8 D_801216FC[];
+void func_8005E2D8();
+void func_80125324(S1Boss *obj);
+void func_80125324(S1Boss *obj);
 
 #endif /* S1_H */

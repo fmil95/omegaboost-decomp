@@ -590,7 +590,194 @@ void func_80124F5C(void *arg0) {
     countSpawn();
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 13 instructions are in another order or use other registers */
+static __inline__ void setGauge(s32 v) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void stopVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0) {
+            if (--lock->unk28 < 0) {
+                ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
+                lock->unk24 = 0;
+                lock->unk2C = 0;
+            }
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void linkBox(Glow *box) {
+    Obj20 *list = &D_800A7EF8;
+
+    box->unk1 = 0;
+    if (!(box->unk2 & 2)) {
+        box->unkC = list->unkC;
+        list->unkC = (s32) box;
+    }
+}
+
+static __inline__ void scoreLock(Lock *lock) {
+    D_8009C048.unk4 = 1;
+    D_8009C048.unk0 += lock->unk30 * 0x280;
+}
+
+static __inline__ s32 isBossNear(S1Boss *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ s16 playDirFrom(SoundState *snd, s32 id, s16 arg, s32 pitch, s32 yaw) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, id, arg, (s16) pitch, (s16) yaw, 0x1000);
+}
+
+static __inline__ s16 playHitAt(void *pos, s32 id, s16 arg) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playDirFrom(getSound(), id, arg, dir & 0xFFFF, dir >> 0x10);
+}
+
+static __inline__ void playHitCycle(void *pos, s32 id, s32 base) {
+    playHitAt(pos, id, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ void playGlowHit(Glow *glow) {
+    playHitCycle((void *) glow->unk8, 1, 4);
+}
+
+void func_80125324(S1Boss *obj) {
+    s32 i;
+
+    if (obj->health > 0) {
+        for (i = 0; i < 10; i++) {
+            if ((u8) (obj->glows + i)->unk1 == 2) {
+                func_800735E0(obj, (void *) obj->glows[i].unk8, (s32) D_80017058);
+                playGlowHit(&obj->glows[i]);
+                obj->health -= (obj->glows + i)->unk6;
+                if (i == 0) {
+                    obj->health -= obj->glows[0].unk6;
+                }
+                setGauge(obj->health);
+                if (obj->health <= 0) {
+                    for (i = 0; i < 41; i++) {
+                        if (obj->locks[i].unk30 > 0) {
+                            scoreLock(&obj->locks[i]);
+                        }
+                    }
+                }
+            }
+        }
+        for (i = 0; i < 41; i++) {
+            if (obj->locks[i].unk1 != 0) {
+                if (obj->locks[i].unk2 & 1) {
+                    func_8005E2D8(obj, &obj->points[i + 10], D_801216FC, 4);
+                } else {
+                    func_80064F04(obj, &obj->points[i + 10], (s32) D_80015A24, 0x34);
+                    playHitCycle(&obj->points[i + 10], 2, 3);
+                    obj->health -= obj->locks[i].damage;
+                    if (i == 0) {
+                        obj->health -= obj->locks[0].damage * 4;
+                    } else if (i >= 19) {
+                        obj->health -= obj->locks[i].damage * 2;
+                    }
+                    setGauge(obj->health);
+                }
+            }
+        }
+        if (obj->health <= 0) {
+            obj->mode = 1;
+            obj->step = 0;
+            D_8009C064->unk1A0 = 1;
+            countKill();
+            D_8009C048.unk0 += 0x2710;
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        func_80125C5C(obj);
+        break;
+    case 1:
+        func_801261F4(obj);
+        break;
+    }
+    if (obj->soundTime > 0) {
+        if (--obj->soundTime <= 0) {
+            stopVoice(obj->sound);
+        }
+    }
+    if (obj->mode != 1 && !isBossNear(obj, D_8009C064, 0x20C000)) {
+        obj->mode = 1;
+        obj->step = 0;
+        obj->health = 0;
+    }
+    updateMotion(&obj->motion, 0x199);
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeBoss(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, obj->locks, D_801213E4, D_80121584, 52, 41, &obj->matrix);
+    if (obj->health > 0) {
+        for (i = 0; i < 10; i++) {
+            linkBox(&obj->glows[i]);
+        }
+        for (i = 0; i < 41; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80125324);
+#endif
 
 static __inline__ s32 isEven(u16 v) {
     return (v & 1) == 0;
