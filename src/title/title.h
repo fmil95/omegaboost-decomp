@@ -645,7 +645,6 @@ void func_801245F8(TitleBody_801245F8 *arg0);
 void func_80125490(void *arg0);
 void func_801265B0(TitleObj_801265B0 *arg0);
 void func_80126608(s32 *arg0, s32 arg1);
-void func_80126610();
 void func_80127368(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801273B8(s32 arg0);
 void func_8012745C(TitleBody_8012745C *arg0);
@@ -1045,5 +1044,6 @@ void func_80123D10(void *menu);
 void func_80125830(TitleReplayList *list);
 void func_80057378();
 void func_80122324(TitleRecordMenu *menu);
+void func_80126610(TitleStageMenu *menu);
 
 #endif /* TITLE_H */

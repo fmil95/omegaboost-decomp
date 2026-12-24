@@ -887,7 +887,97 @@ static __inline__ s32 isStageChosen(void) {
     return isChosen;
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80126610);
+static __inline__ void setMainStep(s32 step, s32 mode) {
+    MainTask *task = &D_800A7940;
+
+    task->unk14 = mode;
+    task->unk4 = step;
+}
+
+void func_80126610(TitleStageMenu *menu) {
+    switch (menu->state) {
+    case 0:
+        menu->state = 1;
+        menu->timer = 0xF;
+        func_8012EF88();
+    case 1:
+        if (isUpRepeated(0x1E, 4)) {
+            if (--menu->selected < 0) {
+                menu->selected = 3;
+            }
+            playSound(0, 0);
+        }
+        if (isDownRepeated(0x1E, 4)) {
+            if (++menu->selected >= 4) {
+                menu->selected = 0;
+            }
+            playSound(0, 0);
+        }
+        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+            switch (menu->selected) {
+            case 0:
+                if (isStageChosen()) {
+                    playSound(0, 1);
+                    menu->state++;
+                    menu->timer = 0xF;
+                    func_8012EFB4();
+                } else {
+                    playSound(0, 2);
+                }
+                break;
+            case 1:
+                if (!isStageChosen()) {
+                    playSound(0, 2);
+                    break;
+                }
+            case 2:
+                menu->state++;
+                playSound(0, 1);
+                menu->timer = 0xF;
+                func_8012EFB4();
+                break;
+            case 3:
+                menu->state++;
+                playSound(0, 1);
+                menu->timer = 0xF;
+                func_8012EFB4();
+                break;
+            }
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+            menu->state = 3;
+            menu->timer = 0xF;
+            func_8012EFB4();
+            playSound(0, 3);
+        }
+        break;
+    case 2:
+        if (--menu->timer < 0) {
+            switch (menu->selected) {
+            case 0:
+                setNextMode(0xA);
+                setMainStep(1, 7);
+                break;
+            case 1:
+                func_801318F8();
+                menu->state = 0;
+                break;
+            case 2:
+                func_80131874();
+                menu->state = 0;
+                break;
+            case 3:
+                func_8012EFE0(4);
+                break;
+            }
+        }
+        break;
+    case 3:
+        if (--menu->timer < 0) {
+            func_8012EFE0(1);
+        }
+        break;
+    }
+}
 
 static __inline__ s32 getStageIndex(void) {
     s32 stage = D_800A7C30.unk0;
