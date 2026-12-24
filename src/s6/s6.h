@@ -887,7 +887,6 @@ void func_800769C0();
 void func_80122378(void *arg0);
 extern u8 D_801208D4[];
 void func_8012331C(S6Obj_80122ED4_4 *arg0);
-void func_80123898(S6Obj_80122ED4_4 *arg0);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -1119,12 +1118,13 @@ typedef struct {
     /* 0xC0 */ s32 mode;
     /* 0xC4 */ s32 step;
     /* 0xC8 */ s32 timer;
-    /* 0xCC */ s32 unkCC;
+    /* 0xCC */ s32 shots; /* shots left while it is above 0, pause between bursts below 0 */
     /* 0xD0 */ Vec3 tail;
     /* 0xDC */ s32 isFast;
     /* 0xE0 */ u32 roll;
     /* 0xE4 */ S6Squad *squad;
 } S6Fighter; /* size 0xE8 */
 void func_80123F74(S6Fighter *obj);
+void func_80123898(S6Fighter *obj);
 
 #endif /* S6_H */

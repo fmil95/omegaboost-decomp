@@ -350,7 +350,96 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0) {
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012331C);
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80123898);
+static __inline__ void advanceAnim(S6Fighter *obj) {
+    s32 size = obj->anim.model->stride;
+
+    if (obj->anim.frame < obj->anim.end - size) {
+        obj->anim.frame += size;
+    }
+}
+
+/* turns a part of the way towards a direction */
+#define turnTo(obj, turn, angle, factor) \
+    { \
+        s32 k = factor; \
+    \
+        turn.x = angle.x - (obj)->spin.pos.x; \
+        turn.y = angle.y - (obj)->spin.pos.y; \
+        turn.z = angle.z - (obj)->spin.pos.z; \
+        turn.x = scaleFixed(turn.x, k); \
+        turn.y = scaleFixed(turn.y, k); \
+        turn.z = scaleFixed(turn.z, k); \
+        (obj)->spin.accel.x += turn.x; \
+        (obj)->spin.accel.y += turn.y; \
+        (obj)->spin.accel.z += turn.z; \
+    }
+
+static __inline__ s32 hasReached(S6Fighter *obj, s32 vertex) {
+    return obj->anim.frame >= obj->anim.start + vertex;
+}
+
+static __inline__ void shoot(S6Fighter *obj, Vec3 *pos, Vec3 *angle, Vec3 *push) {
+    func_8007897C(push, 0x355555, angle->x, angle->y);
+    func_80122598(obj, pos, push);
+    playSoundAtB(pos, 2, 0);
+}
+
+void func_80123898(S6Fighter *obj) {
+    Vec3 target;
+    Vec3 step;
+    Vec3 angle;
+    Vec3 push;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = obj->route->unk24;
+        obj->shots = -7;
+        obj->isFast = 0;
+        /* fallthrough */
+    case 1: {
+        S6Route *route = obj->route;
+        Obj7F4 *player = D_8009C064;
+
+        target.x = route->unk18.x + player->unk34;
+        target.y = route->unk18.y + player->unk38;
+        target.z = route->unk18.z + player->unk3C;
+        step.x = target.x - obj->motion.pos.x;
+        step.y = target.y - obj->motion.pos.y;
+        step.z = target.z - obj->motion.pos.z;
+        step.x *= 4;
+        step.y *= 4;
+        step.z *= 4;
+        obj->motion.accel.x += step.x;
+        obj->motion.accel.y += step.y;
+        obj->motion.accel.z += step.z;
+        func_80078A9C(&step, &obj->motion.pos, &player->unk34);
+        turnTo(obj, angle, step, 0x51);
+        if (--obj->timer < 0) {
+            obj->mode = 2;
+            obj->step = 0;
+        }
+        break;
+    }
+    }
+    advanceAnim(obj);
+    advanceAnim(obj);
+    if (obj->shots > 0 && hasReached(obj, 0x2D6)) {
+        if ((obj->timer & 7) == 0) {
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            shoot(obj, &obj->motion.pos, &angle, &push);
+        }
+        if (--obj->shots <= 0) {
+            obj->shots = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) - 0x1E;
+        }
+    } else {
+        if (++obj->shots > 0) {
+            obj->shots = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0x1E;
+        }
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 /* turns a part of the way towards the direction in which it leaves */
 #define turnToExit(obj, turn, factor) \
