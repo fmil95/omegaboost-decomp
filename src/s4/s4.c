@@ -3882,7 +3882,130 @@ RODATA("asm/s4/data", rodata_29E0);
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80136ED8);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80138DD8);
+static __inline__ void drawBody(S4Boss *obj) {
+    pushTranslateFar(&obj->motion.pos);
+    func_80028658(&obj->voice);
+    if (!isOutOfView(0x2000)) {
+        func_80077CE0(D_8009C010, &obj->matrix);
+        func_800512B4(D_8009C03C + 0xE5C8);
+    }
+    popMatrix();
+}
+
+#define drawThrust(pos, dir, size) \
+    { \
+        func_8005AFD8(pos, dir, size, 0x3AFFFFFF); \
+        func_8005AFD8(pos, dir, size * 2, 0x3A8080FF); \
+    }
+
+static __inline__ void drawHeadBeams(S4Head *head) {
+    SVec4 dir;
+
+    if (head->unk118 != 0) {
+        func_8007A030(&dir, 0x4000, head->unk11C.z, head->turn.z);
+        func_80058558(D_80122910, &head->lockPoints[0], &dir, 0x10000200);
+    }
+    if (head->unk144.z > 0) {
+        func_8005D88C(&head->unk94, 0x3A2080FF, 0x3A000000, head->unk144.z);
+    }
+}
+
+static __inline__ void drawTailFlames(S4Tail *tail) {
+    SVec4 dir;
+    s32 size;
+
+    if (tail->firing != 0) {
+        size = (getSine(tail->unk240) >> 2) + 0x1800;
+        getVectorBehind(&dir, size, tail->frame.spin.pos.x, tail->frame.spin.pos.y);
+        size = (getSine(tail->unk240) >> 5) + 0x800;
+        drawThrust(&tail->lockPoints[0], &dir, size)
+        drawThrust(&tail->lockPoints[3], &dir, size)
+    }
+}
+
+static __inline__ void drawCoreLights(S4BossCore *core) {
+    Vec3 spot;
+
+    if (core->unk68 != 0) {
+        applyMatrix(&spot, &D_80122900, &core->matrix);
+        func_8005D88C(&spot, 0x3A0000FF, 0x3A000000, 0x200);
+        applyMatrix(&spot, &D_80122908, &core->matrix);
+        func_8005D88C(&spot, 0x3A0000FF, 0x3A000000, 0x200);
+    }
+}
+
+#define drawArmLock(arm) \
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && (arm).lock.unk24 > 0) { \
+        func_80065B0C((arm).lock.pos, (arm).lock.pad34); \
+    }
+
+static __inline__ void drawTailLocks(S4Tail *tail) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        drawLock(&tail->locks[i]);
+    }
+}
+
+static __inline__ void drawHeadLocks(S4Head *head) {
+    s32 i;
+
+    for (i = 0; i < 1; i++) {
+        drawLock(&head->locks[i]);
+    }
+}
+
+void func_80138DD8(S4Boss *obj) {
+    S4Head *head;
+    S4Tail *tail;
+    S4BossCore *core;
+    Lock *lock;
+    s32 i;
+
+    if (obj->alive != 0) {
+        drawBody(obj);
+        func_801318F8((S4Obj_801318F8 *) &obj->arms[0]);
+        func_801318F8((S4Obj_801318F8 *) &obj->arms[1]);
+        head = &obj->head;
+        pushTranslateFar(&obj->head.frame.motion.pos);
+        if (!isOutOfView(0x2000)) {
+            func_80077CE0(D_8009C010, &head->frame.matrix);
+            func_800668F4(&head->anim);
+            func_800512B4(D_8009C03C + 0xE090);
+        }
+        popMatrix();
+        drawHeadBeams(head);
+        func_80131DD8(&obj->neck);
+        tail = &obj->tail;
+        pushTranslateFar(&obj->tail.frame.motion.pos);
+        if (!isOutOfView(0x2000)) {
+            func_80077CE0(D_8009C010, &tail->frame.matrix);
+            func_800512B4(D_8009C03C + 0xDD54);
+            func_800512B4(D_8009C03C + 0xDA18);
+        }
+        popMatrix();
+        drawTailFlames(tail);
+        core = &obj->core;
+        lock = &obj->coreLock;
+        if (obj->core.health > 0) {
+            pushTranslateFar(&obj->core.pos);
+            if (!isOutOfView(0x400)) {
+                func_80077CE0(D_8009C010, &core->matrix);
+                func_80068FEC(D_8009C03C + 0xE224);
+            }
+            popMatrix();
+            drawLock(lock);
+            drawCoreLights(core);
+        }
+        for (i = 0; i < 30; i++) {
+            drawLock(&obj->locks[i]);
+        }
+        drawTailLocks(&obj->tail);
+        drawArmLock(obj->arms[0])
+        drawArmLock(obj->arms[1])
+        drawHeadLocks(&obj->head);
+    }
+}
 
 void func_80139E88(s32 arg0) {
     func_8003B7D8(arg0 + 0x78);

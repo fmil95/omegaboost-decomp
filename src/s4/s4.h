@@ -974,5 +974,10 @@ extern SVec4 D_801225A8;
 s32 func_801320EC(void *arg0);
 void func_80132E30(S4Boss *obj);
 void func_80138DD8(S4Boss *obj);
+extern SVec4 D_80122900;
+extern SVec4 D_80122908;
+extern u8 D_80122910[];
+void func_8005AFD8(Vec3 *arg0, SVec4 *arg1, s32 arg2, s32 arg3);
+void func_800668F4();
 
 #endif /* S4_H */
