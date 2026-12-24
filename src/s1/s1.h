@@ -646,5 +646,6 @@ extern u8 D_80121BD0[];
 extern u8 D_80121BDC[];
 extern u8 D_80121BF4[];
 extern u8 D_80121C00[];
+void func_80129C68(S1Mothership *obj);
 
 #endif /* S1_H */

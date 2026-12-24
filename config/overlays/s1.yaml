@@ -58,6 +58,8 @@ segments:
       - { start: 0x17F0, type: rodata, name: rodata_17F0, linker_entry: False }
       - [0x18A0, .rodata, s1]
       - { start: 0x18B4, type: rodata, name: rodata_18B4, linker_entry: False }
+      - [0x1BBC, .rodata, s1]
+      - { start: 0x1BD0, type: rodata, name: rodata_1BD0, linker_entry: False }
       - [0x1C14, .rodata, s1]
       - { start: 0x1C28, type: rodata, name: rodata_1C28, linker_entry: False }
       - [0x2144, c, s1]

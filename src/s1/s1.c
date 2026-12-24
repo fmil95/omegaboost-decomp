@@ -1713,7 +1713,130 @@ void func_801297A0(void *arg0) {
     countSpawn();
 }
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80129C68);
+/* whether a point is less than range away from the player */
+static __inline__ s32 isPointNear(Vec3 *pos, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = pos->x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = pos->y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = pos->z - player->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ s32 randomSwing(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x51 + 0xFFD78BB2;
+}
+
+/* whether the player flies in front of the gun */
+static __inline__ s32 isInSight(S1Mothership *obj, Vec3 *probe) {
+    func_8007897C(probe, 0x3000, obj->spin.pos.x, obj->spin.pos.y);
+    probe->x += obj->points[2].x;
+    probe->y += obj->points[2].y;
+    probe->z += obj->points[2].z;
+    return isPointNear(probe, D_8009C064, 0x4000);
+}
+
+static __inline__ void swingArm(Motion *arm) {
+    arm->accel.x += randomSwing();
+}
+
+static __inline__ void addTurn(s32 *speed, s32 turn) {
+    *speed += turn;
+}
+
+void func_80129C68(S1Mothership *obj) {
+    Vec3 angle;
+    Vec3 probe;
+    Vec3 aim;
+    s32 i;
+
+    switch (obj->unk348) {
+    case 0:
+        obj->unk34C = 6;
+        obj->unk348++;
+        /* fallthrough */
+    case 1:
+        if (--obj->unk34C < 0) {
+            obj->unk120 = 1;
+            obj->unk34C = 0x1E;
+            obj->unk348++;
+            playSoundAt(&obj->motion.pos, 1, 1);
+        }
+        break;
+    case 2:
+        obj->unk124 += 0xE38E;
+        if (--obj->unk34C < 0) {
+            obj->unk350 = 0;
+            obj->unk348++;
+            obj->unk34C = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x3C;
+        }
+        break;
+    case 3:
+        obj->unk124 += 0x38E38;
+        if (--obj->unk350 < 0) {
+            if (D_800A7C34 != 0 && isInSight(obj, &probe)) {
+                func_80078A9C(&angle, &obj->points[2], &D_8009C064->unk34);
+            } else {
+                angle.x = obj->spin.pos.x;
+                angle.y = obj->spin.pos.y;
+                angle.z = obj->spin.pos.z;
+            }
+            func_80127FC8(obj, &obj->points[2], &angle);
+            playSoundAtB(&obj->motion.pos, 2, 2);
+            obj->unk350 = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0xF;
+        }
+        if (--obj->unk34C < 0) {
+            obj->unk120 = 0;
+            obj->unk348++;
+            obj->unk34C = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x3C;
+            playSoundAt(&obj->motion.pos, 1, 2);
+        }
+        break;
+    case 4:
+        if (--obj->unk34C < 0) {
+            obj->unk348 = 0;
+        }
+        break;
+    }
+    func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+    if (obj->unk120 == 0) {
+        obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0xA3);
+        obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0xA3);
+        obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x28);
+    } else {
+        obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x28);
+        obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x28);
+        obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x28);
+    }
+    if (obj->unk120 != 0) {
+        obj->armSpins[0].accel.x += getTurn(obj->spin.pos.x + 0xD5555556, obj->armSpins[0].pos.x, 4);
+        obj->armSpins[1].accel.x += getTurn(obj->spin.pos.x + 0xAAAAAAAB, obj->armSpins[1].pos.x, 4);
+    } else {
+        for (i = 0; i < 2; i++) {
+            if (((nextRandom() >> 0x10) & 7) == 0) {
+                swingArm(&obj->armSpins[i]);
+            }
+        }
+    }
+    addTurn(&obj->armSpins[0].accel.x, getTurn(obj->spin.pos.x + 0xC0000000, obj->armSpins[0].pos.x, 4));
+    addTurn(&obj->armSpins[1].accel.x, getTurn(obj->spin.pos.x + 0xC0000000, obj->armSpins[1].pos.x, 4));
+    if (D_800A7C34 == 0) {
+        obj->armSpins[0].accel.z += 0x26D60;
+        obj->armSpins[1].accel.z += 0x205D0;
+    } else {
+        obj->armSpins[0].accel.z += 0x4DAC1;
+        obj->armSpins[1].accel.z += 0x40BA1;
+    }
+    updateSpin(&obj->spin, 0x666);
+}
+
+RODATA("asm/s1/data", rodata_1BD0);
 
 static __inline__ void unlockMothership(S1Mothership *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
