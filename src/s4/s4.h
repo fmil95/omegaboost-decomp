@@ -876,5 +876,14 @@ typedef struct {
 void func_80125278(S4Bomb *obj);
 void func_8012E654(S4Diver *obj);
 void func_8012E654(S4Diver *obj);
+typedef struct {
+    /* 0x000 */ Vec3 *anchor;
+    /* 0x004 */ Motion nodes[16];
+    /* 0x244 */ Glow glows[16];
+    /* 0x404 */ u8 pad404[0x18];
+    /* 0x41C */ s32 active;
+} S4Whip;
+void func_8012718C(S4Whip *obj);
+void func_8012718C(S4Whip *obj);
 
 #endif /* S4_H */

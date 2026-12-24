@@ -1046,7 +1046,73 @@ void func_801270A0(S4Trail *trail, Vec3 *pos) {
     trail->strip.unk18 = 0;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 29 instructions are in another order or use other registers */
+static __inline__ void scaleLead(Vec3 *v, s32 k) {
+    v->x = v->x * k;
+    v->y = v->y * k;
+    v->z = v->z * k;
+}
+
+static __inline__ void pullNode(Motion *other, Motion *node) {
+    Vec3 pull;
+
+    pull.x = other->pos.x - node->pos.x;
+    pull.y = other->pos.y - node->pos.y;
+    pull.z = other->pos.z - node->pos.z;
+    scaleLead(&pull, 0x199);
+    node->accel.x += pull.x;
+    node->accel.y += pull.y;
+    node->accel.z += pull.z;
+}
+
+static __inline__ void moveNode(Motion *node) {
+    updateMotion(node, 0x147);
+}
+
+static __inline__ void linkGlow(Glow *box) {
+    Obj20 *list;
+
+    box->unk1 = 0;
+    if (!(box->unk2 & 2)) {
+        list = &D_800A7EF8;
+        box->unkC = list->unkC;
+        list->unkC = (s32) box;
+    }
+}
+
+void func_8012718C(S4Whip *obj) {
+    s32 i;
+    Vec3 *anchor;
+
+    anchor = obj->anchor;
+    obj->nodes[15].accel.x = 0;
+    obj->nodes[15].accel.y = 0;
+    obj->nodes[15].accel.z = 0;
+    obj->nodes[15].speed.x = 0;
+    obj->nodes[15].speed.y = 0;
+    obj->nodes[15].speed.z = 0;
+    obj->nodes[15].pos.x = anchor->x;
+    obj->nodes[15].pos.y = anchor->y;
+    obj->nodes[15].pos.z = anchor->z;
+    for (i = 14; i >= 0; i--) {
+        pullNode(&obj->nodes[i + 1], &obj->nodes[i]);
+    }
+    for (i = 14; i > 0; i--) {
+        pullNode(&obj->nodes[i - 1], &obj->nodes[i]);
+    }
+    for (i = 15; i >= 0; i--) {
+        moveNode(&obj->nodes[i]);
+    }
+    if (obj->active != 0) {
+        for (i = 15; i >= 0; i--) {
+            linkGlow(&obj->glows[i]);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012718C);
+#endif
 
 void func_801275AC(s32 arg0) {
     s32 temp_s0;
