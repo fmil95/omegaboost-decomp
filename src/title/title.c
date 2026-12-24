@@ -1322,7 +1322,126 @@ void func_80127704(TitleObj_801275D0 *page) {
     }
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80128064);
+/* gives a button to the action that is chosen for it */
+static __inline__ void assignButton(TitleBody_8012745C_Item *button) {
+    D_800A7E20.unk38 &= ~button->value;
+    D_800A7E20.unk3C &= ~button->value;
+    D_800A7E20.unk40 &= ~button->value;
+    D_800A7E20.unk44 &= ~button->value;
+    D_800A7E20.unk48 &= ~button->value;
+    D_800A7E20.unk4C &= ~button->value;
+    switch (button->id) {
+    case 0:
+        D_800A7E20.unk38 |= button->value;
+        break;
+    case 1:
+        D_800A7E20.unk3C |= button->value;
+        break;
+    case 2:
+        D_800A7E20.unk40 |= button->value;
+        break;
+    case 3:
+        D_800A7E20.unk44 |= button->value;
+        break;
+    case 4:
+        D_800A7E20.unk48 |= button->value;
+        break;
+    case 5:
+        D_800A7E20.unk4C |= button->value;
+        break;
+    case 6:
+        break;
+    }
+}
+
+static __inline__ void previousAction(TitleBody_8012745C_Item *button) {
+    if (--button->id < 0) {
+        button->id = 6;
+    }
+    assignButton(button);
+}
+
+static __inline__ void nextAction(TitleBody_8012745C_Item *button) {
+    if (++button->id >= 7) {
+        button->id = 0;
+    }
+    assignButton(button);
+}
+
+static __inline__ void resetButtons(void) {
+    D_800A7E20.unk38 = 0xC0;
+    D_800A7E20.unk3C = 0x30;
+    D_800A7E20.unk40 = 4;
+    D_800A7E20.unk44 = 8;
+    D_800A7E20.unk48 = 1;
+    D_800A7E20.unk4C = 2;
+}
+
+static __inline__ void setAction(TitleBody_8012745C_Item *button, s32 action) {
+    button->id = action;
+}
+
+void func_80128064(TitleBody_8012745C *page) {
+    s32 i;
+
+    switch (page->unk8) {
+    case 0:
+        page->unk8 = 1;
+        page->unkC = 0;
+        page->unk0 = 0;
+    case 1:
+        if (isUpRepeated(0x1E, 4)) {
+            playSound(0, 0);
+            if (--page->unk0 < 0) {
+                page->unk0 = 8;
+            }
+        }
+        if (isDownRepeated(0x1E, 4)) {
+            playSound(0, 0);
+            if (++page->unk0 >= 9) {
+                page->unk0 = 0;
+            }
+        }
+        if (isLeftRepeated(0x1E, 4)) {
+            if (page->unk0 != 8) {
+                playSound(0, 1);
+                previousAction(&page->unk30[page->unk0]);
+            }
+        }
+        if (isRightRepeated(0x1E, 4)) {
+            if (page->unk0 != 8) {
+                playSound(0, 1);
+                nextAction(&page->unk30[page->unk0]);
+            }
+        }
+        if (page->unk0 == 8) {
+            if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+                playSound(0, 1);
+                resetButtons();
+                for (i = 0; i < 8; i++) {
+                    setAction(&page->unk30[i], func_801273B8(i));
+                }
+            }
+        }
+        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+            playSound(0, 1);
+            page->unk8++;
+            page->unkC = 0;
+        }
+        break;
+    case 2:
+        if (--page->unkC < 0) {
+            func_8012EF88();
+            page->unk4 = 1;
+            page->unk8 = 0;
+            page->unk0 = 3;
+        }
+        break;
+    }
+}
+
+RODATA("asm/title/data", rodata_BC4);
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_80128D90);
 

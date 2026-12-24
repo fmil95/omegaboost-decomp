@@ -656,7 +656,6 @@ void func_80127368(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801273B8(s32 arg0);
 void func_8012745C(TitleBody_8012745C *arg0);
 void func_801275D0(TitleObj_801275D0 *arg0);
-void func_80128064(void *arg0);
 void func_80128D90();
 void func_80129D04(TitleBody_80129D04 *arg0);
 void func_80129DEC();
@@ -1067,5 +1066,6 @@ typedef struct {
     /* 0xB0 */ s32 cursor;
 } NameEntry;
 s32 func_801327F8(NameEntry *entry);
+void func_80128064(TitleBody_8012745C *page);
 
 #endif /* TITLE_H */
