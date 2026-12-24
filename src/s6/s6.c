@@ -2208,7 +2208,148 @@ void func_8012C678(S6Obj_8012C678 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
     arg0->unk2A = (u8) (arg0->unk2A | 1);
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012C7B4);
+static __inline__ void unlockPod(S6Pod *obj) {
+    s32 damage = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= damage;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+static __inline__ void linkPodGlow(S6Pod *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkPodLock(S6Pod *obj) {
+    Lock *lock = &obj->lock;
+    s32 time;
+
+    obj->lock.unk1 = 0;
+    if (!(obj->lock.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->lock.unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+            ((Obj18 *) list->unk4)->unk14 -= obj->lock.unk24;
+            obj->lock.unk24 = 0;
+            obj->lock.unk2C = 0;
+        }
+        time = lock->unk2C;
+        if (time > 0) {
+            lock->unk2C = time - 1;
+        }
+    }
+}
+
+static __inline__ s32 isPodNear(S6Pod *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = player->unk34 - obj->pos.x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = player->unk38 - obj->pos.y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = player->unk3C - obj->pos.z;
+    return abs(d) <= range;
+}
+
+static __inline__ s32 getFireTime(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0xF;
+}
+
+static __inline__ void explodePod(S6Pod *obj) {
+    Vec3 *pos = &obj->pos;
+
+    func_80064F04((s32) obj->lock.owner, pos, (s32) D_80015A24, 0x34);
+    playSoundCycleB(pos, 2, 3);
+}
+
+void func_8012C7B4(S6Pod *obj, s32 canFire) {
+    Vec3 spot;
+    Vec3 *pos;
+
+    if (obj->health > 0) {
+        if ((u8) obj->glow.unk1 == 2 && obj->shielded == 0) {
+            func_800735E0(obj->lock.owner, obj->glow.unk8, (s32) D_80017058);
+            playSoundCycleB(&obj->pos, 1, 4);
+            obj->health -= obj->glow.unk6;
+        }
+        if ((u8) obj->lock.unk1 != 0) {
+            if (obj->shielded != 0) {
+                func_8005E2D8(obj->lock.owner, &obj->pos, D_80121390, 3);
+            } else {
+                explodePod(obj);
+                obj->health -= obj->lock.damage;
+            }
+        }
+        if (obj->health <= 0) {
+            pos = &obj->pos;
+            unlockPod(obj);
+            func_80064F04((s32) obj->lock.owner, pos, (s32) D_8001567C, 0x1A);
+            func_8005C0A4(obj->lock.owner, pos, D_801213C0);
+        }
+    } else {
+        if (obj->alive == 0) {
+            return;
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            spot.x = (nextRandom() >> 0x16) - 0x200;
+            spot.y = (nextRandom() >> 0x16) - 0x200;
+            spot.z = (nextRandom() >> 0x16) - 0x200;
+            spot.x += obj->pos.x;
+            spot.y += obj->pos.y;
+            spot.z += obj->pos.z;
+            func_80064F04((s32) obj->lock.owner, &spot, (s32) D_8001567C, 0x1A);
+        }
+    }
+    if (obj->alive != 0 && obj->health > 0) {
+        switch (obj->state) {
+        case 0:
+            if (isPodNear(obj, D_8009C064, 0x6000) && canFire != 0 && obj->lock.unk18 < -0x423 && obj->shielded == 0) {
+                obj->firing = 1;
+                obj->state++;
+                obj->timer = getFireTime();
+            }
+            break;
+        case 1:
+            if ((obj->timer & 7) == 0) {
+                playSoundAtB(&obj->pos, 2, 2);
+                applyMatrix(&spot, &D_80121410[obj->index], &obj->matrix);
+                func_8012C390(obj->lock.owner, &spot, (s32) &obj->matrix);
+            }
+            if (--obj->timer < 0) {
+                obj->firing = 0;
+                obj->state++;
+                obj->timer = getFireTime();
+            }
+            break;
+        case 2:
+            if (--obj->timer < 0) {
+                obj->state = 0;
+                obj->timer = 0;
+            }
+            break;
+        }
+        linkPodGlow(obj);
+        linkPodLock(obj);
+    }
+}
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012CE90);
 
@@ -2228,7 +2369,7 @@ void func_8012D53C(S6Obj_8012D53C *arg0) {
         }
         temp_v1_4 = arg0->unkC8;
         if ((temp_v1_4 != 5) && (arg0->unkBC != 0)) {
-            applyMatrix(&sp10, (temp_v1_4 * 8) + D_80121410, (u8 *) arg0 + 0x98);
+            applyMatrix(&sp10, &D_80121410[temp_v1_4], (u8 *) arg0 + 0x98);
             func_8005D88C(&sp10, 0x3A0040FF, 0x3A000000, 0x200);
         }
     }

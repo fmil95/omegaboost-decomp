@@ -771,7 +771,6 @@ extern u8 D_8012105C[];
 extern u8 D_80121064[];
 extern u8 D_8012106C[];
 extern u8 D_80121074[];
-extern u8 D_80121410[];
 extern S6Row D_801215D4[];
 extern S6Row D_801216A4[];
 extern S6Row D_80121740[];
@@ -1025,5 +1024,24 @@ extern u8 D_80120C50[];
 void func_8013271C(S6Wreck *obj);
 extern u8 D_801212F0[];
 extern u8 D_80014E04[];
+typedef struct {
+    /* 0x00 */ s32 models[3];
+    /* 0x0C */ Glow glow;
+    /* 0x28 */ Lock lock;
+    /* 0x68 */ Vec3 pos;
+    /* 0x74 */ u8 pad74[0x24];
+    /* 0x98 */ Matrix matrix;
+    /* 0xB8 */ s32 health;
+    /* 0xBC */ s32 firing;
+    /* 0xC0 */ s32 state;
+    /* 0xC4 */ s32 timer;
+    /* 0xC8 */ s32 index;
+    /* 0xCC */ s32 shielded;
+    /* 0xD0 */ s32 alive;
+} S6Pod; /* size 0xD4 */
+void func_8012C7B4(S6Pod *obj, s32 canFire);
+extern u8 D_80121390[];
+extern SVec4 D_80121410[];
+void func_8005E2D8();
 
 #endif /* S6_H */
