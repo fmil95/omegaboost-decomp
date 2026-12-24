@@ -14,7 +14,9 @@ typedef struct {
 } U7Port; /* size 0x48 */
 
 typedef struct {
-    u8 pad0[0x34];
+    u8 pad0[0x1C];
+    Vec3 accel;
+    Vec3 speed;
     s32 unk34;
     s32 unk38;
     s32 unk3C;
@@ -945,10 +947,11 @@ void func_80126308(U7Pilot *obj);
 void func_801224F4(U7Missile *obj);
 extern u8 D_80016174[];
 typedef struct {
-    /* 0x00 */ s32 health;
+    /* 0x00 */ s32 step;
     /* 0x04 */ s32 timer;
     /* 0x08 */ s32 unk8;
-    /* 0x0C */ u8 padC[8];
+    /* 0x0C */ s32 dashShift;
+    /* 0x10 */ u8 pad10[4];
     /* 0x14 */ Trail main;
     /* 0x28 */ s32 length;
     /* 0x2C */ Trail trails[5];
@@ -1113,5 +1116,9 @@ extern Vec3 D_801217E0;
 extern s32 D_800A7EF4;
 void func_80079C58();
 void func_80125838(U7Boost *obj);
+void func_8012C8BC(U7Beams *obj);
+extern u8 D_80121AA0[];
+extern u8 D_80121AAC[];
+void func_80026EC8();
 
 #endif /* U7_H */

@@ -2219,7 +2219,7 @@ void func_8012C620(U7Beams *obj) {
 
     obj->timer = 0x3C;
     obj->unk8 = 0x2710;
-    obj->health = 0;
+    obj->step = 0;
     boss = func_80123B80();
     obj->main.style = (s32 *) &D_80121A68;
     obj->main.count = 10;
@@ -2257,7 +2257,148 @@ void func_8012C620(U7Beams *obj) {
     setFocus((Vec3 *) &func_80123B80()->unk34);
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_8012C8BC);
+static __inline__ s32 randomBend(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x16C + 0x16C16C1;
+}
+
+static __inline__ void getStep(Vec3 *step, s32 length, Vec3 *angle) {
+    func_8007897C(step, length, angle->x, angle->y);
+}
+
+static __inline__ void shootTrail(Trail *trail, U7Boss *boss, Vec3 *step) {
+    s32 i;
+    Vec3 *first = trail->points;
+
+    first->x = boss->unk34;
+    first->y = boss->unk38;
+    first->z = boss->unk3C;
+    for (i = 1; i < (trail->count << trail->shift); i++) {
+        Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
+
+        p->x = p[-1].x + step->x;
+        p->y = p[-1].y + step->y;
+        p->z = p[-1].z + step->z;
+    }
+}
+
+static __inline__ void addSpeed(U7Boss *boss) {
+    boss->unk34 += boss->speed.x >> 12;
+    boss->unk38 += boss->speed.y >> 12;
+    boss->unk3C += boss->speed.z >> 12;
+}
+
+static __inline__ void moveBoss(U7Boss *boss) {
+    boss->speed.x += boss->accel.x;
+    boss->speed.y += boss->accel.y;
+    boss->speed.z += boss->accel.z;
+    boss->unk34 += boss->speed.x >> 12;
+    boss->unk38 += boss->speed.y >> 12;
+    boss->unk3C += boss->speed.z >> 12;
+}
+
+static __inline__ void setSpeed(U7Boss *boss, Vec3 *speed) {
+    boss->speed.x = speed->x;
+    boss->speed.y = speed->y;
+    boss->speed.z = speed->z;
+}
+
+/* bounces off the ground */
+static __inline__ void bounce(U7Boss *boss) {
+    if (boss->speed.y < 0) {
+        boss->unk38 -= boss->speed.y >> 12;
+        boss->speed.y = -boss->speed.y;
+    }
+}
+
+static __inline__ s32 getPull(s32 target, s32 pos, s32 speed, s32 shift) {
+    s32 way = target - pos;
+
+    return ((way << 12) >> (shift * 2 - 1)) - (speed >> (shift - 1));
+}
+
+static __inline__ void aimDash(U7Boss *boss, Obj7F4 *player, s32 shift) {
+    boss->accel.x = getPull(player->unk34, boss->unk34, boss->speed.x, shift);
+    boss->accel.y = getPull(player->unk38, boss->unk38, boss->speed.y, shift);
+    boss->accel.z = getPull(player->unk3C, boss->unk3C, boss->speed.z, shift);
+}
+
+static __inline__ void followBoss(U7Beams *obj, U7Boss *boss) {
+    Trail *trail = &obj->main;
+    Vec3 *point;
+
+    if (--obj->main.index < 0) {
+        obj->main.index = (obj->main.count << obj->main.shift) - 1;
+    }
+    point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
+    point->x = boss->unk34;
+    point->y = boss->unk38;
+    point->z = boss->unk3C;
+}
+
+void func_8012C8BC(U7Beams *obj) {
+    Vec3 step;
+    Vec3 dir;
+    Vec3 angle;
+    s32 i;
+
+    if (D_8009C064->unk72C == 0) {
+        func_8012CFA4((U7Obj_8012CFA4 *) obj);
+        return;
+    }
+    switch (obj->step) {
+    case 0:
+        for (i = 0; i < 5; i++) {
+            getStep(&step, 0x200, &obj->angles[i]);
+            shootTrail(&obj->trails[i], func_80123B80(), &step);
+            obj->angles[i].x += randomBend();
+            obj->angles[i].y += randomBend();
+        }
+        obj->length += 0x22;
+        if (obj->timer >= 0x10) {
+            func_80026EC8(func_80123B80(), D_80121AA0, &func_80123B80()->unk34);
+        }
+        if (--obj->timer < 0) {
+            if (D_8009C030->unk48 == 0 && D_8009C030->unk50 == 0) {
+                func_80123B80()->speed.y += 0x10AAAAA;
+            }
+            obj->unkD0 = 0;
+            obj->length = 0x30;
+            obj->step++;
+        }
+        break;
+    case 1:
+        obj->timer = 0x10;
+        obj->step++;
+        obj->dashShift = 4;
+        addSpeed(func_80123B80());
+        break;
+    case 2:
+        if (obj->timer == 1 << obj->dashShift) {
+            aimDash(func_80123B80(), D_8009C064, obj->dashShift);
+            obj->dashShift--;
+        }
+        if (--obj->timer == 0) {
+            func_80078CBC(&angle, &func_80123B80()->speed);
+            angle.x += 0x10000000;
+            func_8007897C(&dir, 0x6AAAAA, angle.x, angle.y);
+            setSpeed(func_80123B80(), &dir);
+            obj->step = 1;
+        }
+        moveBoss(func_80123B80());
+        if (D_8009C030->unk40 != 0 && func_80123B80()->unk38 < 0x400) {
+            bounce(func_80123B80());
+            obj->dashShift++;
+            obj->timer = 1 << obj->dashShift;
+            aimDash(func_80123B80(), D_8009C064, obj->dashShift);
+        }
+        func_80073CB0(func_80123B80(), &func_80123B80()->unk34, D_80121AAC);
+        break;
+    case 100:
+        func_8012CFA4((U7Obj_8012CFA4 *) obj);
+        return;
+    }
+    followBoss(obj, func_80123B80());
+}
 
 void func_8012CFA4(U7Obj_8012CFA4 *arg0) {
     Obj14 *ptr = &D_800A7DC0;
