@@ -713,11 +713,11 @@ typedef struct {
     /* 0x078 */ Vec3 lockPos[4];
     /* 0x0A8 */ Glow glow;
     /* 0x0C4 */ S8LockOn locks[4];
-    /* 0x1C4 */ s32 unk1C4[4];
+    /* 0x1C4 */ s32 node[4];
     /* 0x1D4 */ s32 health;
     /* 0x1D8 */ s32 unk1D8;
-    /* 0x1DC */ s32 unk1DC;
-    /* 0x1E0 */ s32 unk1E0;
+    /* 0x1DC */ s32 step;
+    /* 0x1E0 */ s32 timer;
     /* 0x1E4 */ s32 unk1E4;
     /* 0x1E8 */ s32 unk1E8;
     /* 0x1EC */ s32 unk1EC;
@@ -905,5 +905,7 @@ typedef struct {
 } S8Arc;
 extern u8 D_80120C08[];
 void func_801277A4(S8Arc *obj, Vec3 *from, MATRIX *matrix);
+void func_8013260C(S8Carrier *obj);
+extern u8 D_80122930[];
 
 #endif /* S8_H */

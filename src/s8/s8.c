@@ -1640,12 +1640,12 @@ static __inline__ void setLockOn(S8LockOn *lock, Vec3 *pos, s32 size, s32 on, vo
 }
 
 static __inline__ void initDamage(S8Carrier *obj, Vec3 *pos, Vec3 *rot, s32 health) {
-    func_8003B7A8(obj->unk1C4, pos, 0x2000);
+    func_8003B7A8(obj->node, pos, 0x2000);
     obj->health = health;
     obj->unk1E8 = 1;
     obj->unk1D8 = 0;
-    obj->unk1DC = 0;
-    obj->unk1E0 = 0;
+    obj->step = 0;
+    obj->timer = 0;
     obj->unk1E4 = 0;
     obj->unk1EC = 0;
     obj->unk1F0 = 0;
@@ -1816,7 +1816,54 @@ void func_8013250C(S8Obj_8013250C *arg0) {
 
 
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8013260C);
+void func_8013260C(S8Carrier *obj) {
+    Vec3 push;
+    s32 i;
+    Vec3 spot;
+    Vec3 *pos;
+
+    func_8007897C(&push, 0x2D82, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += push.x;
+    obj->motion.accel.y += push.y;
+    obj->motion.accel.z += push.z;
+    switch (obj->step) {
+    case 0:
+        func_8003B7D8(obj->node);
+        obj->timer = 0x5A;
+        obj->step++;
+    case 1:
+        obj->spin.accel.x += 0x40BA1;
+        if (randomSide()) {
+            spot.x = (nextRandom() >> 0x13) - 0x1000;
+            spot.y = (nextRandom() >> 0x13) - 0x1000;
+            spot.z = (nextRandom() >> 0x13) - 0x1000;
+            spot.x += obj->motion.pos.x;
+            spot.y += obj->motion.pos.y;
+            spot.z += obj->motion.pos.z;
+            func_80064F04((s32) obj, &spot, (s32) D_8001567C, 0x1A);
+            if (randomSide()) {
+                playSoundCycleB(&spot, 2, 3);
+            }
+            obj->spin.accel.z += 0x143A27;
+        }
+        if (--obj->timer < 0) {
+            for (i = 0; i < 3; i++) {
+                if (obj->turrets[i] != 0) {
+                    func_8013592C(obj->turrets[i]);
+                    obj->turrets[i] = 0;
+                }
+            }
+            obj->step++;
+        }
+        break;
+    case 2:
+        playSoundAtB(&obj->motion.pos, 1, 0xB);
+        func_8005E340(obj, &obj->motion.pos, D_80122930);
+        func_800733D0(obj, &obj->motion.pos, D_80016FD0);
+        TASK(obj)->update = 0;
+        break;
+    }
+}
 
 void func_801329A8(S8Body_801329A8 *arg0) {
     SVec4 sp10;
