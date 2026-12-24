@@ -270,11 +270,28 @@ void func_801259B0(Bri1StageInfo *obj);
 void func_8012560C(Bri1StageInfo *obj);
 s32 func_8008BBF4();
 void func_80120F24(Bri1Obj_80120F24 *obj);
-void func_80121F54(Vec3 *pos, s32 color, s32 rim, s32 size);
 void func_8003721C();
 void func_800674D0();
 void func_80123BFC(Bri1Obj_80122A44 *obj);
 extern Image D_80120158;
 void func_8012134C(Bri1Obj_80120F24 *obj);
+/* the scratchpad while a disc of light is drawn */
+typedef struct {
+    /* 0x00 */ DVECTOR points[4]; /* two on the rim, the centre and one more on the rim */
+    /* 0x10 */ s32 depth;
+    /* 0x14 */ u32 angle;
+    /* 0x18 */ s32 sine;
+    /* 0x1C */ s32 cosine;
+    /* 0x20 */ u32 color;
+    /* 0x24 */ u32 rimColor;
+    /* 0x28 */ s32 radius;
+} DiscScratch;
+#define DISC_SCRATCH ((DiscScratch *) 0x1F800000)
+#define DISC_MATRIX ((Matrix *) 0x1F800320)
+#define DISC_REL_X (((Vec3 *) 0x1F800360)->x)
+#define DISC_REL_Y (((Vec3 *) 0x1F800364)->x)
+#define DISC_REL_Z (((Vec3 *) 0x1F800368)->x)
+void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius);
+void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius);
 
 #endif /* BRI1_H */
