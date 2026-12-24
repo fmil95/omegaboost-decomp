@@ -2194,7 +2194,71 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80131FA4);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8013271C);
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80132D4C);
+static __inline__ s32 randomSide(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        D_8010A100.unk8[port] = time;
+        D_8010A100.active[port] = strength;
+    }
+}
+
+static __inline__ Vec3 *asPoint(Vec3 *point) {
+    return point;
+}
+
+void func_80132D4C(S6Wreck *obj) {
+    switch (obj->state) {
+    case 0:
+        obj->state = 1;
+        obj->timer = 3;
+    case 1:
+        if (--obj->timer < 0) {
+            obj->timer = 6;
+            obj->index = 0;
+            obj->state++;
+            D_800A7DC0.unk8 = (s32) obj->view;
+            D_800A7DC0.unkC = 0;
+            vibrate(1, 0x80, 0x3C);
+        }
+        break;
+    case 2:
+        if (randomSide()) {
+            Vec3 p;
+            Vec3 *pos = &p;
+            Vec3 *point;
+
+            p.x = ((nextRandom() >> 0x10) * 3 >> 5) - 0xC00;
+            p.y = ((nextRandom() >> 0x10) * 3 >> 5) - 0xC00;
+            p.z = ((nextRandom() >> 0x10) * 3 >> 5) - 0xC00;
+            point = asPoint(&obj->points[obj->index]);
+            p.x += point->x;
+            p.y += point->y;
+            p.z += point->z;
+            func_8005E250(obj, pos, D_80121340, 5);
+            func_8005C0A4(obj, pos, D_801213C0);
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                if (randomSide()) {
+                    playSound(1, 4);
+                } else {
+                    playSound(1, 5);
+                }
+            }
+        }
+        if (--obj->timer < 0) {
+            if (++obj->index >= 5) {
+                D_800A7DC0.unk8 = 0;
+                D_800A7DC0.unkC = 0;
+                TASK(obj)->update = 0;
+            } else {
+                obj->timer = 6;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80133078);
 

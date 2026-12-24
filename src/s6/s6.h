@@ -1012,5 +1012,18 @@ typedef struct {
 extern u8 D_80120E1C[];
 void func_8012A310(Drone *obj);
 void func_8012751C(S6Sentry *obj);
+typedef struct {
+    /* 0x000 */ u8 pad0[0x54];
+    /* 0x054 */ Vec3 points[5];
+    /* 0x090 */ u8 pad90[0x6BC];
+    /* 0x74C */ u8 view[0x8C];
+    /* 0x7D8 */ s32 state;
+    /* 0x7DC */ s32 timer;
+    /* 0x7E0 */ s32 index;
+} S6Wreck;
+extern u8 D_80121340[];
+extern u8 D_801213C0[];
+void func_80132D4C(S6Wreck *obj);
+void func_8005E250();
 
 #endif /* S6_H */
