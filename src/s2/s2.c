@@ -225,10 +225,71 @@ void func_801278D4(S2Boss *obj) {
     updateSpin(&obj->spin, 0x28);
 }
 
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_80127F40);
+static __inline__ void drawLock(Lock *lock) {
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && lock->unk24 > 0) {
+        func_80065B0C(lock->pos, &lock->pad34);
+    }
+}
+
+static __inline__ void drawGun(S2Gun *gun) {
+    if (gun->isActive == 0) {
+        return;
+    }
+    pushTranslateFar(&gun->motion.pos);
+    if (!isOutOfView(0x2000)) {
+        rotateMatrix(&gun->spin.pos);
+        func_80068FEC(gun->model);
+    }
+    popMatrix();
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && gun->lock.unk24 > 0) {
+        func_80065B0C(gun->lock.pos, &gun->lock.pad34);
+    }
+}
+
+static __inline__ s32 isGunAlive(s32 gun) {
+    S2Boss *boss = D_80132CF8;
+
+    if (gun < 0) {
+        return 1;
+    }
+    return boss->guns[gun].health > 0;
+}
+
+static __inline__ void drawEngine(S2Engine *flame, Vec3 *pos) {
+    if (isGunAlive(flame->gun) && flame->size > 0x800) {
+        func_8005D88C(pos, flame->color, 0x3A000000, 0x200);
+    }
+}
+
+void func_80127F40(S2Boss *obj) {
+    s32 i;
+
+    pushTranslateFar(&obj->motion.pos);
+    if (isOutOfView(0x5000)) {
+        popMatrix();
+        return;
+    }
+    func_80077CE0(D_8009C010, &obj->matrix);
+    func_80066718(obj->anim);
+    popMatrix();
+    for (i = 0; i < 20; i++) {
+        drawGun(&obj->guns[i]);
+    }
+    for (i = 0; i < 4; i++) {
+        func_80124678((S2Obj_80124678 *) obj->turrets[i]);
+    }
+    if (obj->unk1694 == 0) {
+        for (i = 0; i < 5; i++) {
+            drawLock(&obj->locks[i]);
+        }
+        for (i = 0; i < 18; i++) {
+            drawEngine(&obj->flames[i], &obj->engines[i]);
+        }
+    }
+}
 
 s32 func_80128734(void) {
-    return D_80132CF8->unk1690 > 0;
+    return D_80132CF8->health > 0;
 }
 
 void func_8012874C(void *arg0, Vec3 *arg1, Vec3 *arg2) {

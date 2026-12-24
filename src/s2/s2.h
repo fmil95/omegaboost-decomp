@@ -215,11 +215,6 @@ typedef struct {
     /* 0xF4 */ void *unkF4;
 } S2Obj_8012F4BC_3; /* size 0xF8? */
 
-typedef struct {
-    /* 0x00 */ u8 pad0[0x1690];
-    /* 0x1690 */ s32 unk1690;
-} S2Obj_80132CF8; /* size 0x1694? */
-
 extern s32 D_801206C8;
 extern u8 D_8012159C[];
 extern u8 D_801215A8[];
@@ -236,7 +231,6 @@ extern u8 D_801233C0[];
 extern u8 D_801233CC[];
 extern u8 D_801233F0[];
 extern s32 D_80132CF4;
-extern S2Obj_80132CF8 *D_80132CF8;
 
 void func_80123640(void);
 void func_801236A0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);
@@ -294,20 +288,54 @@ typedef struct {
     /* 0x34 */ u8 pad34[0x30];
     /* 0x64 */ Glow glow;
 } S2Glowing;
+/* a gun of the boss */
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x10];
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ void *model;
+    /* 0x4C */ u8 pad4C[0x1C];
+    /* 0x68 */ Lock lock;
+    /* 0xA8 */ s32 isActive;
+    /* 0xAC */ s32 unkAC;
+    /* 0xB0 */ s32 health;
+    /* 0xB4 */ u8 padB4[0x8];
+} S2Gun; /* size 0xBC */
+/* the flame of an engine; it goes out with the gun it belongs to */
+typedef struct {
+    /* 0x00 */ s32 gun;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 size;
+    /* 0x10 */ s32 color;
+    /* 0x14 */ s32 unk14;
+} S2Engine; /* size 0x18 */
+typedef struct {
+    /* 0x0000 */ u8 anim[0x10];
     /* 0x0010 */ Motion motion;
     /* 0x0034 */ Motion spin;
     /* 0x0058 */ Vec3 core;
     /* 0x0064 */ u8 pad64[0x18];
     /* 0x007C */ Vec3 vents[5];
-    /* 0x00B8 */ u8 padB8[0x400];
+    /* 0x00B8 */ Vec3 engines[18];
+    /* 0x0190 */ u8 pad190[0xD8];
+    /* 0x0268 */ Lock locks[5];
+    /* 0x03A8 */ Matrix matrix;
+    /* 0x03C8 */ u8 pad3C8[0xF0];
     /* 0x04B8 */ s32 node;
     /* 0x04BC */ s32 unk4BC;
-    /* 0x04C0 */ u8 pad4C0[0x11E4];
+    /* 0x04C0 */ u8 pad4C0[0x8];
+    /* 0x04C8 */ S2Gun guns[20];
+    /* 0x1378 */ u8 turrets[4][0xC4];
+    /* 0x1688 */ u8 pad1688[0x8];
+    /* 0x1690 */ s32 health;
+    /* 0x1694 */ s32 unk1694;
+    /* 0x1698 */ u8 pad1698[0xC];
     /* 0x16A4 */ s32 step;
     /* 0x16A8 */ s32 timer;
+    /* 0x16AC */ s32 unk16AC;
+    /* 0x16B0 */ S2Engine flames[18];
 } S2Boss;
+extern S2Boss *D_80132CF8;
 void func_801278D4(S2Boss *obj);
 extern u8 D_801214C8[];
 extern u8 D_801214DC[];
@@ -440,5 +468,6 @@ void func_80065954();
 void func_80079BD0();
 void func_8012F8AC(void *arg0, Vec3 *offset, Vec3 *angle);
 void func_8012FF40(S2Worm *obj);
+void func_80127F40(S2Boss *obj);
 
 #endif /* S2_H */
