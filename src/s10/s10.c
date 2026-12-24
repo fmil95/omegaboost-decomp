@@ -2319,7 +2319,115 @@ void func_8012C110(S10Warship *obj) {
     moveShip(obj);
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012C9B0);
+static __inline__ void rewindAnim(S10Anim *anim) {
+    if (anim->frame > (u32) anim->unk4) {
+        anim->frame -= anim->def->vertexCount * 12;
+    }
+}
+
+static __inline__ void advanceAnim(S10Anim *anim) {
+    s32 size = anim->def->vertexCount * 12;
+
+    if (anim->frame < anim->end - size) {
+        anim->frame += size;
+    }
+}
+
+static __inline__ s32 tossCoin(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ s32 isOpen(S10Anim *anim) {
+    return anim->frame >= (u32) (anim->unk4 + 0x708);
+}
+
+static __inline__ s16 getWave(u32 index) {
+    s16 *table = *(s16 **) 0x1F80039C;
+
+    return table[index];
+}
+
+static __inline__ void aimAround(S10Warship *obj) {
+    Vec3 point;
+    Vec3 angle;
+    Vec3 wide;
+    Vec3 push;
+
+    if (!isOpen(&obj->anim)) {
+        s32 index = (((nextRandom() >> 0x10) * 5) >> 15) + 7;
+
+        func_801264E4(obj, &obj->points[index], (S10Obj_801264E4 *) &obj->spin.pos);
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            playSoundAtB(&obj->motion.pos, 2, 0);
+        }
+        point.x = getWave(((u32) obj->unk454 >> 0x13) + 0x800) * 2;
+        point.y = getWave((u32) obj->unk454 >> 0x13) * 2;
+        point.z = obj->motion.pos.z + 0x5000;
+        obj->unk454 += obj->unk458;
+        func_80078A9C(&angle, &obj->motion.pos, &point);
+        obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 0x51);
+        obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 0x51);
+    } else {
+        point.x = getWave(((u32) obj->unk454 >> 0x13) + 0x800) * 2;
+        point.y = getWave((u32) obj->unk454 >> 0x13) * 2;
+        point.z = obj->motion.pos.z + 0x2000;
+        obj->unk454 += obj->unk458;
+        func_80078A9C(&wide, &obj->motion.pos, &point);
+        obj->spin.accel.x += getTurn(wide.x, obj->spin.pos.x, 0x51);
+        obj->spin.accel.y += getTurn(wide.y, obj->spin.pos.y, 0x51);
+        func_8007897C(&push, 0xE38E, obj->spin.pos.x, obj->spin.pos.y);
+        push.z = 0;
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+    }
+}
+
+void func_8012C9B0(S10Warship *obj) {
+    switch (obj->step) {
+    case 0:
+        obj->unk458 = 0x2222222;
+        obj->step = 1;
+        obj->timer = 0;
+        obj->unk454 = 0;
+        obj->unk470 = -0x2000;
+        obj->unk464 = 0;
+        obj->unk468 = 0;
+        obj->unk46C = 0;
+        playSoundAt(&obj->motion.pos, 1, 2);
+    case 1:
+        rewindAnim(&obj->anim);
+        if (--obj->timer < 0) {
+            obj->timer = 0x5A;
+            obj->step++;
+        }
+        break;
+    case 2:
+        advanceAnim(&obj->anim);
+        if (--obj->timer == 0x3C) {
+            if (tossCoin()) {
+                obj->unk458 = 0x4444444;
+            } else {
+                obj->unk458 = -0x4444444;
+            }
+        }
+        if (obj->timer < 0) {
+            obj->step--;
+            playSoundAt(&obj->motion.pos, 1, 2);
+            obj->timer = 0x5A;
+        }
+        break;
+    }
+    aimAround(obj);
+    followShip(obj, 0x14, 0x10);
+    steadyShip(obj);
+    moveShip(obj);
+    if (obj->health < 0xCE5) {
+        obj->mode = 4;
+        obj->step = 0;
+        obj->node[1] = 0x2000;
+    }
+}
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012D338);
 
