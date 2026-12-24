@@ -1878,7 +1878,88 @@ INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801350DC);
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8013543C);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80135E04);
+//C
+static __inline__ s32 getPlayerAngle(S4Obj_80123CBC *obj) {
+    return func_8007A858(D_8009C064->unk34 - obj->pos.x, D_8009C064->unk3C - obj->pos.z);
+}
+
+void func_80135E04(S4Obj_80123CBC *obj) {
+    switch (obj->unk1064) {
+    case 0:
+        obj->unk1068 = 0x5A;
+        obj->unk1064++;
+        obj->unk106C = 0;
+        obj->unk1070 = 0;
+        obj->unkDE4 = 1;
+        obj->unkCDC = 0;
+        obj->unkC3C = 0;
+        obj->unkFB8 = 0;
+        obj->unkB00 = 0;
+        obj->unkBC0 = 0;
+        obj->unk102C = 0;
+        obj->unk1028 = 0;
+        obj->unk1060 = 3;
+        obj->unkA2C = 0;
+    case 1:
+        if (--obj->unk1068 < 0) {
+            obj->unk1068 = 0x5A;
+            obj->unk1064++;
+        }
+        break;
+    case 2:
+        obj->unkD38 += 0xFFD78BB2;
+        obj->unkA6C += 0xFFF5E2ED;
+        obj->unkB2C += 0xFFF5E2ED;
+        obj->unkD3C += getTurn(obj->unk44, obj->unkD54, 0x28);
+        if (--obj->unk1068 < 0) {
+            obj->unkCF8 = 1;
+            obj->unk1040 = 0;
+            obj->unkCFC = 0;
+            obj->unk80 = 0;
+            obj->unk1068 = 0x168;
+            obj->unk1064++;
+        }
+        break;
+    case 3:
+        obj->unkD38 += 0xFFD78BB2;
+        obj->unkA6C += 0xFFF5E2ED;
+        obj->unkB2C += 0xFFF5E2ED;
+        obj->unkA70 += 0x50E89C;
+        obj->unkB30 -= 0x50E89C;
+        obj->unkD3C += getTurn(obj->unk44, obj->unkD54, 0x28);
+        if (D_800A7C30.unk4 != 0 && ((nextRandom() >> 0x10) & 0xF) == 0) {
+            Vec3 *pos = &obj->pos;
+
+            func_80123178(obj, pos, getPlayerAngle(obj));
+        }
+        if (--obj->unk1068 < 0) {
+            obj->unkCF8 = 2;
+            obj->unkCFC = 0;
+            obj->unk1064++;
+        }
+        break;
+    case 4:
+        obj->unkD38 += 0xFFD78BB2;
+        obj->unkA6C += 0xFFF5E2ED;
+        obj->unkB2C += 0xFFF5E2ED;
+        obj->unkD3C += getTurn(obj->unk44, obj->unkD54, 0x28);
+        if (obj->unkCF8 == 0) {
+            obj->unk80 = 1;
+            obj->unk1040 = 1;
+            obj->unk1068 = 0x78;
+            obj->unk1064++;
+        }
+        break;
+    case 5:
+        if (--obj->unk1068 < 0) {
+            obj->unk105C = 1;
+            obj->unk1064 = 0;
+        }
+        break;
+    }
+}
+
+RODATA("asm/s4/data", rodata_29BC);
 
 void func_80136134(S4Obj_80123CBC *arg0) {
     s32 speed;

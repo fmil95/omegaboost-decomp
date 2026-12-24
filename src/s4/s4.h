@@ -411,42 +411,57 @@ typedef struct {
 } S4Obj_80128DA0; /* size 0x72C */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x44];
+    /* 0x00 */ u8 pad0[0x1C];
+    /* 0x1C */ Vec3 pos;
+    /* 0x28 */ u8 pad28[0x1C];
     /* 0x44 */ s32 unk44;
     /* 0x48 */ u8 pad48[0x4];
     /* 0x4C */ s32 unk4C;
     /* 0x50 */ s32 unk50;
     /* 0x54 */ s32 unk54;
-    /* 0x58 */ u8 pad58[0x9D4];
+    /* 0x58 */ u8 pad58[0x28];
+    /* 0x80 */ s16 unk80;
+    /* 0x82 */ u8 pad82[0x9AA];
     /* 0xA2C */ s32 unkA2C;
     /* 0xA30 */ u8 padA30[0x3C];
     /* 0xA6C */ s32 unkA6C;
-    /* 0xA70 */ u8 padA70[0x90];
+    /* 0xA70 */ s32 unkA70;
+    /* 0xA74 */ u8 padA74[0x8C];
     /* 0xB00 */ s32 unkB00;
     /* 0xB04 */ u8 padB04[0x28];
     /* 0xB2C */ s32 unkB2C;
-    /* 0xB30 */ u8 padB30[0x90];
+    /* 0xB30 */ s32 unkB30;
+    /* 0xB34 */ u8 padB34[0x8C];
     /* 0xBC0 */ s32 unkBC0;
     /* 0xBC4 */ u8 padBC4[0x78];
     /* 0xC3C */ s32 unkC3C;
     /* 0xC40 */ u8 padC40[0x9C];
     /* 0xCDC */ s32 unkCDC;
-    /* 0xCE0 */ u8 padCE0[0x58];
+    /* 0xCE0 */ u8 padCE0[0x18];
+    /* 0xCF8 */ s32 unkCF8;
+    /* 0xCFC */ s32 unkCFC;
+    /* 0xD00 */ u8 padD00[0x38];
     /* 0xD38 */ s32 unkD38;
-    /* 0xD3C */ u8 padD3C[0xA8];
+    /* 0xD3C */ s32 unkD3C;
+    /* 0xD40 */ u8 padD40[0x14];
+    /* 0xD54 */ s32 unkD54;
+    /* 0xD58 */ u8 padD58[0x8C];
     /* 0xDE4 */ s32 unkDE4;
     /* 0xDE8 */ u8 padDE8[0x1D0];
     /* 0xFB8 */ s32 unkFB8;
     /* 0xFBC */ u8 padFBC[0x6C];
     /* 0x1028 */ s32 unk1028;
     /* 0x102C */ s32 unk102C;
-    /* 0x1030 */ u8 pad1030[0x2C];
+    /* 0x1030 */ u8 pad1030[0x10];
+    /* 0x1040 */ s32 unk1040;
+    /* 0x1044 */ u8 pad1044[0x18];
     /* 0x105C */ s32 unk105C;
     /* 0x1060 */ s32 unk1060;
     /* 0x1064 */ s32 unk1064;
     /* 0x1068 */ s32 unk1068;
     /* 0x106C */ s32 unk106C;
-} S4Obj_80123CBC; /* size 0x1070? */
+    /* 0x1070 */ s32 unk1070;
+} S4Obj_80123CBC; /* size 0x1074? */
 
 typedef struct {
     Vec3 accel;
@@ -779,5 +794,6 @@ typedef struct {
 #define ARC_SCREEN ((s32 *) 0x1F800000)
 extern CVECTOR D_80122BD8;
 void func_8013AAAC(Arc *arc);
+void func_80135E04(S4Obj_80123CBC *obj);
 
 #endif /* S4_H */
