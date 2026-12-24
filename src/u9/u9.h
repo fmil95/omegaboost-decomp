@@ -68,7 +68,6 @@ extern Obj4C_2 *D_8012556C;
 
 void func_80121A80(void);
 void func_80121AE0(void *arg0, Vec3 *arg1);
-extern void func_80121C8C();
 void func_80122230(Obj8C *arg0);
 void func_8012226C(U9Obj_8012226C *arg0);
 void func_80124DE8(void *arg0, Vec3 *arg1, Vec3 *arg2);
@@ -158,5 +157,7 @@ extern u8 D_801216B8[];
 void func_80123854(U9Tank *obj);
 void func_80079C58();
 extern Vec3 D_80121694[];
+void func_80121C8C(HomingShot *obj);
+void func_80121C8C(HomingShot *obj);
 
 #endif /* U9_H */
