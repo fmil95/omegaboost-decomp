@@ -567,7 +567,163 @@ void func_80123B90(U7Obj_80123B90 *arg0) {
     func_8007A6BC(arg0->unk92C);
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80123BEC);
+//C
+/* makes a part of the pilot something that enemies can hit */
+#define setupLock(lock, at, radius, count, target) \
+    { \
+        void *point = at; \
+        void *self = target; \
+        (lock).type = 4; \
+        (lock).unk1 = 0; \
+        (lock).unk2 = 0; \
+        (lock).unk3 = 0; \
+        (lock).unkC = 0; \
+        (lock).pos = point; \
+        (lock).size = radius; \
+        (lock).unk18 = -0x424; \
+        (lock).unk1C = count; \
+        (lock).owner = self; \
+        (lock).unk28 = 0; \
+        (lock).unk24 = 0; \
+        (lock).unk2C = 0; \
+        (lock).unk30 = 0; \
+        (lock).unk38 = 1; \
+        (lock).unk3C = 1; \
+    }
+
+static __inline__ void setupPilotGlow(U7Pilot *obj, void *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+/* takes the gun back to its first state */
+static __inline__ void resetGun(U7Boss *boss, s32 armed) {
+    boss->unk3CC = armed;
+    boss->unk3BC = 0;
+    boss->unk3C0 = 0;
+    boss->unk3C4 = 0;
+}
+
+void func_80123BEC(U7Pilot *obj) {
+    setupPilotGlow(obj, &obj->motion.pos, 0x200, 0xA);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0;
+    obj->motion.speed.z = 0x100000;
+    obj->matrix.rot.words[0] = 0x1000;
+    obj->matrix.rot.words[1] = 0;
+    obj->matrix.rot.words[2] = 0x1000;
+    obj->matrix.rot.words[3] = 0;
+    obj->matrix.rot.words[4] = 0x1000;
+    obj->matrix.pos.x = 0;
+    obj->matrix.pos.y = 0;
+    obj->matrix.pos.z = 0;
+    obj->heading.x = 0;
+    obj->heading.y = 0;
+    obj->heading.z = 0;
+    obj->view.rot.words[0] = 0x1000;
+    obj->view.rot.words[1] = 0;
+    obj->view.rot.words[2] = 0x1000;
+    obj->view.rot.words[3] = 0;
+    obj->view.rot.words[4] = 0x1000;
+    obj->view.pos.x = 0;
+    obj->view.pos.y = 0;
+    obj->view.pos.z = 0;
+    obj->aim.x = 0;
+    obj->aim.y = 0;
+    obj->aim.z = 0;
+    obj->inverse.rot.words[0] = 0x1000;
+    obj->inverse.rot.words[1] = 0;
+    obj->inverse.rot.words[2] = 0x1000;
+    obj->inverse.rot.words[3] = 0;
+    obj->inverse.rot.words[4] = 0x1000;
+    obj->inverse.pos.x = 0;
+    obj->inverse.pos.y = 0;
+    obj->inverse.pos.z = 0;
+    obj->steer.x = 0;
+    obj->steer.y = 0;
+    obj->steer.z = 0;
+    obj->force.x = 0;
+    obj->force.y = 0;
+    obj->force.z = 0;
+    obj->unkD4.x = 0;
+    obj->unkD4.y = 0;
+    obj->unkD4.z = 0;
+    obj->turning.accel.x = 0;
+    obj->turning.accel.y = 0;
+    obj->turning.accel.z = 0;
+    obj->turning.speed.x = 0;
+    obj->turning.speed.y = 0;
+    obj->turning.speed.z = 0;
+    obj->turning.pos.x = 0;
+    obj->turning.pos.y = 0;
+    obj->turning.pos.z = 0;
+    obj->lean.accel.x = 0;
+    obj->lean.accel.y = 0;
+    obj->lean.accel.z = 0;
+    obj->lean.speed.x = 0;
+    obj->lean.speed.y = 0;
+    obj->lean.speed.z = 0;
+    obj->lean.pos.x = 0;
+    obj->lean.pos.y = 0;
+    obj->lean.pos.z = 0;
+    obj->stickX = 0;
+    obj->stickY = 0;
+    obj->unk128.x = 0;
+    obj->unk128.y = 0;
+    obj->unk128.z = 0;
+    obj->turn = 0;
+    obj->muted = 0;
+    resetGun(func_80123B80(), 0);
+    obj->hurtTime = 0;
+    obj->boostTime = 0;
+    obj->boost.x = 0;
+    obj->boost.y = 0;
+    obj->boost.z = 0;
+    obj->roll = 0;
+    obj->unk154 = 0;
+    obj->thrust = 1;
+    obj->boostStarted = 0;
+    obj->dashStarted = 0;
+    obj->unk168[0] = 0;
+    obj->unk168[1] = 0;
+    obj->unk168[2] = 0;
+    obj->unk168[3] = 0;
+    obj->unk168[4] = 0;
+    obj->unk168[5] = 0;
+    obj->unk168[6] = 0;
+    obj->unk168[7] = 0;
+    obj->unk168[8] = 0;
+    obj->unk168[9] = 0;
+    setupLock(obj->locks[0], &obj->motion.pos, 0x10000, 3, func_80123B80());
+    setupLock(obj->locks[1], &func_80123B80()->unk418, 0x10000, 3, func_80123B80());
+    setupLock(obj->locks[2], &func_80123B80()->ports[0].pos, 0x10000, 2, func_80123B80());
+    setupLock(obj->locks[3], &func_80123B80()->ports[1].pos, 0x10000, 2, func_80123B80());
+    setupLock(obj->locks[4], &func_80123B80()->ports[2].pos, 0x10000, 2, func_80123B80());
+    setupLock(obj->locks[5], &func_80123B80()->ports[3].pos, 0x10000, 2, func_80123B80());
+    obj->locks[0].unk38 = 3;
+    obj->locks[1].unk38 = 3;
+    obj->locks[2].unk38 = 2;
+    obj->locks[3].unk38 = 2;
+    obj->locks[4].unk38 = 2;
+    obj->locks[5].unk38 = 2;
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x2000);
+}
 
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_8012401C);
 

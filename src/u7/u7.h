@@ -795,7 +795,6 @@ void *func_80122DC0(void *arg0);
 extern void func_80123248();
 U7Boss *func_80123B80(void);
 void func_80123B90(U7Obj_80123B90 *arg0);
-void func_80123BEC(void *arg0);
 void func_8012505C(U7Obj_8012505C *arg0);
 void func_80126FA8(U7Obj_80126FA8 *arg0);
 void func_80127144(U7Body_80127144 *arg0);
@@ -905,7 +904,7 @@ typedef struct {
 } U7Matrix;
 
 typedef struct {
-    /* 0x000 */ u8 pad0[0x1C];
+    /* 0x000 */ Glow glow;
     /* 0x01C */ Motion motion;
     /* 0x040 */ U7Matrix matrix;
     /* 0x060 */ Vec3 heading;
@@ -914,18 +913,27 @@ typedef struct {
     /* 0x098 */ U7Matrix inverse;
     /* 0x0B8 */ s16 stickX;
     /* 0x0BA */ s16 stickY;
-    /* 0x0BC */ u8 padBC[0xC];
+    /* 0x0BC */ Vec3 steer;
     /* 0x0C8 */ Vec3 force;
-    /* 0x0D4 */ u8 padD4[0x30];
+    /* 0x0D4 */ Vec3 unkD4;
+    /* 0x0E0 */ Motion turning;
     /* 0x104 */ Motion lean;
-    /* 0x128 */ u8 pad128[0x10];
+    /* 0x128 */ Vec3 unk128;
+    /* 0x134 */ s32 turn;
     /* 0x138 */ s32 muted;
     /* 0x13C */ s32 hurtTime;
-    /* 0x140 */ u8 pad140[0x18];
+    /* 0x140 */ s32 boostTime;
+    /* 0x144 */ Vec3 boost;
+    /* 0x150 */ s32 roll;
+    /* 0x154 */ s32 unk154;
     /* 0x158 */ s32 thrust;
-    /* 0x15C */ u8 pad15C[0x4];
+    /* 0x15C */ s32 unk15C;
     /* 0x160 */ s32 boostStarted;
     /* 0x164 */ s32 dashStarted;
+    /* 0x168 */ s32 unk168[10];
+    /* 0x190 */ u8 pad190[0x1C];
+    /* 0x1AC */ Lock locks[6];
+    /* 0x32C */ u8 node[0x10];
 } U7Pilot;
 void func_80126958(U7Pilot *obj);
 void func_80126308(U7Pilot *obj);
@@ -1061,5 +1069,6 @@ typedef struct {
 void func_80125278(U7Steering *obj);
 s32 func_8007A938(s32 arg0);
 void func_801254A4(U7Pilot *obj);
+void func_80123BEC(U7Pilot *obj);
 
 #endif /* U7_H */
