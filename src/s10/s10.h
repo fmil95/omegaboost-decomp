@@ -797,7 +797,6 @@ void func_801373CC(void *arg0);
 extern Vec3 D_80123CFC;
 extern u8 D_80123C08[];
 extern u8 D_80123C78[];
-void func_801376C4();
 typedef struct {
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
@@ -941,5 +940,29 @@ void func_80129014(void *arg0);
 void func_80137F28(S10Core *obj);
 extern u8 D_80123CE8[];
 void func_801386E4(S10Core *obj);
+static __inline__ s32 isOver(s32 value, s32 max) {
+    return value > max;
+}
+
+/* moves a colour channel by its speed and keeps it from 0 to 0xFFF */
+#define stepChannel(c) \
+    { \
+        s32 speed = (c).speed + (c).accel; \
+    \
+        (c).accel = 0; \
+        (c).value += speed >> 12; \
+        (c).speed = speed; \
+        if ((c).value < 0) { \
+            (c).value = 0; \
+            (c).speed = 0; \
+            (c).accel = 0; \
+        } \
+        if (isOver((c).value, 0xFFF)) { \
+            (c).value = 0xFFF; \
+            (c).speed = 0; \
+            (c).accel = 0; \
+        } \
+    }
+void func_801376C4(S10Core *obj);
 
 #endif /* S10_H */

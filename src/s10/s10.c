@@ -3449,7 +3449,185 @@ void func_801373CC(void *arg0) {
     playSoundB(4, 4);
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_801376C4);
+static __inline__ void addLockBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void setBossGauge(Obj24_2 *g, s32 v) {
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0 && --lock->unk28 < 0) {
+            ((Obj18_2 *) list->unk4)->unk14 -= lock->unk24;
+            lock->unk24 = 0;
+            lock->unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void linkCoreGlow(S10Core *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void placeCore(S10Core *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ s16 playCoreSoundB(SoundState *snd, s32 x, s32 y, s32 kind, s16 id) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playCoreSoundAtB(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playCoreSoundB(getSound(), dir & 0xFFFF, dir >> 0x10, kind, id);
+}
+
+static __inline__ void playCoreSoundCycle(void *pos, s32 kind, s32 base) {
+    playCoreSoundAtB(pos, kind, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ s16 playHitSoundB(SoundState *snd, s32 x, s32 y, s32 kind, s16 id) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bank, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playHitSoundAt(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playHitSoundB(getSound(), dir & 0xFFFF, dir >> 0x10, kind, id);
+}
+
+static __inline__ void blastCore(S10Core *obj, s32 index) {
+    playCoreSoundCycle(&obj->motion.pos, 2, 3);
+    func_80064F04((s32) obj, (s32) &obj->points[index], (s32) D_8001567C, 0x1A);
+    func_8005C0A4(obj, &obj->points[index], D_80123CE8);
+    setBossGauge(D_8009C054, obj->health -= obj->locks[index].damage);
+}
+
+void func_801376C4(S10Core *obj) {
+    s32 i;
+
+    if (obj->health > 0) {
+        Glow *glow = &obj->glow;
+
+        switch ((u8) obj->glow.unk1) {
+        case 2:
+            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            playSoundCycleB((void *) glow->unk8, 1, 4);
+            obj->health -= obj->glow.unk6;
+            obj->unk500 = 3;
+            setBossGauge(D_8009C054, obj->health);
+            if (obj->health <= 0) {
+                for (i = 0; i < 14; i++) {
+                    Lock *lock = (Lock *) (i * 0x40 + (u8 *) obj + 0x12C);
+
+                    if (obj->locks[i].unk30 > 0) {
+                        addLockBonus(lock);
+                    }
+                }
+            }
+            break;
+        case 1:
+            break;
+        }
+        for (i = 0; i < 14; i++) {
+            switch (obj->locks[i].unk1) {
+            case 7:
+                if (obj->unk4F8 == 0) {
+                    blastCore(obj, i);
+                } else {
+                    obj->unk4FC = 0x1E;
+                    func_80136C98(obj, &obj->points[i]);
+                    playHitSoundAt(&obj->points[i], 0, 0);
+                }
+                break;
+            case 8:
+                blastCore(obj, i);
+                break;
+            }
+        }
+        if (obj->health <= 0) {
+            for (i = 0; i < 14; i++) {
+                unlockTarget(&obj->locks[i]);
+            }
+            obj->unk4EC = 1;
+            obj->unk4F0 = 0;
+        }
+    }
+    switch (obj->unk4EC) {
+    case 0:
+        func_80137F28(obj);
+        break;
+    case 1:
+        func_801386E4(obj);
+        break;
+    }
+    stepChannel(obj->color[0]);
+    stepChannel(obj->color[1]);
+    stepChannel(obj->color[2]);
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeCore(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, obj->locks, D_80123C08, D_80123C78, 14, &obj->matrix);
+    if (obj->health > 0) {
+        linkCoreGlow(obj);
+        for (i = 0; i < 14; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
 
 static __inline__ s32 randomWait(void) {
     return ((s32) ((nextRandom() >> 0x10) * 15) >> 13) + 0x78;
