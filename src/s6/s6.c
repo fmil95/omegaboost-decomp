@@ -4169,7 +4169,182 @@ void func_80135734(S6Obj_80135734 *arg0) {
     popMatrix();
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 2 instructions are in another order or use other registers */
+static __inline__ void addFlag2(s32 flag) {
+    Obj14 *stage = &D_800A7DC0;
+
+    stage->unk4 |= flag;
+    stage->unk10 = 0;
+}
+
+static __inline__ void initHead(S6Snake *obj, void *next) {
+    obj->joint.move.accel.x = 0;
+    obj->joint.move.accel.y = 0;
+    obj->joint.move.accel.z = 0;
+    obj->joint.move.speed.x = 0;
+    obj->joint.move.speed.y = 0;
+    obj->joint.move.speed.z = 0;
+    obj->joint.move.pos.x = 0;
+    obj->joint.move.pos.y = 0;
+    obj->joint.move.pos.z = 0;
+    obj->joint.spin.accel.x = 0;
+    obj->joint.spin.accel.y = 0;
+    obj->joint.spin.accel.z = 0;
+    obj->joint.spin.speed.x = 0;
+    obj->joint.spin.speed.y = 0;
+    obj->joint.spin.speed.z = 0;
+    obj->joint.spin.pos.x = 0;
+    obj->joint.spin.pos.y = 0;
+    obj->joint.spin.pos.z = 0;
+    obj->joint.visible = 1;
+    obj->joint.unk48 = 0;
+    obj->joint.unk50 = 0;
+    obj->joint.unk54 = 0;
+    obj->joint.unk58 = 0;
+    obj->joint.unk5C = 0;
+    obj->joint.prev = NULL;
+    obj->joint.next = next;
+}
+
+static __inline__ void stopHead(S6Snake *obj) {
+    obj->joint.spin.accel.x = 0;
+    obj->joint.spin.accel.y = 0;
+    obj->joint.spin.accel.z = 0;
+    obj->joint.spin.speed.x = 0;
+    obj->joint.spin.speed.y = 0;
+    obj->joint.spin.speed.z = 0;
+    obj->joint.spin.pos.x = 0;
+    obj->joint.spin.pos.y = 0;
+    obj->joint.spin.pos.z = 0;
+    obj->joint.move.accel.x = 0;
+    obj->joint.move.accel.y = 0;
+    obj->joint.move.accel.z = 0;
+    obj->joint.move.speed.x = 0;
+    obj->joint.move.speed.y = 0;
+    obj->joint.move.speed.z = 0;
+}
+
+static __inline__ void placeJoint(S6Snake *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void initTrail(S6Snake *obj, Vec3 *pos) {
+    obj->trail.unk18 = 0;
+    obj->trail.unk1C = 0;
+    obj->trail.unk20 = 0;
+    obj->trail.unk24 = 0x78;
+    obj->trail.unk28 = 0;
+    obj->trail.unk2C = 0x3E8;
+    obj->trail.unk30 = 1;
+    obj->trail.unk14 = 0;
+    obj->trail.unk10 = 1;
+    func_8003B7A8(&obj->trail, (s32) pos, 0x1800);
+}
+
+static __inline__ void initSnakeGlow(S6Snake *obj, Vec3 *pos) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = 0xA;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = 0xC00;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void initSnakeLock(S6Snake *obj, Vec3 *pos) {
+    obj->lock.type = 4;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 = 0;
+    obj->lock.unk3 = 0;
+    obj->lock.unkC = 0;
+    obj->lock.pos = pos;
+    obj->lock.size = 0x8000;
+    obj->lock.unk18 = -0x424;
+    obj->lock.unk1C = 0x10;
+    obj->lock.owner = obj;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk38 = 1;
+    obj->lock.unk3C = 1;
+}
+
+static __inline__ void initTail(S6Snake *obj, void *prev) {
+    obj->tail.move.accel.x = 0;
+    obj->tail.move.accel.y = 0;
+    obj->tail.move.accel.z = 0;
+    obj->tail.move.speed.x = 0;
+    obj->tail.move.speed.y = 0;
+    obj->tail.move.speed.z = 0;
+    obj->tail.move.pos.x = 0;
+    obj->tail.move.pos.y = 0;
+    obj->tail.move.pos.z = 0;
+    obj->tail.spin.accel.x = 0;
+    obj->tail.spin.accel.y = 0;
+    obj->tail.spin.accel.z = 0;
+    obj->tail.spin.speed.x = 0;
+    obj->tail.spin.speed.y = 0;
+    obj->tail.spin.speed.z = 0;
+    obj->tail.spin.pos.x = 0;
+    obj->tail.spin.pos.y = 0;
+    obj->tail.spin.pos.z = 0;
+    obj->tail.visible = 1;
+    obj->tail.unk48 = 0;
+    obj->tail.unk50 = 0;
+    obj->tail.unk54 = 0;
+    obj->tail.unk58 = 0;
+    obj->tail.unk5C = 0;
+    obj->tail.prev = prev;
+    obj->tail.next = NULL;
+    obj->tailModel = D_8009C03C + 0x10378;
+}
+
+s32 func_80135A64(void *arg0) {
+    S6Snake *obj = func_8007A198(arg0, sizeof(S6Snake), func_80135E6C, func_8013A54C, func_8013A8DC);
+    Matrix *matrix;
+    Obj7F4 *target;
+    Obj14 *stage;
+    MainTask *task;
+    s32 i;
+
+    func_8006730C(obj->model, D_8009C03C + 0x5C90);
+    initSnakeGlow(obj, &obj->joint.move.pos);
+    initSnakeLock(obj, &obj->joint.move.pos);
+    matrix = &obj->matrix;
+    obj->glow.unk2 |= 1;
+    obj->lock.unk2 |= 1;
+    initHead(obj, obj->parts);
+    target = D_8009C064;
+    stopHead(obj);
+    obj->joint.move.pos.x = D_80122274.x + target->unk34;
+    obj->joint.move.pos.y = D_80122274.y + target->unk38;
+    obj->joint.move.pos.z = D_80122274.z + target->unk3C;
+    func_80078014(matrix, &obj->joint.spin.pos);
+    placeJoint(obj, obj->joint.move.pos.x, obj->joint.move.pos.y, obj->joint.move.pos.z);
+    transformPoints(obj->points, D_80122174, 8, matrix);
+    initTrail(obj, &obj->joint.move.pos);
+    func_80134C4C((void *) &obj->parts[0], (s32) obj, (s32) obj, (s32) &obj->parts[1]);
+    for (i = 1; i < 19; i++) {
+        func_80134C4C((void *) &obj->parts[i], (s32) obj, (s32) &obj->parts[i - 1], (s32) &obj->parts[i + 1]);
+    }
+    func_80134C4C((void *) &obj->parts[i], (s32) obj, (s32) &obj->parts[i - 1], (s32) &obj->tail);
+    initTail(obj, &obj->parts[i]);
+    countSpawn();
+    addFlag2(1);
+    addFlag2(2);
+    func_80049080((s32) obj, 0x1B58, 0);
+}
+#else
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80135A64);
+#endif
 
 static __inline__ s32 isCarrierNear(S6Carrier *obj, Obj7F4 *player, s32 range) {
     s32 d;

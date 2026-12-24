@@ -868,7 +868,6 @@ void func_80133FE8(void);
 void func_80134C4C(S6Obj_80134C4C *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801353B8(S6Obj_801353B8 *arg0);
 void func_80135734(S6Obj_80135734 *arg0);
-s32 func_80135A64();
 void func_8013A54C(S6Body_8013A54C *arg0);
 void func_8013A8DC(s32 arg0);
 void func_8013A938(void *arg0, Vec3 *arg1, S6Obj_8013A938 *arg2);
@@ -1082,7 +1081,6 @@ void func_80135E6C(S6Carrier *obj);
 extern u8 D_801221B4[];
 extern u8 D_801221C4[];
 extern u8 D_8012220C[];
-extern u8 D_80122174[];
 void func_80049120();
 void func_80134D8C();
 /* where a fighter of a squadron starts and where it turns to when it leaves */
@@ -1179,5 +1177,46 @@ typedef struct S6Segment {
 } S6Segment; /* size 0xE0 */
 extern u8 D_801221F4[];
 void func_80134008(S6Segment *obj);
+typedef struct {
+    /* 0x00 */ Motion move;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 visible;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ void *prev;
+    /* 0x64 */ void *next;
+} S6Joint; /* size 0x68, common start of every part of the snake */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+} S6Trail;
+
+typedef struct {
+    /* 0x0000 */ S6Joint joint;
+    /* 0x0068 */ Vec3 points[8];
+    /* 0x00C8 */ Matrix matrix;
+    /* 0x00E8 */ u8 model[0x10];
+    /* 0x00F8 */ Glow glow;
+    /* 0x0114 */ Lock lock;
+    /* 0x0154 */ S6Trail trail;
+    /* 0x0188 */ S6Part parts[20];
+    /* 0x1308 */ S6Joint tail;
+    /* 0x1370 */ void *tailModel;
+} S6Snake; /* size 0x1374 */
+extern u8 D_80122174[];
+extern Vec3 D_80122274;
+s32 func_80135A64();
 
 #endif /* S6_H */
