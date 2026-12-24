@@ -888,7 +888,6 @@ void func_80122378(void *arg0);
 extern u8 D_801208D4[];
 void func_8012331C(S6Obj_80122ED4_4 *arg0);
 void func_80123898(S6Obj_80122ED4_4 *arg0);
-void func_80123F74(S6Obj_80122ED4_4 *arg0);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -1089,5 +1088,43 @@ extern u8 D_80122174[];
 void func_80049120();
 void func_80134008();
 void func_80134D8C();
+/* where a fighter of a squadron starts and where it turns to when it leaves */
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ Vec3 angle;
+    /* 0x18 */ Vec3 unk18;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ Vec3 exitAngle;
+} S6Route; /* size 0x34? */
+
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Vec3 sum;
+    /* 0x30 */ u8 pad30[0xA];
+    /* 0x3A */ s16 isLeaving;
+    /* 0x3C */ u8 pad3C[0x4];
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ s32 count;
+} S6Squad; /* size 0x48 */
+
+typedef struct {
+    /* 0x00 */ S6Route *route;
+    /* 0x04 */ ModelAnim anim;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ Motion motion;
+    /* 0x3C */ Motion spin;
+    /* 0x60 */ Glow glow;
+    /* 0x7C */ Lock lock;
+    /* 0xBC */ s32 health;
+    /* 0xC0 */ s32 mode;
+    /* 0xC4 */ s32 step;
+    /* 0xC8 */ s32 timer;
+    /* 0xCC */ s32 unkCC;
+    /* 0xD0 */ Vec3 tail;
+    /* 0xDC */ s32 isFast;
+    /* 0xE0 */ u32 roll;
+    /* 0xE4 */ S6Squad *squad;
+} S6Fighter; /* size 0xE8 */
+void func_80123F74(S6Fighter *obj);
 
 #endif /* S6_H */

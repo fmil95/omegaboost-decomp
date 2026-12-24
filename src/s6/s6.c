@@ -352,7 +352,98 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012331C);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80123898);
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80123F74);
+/* turns a part of the way towards the direction in which it leaves */
+#define turnToExit(obj, turn, factor) \
+    { \
+        S6Route *route = (obj)->route; \
+        s32 k = factor; \
+    \
+        turn.x = route->exitAngle.x - (obj)->spin.pos.x; \
+        turn.y = route->exitAngle.y - (obj)->spin.pos.y; \
+        turn.z = route->exitAngle.z - (obj)->spin.pos.z; \
+        turn.x = scaleFixed(turn.x, k); \
+        turn.y = scaleFixed(turn.y, k); \
+        turn.z = scaleFixed(turn.z, k); \
+        (obj)->spin.accel.x += turn.x; \
+        (obj)->spin.accel.y += turn.y; \
+        (obj)->spin.accel.z += turn.z; \
+    }
+
+#define pushForward(obj, push, speed) \
+    { \
+        func_8007897C(&push, speed, (obj)->spin.pos.x, (obj)->spin.pos.y); \
+        (obj)->motion.accel.x += push.x; \
+        (obj)->motion.accel.y += push.y; \
+        (obj)->motion.accel.z += push.z; \
+    }
+
+static __inline__ s32 isNearPlayer(S6Fighter *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ s32 isAfter(Vec3 *frame, Vec3 *start) {
+    return start < frame;
+}
+
+/* plays the animation backwards */
+static __inline__ void rewindAnim(S6Fighter *obj) {
+    if (isAfter(obj->anim.frame, obj->anim.start)) {
+        obj->anim.frame -= obj->anim.model->stride;
+    }
+}
+
+void func_80123F74(S6Fighter *obj) {
+    Vec3 step;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 7;
+        obj->squad->isLeaving = 1;
+        /* fallthrough */
+    case 1:
+        turnToExit(obj, step, 0x28);
+        if (--obj->timer < 0) {
+            obj->timer = 0x3C;
+            obj->isFast = 1;
+            obj->step++;
+        }
+        break;
+    case 2:
+        turnToExit(obj, step, 0x51);
+        pushForward(obj, step, 0x55555);
+        if (--obj->timer < 0) {
+            obj->step++;
+        }
+        break;
+    case 3: {
+        Vec3 push;
+
+        turnToExit(obj, push, 0x51);
+        pushForward(obj, push, 0x8E38E);
+        if (!isNearPlayer(obj, D_8009C064, 0x14000)) {
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    }
+    rewindAnim(obj);
+    rewindAnim(obj);
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
 
 void func_8012469C(S6Obj_80122ED4_4 *arg0) {
     SVec4 sp10;
