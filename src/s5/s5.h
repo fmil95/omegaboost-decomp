@@ -566,7 +566,6 @@ void func_8012AE7C(S5Obj_8012AA00 *arg0);
 void func_8012B114(S5Obj_8012B114 *arg0);
 void func_8012B138(void *arg0, s32 arg1);
 void func_8012B248(RingBody *arg0);
-extern void func_8012B38C();
 void func_8012BAD8(void *arg0, Vec3 *arg1);
 void func_8012BB7C(S5Obj_8012BB7C *arg0);
 void func_8012BC48(s32 arg0);
@@ -944,5 +943,39 @@ typedef struct {
 extern S5WallDef D_80120B64[];
 void func_80123198(void *arg0, s32 id, s32 z, u32 angle);
 void func_80127EAC(S5Raider *obj);
+/* ring that opens around a point, 32 quads that fade from one edge to the other */
+typedef struct {
+    /* 0x00 */ DVECTOR from; /* on the outer edge */
+    /* 0x04 */ DVECTOR to; /* on the inner edge */
+    /* 0x08 */ DVECTOR firstFrom;
+    /* 0x0C */ DVECTOR firstTo;
+    /* 0x10 */ DVECTOR corners[4];
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 sine;
+    /* 0x28 */ s32 cosine;
+    /* 0x2C */ u32 angle;
+    /* 0x30 */ s32 shift;
+    /* 0x34 */ s32 mode;
+    /* 0x38 */ s32 radius;
+    /* 0x3C */ s32 width;
+    /* 0x40 */ s32 inner;
+    /* 0x44 */ s32 outer;
+} HaloScratch;
+#define HALO_SCRATCH ((HaloScratch *) 0x1F800000)
+/* quad that brings its own texture page word */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 mode;
+    /* 0x08 */ s32 color0;
+    /* 0x0C */ s32 xy0;
+    /* 0x10 */ s32 color1;
+    /* 0x14 */ s32 xy1;
+    /* 0x18 */ s32 color2;
+    /* 0x1C */ s32 xy2;
+    /* 0x20 */ s32 color3;
+    /* 0x24 */ s32 xy3;
+} HaloQuad;
+extern s32 D_80121330[2];
+void func_8012B38C(RingBody *obj);
 
 #endif /* S5_H */

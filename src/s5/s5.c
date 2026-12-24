@@ -2735,7 +2735,145 @@ void func_8012B248(RingBody *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012B38C);
+static __inline__ s32 toHaloDepth(s32 z) {
+    if (z < 0x4000) {
+        z >>= 5;
+    } else {
+        z = ((z - 0x4000) >> 8) + 0x200;
+    }
+    z++;
+    if (z >= 0x400) {
+        z = 0x3FF;
+    }
+    return z;
+}
+
+
+/* point of the ring at the current angle */
+#define getHaloPoint(s, point) \
+    { \
+        s32 _value; \
+    \
+        gte_lwIR1(&(s)->sine); \
+        gte_lwIR2(&(s)->cosine); \
+        gte_gpf12(); \
+        gte_read(_value, 9); \
+        (s)->point.vx = _value; \
+        gte_read(_value, 10); \
+        (s)->point.vy = _value; \
+    }
+
+static __inline__ void setHaloRadius(s32 *radius) {
+    gte_lddp(*radius);
+}
+
+void func_8012B38C(RingBody *obj) {
+    HaloScratch *s;
+    HaloQuad *prim;
+    s32 i;
+    s32 radius;
+    s32 width;
+    s32 w0;
+    s32 w1;
+    s32 w2;
+    s32 w3;
+    s32 z;
+    s32 *colors;
+
+    s = HALO_SCRATCH;
+    pushTranslateFar((Vec3 *) obj);
+    s->shift = loadShiftedMatrix(D_8009C010);
+    popMatrix();
+    prim = (HaloQuad *) D_8009C08C;
+    radius = obj->unkC;
+    width = obj->unk10;
+    s->mode = 0xE1000220;
+    s->angle = 0;
+    s->from.vx = s->firstFrom.vx = 0;
+    s->to.vx = s->firstTo.vx = 0;
+    s->radius = radius;
+    s->width = width;
+    colors = D_80121330;
+    s->inner = colors[0];
+    s->outer = colors[1];
+    s->firstFrom.vy = s->radius;
+    s->from.vy = s->radius;
+    s->to.vy = s->radius - s->width;
+    s->firstTo.vy = s->radius - s->width;
+    for (i = 31; i >= 0; i--) {
+        s->angle += 0x7D27D27;
+        gte_ldvxy0(&s->from);
+        gte_ldVZ0(0);
+        gte_ldvxy1(&s->to);
+        gte_ldvz1(0);
+        sinCos(&s->sine, &s->cosine, s->angle);
+        if (i == 0) {
+            gte_ldvxy2(&s->firstFrom);
+            gte_ldvz2(0);
+        } else {
+            setHaloRadius(&s->radius);
+            getHaloPoint(s, from);
+            gte_ldvxy2(&s->from);
+            gte_ldvz2(0);
+        }
+        w0 = s->inner;
+        gte_nop();
+        gte_rtpt_b();
+        prim->color0 = w0;
+        prim->color2 = w0;
+        {
+            s32 flag;
+
+            gte_readcontrol(flag, 31);
+            if (flag & 0x20000) {
+                continue;
+            }
+        }
+        gte_stsxy3c(s->corners);
+        if (i == 0) {
+            gte_ldvxy0(&s->firstTo);
+            gte_ldVZ0(0);
+        } else {
+            gte_lddp(s->radius - s->width);
+            getHaloPoint(s, to);
+            gte_ldvxy0(&s->to);
+            gte_ldVZ0(0);
+        }
+        w1 = s->outer;
+        gte_nop();
+        gte_rtps_b();
+        prim->color1 = w1;
+        prim->color3 = w1;
+        {
+            s32 flag;
+
+            gte_readcontrol(flag, 31);
+            if (flag & 0x20000) {
+                continue;
+            }
+        }
+        gte_stsxy(&s->corners[3]);
+        rejectOffScreen(s->corners, 0x140, 0xE0, continue)
+        gte_avsz4_b();
+        w0 = *(s32 *) &s->corners[0];
+        w1 = *(s32 *) &s->corners[1];
+        w2 = *(s32 *) &s->corners[2];
+        w3 = *(s32 *) &s->corners[3];
+        prim->xy0 = w0;
+        prim->xy1 = w1;
+        prim->xy2 = w2;
+        prim->xy3 = w3;
+        prim->mode = s->mode;
+        gte_read(z, 7);
+        z = toHaloDepth(z << s->shift);
+        {
+            u8 *ot = (u8 *) D_8009C058 + (z * 4 + 0x90);
+            addPrimFast(ot, prim, 9);
+        }
+        prim++;
+    }
+    D_8009C08C = (u8 *) prim;
+}
 
 void func_8012BAD8(void *arg0, Vec3 *arg1) {
     S5Obj_8012BB7C *temp_v0;
