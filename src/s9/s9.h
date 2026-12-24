@@ -485,7 +485,6 @@ void func_8012A5F0(S9Obj_8012A5F0 *arg0);
 void func_8012B4EC(S9Obj_8012B4EC *arg0);
 void func_8012C394(S9Obj_8012C394 *arg0);
 void func_8012D0B0(s32 arg0);
-s32 func_8012D338();
 void func_80130654(S9Obj_80130654 *arg0);
 s32 func_8013497C(void);
 void func_8013499C(s32 arg0);
@@ -860,7 +859,6 @@ extern u8 D_80016FD0[];
 void func_80132214(S9Gunship *obj);
 void func_801309FC(S9Gunship *obj);
 void func_801312E8(S9Gunship *obj);
-void func_80133510(S9Gunship *obj);
 void func_80128610(NodeTrail *trail, Vec3 *from);
 typedef struct {
     /* 0x00 */ Motion motion;
@@ -916,5 +914,15 @@ typedef struct {
 } ModeLine;
 extern u32 D_8012095C[];
 void func_80129204(NodeTrail *obj);
+void func_8012D338(void *arg0);
+void func_8012DEA0(S9Gunship *obj);
+void func_80133510(S9Gunship *obj);
+extern u8 D_801214E4[];
+extern u8 D_8012154C[];
+extern u8 D_8012158C[];
+extern MoveRect D_80121450[];
+extern u8 D_801214B0[];
+extern u8 D_801214B8[];
+void func_8012D338(void *arg0);
 
 #endif /* S9_H */

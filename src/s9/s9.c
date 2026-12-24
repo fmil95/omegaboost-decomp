@@ -2505,7 +2505,381 @@ void func_8012D0B0(s32 arg0) {
     }
 }
 
+static __inline__ s16 playMono(s32 kind, s16 id) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bank, kind, id);
+}
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 5 instructions are in another order or use other registers */
+#define copyVec2(to, from) \
+    { \
+        s32 x = (from).x; \
+        s32 y = (from).y; \
+        s32 z = (from).z; \
+        (to).x = x; \
+        (to).y = y; \
+        (to).z = z; \
+    }
+
+#define moveMatrix(m, pos) \
+    { \
+        s32 x = (pos).x; \
+        s32 y = (pos).y; \
+        s32 z = (pos).z; \
+        (m).t[0] = x; \
+        (m).t[1] = y; \
+        (m).t[2] = z; \
+    }
+
+#define setupPartLock(lock, at, radius, count, target) \
+    { \
+        void *point = at; \
+        void *self = target; \
+        s32 kind = count; \
+        (lock).type = 4; \
+        (lock).unk1 = 0; \
+        (lock).unk2 = 0; \
+        (lock).unk3 = 0; \
+        (lock).unkC = 0; \
+        (lock).pos = point; \
+        (lock).size = radius; \
+        (lock).unk18 = -0x424; \
+        (lock).unk1C = kind; \
+        (lock).owner = self; \
+        (lock).unk28 = 0; \
+        (lock).unk24 = 0; \
+        (lock).unk2C = 0; \
+        (lock).unk30 = 0; \
+        (lock).unk38 = 1; \
+        (lock).unk3C = 1; \
+    }
+
+#define setupPartGlow(glow, at, radius, power) \
+    { \
+        void *point = at; \
+        (glow).type = 1; \
+        (glow).unk1 = 0; \
+        (glow).unk2 = 0; \
+        (glow).unk3 = 0; \
+        (glow).strength = power; \
+        (glow).unk6 = 0; \
+        (glow).unk8 = 0; \
+        (glow).unkC = 0; \
+        (glow).pos = point; \
+        (glow).size = radius; \
+        (glow).unk18 = 1; \
+    }
+
+static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+static __inline__ void addFlagP(s32 flag, void *pos) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk10 = (s32) pos;
+    p->unk4 |= flag;
+}
+
+static __inline__ void placePoints(Vec3 *points, void *offsets, s32 count, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+}
+
+static __inline__ void setupLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void setGlowSize(Glow *glow, s32 size) {
+    glow->size = size;
+    glow->unk18 = 1;
+}
+
+static __inline__ void armRearGun(S9Gunship *obj, S9RearGun *gun, Vec3 *target) {
+    setupPartLock(gun->lock, &gun->motion.pos, 0xA000, 1, obj);
+    gun->owner = obj;
+    gun->mode = 0;
+    gun->step = 0;
+    gun->timer = 0;
+    gun->unkD0 = 0;
+    gun->health = 0x140;
+    func_801284C0(&gun->trail, &gun->motion.pos, target);
+    gun->target = target;
+}
+
+void func_8012D338(void *arg0) {
+    s32 i;
+    Vec3 *pos;
+    S9Gunship *obj = func_8007A198(arg0, sizeof(S9Gunship), func_8012DEA0, func_80133510, 0);
+
+    obj->model = D_8009C03C + 0x50C;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0;
+    obj->motion.pos.y = (D_8009C030->unk54 + D_8009C030->unk58) / 2;
+    obj->motion.pos.z = -0x1000;
+    obj->home.x = 0;
+    obj->home.y = (D_8009C030->unk54 + D_8009C030->unk58) / 2;
+    obj->home.z = 0;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    setupPartGlow(obj->glow, &obj->motion.pos, 0xC00, 0);
+    for (i = 0; i < 8; i++) {
+        setupLock(&obj->locks[i], &obj->points[i], 0xA000, 1, obj);
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    pos = &obj->motion.pos;
+    moveMatrix(obj->matrix, obj->motion.pos);
+    placeLocks(obj->points, obj->locks, D_801214E4, D_8012154C, 13, 8, &obj->matrix);
+    func_8003B7A8(&obj->node, pos, 0x2800);
+    obj->health = 0x3A98;
+    obj->unk344 = 0;
+    obj->isVisible = 1;
+    obj->unk34C = 0x190;
+    obj->mode = 0;
+    obj->isSecond = 0;
+    obj->step = 0;
+    obj->timer = 0;
+    obj->frames = 0;
+    obj->aim.x = 0;
+    obj->aim.y = 0;
+    obj->aim.z = 0;
+    obj->firing = 0;
+    {
+        Vec3 *target = &obj->points[6];
+        S9Gun *gun = &obj->gun;
+
+        obj->gun.model = D_8009C03C + 0x10;
+        obj->gun.motion.accel.x = 0;
+        obj->gun.motion.accel.y = 0;
+        obj->gun.motion.accel.z = 0;
+        obj->gun.motion.speed.x = 0;
+        obj->gun.motion.speed.y = 0;
+        obj->gun.motion.speed.z = 0;
+        copyVec2(obj->gun.motion.pos, obj->points[8]);
+        obj->gun.spot = &obj->points[8];
+        obj->gun.spin.accel.x = 0;
+        obj->gun.spin.accel.y = 0;
+        obj->gun.spin.accel.z = 0;
+        obj->gun.spin.speed.x = 0;
+        obj->gun.spin.speed.y = 0;
+        obj->gun.spin.speed.z = 0;
+        copyVec2(obj->gun.spin.pos, obj->spin.pos);
+        obj->gun.angle = &obj->spin.pos;
+        setupPartGlow(obj->gun.glow, &obj->gun.motion.pos, 0x400, 0);
+        setupPartLock(obj->gun.lock, &obj->gun.motion.pos, 0xA000, 4, obj);
+        obj->gun.owner = obj;
+        obj->gun.mode = 0;
+        obj->gun.step = 0;
+        obj->gun.timer = 0;
+        obj->gun.unkD0 = 0;
+        obj->gun.health = 0x140;
+        obj->gun.delay = 0x3C;
+        obj->gun.frame = 0;
+        func_801284C0(&obj->gun.trail, &obj->gun.motion.pos, target);
+        obj->gun.target = target;
+        addMoveImage(&D_80121450[gun->frame], 0xD40340);
+    }
+    {
+        Vec3 *target = &obj->points[4];
+        S9Beam *beam = &obj->beams[0];
+
+        obj->beams[0].motion.accel.x = 0;
+        obj->beams[0].motion.accel.y = 0;
+        obj->beams[0].motion.accel.z = 0;
+        obj->beams[0].motion.speed.x = 0;
+        obj->beams[0].motion.speed.y = 0;
+        obj->beams[0].motion.speed.z = 0;
+        copyVec2(obj->beams[0].motion.pos, obj->points[9]);
+        obj->beams[0].spot = &obj->points[9];
+        obj->beams[0].spin.accel.x = 0;
+        obj->beams[0].spin.accel.y = 0;
+        obj->beams[0].spin.accel.z = 0;
+        obj->beams[0].spin.speed.x = 0;
+        obj->beams[0].spin.speed.y = 0;
+        obj->beams[0].spin.speed.z = 0;
+        copyVec2(obj->beams[0].spin.pos, obj->spin.pos);
+        obj->beams[0].spin.pos.x = 0x40000000;
+        obj->beams[0].angle = &obj->spin.pos;
+        setupPartGlow(obj->beams[0].glow, &obj->beams[0].motion.pos, 0x600, 0);
+        setupPartLock(obj->beams[0].lock, &obj->beams[0].motion.pos, 0xA000, 4, obj);
+        obj->beams[0].model = D_8009C03C + 0x12D0;
+        obj->beams[0].offsets = D_801214B0;
+        obj->beams[0].isLeft = 1;
+        func_80078014(&obj->beams[0].matrix, &obj->beams[0].spin.pos);
+        moveMatrix(obj->beams[0].matrix, obj->beams[0].motion.pos);
+        placePoints(&obj->beams[0].muzzle, beam->offsets, 1, &obj->beams[0].matrix);
+        obj->beams[0].owner = obj;
+        obj->beams[0].mode = 0;
+        obj->beams[0].step = 0;
+        obj->beams[0].timer = 0;
+        obj->beams[0].delay = 0x5A;
+        obj->beams[0].unk108 = 0;
+        obj->beams[0].health = 0x140;
+        obj->beams[0].color = 0x3A1010FF;
+        obj->beams[0].unk114 = 0;
+        obj->beams[0].unk118 = 0;
+        obj->beams[0].flameSize = 0;
+        func_801284C0(&obj->beams[0].trail, &obj->beams[0].motion.pos, target);
+        obj->beams[0].target = target;
+    }
+    {
+        Vec3 *target = &obj->points[5];
+        S9Beam *beam = &obj->beams[1];
+
+        obj->beams[1].motion.accel.x = 0;
+        obj->beams[1].motion.accel.y = 0;
+        obj->beams[1].motion.accel.z = 0;
+        obj->beams[1].motion.speed.x = 0;
+        obj->beams[1].motion.speed.y = 0;
+        obj->beams[1].motion.speed.z = 0;
+        copyVec2(obj->beams[1].motion.pos, obj->points[10]);
+        obj->beams[1].spot = &obj->points[10];
+        obj->beams[1].spin.accel.x = 0;
+        obj->beams[1].spin.accel.y = 0;
+        obj->beams[1].spin.accel.z = 0;
+        obj->beams[1].spin.speed.x = 0;
+        obj->beams[1].spin.speed.y = 0;
+        obj->beams[1].spin.speed.z = 0;
+        copyVec2(obj->beams[1].spin.pos, obj->spin.pos);
+        obj->beams[1].spin.pos.x = 0x40000000;
+        obj->beams[1].angle = &obj->spin.pos;
+        setupPartGlow(obj->beams[1].glow, &obj->beams[1].motion.pos, 0x600, 0);
+        setupPartLock(obj->beams[1].lock, &obj->beams[1].motion.pos, 0xA000, 4, obj);
+        obj->beams[1].model = D_8009C03C + 0x15AC;
+        obj->beams[1].offsets = D_801214B8;
+        obj->beams[1].isLeft = 0;
+        func_80078014(&obj->beams[1].matrix, &obj->beams[1].spin.pos);
+        moveMatrix(obj->beams[1].matrix, obj->beams[1].motion.pos);
+        placePoints(&obj->beams[1].muzzle, beam->offsets, 1, &obj->beams[1].matrix);
+        obj->beams[1].owner = obj;
+        obj->beams[1].mode = 0;
+        obj->beams[1].step = 0;
+        obj->beams[1].timer = 0;
+        obj->beams[1].delay = 0x5A;
+        obj->beams[1].unk108 = 0;
+        obj->beams[1].health = 0x140;
+        obj->beams[1].color = 0x3A1010FF;
+        obj->beams[1].unk114 = 0;
+        obj->beams[1].unk118 = 0;
+        obj->beams[1].flameSize = 0;
+        func_801284C0(&obj->beams[1].trail, &obj->beams[1].motion.pos, target);
+        obj->beams[1].target = target;
+    }
+    {
+        Vec3 *target = &obj->points[7];
+
+        obj->rearGun.model = D_8009C03C + 0xE74;
+        obj->rearGun.motion.accel.x = 0;
+        obj->rearGun.motion.accel.y = 0;
+        obj->rearGun.motion.accel.z = 0;
+        obj->rearGun.motion.speed.x = 0;
+        obj->rearGun.motion.speed.y = 0;
+        obj->rearGun.motion.speed.z = 0;
+        copyVec2(obj->rearGun.motion.pos, obj->points[11]);
+        obj->rearGun.spot = &obj->points[11];
+        obj->rearGun.spin.accel.x = 0;
+        obj->rearGun.spin.accel.y = 0;
+        obj->rearGun.spin.accel.z = 0;
+        obj->rearGun.spin.speed.x = 0;
+        obj->rearGun.spin.speed.y = 0;
+        obj->rearGun.spin.speed.z = 0;
+        copyVec2(obj->rearGun.spin.pos, obj->spin.pos);
+        obj->rearGun.angle = &obj->spin.pos;
+        obj->rearGun.glow.type = 1;
+        obj->rearGun.glow.unk1 = 0;
+        obj->rearGun.glow.unk2 = 0;
+        obj->rearGun.glow.unk3 = 0;
+        obj->rearGun.glow.strength = 0;
+        obj->rearGun.glow.unk6 = 0;
+        obj->rearGun.glow.unk8 = 0;
+        obj->rearGun.glow.unkC = 0;
+        obj->rearGun.glow.pos = &obj->rearGun.motion.pos;
+        setGlowSize(&obj->rearGun.glow, 0x800);
+        armRearGun(obj, &obj->rearGun, target);
+    }
+    {
+        Vec3 *target = &obj->points[3];
+
+        obj->hatch.motion.accel.x = 0;
+        obj->hatch.motion.accel.y = 0;
+        obj->hatch.motion.accel.z = 0;
+        obj->hatch.motion.speed.x = 0;
+        obj->hatch.motion.speed.y = 0;
+        obj->hatch.motion.speed.z = 0;
+        copyVec2(obj->hatch.motion.pos, obj->points[12]);
+        obj->hatch.spot = &obj->points[12];
+        obj->hatch.spin.accel.x = 0;
+        obj->hatch.spin.accel.y = 0;
+        obj->hatch.spin.accel.z = 0;
+        obj->hatch.spin.speed.x = 0;
+        obj->hatch.spin.speed.y = 0;
+        obj->hatch.spin.speed.z = 0;
+        copyVec2(obj->hatch.spin.pos, obj->spin.pos);
+        obj->hatch.angle = &obj->spin.pos;
+        setupPartGlow(obj->hatch.glow, &obj->hatch.motion.pos, 0x400, 0);
+        setupPartLock(obj->hatch.lock, &obj->hatch.motion.pos, 0xA000, 0x10, obj);
+        obj->hatch.owner = obj;
+        obj->hatch.mode = 0;
+        obj->hatch.step = 0;
+        obj->hatch.timer = 0;
+        obj->hatch.unkCC = 0;
+        obj->hatch.health = 0x186A0;
+        func_801284C0(&obj->hatch.trail, &obj->hatch.motion.pos, target);
+        obj->hatch.target = target;
+    }
+    obj->voice = playMono(0, 0);
+    obj->voiceTimer = 0x96;
+    countSpawn();
+    func_80025BC8(obj, &obj->motion.pos, &obj->spin.pos, D_8012158C);
+    addFlagP(1, NULL);
+    addFlagP(2, NULL);
+    func_80049080(obj, obj->health, 0);
+    playMonoB(4, 4);
+    D_801375C8 = obj;
+}
+#else
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012D338);
+#endif
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012DEA0);
 
@@ -2587,15 +2961,6 @@ static __inline__ void returnHome(S9Gunship *obj, s32 factor) {
     obj->motion.accel.x += v.x;
     obj->motion.accel.y += v.y;
     obj->motion.accel.z += v.z;
-}
-
-static __inline__ s16 playMono(s32 kind, s16 id) {
-    SoundState *snd = &D_800A7C20;
-
-    if (snd->disabled != 0) {
-        return -1;
-    }
-    return func_8008B910(snd->bank, kind, id);
 }
 
 void func_801309FC(S9Gunship *obj) {
@@ -3756,15 +4121,6 @@ void func_801366CC(void *arg0) {
     setViewRange(1, -0x14000, 0x4000);
 }
 
-
-
-
-
-
-
-
-
-
 static __inline__ void stopSound(s16 voice) {
     if (voice >= 0 && voice < 0x18) {
         func_8008BA70(voice);
@@ -3864,16 +4220,6 @@ void func_801374A4(void *arg0) {
         view->unk58 = z;
     }
 }
-
-
-
-
-
-
-
-
-
-
 
 void func_80137508(void) {
     u16 temp_a0;
