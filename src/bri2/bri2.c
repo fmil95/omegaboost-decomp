@@ -2713,7 +2713,46 @@ void *func_80129B90(void *arg0, s32 arg1) {
     return obj;
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80129C1C);
+static __inline__ void pullAxis(ScreenAxis *axis, s32 pos, s32 strength) {
+    s32 pull = pos - axis->pos;
+
+    pull *= strength;
+    axis->accel += pull;
+}
+
+static __inline__ void moveAxis(ScreenAxis *axis, s32 factor) {
+    axis->speed += axis->accel;
+    axis->speed -= scaleFixed(axis->speed, factor);
+    axis->pos += axis->speed >> 12;
+    axis->accel = 0;
+}
+
+void func_80129C1C(ShakyLine *obj) {
+    switch (obj->state) {
+    case 0:
+        if (--obj->timer <= 0) {
+            obj->state++;
+        }
+        break;
+    case 1:
+        if (((nextRandom() >> 0x10) & 7) == 0) {
+            pushAxis(&obj->y, 0x58E38E);
+        }
+        pullAxis(&obj->y, 0, 0xCC);
+        moveAxis(&obj->y, 0x199);
+        if (obj->y.pos > 0xC8000) {
+            obj->y.pos = 0xC8000;
+            obj->y.speed = 0;
+            obj->y.accel = 0;
+        }
+        if (obj->y.pos < 0) {
+            obj->y.pos = 0;
+            obj->y.speed = 0;
+            obj->y.accel = 0;
+        }
+        break;
+    }
+}
 
 void func_80129D50(Bri2Obj_80129C1C *arg0) {
     Vec3 sp10;

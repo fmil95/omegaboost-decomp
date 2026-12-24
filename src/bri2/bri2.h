@@ -360,7 +360,6 @@ void func_80129654(Obj10_4 *arg0);
 void func_80129690(Obj10_4 *arg0);
 void func_801299DC(ShakyBox *arg0);
 void *func_80129B90(void *arg0, s32 arg1);
-void func_80129C1C(void *arg0);
 void func_80129D50(Bri2Obj_80129C1C *arg0);
 void *func_80129E18(void *arg0, s32 arg1);
 s32 func_8012A1A4(void *arg0);
@@ -539,5 +538,15 @@ typedef struct {
 #define DISC_REL_Y (((Vec3 *) 0x1F800364)->x)
 #define DISC_REL_Z (((Vec3 *) 0x1F800368)->x)
 void func_80125034(Vec3 *pos, u32 color, u32 rimColor, s32 radius);
+/* line that shakes up and down */
+typedef struct {
+    /* 0x00 */ ScreenAxis y;
+    /* 0x0C */ s32 left;
+    /* 0x10 */ s32 top;
+    /* 0x14 */ s32 state;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk1C;
+} ShakyLine; /* size 0x20 */
+void func_80129C1C(ShakyLine *obj);
 
 #endif /* BRI2_H */

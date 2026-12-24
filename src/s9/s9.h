@@ -923,6 +923,5 @@ extern u8 D_8012158C[];
 extern MoveRect D_80121450[];
 extern u8 D_801214B0[];
 extern u8 D_801214B8[];
-void func_8012D338(void *arg0);
 
 #endif /* S9_H */
