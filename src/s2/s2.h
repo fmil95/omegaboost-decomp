@@ -129,52 +129,19 @@ typedef struct {
     /* 0xB4 */ u32 unkB4;
 } S2Obj_80131C48; /* size 0xB8 */
 
+/* drone that flies at the player */
+/* drone that flies at the player */
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
-    /* 0x5C */ s32 unk5C;
-    /* 0x60 */ s32 unk60;
-    /* 0x64 */ u8 pad64[0x1C];
-    /* 0x80 */ s8 unk80;
-    /* 0x81 */ s8 unk81;
-    /* 0x82 */ s8 unk82;
-    /* 0x83 */ s8 unk83;
-    /* 0x84 */ u8 pad84[0x8];
-    /* 0x8C */ s32 unk8C;
-    /* 0x90 */ s32 *unk90;
-    /* 0x94 */ s32 unk94;
-    /* 0x98 */ s32 unk98;
-    /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ void *unkA0;
-    /* 0xA4 */ s32 unkA4;
-    /* 0xA8 */ s32 unkA8;
-    /* 0xAC */ s32 unkAC;
-    /* 0xB0 */ s32 unkB0;
-    /* 0xB4 */ u8 padB4[0x4];
-    /* 0xB8 */ s32 unkB8;
-    /* 0xBC */ s32 unkBC;
-    /* 0xC0 */ s32 unkC0;
-    /* 0xC4 */ s32 unkC4;
-    /* 0xC8 */ s32 unkC8;
-} S2Obj_80123898; /* size 0xCC */
+    /* 0x00 */ u8 model[0x10];
+    /* 0x10 */ Motion motion;
+    /* 0x34 */ Motion spin;
+    /* 0x58 */ Vec3 push;
+    /* 0x64 */ Glow glow;
+    /* 0x80 */ Lock lock;
+    /* 0xC0 */ s32 health;
+    /* 0xC4 */ s32 step;
+    /* 0xC8 */ s32 timer;
+} S2Drone; /* size 0xCC */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -241,8 +208,7 @@ extern s32 D_80132CF4;
 
 void func_80123640(void);
 void func_801236A0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);
-extern void func_80123898();
-void func_801242D4(S2Obj_80123898 *arg0);
+void func_801242D4(S2Drone *arg0);
 void func_80124654(void);
 void func_80124660(void);
 void func_80124678(S2Turret *arg0);
@@ -285,12 +251,6 @@ void func_800729F8();
 void func_800769C0();
 void func_80123474(void *arg0);
 
-typedef struct {
-    /* 0x00 */ u8 pad0[0x28];
-    /* 0x28 */ Vec3 center;
-    /* 0x34 */ u8 pad34[0x30];
-    /* 0x64 */ Glow glow;
-} S2Glowing;
 /* a gun of the boss */
 typedef struct {
     /* 0x00 */ Motion motion;
@@ -651,5 +611,6 @@ extern u8 D_801214A4[];
         (m).t[2] = z; \
     }
 void func_801249D4(void *arg0);
+void func_80123898(S2Drone *obj);
 
 #endif /* S2_H */
