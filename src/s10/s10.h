@@ -970,5 +970,8 @@ extern s32 D_8012241C[];
 void func_8012C110(S10Warship *obj);
 void func_8012B5E0(S10Warship *obj);
 void func_8012C9B0(S10Warship *obj);
+extern u8 D_80122444[];
+void func_80050244();
+void func_8012DDE4(S10Warship *obj);
 
 #endif /* S10_H */

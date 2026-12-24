@@ -2431,7 +2431,106 @@ void func_8012C9B0(S10Warship *obj) {
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012D338);
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012DDE4);
+static __inline__ void levelShip(S10Warship *obj, s32 factor) {
+    obj->motion.accel.x += pullBack(obj->motion.pos.x, 0x28);
+    obj->motion.accel.y += pullBack(obj->motion.pos.y, 0x28);
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, factor);
+    obj->spin.accel.y += getTurn(0, obj->spin.pos.y, factor);
+}
+
+static __inline__ s32 randomVent(void) {
+    return (s32) ((nextRandom() >> 0x10) * 5) >> 16;
+}
+
+static __inline__ void fireVent(S10Warship *obj, Vec3 *point, void *def) {
+    Vec3 dir;
+    dir.x = point->x - obj->motion.pos.x;
+    dir.y = point->y - obj->motion.pos.y;
+    dir.z = point->z - obj->motion.pos.z;
+    func_80050244(obj, &obj->motion.pos, &dir, def);
+}
+
+static __inline__ void showVentGlow(Glow *glow) {
+    Obj20 *list = &D_800A7EF8;
+
+    glow->unk1 = 0;
+    if (!(glow->unk2 & 2)) {
+        glow->unkC = list->unk10;
+        list->unk10 = (s32) glow;
+    }
+}
+
+void func_8012DDE4(S10Warship *obj) {
+    s32 i;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x1E;
+        obj->unk470 = -0x6000;
+        obj->step++;
+    case 1:
+        rewindAnim(&obj->anim);
+        obj->spin.accel.z += 0x143A27;
+        if (--obj->timer < 0) {
+            obj->timer = 0xF;
+            obj->step++;
+            playSound(1, 8);
+        }
+        break;
+    case 2:
+        obj->spin.accel.z += 0x3CAE75;
+        rewindAnim(&obj->anim);
+        obj->flare1.x += 0x38E38;
+        fireVent(obj, &obj->points[22 + randomVent()], D_80122444);
+        fireVent(obj, &obj->points[22 + randomVent()], D_80122444);
+        if (--obj->timer < 0) {
+            obj->timer = 0x5A;
+            obj->unk470 = 0x2000;
+            obj->step++;
+        }
+        break;
+    case 3:
+        obj->spin.accel.z += 0x3CAE75;
+        obj->flare1.x += 0x38E38;
+        rewindAnim(&obj->anim);
+        fireVent(obj, &obj->points[22 + randomVent()], D_80122444);
+        fireVent(obj, &obj->points[22 + randomVent()], D_80122444);
+        if (--obj->timer < 0) {
+            obj->timer = 0x3C;
+            obj->unk470 = -0x2000;
+            obj->step++;
+        }
+        break;
+    case 4:
+        if (D_800A7C34 != 0) {
+            obj->spin.accel.z += 0x3CAE75;
+        } else {
+            obj->spin.accel.z += 0x28744E;
+        }
+        obj->flare1.x += 0x38E38;
+        fireVent(obj, &obj->points[22 + randomVent()], D_80122444);
+        fireVent(obj, &obj->points[22 + randomVent()], D_80122444);
+        if (--obj->timer < 0) {
+            obj->mode = 4;
+            obj->step = 0;
+        }
+        break;
+    }
+    followShip(obj, 0x14, 0x10);
+    levelShip(obj, 0x51);
+    updateMotion(&obj->motion, 0x199);
+    {
+        s32 scroll = D_8009C030->unk4C;
+
+        obj->motion.pos.z += scroll;
+    }
+    updateSpin(&obj->spin, 0x199);
+    for (i = 0; i < 5; i++) {
+        showVentGlow(&obj->vents[i]);
+    }
+}
+
+RODATA("asm/s10/data", rodata_2464);
 
 INCLUDE_ASM("asm/s10/nonmatchings/s10", func_8012E878);
 
