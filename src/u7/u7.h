@@ -1081,5 +1081,37 @@ void func_8012A338();
 extern SVECTOR D_80121700;
 extern u8 D_80121708[];
 void func_80123248(U7Rig *obj);
+/* pilot at the start of a boost */
+typedef struct {
+    /* 0x000 */ u8 pad0[0x8C];
+    /* 0x08C */ Vec3 aim;
+    /* 0x098 */ u8 pad98[0x20];
+    /* 0x0B8 */ s16 stickX;
+    /* 0x0BA */ s16 stickY;
+    /* 0x0BC */ u8 padBC[0x7C];
+    /* 0x138 */ s32 muted;
+    /* 0x13C */ s32 unk13C;
+    /* 0x140 */ s32 boostTime;
+    /* 0x144 */ Vec3 boost;
+    /* 0x150 */ s32 roll;
+} U7Boost;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x20];
+    /* 0x20 */ s32 unk20[16];
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ s32 unk64;
+} U7Marks;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x70];
+    /* 0x70 */ s32 unk70;
+    /* 0x74 */ s32 unk74;
+} U7Gun;
+extern Vec3 D_801217BC;
+extern Vec3 D_801217C8;
+extern Vec3 D_801217D4;
+extern Vec3 D_801217E0;
+extern s32 D_800A7EF4;
+void func_80079C58();
+void func_80125838(U7Boost *obj);
 
 #endif /* U7_H */

@@ -1027,7 +1027,81 @@ void func_801254A4(U7Pilot *obj) {
     getAngles(obj);
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80125838);
+static __inline__ s32 randomSide(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ void resetMarks(U7Marks *marks, U7Gun *gun) {
+    s32 i;
+
+    for (i = 0; i < 0x10; i++) {
+        marks->unk20[i] = 0;
+    }
+    marks->unk60 = 0;
+    marks->unk64 = 0;
+    gun->unk70 = 0;
+    gun->unk74 = 0;
+}
+
+static __inline__ s32 tryDodge(U7Boost *obj) {
+    s32 isDodging = 1;
+    Vec3 dir;
+
+    obj->boost.x = 0;
+    obj->boost.y = 0;
+    obj->boost.z = 0;
+    if (randomSide()) {
+        if (randomSide()) {
+            func_80079C58(&dir, &D_801217BC, &obj->aim);
+        } else {
+            func_80079C58(&dir, &D_801217C8, &obj->aim);
+        }
+    } else {
+        if (randomSide()) {
+            func_80079C58(&dir, &D_801217D4, &obj->aim);
+        } else {
+            func_80079C58(&dir, &D_801217E0, &obj->aim);
+        }
+    }
+    obj->boost.x += dir.x;
+    obj->boost.y += dir.y;
+    obj->boost.z += dir.z;
+    return isDodging;
+}
+
+void func_80125838(U7Boost *obj) {
+    s32 isDodging = 0;
+    U7Boss *boss;
+
+    if (obj->muted == 0) {
+        playSoundAtB(&func_80123B80()->unk34, 1, 9);
+    }
+    if (D_800A7EF4 == 0 || !(isDodging = tryDodge(obj))) {
+        func_8007897C(&obj->boost, 0x71C71, obj->aim.x, obj->aim.y);
+    }
+    if (D_8009C030->unk4C != 0) {
+        obj->boost.z = 0;
+    }
+    if (!isDodging) {
+        if (obj->stickX > 0x800) {
+            obj->roll = 0x6522C3F;
+        } else if (obj->stickX < -0x800) {
+            obj->roll = 0xF9ADD3C1;
+        } else {
+            obj->roll = 0;
+        }
+        obj->boostTime = 0x12;
+    } else {
+        obj->roll = 0;
+        obj->boostTime = 6;
+    }
+    resetMarks((U7Marks *) D_800A7EFC, (U7Gun *) &func_80123B80()->pad34C);
+    boss = func_80123B80();
+    boss->unk3CC = 1;
+    boss->unk3BC = 0;
+    boss->unk3C0 = 0;
+    boss->unk3C4 = 0;
+}
 
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80125AD4);
 
@@ -2400,10 +2474,6 @@ void func_8012D714(void *arg0) {
 
 
 //C
-static __inline__ s32 randomSide(void) {
-    return ((nextRandom() >> 0x10) ^ 1) & 1;
-}
-
 static __inline__ s32 springDrag(s32 vel, s32 factor) {
     vel >>= 12;
     return vel * factor;
