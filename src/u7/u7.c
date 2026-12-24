@@ -2623,7 +2623,41 @@ void func_8012D4C8(void *arg0, Vec3 *arg1, void *arg2) {
 
 
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 4 instructions are in another order or use other registers */
+static __inline__ void addAngles(SVec4 *angles, SVec4 *step) {
+    s32 xy = *(s32 *) &step->x;
+    s32 dy = xy >> 0x10;
+    s32 dx = (s16) xy;
+    s32 old = *(s32 *) &angles->x;
+    s32 y = old >> 0x10;
+    s32 x = (s16) old;
+
+    y += dy;
+    x += dx;
+    *(s32 *) &angles->x = (y << 0x10) | (x & 0xFFFF);
+    *(s32 *) &angles->z = (angles->z + step->z) & 0xFFFF;
+}
+
+void func_8012D63C(U7Drift *obj) {
+    U7Kick *kick = obj->kick;
+
+    if (kick != 0) {
+        kick->speed.x += kick->accel.x;
+        kick->speed.y += kick->accel.y;
+        kick->speed.z += kick->accel.z;
+        kick->pos.x += kick->speed.x;
+        kick->pos.y += kick->speed.y;
+        kick->pos.z += kick->speed.z;
+        kick->accel.x = 0;
+        kick->accel.y = 0;
+        kick->accel.z = 0;
+    }
+    addAngles(obj->angles, &obj->step);
+}
+#else
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_8012D63C);
+#endif
 
 void func_8012D714(void *arg0) {
     DebrisField *temp_v0;

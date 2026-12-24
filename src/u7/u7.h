@@ -832,7 +832,6 @@ void func_8012CFA4(U7Obj_8012CFA4 *arg0);
 void func_8012D080(U7Obj_8012D080 *arg0);
 void func_8012D490(s32 *arg0);
 void func_8012D4C8(void *arg0, Vec3 *arg1, void *arg2);
-void func_8012D63C();
 void func_8012D714(void *arg0);
 void func_8012DAF0(U7Body_8012DAF0 *arg0);
 void func_8012DC00(void);
@@ -1128,5 +1127,17 @@ typedef struct {
 } U7Bullet; /* size 0x58 */
 void func_80122BFC(U7Bullet *obj);
 void func_80122D78(U7Bullet *obj);
+typedef struct {
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 speed;
+    /* 0x18 */ Vec3 pos;
+} U7Kick;
+typedef struct {
+    /* 0x0 */ SVec4 *angles;
+    /* 0x4 */ U7Kick *kick;
+    /* 0x8 */ SVec4 step;
+} U7Drift; /* size 0x10 */
+void func_8012D63C(U7Drift *obj);
+void func_8012D63C(U7Drift *obj);
 
 #endif /* U7_H */
