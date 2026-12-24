@@ -3846,7 +3846,15 @@ void func_80133158(TitleObj_801330EC *arg0, s32 arg1, s32 arg2) {
     func_80133360(arg0);
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80133178);
+char *func_80133178(NameEntry *entry) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        D_8013F258[i] = func_801334D0(entry->letters[i].letter);
+    }
+    D_8013F258[8] = 0;
+    return D_8013F258;
+}
 
 void func_801331E0(TitleObj_801330EC *arg0, s32 arg1, s32 arg2) {
     s32 var_v1;
