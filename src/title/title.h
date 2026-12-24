@@ -639,14 +639,12 @@ extern s32 D_80140134;
 void func_801221F4(void);
 void func_801222C4(void);
 void func_80122324();
-void func_80122B60();
 void func_80123114(TitleObj_80123114 *arg0);
 void func_801231CC(TitleObj_801231CC *arg0, s32 arg1);
 void func_8012324C();
 void func_80123D10();
 void func_801245F8(TitleBody_801245F8 *arg0);
 void func_80125490(void *arg0);
-void func_801254CC(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80125830();
 void func_80125F28();
 void func_801265B0(TitleObj_801265B0 *arg0);
@@ -895,5 +893,72 @@ typedef struct {
 void func_801247C4();
 void func_801247C4(TitleBackground *obj);
 void func_80124C40(TitleBody_801245F8 *field);
+/* saved game, as shown in the menus */
+typedef struct {
+    /* 0x00 */ s32 level;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u8 pad8[0x20];
+    /* 0x28 */ u8 name[8];
+    /* 0x30 */ u32 rank;
+    /* 0x34 */ u8 pad34[0x8];
+    /* 0x3C */ s32 time; /* in frames, less than 0: none */
+} TitleSave;
+extern u8 *D_800972AC[];
+extern u8 **D_80097E48[];
+extern u8 *D_80096C38[];
+extern u8 *D_80096C54[];
+extern u8 *D_80096C70[];
+extern u8 *D_80096F2C[];
+extern u8 D_801202A8[];
+extern u8 D_801202AC[];
+extern u8 D_801202B4[];
+extern u8 D_801202BC[];
+extern u8 D_801202C4[];
+extern u8 D_801202C8[];
+extern u8 D_801202D0[];
+void func_801254CC(TitleSave *obj, s32 x, s32 y, s32 color);
+/* line of the table of records */
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ s32 index;
+    /* 0x10 */ s32 x;
+    /* 0x14 */ s32 y;
+} TitleRecordLine; /* size 0x18 */
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ s32 selected;
+    /* 0x10 */ s32 active;
+    /* 0x14 */ TitleRecordLine lines[10];
+} TitleRecordMenu;
+typedef struct {
+    /* 0x0 */ u8 name[4];
+    /* 0x4 */ s32 stage;
+    /* 0x8 */ s32 rate; /* 0x1000 = 100 % */
+    /* 0xC */ s32 score;
+} TitleRecord; /* size 0x10 */
+typedef struct {
+    /* 0x00 */ TitleRecord entries[10];
+    /* 0xA0 */ s32 newest;
+} TitleRecordTable;
+extern TitleRecordTable D_8010A058;
+extern u8 *D_80096FD4[];
+extern u8 *D_800974A4[];
+extern u8 *D_800974C0[];
+extern u8 *D_800971B0[];
+extern u8 *D_8009746C[];
+extern u8 *D_80096C1C[];
+extern u8 *D_80097488[];
+extern u8 *D_80097974[];
+extern u8 *D_80096C8C[];
+extern u8 D_8012010C[];
+extern u8 D_80120110[];
+extern u8 D_80120114[];
+extern u8 D_8012012C[];
+extern u8 D_80120134[];
+extern u8 D_80120140[];
+extern u8 D_80120144[];
+extern u8 D_80120148[];
+s32 strlen(u8 *s);
+void func_80122B60(TitleRecordMenu *menu);
 
 #endif /* TITLE_H */

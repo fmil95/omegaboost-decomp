@@ -56,7 +56,84 @@ void func_801222C4(void) {
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_80122324);
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80122B60);
+static __inline__ void drawRecord(TitleRecordLine *line) {
+    s32 color = 0x2073;
+    TitleRecord *record = &D_8010A058.entries[line->index];
+
+    if (line->index == D_8010A058.newest) {
+        color = 0x48C9;
+    }
+    func_8003D3B8();
+    func_8003D22C(1, 0);
+    func_8003D2EC(color);
+    func_8003D194(line->x + 0x14, line->y);
+    func_8003CAE0(D_8012010C, line->index + 1);
+    if (record->stage == 9) {
+        s32 width = strlen(D_80097974[D_800A7D90.stage]) * 5 - 0x42;
+
+        func_8003D194(line->x - width, line->y);
+        func_8003CAE0(D_80097974[D_800A7D90.stage]);
+    } else {
+        func_8003D194(line->x + 0x38, line->y);
+        func_8003CAE0(D_8012010C, record->stage + 1);
+    }
+    func_8003D194(line->x + 0x52, line->y);
+    func_8003CAE0(D_80120110, record->rate * 100 / 0x1000);
+    func_8003D194(line->x + 0x74, line->y);
+    func_8003CAE0(D_80120114, record->score);
+    func_8003D194(line->x + 0xC4, line->y);
+    func_8003CAE0(record->name);
+    func_8003D410();
+}
+
+void func_80122B60(TitleRecordMenu *menu) {
+    s32 i;
+
+    func_8003D3B8();
+    func_8003D22C(2, 0);
+    func_8003D2EC(0x48C9);
+    func_8003D194(0x3C, 0x32);
+    func_8003CAE0(D_80096FD4[D_800A7D90.stage]);
+    func_8003D22C(0, 0);
+    func_8003D2EC(0x808080);
+    func_8003D194(0x12C - (strlen(D_800974A4[D_800A7D90.stage]) + strlen(D_800974C0[D_800A7D90.stage]) + 2) * 8, 0x3E);
+    func_8003CAE0(D_8012012C, D_800974A4[D_800A7D90.stage], D_800974C0[D_800A7D90.stage]);
+    func_8003D22C(0, 0);
+    func_8003D2EC(0x808080);
+    func_8003D194(0x46, 0x54);
+    func_8003CAE0(D_80120134, D_800971B0[D_800A7D90.stage], D_80096C8C[D_800A7D90.stage], D_8009746C[D_800A7D90.stage]);
+    func_8003D194(0xFA - strlen(D_80096C1C[D_800A7D90.stage]) * 8, 0x54);
+    func_8003CAE0(D_80120140, D_80096C1C[D_800A7D90.stage]);
+    if (D_800A7D90.stage != 5) {
+        func_8003CAE0(D_80120144);
+    }
+    func_8003D194(0x100, 0x54);
+    func_8003CAE0(D_80120148, D_80097488[D_800A7D90.stage]);
+    func_8003D410();
+    if (menu->active != 0 && menu->selected == 2) {
+        func_8012F4CC(0x120 - (strlen(D_800974A4[D_800A7D90.stage]) + strlen(D_800974C0[D_800A7D90.stage]) + 1) * 8, 0x41, 0x48C9, 2);
+    } else {
+        func_8012F4CC(0x120 - (strlen(D_800974A4[D_800A7D90.stage]) + strlen(D_800974C0[D_800A7D90.stage]) + 1) * 8, 0x41, 0x2073, 2);
+    }
+    if (menu->active != 0 && menu->selected == 3) {
+        func_8012F4CC(0x128, 0x41, 0x48C9, 3);
+    } else {
+        func_8012F4CC(0x128, 0x41, 0x2073, 3);
+    }
+    for (i = 0; i < 10; i++) {
+        drawRecord(&menu->lines[i]);
+    }
+    func_8012F8D0(2);
+    func_8012F974(4);
+    func_8012F974(7);
+    func_8012F6B0(2);
+    func_8012F7B0(0x14, 0xBC, 0x118, 0x48C9);
+    func_8012F7B0(0x3C, 0x4A, 0xF0, 0x48C9);
+    for (i = 0; i < 5; i++) {
+        func_8012F7B0(0x3C, 0x5D + i * 0x13, 0xF0, 0x2073);
+    }
+    func_8012F340();
+}
 
 void func_80123114(TitleObj_80123114 *arg0) {
     s32 i;
@@ -367,7 +444,62 @@ void func_80125490(void *arg0) {
     func_801245F8(func_8007A198(arg0, 0x3058, func_801247C4, func_80124C40, 0));
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_801254CC);
+static __inline__ u8 **getWord(u8 **words) {
+    return &words[D_800A7DB4];
+}
+
+void func_801254CC(TitleSave *obj, s32 x, s32 y, s32 color) {
+    u8 name[12];
+    s32 isEmpty = 0;
+    s32 i;
+
+    func_8012F7B0(x, y - 5, 0xC0, color);
+    func_8012F7B0(x, y + 0x1B, 0xC0, color);
+    if ((u32) (obj->level - 3) >= 0x13) {
+        func_8003D2EC(color);
+        func_8003D194(x / 2 + 0x84, y + 3);
+        func_8003CAE0(D_800972AC[D_800A7DB4]);
+        return;
+    }
+    func_8003D22C(0, 0);
+    func_8003D2EC(color);
+    func_8003D194(x, y + 3);
+    if (obj->level == 0xB && D_800A7DB4 == 5) {
+        func_8003CAE0(D_801202A8, D_80097E48[obj->level - 3][D_800A7DB4]);
+    } else {
+        s32 lang = D_800A7DB4;
+
+        func_8003CAE0(D_801202AC, D_80097E48[obj->level - 3][lang], D_80096C8C[lang]);
+    }
+    func_8003D194(x + 0x48, y + 3);
+    if (obj->rank >= 0xE) {
+        func_8003CAE0(D_801202B4, D_80096C38[D_800A7DB4]);
+        isEmpty = 1;
+    } else {
+        func_8003CAE0(D_801202BC, *getWord(D_80096C38), func_800561D8(obj->rank));
+    }
+    func_8003D194(x + 0x88, y + 3);
+    if (obj->unk4 == 0) {
+        func_8003CAE0(D_801202C4, D_80096C54[D_800A7DB4]);
+    } else {
+        func_8003CAE0(D_801202C4, D_80096C70[D_800A7DB4]);
+    }
+    func_8003D194(x, y + 0xD);
+    if (obj->time < 0) {
+        func_8003CAE0(D_801202C8, D_80096F2C[D_800A7DB4]);
+        isEmpty = 1;
+    } else {
+        func_8003CAE0(D_801202D0, D_80096F2C[D_800A7DB4], obj->time / 1800, obj->time % 1800 / 30);
+    }
+    func_8003D194(x + 0x50, y + 0xD);
+    if (!isEmpty) {
+        for (i = 0; i < 8; i++) {
+            name[i] = obj->name[i];
+        }
+        name[i] = 0;
+        func_8003CAE0(D_801202C4, name);
+    }
+}
 
 INCLUDE_ASM("asm/title/nonmatchings/title", func_80125830);
 
