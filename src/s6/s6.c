@@ -2142,70 +2142,70 @@ void func_8012C614(s32 arg0) {
     func_8005911C(D_80121074, arg0, temp_s1, 0x02000200);
 }
 
-void func_8012C678(S6Obj_8012C678 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    void *temp_v1;
+void func_8012C678(S6Pod *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    Vec3 *pos;
 
-    arg0->unk0 = (s32) (arg1 + 0x10);
-    arg0->unk4 = (s32) (arg2 + 0x10);
-    arg0->unk8 = (s32) (arg3 + 0x10);
-    temp_v1 = &arg0->unk68;
-    arg0->unkC = 1;
-    arg0->unkD = 0;
-    arg0->unkE = 0U;
-    arg0->unkF = 0;
-    arg0->unk10 = 0;
-    arg0->unk12 = 0;
-    arg0->unk14 = 0;
-    arg0->unk18 = 0;
-    arg0->unk1C = temp_v1;
-    arg0->unk20 = 0x800;
-    arg0->unk24 = 1;
-    arg0->unk28 = 4;
-    arg0->unk29 = 0;
-    arg0->unk2A = 0U;
-    arg0->unk2B = 0;
-    arg0->unk34 = 0;
-    arg0->unk38 = temp_v1;
-    arg0->unk3C = 0xA000;
-    arg0->unk40 = -0x424;
-    arg0->unk44 = 1;
-    arg0->unk50 = 0;
-    arg0->unk4C = 0;
-    arg0->unk54 = 0;
-    arg0->unk58 = 0;
-    arg0->unk60 = 1;
-    arg0->unkE = (u8) (arg0->unkE | 1);
-    arg0->unk48 = arg5;
-    arg0->unk64 = 1;
-    arg0->unk60 = 0;
-    arg0->unk68 = 0;
-    arg0->unk6C = 0;
-    arg0->unk70 = 0;
-    arg0->unk74 = 0;
-    arg0->unk78 = 0;
-    arg0->unk7C = 0;
-    arg0->unk80 = 0;
-    arg0->unk84 = 0;
-    arg0->unk88 = 0;
-    arg0->unk8C = 0;
-    arg0->unk90 = 0;
-    arg0->unk94 = 0;
-    arg0->unk98 = 0x1000;
-    arg0->unk9C = 0;
-    arg0->unkA0 = 0x1000;
-    arg0->unkA4 = 0;
-    arg0->unkA8 = 0x1000;
-    arg0->unkAC = 0;
-    arg0->unkB0 = 0;
-    arg0->unkB4 = 0;
-    arg0->unkB8 = 0xFA;
-    arg0->unkBC = 0;
-    arg0->unkC0 = 0;
-    arg0->unkC4 = 0;
-    arg0->unkC8 = arg4;
-    arg0->unkCC = 1;
-    arg0->unkD0 = 1;
-    arg0->unk2A = (u8) (arg0->unk2A | 1);
+    arg0->models[0] = (s32) (arg1 + 0x10);
+    arg0->models[1] = (s32) (arg2 + 0x10);
+    arg0->models[2] = (s32) (arg3 + 0x10);
+    pos = &arg0->pos;
+    arg0->glow.type = 1;
+    arg0->glow.unk1 = 0;
+    arg0->glow.unk2 = 0U;
+    arg0->glow.unk3 = 0;
+    arg0->glow.strength = 0;
+    arg0->glow.unk6 = 0;
+    arg0->glow.unk8 = 0;
+    arg0->glow.unkC = 0;
+    arg0->glow.pos = pos;
+    arg0->glow.size = 0x800;
+    arg0->glow.unk18 = 1;
+    arg0->lock.type = 4;
+    arg0->lock.unk1 = 0;
+    arg0->lock.unk2 = 0U;
+    arg0->lock.unk3 = 0;
+    arg0->lock.unkC = 0;
+    arg0->lock.pos = pos;
+    arg0->lock.size = 0xA000;
+    arg0->lock.unk18 = -0x424;
+    arg0->lock.unk1C = 1;
+    arg0->lock.unk28 = 0;
+    arg0->lock.unk24 = 0;
+    arg0->lock.unk2C = 0;
+    arg0->lock.unk30 = 0;
+    arg0->lock.unk38 = 1;
+    arg0->glow.unk2 = (u8) (arg0->glow.unk2 | 1);
+    arg0->lock.owner = arg5;
+    arg0->lock.unk3C = 1;
+    arg0->lock.unk38 = 0;
+    arg0->pos.x = 0;
+    arg0->pos.y = 0;
+    arg0->pos.z = 0;
+    arg0->spin.accel.x = 0;
+    arg0->spin.accel.y = 0;
+    arg0->spin.accel.z = 0;
+    arg0->spin.speed.x = 0;
+    arg0->spin.speed.y = 0;
+    arg0->spin.speed.z = 0;
+    arg0->spin.pos.x = 0;
+    arg0->spin.pos.y = 0;
+    arg0->spin.pos.z = 0;
+    arg0->matrix.m[0] = 0x1000;
+    arg0->matrix.m[1] = 0;
+    arg0->matrix.m[2] = 0x1000;
+    arg0->matrix.m[3] = 0;
+    arg0->matrix.m[4] = 0x1000;
+    arg0->matrix.t[0] = 0;
+    arg0->matrix.t[1] = 0;
+    arg0->matrix.t[2] = 0;
+    arg0->health = 0xFA;
+    arg0->firing = 0;
+    arg0->state = 0;
+    arg0->timer = 0;
+    arg0->index = arg4;
+    arg0->shielded = 1;
+    arg0->alive = 1;
+    arg0->lock.unk2 = (u8) (arg0->lock.unk2 | 1);
 }
 
 static __inline__ void unlockPod(S6Pod *obj) {
@@ -2422,22 +2422,22 @@ void func_8012CE90(S6Pod *obj, s32 canFire) {
     }
 }
 
-void func_8012D53C(S6Obj_8012D53C *arg0) {
+void func_8012D53C(S6Pod *arg0) {
     Vec3 sp10;
     s32 temp_v1_4;
 
-    if (arg0->unkB8 > 0) {
+    if (arg0->health > 0) {
         pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x68));
         if (!isOutOfView(0x200)) {
             func_80077CE0(D_8009C010, (u8 *) arg0 + 0x98);
-            func_80068FEC(arg0->unk0);
+            func_80068FEC(arg0->models[0]);
         }
         popMatrix();
-        if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk4C > 0)) {
-            func_80065B0C(arg0->unk38, (s32) ((u8 *) arg0 + 0x5C));
+        if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->lock.unk24 > 0)) {
+            func_80065B0C(arg0->lock.pos, (s32) ((u8 *) arg0 + 0x5C));
         }
-        temp_v1_4 = arg0->unkC8;
-        if ((temp_v1_4 != 5) && (arg0->unkBC != 0)) {
+        temp_v1_4 = arg0->index;
+        if ((temp_v1_4 != 5) && (arg0->firing != 0)) {
             applyMatrix(&sp10, &D_80121410[temp_v1_4], (u8 *) arg0 + 0x98);
             func_8005D88C(&sp10, 0x3A0040FF, 0x3A000000, 0x200);
         }

@@ -533,81 +533,6 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s32 unk0;
-    /* 0x04 */ u8 pad4[0x34];
-    /* 0x38 */ s32 *unk38;
-    /* 0x3C */ u8 pad3C[0x10];
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ u8 pad50[0x68];
-    /* 0xB8 */ s32 unkB8;
-    /* 0xBC */ s32 unkBC;
-    /* 0xC0 */ u8 padC0[0x8];
-    /* 0xC8 */ s32 unkC8;
-} S6Obj_8012D53C; /* size 0xCC? */
-
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s8 unkC;
-    /* 0x0D */ s8 unkD;
-    /* 0x0E */ u8 unkE;
-    /* 0x0F */ s8 unkF;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ void *unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s8 unk28;
-    /* 0x29 */ s8 unk29;
-    /* 0x2A */ u8 unk2A;
-    /* 0x2B */ s8 unk2B;
-    /* 0x2C */ u8 pad2C[0x8];
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ void *unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
-    /* 0x5C */ u8 pad5C[0x4];
-    /* 0x60 */ s32 unk60;
-    /* 0x64 */ s32 unk64;
-    /* 0x68 */ s32 unk68;
-    /* 0x6C */ s32 unk6C;
-    /* 0x70 */ s32 unk70;
-    /* 0x74 */ s32 unk74;
-    /* 0x78 */ s32 unk78;
-    /* 0x7C */ s32 unk7C;
-    /* 0x80 */ s32 unk80;
-    /* 0x84 */ s32 unk84;
-    /* 0x88 */ s32 unk88;
-    /* 0x8C */ s32 unk8C;
-    /* 0x90 */ s32 unk90;
-    /* 0x94 */ s32 unk94;
-    /* 0x98 */ s32 unk98;
-    /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ s32 unkA0;
-    /* 0xA4 */ s32 unkA4;
-    /* 0xA8 */ s32 unkA8;
-    /* 0xAC */ s32 unkAC;
-    /* 0xB0 */ s32 unkB0;
-    /* 0xB4 */ s32 unkB4;
-    /* 0xB8 */ s32 unkB8;
-    /* 0xBC */ s32 unkBC;
-    /* 0xC0 */ s32 unkC0;
-    /* 0xC4 */ s32 unkC4;
-    /* 0xC8 */ s32 unkC8;
-    /* 0xCC */ s32 unkCC;
-    /* 0xD0 */ s32 unkD0;
-} S6Obj_8012C678; /* size 0xD4? */
-
-typedef struct {
-    /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
@@ -834,8 +759,23 @@ void func_8012C36C(S6Obj_8012C36C *arg0);
 void func_8012C390(void *arg0, Vec3 *arg1, s32 arg2);
 void func_8012C4AC(S6Obj_8012C4AC *arg0);
 void func_8012C614(s32 arg0);
-void func_8012C678(S6Obj_8012C678 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-void func_8012D53C(S6Obj_8012D53C *arg0);
+typedef struct {
+    /* 0x00 */ s32 models[3];
+    /* 0x0C */ Glow glow;
+    /* 0x28 */ Lock lock;
+    /* 0x68 */ Vec3 pos;
+    /* 0x74 */ Motion spin;
+    /* 0x98 */ Matrix matrix;
+    /* 0xB8 */ s32 health;
+    /* 0xBC */ s32 firing;
+    /* 0xC0 */ s32 state;
+    /* 0xC4 */ s32 timer;
+    /* 0xC8 */ s32 index;
+    /* 0xCC */ s32 shielded;
+    /* 0xD0 */ s32 alive;
+} S6Pod; /* size 0xD4 */
+void func_8012C678(S6Pod *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+void func_8012D53C(S6Pod *arg0);
 s32 func_8012D940(void *arg0, void *arg1, void *arg2);
 /* entry of the list that func_8003B7A8 adds to and func_8003B7D8 removes from */
 typedef struct {
@@ -1024,21 +964,6 @@ extern u8 D_80120C50[];
 void func_8013271C(S6Wreck *obj);
 extern u8 D_801212F0[];
 extern u8 D_80014E04[];
-typedef struct {
-    /* 0x00 */ s32 models[3];
-    /* 0x0C */ Glow glow;
-    /* 0x28 */ Lock lock;
-    /* 0x68 */ Vec3 pos;
-    /* 0x74 */ u8 pad74[0x24];
-    /* 0x98 */ Matrix matrix;
-    /* 0xB8 */ s32 health;
-    /* 0xBC */ s32 firing;
-    /* 0xC0 */ s32 state;
-    /* 0xC4 */ s32 timer;
-    /* 0xC8 */ s32 index;
-    /* 0xCC */ s32 shielded;
-    /* 0xD0 */ s32 alive;
-} S6Pod; /* size 0xD4 */
 void func_8012C7B4(S6Pod *obj, s32 canFire);
 extern u8 D_80121390[];
 extern SVec4 D_80121410[];
