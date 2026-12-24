@@ -420,7 +420,7 @@ void func_801233E4(S5Wall *arg0) {
         linkBox(&arg0->boxes[i]);
     }
     player = D_8009C064;
-    if (arg0->unk1C + 0x20000 < player->unk3C) {
+    if (arg0->mtx.t[2] + 0x20000 < player->unk3C) {
         killTask(arg0);
     }
 }

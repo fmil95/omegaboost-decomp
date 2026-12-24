@@ -464,12 +464,12 @@ typedef struct {
 } S5Barrier; /* size 0x180 */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x1C];
-    /* 0x1C */ s32 unk1C;
+    /* 0x00 */ MATRIX mtx;
     /* 0x20 */ s32 count;
-    /* 0x24 */ u8 pad24[8];
+    /* 0x24 */ s32 model;
+    /* 0x28 */ Vec3 *points;
     /* 0x2C */ Glow *boxes;
-} S5Wall; /* size 0x30? */
+} S5Wall; /* size 0x30 */
 
 typedef struct {
     s32 unk0;
