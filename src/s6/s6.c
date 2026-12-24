@@ -3962,7 +3962,109 @@ void func_80139054(S6Carrier *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80139D74);
+static __inline__ s16 playMonoB(s32 kind, s16 id) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, kind, id);
+}
+
+static __inline__ void clearFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 0;
+}
+
+static __inline__ void clearFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 0;
+}
+
+void func_80139D74(S6Carrier *obj) {
+    Vec3 aim1;
+    Vec3 aim2;
+    Vec3 jolt;
+    Vec3 *angle;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x2D;
+        obj->isActive = 0;
+        obj->step++;
+    case 1:
+        func_80078A9C(&aim1, &obj->motion.pos, &D_8009C064->unk34);
+        obj->spin.accel.x += getTurn(aim1.x, obj->spin.pos.x, 4);
+        obj->spin.accel.y += getTurn(aim1.y, obj->spin.pos.y, 4);
+        if (--obj->timer < 0) {
+            obj->timer = 0x78;
+            obj->isActive = 1;
+            obj->delay = 0;
+            obj->unk158 = 0x3000;
+            obj->step++;
+            setTarget(&obj->motion.pos);
+        }
+        break;
+    case 2:
+        if (obj->timer == 0x3C) {
+            playSound(2, 3);
+        }
+        func_80078A9C(&aim2, &obj->motion.pos, &D_8009C064->unk34);
+        obj->spin.accel.x += getTurn(aim2.x, obj->spin.pos.x, 0x28);
+        obj->spin.accel.y += getTurn(aim2.y, obj->spin.pos.y, 0x28);
+        angle = &obj->spin.pos;
+        if (((nextRandom() >> 0x10) & 7) == 0) {
+            jolt.x = ((s32) ((nextRandom() >> 0x10) * 0x329161E) >> 0x10) - 0x1948B0F;
+            jolt.y = ((s32) ((nextRandom() >> 0x10) * 0x329161E) >> 0x10) - 0x1948B0F;
+            jolt.z = ((s32) ((nextRandom() >> 0x10) * 0x329161E) >> 0x10) - 0x1948B0F;
+            obj->spin.accel.x += jolt.x;
+            obj->spin.accel.y += jolt.y;
+            obj->spin.accel.z += jolt.z;
+            func_800530A8(obj, D_8012225C, &obj->motion.pos, angle);
+            playMonoB(3, 5 - obj->delay);
+            if (++obj->delay >= 6) {
+                obj->delay = 5;
+            }
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->step++;
+        }
+        break;
+    case 3:
+        if (--obj->timer < 0) {
+            playMonoB(2, 6);
+            func_8005E70C(obj, &obj->unkE8, &obj->motion.pos, &obj->spin.pos, 0x1E);
+            func_800733D0(D_8009C064, &obj->motion.pos, D_80016FD0);
+            func_8005E150(obj, &obj->motion.pos, D_801221B4, 0x3C);
+            func_8005E150(obj, &obj->motion.pos, D_801221BC, 0x39);
+            func_8005E150(obj, &obj->motion.pos, D_801221BC, 0x36);
+            vibrate(1, 0x58, 0x1E);
+            obj->timer = 0x1E;
+            obj->unk158 = 0x4000;
+            obj->isVisible = 0;
+            obj->step++;
+        }
+        break;
+    case 4:
+        if (--obj->timer < 0) {
+            clearFlag0();
+            clearFlag1();
+            setTarget(NULL);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    updateMotion(&obj->motion, 0xCC);
+    updateSpin(&obj->spin, 0x199);
+}
+
+RODATA("asm/s6/data", rodata_22C4);
 
 void func_8013A54C(S6Body_8013A54C *arg0) {
     s32 i;
