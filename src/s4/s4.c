@@ -1052,6 +1052,17 @@ static __inline__ void scaleLead(Vec3 *v, s32 k) {
     v->z = v->z * k;
 }
 
+static __inline__ void linkGlow(Glow *box) {
+    Obj20 *list;
+
+    box->unk1 = 0;
+    if (!(box->unk2 & 2)) {
+        list = &D_800A7EF8;
+        box->unkC = list->unkC;
+        list->unkC = (s32) box;
+    }
+}
+
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 29 instructions are in another order or use other registers */
 static __inline__ void pullNode(Motion *other, Motion *node) {
@@ -1068,17 +1079,6 @@ static __inline__ void pullNode(Motion *other, Motion *node) {
 
 static __inline__ void moveNode(Motion *node) {
     updateMotion(node, 0x147);
-}
-
-static __inline__ void linkGlow(Glow *box) {
-    Obj20 *list;
-
-    box->unk1 = 0;
-    if (!(box->unk2 & 2)) {
-        list = &D_800A7EF8;
-        box->unkC = list->unkC;
-        list->unkC = (s32) box;
-    }
 }
 
 void func_8012718C(S4Whip *obj) {
@@ -3378,6 +3378,27 @@ s32 func_801320EC(void *arg0) {
     func_80049080(obj, obj->health, 0);
 }
 
+/* position of a point that is fixed to the boss */
+static __inline__ void getBossPoint(Vec3 *out, SVec4 *offset, S4Boss *obj, Vec3 *angle) {
+    resetWorkRotation()
+    WORK_MATRIX->t[0] = obj->motion.pos.x;
+    WORK_MATRIX->t[1] = obj->motion.pos.y;
+    WORK_MATRIX->t[2] = obj->motion.pos.z;
+    func_80078014(WORK_ROTATION, angle);
+    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+    applyMatrix(out, offset, WORK_MATRIX);
+}
+
+#define moveAngle(spring, factor) \
+    { \
+        s32 speed = (spring).y + (spring).x; \
+    \
+        (spring).x = 0; \
+        speed -= scaleFixed(speed, factor); \
+        (spring).y = speed; \
+        (spring).z += speed; \
+    }
+
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80132E30);
 
 static __inline__ s32 isPlayerNear(S4Boss *obj, Obj7F4 *player, s32 range) {
@@ -3890,27 +3911,6 @@ static __inline__ void moveCharge(S4Head *head, s32 factor) {
     head->charge.z += head->charge.y >> 12;
     head->charge.x = 0;
 }
-
-/* position of a point that is fixed to the boss */
-static __inline__ void getBossPoint(Vec3 *out, SVec4 *offset, S4Boss *obj, Vec3 *angle) {
-    resetWorkRotation()
-    WORK_MATRIX->t[0] = obj->motion.pos.x;
-    WORK_MATRIX->t[1] = obj->motion.pos.y;
-    WORK_MATRIX->t[2] = obj->motion.pos.z;
-    func_80078014(WORK_ROTATION, angle);
-    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
-    applyMatrix(out, offset, WORK_MATRIX);
-}
-
-#define moveAngle(spring, factor) \
-    { \
-        s32 speed = (spring).y + (spring).x; \
-    \
-        (spring).x = 0; \
-        speed -= scaleFixed(speed, factor); \
-        (spring).y = speed; \
-        (spring).z += speed; \
-    }
 
 #define scaleBy(v, k) \
     { \
