@@ -850,7 +850,6 @@ typedef struct {
 #define SPARK_SCRATCH ((SparkScratch *) 0x1F800000)
 extern CVECTOR D_80120CB4;
 void func_80127DC0(S8Sparks *obj);
-void func_80127C48(void *parent, Vec3 *pos, Vec3 *speed);
 void func_80128384(S8Sparks *obj);
 void func_80124F3C(S8BossShot *obj, Vec3 *pos, s32 owner);
 void func_80125C3C(S8Boss *obj);
@@ -869,5 +868,16 @@ extern u8 D_80122834[];
 void func_8012FBD8(S8Gunship *obj);
 void func_80134D44(S8Walker *obj);
 void func_801309C4(S8Gunship *obj);
+typedef struct {
+    s32 color;
+    s32 light;
+} SparkLook;
+typedef union {
+    s32 word;
+    s16 speed;
+} SparkForce4;
+extern SparkForce4 D_80120CA8;
+extern SparkLook D_80120CAC;
+void func_80127C48(void *parent, Vec3 *pos, Vec3 *speed);
 
 #endif /* S8_H */
