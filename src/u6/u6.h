@@ -192,11 +192,11 @@ typedef struct U6Boss {
     /* 0x0C4 */ Lock locks[4];
     /* 0x1C4 */ u8 node[0x10];
     /* 0x1D4 */ s32 health;
-    /* 0x1D8 */ s32 unk1D8;
-    /* 0x1DC */ s32 unk1DC;
-    /* 0x1E0 */ s32 unk1E0;
-    /* 0x1E4 */ s32 unk1E4;
-    /* 0x1E8 */ s32 unk1E8;
+    /* 0x1D8 */ s32 isVisible;
+    /* 0x1DC */ s32 mode;
+    /* 0x1E0 */ s32 step;
+    /* 0x1E4 */ s32 timer;
+    /* 0x1E8 */ s32 salvo;
     /* 0x1EC */ U6Turret turret;
 } U6Boss; /* size 0x588 */
 void func_801236B8();
@@ -207,5 +207,13 @@ extern s32 D_801209AC[];
 void func_80065954();
 void func_80079BD0();
 s32 func_80123150(void *arg0);
+void func_80125908(U6Boss *obj);
+void func_800530A8();
+extern u8 D_80120A64[];
+extern u8 D_80120A7C[];
+extern u8 D_80120A94[];
+extern u8 D_80120AAC[];
+extern u8 D_80120998[];
+extern u8 D_80016FD0[];
 
 #endif /* U6_H */

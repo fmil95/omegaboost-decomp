@@ -592,11 +592,11 @@ s32 func_80123150(void *arg0) {
     vertex = &obj->anim.frame[7];
     transformPoint(&obj->points[3], vertex);
     obj->health = 0x2710;
-    obj->unk1D8 = 1;
-    obj->unk1DC = 0;
-    obj->unk1E0 = 0;
-    obj->unk1E4 = 0;
-    obj->unk1E8 = 0;
+    obj->isVisible = 1;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
+    obj->salvo = 0;
     obj->turret.owner = obj;
     obj->turret.pos = &obj->motion.pos;
     obj->turret.angle = &obj->spin.pos;
@@ -739,7 +739,128 @@ void func_80124AF4(U6Hunter *obj) {
 
 INCLUDE_ASM("asm/u6/nonmatchings/u6", func_80125134);
 
-INCLUDE_ASM("asm/u6/nonmatchings/u6", func_80125908);
+static __inline__ s16 playMonoB(s32 kind, s16 id) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, kind, id);
+}
+
+static __inline__ void setTarget(void *pos) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk8 = pos;
+    p->unkC = 0;
+}
+
+static __inline__ void clearFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 0;
+}
+
+static __inline__ void clearFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 0;
+}
+
+static __inline__ void flashSomewhere(U6Boss *obj) {
+    Vec3 pos;
+
+    pos.x = (nextRandom() >> 0x14) - 0x800;
+    pos.y = (nextRandom() >> 0x14) - 0x800;
+    pos.z = (nextRandom() >> 0x14) - 0x800;
+    pos.x += obj->motion.pos.x;
+    pos.y += obj->motion.pos.y;
+    pos.z += obj->motion.pos.z;
+    playSoundCycleB(&obj->motion.pos, 2, 3);
+    func_8005E340(obj, &pos, D_80120A7C);
+    func_800733D0(obj, &pos, D_80016FD0);
+}
+
+static __inline__ void explodeSomewhere(U6Boss *obj) {
+    Vec3 pos;
+
+    pos.x = (nextRandom() >> 0x14) - 0x800;
+    pos.y = (nextRandom() >> 0x14) - 0x800;
+    pos.z = (nextRandom() >> 0x14) - 0x800;
+    pos.x += obj->motion.pos.x;
+    pos.y += obj->motion.pos.y;
+    pos.z += obj->motion.pos.z;
+    playSoundCycleB(&pos, 2, 3);
+    func_8005E340(obj, &pos, D_80120A94);
+    func_8005C0A4(obj, &pos, D_80120998);
+}
+
+void func_80125908(U6Boss *obj) {
+    s32 roll;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x5A;
+        obj->step++;
+    case 1:
+        if (--obj->timer < 0) {
+            obj->timer = 0x3C;
+            obj->salvo = 0;
+            obj->step++;
+            setTarget(&obj->motion.pos);
+        }
+        break;
+    case 2:
+        if (((nextRandom() >> 0x10) & 0x1F) == 0) {
+            flashSomewhere(obj);
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            func_800530A8(obj, D_80120A64, &obj->motion.pos, &obj->spin.pos);
+            playMonoB(3, 5 - obj->salvo);
+            if (++obj->salvo >= 6) {
+                obj->salvo = 5;
+            }
+            roll = (nextRandom() >> 0x10) * 0x195 - 0xCA4587;
+            obj->spin.accel.z += roll;
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0x3C;
+            obj->step++;
+        }
+        break;
+    case 3:
+        if (((nextRandom() >> 0x10) & 7) == 0) {
+            explodeSomewhere(obj);
+        }
+        if (--obj->timer < 0) {
+            playMonoB(2, 6);
+            func_8005E340(obj, &obj->motion.pos, D_80120AAC);
+            func_800733D0(obj, &obj->motion.pos, D_80016FD0);
+            obj->timer = 0x3C;
+            obj->isVisible = 0;
+            obj->step++;
+        }
+        break;
+    case 4:
+        if (--obj->timer < 0) {
+            clearFlag0();
+            clearFlag1();
+            func_8003B7D8(obj->node);
+            setTarget(NULL);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 2);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x14);
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0xCC);
+}
+
+RODATA("asm/u6/data", rodata_AF0);
 
 void func_80126218(U6Body_80126218 *arg0) {
     s32 i;
