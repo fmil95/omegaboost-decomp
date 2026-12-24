@@ -324,7 +324,97 @@ void func_801231CC(TitleObj_801231CC *arg0, s32 arg1) {
     arg0->unk14 = (s32) (((arg1 % 5) + 5) * 0x13);
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_8012324C);
+static __inline__ void setScreenX(s32 x) {
+    D_800A7E20.unk58 = x;
+}
+
+static __inline__ void setScreenY(s32 y) {
+    D_800A7E20.unk5A = y;
+}
+
+static __inline__ void resetPosition(TitleScreenPosition *menu, s32 x, s32 y) {
+    setScreenX(x);
+    setScreenY(y);
+    playSound(0, 0);
+    func_80074C30();
+    menu->savedX = x;
+    menu->savedY = y;
+}
+
+void func_8012324C(TitleScreenPosition *menu) {
+    s32 position;
+
+    switch (menu->state) {
+    case 0:
+        menu->state = 1;
+        menu->timer = 0xF;
+        func_8012EF88();
+    case 1:
+        if (isLeftRepeated(0x1E, 4)) {
+            position = D_800A7E20.unk58 - 1;
+            if (position >= -9) {
+                D_800A7E20.unk58 = position;
+                playSound(0, 0);
+            } else {
+                playSound(0, 2);
+            }
+            func_80074C30();
+        }
+        if (isRightRepeated(0x1E, 4)) {
+            position = D_800A7E20.unk58 + 1;
+            if (position < 0xA) {
+                D_800A7E20.unk58 = position;
+                playSound(0, 0);
+            } else {
+                playSound(0, 2);
+            }
+            func_80074C30();
+        }
+        if (isUpRepeated(0x1E, 4)) {
+            position = D_800A7E20.unk5A - 1;
+            if (position > 0) {
+                D_800A7E20.unk5A = position;
+                playSound(0, 0);
+            } else {
+                playSound(0, 2);
+            }
+            func_80074C30();
+        }
+        if (isDownRepeated(0x1E, 4)) {
+            position = D_800A7E20.unk5A + 1;
+            if (position < 0x14) {
+                D_800A7E20.unk5A = position;
+                playSound(0, 0);
+            } else {
+                playSound(0, 2);
+            }
+            func_80074C30();
+        }
+        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x100) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x100)) {
+            resetPosition(menu, 0, 0xA);
+        }
+        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+            menu->state++;
+            menu->timer = 0xF;
+            func_8012EFB4();
+            playSound(0, 1);
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+            setScreenX(menu->savedX);
+            setScreenY(menu->savedY);
+            func_80074C30();
+            menu->state++;
+            menu->timer = 0xF;
+            func_8012EFB4();
+            playSound(0, 3);
+        }
+        break;
+    case 2:
+        if (--menu->timer < 0) {
+            func_8012EFE0(5);
+        }
+        break;
+    }
+}
 
 void func_80123D10(void *menu) {
     s32 i;

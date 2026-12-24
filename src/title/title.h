@@ -647,7 +647,6 @@ void func_801221F4(void);
 void func_801222C4(void);
 void func_80123114(TitleObj_80123114 *arg0);
 void func_801231CC(TitleObj_801231CC *arg0, s32 arg1);
-void func_8012324C();
 void func_801245F8(TitleBody_801245F8 *arg0);
 void func_80125490(void *arg0);
 void func_801265B0(TitleObj_801265B0 *arg0);
@@ -1067,5 +1066,14 @@ typedef struct {
 } NameEntry;
 s32 func_801327F8(NameEntry *entry);
 void func_80128064(TitleBody_8012745C *page);
+/* menu that moves the picture on the screen */
+typedef struct {
+    /* 0x0 */ s32 state;
+    /* 0x4 */ s32 timer;
+    /* 0x8 */ s32 savedX;
+    /* 0xC */ s32 savedY;
+} TitleScreenPosition;
+void func_8012324C(TitleScreenPosition *menu);
+void func_80074C30();
 
 #endif /* TITLE_H */
