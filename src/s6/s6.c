@@ -3374,8 +3374,6 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012E178);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_801313D4);
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: two registers of the MOVE_IMAGE packet are swapped */
 #define randomBelow(count) ((s32) ((nextRandom() >> 0x10) * (count)) >> 0x10)
 
 /* turns the wreck to the player */
@@ -3525,15 +3523,30 @@ void func_80131FA4(S6Wreck *obj) {
         if (--obj->timer < 0) {
             obj->mode = 2;
             obj->state = 0;
-            addMoveImage(&D_80121508, 0xEA0280);
+            {
+                DR_MOVE *prim = (DR_MOVE *) D_8009C08C;
+                s32 pos;
+                s32 size;
+                u8 *ot;
+
+                prim->code[0] = 0x01000000;
+                pos = D_80121508.pos;
+                size = D_80121508.size;
+                prim->code[1] = 0x80000000;
+                *(s32 *) &prim->code[2] = pos;
+                prim->code[3] = 0xEA0280;
+                prim->code[4] = size;
+                ot = D_8009C058;
+                addPrimFast(ot + 0x8C, prim, 5);
+                D_8009C08C = (u8 *) (prim + 1);
+            }
             startWreckSound(&obj->sound, &obj->nozzle, 1, 6);
         }
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80131FA4);
-#endif
+
+RODATA("asm/s6/data", rodata_1530);
 
 static __inline__ void stopVoice(u16 voice) {
     if (voice < 0x18) {
