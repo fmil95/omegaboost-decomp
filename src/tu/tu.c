@@ -1319,7 +1319,87 @@ void func_80125C3C(void *arg0) {
     func_800579BC(func_8007A2A4(), D_80120A94);
 }
 
-INCLUDE_ASM("asm/tu/nonmatchings/tu", func_80125D10);
+/* now and then the camera turns a little at random */
+static __inline__ s32 randomSway(void) {
+    return (nextRandom() >> 0x10) * 0x29 - 0x143A27;
+}
+
+static __inline__ void setBusy(s32 paused) {
+    Obj20_2 *game = &D_8009C5B0;
+
+    game->unk1C = paused;
+}
+
+void func_80125D10(TuMenu *menu) {
+    switch (menu->state) {
+    case 0:
+        menu->unk4 = 0;
+        menu->unk8 = 0;
+        menu->unkC = 0;
+        menu->unk10 = 0;
+        menu->state++;
+        setBusy(1);
+        D_800A7E90.unkC[1] = 0;
+        D_800A7E90.unk8 = 0;
+        D_800A7E90.unkC[0] = 0;
+    case 1:
+        if (((nextRandom() >> 0x10) & 0xF) == 0) {
+            menu->spin.accel.x += randomSway();
+        }
+        if (((nextRandom() >> 0x10) & 0xF) == 0) {
+            menu->spin.accel.y += randomSway();
+        }
+        if (((nextRandom() >> 0x10) & 0xF) == 0) {
+            menu->spin.accel.z += randomSway();
+        }
+        updateSpin(&menu->spin, 4);
+        {
+            Vec3 forward;
+
+            func_8007897C(&forward, 0xB60, menu->spin.pos.x, menu->spin.pos.y);
+            menu->motion.accel.x += forward.x;
+            menu->motion.accel.y += forward.y;
+            menu->motion.accel.z += forward.z;
+        }
+        updateMotion(&menu->motion, 8);
+        D_800A7D18.unk0 = menu->motion.pos.x;
+        D_800A7D18.unk4 = menu->motion.pos.y;
+        D_800A7D18.unk8 = menu->motion.pos.z;
+        D_800A7D18.unkC = menu->spin.pos.x;
+        D_800A7D18.unk10 = menu->spin.pos.y;
+        D_800A7D18.unk14 = menu->spin.pos.z;
+        if (isPadRepeated(PADLup, 0x1E, 4)) {
+            playSoundB(8, 0);
+            if (--menu->selected <= 0) {
+                menu->selected = 4;
+            }
+        }
+        if (isPadRepeated(PADLdown, 0x1E, 4)) {
+            playSoundB(8, 0);
+            if (++menu->selected >= 5) {
+                menu->selected = 1;
+            }
+        }
+        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+            playSoundB(8, 1);
+            menu->state++;
+            menu->timer = 7;
+            func_800579BC(func_8007A2A4(), D_80120AA4);
+            func_80056138(0);
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+            playSoundB(1, 1);
+            func_80057378(7);
+            D_800A7E90.unk1C = 0;
+        }
+        break;
+    case 2:
+        if (--menu->timer < 0) {
+            menu->state = 0;
+            menu->lesson = menu->selected;
+        }
+        break;
+    }
+}
 
 static __inline__ void setPaused(s32 paused) {
     D_800A7E90.unk1C = paused;
@@ -1584,16 +1664,16 @@ void func_80127520(s32 arg0) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-void func_80127578(s32 *arg0) {
-    switch (*arg0) {
+void func_80127578(TuMenu *menu) {
+    switch (menu->lesson) {
     case 0:
-        func_80125D10();
+        func_80125D10(menu);
         break;
     case 1:
     case 2:
     case 3:
     case 4:
-        func_801267B0(arg0);
+        func_801267B0(menu);
         break;
     }
 }

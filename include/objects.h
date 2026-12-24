@@ -521,7 +521,7 @@ typedef struct {
     /* 0x44 */ s32 unk44;
     /* 0x48 */ s32 unk48;
     /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 musicVolume; /* up to 0x50 */
+    /* 0x50 */ s32 musicVolume; /* up to 0x80 */
     /* 0x54 */ s32 soundVolume;
     /* 0x58 */ s16 unk58;
     /* 0x5A */ s16 unk5A;
