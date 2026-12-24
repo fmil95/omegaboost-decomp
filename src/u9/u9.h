@@ -145,7 +145,6 @@ void func_80124DE0();
 extern Vec3 D_80121650;
 s32 func_80122290(void *arg0);
 void func_80122FCC(U9Tank *obj);
-void func_80123854();
 void func_800735E0();
 void func_80064F04();
 void func_8005C0A4();
@@ -156,5 +155,8 @@ void func_8005E3F4();
 void func_8003B7D8();
 extern u8 D_80016174[];
 extern u8 D_801216B8[];
+void func_80123854(U9Tank *obj);
+void func_80079C58();
+extern Vec3 D_80121694[];
 
 #endif /* U9_H */

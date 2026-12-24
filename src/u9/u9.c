@@ -597,7 +597,178 @@ void func_80122FCC(U9Tank *obj) {
     }
 }
 
-INCLUDE_ASM("asm/u9/nonmatchings/u9", func_80123854);
+static __inline__ void setBody(U9Tank *obj, s32 model, s32 frames) {
+    func_80067358(&obj->anim, D_8009C03C + model, frames);
+    obj->animTimer = frames;
+}
+
+static __inline__ s32 getCommand(void) {
+    if (D_80120840[D_80125560] < 0) {
+        return D_80120840[D_80125560 - 1];
+    }
+    return D_80120840[D_80125560];
+}
+
+static __inline__ s32 isRandomTurn(void) {
+    return ((nextRandom() >> 0x10) & 0xF) == 0;
+}
+
+static __inline__ void setTurret(U9Tank *obj, s32 model, s32 frames) {
+    func_80067358(&obj->turretAnim, D_8009C03C + model, frames);
+    obj->turretTimer = frames;
+}
+
+/* turns the tank to face along the tunnel, towards the player */
+static __inline__ void levelTank(U9Tank *obj, s32 factor) {
+    s32 turn;
+
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, factor);
+    if (obj->motion.pos.z < D_8009C064->unk3C) {
+        turn = 0 - obj->spin.pos.y;
+    } else {
+        turn = 0x80000000 - obj->spin.pos.y;
+    }
+    turn = (turn >> 12) * factor;
+    obj->spin.accel.y += turn;
+}
+
+void func_80123854(U9Tank *obj) {
+    Vec3 dir;
+    Vec3 turn;
+    Vec3 thrust;
+    Vec3 aim;
+
+    if (!(getCommand() & 0x200)) {
+        if (getCommand() & 1) {
+            obj->spin.accel.y += 0xCA4587;
+        }
+        if (getCommand() & 2) {
+            obj->spin.accel.y += -0xCA4587;
+        }
+        if (getCommand() & 4) {
+            obj->spin.accel.x += -0xCA4587;
+        }
+        if (getCommand() & 8) {
+            obj->spin.accel.x += 0xCA4587;
+        }
+    } else {
+        levelTank(obj, 0xCC);
+        if (getCommand() & 1) {
+            obj->motion.accel.x += -0x2AAAA;
+        }
+        if (getCommand() & 2) {
+            obj->motion.accel.x += 0x2AAAA;
+        }
+        if (getCommand() & 4) {
+            obj->motion.accel.y += 0x2AAAA;
+        }
+        if (getCommand() & 8) {
+            obj->motion.accel.y += -0x2AAAA;
+        }
+    }
+    if (getCommand() & 0x400) {
+        if (obj->anim.start != D_8009C03C + 0xC844 && obj->animTimer == 0) {
+            if (isRandomTurn()) {
+                setBody(obj, 0x949C, 0x1F);
+            } else if (isRandomTurn()) {
+                setBody(obj, 0x7618, 0x1F);
+            }
+        }
+        if (obj->turretTimer == 0) {
+            if (isRandomTurn()) {
+                setTurret(obj, 0xA324, 0x1F);
+            } else if (isRandomTurn()) {
+                setTurret(obj, 0x84A0, 0x1F);
+            }
+        }
+    } else {
+        func_8007897C(&dir, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        obj->pitch.accel += 0x329161F;
+        {
+            ModelAnim *anim = &obj->turretAnim;
+
+            if (obj->turretAnim.start != D_8009C03C + 0xB320) {
+                func_80067358(anim, D_8009C03C + 0xB320, 0x1F);
+                obj->turretTimer = 0x1F;
+            }
+        }
+    }
+    if (getCommand() & 0x400000) {
+        {
+            ModelAnim *anim = &obj->turretAnim;
+
+            if (obj->turretAnim.start != D_8009C03C + 0x5D90) {
+                func_80067358(anim, D_8009C03C + 0x5D90, 0x1F);
+                obj->turretTimer = 0x1F;
+            }
+        }
+    }
+    if (getCommand() & 0x100) {
+        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
+        obj->spin.accel.x += getTurn(turn.x, obj->spin.pos.x, 0x147);
+        obj->spin.accel.y += getTurn(turn.y, obj->spin.pos.y, 0x147);
+        if (!(getCommand() & 0x200)) {
+            obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0xA3);
+        }
+    }
+    if (getCommand() & 0x800) {
+        func_8007897C(&thrust, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += thrust.x;
+        obj->motion.accel.y += thrust.y;
+        obj->motion.accel.z += thrust.z;
+    }
+    if (getCommand() & 0x40000) {
+        if (obj->anim.start != D_8009C03C + 0xC844) {
+            setBody(obj, 0xC844, 0x1F);
+        } else {
+            setBody(obj, 0xC31C, 0xB);
+        }
+    }
+    if (getCommand() & 0x80) {
+        if (obj->anim.start == D_8009C03C + 0xC844 && --obj->unk23C < 0) {
+            func_80079C58(&aim, &D_80121694[0], &obj->spin.pos);
+            func_80124DE8(obj, &obj->points[1], &aim);
+            func_80079C58(&aim, &D_80121694[1], &obj->spin.pos);
+            func_80124DE8(obj, &obj->points[1], &aim);
+            func_80079C58(&aim, &D_80121694[2], &obj->spin.pos);
+            func_80124DE8(obj, &obj->points[1], &aim);
+            playSoundAtB(&obj->points[1], 2, 2);
+            obj->unk23C = 3;
+        }
+    }
+    if (getCommand() & 0x20000) {
+        func_80121AE0(obj, &obj->points[1]);
+    }
+    updateMotion(&obj->motion, 0xCC);
+    {
+        s32 scroll = D_8009C030->unk4C;
+
+        obj->motion.pos.z += scroll;
+    }
+    obj->spin.speed.x += obj->spin.accel.x;
+    obj->spin.speed.y += obj->spin.accel.y;
+    obj->spin.speed.z += obj->spin.accel.z;
+    aim.x = scaleFixed(obj->spin.speed.x, 0x4CC);
+    aim.y = scaleFixed(obj->spin.speed.y, 0x4CC);
+    aim.z = scaleFixed(obj->spin.speed.z, 0x4CC);
+    obj->spin.speed.x -= aim.x;
+    obj->spin.speed.y -= aim.y;
+    obj->spin.speed.z -= aim.z;
+    obj->spin.pos.x += obj->spin.speed.x;
+    obj->spin.pos.y += obj->spin.speed.y;
+    obj->spin.pos.z += obj->spin.speed.z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->pitch.accel += getTurn(0, obj->pitch.value, 0x199);
+    obj->pitch.speed += obj->pitch.accel;
+    obj->pitch.speed -= scaleFixed(obj->pitch.speed, 0x4CC);
+    obj->pitch.value += obj->pitch.speed;
+    obj->pitch.accel = 0;
+}
 
 static __inline__ void clearFlag0(void) {
     Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
@@ -618,11 +789,6 @@ static __inline__ void setFocus(Vec3 *pos) {
 
     p->unk8 = pos;
     p->unkC = 0;
-}
-
-static __inline__ void setBody(U9Tank *obj, s32 model, s32 frames) {
-    func_80067358(&obj->anim, D_8009C03C + model, frames);
-    obj->animTimer = frames;
 }
 
 static __inline__ s32 randomSpread(void) {
