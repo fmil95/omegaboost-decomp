@@ -3319,8 +3319,8 @@ void func_801304D8(void) {
     func_801305B4(3);
 }
 
-void func_80130510(void) {
-    MemCardFormat(D_80138E98.port);
+s32 func_80130510(void) {
+    return MemCardFormat(D_80138E98.port);
 }
 
 void func_80130538(s32 arg0, u8 *arg1, s32 arg2, s32 arg3) {
@@ -4518,12 +4518,15 @@ void func_80134CC0(void) {
     func_80135760();
 }
 
-void func_80134D00(void) {
+s32 func_80134D00(void) {
+    s32 status;
+
     if (func_80134930() != 0) {
-        func_80136DFC();
-        return;
+        status = func_80136DFC();
+    } else {
+        status = func_80136EE0();
     }
-    func_80136EE0();
+    return status;
 }
 
 void func_80134D40(void) {
@@ -4538,8 +4541,8 @@ void func_80134D80(void) {
     func_80136F80();
 }
 
-void func_80134DA0(void) {
-    func_80136FC8();
+s32 func_80134DA0(void) {
+    return func_80136FC8();
 }
 
 void func_80134DC0(void) {
@@ -4558,8 +4561,8 @@ void func_80134E20(void) {
     func_80137278();
 }
 
-void func_80134E40(void) {
-    func_80137570();
+s32 func_80134E40(void) {
+    return func_80137570();
 }
 
 void func_80134E60(void) {
@@ -4569,8 +4572,8 @@ void func_80134E60(void) {
 void func_80134E80(void) {
 }
 
-void func_80134E88(void) {
-    func_801375C4();
+s32 func_80134E88(void) {
+    return func_801375C4();
 }
 
 void func_80134EA8(void) {
@@ -4616,16 +4619,16 @@ void func_80134FB4(void) {
     func_80137278();
 }
 
-void func_80134FD4(void) {
-    func_801372B4();
+s32 func_80134FD4(void) {
+    return func_801372B4();
 }
 
 void func_80134FF4(void) {
     func_80136334();
 }
 
-void func_80135014(void) {
-    func_801360D8();
+s32 func_80135014(void) {
+    return func_801360D8();
 }
 
 void func_80135034(void) {
@@ -4636,8 +4639,8 @@ void func_80135040(void) {
     func_80137634();
 }
 
-void func_80135060(void) {
-    func_80135F48();
+s32 func_80135060(void) {
+    return func_80135F48();
 }
 
 s32 func_80135080(void) {
@@ -4659,8 +4662,8 @@ void func_801350C0(void) {
     func_801373BC();
 }
 
-void func_801350E0(void) {
-    func_80137454();
+s32 func_801350E0(void) {
+    return func_80137454();
 }
 
 void func_80135100(void) {
@@ -4675,20 +4678,20 @@ void func_80135140(void) {
     func_80137038();
 }
 
-void func_80135160(void) {
-    func_8013710C();
+s32 func_80135160(void) {
+    return func_8013710C();
 }
 
 void func_80135180(void) {
     func_80137060();
 }
 
-void func_801351A0(void) {
-    func_801370E4();
+s32 func_801351A0(void) {
+    return func_801370E4();
 }
 
-void func_801351C0(void) {
-    func_8013713C();
+s32 func_801351C0(void) {
+    return func_8013713C();
 }
 
 void func_801351E0(void) {
@@ -5295,12 +5298,12 @@ s32 func_80136DBC(void) {
     return func_80132358(&D_8013F454, D_8013F454.col, D_8013F454.row) % 2;
 }
 
-void func_80136DFC(void) {
+s32 func_80136DFC(void) {
     TextMenu *ptr1;
 
     func_80135EA0(0);
     ptr1 = &D_8013F270;
-    func_80131B94(&ptr1->cursor);
+    return func_80131B94(&ptr1->cursor);
 }
 
 void func_80136E2C(void) {
@@ -5324,12 +5327,12 @@ void func_80136EA4(void) {
     func_80135C54();
 }
 
-void func_80136EE0(void) {
+s32 func_80136EE0(void) {
     TextMenu *ptr1;
 
     func_80135EA0(1);
     ptr1 = &D_8013F490;
-    func_80131B94(&ptr1->cursor);
+    return func_80131B94(&ptr1->cursor);
 }
 
 void func_80136F10(void) {
@@ -5376,9 +5379,9 @@ void func_80137060(void) {
     func_801378C4();
 }
 
-void func_801370E4(void) {
+s32 func_801370E4(void) {
     func_80135EA0(6);
-    func_80137570();
+    return func_80137570();
 }
 
 s32 func_8013710C(void) {
@@ -5426,9 +5429,9 @@ void func_801372A0(void) {
 void func_801372AC(void) {
 }
 
-void func_801372B4(void) {
+s32 func_801372B4(void) {
     func_80135EA0(4);
-    func_801380A0(D_8013FBC0);
+    return func_801380A0(D_8013FBC0);
 }
 
 void func_801372E0(void) {
@@ -5459,9 +5462,9 @@ void func_801373BC(void) {
     }
 }
 
-void func_80137454(void) {
+s32 func_80137454(void) {
     func_80135EA0(3);
-    func_801327F8(D_8013FAF0);
+    return func_801327F8(D_8013FAF0);
 }
 
 void func_80137480(void) {
@@ -5499,12 +5502,12 @@ void func_80137564(void) {
     D_8013F8A8 = 0;
 }
 
-void func_80137570(void) {
+s32 func_80137570(void) {
     TextMenu *ptr1;
 
     func_80135EA0(2);
     ptr1 = &D_8013F6B0;
-    func_80131B94(&ptr1->cursor);
+    return func_80131B94(&ptr1->cursor);
 }
 
 void func_801375A0(void) {
@@ -5749,9 +5752,9 @@ void func_80137F78(TitleSlotMenu *menu) {
     }
 }
 
-void func_801380A0(TitleObj_80137DF8 *arg0) {
+s32 func_801380A0(TitleObj_80137DF8 *arg0) {
     arg0->unk1CC = 0;
-    func_80131B94((u8 *) arg0 + 0x1A4);
+    return func_80131B94((u8 *) arg0 + 0x1A4);
 }
 
 RODATA("asm/title/data", rodata_1F58);
