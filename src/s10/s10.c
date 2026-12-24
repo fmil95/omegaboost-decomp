@@ -4290,7 +4290,62 @@ void func_8013307C(S10Ringed *obj) {
     spinRinged(obj);
 }
 
-INCLUDE_ASM("asm/s10/nonmatchings/s10", func_80133774);
+/* starts the work matrix as a uniform scale at a position */
+static __inline__ void placeOnJoint(s32 scale, Vec3 *pos) {
+    *(s32 *) WORK_MATRIX = scale;
+    ((MatrixPair *) WORK_MATRIX)[1].xy = 0;
+    ((MatrixPair *) WORK_MATRIX)[2].xy = scale;
+    ((MatrixPair *) WORK_MATRIX)[3].xy = 0;
+    ((MatrixPair *) WORK_MATRIX)[4].xy = scale;
+    WORK_MATRIX->t[0] = pos->x;
+    WORK_MATRIX->t[1] = pos->y;
+    WORK_MATRIX->t[2] = pos->z;
+}
+
+/* finds the end of a segment of the ring, where the next one hangs */
+static __inline__ void placeEnd(S10RingPart *part, SVECTOR *offset) {
+    Vec3 *end = &part->end;
+
+    placeOnJoint(0x1000, part->pos);
+    func_80078014(WORK_ROTATION, &part->spin.pos);
+    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+    applyMatrix(end, offset, WORK_MATRIX);
+}
+
+void func_80133774(S10Ringed *obj) {
+    func_80130334((Follower *) &obj->ring[0], &obj->spin.pos, 0x28, 0x333);
+    func_80130334((Follower *) &obj->ring[1], &obj->ring[0].spin.pos, 0x147, 0x666);
+    func_80130334((Follower *) &obj->ring[2], &obj->ring[1].spin.pos, 0x147, 0x666);
+    func_80130334((Follower *) &obj->ring[3], &obj->ring[2].spin.pos, 0x147, 0x666);
+    func_80130334((Follower *) &obj->ring[4], &obj->ring[3].spin.pos, 0x147, 0x666);
+    func_80130334((Follower *) &obj->ring[5], &obj->ring[4].spin.pos, 0x147, 0x666);
+    func_80130334((Follower *) &obj->ring[11], &obj->spin.pos, 0x28, 0x333);
+    func_80130334((Follower *) &obj->ring[12], &obj->ring[11].spin.pos, 0x147, 0x666);
+    func_80130334((Follower *) &obj->ring[13], &obj->ring[12].spin.pos, 0x147, 0x666);
+    func_80130334((Follower *) &obj->ring[14], &obj->ring[13].spin.pos, 0x147, 0x666);
+    func_80130334((Follower *) &obj->ring[15], &obj->ring[14].spin.pos, 0x147, 0x666);
+    func_80130334((Follower *) &obj->ring[16], &obj->ring[15].spin.pos, 0x147, 0x666);
+    func_80130334((Follower *) &obj->ring[6], &obj->ring[5].spin.pos, 0x28, 0xCC);
+    func_80130334((Follower *) &obj->ring[7], &obj->ring[6].spin.pos, 0x28, 0xCC);
+    func_80130334((Follower *) &obj->ring[8], &obj->ring[7].spin.pos, 0x28, 0xCC);
+    func_80130334((Follower *) &obj->ring[9], &obj->ring[8].spin.pos, 0x28, 0xCC);
+    func_80130334((Follower *) &obj->ring[10], &obj->ring[9].spin.pos, 0x28, 0xCC);
+    func_80130334((Follower *) &obj->ring[17], &obj->ring[16].spin.pos, 0x28, 0xCC);
+    func_80130334((Follower *) &obj->ring[18], &obj->ring[17].spin.pos, 0x28, 0xCC);
+    func_80130334((Follower *) &obj->ring[19], &obj->ring[18].spin.pos, 0x28, 0xCC);
+    func_80130334((Follower *) &obj->ring[20], &obj->ring[19].spin.pos, 0x28, 0xCC);
+    func_80130334((Follower *) &obj->ring[21], &obj->ring[20].spin.pos, 0x28, 0xCC);
+    placeEnd(&obj->ring[5], &D_80123774[0]);
+    placeEnd(&obj->ring[6], &D_80123774[1]);
+    placeEnd(&obj->ring[7], &D_80123774[2]);
+    placeEnd(&obj->ring[8], &D_80123774[3]);
+    placeEnd(&obj->ring[9], &D_80123774[4]);
+    placeEnd(&obj->ring[16], &D_80123774[5]);
+    placeEnd(&obj->ring[17], &D_80123774[6]);
+    placeEnd(&obj->ring[18], &D_80123774[7]);
+    placeEnd(&obj->ring[19], &D_80123774[8]);
+    placeEnd(&obj->ring[20], &D_80123774[9]);
+}
 
 s32 func_80134284(void) {
     return D_801397C8->health > 0;

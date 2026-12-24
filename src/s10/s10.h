@@ -630,7 +630,6 @@ void func_80128774(void *arg0, Vec3 *arg1);
 s32 func_80130598();
 void func_80130B5C(S10Ringed *arg0);
 void func_80130334(Follower *obj, Vec3 *target, s32 pull, s32 drag);
-void func_80133774(void *arg0);
 s32 func_80134284(void);
 void func_801342A4(S10Obj_801342A4 *arg0);
 void func_801344B4(void *arg0);
@@ -977,5 +976,12 @@ extern SVECTOR D_801236E4[];
 extern SVECTOR D_801236EC[];
 void func_80131E00(S10Ringed *obj);
 void func_80079DA8();
+/* two neighbouring s16 entries of a rotation matrix, written with a single word */
+typedef struct {
+    /* 0x0 */ s32 xy;
+} MatrixPair; /* size 0x4 */
+
+extern SVECTOR D_80123774[];
+void func_80133774(S10Ringed *obj);
 
 #endif /* S10_H */
