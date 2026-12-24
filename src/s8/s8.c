@@ -712,7 +712,110 @@ void func_80127780(S8Obj_80127780 *arg0) {
     func_8007A6BC(arg0->unk224);
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801277A4);
+static __inline__ s32 isEven(u16 v) {
+    return (v & 1) == 0;
+}
+
+static __inline__ void transform(Vec3 *out, SVec4 *in, MATRIX *matrix) {
+    gte_SetRotMatrix(matrix);
+    gte_SetTransMatrix(matrix);
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+static __inline__ void moveArc(S8Arc *obj, s32 factor) {
+    obj->length.y += obj->length.x;
+    obj->length.y -= scaleFixed(obj->length.y, factor);
+    obj->length.z += obj->length.y >> 12;
+    obj->length.x = 0;
+}
+
+static __inline__ SoundState *getSound(void) {
+    return &D_800A7C20;
+}
+
+static __inline__ s16 playMonoFrom(SoundState *snd, s32 id, s32 arg) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, id, arg);
+}
+
+static __inline__ void hurtPlayer(s32 time) {
+    Obj7F4 *player = D_8009C064;
+
+    if (player->unk18C <= 0) {
+        playMonoFrom(getSound(), 4, 0xC);
+        player->unk18C = 0x1E;
+    }
+    player->unk13C = time;
+}
+
+static __inline__ void emitArc(s32 owner, Vec3 *from, S8Arc *obj, void *color) {
+    Vec3 dir;
+
+    dir.x = obj->end.x - from->x;
+    dir.y = obj->end.y - from->y;
+    dir.z = obj->end.z - from->z;
+    func_80050244(owner, from, &dir, color);
+}
+
+void func_801277A4(S8Arc *obj, Vec3 *from, MATRIX *matrix) {
+    s32 length;
+
+    springPull(obj->length, 0x28);
+    moveArc(obj, 0x333);
+    if (obj->length.z < 0x401) {
+        obj->end.x = 0;
+        obj->end.y = 0;
+        obj->end.z = 0;
+        obj->middle.x = 0;
+        obj->middle.y = 0;
+        obj->middle.z = 0;
+        return;
+    }
+    if (obj->box.unk1 == 1) {
+        hurtPlayer(0x3C);
+        playSoundAtB(&D_8009C064->unk34, 1, 0xD);
+        obj->delay = 0x1E;
+        obj->box.unk1 = 0;
+    }
+    switch (obj->side) {
+    case 0:
+        length = -obj->length.z;
+        obj->local.x = length;
+        break;
+    case 1:
+        length = obj->length.z;
+        obj->local.x = length;
+        break;
+    case 2:
+        length = obj->length.z;
+        obj->local.z = length;
+        break;
+    }
+    transform(&obj->end, &obj->local, matrix);
+    if (isEven(nextRandom() >> 0x10)) {
+        emitArc(obj->owner, from, obj, D_80120C08);
+    }
+    obj->middle.x = (from->x + obj->end.x) / 2;
+    obj->middle.y = (from->y + obj->end.y) / 2;
+    obj->middle.z = (from->z + obj->end.z) / 2;
+    if (obj->delay <= 0) {
+        HitBox *box = &obj->box;
+
+        obj->box.unk1 = 0;
+        if (!(obj->box.unk2 & 2)) {
+            Obj20 *list = &D_800A7EF8;
+
+            obj->box.unkC = list->unkC;
+            list->unkC = (s32) box;
+        }
+    } else {
+        obj->delay--;
+    }
+}
 
 void func_80127B1C(S8Obj_80127B1C *arg0, s32 arg1, s32 arg2) {
     arg0->unk2C = 1;

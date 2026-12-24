@@ -892,5 +892,18 @@ extern u8 D_80122844[];
 extern u8 D_8012285C[];
 extern u8 D_80122868[];
 void func_80130B18(S8Wreck *obj);
+/* an electric arc between a boss and one of its arms */
+typedef struct {
+    /* 0x00 */ Vec3 length; /* spring: accel, speed, position */
+    /* 0x0C */ Vec3 end;
+    /* 0x18 */ Vec3 middle;
+    /* 0x24 */ SVec4 local;
+    /* 0x2C */ HitBox box;
+    /* 0x48 */ s32 owner;
+    /* 0x4C */ s32 delay;
+    /* 0x50 */ s32 side;
+} S8Arc;
+extern u8 D_80120C08[];
+void func_801277A4(S8Arc *obj, Vec3 *from, MATRIX *matrix);
 
 #endif /* S8_H */
