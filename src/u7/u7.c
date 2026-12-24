@@ -508,7 +508,90 @@ void *func_80122DC0(void *arg0) {
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80123248);
+#define addTrailPoint(trail, from) \
+    { \
+        Trail *_trail = &(trail); \
+        Vec3 *_point; \
+    \
+        if (--(trail).index < 0) { \
+            (trail).index = ((trail).count << (trail).shift) - 1; \
+        } \
+        _point = (Vec3 *) (_trail->index * 0xC + (s32) _trail->points); \
+        _point->x = (from).x; \
+        _point->y = (from).y; \
+        _point->z = (from).z; \
+    }
+
+#define resetTrail(trail, from) \
+    { \
+        Trail *_trail; \
+        s32 _i; \
+        Vec3 *_from; \
+    \
+        _trail = &(trail); \
+        _from = from; \
+        _i = 0; \
+        if (_i < ((trail).count << (trail).shift)) { \
+            do { \
+                Vec3 *_point = (Vec3 *) (_i * 0xC + (s32) _trail->points); \
+                _point->x = _from->x; \
+                _point->y = _from->y; \
+                _point->z = _from->z; \
+                _i++; \
+            } while (_i < (_trail->count << _trail->shift)); \
+        } \
+    }
+
+static __inline__ void transformPoint(Vec3 *out, SVECTOR *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+static __inline__ void moveTrail(Trail *trail, s32 distance) {
+    s32 i;
+
+    for (i = 0; i < (trail->count << trail->shift); i++) {
+        if (i != trail->index) {
+            getTrailPoint(trail, i)->z += distance;
+        }
+    }
+}
+
+void func_80123248(U7Rig *obj) {
+    Vec3 nozzle;
+    s32 i;
+
+    func_801220F8();
+    func_8012401C(obj);
+    func_8012A338(obj->body);
+    func_8012C28C(obj->gun);
+    addTrailPoint(obj->trails[0], obj->parts[0].pos);
+    addTrailPoint(obj->trails[1], obj->parts[1].pos);
+    addTrailPoint(obj->trails[2], obj->parts[2].pos);
+    addTrailPoint(obj->trails[3], obj->parts[3].pos);
+    if (func_80123B80()->unk158 != 0) {
+        gte_SetRotMatrix(func_80123B80()->matrix);
+        gte_SetTransVector(&func_80123B80()->unk34);
+        transformPoint(&nozzle, &D_80121700);
+        addTrailPoint(obj->trails[4], nozzle);
+    } else {
+        U7Boss *boss = func_80123B80();
+
+        resetTrail(obj->trails[4], (Vec3 *) &boss->unk34);
+    }
+    if (func_80123B80()->unk140 != 0) {
+        u8 *part = (nextRandom() >> 0x1E) * 0x48 + (s32) D_8009C064; /* one of four */
+
+        part += 0x54C;
+        func_80073CB0(obj, part, D_80121708);
+    }
+    if (D_8009C030->unk4C != 0) {
+        for (i = 4; i >= 0; i--) {
+            moveTrail(&obj->trails[i], D_8009C030->unk4C);
+        }
+    }
+}
 
 static __inline__ s32 isBossArmed(void) {
     U7Boss *boss = func_80123B80();

@@ -782,7 +782,6 @@ extern U7Boss *D_8012DE28;
 extern void *D_8012DE2C;
 
 void func_80122098(void);
-void func_801220F8(void);
 void func_801221CC(void);
 s32 func_80122200(s32 arg0);
 s32 func_80122210(s32 arg0);
@@ -792,7 +791,6 @@ void func_80122AB8(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80122BFC(void *arg0);
 void func_80122D78(s32 arg0);
 void *func_80122DC0(void *arg0);
-extern void func_80123248();
 U7Boss *func_80123B80(void);
 void func_80123B90(U7Obj_80123B90 *arg0);
 void func_8012505C(U7Obj_8012505C *arg0);
@@ -886,11 +884,18 @@ extern U7Rules D_800A7EB8;
 
 void func_80122244(void *arg0, s32 arg1, s32 delay);
 typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ u8 padC[0x3C];
+} U7RigPart; /* size 0x48 */
+
+typedef struct {
     /* 0x000 */ u8 pad0[0x13C];
     /* 0x13C */ s32 hidden;
     /* 0x140 */ u8 pad140[0x20C];
     /* 0x34C */ u8 gun[0x9C];
-    /* 0x3E8 */ u8 body[0x4EC];
+    /* 0x3E8 */ u8 body[0x300];
+    /* 0x6E8 */ U7RigPart parts[4];
+    /* 0x808 */ u8 pad808[0xCC];
     /* 0x8D4 */ Trail trails[5];
 } U7Rig; /* size 0x938 */
 void func_801236A4(U7Rig *obj);
@@ -1070,5 +1075,11 @@ void func_80125278(U7Steering *obj);
 s32 func_8007A938(s32 arg0);
 void func_801254A4(U7Pilot *obj);
 void func_80123BEC(U7Pilot *obj);
+void func_801220F8();
+void func_8012401C();
+void func_8012A338();
+extern SVECTOR D_80121700;
+extern u8 D_80121708[];
+void func_80123248(U7Rig *obj);
 
 #endif /* U7_H */
