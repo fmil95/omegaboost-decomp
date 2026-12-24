@@ -758,16 +758,14 @@ typedef struct {
     /* 0x074 */ Lock lock;
     /* 0x0B4 */ u8 node[0x10];
     /* 0x0C4 */ s32 unkC4;
-    /* 0x0C8 */ s32 unkC8;
-    /* 0x0CC */ s32 unkCC;
+    /* 0x0C8 */ s32 step;
+    /* 0x0CC */ s32 timer;
     /* 0x0D0 */ s32 unkD0;
     /* 0x0D4 */ s32 unkD4;
     /* 0x0D8 */ s32 health;
     /* 0x0DC */ s32 unkDC;
     /* 0x0E0 */ s32 unkE0;
-    /* 0x0E4 */ s32 unkE4;
-    /* 0x0E8 */ s32 unkE8;
-    /* 0x0EC */ s32 unkEC;
+    /* 0x0E4 */ Vec3 target;
     /* 0x0F0 */ S4Link links[10];
     /* 0x780 */ s16 sound;
     /* 0x782 */ s16 unk782;
@@ -851,5 +849,6 @@ extern SVECTOR D_80120E94[];
 extern SVECTOR D_80120EDC[][8];
 extern BurstUv D_801214E0[];
 void func_80130204(void *arg0);
+void func_8012C40C(S4Worm *obj);
 
 #endif /* S4_H */

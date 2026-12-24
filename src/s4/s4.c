@@ -1732,8 +1732,8 @@ void func_8012A344(void *arg0) {
     initWormLock(obj, center, 0xA000, 4, obj);
     func_8003B7A8(obj->node, (s32) center, 0x1800);
     obj->unkC4 = 0;
-    obj->unkC8 = 0;
-    obj->unkCC = 0;
+    obj->step = 0;
+    obj->timer = 0;
     obj->unkD0 = 0;
     obj->unkD4 = 0;
     obj->health = 0x7D0;
@@ -1748,9 +1748,9 @@ void func_8012A344(void *arg0) {
         pos = &obj->links[i].pos;
         rot = getLinkRot(&obj->links[i]);
     }
-    obj->unkE4 = 0;
-    obj->unkE8 = 0;
-    obj->unkEC = 0;
+    obj->target.x = 0;
+    obj->target.y = 0;
+    obj->target.z = 0;
     obj->sound = -1;
     obj->unk782 = 0;
     obj->unk784 = 0;
@@ -1832,7 +1832,115 @@ void func_8012BE84(S4Swooper *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012C40C);
+static __inline__ void stopVoice(s16 voice) {
+    if ((u16) voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+static __inline__ void stopSound(s16 *sound) {
+    if (*sound >= 0) {
+        stopVoice(*sound);
+        *sound = -1;
+    }
+}
+
+/* takes the camera away from the worm */
+static __inline__ void aimAtNothing(void) {
+    Obj14 *view = &D_800A7DC0;
+
+    view->unk8 = NULL;
+    view->unkC = 0;
+}
+
+static __inline__ void aimAtWorm(Vec3 *pos) {
+    Obj14 *view = &D_800A7DC0;
+
+    view->unk8 = pos;
+    view->unkC = 0;
+}
+
+static __inline__ void pushWorm(S4Worm *obj, s32 strength) {
+    Vec3 dir;
+
+    func_8007897C(&dir, strength, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+}
+
+void func_8012C40C(S4Worm *obj) {
+    Vec3 dir;
+    Vec3 turn;
+    Vec3 step;
+    Vec3 *pos;
+
+    switch (obj->step) {
+    case 0:
+        playSound(3, 0);
+        obj->step++;
+        /* fallthrough */
+    case 1:
+        obj->spin.accel.x += -0x6522C3;
+        if (obj->motion.pos.y > 0) {
+            playAnim((S4Swooper *) obj);
+        }
+        pos = &obj->motion.pos;
+        obj->spin.accel.y += getTurn(getSwooperHeading((S4Swooper *) obj), obj->spin.pos.y, 0x14);
+        func_8007897C(&dir, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x51);
+        if (obj->motion.pos.y > 0x2000) {
+            obj->timer = 0x3C;
+            obj->target.x = obj->motion.pos.x;
+            obj->target.y = obj->motion.pos.y;
+            obj->target.z = obj->motion.pos.z;
+            obj->step++;
+            aimAtWorm(pos);
+        }
+        break;
+    case 2:
+        func_80078A9C(&turn, &obj->motion.pos, &obj->target);
+        obj->spin.accel.x += getTurn(turn.x, obj->spin.pos.x, 0x28);
+        obj->spin.accel.y += getTurn(turn.y, obj->spin.pos.y, 0x28);
+        obj->spin.accel.z += 0x50E89C;
+        func_8007897C(&step, 0x16C1, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += step.x;
+        obj->motion.accel.y += step.y;
+        obj->motion.accel.z += step.z;
+        playAnim((S4Swooper *) obj);
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->step++;
+            playSound(3, 3);
+        }
+        break;
+    case 3:
+        obj->spin.accel.x += getTurn(0x40000000, obj->spin.pos.x, 0x28);
+        rewindAnim((S4Swooper *) obj);
+        if (--obj->timer < 0) {
+            obj->step++;
+            aimAtNothing();
+        }
+        break;
+    case 4:
+        obj->spin.accel.x += getTurn(0x40000000, obj->spin.pos.x, 0x28);
+        obj->spin.accel.z += 0x50E89C;
+        pushWorm(obj, 0x2AAAA);
+        if (obj->motion.pos.y < -0xA000) {
+            stopSound(&obj->sound);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+}
+
+RODATA("asm/s4/data", rodata_D54);
 
 static __inline__ void drawLink(S4Link *link) {
     if (link->tip.y < 0) {
@@ -2474,12 +2582,6 @@ void func_801350DC(S4Obj_80123CBC *obj) {
 
 static __inline__ s32 getPlayerAngle(S4Obj_80123CBC *obj) {
     return func_8007A858(D_8009C064->unk34 - obj->pos.x, D_8009C064->unk3C - obj->pos.z);
-}
-
-static __inline__ void stopVoice(s16 voice) {
-    if ((u16) voice < 0x18) {
-        func_8008BA70(voice);
-    }
 }
 
 static __inline__ void startVoice(s16 *voice, Vec3 *pos, s32 sound, s16 variant) {
