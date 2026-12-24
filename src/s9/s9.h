@@ -499,7 +499,6 @@ void func_80134A0C(void *arg0);
 void func_80134A2C(void);
 void func_80134A4C(void *arg0);
 void func_80134A6C(void *arg0);
-extern void func_80134C40();
 s32 func_80136608(void *arg0);
 void func_801366CC(void *arg0);
 extern void func_80136B34();
@@ -515,18 +514,14 @@ void func_80124528(void *arg0);
 typedef struct {
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
-    /* 0x48 */ u8 pad48[0x74];
+    /* 0x48 */ u8 pad48[0x18];
+    /* 0x60 */ HitBox box;
+    /* 0x7C */ Lock lock;
 } S9Slot; /* size 0xBC */
 typedef struct {
     /* 0x00 */ u8 pad0[2];
     /* 0x02 */ u16 count;
 } S9SlotSet;
-
-typedef struct {
-    /* 0x0 */ s32 pull;
-    /* 0x4 */ s32 speed;
-    /* 0x8 */ s32 value;
-} ColorSpring;
 
 /* hangs from one of the slots of the boss and pulls it around */
 typedef struct {
@@ -549,7 +544,7 @@ typedef struct {
     /* 0x48 */ s32 health;
     /* 0x4C */ s32 mode;
     /* 0x50 */ s32 voice;
-    /* 0x54 */ ColorSpring color[3];
+    /* 0x54 */ Vec3 color[3]; /* a spring for each of red, green and blue */
 } S9SlotMark; /* size 0x78 */
 extern FlatSprite D_80124420;
 void func_801361B4(S9SlotMark *obj);
@@ -745,5 +740,7 @@ extern s32 D_801243B8[];
 extern CVECTOR D_801243DC;
 extern CVECTOR D_801243F4;
 void func_8013597C(S9SlotMark *obj);
+void func_80134C40(S9SlotMark *obj);
+void func_8004CE7C();
 
 #endif /* S9_H */

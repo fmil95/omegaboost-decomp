@@ -1973,15 +1973,15 @@ void func_80134A6C(void *arg0) {
     obj->unk44 = 0;
     var_v0 = playSound(2, 0);
     obj->voice = (s32) var_v0;
-    obj->color[0].value = 0x90000;
-    obj->color[1].value = 0x80000;
-    obj->color[2].value = 0x20000;
-    obj->color[0].pull = 0;
-    obj->color[0].speed = 0;
-    obj->color[1].pull = 0;
-    obj->color[1].speed = 0;
-    obj->color[2].pull = 0;
-    obj->color[2].speed = 0;
+    obj->color[0].z = 0x90000;
+    obj->color[1].z = 0x80000;
+    obj->color[2].z = 0x20000;
+    obj->color[0].x = 0;
+    obj->color[0].y = 0;
+    obj->color[1].x = 0;
+    obj->color[1].y = 0;
+    obj->color[2].x = 0;
+    obj->color[2].y = 0;
     ptr = &D_800A7DC0;
     ptr->unk10 = 0;
     ptr->unk4 |= 1;
@@ -1993,7 +1993,136 @@ void func_80134A6C(void *arg0) {
     task->unkA++;
 }
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80134C40);
+static __inline__ void unlockSlot(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ s32 randomPush(void) {
+    return (nextRandom() >> 0x10) * 0x29 - 0x143A27;
+}
+
+static __inline__ s32 randomShove(void) {
+    return (nextRandom() >> 0x10) * 0xFCD - 0x7E6B74F;
+}
+
+static __inline__ SoundState *getSound(void) {
+    return &D_800A7C20;
+}
+
+static __inline__ s16 playDirFrom(SoundState *snd, s32 id, s16 arg, s32 pitch, s32 yaw) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(getSound()->bankB, id, arg, (s16) pitch, (s16) yaw, 0x1000);
+}
+
+static __inline__ void playCycleFrom(SoundState *snd, Vec3 *pos, s32 id, s32 base) {
+    s16 sound = D_8009C018 + base;
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    playDirFrom(snd, id, sound, dir & 0xFFFF, dir >> 0x10);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+void func_80134C40(S9SlotMark *obj) {
+    s32 i;
+    S9Slot *slot;
+    SoundState *snd;
+
+    if (obj->health > 0) {
+        snd = &D_800A7C20;
+        slot = obj->slots;
+        for (i = 0;; slot++, i++) {
+            Vec3 kick;
+            Vec3 shove;
+
+            if (i >= obj->set->count) {
+                break;
+            }
+            if (slot->box.unk1 == 2) {
+                func_800735E0(slot->lock.owner, slot->box.unk8, D_80017058);
+                playCycleFrom(snd, &slot->motion.pos, 1, 4);
+                kick.x = randomPush();
+                kick.y = randomPush();
+                kick.z = randomPush();
+                slot->spin.accel.x += kick.x;
+                slot->spin.accel.y += kick.y;
+                slot->spin.accel.z += kick.z;
+                obj->unk2C = 0x1E;
+                obj->health -= slot->box.unk6;
+                setGauge(obj->health);
+            }
+            if (slot->lock.unk1 != 0) {
+                func_80064F04(slot->lock.owner, &slot->motion.pos, D_80015A24, 0x34);
+                playCycleFrom(snd, &slot->motion.pos, 2, 3);
+                shove.x = randomShove();
+                shove.y = randomShove();
+                shove.z = randomShove();
+                slot->spin.accel.x += shove.x;
+                slot->spin.accel.y += shove.y;
+                slot->spin.accel.z += shove.z;
+                obj->unk2C = 0x1E;
+                obj->health -= slot->lock.damage;
+                setGauge(obj->health);
+            }
+        }
+        if (obj->health <= 0) {
+            slot = obj->slots;
+            for (i = 0;; i++, slot++) {
+                Lock *lock = &slot->lock;
+
+                if (i >= obj->set->count) {
+                    break;
+                }
+                unlockSlot(lock);
+            }
+            if (D_8009C054 != NULL) {
+                D_8009C054->unk20 = 2;
+                D_8009C054->unk0 = 0;
+            }
+            D_8009C064->unk1A0 = 1;
+            countKill();
+            D_8009C048.unk0 += 0x13880;
+            obj->unk30 = 1;
+            obj->step = 0;
+        }
+    }
+    if (obj->unk2C > 0) {
+        obj->unk2C--;
+    }
+    switch (obj->unk30) {
+    case 0:
+        func_801354A4(obj);
+        break;
+    case 1:
+        func_8013597C(obj);
+        break;
+    }
+    if (obj->unk30 != 1 && ((nextRandom() >> 0x10) & 0xFF) == 0) {
+        playSound(3, 5);
+    }
+    if (obj->unk44 == 0) {
+        springMove(obj->color[0], 0x199);
+        springKeep(obj->color[0], 0xFF000);
+        springMove(obj->color[1], 0x199);
+        springKeep(obj->color[1], 0xFF000);
+        springMove(obj->color[2], 0x199);
+        springKeep(obj->color[2], 0xFF000);
+        func_8004CE7C(&obj->set, obj->health > 0);
+    }
+}
 
 static __inline__ s32 multiply(s32 v, s32 factor) {
     return v * factor;
@@ -2129,19 +2258,19 @@ void func_8013597C(S9SlotMark *obj) {
         kickY(&slots[id].spin.accel, randomKick());
         kickZ(&slots[id].spin.accel, randomKick());
         if (((nextRandom() >> 0x10) & 7) == 0) {
-            obj->color[0].pull += pullTo(obj->color[0].value, 0xFF000, 0x199);
-            obj->color[1].pull += pullTo(obj->color[1].value, 0, 0x199);
-            obj->color[2].pull += pullTo(obj->color[2].value, 0, 0x199);
+            obj->color[0].x += pullTo(obj->color[0].z, 0xFF000, 0x199);
+            obj->color[1].x += pullTo(obj->color[1].z, 0, 0x199);
+            obj->color[2].x += pullTo(obj->color[2].z, 0, 0x199);
         }
         if (((nextRandom() >> 0x10) & 7) == 0) {
-            obj->color[0].pull += pullTo(obj->color[0].value, 0, 0x199);
-            obj->color[0].pull += pullTo(obj->color[0].value, 0xFF000, 0x199);
-            obj->color[0].pull += pullTo(obj->color[0].value, 0, 0x199);
+            obj->color[0].x += pullTo(obj->color[0].z, 0, 0x199);
+            obj->color[0].x += pullTo(obj->color[0].z, 0xFF000, 0x199);
+            obj->color[0].x += pullTo(obj->color[0].z, 0, 0x199);
         }
         if (((nextRandom() >> 0x10) & 7) == 0) {
-            obj->color[1].pull += pullTo(obj->color[1].value, 0, 0x199);
-            obj->color[1].pull += pullTo(obj->color[1].value, 0, 0x199);
-            obj->color[1].pull += pullTo(obj->color[1].value, 0xFF000, 0x199);
+            obj->color[1].x += pullTo(obj->color[1].z, 0, 0x199);
+            obj->color[1].x += pullTo(obj->color[1].z, 0, 0x199);
+            obj->color[1].x += pullTo(obj->color[1].z, 0xFF000, 0x199);
         }
         if (--obj->u.timer < 0) {
             obj->u.timer = 0xD2;
@@ -2167,9 +2296,9 @@ void func_8013597C(S9SlotMark *obj) {
             slots[i].motion.accel.y += f.y;
             slots[i].motion.accel.z += f.z;
         }
-        obj->color[0].pull += pullTo(obj->color[0].value, 0x80000, 0x14);
-        obj->color[1].pull += pullTo(obj->color[1].value, 0x80000, 0x14);
-        obj->color[2].pull += pullTo(obj->color[2].value, 0x80000, 0x14);
+        obj->color[0].x += pullTo(obj->color[0].z, 0x80000, 0x14);
+        obj->color[1].x += pullTo(obj->color[1].z, 0x80000, 0x14);
+        obj->color[2].x += pullTo(obj->color[2].z, 0x80000, 0x14);
         if (obj->u.timer > 0x78 && isEven(nextRandom() >> 0x10)) {
             func_80126168(obj, &slot->motion.pos);
         }
@@ -2229,9 +2358,9 @@ void func_801361B4(S9SlotMark *obj) {
     S9Slot *slot;
 
     if (obj->mode == 1) {
-        color.r = obj->color[0].value >> 0xC;
-        color.g = obj->color[1].value >> 0xC;
-        color.b = obj->color[2].value >> 0xC;
+        color.r = obj->color[0].z >> 0xC;
+        color.g = obj->color[1].z >> 0xC;
+        color.b = obj->color[2].z >> 0xC;
         func_8004CF44(&obj->set, *(s32 *) &color);
     } else {
         slot = &obj->slots[obj->slot];
