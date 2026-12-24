@@ -127,27 +127,7 @@ typedef struct {
     /* 0xA4 */ s32 unkA4;
 } TuObj_8012346C; /* size 0xA8? */
 
-typedef struct {
-    /* 0x00 */ u8 pad0[0x79];
-    /* 0x79 */ s8 unk79;
-    /* 0x7A */ u8 unk7A;
-    /* 0x7B */ u8 pad7B[0x21];
-    /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ s32 unkA0;
-    /* 0xA4 */ s32 unkA4;
-    /* 0xA8 */ s32 unkA8;
-} TuObj_80125B10; /* size 0xAC? */
 
-typedef struct {
-    /* 0x00 */ u8 pad0[0x95];
-    /* 0x95 */ s8 unk95;
-    /* 0x96 */ u8 unk96;
-    /* 0x97 */ u8 pad97[0x21];
-    /* 0xB8 */ s32 unkB8;
-    /* 0xBC */ s32 unkBC;
-    /* 0xC0 */ s32 unkC0;
-    /* 0xC4 */ s32 unkC4;
-} TuObj_80124A70; /* size 0xC8? */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x10];
@@ -204,120 +184,41 @@ typedef struct {
     /* 0xCC */ s32 unkCC;
 } TuObj_801226EC; /* size 0xD0 */
 
+/* target that the player can fly around */
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ void *unk58;
-    /* 0x5C */ s8 unk5C;
-    /* 0x5D */ s8 unk5D;
-    /* 0x5E */ s8 unk5E;
-    /* 0x5F */ s8 unk5F;
-    /* 0x60 */ s16 unk60;
-    /* 0x62 */ s16 unk62;
-    /* 0x64 */ s32 unk64;
-    /* 0x68 */ s32 unk68;
-    /* 0x6C */ void *unk6C;
-    /* 0x70 */ s32 unk70;
-    /* 0x74 */ s32 unk74;
-    /* 0x78 */ s8 unk78;
-    /* 0x79 */ s8 unk79;
-    /* 0x7A */ s8 unk7A;
-    /* 0x7B */ s8 unk7B;
-    /* 0x7C */ u8 pad7C[0x8];
-    /* 0x84 */ s32 unk84;
-    /* 0x88 */ void *unk88;
-    /* 0x8C */ s32 unk8C;
-    /* 0x90 */ s32 unk90;
-    /* 0x94 */ s32 unk94;
-    /* 0x98 */ void *unk98;
-    /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ s32 unkA0;
-    /* 0xA4 */ s32 unkA4;
-    /* 0xA8 */ s32 unkA8;
-    /* 0xAC */ u8 padAC[0x4];
-    /* 0xB0 */ s32 unkB0;
-    /* 0xB4 */ s32 unkB4;
-    /* 0xB8 */ u8 padB8[0x10];
-    /* 0xC8 */ s32 unkC8;
-    /* 0xCC */ s32 unkCC;
-    /* 0xD0 */ s32 unkD0;
-} TuObj_80124F88; /* size 0xD4 */
+    /* 0x0 */ s32 pos;
+    /* 0x4 */ s32 range;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} TuNode;
 
+/* training target that keeps its place next to the player */
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ u8 pad58[0x14];
-    /* 0x6C */ s32 unk6C;
-    /* 0x70 */ s32 unk70;
-    /* 0x74 */ s32 unk74;
-    /* 0x78 */ s8 unk78;
-    /* 0x79 */ s8 unk79;
-    /* 0x7A */ s8 unk7A;
-    /* 0x7B */ s8 unk7B;
-    /* 0x7C */ s16 unk7C;
-    /* 0x7E */ s16 unk7E;
-    /* 0x80 */ s32 unk80;
-    /* 0x84 */ s32 unk84;
-    /* 0x88 */ void *unk88;
-    /* 0x8C */ s32 unk8C;
-    /* 0x90 */ s32 unk90;
-    /* 0x94 */ s8 unk94;
-    /* 0x95 */ s8 unk95;
-    /* 0x96 */ s8 unk96;
-    /* 0x97 */ s8 unk97;
-    /* 0x98 */ u8 pad98[0x8];
-    /* 0xA0 */ s32 unkA0;
-    /* 0xA4 */ void *unkA4;
-    /* 0xA8 */ s32 unkA8;
-    /* 0xAC */ s32 unkAC;
-    /* 0xB0 */ s32 unkB0;
-    /* 0xB4 */ void *unkB4;
-    /* 0xB8 */ s32 unkB8;
-    /* 0xBC */ s32 unkBC;
-    /* 0xC0 */ s32 unkC0;
-    /* 0xC4 */ s32 unkC4;
-    /* 0xC8 */ u8 padC8[0x4];
+    /* 0x00 */ ModelAnim anim;
+    /* 0x10 */ Motion motion;
+    /* 0x34 */ Motion spin;
+    /* 0x58 */ Vec3 *place;
+    /* 0x5C */ Glow glow;
+    /* 0x78 */ Lock lock;
+    /* 0xB8 */ TuNode node;
+    /* 0xC8 */ s32 health;
     /* 0xCC */ s32 unkCC;
     /* 0xD0 */ s32 unkD0;
-    /* 0xD4 */ s32 unkD4;
-    /* 0xD8 */ s32 unkD8;
+} TuTarget; /* size 0xD4 */
+
+/* training target of a group that turns to one side of the player */
+typedef struct {
+    /* 0x00 */ ModelAnim anim;
+    /* 0x10 */ Motion motion;
+    /* 0x34 */ Motion spin;
+    /* 0x58 */ Matrix matrix;
+    /* 0x78 */ Glow glow;
+    /* 0x94 */ Lock lock;
+    /* 0xD4 */ s32 side;
+    /* 0xD8 */ s32 health;
     /* 0xDC */ s32 unkDC;
     /* 0xE0 */ s32 unkE0;
-} TuObj_80123F20; /* size 0xE4 */
+} TuDrone; /* size 0xE4 */
 
 extern s32 D_80120088;
 extern const u16 D_801200DC[][6];
@@ -412,17 +313,17 @@ void func_80123954(TuObj_80123954 *arg0);
 void func_80123A4C(TuObj_80123954 *arg0);
 void func_80123D78(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);
 extern void func_80123F20();
-void func_80124660(TuObj_80123F20 *arg0);
+void func_80124660(TuDrone *arg0);
 void func_801249B8(Obj7F4 *arg0);
 void func_80124A10(void *arg0);
-void func_80124A70(TuObj_80124A70 *arg0);
+void func_80124A70(TuDrone *arg0);
 void func_80124AB4(TuObj_80122264 *arg0);
 void func_80124C7C(TuObj_80122264 *arg0);
 void func_80124E0C(TuObj_80122264 *arg0, Vec3 *arg1);
-extern void func_80124F88();
-void func_80125740(TuObj_80124F88 *arg0);
+
+void func_80125740(TuTarget *arg0);
 void func_80125AB8(Obj7F4 *arg0);
-void func_80125B10(TuObj_80125B10 *arg0);
+void func_80125B10(TuTarget *arg0);
 void func_80125BB8(s32 arg0);
 void func_80125C3C(void *arg0);
 void func_801267B0(TuObj_80127578 *arg0);
@@ -491,5 +392,11 @@ void func_80057378();
 extern PadState D_8010A048;
 extern PadState D_8010A120;
 void func_80126B0C(TuObj_80127578 *obj);
+void func_80124F88(TuTarget *obj);
+void func_800735E0();
+void func_80064F04();
+void func_8005E70C();
+void func_80078CBC();
+extern u8 D_80015A24[];
 
 #endif /* TU_H */
