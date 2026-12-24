@@ -564,7 +564,77 @@ void func_80125434(U4Worm *obj) {
     }
 }
 
-INCLUDE_ASM("asm/u4/nonmatchings/u4", func_80125ADC);
+void func_80125ADC(void *arg0) {
+    Obj14_4 *obj = arg0;
+    BurstScratch *s = BURST_SCRATCH;
+    POLY_FT3 *prim;
+    s32 i;
+    s32 fade;
+    s32 flag;
+    s32 color;
+    s32 w0;
+    s32 w1;
+    s32 w2;
+
+    pushTranslateFar((Vec3 *) obj);
+    if (isOutOfView(0x400)) {
+        popMatrix();
+        return;
+    }
+    s->depth = D_8009C010->t[2];
+    s->shift = loadShiftedMatrix(D_8009C010);
+    popMatrix();
+    s->frame = obj->unkC;
+    s->width = 0x140;
+    s->height = 0xE0;
+    s->depthShift = 3;
+    fade = s->depth >> 3;
+    if (fade >= 0x1000) {
+        return;
+    }
+    gte_lddp(fade);
+    gte_ldrgb(&D_80120F04);
+    gte_dpcs();
+    s->depth = toBurstDepth(s->depth);
+    gte_strgb(&s->color);
+    prim = (POLY_FT3 *) D_8009C08C;
+    for (i = 7; i >= 0; i--) {
+        gte_ldv0(&D_801208BC[i]);
+        gte_ldv1(&D_801208BC[i + 1]);
+        gte_ldv2(&D_80120904[s->frame][i]);
+        gte_rtpt();
+        s->uv0 = pickBurstUv(&D_80120F08[0].uv0, obj->unk10 + i);
+        s->uv1 = pickBurstUv(&D_80120F08[0].uv1, obj->unk10 + i);
+        s->uv2 = pickBurstUv(&D_80120F08[0].uv2, obj->unk10 + i);
+        gte_readcontrol(flag, 31);
+        if (flag & 0x20000) {
+            continue;
+        }
+        gte_stsxy3c(s->corners);
+        rejectTriangleOutside(s->corners, vx, s->width, continue)
+        rejectTriangleOutside(s->corners, vy, s->height, continue)
+        w0 = *(s32 *) &s->corners[0];
+        w1 = *(s32 *) &s->corners[1];
+        w2 = *(s32 *) &s->corners[2];
+        color = s->color;
+        *(s32 *) &prim->x0 = w0;
+        *(s32 *) &prim->x1 = w1;
+        *(s32 *) &prim->x2 = w2;
+        *(s32 *) &prim->r0 = color;
+        w0 = s->uv0;
+        w1 = s->uv1;
+        w2 = s->uv2;
+        *(s32 *) &prim->u0 = w0;
+        *(s32 *) &prim->u1 = w1;
+        *(s32 *) &prim->u2 = w2;
+        {
+            u8 *ot = (u8 *) D_8009C058 + (s->depth * 4 + 0x90);
+            addPrimFast(ot, prim, 7);
+        }
+        prim++;
+    }
+    D_8009C08C = (u8 *) prim;
+}
 
 void func_80126254(void *arg0, Vec3 *arg1) {
     u32 temp_v1;

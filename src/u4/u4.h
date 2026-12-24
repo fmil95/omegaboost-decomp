@@ -4,6 +4,7 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "stars.h"
+#include "burst.h"
 
 /* U4.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -68,7 +69,6 @@ void func_80122064(void *arg0);
 void func_80122664(U4Obj_80122664 *arg0);
 void func_801229B0(void);
 s32 func_801229BC(void);
-extern void func_80125ADC();
 void func_80126254(void *arg0, Vec3 *arg1);
 void func_801262E8(Obj14_4 *arg0);
 void func_80126310(void *arg0, Vec3 *arg1);
@@ -180,5 +180,10 @@ extern StarColors D_80121064;
 void func_80126644(U4Body_80126534 *field);
 void func_800668F4();
 void func_80125434(U4Worm *obj);
+extern CVECTOR D_80120F04;
+extern SVECTOR D_801208BC[];
+extern SVECTOR D_80120904[][8];
+extern BurstUv D_80120F08[];
+void func_80125ADC(void *arg0);
 
 #endif /* U4_H */

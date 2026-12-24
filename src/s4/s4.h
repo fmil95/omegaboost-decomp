@@ -4,6 +4,7 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "stars.h"
+#include "burst.h"
 #include "tail.h"
 
 /* S4.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
@@ -525,7 +526,6 @@ extern void func_80128DA0();
 void func_8012D2D8(s32 arg0);
 void func_8012D324(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_8012FEA0(S4Obj_8012D524 *arg0);
-void func_80130204(void *arg0);
 void func_8013097C(void *arg0, Vec3 *arg1);
 void func_80130A10(Obj14_4 *arg0);
 void func_80130A38(void *arg0);
@@ -846,5 +846,10 @@ typedef struct {
 } S4Pod; /* size 0x72C */
 extern MoveRect D_80120C50[];
 void func_80129B9C(S4Pod *obj);
+extern CVECTOR D_801214DC;
+extern SVECTOR D_80120E94[];
+extern SVECTOR D_80120EDC[][8];
+extern BurstUv D_801214E0[];
+void func_80130204(void *arg0);
 
 #endif /* S4_H */
