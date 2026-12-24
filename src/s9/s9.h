@@ -895,7 +895,6 @@ void func_801249F8(S9Shatter *obj);
 #define SHARD_X (((Vec3 *) 0x1F800014)->x)
 #define SHARD_Y (((Vec3 *) 0x1F800018)->x)
 #define SHARD_Z (((Vec3 *) 0x1F80001C)->x)
-void func_801249F8(S9Shatter *obj);
 /* the scratchpad while the lines are drawn */
 typedef struct {
     /* 0x00 */ s32 shift;
@@ -916,7 +915,6 @@ typedef struct {
     s32 to;
 } ModeLine;
 extern u32 D_8012095C[];
-void func_80129204(NodeTrail *obj);
 void func_80129204(NodeTrail *obj);
 
 #endif /* S9_H */

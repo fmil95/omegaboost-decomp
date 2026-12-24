@@ -1179,6 +1179,5 @@ typedef struct S6Segment {
 } S6Segment; /* size 0xE0 */
 extern u8 D_801221F4[];
 void func_80134008(S6Segment *obj);
-void func_80134008(S6Segment *obj);
 
 #endif /* S6_H */

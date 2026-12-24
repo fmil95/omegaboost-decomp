@@ -437,7 +437,6 @@ void func_801345DC(void *arg0);
 void func_80134F30(void);
 void func_80134F38(S3Obj_80134F38_2 *arg0, s32 arg1);
 void func_80136BE4(S3Obj_80136BE4 *arg0);
-void func_80136C48(void *arg0, Vec3 *arg1, Obj8_4 *arg2, s16 arg3);
 void func_80136D94(Obj4C *arg0);
 void func_80136EFC(Obj4C *arg0);
 void func_80136F5C(Obj1C *arg0);
@@ -531,8 +530,14 @@ typedef struct {
 } S3Wreck;
 void func_80136088(S3Wreck *obj);
 typedef struct {
-    /* 0x00 */ u8 pad0[0xC];
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ Vec3 *places; /* one for each raider */
+    /* 0x08 */ u8 pad8[0x4];
     /* 0x0C */ s32 alive;
+    /* 0x10 */ u8 pad10[0x14];
+    /* 0x24 */ s32 orders; /* 1 shoot, 2 spin, 4 one missile, 8 missiles */
+    /* 0x28 */ u8 pad28[0xC];
+    /* 0x34 */ Vec3 angle;
 } S3Squad;
 
 typedef struct {
@@ -541,18 +546,18 @@ typedef struct {
     /* 0x5C */ u8 pad5C[0x4];
     /* 0x60 */ Trail trail;
     /* 0x74 */ S3Squad *squad;
-    /* 0x78 */ u8 pad78[0x4];
+    /* 0x78 */ s32 index;
     /* 0x7C */ Motion motion;
     /* 0xA0 */ Motion spin;
     /* 0xC4 */ s32 health;
-    /* 0xC8 */ u8 padC8[0x4];
+    /* 0xC8 */ s32 hasFired;
     /* 0xCC */ s32 mode;
     /* 0xD0 */ s32 step;
     /* 0xD4 */ s32 timer;
     /* 0xD8 */ s32 phase;
+    /* 0xDC */ s32 hasPassed;
 } S3Raider;
 void func_80135258(S3Raider *obj);
-void func_801357F0(S3Raider *obj);
 extern u8 D_80121FA0[];
 extern u8 D_80121FB4[];
 
@@ -741,5 +746,7 @@ extern u8 D_80120B20[];
 extern u8 D_80120B34[];
 void func_8005EFC0();
 void func_8012A34C(S3Gunner *obj);
+void func_80136C48(void *arg0, Vec3 *arg1, Vec3 *arg2, s16 arg3);
+void func_801357F0(S3Raider *obj);
 
 #endif /* S3_H */

@@ -2765,7 +2765,81 @@ void func_80135258(S3Raider *obj) {
     obj->phase += 0x55555555;
 }
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_801357F0);
+static __inline__ s32 isRaiderNear(S3Raider *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - D_8009C064->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - D_8009C064->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - D_8009C064->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ void pullRaider(S3Raider *obj, s32 factor) {
+    Vec3 pull;
+    Vec3 *place = &obj->squad->places[obj->index];
+
+    pull.x = place->x - obj->motion.pos.x;
+    pull.y = place->y - obj->motion.pos.y;
+    pull.z = place->z - obj->motion.pos.z;
+    pull.x = pull.x * factor;
+    pull.y = pull.y * factor;
+    pull.z = pull.z * factor;
+    obj->motion.accel.x += pull.x;
+    obj->motion.accel.y += pull.y;
+    obj->motion.accel.z += pull.z;
+}
+
+void func_801357F0(S3Raider *obj) {
+    if (obj->squad->orders & 1) {
+        if (((nextRandom() >> 0x10) & 7) == 0) {
+            func_80136C48(D_8009C064, &obj->motion.pos, &obj->spin.pos, 5);
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                playSoundAtB(&obj->motion.pos, 2, 0);
+            }
+        }
+    }
+    if (obj->hasFired == 0 && D_800A7C34 != 0 && (obj->squad->orders & 4)) {
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            obj->hasFired = 1;
+            func_80122FF4(D_8009C064, &obj->motion.pos, &obj->spin.pos);
+        }
+    }
+    if (D_800A7C34 != 0 && (obj->squad->orders & 8)) {
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            func_80122FF4(D_8009C064, &obj->motion.pos, &obj->spin.pos);
+        }
+    }
+    pullRaider(obj, 0x28);
+    obj->spin.accel.x += getTurn(obj->squad->angle.x, obj->spin.pos.x, 0xCC);
+    obj->spin.accel.y += getTurn(obj->squad->angle.y, obj->spin.pos.y, 0xCC);
+    obj->spin.accel.z = -obj->spin.accel.y;
+    if (obj->squad->orders & 2) {
+        obj->spin.accel.z += (nextRandom() >> 0x10) * 0xA1;
+    } else {
+        obj->spin.accel.z += getTurn(obj->squad->angle.z, obj->spin.pos.z, 4);
+        if (((nextRandom() >> 0x10) & 0x7F) == 0) {
+            obj->spin.accel.z += 0xCA4587;
+        }
+    }
+    if (obj->hasPassed == 0) {
+        if (isRaiderNear(obj, 0x1800)) {
+            if (isEven(nextRandom() >> 0x10)) {
+                playSoundAt(&obj->motion.pos, 0, 0);
+            } else {
+                playSoundAt(&obj->motion.pos, 0, 1);
+            }
+            obj->hasPassed = 1;
+        }
+    }
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x51);
+}
 
 void func_80136088(S3Wreck *obj) {
     Vec3 spot;
@@ -2860,7 +2934,7 @@ void func_80136BE4(S3Obj_80136BE4 *arg0) {
     func_8007A6BC(arg0->unk68);
 }
 
-void func_80136C48(void *arg0, Vec3 *arg1, Obj8_4 *arg2, s16 arg3) {
+void func_80136C48(void *arg0, Vec3 *arg1, Vec3 *arg2, s16 arg3) {
     s32 temp1;
     Vec3 sp18;
     Obj4C *temp_v0;
@@ -2887,11 +2961,11 @@ void func_80136C48(void *arg0, Vec3 *arg1, Obj8_4 *arg2, s16 arg3) {
     temp_v0->pos.y = arg1->y;
     temp1 = arg1->z;
     temp_v0->pos.z = temp1;
-    func_8007A030((&temp_v0->unk24), -0x300, arg2->unk0, arg2->unk4);
+    func_8007A030((&temp_v0->unk24), -0x300, arg2->x, arg2->y);
     if (D_800A7C34 != 0) {
-        func_8007897C(&sp18, 0x500000, arg2->unk0, arg2->unk4);
+        func_8007897C(&sp18, 0x500000, arg2->x, arg2->y);
     } else {
-        func_8007897C(&sp18, 0x355555, arg2->unk0, arg2->unk4);
+        func_8007897C(&sp18, 0x355555, arg2->x, arg2->y);
     }
     temp_v0->vel.x = sp18.x;
     temp_v0->vel.y = sp18.y;

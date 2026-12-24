@@ -292,6 +292,5 @@ typedef struct {
 #define DISC_REL_Y (((Vec3 *) 0x1F800364)->x)
 #define DISC_REL_Z (((Vec3 *) 0x1F800368)->x)
 void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius);
-void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius);
 
 #endif /* BRI1_H */
