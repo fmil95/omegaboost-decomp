@@ -401,22 +401,22 @@ static __inline__ void initLock(S2Tank *obj, Lock *lock, Vec3 *pos, s32 size, s3
 }
 
 static __inline__ void initMainLock(S2Tank *obj, Vec3 *pos, s32 kind) {
-    obj->mainLock.type = 4;
-    obj->mainLock.unk1 = 0;
-    obj->mainLock.unk2 = 0;
-    obj->mainLock.unk3 = 0;
-    obj->mainLock.unkC = 0;
-    obj->mainLock.pos = pos;
-    obj->mainLock.size = 0xB400;
-    obj->mainLock.unk18 = -0x424;
-    obj->mainLock.unk1C = kind;
-    obj->mainLock.owner = obj;
-    obj->mainLock.unk28 = 0;
-    obj->mainLock.unk24 = 0;
-    obj->mainLock.unk2C = 0;
-    obj->mainLock.unk30 = 0;
-    obj->mainLock.unk38 = 1;
-    obj->mainLock.unk3C = 1;
+    obj->locks[4].type = 4;
+    obj->locks[4].unk1 = 0;
+    obj->locks[4].unk2 = 0;
+    obj->locks[4].unk3 = 0;
+    obj->locks[4].unkC = 0;
+    obj->locks[4].pos = pos;
+    obj->locks[4].size = 0xB400;
+    obj->locks[4].unk18 = -0x424;
+    obj->locks[4].unk1C = kind;
+    obj->locks[4].owner = obj;
+    obj->locks[4].unk28 = 0;
+    obj->locks[4].unk24 = 0;
+    obj->locks[4].unk2C = 0;
+    obj->locks[4].unk30 = 0;
+    obj->locks[4].unk38 = 1;
+    obj->locks[4].unk3C = 1;
 }
 
 static __inline__ void transformPoint(Vec3 *out, void *in) {
@@ -515,7 +515,7 @@ s32 func_80128A2C(void *arg0) {
         setLockKind(&obj->locks[i], 3);
     }
     initMainLock(obj, &obj->motion.pos, 4);
-    obj->mainLock.unk38 = 4;
+    obj->locks[4].unk38 = 4;
     func_80072A3C(&obj->unk22C);
     func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x2000);
     obj->health = 0xFA0;

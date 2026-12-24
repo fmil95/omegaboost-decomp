@@ -357,8 +357,7 @@ typedef struct {
     /* 0x074 */ Vec3 anchor;
     /* 0x080 */ Matrix matrix;
     /* 0x0A0 */ Glow glow;
-    /* 0x0BC */ Lock locks[4];
-    /* 0x1BC */ Lock mainLock;
+    /* 0x0BC */ Lock locks[5];
     /* 0x1FC */ Vec3 points[4];
     /* 0x22C */ s32 unk22C;
     /* 0x230 */ u8 node[0x10];
