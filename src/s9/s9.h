@@ -758,5 +758,6 @@ void func_8013597C(S9SlotMark *obj);
 void func_80134C40(S9SlotMark *obj);
 void func_8004CE7C();
 void func_80129948(S9Pod *obj);
+void func_8012B6F0(S9Arm *obj);
 
 #endif /* S9_H */

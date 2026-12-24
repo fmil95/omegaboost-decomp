@@ -1535,7 +1535,105 @@ void func_8012B4EC(S9Obj_8012B4EC *arg0) {
 
 
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012B6F0);
+static __inline__ s32 isAtPlayerArm(S9Arm *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ void turnArm(S9Arm *obj, Vec3 *pull, s32 x, s32 y, s32 z, s32 strength) {
+    pull->x = x - obj->spin.pos.x;
+    pull->y = y - obj->spin.pos.y;
+    pull->z = z - obj->spin.pos.z;
+    scaleVec(pull, strength);
+}
+
+void func_8012B6F0(S9Arm *obj) {
+    s32 i;
+    NodeTrail *trail;
+    Motion *motion;
+    Vec3 *target;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        resetNodes(&obj->trail);
+        func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x1000);
+        obj->node.unk8 = 0;
+        func_800733D0(obj->model, obj->part, (s32) D_8012137C);
+        obj->motion.accel.y += -0x238E38;
+        obj->timer = 0x1E;
+        /* fallthrough */
+    case 1:
+        if (--obj->timer < 0) {
+            obj->step++;
+            obj->timer = obj->delay;
+        }
+        break;
+    case 2:
+        if (obj->delay > 0 && !isAtPlayerArm(obj, D_8009C064, 0x2000)) {
+            if (((nextRandom() >> 0x10) & 0xF) == 0) {
+                playSoundAtB(&obj->motion.pos, 2, 0);
+                func_801280CC((void *) obj->model, &obj->motion.pos, (void *) &obj->spin.pos);
+            }
+        }
+        if (obj->delay < obj->timer - 0xA0) {
+            obj->mode = 2;
+            obj->step = 0;
+        }
+        break;
+    }
+    i = 0;
+    trail = &obj->trail;
+    for (; i < 14; i += 2) {
+        TrailNode *node = (TrailNode *) (i * sizeof(TrailNode) + (s32) trail);
+        TrailNode *next = (TrailNode *) ((i + 2) * sizeof(TrailNode) + (s32) trail);
+
+        drawLink((void *) obj->model, node, next);
+    }
+    {
+        Vec3 v;
+        Vec3 lead;
+        Vec3 aim;
+
+        target = obj->target;
+        v.x = target->x;
+        v.y = target->y;
+        v.z = target->z;
+        v.y -= 0x6000;
+        motion = &obj->motion;
+        lead.x = v.x - obj->motion.pos.x;
+        lead.y = v.y - obj->motion.pos.y;
+        lead.z = v.z - obj->motion.pos.z;
+        scaleLead(&lead, 4);
+        obj->motion.accel.x += lead.x;
+        obj->motion.accel.y += lead.y;
+        obj->motion.accel.z += lead.z;
+        func_80078A9C(&lead, &obj->motion.pos, &D_8009C064->unk34);
+        turnArm(obj, &aim, lead.x, lead.y, lead.z, 0x51);
+        obj->spin.accel.x += aim.x;
+        obj->spin.accel.y += aim.y;
+        obj->spin.accel.z += aim.z;
+        func_8007897C(&aim, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += aim.x;
+        obj->motion.accel.y += aim.y;
+        obj->motion.accel.z += aim.z;
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        applyDrag(motion, 0x199);
+        updateSpin(&obj->spin, 0x199);
+    }
+}
 
 static __inline__ void armTo(S9Arm *obj, Vec3 *to, s32 k) {
     Vec3 v;
