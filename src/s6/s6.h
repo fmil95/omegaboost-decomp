@@ -1241,6 +1241,5 @@ extern u8 D_801213FC[];
 extern u8 D_801214FC[];
 void func_80050A54();
 void func_80131FA4(S6Wreck *obj);
-void func_80131FA4(S6Wreck *obj);
 
 #endif /* S6_H */

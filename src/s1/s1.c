@@ -211,7 +211,101 @@ void func_801228FC(S1Ring *arg0) {
 
 
 
-INCLUDE_ASM("asm/s1/nonmatchings/s1", func_80122CAC);
+static __inline__ s32 toHaloDepth(s32 z) {
+    if (z < 0x4000) {
+        z >>= 5;
+    } else {
+        z = ((z - 0x4000) >> 8) + 0x200;
+    }
+    z++;
+    if (z >= 0x400) {
+        z = 0x3FF;
+    }
+    return z;
+}
+
+
+void func_80122CAC(S1Ring *obj) {
+    DrumScratch *s;
+    ModeQuad *prim;
+    s32 i;
+    s32 w0;
+    s32 w1;
+    s32 w2;
+    s32 w3;
+    s32 z;
+
+    s = DRUM_SCRATCH;
+    pushTranslateFar(&obj->motion.pos);
+    if (isFarOutOfView(0x4000)) {
+        popMatrix();
+        return;
+    }
+    s->shift = loadShiftedMatrix(D_8009C010);
+    popMatrix();
+    s->width = 0x140;
+    s->height = 0xE0;
+    s->mode = 0xE1000220;
+    s->inner = 0x3A000080;
+    s->outer = 0x3A000000;
+    s->row = 0;
+    prim = (ModeQuad *) D_8009C08C;
+    while (++s->row < 5) {
+        for (i = 0; i < 16; i++) {
+            gte_ldv0(&D_80120D94[0][i]);
+            gte_ldv1(&D_80120D94[0][i + 1]);
+            gte_ldv2(&D_80120D94[s->row][i]);
+            gte_rtpt();
+            {
+                s32 flag;
+
+                gte_readcontrol(flag, 31);
+                if (flag & 0x20000) {
+                    continue;
+                }
+            }
+            gte_stsxy3c(s->corners);
+            gte_ldv0(&D_80120D94[s->row][i + 1]);
+            gte_rtps();
+            {
+                s32 flag;
+
+                gte_readcontrol(flag, 31);
+                if (flag & 0x20000) {
+                    continue;
+                }
+            }
+            gte_stsxy(&s->corners[3]);
+            rejectOffScreen(s->corners, s->width, s->height, continue)
+
+            gte_avsz4_b();
+            gte_read(s->z, 7);
+            s->z = toHaloDepth(s->z << s->shift);
+            w0 = s->inner;
+            w1 = s->outer;
+            w2 = s->mode;
+            *(s32 *) &prim->r0 = w0;
+            *(s32 *) &prim->r1 = w0;
+            *(s32 *) &prim->r2 = w1;
+            *(s32 *) &prim->r3 = w1;
+            *(s32 *) &prim->mode = w2;
+            w0 = *(s32 *) &s->corners[0];
+            w1 = *(s32 *) &s->corners[1];
+            w2 = *(s32 *) &s->corners[2];
+            w3 = *(s32 *) &s->corners[3];
+            *(s32 *) &prim->x0 = w0;
+            *(s32 *) &prim->x1 = w1;
+            *(s32 *) &prim->x2 = w2;
+            *(s32 *) &prim->x3 = w3;
+            {
+                u8 *ot = (u8 *) D_8009C058 + (s->z * 4 + 0x90);
+                addPrimFast(ot, prim, 9);
+            }
+            prim++;
+        }
+    }
+    D_8009C08C = (u8 *) prim;
+}
 
 static __inline__ void setupLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
     lock->type = 4;
