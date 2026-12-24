@@ -4,6 +4,7 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "stars.h"
+#include "tentacle.h"
 
 /* U5.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -46,8 +47,8 @@ void func_801220B0(void);
 void func_8012248C(U5Barrier *arg0);
 void func_801226F4(Obj170 *arg0);
 void func_80122760(void *arg0, Vec3 *arg1, s32 arg2);
-extern void func_8012294C();
-void func_80122EC8(Obj114 *arg0);
+void func_8012294C(Tentacle *obj);
+void func_80122EC8(Tentacle *arg0);
 void func_80122FC0(void *arg0, s32 arg1, s32 arg2, void *arg3);
 void func_80123828(Obj28 *arg0);
 void func_80123A80(Obj30_2 *arg0);
@@ -76,5 +77,6 @@ extern TrailDef D_80120358;
 void func_801220B8(void *arg0, Vec3 *arg1, Vec3 *arg2);
 extern CVECTOR D_80120284;
 void func_801217EC(RainField *field);
+extern u8 D_801203F0[];
 
 #endif /* U5_H */

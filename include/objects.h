@@ -648,42 +648,6 @@ typedef struct {
 } ObjE4; /* size 0xE4 */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ u8 pad1C[0x30];
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
-    /* 0x5C */ s32 unk5C;
-    /* 0x60 */ s32 unk60;
-    /* 0x64 */ u8 pad64[0x70];
-    /* 0xD4 */ s8 unkD4;
-    /* 0xD5 */ s8 unkD5;
-    /* 0xD6 */ s8 unkD6;
-    /* 0xD7 */ s8 unkD7;
-    /* 0xD8 */ u8 padD8[0x8];
-    /* 0xE0 */ s32 unkE0;
-    /* 0xE4 */ s32 *unkE4;
-    /* 0xE8 */ s32 unkE8;
-    /* 0xEC */ s32 unkEC;
-    /* 0xF0 */ s32 unkF0;
-    /* 0xF4 */ void *unkF4;
-    /* 0xF8 */ s32 unkF8;
-    /* 0xFC */ s32 unkFC;
-    /* 0x100 */ s32 unk100;
-    /* 0x104 */ s32 unk104;
-    /* 0x108 */ u8 pad108[0x4];
-    /* 0x10C */ s32 unk10C;
-    /* 0x110 */ s32 unk110;
-} Obj114; /* size 0x114 */
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
     /* 0x0C */ u8 padC[0x14C];

@@ -4,6 +4,7 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "stars.h"
+#include "tentacle.h"
 
 /* S5.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
@@ -431,42 +432,6 @@ typedef struct {
 } S5Bolt; /* size 0xF0 */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ u8 pad1C[0x30];
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
-    /* 0x5C */ s32 unk5C;
-    /* 0x60 */ s32 unk60;
-    /* 0x64 */ u8 pad64[0x70];
-    /* 0xD4 */ s8 unkD4;
-    /* 0xD5 */ s8 unkD5;
-    /* 0xD6 */ s8 unkD6;
-    /* 0xD7 */ s8 unkD7;
-    /* 0xD8 */ u8 padD8[0x8];
-    /* 0xE0 */ s32 unkE0;
-    /* 0xE4 */ s32 *unkE4;
-    /* 0xE8 */ s32 unkE8;
-    /* 0xEC */ s32 unkEC;
-    /* 0xF0 */ s32 unkF0;
-    /* 0xF4 */ void *unkF4;
-    /* 0xF8 */ s32 unkF8;
-    /* 0xFC */ s32 unkFC;
-    /* 0x100 */ s32 unk100;
-    /* 0x104 */ s32 unk104;
-    /* 0x108 */ u8 pad108[0x4];
-    /* 0x10C */ s32 unk10C;
-    /* 0x110 */ s32 unk110;
-} S5Obj_80128D44; /* size 0x114 */
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
     /* 0x0C */ u8 padC[0x14];
@@ -594,8 +559,8 @@ void func_80128AA4(void);
 void func_80128ABC(void);
 void func_80128AF0(S5Obj_80128AF0 *arg0);
 void func_80128B48(void *arg0, Vec3 *arg1, s32 arg2);
-extern void func_80128D44();
-void func_801292FC(S5Obj_80128D44 *arg0);
+void func_80128D44(Tentacle *obj);
+void func_801292FC(Tentacle *arg0);
 void func_801293F8(void *arg0, Vec3 *arg1, s32 arg2, s32 arg3);
 void func_80129AC0(S5Obj_801295DC *arg0);
 void func_80129E7C(void *arg0, Vec3 *arg1);
@@ -737,5 +702,6 @@ typedef struct {
 } S5Beam;
 void func_801238C8(S5Beam *obj);
 extern u8 D_80120C2C[];
+extern u8 D_80121058[];
 
 #endif /* S5_H */
