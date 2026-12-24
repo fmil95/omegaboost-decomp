@@ -642,15 +642,16 @@ void func_801295DC(S5Turret *obj);
 void func_80065094();
 typedef struct {
     /* 0x00 */ Motion motion;
-    /* 0x24 */ Vec3 origin;
-    /* 0x30 */ s32 unk30;
+    /* 0x24 */ Vec3 target;
+    /* 0x30 */ s32 distance; /* that it keeps to the player */
     /* 0x34 */ Motion spin;
     /* 0x58 */ Glow glow;
     /* 0x74 */ Lock lock;
     /* 0xB4 */ Trail trail;
     /* 0xC8 */ s32 mode;
     /* 0xCC */ s32 step;
-    /* 0xD0 */ u8 padD0[0x8];
+    /* 0xD0 */ s32 shots;
+    /* 0xD4 */ s32 pull; /* how hard it keeps its distance to the player */
     /* 0xD8 */ s32 health;
     /* 0xDC */ u8 padDC[0x4];
     /* 0xE0 */ s32 phase;
