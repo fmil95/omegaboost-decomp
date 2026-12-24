@@ -47,6 +47,8 @@ MASPSX_FLAGS = --aspsx-version=2.79 --expand-div $(if $(filter 0,$(GVALUE)),,-G$
 FIX_ALIGN    = $(if $(filter 0,$(GVALUE)),| awk -f tools/jtbl_align.awk)
 # GCC 2.7.2 leaves filling the delay slots to the assembler: see tools/fill_delay.awk
 FILL_DELAY   = $(if $(filter 2.7.2,$(GCC_VERSION)),| awk -f tools/fill_delay.awk )
+# Sign bit constants: see tools/signbit.awk
+FIX_SIGNBIT  = $(if $(filter 2.8.1,$(GCC_VERSION)),| awk -f tools/signbit.awk )
 LD_FLAGS    := -EL --no-check-sections -nostdlib
 
 # ---- Targets ----
@@ -152,7 +154,7 @@ progress:
 .SECONDEXPANSION:
 $(BUILD_DIR)/%.c.o: %.c $(wildcard include/*.h include/*.inc) $$(wildcard $$(dir $$*)*.h) | $(PSYQ_STAMP) $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
-	$(CPP) $(CPP_FLAGS) $< | $(CC1) $(CC_FLAGS) $(FIX_ALIGN) | $(MASPSX) $(MASPSX_FLAGS) | awk -f tools/cop2_delay.awk $(FILL_DELAY)| $(AS) $(AS_FLAGS) -o $@
+	$(CPP) $(CPP_FLAGS) $< | $(CC1) $(CC_FLAGS) $(FIX_SIGNBIT)$(FIX_ALIGN) | $(MASPSX) $(MASPSX_FLAGS) | awk -f tools/cop2_delay.awk $(FILL_DELAY)| $(AS) $(AS_FLAGS) -o $@
 
 $(BUILD_DIR)/%.s.o: %.s | $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
