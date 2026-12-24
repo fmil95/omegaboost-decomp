@@ -246,7 +246,7 @@ static __inline__ void copyVec(Vec3 *p, Vec3 *v) {
     p->z = v->z;
 }
 
-void func_80123CBC(S4Obj_80123CBC *arg0, Vec3 *arg1, Vec3 *arg2) {
+void func_80123CBC(S4Boss *arg0, Vec3 *arg1, Vec3 *arg2) {
     s32 i;
     S4Body_80123CBC *obj;
 
@@ -3140,109 +3140,109 @@ INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801320EC);
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80132E30);
 
-static __inline__ s32 isPlayerNear(S4Obj_80123CBC *obj, Obj7F4 *player, s32 range) {
+static __inline__ s32 isPlayerNear(S4Boss *obj, Obj7F4 *player, s32 range) {
     s32 d;
 
-    d = obj->pos.x - player->unk34;
+    d = obj->motion.pos.x - player->unk34;
     if (abs(d) > range) {
         return 0;
     }
-    d = obj->pos.y - player->unk38;
+    d = obj->motion.pos.y - player->unk38;
     if (abs(d) > range) {
         return 0;
     }
-    d = obj->pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->unk3C;
     return abs(d) <= range;
 }
 
-void func_801350DC(S4Obj_80123CBC *obj) {
+void func_801350DC(S4Boss *obj) {
     s32 turn;
     s32 speed;
 
-    turn = func_8007A858(D_8009C064->unk34 - obj->pos.x, D_8009C064->unk3C - obj->pos.z) - obj->unkDBC;
+    turn = func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z) - obj->tail.frame.spin.pos.y;
     if (turn > 0x15555555) {
-        obj->unk4C += 0x6522C3;
+        obj->sway.x += 0x6522C3;
     } else if (turn < -0x15555555) {
-        obj->unk4C -= 0x6522C3;
+        obj->sway.x -= 0x6522C3;
     }
-    obj->unk4C += getTurn(obj->unkDBC, obj->unk54, 0x28);
-    switch (obj->unk1064) {
+    obj->sway.x += getTurn(obj->tail.frame.spin.pos.y, obj->sway.z, 0x28);
+    switch (obj->step) {
     case 0:
-        obj->unk1068 = 0x1E;
-        obj->unk1064++;
-        obj->unkB00 = 0;
-        obj->unkBC0 = 0;
-        obj->unkFB8 = 0;
-        obj->unk102C = 0;
-        obj->unk1028 = 0;
-        obj->unkDE4 = 0;
-        obj->unkC3C = 0;
-        obj->unk4C = 0;
-        obj->unk50 = 0;
+        obj->timer = 0x1E;
+        obj->step++;
+        obj->arms[0].firing = 0;
+        obj->arms[1].firing = 0;
+        obj->tail.firing = 0;
+        obj->core.unk6C = 0;
+        obj->core.unk68 = 0;
+        obj->tail.active = 0;
+        obj->head.active = 0;
+        obj->sway.x = 0;
+        obj->sway.y = 0;
         obj->unk1058 = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 13) + 0x168;
-        obj->unkA2C = 0x4000;
-        obj->unk54 = obj->unk44;
+        obj->node3.radius = 0x4000;
+        obj->sway.z = obj->spin.pos.y;
     case 1:
-        if (--obj->unk1068 < 0) {
-            obj->unk1064++;
+        if (--obj->timer < 0) {
+            obj->step++;
         }
         break;
     case 2:
-        obj->unk1068 = 0x5A;
-        obj->unk1064++;
-        obj->unkCDC = 0;
-        obj->unk102C = 1;
-        obj->unk1030 = 1;
+        obj->timer = 0x5A;
+        obj->step++;
+        obj->head.unk118 = 0;
+        obj->core.unk6C = 1;
+        obj->core.unk70 = 1;
     case 3:
         speed = 0x143A27;
-        obj->unkC3C = 1;
-        obj->unkB2C += speed;
-        obj->unkA6C += speed;
-        obj->unkD38 -= speed;
-        obj->unkDA4 += getTurn(obj->unkD54, obj->unkDBC, 0x14);
-        if (--obj->unk1068 < 0) {
-            obj->unkC3C = 0;
-            obj->unk1064++;
+        obj->head.active = 1;
+        obj->arms[1].spin.accel.x += speed;
+        obj->arms[0].spin.accel.x += speed;
+        obj->neck.spin.accel.x -= speed;
+        obj->tail.frame.spin.accel.y += getTurn(obj->neck.spin.pos.y, obj->tail.frame.spin.pos.y, 0x14);
+        if (--obj->timer < 0) {
+            obj->head.active = 0;
+            obj->step++;
         }
         break;
     case 4:
-        obj->unk1068 = 0x3C;
-        obj->unk1064++;
+        obj->timer = 0x3C;
+        obj->step++;
     case 5:
-        obj->unkDE4 = 1;
-        if (--obj->unk1068 < 0) {
-            obj->unkDE4 = 0;
-            obj->unk1064 = 2;
+        obj->tail.active = 1;
+        if (--obj->timer < 0) {
+            obj->tail.active = 0;
+            obj->step = 2;
         }
         break;
     }
-    obj->unk2C += getTurn(obj->unk54, obj->unk44, 4);
-    obj->unk2C -= obj->unk38 * 0x800 >> 12;
+    obj->spin.accel.y += getTurn(obj->sway.z, obj->spin.pos.y, 4);
+    obj->spin.accel.y -= obj->spin.speed.y * 0x800 >> 12;
     obj->unk1058--;
     if (!isPlayerNear(obj, D_8009C064, 0x18000)) {
-        obj->unk105C = 0;
-        obj->unk1064 = 0;
+        obj->mode = 0;
+        obj->step = 0;
     } else if (obj->unk1058 < 0) {
-        obj->unk1064 = 0;
-        obj->unk105C = obj->unk1060;
+        obj->step = 0;
+        obj->mode = obj->nextMode;
     }
 }
 
-static __inline__ s32 getPlayerAngle(S4Obj_80123CBC *obj) {
-    return func_8007A858(D_8009C064->unk34 - obj->pos.x, D_8009C064->unk3C - obj->pos.z);
+static __inline__ s32 getPlayerAngle(S4Boss *obj) {
+    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
 }
 
-static __inline__ void startVoice(s16 *voice, Vec3 *pos, s32 sound, s16 variant) {
+static __inline__ void startVoice(S4Voice *voice, Vec3 *pos, s32 sound, s16 variant) {
     u32 dir;
 
     func_80028400(pos, &dir);
-    voice[0] = playSoundDir(sound, variant, dir & 0xFFFF, dir >> 0x10);
-    if (voice[0] >= 0) {
-        voice[1] = 0;
+    voice->id = playSoundDir(sound, variant, dir & 0xFFFF, dir >> 0x10);
+    if (voice->id >= 0) {
+        voice->time = 0;
     }
 }
 
-void func_8013543C(S4Obj_80123CBC *obj) {
+void func_8013543C(S4Boss *obj) {
     Vec3 drift;
     Vec3 push;
     Vec3 shot;
@@ -3250,85 +3250,85 @@ void func_8013543C(S4Obj_80123CBC *obj) {
     s32 diff;
     s32 speed;
 
-    switch (obj->unk1064) {
+    switch (obj->step) {
     case 0:
-        obj->unk1068 = 0xB4;
-        obj->unk1064 = 1;
-        obj->unkCDC = 1;
-        obj->unkC3C = 0;
-        obj->unkDE4 = 0;
-        obj->unk102C = 0;
-        obj->unk1030 = 0;
-        obj->unk1028 = 0;
-        obj->unk1060 = 2;
+        obj->timer = 0xB4;
+        obj->step = 1;
+        obj->head.unk118 = 1;
+        obj->head.active = 0;
+        obj->tail.active = 0;
+        obj->core.unk6C = 0;
+        obj->core.unk70 = 0;
+        obj->core.unk68 = 0;
+        obj->nextMode = 2;
         obj->unk1058 = ((s32) ((nextRandom() >> 0x10) * 0x4B) >> 14) + 0x2EE;
-        obj->unkA2C = 0;
+        obj->node3.radius = 0;
     case 1:
-        if (obj->unk1068 == 0x96 && isPlayerNear(obj, D_8009C064, 0x18000)) {
-            obj->unk1074 = playSound(2, 0);
+        if (obj->timer == 0x96 && isPlayerNear(obj, D_8009C064, 0x18000)) {
+            obj->chargeVoice = playSound(2, 0);
         }
-        if (--obj->unk1068 < 0) {
-            obj->unk1068 = 0x3C;
-            obj->unkFB8 = 1;
-            obj->unkB00 = 1;
-            obj->unkBC0 = 1;
-            obj->unk102C = 1;
-            obj->unk1028 = 1;
-            obj->unk1064++;
+        if (--obj->timer < 0) {
+            obj->timer = 0x3C;
+            obj->tail.firing = 1;
+            obj->arms[0].firing = 1;
+            obj->arms[1].firing = 1;
+            obj->core.unk6C = 1;
+            obj->core.unk68 = 1;
+            obj->step++;
             obj->unk106C = 0;
             obj->unk1070 = 0;
-            stopVoice(obj->unk1074);
-            if (obj->voice >= 0) {
-                stopVoice(obj->voice);
-                obj->voice = -1;
+            stopVoice(obj->chargeVoice);
+            if (obj->voice.id >= 0) {
+                stopVoice(obj->voice.id);
+                obj->voice.id = -1;
             }
-            startVoice(&obj->voice, &obj->pos, 2, 2);
+            startVoice(&obj->voice, &obj->motion.pos, 2, 2);
         }
         break;
     case 2:
-        func_8007897C(&drift, 0xD5555, obj->unk40, obj->unk44);
-        obj->speed.x += drift.x;
-        obj->speed.y += drift.y;
-        obj->speed.z += drift.z;
+        func_8007897C(&drift, 0xD5555, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += drift.x;
+        obj->motion.accel.y += drift.y;
+        obj->motion.accel.z += drift.z;
         if (((nextRandom() >> 0x10) & 0xF) == 0) {
-            Vec3 *pos = &obj->pos;
+            Vec3 *pos = &obj->motion.pos;
 
             func_80123178(obj, pos, getPlayerAngle(obj));
         }
-        if (--obj->unk1068 < 0) {
-            obj->unk1064++;
-            obj->unk1068 = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 15) + 0x3C;
+        if (--obj->timer < 0) {
+            obj->step++;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 15) + 0x3C;
         }
         break;
     case 3:
-        obj->unk2C += getTurn(getPlayerAngle(obj), obj->unk44, 0x10);
-        obj->unk30 += obj->unk2C;
-        obj->unkBFC += obj->unk2C * 4;
-        func_8007897C(&push, 0x1C71C, obj->unk40, obj->unk44);
-        obj->speed.x += push.x;
-        obj->speed.y += push.y;
-        obj->speed.z += push.z;
-        if (--obj->unk1068 < 0) {
-            obj->unk1064--;
-            obj->unk1068 = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 15) + 0x5A;
+        obj->spin.accel.y += getTurn(getPlayerAngle(obj), obj->spin.pos.y, 0x10);
+        obj->spin.accel.z += obj->spin.accel.y;
+        obj->head.frame.spin.accel.y += obj->spin.accel.y * 4;
+        func_8007897C(&push, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+        if (--obj->timer < 0) {
+            obj->step--;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 15) + 0x5A;
         }
         break;
     }
     speed = 0x2468AC;
-    obj->unkA6C += speed;
-    obj->unkB2C += speed;
-    if (isPlayerNear(obj, D_8009C064, 0x10000) && obj->unk1064 >= 2) {
+    obj->arms[0].spin.accel.x += speed;
+    obj->arms[1].spin.accel.x += speed;
+    if (isPlayerNear(obj, D_8009C064, 0x10000) && obj->step >= 2) {
         if (obj->unk1070 > 0) {
             if (--obj->unk106C < 0) {
-                func_80078A9C(&aim, &obj->pos, &D_8009C064->unk34);
-                if (aim.y - obj->unk44 < 0) {
-                    func_80078A9C(&aim, &obj->unkB50, &D_8009C064->unk34);
-                    diff = aim.y - obj->unk44;
+                func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+                if (aim.y - obj->spin.pos.y < 0) {
+                    func_80078A9C(&aim, &obj->arms[1].muzzle, &D_8009C064->unk34);
+                    diff = aim.y - obj->spin.pos.y;
                     if (diff < -0x55555555) {
-                        aim.y = obj->unk44 - 0x55555555;
+                        aim.y = obj->spin.pos.y - 0x55555555;
                     } else if (diff > 0) {
-                        aim.y = obj->unk44;
-                        obj->unk2C += 0x143A27;
+                        aim.y = obj->spin.pos.y;
+                        obj->spin.accel.y += 0x143A27;
                     }
                     aim.x = 0x71C71C7;
                     if (D_800A7C34 != 0) {
@@ -3336,14 +3336,14 @@ void func_8013543C(S4Obj_80123CBC *obj) {
                     } else {
                         func_8007897C(&shot, 0x444444, aim.x, aim.y);
                     }
-                    func_8013A60C(obj, &obj->unkB50, &shot);
+                    func_8013A60C(obj, &obj->arms[1].muzzle, &shot);
                 } else {
-                    func_80078A9C(&aim, &obj->unkA90, &D_8009C064->unk34);
-                    if (aim.y - obj->unk44 < 0) {
-                        aim.y = obj->unk44;
-                        obj->unk2C -= 0x143A27;
-                    } else if (aim.y - obj->unk44 > 0x55555555) {
-                        aim.y = obj->unk44 + 0x55555555;
+                    func_80078A9C(&aim, &obj->arms[0].muzzle, &D_8009C064->unk34);
+                    if (aim.y - obj->spin.pos.y < 0) {
+                        aim.y = obj->spin.pos.y;
+                        obj->spin.accel.y -= 0x143A27;
+                    } else if (aim.y - obj->spin.pos.y > 0x55555555) {
+                        aim.y = obj->spin.pos.y + 0x55555555;
                     }
                     aim.x = 0x15555555;
                     if (D_800A7C34 != 0) {
@@ -3351,9 +3351,9 @@ void func_8013543C(S4Obj_80123CBC *obj) {
                     } else {
                         func_8007897C(&shot, 0x444444, aim.x, aim.y);
                     }
-                    func_8013A60C(obj, &obj->unkA90, &shot);
+                    func_8013A60C(obj, &obj->arms[0].muzzle, &shot);
                 }
-                playSoundAtB(&obj->pos, 2, 0);
+                playSoundAtB(&obj->motion.pos, 2, 0);
                 obj->unk106C = 3;
             }
             if (--obj->unk1070 <= 0) {
@@ -3365,90 +3365,90 @@ void func_8013543C(S4Obj_80123CBC *obj) {
             }
         }
     }
-    obj->unkD3C += getTurn(obj->unk44, obj->unkD54, 0x28);
+    obj->neck.spin.accel.y += getTurn(obj->spin.pos.y, obj->neck.spin.pos.y, 0x28);
     if (--obj->unk1058 < 0 && isPlayerNear(obj, D_8009C064, 0x6000)) {
-        obj->unk105C = 1;
-        obj->unk1064 = 0;
-        if (obj->voice >= 0) {
-            stopVoice(obj->voice);
-            obj->voice = -1;
+        obj->mode = 1;
+        obj->step = 0;
+        if (obj->voice.id >= 0) {
+            stopVoice(obj->voice.id);
+            obj->voice.id = -1;
         }
-        startVoice(&obj->voice, &obj->pos, 2, 1);
+        startVoice(&obj->voice, &obj->motion.pos, 2, 1);
     }
 }
 
 //C
-void func_80135E04(S4Obj_80123CBC *obj) {
-    switch (obj->unk1064) {
+void func_80135E04(S4Boss *obj) {
+    switch (obj->step) {
     case 0:
-        obj->unk1068 = 0x5A;
-        obj->unk1064++;
+        obj->timer = 0x5A;
+        obj->step++;
         obj->unk106C = 0;
         obj->unk1070 = 0;
-        obj->unkDE4 = 1;
-        obj->unkCDC = 0;
-        obj->unkC3C = 0;
-        obj->unkFB8 = 0;
-        obj->unkB00 = 0;
-        obj->unkBC0 = 0;
-        obj->unk102C = 0;
-        obj->unk1028 = 0;
-        obj->unk1060 = 3;
-        obj->unkA2C = 0;
+        obj->tail.active = 1;
+        obj->head.unk118 = 0;
+        obj->head.active = 0;
+        obj->tail.firing = 0;
+        obj->arms[0].firing = 0;
+        obj->arms[1].firing = 0;
+        obj->core.unk6C = 0;
+        obj->core.unk68 = 0;
+        obj->nextMode = 3;
+        obj->node3.radius = 0;
     case 1:
-        if (--obj->unk1068 < 0) {
-            obj->unk1068 = 0x5A;
-            obj->unk1064++;
+        if (--obj->timer < 0) {
+            obj->timer = 0x5A;
+            obj->step++;
         }
         break;
     case 2:
-        obj->unkD38 += 0xFFD78BB2;
-        obj->unkA6C += 0xFFF5E2ED;
-        obj->unkB2C += 0xFFF5E2ED;
-        obj->unkD3C += getTurn(obj->unk44, obj->unkD54, 0x28);
-        if (--obj->unk1068 < 0) {
-            obj->unkCF8 = 1;
+        obj->neck.spin.accel.x += 0xFFD78BB2;
+        obj->arms[0].spin.accel.x += 0xFFF5E2ED;
+        obj->arms[1].spin.accel.x += 0xFFF5E2ED;
+        obj->neck.spin.accel.y += getTurn(obj->spin.pos.y, obj->neck.spin.pos.y, 0x28);
+        if (--obj->timer < 0) {
+            obj->head.unk134 = 1;
             obj->unk1040 = 0;
-            obj->unkCFC = 0;
-            obj->unk80 = 0;
-            obj->unk1068 = 0x168;
-            obj->unk1064++;
+            obj->head.unk138 = 0;
+            obj->node.unk8 = 0;
+            obj->timer = 0x168;
+            obj->step++;
         }
         break;
     case 3:
-        obj->unkD38 += 0xFFD78BB2;
-        obj->unkA6C += 0xFFF5E2ED;
-        obj->unkB2C += 0xFFF5E2ED;
-        obj->unkA70 += 0x50E89C;
-        obj->unkB30 -= 0x50E89C;
-        obj->unkD3C += getTurn(obj->unk44, obj->unkD54, 0x28);
+        obj->neck.spin.accel.x += 0xFFD78BB2;
+        obj->arms[0].spin.accel.x += 0xFFF5E2ED;
+        obj->arms[1].spin.accel.x += 0xFFF5E2ED;
+        obj->arms[0].spin.accel.y += 0x50E89C;
+        obj->arms[1].spin.accel.y -= 0x50E89C;
+        obj->neck.spin.accel.y += getTurn(obj->spin.pos.y, obj->neck.spin.pos.y, 0x28);
         if (D_800A7C30.unk4 != 0 && ((nextRandom() >> 0x10) & 0xF) == 0) {
-            Vec3 *pos = &obj->pos;
+            Vec3 *pos = &obj->motion.pos;
 
             func_80123178(obj, pos, getPlayerAngle(obj));
         }
-        if (--obj->unk1068 < 0) {
-            obj->unkCF8 = 2;
-            obj->unkCFC = 0;
-            obj->unk1064++;
+        if (--obj->timer < 0) {
+            obj->head.unk134 = 2;
+            obj->head.unk138 = 0;
+            obj->step++;
         }
         break;
     case 4:
-        obj->unkD38 += 0xFFD78BB2;
-        obj->unkA6C += 0xFFF5E2ED;
-        obj->unkB2C += 0xFFF5E2ED;
-        obj->unkD3C += getTurn(obj->unk44, obj->unkD54, 0x28);
-        if (obj->unkCF8 == 0) {
-            obj->unk80 = 1;
+        obj->neck.spin.accel.x += 0xFFD78BB2;
+        obj->arms[0].spin.accel.x += 0xFFF5E2ED;
+        obj->arms[1].spin.accel.x += 0xFFF5E2ED;
+        obj->neck.spin.accel.y += getTurn(obj->spin.pos.y, obj->neck.spin.pos.y, 0x28);
+        if (obj->head.unk134 == 0) {
+            obj->node.unk8 = 1;
             obj->unk1040 = 1;
-            obj->unk1068 = 0x78;
-            obj->unk1064++;
+            obj->timer = 0x78;
+            obj->step++;
         }
         break;
     case 5:
-        if (--obj->unk1068 < 0) {
-            obj->unk105C = 1;
-            obj->unk1064 = 0;
+        if (--obj->timer < 0) {
+            obj->mode = 1;
+            obj->step = 0;
         }
         break;
     }
@@ -3456,58 +3456,58 @@ void func_80135E04(S4Obj_80123CBC *obj) {
 
 RODATA("asm/s4/data", rodata_29BC);
 
-void func_80136134(S4Obj_80123CBC *arg0) {
+void func_80136134(S4Boss *arg0) {
     s32 speed;
 
-    switch (arg0->unk1064) {
+    switch (arg0->step) {
     case 0:
-        arg0->unk1068 = 0x3C;
-        arg0->unk1064 = 1;
+        arg0->timer = 0x3C;
+        arg0->step = 1;
         arg0->unk106C = 0;
-        arg0->unkB00 = 0;
-        arg0->unkBC0 = 0;
-        arg0->unkFB8 = 0;
-        arg0->unk102C = 0;
-        arg0->unk1028 = 0;
-        arg0->unkDE4 = 0;
-        arg0->unkC3C = 0;
-        arg0->unkCDC = 0;
-        arg0->unk1060 = 0;
-        arg0->unk4C = 0;
-        arg0->unk50 = 0;
-        arg0->unkA2C = 0x4000;
-        arg0->unk54 = arg0->unk44;
+        arg0->arms[0].firing = 0;
+        arg0->arms[1].firing = 0;
+        arg0->tail.firing = 0;
+        arg0->core.unk6C = 0;
+        arg0->core.unk68 = 0;
+        arg0->tail.active = 0;
+        arg0->head.active = 0;
+        arg0->head.unk118 = 0;
+        arg0->nextMode = 0;
+        arg0->sway.x = 0;
+        arg0->sway.y = 0;
+        arg0->node3.radius = 0x4000;
+        arg0->sway.z = arg0->spin.pos.y;
     case 1:
-        if (--arg0->unk1068 < 0) {
-            arg0->unk1068 = 0x12C;
-            arg0->unk1064++;
+        if (--arg0->timer < 0) {
+            arg0->timer = 0x12C;
+            arg0->step++;
         }
         break;
     case 2:
         if (--arg0->unk106C < 0) {
-            func_80123CBC(arg0, (u8 *) arg0 + 0x8D4, (u8 *) arg0 + 0x40);
+            func_80123CBC(arg0, &arg0->lockPoints[5], &arg0->spin.pos);
             if (D_800A7C34 == 0) {
                 arg0->unk106C = 0x1E;
             } else {
                 arg0->unk106C = 0xF;
             }
         }
-        if (--arg0->unk1068 < 0) {
-            arg0->unk1068 = 0x1E;
-            arg0->unk1064++;
+        if (--arg0->timer < 0) {
+            arg0->timer = 0x1E;
+            arg0->step++;
         }
         break;
     case 3:
-        if (--arg0->unk1068 < 0) {
-            arg0->unk105C = 0;
-            arg0->unk1064 = 0;
+        if (--arg0->timer < 0) {
+            arg0->mode = 0;
+            arg0->step = 0;
         }
         break;
     }
     speed = 0x143A27;
-    arg0->unkB2C += speed;
-    arg0->unkA6C += speed;
-    arg0->unkD38 -= speed;
+    arg0->arms[1].spin.accel.x += speed;
+    arg0->arms[0].spin.accel.x += speed;
+    arg0->neck.spin.accel.x -= speed;
 }
 
 static __inline__ s32 randomSide(void) {
@@ -3547,7 +3547,7 @@ static __inline__ s16 playVariantB(s32 sound, s16 variant) {
 #define explodeAround(obj, spot, center) \
     if (((nextRandom() >> 0x10) & 0xF) == 0) { \
         randomSpot(spot, center); \
-        playSoundCycleB(&(obj)->pos, 2, 3); \
+        playSoundCycleB(&(obj)->motion.pos, 2, 3); \
         func_8005E340(obj, &(spot), D_801225D0); \
         func_800733D0(obj, &(spot), D_80016FD0); \
     }
@@ -3561,78 +3561,78 @@ static __inline__ void burnAt(void *obj, Vec3 *pos) {
     randomSpot(spot, center); \
     burnAt(obj, &(spot));
 
-void func_801362B0(S4Obj_80123CBC *obj) {
+void func_801362B0(S4Boss *obj) {
     Vec3 spot;
     s32 speed;
 
-    switch (obj->unk1064) {
+    switch (obj->step) {
     case 0:
-        if (obj->voice >= 0) {
-            stopVoice(obj->voice);
-            obj->voice = -1;
+        if (obj->voice.id >= 0) {
+            stopVoice(obj->voice.id);
+            obj->voice.id = -1;
         }
-        obj->unk1068 = 0x5A;
-        obj->unk1064++;
-        obj->unkFB8 = 0;
-        if (obj->unk1074 >= 0) {
-            stopVoice(obj->unk1074);
+        obj->timer = 0x5A;
+        obj->step++;
+        obj->tail.firing = 0;
+        if (obj->chargeVoice >= 0) {
+            stopVoice(obj->chargeVoice);
         }
     case 1:
-        func_80026EC8(obj, D_801229BC, &obj->pos);
-        if (--obj->unk1068 < 0) {
-            obj->unk1068 = 0x3C;
-            obj->unk1064++;
+        func_80026EC8(obj, D_801229BC, &obj->motion.pos);
+        if (--obj->timer < 0) {
+            obj->timer = 0x3C;
+            obj->step++;
             obj->unk106C = 0;
-            if (obj->voice >= 0) {
-                stopVoice(obj->voice);
-                obj->voice = -1;
+            if (obj->voice.id >= 0) {
+                stopVoice(obj->voice.id);
+                obj->voice.id = -1;
             }
-            setFocus(&obj->pos);
+            setFocus(&obj->motion.pos);
         }
         break;
     case 2:
-        explodeAround(obj, spot, obj->pos);
-        explodeAround(obj, spot, obj->unkBEC);
-        explodeAround(obj, spot, obj->unkD94);
+        explodeAround(obj, spot, obj->motion.pos);
+        explodeAround(obj, spot, obj->head.frame.motion.pos);
+        explodeAround(obj, spot, obj->tail.frame.motion.pos);
         if (randomSide()) {
-            func_800530A8(obj, D_8012262C, &obj->pos, &obj->unk40);
+            func_800530A8(obj, D_8012262C, &obj->motion.pos, &obj->spin.pos.x);
             playVariantB(3, 5 - obj->unk106C);
             if (++obj->unk106C >= 6) {
                 obj->unk106C = 5;
             }
-            obj->unk30 += randomJolt();
+            obj->spin.accel.z += randomJolt();
         }
-        if (--obj->unk1068 < 0) {
-            obj->unk1068 = 0xF;
-            obj->unk1064++;
+        if (--obj->timer < 0) {
+            obj->timer = 0xF;
+            obj->step++;
             shakePad(0x3C, 0x58);
         }
         break;
     case 3:
         if (randomSide()) {
-            burnAround(obj, spot, obj->pos);
+            burnAround(obj, spot, obj->motion.pos);
         }
         if (randomSide()) {
-            burnAround(obj, spot, obj->unkBEC);
+            burnAround(obj, spot, obj->head.frame.motion.pos);
         }
         if (randomSide()) {
-            burnAround(obj, spot, obj->unkD94);
+            burnAround(obj, spot, obj->tail.frame.motion.pos);
             if (randomSide()) {
                 playSoundCycleB(&spot, 2, 3);
             }
         }
-        if (--obj->unk1068 < 0) {
+        if (--obj->timer < 0) {
             playSoundB(2, 6);
-            func_8005E340(obj, &obj->pos, D_80122600);
-            func_800733D0(obj, &obj->pos, D_80016FD0);
-            obj->unk7C = 0x6000;
-            obj->unk1068 = 0x1E;
-            obj->unk1054 = 0;
-            obj->unk1064++;
+            func_8005E340(obj, &obj->motion.pos, D_80122600);
+            func_800733D0(obj, &obj->motion.pos, D_80016FD0);
+            obj->node.radius = 0x6000;
+            obj->timer = 0x1E;
+            obj->alive = 0;
+            obj->step++;
         }
         break;
     case 4:
-        if (--obj->unk1068 < 0) {
+        if (--obj->timer < 0) {
             clearFlag0();
             clearFlag1();
             setFocus(NULL);
@@ -3642,10 +3642,10 @@ void func_801362B0(S4Obj_80123CBC *obj) {
         break;
     }
     speed = 0xFFE1A8C6;
-    obj->unkBF8 += speed;
-    obj->unkB2C += speed;
-    obj->unkA6C += speed;
-    obj->unkD38 += 0xFFCD6E9F;
+    obj->head.frame.spin.accel.x += speed;
+    obj->arms[1].spin.accel.x += speed;
+    obj->arms[0].spin.accel.x += speed;
+    obj->neck.spin.accel.x += 0xFFCD6E9F;
 }
 
 RODATA("asm/s4/data", rodata_29E0);

@@ -380,87 +380,124 @@ typedef struct {
     /* 0x690 */ s32 unk690;
 } S4Obj_80128624; /* size 0x694? */
 
+/* entry of the list that func_8003B7A8 adds to and func_8003B7D8 removes from */
 typedef struct {
-    /* 0x00 */ u8 pad0[0x4];
-    /* 0x04 */ Vec3 speed;
-    /* 0x10 */ u8 pad10[0xC];
-    /* 0x1C */ Vec3 pos;
-    /* 0x28 */ u8 pad28[0x4];
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ u8 pad34[0x4];
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ u8 pad3C[0x4];
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ u8 pad48[0x4];
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ u8 pad58[0x24];
-    /* 0x7C */ s32 unk7C;
-    /* 0x80 */ s16 unk80;
-    /* 0x82 */ u8 pad82[0x9AA];
-    /* 0xA2C */ s32 unkA2C;
-    /* 0xA30 */ u8 padA30[0x3C];
-    /* 0xA6C */ s32 unkA6C;
-    /* 0xA70 */ s32 unkA70;
-    /* 0xA74 */ u8 padA74[0x1C];
-    /* 0xA90 */ Vec3 unkA90;
-    /* 0xA9C */ u8 padA9C[0x64];
-    /* 0xB00 */ s32 unkB00;
-    /* 0xB04 */ u8 padB04[0x28];
-    /* 0xB2C */ s32 unkB2C;
-    /* 0xB30 */ s32 unkB30;
-    /* 0xB34 */ u8 padB34[0x1C];
-    /* 0xB50 */ Vec3 unkB50;
-    /* 0xB5C */ u8 padB5C[0x64];
-    /* 0xBC0 */ s32 unkBC0;
-    /* 0xBC4 */ u8 padBC4[0x28];
-    /* 0xBEC */ Vec3 unkBEC;
-    /* 0xBF8 */ s32 unkBF8;
-    /* 0xBFC */ s32 unkBFC;
-    /* 0xC00 */ u8 padC00[0x3C];
-    /* 0xC3C */ s32 unkC3C;
-    /* 0xC40 */ u8 padC40[0x9C];
-    /* 0xCDC */ s32 unkCDC;
-    /* 0xCE0 */ u8 padCE0[0x18];
-    /* 0xCF8 */ s32 unkCF8;
-    /* 0xCFC */ s32 unkCFC;
-    /* 0xD00 */ u8 padD00[0x38];
-    /* 0xD38 */ s32 unkD38;
-    /* 0xD3C */ s32 unkD3C;
-    /* 0xD40 */ u8 padD40[0x14];
-    /* 0xD54 */ s32 unkD54;
-    /* 0xD58 */ u8 padD58[0x3C];
-    /* 0xD94 */ Vec3 unkD94;
-    /* 0xDA0 */ u8 padDA0[0x4];
-    /* 0xDA4 */ s32 unkDA4;
-    /* 0xDA8 */ u8 padDA8[0x14];
-    /* 0xDBC */ s32 unkDBC;
-    /* 0xDC0 */ u8 padDC0[0x24];
-    /* 0xDE4 */ s32 unkDE4;
-    /* 0xDE8 */ u8 padDE8[0x1D0];
-    /* 0xFB8 */ s32 unkFB8;
-    /* 0xFBC */ u8 padFBC[0x6C];
-    /* 0x1028 */ s32 unk1028;
-    /* 0x102C */ s32 unk102C;
-    /* 0x1030 */ s32 unk1030;
-    /* 0x1034 */ s16 voice;
-    /* 0x1036 */ s16 voiceTime;
-    /* 0x1038 */ u8 pad1038[0x8];
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 radius;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
+    /* 0x0C */ s32 unkC;
+} S4Node; /* size 0x10 */
+
+/* position and angle of a part, with the matrix made from them */
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ Matrix matrix;
+} S4Frame; /* size 0x68 */
+
+/* arm of the boss, fires from the muzzle */
+typedef struct {
+    /* 0x00 */ void *model;
+    /* 0x04 */ Motion motion;
+    /* 0x28 */ Motion spin;
+    /* 0x4C */ Vec3 muzzle;
+    /* 0x58 */ Lock lock;
+    /* 0x98 */ Matrix matrix;
+    /* 0xB8 */ s32 health;
+    /* 0xBC */ s32 firing;
+} S4Arm; /* size 0xC0 */
+
+typedef struct {
+    /* 0x00 */ ModelAnim anim;
+    /* 0x10 */ S4Frame frame;
+    /* 0x78 */ s32 active;
+    /* 0x7C */ Vec3 points[1];
+    /* 0x88 */ Vec3 lockPoints[1];
+    /* 0x94 */ Vec3 unk94;
+    /* 0xA0 */ Glow glows[1];
+    /* 0xBC */ Lock locks[1];
+    /* 0xFC */ Vec3 unkFC;
+    /* 0x108 */ s32 unk108;
+    /* 0x10C */ Vec3 unk10C;
+    /* 0x118 */ s32 unk118;
+    /* 0x11C */ Vec3 unk11C;
+    /* 0x128 */ Vec3 turn; /* a spring: force, speed and angle */
+    /* 0x134 */ s32 unk134;
+    /* 0x138 */ s32 unk138;
+    /* 0x13C */ s32 unk13C;
+    /* 0x140 */ s32 unk140;
+    /* 0x144 */ Vec3 unk144;
+} S4Head; /* size 0x150 */
+
+typedef struct {
+    /* 0x000 */ S4Frame frame;
+    /* 0x068 */ s32 active;
+    /* 0x06C */ Vec3 points[4];
+    /* 0x09C */ Vec3 lockPoints[4];
+    /* 0x0CC */ Glow glows[4];
+    /* 0x13C */ Lock locks[4];
+    /* 0x23C */ s32 firing;
+    /* 0x240 */ s32 unk240;
+} S4Tail; /* size 0x244 */
+
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ Motion spin;
+    /* 0x30 */ Matrix matrix;
+    /* 0x50 */ s32 health;
+    /* 0x54 */ s32 alive;
+    /* 0x58 */ Vec3 unk58;
+    /* 0x64 */ s32 unk64;
+    /* 0x68 */ s32 unk68;
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ s32 unk70;
+} S4BossCore; /* size 0x74 */
+
+typedef struct {
+    /* 0x0 */ s16 id;
+    /* 0x2 */ s16 time;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+} S4Voice; /* size 0xC */
+
+/* the boss of the stage */
+typedef struct {
+    /* 0x0000 */ s32 unk0;
+    /* 0x0004 */ Motion motion;
+    /* 0x0028 */ Motion spin;
+    /* 0x004C */ Vec3 sway; /* a spring: force, speed and angle */
+    /* 0x0058 */ Matrix matrix;
+    /* 0x0078 */ S4Node node;
+    /* 0x0088 */ Glow glows[2];
+    /* 0x00C0 */ Lock locks[30];
+    /* 0x0840 */ Lock coreLock;
+    /* 0x0880 */ Vec3 points[2];
+    /* 0x0898 */ Vec3 lockPoints[30];
+    /* 0x0A00 */ Vec3 unkA00;
+    /* 0x0A0C */ S4Node node2;
+    /* 0x0A1C */ Vec3 nodePos2;
+    /* 0x0A28 */ S4Node node3;
+    /* 0x0A38 */ Vec3 nodePos3;
+    /* 0x0A44 */ S4Arm arms[2];
+    /* 0x0BC4 */ S4Head head;
+    /* 0x0D14 */ S4Frame neck;
+    /* 0x0D7C */ S4Tail tail;
+    /* 0x0FC0 */ S4BossCore core;
+    /* 0x1034 */ S4Voice voice;
     /* 0x1040 */ s32 unk1040;
-    /* 0x1044 */ u8 pad1044[0x10];
-    /* 0x1054 */ s32 unk1054;
+    /* 0x1044 */ Vec3 home;
+    /* 0x1050 */ s32 health;
+    /* 0x1054 */ s32 alive;
     /* 0x1058 */ s32 unk1058;
-    /* 0x105C */ s32 unk105C;
-    /* 0x1060 */ s32 unk1060;
-    /* 0x1064 */ s32 unk1064;
-    /* 0x1068 */ s32 unk1068;
+    /* 0x105C */ s32 mode;
+    /* 0x1060 */ s32 nextMode;
+    /* 0x1064 */ s32 step;
+    /* 0x1068 */ s32 timer;
     /* 0x106C */ s32 unk106C;
     /* 0x1070 */ s32 unk1070;
-    /* 0x1074 */ s32 unk1074;
-} S4Obj_80123CBC; /* size 0x1078? */
+    /* 0x1074 */ s32 chargeVoice;
+} S4Boss; /* size 0x1078 */
 
 typedef struct {
     Vec3 accel;
@@ -509,7 +546,7 @@ void func_80123118(void);
 void func_80123178(void *arg0, Vec3 *arg1, s32 arg2);
 void func_80123BC8(S4Obj_80123BC8 *arg0);
 void func_80123C18(S4Obj_80123BC8 *arg0);
-void func_80123CBC(S4Obj_80123CBC *arg0, Vec3 *arg1, Vec3 *arg2);
+void func_80123CBC(S4Boss *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_801246CC(S4Obj_801246CC *arg0);
 void func_80124910(S4Obj_80124910 *arg0);
 void func_80124BD0(S4Obj_80124BD0 *arg0);
@@ -537,7 +574,7 @@ void func_801318F8(S4Obj_801318F8 *arg0);
 void func_80131C2C(S4Obj_80131C2C *arg0, Vec3 *arg1, s32 arg2);
 void func_80131DD8(void *arg0);
 void func_801320EC(s32 arg0);
-void func_80136134(S4Obj_80123CBC *arg0);
+void func_80136134(S4Boss *arg0);
 void func_80139E88(s32 arg0);
 void func_80139EC0(void *arg0, Vec3 *arg1, S4Obj_80139EC0 *arg2);
 void func_8013A594(S4Obj_8013A0CC *arg0);
@@ -800,7 +837,7 @@ typedef struct {
 #define ARC_SCREEN ((s32 *) 0x1F800000)
 extern CVECTOR D_80122BD8;
 void func_8013AAAC(Arc *arc);
-void func_80135E04(S4Obj_80123CBC *obj);
+void func_80135E04(S4Boss *obj);
 extern u8 D_801207A8[];
 extern u8 D_801207C0[];
 extern u8 D_801207CC[];
@@ -829,8 +866,8 @@ typedef struct {
 void func_801280AC(S4Grabber *obj);
 extern u8 D_80120C18[];
 void func_80127AE0(S4Grabber *obj);
-void func_801350DC(S4Obj_80123CBC *obj);
-void func_8013543C(S4Obj_80123CBC *obj);
+void func_801350DC(S4Boss *obj);
+void func_8013543C(S4Boss *obj);
 void func_800530A8();
 void func_80026EC8();
 extern u8 D_801225D0[];
@@ -839,7 +876,7 @@ extern u8 D_80122600[];
 extern u8 D_80122618[];
 extern u8 D_8012262C[];
 extern u8 D_801229BC[];
-void func_801362B0(S4Obj_80123CBC *obj);
+void func_801362B0(S4Boss *obj);
 void func_8012CB90(S4Worm *obj);
 
 typedef struct {
