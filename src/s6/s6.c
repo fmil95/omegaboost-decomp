@@ -1752,7 +1752,98 @@ void func_80127CB8(S6Sentry *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80128318);
+static __inline__ void turnDocker(S6Docker *obj, Vec3 *angle, s32 factor) {
+    Vec3 turn;
+
+    turn.x = angle->x - obj->spin.pos.x;
+    turn.y = angle->y - obj->spin.pos.y;
+    turn.z = angle->z - obj->spin.pos.z;
+    scaleTurn(&turn, factor);
+    obj->spin.accel.x += turn.x;
+    obj->spin.accel.y += turn.y;
+    obj->spin.accel.z += turn.z;
+}
+
+static __inline__ void getAimPort(Vec3 *angle, Motion *motion, S6Docker *obj) {
+    Vec3 *pos = &motion->pos;
+
+    func_80078A9C(angle, pos, (Vec3 *) func_80133928(obj->port));
+}
+
+static __inline__ s32 isDockedAt(S6Docker *obj, Vec3 *target, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - target->x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - target->y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - target->z;
+    return abs(d) <= range;
+}
+
+static __inline__ s32 isBeyondDock(Spring *spring, s32 max) {
+    return spring->pos > max;
+}
+
+static __inline__ void stepDock(S6Docker *obj, s32 factor) {
+    obj->dock.vel += obj->dock.accel;
+    obj->dock.vel -= springDrag(obj->dock.vel, factor);
+    obj->dock.pos += obj->dock.vel >> 12;
+    obj->dock.accel = 0;
+}
+
+void func_80128318(S6Docker *obj) {
+    Vec3 dir;
+    Vec3 angle;
+    s32 damping;
+    s32 max;
+
+    func_8007897C(&dir, 0xB60B, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    getAimPort(&angle, &obj->motion, obj);
+    turnDocker(obj, &angle, 4);
+    updateMotion(&obj->motion, 0xCC);
+    updateSpin(&obj->spin, 0xCC);
+    obj->dock.accel += getPull(0, obj->dock.pos, 0x28);
+    stepDock(obj, 0x28);
+    if (isBeyondDock(&obj->dock, 0x800)) {
+        obj->dock.pos = 0x800;
+        obj->dock.vel = 0;
+        obj->dock.accel = 0;
+    }
+    if (obj->dock.pos < 0) {
+        obj->dock.pos = 0;
+        obj->dock.vel = 0;
+        obj->dock.accel = 0;
+    }
+    obj->active = 1;
+    obj->dock.unk0 += 0x55555555;
+    switch (obj->step) {
+    case 0:
+        if (isDockedAt(obj, (Vec3 *) func_80133928(obj->port), 0x2000)) {
+            func_80133944((S6Wreck *) obj->port);
+            obj->step++;
+        }
+        break;
+    case 1:
+        if (func_80133950((S6Wreck *) obj->port) != 0) {
+            obj->timer = 0xF;
+            obj->step++;
+        }
+        break;
+    case 2:
+        if (--obj->timer <= 0) {
+            obj->done = 1;
+        }
+        break;
+    }
+}
 
 static __inline__ s32 randomSide(void) {
     return ((nextRandom() >> 0x10) ^ 1) & 1;
@@ -1915,7 +2006,7 @@ void func_80128F40(S6Guard *obj) {
         func_80127CB8((S6Sentry *) obj);
         break;
     case 2:
-        func_80128318((S6Sentry *) obj);
+        func_80128318((S6Docker *) obj);
         break;
     case 3:
         func_801288DC((S6Debris *) obj);

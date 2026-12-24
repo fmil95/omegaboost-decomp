@@ -168,6 +168,5 @@ s32 func_8007A938();
 void func_80122678(void *arg0, Vec3 *pos, s32 kind);
 void func_80126DD8();
 extern s32 D_80126E5C[];
-void func_80122678(void *arg0, Vec3 *pos, s32 kind);
 
 #endif /* U2_H */

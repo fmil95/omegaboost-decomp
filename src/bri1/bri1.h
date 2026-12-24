@@ -304,6 +304,5 @@ typedef struct {
     s16 x2, y2;
 } TriF3; /* size 0x14 */
 void func_801251A0(OpeningFrame *arg0);
-void func_801251A0(OpeningFrame *arg0);
 
 #endif /* BRI1_H */

@@ -996,7 +996,6 @@ void func_80128F40(S6Guard *obj);
 void func_800735E0();
 void func_80064F04();
 void func_8003B7D8();
-void func_80128318();
 void func_80133078(S6Wreck *obj);
 extern s32 D_80121100[];
 extern u8 D_80121114[];
@@ -1220,6 +1219,20 @@ extern u8 D_8012220C[];
 void func_8005E150();
 void func_8005C0A4();
 void func_80134D8C(S6Segment *obj);
-void func_80134D8C(S6Segment *obj);
+typedef struct {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ Motion motion;
+    /* 0x028 */ Motion spin;
+    /* 0x04C */ u8 pad4C[0x1A4];
+    /* 0x1F0 */ Spring dock;
+    /* 0x200 */ u8 pad200[0x4];
+    /* 0x204 */ s32 step;
+    /* 0x208 */ s32 timer;
+    /* 0x20C */ u8 pad20C[0x4];
+    /* 0x210 */ s32 active;
+    /* 0x214 */ s32 done;
+    /* 0x218 */ s32 port;
+} S6Docker;
+void func_80128318(S6Docker *obj);
 
 #endif /* S6_H */

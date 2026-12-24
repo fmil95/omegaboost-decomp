@@ -522,7 +522,6 @@ typedef struct {
     s16 x2, y2;
 } TriF3; /* size 0x14 */
 void func_8012601C(OpeningFrame *arg0);
-void func_8012601C(OpeningFrame *arg0);
 /* the scratchpad while a disc of light is drawn */
 typedef struct {
     /* 0x00 */ DVECTOR points[4]; /* two on the rim, the centre and one more on the rim */
@@ -539,7 +538,6 @@ typedef struct {
 #define DISC_REL_X (((Vec3 *) 0x1F800360)->x)
 #define DISC_REL_Y (((Vec3 *) 0x1F800364)->x)
 #define DISC_REL_Z (((Vec3 *) 0x1F800368)->x)
-void func_80125034(Vec3 *pos, u32 color, u32 rimColor, s32 radius);
 void func_80125034(Vec3 *pos, u32 color, u32 rimColor, s32 radius);
 
 #endif /* BRI2_H */

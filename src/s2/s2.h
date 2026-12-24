@@ -543,6 +543,5 @@ void func_80065954();
 void func_80064F04();
 void func_8005E340();
 void func_800735E0();
-void func_8012CE1C(S2WormHead *obj);
 
 #endif /* S2_H */

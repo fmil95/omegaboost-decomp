@@ -1257,6 +1257,5 @@ typedef struct {
 void func_8012D2F0(s32 mode, s32 arg1, void *arg2);
 extern s32 D_800A7DB0;
 extern u8 D_80120EC0[];
-void func_8012D2F0(s32 mode, s32 arg1, void *arg2);
 
 #endif /* TITLE_H */

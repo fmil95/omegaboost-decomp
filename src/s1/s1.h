@@ -649,6 +649,5 @@ void func_80125324(S1Boss *obj);
 extern u8 D_801212B4[];
 void func_801242FC(S1Wing *obj);
 void func_801237EC(S1Wing *obj);
-void func_801237EC(S1Wing *obj);
 
 #endif /* S1_H */

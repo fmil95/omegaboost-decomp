@@ -990,6 +990,5 @@ extern S10RingDef D_801227A0[];
 extern S10RingDef D_80122830[];
 s32 func_80130598(void *arg0);
 void func_80136EC0(HomingShot *obj);
-void func_80136EC0(HomingShot *obj);
 
 #endif /* S10_H */

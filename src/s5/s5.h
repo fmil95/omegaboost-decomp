@@ -931,7 +931,6 @@ void func_80124D58(void *arg0);
 void func_80125140();
 void func_80126E98();
 void func_80127588();
-void func_80124D58(void *arg0);
 typedef struct {
     /* 0x000 */ u8 pad0[0x39C];
     /* 0x39C */ s16 *sines;

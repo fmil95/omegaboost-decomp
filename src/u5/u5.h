@@ -124,6 +124,5 @@ typedef struct {
 void func_80122FC0(void *arg0, s32 kind, s32 z, U5RingDef *def);
 void func_801232AC();
 extern U5RingType D_8012055C[];
-void func_80122FC0(void *arg0, s32 kind, s32 z, U5RingDef *def);
 
 #endif /* U5_H */

@@ -762,6 +762,5 @@ typedef struct {
     /* 0x24C */ s32 timer;
 } S3Stalker;
 void func_80126720(S3Stalker *obj);
-void func_80126720(S3Stalker *obj);
 
 #endif /* S3_H */
