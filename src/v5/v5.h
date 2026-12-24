@@ -78,7 +78,6 @@ void func_801213D4(Obj40 *arg0);
 void func_80121D9C(void);
 void func_80122178(V5Barrier *arg0);
 void func_801223E0(Obj170 *arg0);
-void func_8012244C(void *arg0, s32 arg1, s32 arg2, u32 arg3);
 void func_80122698(V5Wall *arg0);
 void func_801228EC(Obj28 *arg0);
 void func_80122B44(Obj30_2 *arg0);
@@ -127,5 +126,17 @@ void func_80121DA4(void *arg0, Vec3 *arg1, Vec3 *arg2);
 extern CVECTOR D_80120994;
 void func_801214D8(RainField *field);
 extern u8 D_80120F80[];
+typedef struct {
+    /* 0x000 */ u8 pad0[0x39C];
+    /* 0x39C */ s16 *sines;
+} V5Scratch;
+typedef struct {
+    /* 0x0 */ s32 count;
+    /* 0x4 */ s32 *sizes;
+    /* 0x8 */ SVec4 *verts;
+    /* 0xC */ s32 model;
+} V5WallDef; /* size 0x10 */
+extern V5WallDef D_80120BCC[];
+void func_8012244C(void *arg0, s32 id, s32 z, u32 angle);
 
 #endif /* V5_H */
