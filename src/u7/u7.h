@@ -915,7 +915,6 @@ typedef struct {
     /* 0x160 */ s32 boostStarted;
     /* 0x164 */ s32 dashStarted;
 } U7Pilot;
-void func_80125278(U7Pilot *obj);
 void func_80126958(U7Pilot *obj);
 void func_801254A4(U7Pilot *obj);
 void func_80126308(U7Pilot *obj);
@@ -1032,5 +1031,22 @@ typedef struct {
 void func_80127EEC(U7Arm *obj, PackedVec *pos, Vec3 *angle, s32 joint, s32 hand);
 extern SVec4 D_80121910[];
 extern SVec4 D_80121920[];
+void func_80078014();
+void func_800796BC(Vec3 *arg0, Vec3 *arg1, s32 arg2);
+typedef struct {
+    /* 0x000 */ u8 pad0[0x1C];
+    /* 0x01C */ Vec3 offset;
+    /* 0x028 */ u8 pad28[0xC];
+    /* 0x034 */ Vec3 pos;
+    /* 0x040 */ Matrix matrix;
+    /* 0x060 */ Vec3 angle;
+    /* 0x06C */ u8 pad6C[0x4C];
+    /* 0x0B8 */ s16 stickX;
+    /* 0x0BA */ s16 stickY;
+    /* 0x0BC */ Vec3 speed;
+    /* 0x0C8 */ u8 padC8[0x6C];
+    /* 0x134 */ s32 turn;
+} U7Steering;
+void func_80125278(U7Steering *obj);
 
 #endif /* U7_H */

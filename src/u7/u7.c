@@ -634,7 +634,67 @@ void func_8012505C(U7Obj_8012505C *arg0) {
 
 
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80125278);
+static __inline__ void rotateNear(SVec4 *v, Vec3 *out, Vec3 *in) {
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 shift;
+
+    x = in->x;
+    y = in->y;
+    z = in->z;
+    if (x < 0) {
+        x = -x;
+    }
+    if (y < 0) {
+        y = -y;
+    }
+    if (z < 0) {
+        z = -z;
+    }
+    x |= y;
+    x |= z;
+    shift = getFarShift(countZeros(x));
+    v->x = in->x >> shift;
+    v->y = in->y >> shift;
+    v->z = in->z >> shift;
+    gte_ldv0(v);
+    gte_rtv0();
+    gte_stlvnl(out);
+    out->x <<= shift;
+    out->y <<= shift;
+    out->z <<= shift;
+}
+
+void func_80125278(U7Steering *obj) {
+    Vec3 aim;
+    Vec3 push;
+    Vec3 speed;
+    SVec4 near;
+
+    if (obj->turn < 0x1000) {
+        obj->turn += 0x44;
+        func_80078A9C(&aim, &obj->pos, (u8 *) D_8009C064 + 0x34);
+        func_800796BC(&obj->angle, &aim, obj->turn);
+    } else {
+        func_80078A9C(&aim, &obj->pos, (u8 *) D_8009C064 + 0x34);
+        obj->angle.x = aim.x;
+        obj->angle.y = aim.y;
+        obj->angle.z = aim.z;
+    }
+    func_80078014(&obj->matrix, &obj->angle);
+    push.x = -obj->stickX * 0x28;
+    push.y = obj->stickY * 0x28;
+    push.z = 0;
+    gte_SetRotMatrix(&obj->matrix);
+    rotateNear(&near, &speed, &push);
+    obj->speed.x += speed.x;
+    obj->speed.y += speed.y;
+    obj->speed.z += speed.z;
+    obj->offset.x += obj->speed.x;
+    obj->offset.y += obj->speed.y;
+    obj->offset.z += obj->speed.z;
+}
 
 INCLUDE_ASM("asm/u7/nonmatchings/u7", func_801254A4);
 
