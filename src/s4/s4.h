@@ -602,7 +602,12 @@ typedef struct {
     /* 0x00 */ S4Anim anim;
     /* 0x10 */ Motion motion;
     /* 0x34 */ Motion spin;
-    /* 0x58 */ u8 pad58[0x9C];
+    /* 0x58 */ Matrix matrix;
+    /* 0x78 */ u8 node[0x10];
+    /* 0x88 */ Glow glow;
+    /* 0xA4 */ Lock lock;
+    /* 0xE4 */ Vec3 core;
+    /* 0xF0 */ s32 health;
     /* 0xF4 */ s32 mode;
     /* 0xF8 */ s32 step;
     /* 0xFC */ s32 timer;
@@ -625,7 +630,6 @@ typedef struct {
 extern u8 D_80120DD8[];
 void func_8012D524(S4Obj_8012D524 *arg0);
 void func_8012E654();
-void func_8012F818();
 typedef struct {
     /* 0x00 */ Motion motion;
     /* 0x24 */ s32 pitch;
@@ -860,5 +864,6 @@ void func_80130204(void *arg0);
 void func_8012C40C(S4Worm *obj);
 void func_8012DA5C(S4Diver *obj);
 void func_8012EF18(S4Diver *obj);
+void func_8012F818(S4Diver *obj);
 
 #endif /* S4_H */

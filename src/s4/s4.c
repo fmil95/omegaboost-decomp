@@ -2418,7 +2418,69 @@ void func_8012EF18(S4Diver *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012F818);
+//C
+static __inline__ void killDiver(S4Diver *obj) {
+    s32 left = obj->lock.unk24 - obj->lock.unk30;
+
+    obj->lock.unk1 = 0;
+    D_800A7EFC->unk14 -= left;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk2 |= 2;
+}
+
+void func_8012F818(S4Diver *obj) {
+    s32 i;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        /* fallthrough */
+    case 1: {
+        Vec3 push;
+
+        loopAnim(&obj->anim);
+        loopAnim(&obj->anim);
+        obj->spin.accel.y += getTurn(func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z) + 0x80000000, obj->spin.pos.y, 0x28);
+        func_8007897C(&push, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            Vec3 splash;
+
+            splash.x = obj->motion.pos.x;
+            splash.y = obj->motion.pos.y;
+            splash.z = obj->motion.pos.z;
+            splash.y = 0;
+            for (i = 3; i >= 0; i--) {
+                func_80131510(obj, &splash);
+            }
+        }
+        break;
+    }
+    }
+    if (((nextRandom() >> 0x10) & 7) == 0) {
+        playSoundAt(&obj->motion.pos, 0, 4);
+    }
+    obj->motion.accel.y -= 0x38E38;
+    updateMotion(&obj->motion, 0x199);
+    if (obj->motion.pos.y < 0) {
+        if (obj->motion.speed.y < 0) {
+            obj->motion.pos.y -= obj->motion.speed.y >> 12;
+            obj->motion.speed.y = 0;
+        }
+        obj->motion.pos.y = 0;
+    }
+    updateSpin(&obj->spin, 0x199);
+    if (!isDiverNear(obj, D_8009C064, 0x8000)) {
+        killDiver(obj);
+        func_8003B7D8(obj->node);
+        TASK(obj)->update = 0;
+    }
+}
 
 void func_8012FEA0(S4Obj_8012D524 *arg0) {
     pushTranslateFar((Vec3 *) (&arg0->unk28));
