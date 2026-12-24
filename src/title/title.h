@@ -638,13 +638,11 @@ extern s32 D_80140134;
 
 void func_801221F4(void);
 void func_801222C4(void);
-void func_80122324();
 void func_80123114(TitleObj_80123114 *arg0);
 void func_801231CC(TitleObj_801231CC *arg0, s32 arg1);
 void func_8012324C();
 void func_801245F8(TitleBody_801245F8 *arg0);
 void func_80125490(void *arg0);
-void func_80125830();
 void func_801265B0(TitleObj_801265B0 *arg0);
 void func_80126608(s32 *arg0, s32 arg1);
 void func_80126610();
@@ -911,13 +909,17 @@ extern u8 D_801202D0[];
 void func_801254CC(TitleSave *obj, s32 x, s32 y, s32 color);
 /* line of the table of records */
 typedef struct {
-    /* 0x00 */ u8 pad0[0xC];
+    /* 0x00 */ s32 motion; /* where the line slides to, or 4 when it is in place */
+    /* 0x04 */ s32 state;
+    /* 0x08 */ s32 timer;
     /* 0x0C */ s32 index;
     /* 0x10 */ s32 x;
     /* 0x14 */ s32 y;
 } TitleRecordLine; /* size 0x18 */
 typedef struct {
-    /* 0x00 */ u8 pad0[0xC];
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 timer;
+    /* 0x08 */ s32 page;
     /* 0x0C */ s32 selected;
     /* 0x10 */ s32 active;
     /* 0x14 */ TitleRecordLine lines[10];
@@ -991,6 +993,8 @@ extern u8 *D_80097760[];
 void func_8012CB0C(TitleSettings *menu);
 typedef struct {
     /* 0x0 */ s32 selected;
+    /* 0x4 */ s32 state;
+    /* 0x8 */ s32 timer;
 } TitleStageMenu;
 extern u8 *D_800971CC[];
 extern u8 *D_800971E8[];
@@ -1013,8 +1017,8 @@ typedef struct {
 } TitleReplay; /* size 0x40 */
 /* list that scrolls between two lines of the screen */
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 timer;
     /* 0x08 */ s32 scroll;
     /* 0x0C */ s32 scrollEnd;
     /* 0x10 */ s32 items[0x13];
@@ -1038,5 +1042,8 @@ extern u8 *D_800976D4[];
 extern u8 D_801201D0[];
 extern u8 D_801201D8[];
 void func_80123D10(void *menu);
+void func_80125830(TitleReplayList *list);
+void func_80057378();
+void func_80122324(TitleRecordMenu *menu);
 
 #endif /* TITLE_H */

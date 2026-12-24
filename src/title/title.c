@@ -41,7 +41,171 @@ void func_801222C4(void) {
     setMainTask(func_801221F4);
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80122324);
+static __inline__ void slideLine(TitleRecordLine *line) {
+    switch (line->motion) {
+    case 0:
+        switch (line->state) {
+        case 0:
+            line->state = 1;
+        case 1:
+            if (--line->timer < 0) {
+                line->state++;
+            }
+            break;
+        case 2:
+            if (line->x > 0x3C) {
+                line->x -= 0x18;
+                if (line->x <= 0x3C) {
+                    line->x = 0x3C;
+                    line->motion = 4;
+                    line->state = 0;
+                }
+            }
+            break;
+        }
+        break;
+    case 1:
+        switch (line->state) {
+        case 0:
+            line->state = 1;
+        case 1:
+            if (--line->timer < 0) {
+                line->state++;
+            }
+            break;
+        case 2:
+            if (line->x < 0x3C) {
+                line->x += 0x18;
+                if (line->x >= 0x3C) {
+                    line->x = 0x3C;
+                    line->motion = 4;
+                    line->state = 0;
+                }
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (line->state) {
+        case 0:
+            line->state = 1;
+        case 1:
+            if (--line->timer < 0) {
+                line->state++;
+            }
+            break;
+        case 2:
+            if (line->x > -0x12C) {
+                line->x -= 0x18;
+                if (line->x <= -0x12C) {
+                    line->x = -0x12C;
+                    line->motion = 4;
+                    line->state = 0;
+                }
+            }
+            break;
+        }
+        break;
+    case 3:
+        switch (line->state) {
+        case 0:
+            line->state = 1;
+        case 1:
+            if (--line->timer < 0) {
+                line->state++;
+            }
+            break;
+        case 2:
+            if (line->x < 0x118) {
+                line->x += 0x18;
+                if (line->x >= 0x118) {
+                    line->x = 0x118;
+                    line->motion = 4;
+                    line->state = 0;
+                }
+            }
+            break;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
+static __inline__ void startLine(TitleRecordLine *line, s32 motion, s32 timer, s32 x) {
+    line->motion = motion;
+    line->state = 0;
+    line->timer = timer;
+    line->x = x;
+}
+
+static __inline__ void slideLines(TitleRecordMenu *menu) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        slideLine(&menu->lines[i]);
+    }
+}
+
+void func_80122324(TitleRecordMenu *menu) {
+    s32 i;
+
+    switch (menu->state) {
+    case 0:
+        menu->state = 1;
+        menu->timer = 0xF;
+        func_8012EF88();
+    case 1:
+        if (isLeftRepeated(0x1E, 4)) {
+            if (menu->page > 0) {
+                for (i = 0; i < 5; i++) {
+                    startLine(&menu->lines[i], 1, i * 6, -0x12C);
+                }
+                for (; i < 10; i++) {
+                    startLine(&menu->lines[i], 3, (i - 5) * 6, 0x3C);
+                }
+                menu->page--;
+                playSound(0, 0);
+                menu->selected = 2;
+            }
+        }
+        if (isRightRepeated(0x1E, 4)) {
+            if (menu->page <= 0) {
+                for (i = 0; i < 5; i++) {
+                    startLine(&menu->lines[i], 2, i * 6, 0x3C);
+                }
+                for (; i < 10; i++) {
+                    startLine(&menu->lines[i], 0, (i - 5) * 6, 0x118);
+                }
+                menu->page++;
+                playSound(0, 0);
+                menu->selected = 3;
+            }
+        }
+        menu->active = 0;
+        for (i = 0; i < 10; i++) {
+            if (menu->lines[i].motion != 4) {
+                menu->active = 1;
+                break;
+            }
+        }
+        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+            menu->state = 2;
+            menu->timer = 0xF;
+            func_8012EFB4();
+            playSound(0, 3);
+        }
+        break;
+    case 2:
+        if (--menu->timer < 0) {
+            func_8012EFE0(1);
+        }
+        break;
+    }
+    slideLines(menu);
+}
+
+RODATA("asm/title/data", rodata_12C);
 
 static __inline__ void drawRecord(TitleRecordLine *line) {
     s32 color = 0x2073;
@@ -486,29 +650,11 @@ void func_801254CC(TitleSave *obj, s32 x, s32 y, s32 color) {
     }
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80125830);
-
 static __inline__ s32 toStageIndex(s32 stage) {
     if (stage >= 3 && stage < 0x18) {
         return stage - 3;
     }
     return -1;
-}
-
-static __inline__ u8 **getStageWord(u8 **words) {
-    return &words[D_800A7D90.stage];
-}
-
-static __inline__ void drawReplayName(s32 *item) {
-    if (*item == 8 && D_800A7D90.stage == 5) {
-        s32 stage = D_80120360[8].stage - 3;
-
-        func_8003CAE0(D_80120820, D_80097E48[stage][5]);
-    } else {
-        u8 **names = D_80097E48[D_80120360[*item].stage - 3];
-
-        func_8003CAE0(D_80120824, names[D_800A7D90.stage], *getStageWord(D_80096C8C));
-    }
 }
 
 static __inline__ s32 getStageFlag(s32 stage) {
@@ -525,9 +671,9 @@ static __inline__ s32 getRankFlag(s32 rank) {
     return D_800A7E20.rankFlags[rank];
 }
 
-static __inline__ s32 isReplayOpen(TitleReplay *replay) {
-    s32 stage = toStageIndex(replay->stage);
-    s32 rank = replay->rank;
+static __inline__ s32 isItemOpen(s32 *item) {
+    s32 stage = toStageIndex(D_80120360[*item].stage);
+    s32 rank = D_80120360[*item].rank;
     s32 rankFlag;
 
     if (stage < 6 && rank < 9) {
@@ -540,6 +686,97 @@ static __inline__ s32 isReplayOpen(TitleReplay *replay) {
         }
     }
     return 0;
+}
+
+static __inline__ void setNextMode(s32 mode) {
+    Obj20_2 *game = &D_8009C5B0;
+    s32 previous = game->unk0;
+
+    game->unk0 = mode;
+    game->unk8 = -1;
+    game->unkC = 0;
+    game->unk4 = previous;
+}
+
+void func_80125830(TitleReplayList *list) {
+    s32 item;
+
+    switch (list->state) {
+    case 0:
+        list->state = 1;
+        list->timer = 0xF;
+        func_8012EF88();
+    case 1:
+        if (isUpRepeated(0x1E, 4)) {
+            item = D_800A7D90.unk4[3] - 1;
+            if (item >= 0) {
+                D_800A7D90.unk4[3] = item;
+                playSound(0, 0);
+                list->scrollEnd += 0x13;
+                func_8003D158();
+            }
+        }
+        if (isDownRepeated(0x1E, 4)) {
+            item = D_800A7D90.unk4[3] + 1;
+            if (item < 0x13) {
+                D_800A7D90.unk4[3] = item;
+                playSound(0, 0);
+                list->scrollEnd -= 0x13;
+                func_8003D158();
+            }
+        }
+        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+            if (isItemOpen(&list->items[D_800A7DA0.unk0])) {
+                playSound(0, 1);
+                func_80057378(5);
+                setNextMode(5);
+                list->state++;
+            } else {
+                playSound(0, 2);
+            }
+        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+            list->state = 3;
+            list->timer = 0xF;
+            func_8012EFB4();
+            playSound(0, 3);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        if (--list->timer < 0) {
+            func_8012EFE0(2);
+        }
+        break;
+    }
+    if (list->scroll < list->scrollEnd) {
+        list->scroll += 4;
+        if (list->scroll > list->scrollEnd) {
+            list->scroll = list->scrollEnd;
+        }
+    }
+    if (list->scroll > list->scrollEnd) {
+        list->scroll -= 4;
+        if (list->scroll < list->scrollEnd) {
+            list->scroll = list->scrollEnd;
+        }
+    }
+}
+
+static __inline__ u8 **getStageWord(u8 **words) {
+    return &words[D_800A7D90.stage];
+}
+
+static __inline__ void drawReplayName(s32 *item) {
+    if (*item == 8 && D_800A7D90.stage == 5) {
+        s32 stage = D_80120360[8].stage - 3;
+
+        func_8003CAE0(D_80120820, D_80097E48[stage][5]);
+    } else {
+        u8 **names = D_80097E48[D_80120360[*item].stage - 3];
+
+        func_8003CAE0(D_80120824, names[D_800A7D90.stage], *getStageWord(D_80096C8C));
+    }
 }
 
 static __inline__ void drawReplayTime(TitleReplay *replay) {
@@ -573,7 +810,7 @@ static __inline__ void drawReplay(s32 *item, s32 scroll) {
             func_8003CAE0(D_8012082C, *getStageWord(D_80096C38), func_800561D8(D_80120360[*item].rank));
             func_8003D22C(0, 0);
             func_8003D194(0x44, *item * 19 + scroll + 7);
-            if (isReplayOpen(&D_80120360[*item])) {
+            if (isItemOpen(item)) {
                 func_8003D2EC(0x808080);
                 func_8003CAE0(D_80096FF0[D_800A7D90.stage]);
             } else {
@@ -641,8 +878,6 @@ void func_80126608(s32 *arg0, s32 arg1) {
     *arg0 = arg1;
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80126610);
-
 static __inline__ s32 isStageChosen(void) {
     s32 isChosen = 0;
 
@@ -651,6 +886,8 @@ static __inline__ s32 isStageChosen(void) {
     }
     return isChosen;
 }
+
+INCLUDE_ASM("asm/title/nonmatchings/title", func_80126610);
 
 static __inline__ s32 getStageIndex(void) {
     s32 stage = D_800A7C30.unk0;
