@@ -1015,11 +1015,26 @@ void func_8012751C(S6Sentry *obj);
 typedef struct {
     /* 0x000 */ u8 pad0[0x54];
     /* 0x054 */ Vec3 points[5];
-    /* 0x090 */ u8 pad90[0x6BC];
-    /* 0x74C */ u8 view[0x8C];
+    /* 0x090 */ u8 pad90[0x120];
+    /* 0x1B0 */ Vec3 muzzle;
+    /* 0x1BC */ u8 pad1BC[0x568];
+    /* 0x724 */ s32 node[4];
+    /* 0x734 */ Motion motion;
+    /* 0x758 */ Motion spin;
+    /* 0x77C */ u8 pad77C[0x58];
+    /* 0x7D4 */ s32 mode;
     /* 0x7D8 */ s32 state;
     /* 0x7DC */ s32 timer;
     /* 0x7E0 */ s32 index;
+    /* 0x7E4 */ s32 unk7E4;
+    /* 0x7E8 */ s32 voice;
+    /* 0x7EC */ u8 pad7EC[0x548];
+    /* 0xD34 */ s32 unkD34;
+    /* 0xD38 */ Spring charge;
+    /* 0xD48 */ s32 charged;
+    /* 0xD4C */ s32 unkD4C;
+    /* 0xD50 */ s32 unkD50;
+    /* 0xD54 */ s32 charging;
 } S6Wreck;
 extern u8 D_80121340[];
 extern u8 D_801213C0[];
@@ -1038,5 +1053,8 @@ typedef struct {
 void func_801288DC(S6Debris *obj);
 extern u8 D_80120C48[];
 extern u8 D_80120C50[];
+void func_8013271C(S6Wreck *obj);
+extern u8 D_801212F0[];
+extern u8 D_80014E04[];
 
 #endif /* S6_H */

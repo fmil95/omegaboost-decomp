@@ -54,5 +54,7 @@ segments:
     vram: 0x80120000
     subsegments:
       - [0x0, rodata, rodata]
+      - [0x1534, .rodata, s6]
+      - { start: 0x1550, type: rodata, name: rodata_1550, linker_entry: False }
       - [0x2378, c, s6]
   - [0x1ACFC]

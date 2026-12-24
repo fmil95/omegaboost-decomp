@@ -2242,7 +2242,122 @@ INCLUDE_ASM("asm/s6/nonmatchings/s6", func_801313D4);
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80131FA4);
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8013271C);
+static __inline__ void stopVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+void func_8013271C(S6Wreck *obj) {
+    Vec3 spot;
+    Vec3 eye;
+    Vec3 angle;
+    Vec3 *pos;
+    Vec3 *point;
+
+    switch (obj->state) {
+    case 0:
+        obj->timer = 0x5A;
+        obj->state++;
+    case 1:
+        if (randomSide()) {
+            pos = &spot;
+            point = asPoint(&obj->points[(s32) ((nextRandom() >> 0x10) * 5) >> 0x10]);
+            spot.x = ((nextRandom() >> 0x10) * 3 >> 5) - 0xC00;
+            spot.y = ((nextRandom() >> 0x10) * 3 >> 5) - 0xC00;
+            spot.z = ((nextRandom() >> 0x10) * 3 >> 5) - 0xC00;
+            spot.x += point->x;
+            spot.y += point->y;
+            spot.z += point->z;
+            func_8005E250(obj, pos, D_801212F0, 5);
+            func_800733D0(obj, pos, D_80016FD0);
+            playSoundCycleB(pos, 2, 3);
+            obj->spin.accel.x += (s32) ((nextRandom() >> 0x10) << 0x10) >> 0xB;
+            obj->spin.accel.y += (s32) ((nextRandom() >> 0x10) << 0x10) >> 0xB;
+            obj->spin.accel.z += (s32) ((nextRandom() >> 0x10) << 0x10) >> 8;
+        }
+        obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->state++;
+        }
+        break;
+    case 2:
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->state++;
+            func_800579BC(func_8007A2A4(), D_80014E04);
+            playSound(3, 0);
+            func_8003B7D8(obj->node);
+        }
+        break;
+    case 3:
+        if (--obj->timer < 0) {
+            obj->charging = 0;
+            obj->timer = 0x3C;
+            obj->state++;
+        }
+        break;
+    case 4:
+        if (--obj->timer < 0) {
+            obj->charging = 1;
+            obj->state++;
+            func_8012531C(&obj->charge, &obj->muzzle);
+            obj->voice = playSound(1, 0);
+            func_800579BC(func_8007A2A4(), D_80014DF4);
+            if (D_800A7C34 != 0) {
+                obj->timer = 0xF;
+            } else {
+                obj->timer = 0x3C;
+            }
+            func_8007897C(&eye, -0x6000, D_8009C064->unk60, D_8009C064->unk64);
+            eye.x += D_8009C064->unk34;
+            eye.y += D_8009C064->unk38;
+            eye.z += D_8009C064->unk3C;
+            obj->motion.accel.x = 0;
+            obj->motion.accel.y = 0;
+            obj->motion.accel.z = 0;
+            obj->motion.speed.x = 0;
+            obj->motion.speed.y = 0;
+            obj->motion.speed.z = 0;
+            obj->motion.pos.x = eye.x;
+            obj->motion.pos.y = eye.y;
+            obj->motion.pos.z = eye.z;
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            obj->spin.accel.x = 0;
+            obj->spin.accel.y = 0;
+            obj->spin.accel.z = 0;
+            obj->spin.speed.x = 0;
+            obj->spin.speed.y = 0;
+            obj->spin.speed.z = 0;
+            obj->spin.pos.x = angle.x;
+            obj->spin.pos.y = angle.y;
+            obj->spin.pos.z = angle.z;
+            func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x5000);
+        }
+        break;
+    case 5:
+        func_80125344(&obj->charge, 0xE38E);
+        if (--obj->timer < 0) {
+            obj->timer = 0xF;
+            obj->state++;
+            func_80125338(&obj->charge);
+            func_80124C30(obj, &obj->muzzle, &obj->spin.pos);
+            stopVoice(obj->voice);
+            obj->voice = -1;
+            playSound(1, 1);
+        }
+        break;
+    case 6:
+        if (--obj->timer < 0) {
+            obj->mode = 4;
+            obj->state = 0;
+        }
+        break;
+    }
+}
+
+RODATA("asm/s6/data", rodata_1550);
 
 static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
     if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
@@ -2261,7 +2376,7 @@ void func_80132D4C(S6Wreck *obj) {
             obj->timer = 6;
             obj->index = 0;
             obj->state++;
-            D_800A7DC0.unk8 = (s32) obj->view;
+            D_800A7DC0.unk8 = (s32) &obj->motion.pos;
             D_800A7DC0.unkC = 0;
             vibrate(1, 0x80, 0x3C);
         }
