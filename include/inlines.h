@@ -22,7 +22,8 @@ typedef struct ListNode {
 typedef struct {
     u8 pad0[0x34];
     ListNode *unk34;
-    u8 pad38[8];
+    u8 pad38[4];
+    void **unk3C; /* what the player aims at: starts with a pointer to its position */
     s32 unk40;
     s32 unk44;
     void *unk48;

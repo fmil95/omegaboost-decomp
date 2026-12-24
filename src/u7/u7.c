@@ -2317,7 +2317,250 @@ void func_8012B608(void *arg0) {
     func_80127D4C(arg0 + 0x3A8);
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_8012B6F0);
+/* scratchpad: working values of the pose */
+#define POSE_ANGLE ((Vec3 *) 0x1F800028)
+#define POSE_OFFSET ((Vec3 *) 0x1F800034)
+#define POSE_DIR ((SVec4 *) 0x1F800040)
+#define POSE_STICK ((DVECTOR *) 0x1F800050)
+
+/* one component of it at a time */
+#define POSE_X (((Vec3 *) 0x1F800034)->x)
+#define POSE_Y (((Vec3 *) 0x1F800038)->x)
+#define POSE_Z (((Vec3 *) 0x1F80003C)->x)
+#define POSE_DIR_X (((SVec4 *) 0x1F800040)->x)
+#define POSE_DIR_Y (((SVec4 *) 0x1F800042)->x)
+#define POSE_DIR_Z (((SVec4 *) 0x1F800044)->x)
+#define POSE_PITCH (((Vec3 *) 0x1F800028)->x)
+#define POSE_YAW (((Vec3 *) 0x1F80002C)->x)
+
+static __inline__ void getHeading(SVec4 *out, s32 length, U7Boss *boss) {
+    func_8007A030(out, length, boss->unk8C, boss->unk90);
+}
+
+static __inline__ s32 getForwardSpeed(void) {
+    s32 v;
+    s32 sum;
+
+    gte_ldv0(POSE_DIR);
+    v = func_80123B80()->speed.x >> 12;
+    gte_ldcontrol(((func_80123B80()->speed.y >> 12) << 0x10) | (v & 0xFFFF), 0);
+    v = func_80123B80()->speed.z >> 12;
+    gte_ldcontrol(v, 1);
+    gte_ldcontrol(0, 2);
+    gte_ldcontrol(0, 3);
+    gte_ldcontrol(0, 4);
+    gte_ldcontrol(0, 5);
+    gte_ldcontrol(0, 6);
+    gte_ldcontrol(0, 7);
+    gte_rtv0();
+    sum = readMac1();
+    sum += readMac2();
+    sum += readMac3();
+    return sum;
+}
+
+static __inline__ void raiseArms(U7PilotBody *body) {
+    s32 a = getTurn(0xD5555556, body->joints[1].motion.pos.x, 0xCC);
+    s32 b = getTurn(0xD5555556, body->joints[2].motion.pos.x, 0xCC);
+    s32 c = getTurn(0xD5555556, body->joints[3].motion.pos.x, 0xCC);
+
+    body->head.motion.accel.x += 0x1948B0F;
+    body->covers[0].angle.x += 0x1E573AC;
+    body->covers[1].angle.x += 0x1E573AC;
+    body->covers[2].angle.x += 0xFDA80000;
+    body->covers[3].angle.x += 0xFDA80000;
+    body->joints[1].motion.accel.x += a;
+    body->joints[2].motion.accel.x += b;
+    body->joints[3].motion.accel.x += c;
+}
+
+static __inline__ Vec3 *getTarget(void) {
+    if (D_8009C030->unk3C != NULL) {
+        return *D_8009C030->unk3C;
+    }
+    return NULL;
+}
+
+static __inline__ void sway(U7PilotBody *body, s32 y, s32 x) {
+    body->joints[0].motion.accel.y += y;
+    body->joints[1].motion.accel.x += x;
+}
+
+static __inline__ s32 absOf(s32 v) {
+    if (v < 0) {
+        v = -v;
+    }
+    return v;
+}
+
+/* how far a vector has to be shifted to fit in 16 bits */
+static __inline__ s32 fitShift(s32 x, s32 y, s32 z) {
+    s32 bits = absOf(x);
+
+    bits |= absOf(y);
+    bits |= absOf(z);
+    return getFarShift(countZeros(bits));
+}
+
+void func_8012B6F0(U7PilotBody *body) {
+    Vec3 *target;
+    s32 on;
+
+    *POSE_STICK = func_80123B80()->stick;
+    on = 1;
+    if (func_80123B80()->unk128 == on) {
+        if (func_80123B80()->unk8CC != 0) {
+            func_80129FC0(body);
+        } else {
+            func_80129644(body);
+        }
+        return;
+    }
+    if (func_80123B80()->unk128 == 2) {
+        func_8012928C(body);
+        return;
+    }
+    if (func_80123B80()->unk140 != 0) {
+        func_80128DE8(body);
+        return;
+    }
+    if (func_80123B80()->unk13C != 0) {
+        func_8012928C(body);
+        return;
+    }
+    if (func_80123B80()->unk158 != 0) {
+        if (D_8009C030->unk4C == 0) {
+            getHeading(POSE_DIR, 0x1000, func_80123B80());
+            if (getForwardSpeed() < 0x80) {
+                goto brake;
+            }
+        } else {
+            getHeading(POSE_DIR, 0x1000, func_80123B80());
+            if (POSE_DIR_Z < 0) {
+                goto brake;
+            }
+        }
+        func_80128A74(body);
+        body->isBraking = 0;
+        goto steer;
+    brake:
+        if (body->isBraking == 0) {
+            body->side = body->side == 0;
+        }
+        func_80128B38(body);
+        body->isBraking = on;
+    steer:
+        if (body->isBraking != 0) {
+            if (POSE_STICK->vx < -0x800) {
+                body->head.motion.accel.y += 0x329161F;
+                body->joints[4].motion.accel.y -= 0x329161F;
+                body->joints[1].motion.accel.y += 0xFF86A315;
+                body->joints[2].motion.accel.y += 0xCA4587;
+            } else if (POSE_STICK->vx > 0x800) {
+                body->head.motion.accel.y += 0xFCD6E9E1;
+                body->joints[4].motion.accel.y += 0x329161F;
+                body->joints[1].motion.accel.y += 0x795CEB;
+                body->joints[3].motion.accel.y += 0xFF35BA79;
+            }
+            if (POSE_STICK->vy < -0x800) {
+                raiseArms(body);
+            } else if (POSE_STICK->vy > 0x800) {
+                func_80128764(body);
+            }
+        } else {
+            if (POSE_STICK->vx < -0x800) {
+                func_8012887C(body);
+            } else if (POSE_STICK->vx > 0x800) {
+                func_80128974(body);
+            }
+            if (POSE_STICK->vy < -0x800) {
+                raiseArms(body);
+            } else if (POSE_STICK->vy > 0x800) {
+                func_80128764(body);
+            }
+        }
+    } else {
+        body->isBraking = 0;
+        if (POSE_STICK->vx < -0x800) {
+            func_8012887C(body);
+            func_80123B80()->unk10C += 0x28744E;
+        } else if (POSE_STICK->vx > 0x800) {
+            func_80128974(body);
+            func_80123B80()->unk10C += 0x28744E;
+        }
+        if (POSE_STICK->vy < -0x800) {
+            raiseArms(body);
+            body->joints[2].motion.accel.z += 0xFA0000;
+            body->joints[3].motion.accel.z -= 0xFA0000;
+        } else {
+            func_80128C8C(body);
+        }
+    }
+    target = getTarget();
+    if (target != NULL) {
+        U7Boss *boss = func_80123B80();
+        PoseScratch *s;
+        s32 shift;
+
+        POSE_X = target->x - boss->unk34;
+        POSE_Y = target->y - boss->unk38;
+        POSE_Z = target->z - boss->unk3C;
+        shift = fitShift(POSE_SCRATCH->offset.x, POSE_SCRATCH->offset.y, POSE_SCRATCH->offset.z);
+        POSE_DIR_X = POSE_X >> shift;
+        POSE_DIR_Y = POSE_Y >> shift;
+        POSE_DIR_Z = POSE_Z >> shift;
+        s = POSE_SCRATCH;
+        gte_SetRotMatrix(&func_80123B80()->rotation);
+        gte_ldv0(POSE_DIR);
+        gte_rtv0();
+        gte_stlvnl(POSE_OFFSET);
+        func_80078CBC(&s->angle, POSE_OFFSET);
+        body->head.motion.accel.x += getTurn(s->angle.x, body->head.motion.pos.x, 0x333);
+        body->head.motion.accel.y += getTurn(s->angle.y, body->head.motion.pos.y, 0x199);
+    }
+    if (*(s32 *) POSE_STICK == 0 && func_80123B80()->unk158 == 0) {
+        body->idleTime++;
+    } else {
+        body->idleTime = 0;
+    }
+    if (body->idleTime >= 0x1F) {
+        U7Boss *boss = func_80123B80();
+
+        sway(body, 0x2365C44, 0xFF5E2EC8);
+        if (body->sway < 0) {
+            boss->unk10C += 0x28744E;
+            if (++body->sway == 0) {
+                body->sway = ((s32) ((nextRandom() >> 0x10) * 0x3C) >> 0x10) + 0x3C;
+            }
+        } else {
+            boss->unk10C += 0xFFD78BB2;
+            if (--body->sway == 0) {
+                body->sway = -(((s32) ((nextRandom() >> 0x10) * 0x3C) >> 0x10) + 0x3C);
+            }
+        }
+    }
+    if (body->breath < 0) {
+        if (func_80123B80()->unk158 != 0) {
+            func_801290E4(body);
+        } else {
+            body->joints[0].motion.accel.y += 0xF6A00000;
+            body->joints[1].motion.accel.y += 0xFC180000;
+            body->joints[4].motion.accel.x += 0xF45C0000;
+            body->joints[5].motion.accel.x += 0xF5C40000;
+            body->joints[8].motion.accel.z += 0xF7900000;
+            body->limbs[0].motion.accel.x += 0xE7DC0000;
+        }
+        if (++body->breath >= 0) {
+            body->breath = ((s32) ((nextRandom() >> 0x10) * 0x5A) >> 0x10) + 0x3C;
+        }
+    } else {
+        func_801291B8(body);
+        if (--body->breath < 0) {
+            body->breath = ((s32) ((nextRandom() >> 0x10) * 0x5A) >> 0x10) - 0x96;
+        }
+    }
+    func_80129484(body);
+}
 
 void func_8012C220(void) {
     U7Boss *temp_s0;

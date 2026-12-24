@@ -58,10 +58,14 @@ typedef struct {
     u8 pad80[0xC];
     u32 unk8C;
     u32 unk90;
-    u8 pad94[0x70];
+    u8 pad94[4];
+    Matrix rotation; /* from the world to the boss */
+    DVECTOR stick; /* where it is steered to */
+    u8 padBC[0x48];
     s32 unk104;
     s32 unk108;
-    u8 pad10C[0x1C];
+    s32 unk10C;
+    u8 pad110[0x18];
     s32 unk128;
     u8 pad12C[0xC];
     s32 unk138;
@@ -712,5 +716,18 @@ void func_8012D63C(U7Drift *obj);
 void func_80128C8C(U7PilotBody *body);
 void func_80128260(U7PilotBody *body);
 void func_80125AD4(U7Pilot *obj);
+void func_8007A030();
+void func_80078CBC();
+/* scratchpad: working values of the pose */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x28];
+    /* 0x28 */ Vec3 angle;
+    /* 0x34 */ Vec3 offset;
+    /* 0x40 */ SVec4 dir;
+    /* 0x48 */ u8 pad48[0x8];
+    /* 0x50 */ DVECTOR stick;
+} PoseScratch;
+#define POSE_SCRATCH ((PoseScratch *) 0x1F800000)
+void func_8012B6F0(U7PilotBody *body);
 
 #endif /* U7_H */
