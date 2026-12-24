@@ -2812,7 +2812,77 @@ void func_80129E78(ShakyBox *obj) {
     }
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_8012A1A4);
+void func_8012A1A4(ShakyBox *obj) {
+    PolyFT4 *prim;
+    u8 *ot;
+
+    if (obj->state == 0) {
+        return;
+    }
+    if (obj->state < 0) {
+        return;
+    }
+    if (obj->state < 3) {
+        prim = (PolyFT4 *) D_8009C08C;
+        prim->r = 0x40;
+        prim->g = 0;
+        prim->b = 0;
+        prim->code = 0x2E;
+        prim->x0 = obj->x - (obj->parts[0].y.pos >> 12);
+        prim->y0 = obj->y - (obj->parts[0].x.pos >> 12);
+        prim->x1 = obj->x + offset(obj->parts[1].y.pos, 0x68);
+        prim->y1 = obj->y - (obj->parts[1].x.pos >> 12);
+        prim->x2 = obj->x - (obj->parts[2].y.pos >> 12);
+        prim->y2 = obj->y + offset(obj->parts[2].x.pos, 0x1C);
+        prim->x3 = obj->x + offset(obj->parts[3].y.pos, 0x68);
+        prim->y3 = obj->y + offset(obj->parts[3].x.pos, 0x1C);
+        prim->u0 = 0x80;
+        prim->v0 = 0xD3;
+        prim->clut = 0x7F36;
+        prim->u1 = 0xE8;
+        prim->v1 = 0xD3;
+        prim->tpage = 0x3C;
+        prim->u2 = 0x80;
+        prim->v2 = 0xEF;
+        prim->u3 = 0xE8;
+        prim->v3 = 0xEF;
+        {
+            u8 *table = D_8009C058;
+
+            addPrimFast(table + 0x74, prim, 9);
+        }
+        prim++;
+        prim->r = 0x40;
+        prim->g = 0;
+        prim->b = 0;
+        prim->code = 0x2E;
+        prim->x0 = 0xAA - (obj->parts[0].y.pos >> 12);
+        prim->y0 = 0x17C - (obj->parts[0].x.pos >> 12);
+        prim->x1 = 0xAA + offset(obj->parts[1].y.pos, 0x60);
+        prim->y1 = 0x17C - (obj->parts[1].x.pos >> 12);
+        prim->x2 = 0xAA - (obj->parts[2].y.pos >> 12);
+        prim->y2 = 0x17C + offset(obj->parts[2].x.pos, 0x1B);
+        prim->x3 = 0xAA + offset(obj->parts[3].y.pos, 0x60);
+        prim->y3 = 0x17C + offset(obj->parts[3].x.pos, 0x1B);
+        prim->u0 = 0;
+        prim->v0 = 0x8D;
+        prim->clut = 0x7F3B;
+        prim->u1 = 0x60;
+        prim->v1 = 0x8D;
+        prim->tpage = 0x3D;
+        prim->u2 = 0;
+        prim->v2 = 0xA8;
+        prim->u3 = 0x60;
+        prim->v3 = 0xA8;
+        {
+            u8 *table = D_8009C058;
+
+            addPrimFast(table + 0x74, prim, 9);
+        }
+        prim++;
+        D_8009C08C = (u8 *) prim;
+    }
+}
 
 static __inline__ void initPartsB(ShakyBox *p, s32 n) {
     s32 i;

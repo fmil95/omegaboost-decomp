@@ -362,7 +362,6 @@ void func_801299DC(ShakyBox *arg0);
 void *func_80129B90(void *arg0, s32 arg1);
 void func_80129D50(Bri2Obj_80129C1C *arg0);
 void *func_80129E18(void *arg0, s32 arg1);
-s32 func_8012A1A4(void *arg0);
 void *func_8012A400(void *arg0, s32 arg1);
 typedef struct {
     /* 0x000 */ s32 models[4];
@@ -548,5 +547,6 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
 } ShakyLine; /* size 0x20 */
 void func_80129C1C(ShakyLine *obj);
+void func_8012A1A4(ShakyBox *obj);
 
 #endif /* BRI2_H */
