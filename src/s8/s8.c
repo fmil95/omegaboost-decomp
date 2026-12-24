@@ -1689,25 +1689,25 @@ static __inline__ s32 dist(Vec3 *a, Vec3 *b) {
     return abs(a->x - b->x) + abs(a->y - b->y) + abs(a->z - b->z);
 }
 
-void func_80130480(S8Obj_80130480 *arg0) {
+void func_80130480(S8Gunship *arg0) {
     Vec3 push;
 
-    switch (arg0->unk150) {
+    switch (arg0->state) {
     case 0:
-        arg0->unk150 = 1;
+        arg0->state = 1;
     case 1:
-        arg0->unk38 += getTurn(func_8007A858(D_8009C064->unk34 - arg0->unk28, D_8009C064->unk3C - arg0->unk30), arg0->unk50, 8);
-        arg0->unk3C = -arg0->unk38 >> 2;
-        if (abs(D_8009C064->unk34 - arg0->unk28) + abs(D_8009C064->unk38 - arg0->unk2C) + abs(D_8009C064->unk3C - arg0->unk30) <= 0x6000) {
-            arg0->unk14C = 1;
-            arg0->unk150 = 0;
+        arg0->spin.accel.y += getTurn(func_8007A858(D_8009C064->unk34 - arg0->motion.pos.x, D_8009C064->unk3C - arg0->motion.pos.z), arg0->spin.pos.y, 8);
+        arg0->spin.accel.z = -arg0->spin.accel.y >> 2;
+        if (abs(D_8009C064->unk34 - arg0->motion.pos.x) + abs(D_8009C064->unk38 - arg0->motion.pos.y) + abs(D_8009C064->unk3C - arg0->motion.pos.z) <= 0x6000) {
+            arg0->mode = 1;
+            arg0->state = 0;
         }
         break;
     }
-    func_8007897C(&push, 0xE38E, arg0->unk4C, arg0->unk50);
-    arg0->unk10 += push.x;
-    arg0->unk14 += push.y;
-    arg0->unk18 += push.z;
+    func_8007897C(&push, 0xE38E, arg0->spin.pos.x, arg0->spin.pos.y);
+    arg0->motion.accel.x += push.x;
+    arg0->motion.accel.y += push.y;
+    arg0->motion.accel.z += push.z;
 }
 
 
@@ -1795,7 +1795,7 @@ void func_801305D0(S8Gunship *obj) {
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_801309C4);
 
-void func_80130B18(S8Wreck *obj) {
+void func_80130B18(S8Gunship *obj) {
     Vec3 push;
 
     func_8007897C(&push, 0x5B05, obj->spin.pos.x, obj->spin.pos.y);
@@ -1806,7 +1806,7 @@ void func_80130B18(S8Wreck *obj) {
     obj->spin.accel.z += 0x28744E;
     switch (obj->state) {
     case 0:
-        func_8003B7D8(obj->lock);
+        func_8003B7D8(obj->node);
         obj->state++;
     case 1:
         if (randomSide()) {
