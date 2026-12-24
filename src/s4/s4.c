@@ -2227,7 +2227,93 @@ INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801320EC);
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80132E30);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_801350DC);
+static __inline__ s32 isPlayerNear(S4Obj_80123CBC *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+void func_801350DC(S4Obj_80123CBC *obj) {
+    s32 turn;
+    s32 speed;
+
+    turn = func_8007A858(D_8009C064->unk34 - obj->pos.x, D_8009C064->unk3C - obj->pos.z) - obj->unkDBC;
+    if (turn > 0x15555555) {
+        obj->unk4C += 0x6522C3;
+    } else if (turn < -0x15555555) {
+        obj->unk4C -= 0x6522C3;
+    }
+    obj->unk4C += getTurn(obj->unkDBC, obj->unk54, 0x28);
+    switch (obj->unk1064) {
+    case 0:
+        obj->unk1068 = 0x1E;
+        obj->unk1064++;
+        obj->unkB00 = 0;
+        obj->unkBC0 = 0;
+        obj->unkFB8 = 0;
+        obj->unk102C = 0;
+        obj->unk1028 = 0;
+        obj->unkDE4 = 0;
+        obj->unkC3C = 0;
+        obj->unk4C = 0;
+        obj->unk50 = 0;
+        obj->unk1058 = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 13) + 0x168;
+        obj->unkA2C = 0x4000;
+        obj->unk54 = obj->unk44;
+    case 1:
+        if (--obj->unk1068 < 0) {
+            obj->unk1064++;
+        }
+        break;
+    case 2:
+        obj->unk1068 = 0x5A;
+        obj->unk1064++;
+        obj->unkCDC = 0;
+        obj->unk102C = 1;
+        obj->unk1030 = 1;
+    case 3:
+        speed = 0x143A27;
+        obj->unkC3C = 1;
+        obj->unkB2C += speed;
+        obj->unkA6C += speed;
+        obj->unkD38 -= speed;
+        obj->unkDA4 += getTurn(obj->unkD54, obj->unkDBC, 0x14);
+        if (--obj->unk1068 < 0) {
+            obj->unkC3C = 0;
+            obj->unk1064++;
+        }
+        break;
+    case 4:
+        obj->unk1068 = 0x3C;
+        obj->unk1064++;
+    case 5:
+        obj->unkDE4 = 1;
+        if (--obj->unk1068 < 0) {
+            obj->unkDE4 = 0;
+            obj->unk1064 = 2;
+        }
+        break;
+    }
+    obj->unk2C += getTurn(obj->unk54, obj->unk44, 4);
+    obj->unk2C -= obj->unk38 * 0x800 >> 12;
+    obj->unk1058--;
+    if (!isPlayerNear(obj, D_8009C064, 0x18000)) {
+        obj->unk105C = 0;
+        obj->unk1064 = 0;
+    } else if (obj->unk1058 < 0) {
+        obj->unk1064 = 0;
+        obj->unk105C = obj->unk1060;
+    }
+}
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8013543C);
 

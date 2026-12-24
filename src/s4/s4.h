@@ -411,7 +411,11 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 pad0[0x1C];
     /* 0x1C */ Vec3 pos;
-    /* 0x28 */ u8 pad28[0x1C];
+    /* 0x28 */ u8 pad28[0x4];
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ u8 pad30[0x8];
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ u8 pad3C[0x8];
     /* 0x44 */ s32 unk44;
     /* 0x48 */ u8 pad48[0x4];
     /* 0x4C */ s32 unk4C;
@@ -443,16 +447,22 @@ typedef struct {
     /* 0xD3C */ s32 unkD3C;
     /* 0xD40 */ u8 padD40[0x14];
     /* 0xD54 */ s32 unkD54;
-    /* 0xD58 */ u8 padD58[0x8C];
+    /* 0xD58 */ u8 padD58[0x4C];
+    /* 0xDA4 */ s32 unkDA4;
+    /* 0xDA8 */ u8 padDA8[0x14];
+    /* 0xDBC */ s32 unkDBC;
+    /* 0xDC0 */ u8 padDC0[0x24];
     /* 0xDE4 */ s32 unkDE4;
     /* 0xDE8 */ u8 padDE8[0x1D0];
     /* 0xFB8 */ s32 unkFB8;
     /* 0xFBC */ u8 padFBC[0x6C];
     /* 0x1028 */ s32 unk1028;
     /* 0x102C */ s32 unk102C;
-    /* 0x1030 */ u8 pad1030[0x10];
+    /* 0x1030 */ s32 unk1030;
+    /* 0x1034 */ u8 pad1034[0xC];
     /* 0x1040 */ s32 unk1040;
-    /* 0x1044 */ u8 pad1044[0x18];
+    /* 0x1044 */ u8 pad1044[0x14];
+    /* 0x1058 */ s32 unk1058;
     /* 0x105C */ s32 unk105C;
     /* 0x1060 */ s32 unk1060;
     /* 0x1064 */ s32 unk1064;
@@ -824,5 +834,6 @@ typedef struct {
 void func_801280AC(S4Grabber *obj);
 extern u8 D_80120C18[];
 void func_80127AE0(S4Grabber *obj);
+void func_801350DC(S4Obj_80123CBC *obj);
 
 #endif /* S4_H */
