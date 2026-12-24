@@ -1679,7 +1679,6 @@ void func_80128C0C(void *arg0, Vec3 *arg1) {
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80128DA0);
 
-//C
 static __inline__ void drawLock(Lock *lock) {
     if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && lock->unk24 > 0) {
         func_80065B0C(lock->pos, &lock->pad34);
@@ -2681,7 +2680,6 @@ void func_8012EF18(S4Diver *obj) {
     }
 }
 
-//C
 static __inline__ void killDiver(S4Diver *obj) {
     s32 left = obj->lock.unk24 - obj->lock.unk30;
 
@@ -3252,15 +3250,15 @@ static __inline__ void setupHead(S4Head *head, S4Boss *owner) {
     for (i = 0; i < 1; i++) {
         setupLock(&head->locks[i], &head->lockPoints[i], 0xC800, 3, (s32) owner);
     }
-    head->unk118 = 1;
-    zeroVec(head->unk11C)
+    head->aiming = 1;
+    zeroVec(head->tilt)
     head->turn.x = 0;
     head->turn.y = 0;
-    zeroVec(head->unk144)
-    head->unk134 = 0;
-    head->unk138 = 0;
-    head->unk13C = 0;
-    head->unk140 = 0;
+    zeroVec(head->charge)
+    head->mode = 0;
+    head->step = 0;
+    head->timer = 0;
+    head->animTime = 0;
     head->turn.z = head->frame.spin.pos.y;
 }
 
@@ -3314,7 +3312,7 @@ s32 func_801320EC(void *arg0) {
     head = &obj->head;
     func_8006730C(&head->anim, D_8009C03C + 0xC854);
     startFrame(obj->head.frame, obj->motion.pos)
-    zeroVec(obj->head.unk10C)
+    zeroVec(obj->head.nodePos)
     obj->head.active = 0;
     setupHead(head, obj);
     placeWork(obj->motion.pos, obj->spin.pos)
@@ -3430,7 +3428,7 @@ void func_801350DC(S4Boss *obj) {
     case 2:
         obj->timer = 0x5A;
         obj->step++;
-        obj->head.unk118 = 0;
+        obj->head.aiming = 0;
         obj->core.unk6C = 1;
         obj->core.unk70 = 1;
     case 3:
@@ -3484,7 +3482,7 @@ void func_8013543C(S4Boss *obj) {
     case 0:
         obj->timer = 0xB4;
         obj->step = 1;
-        obj->head.unk118 = 1;
+        obj->head.aiming = 1;
         obj->head.active = 0;
         obj->tail.active = 0;
         obj->core.unk6C = 0;
@@ -3607,7 +3605,6 @@ void func_8013543C(S4Boss *obj) {
     }
 }
 
-//C
 void func_80135E04(S4Boss *obj) {
     switch (obj->step) {
     case 0:
@@ -3616,7 +3613,7 @@ void func_80135E04(S4Boss *obj) {
         obj->unk106C = 0;
         obj->unk1070 = 0;
         obj->tail.active = 1;
-        obj->head.unk118 = 0;
+        obj->head.aiming = 0;
         obj->head.active = 0;
         obj->tail.firing = 0;
         obj->arms[0].firing = 0;
@@ -3637,9 +3634,9 @@ void func_80135E04(S4Boss *obj) {
         obj->arms[1].spin.accel.x += 0xFFF5E2ED;
         obj->neck.spin.accel.y += getTurn(obj->spin.pos.y, obj->neck.spin.pos.y, 0x28);
         if (--obj->timer < 0) {
-            obj->head.unk134 = 1;
+            obj->head.mode = 1;
             obj->unk1040 = 0;
-            obj->head.unk138 = 0;
+            obj->head.step = 0;
             obj->node.unk8 = 0;
             obj->timer = 0x168;
             obj->step++;
@@ -3658,8 +3655,8 @@ void func_80135E04(S4Boss *obj) {
             func_80123178(obj, pos, getPlayerAngle(obj));
         }
         if (--obj->timer < 0) {
-            obj->head.unk134 = 2;
-            obj->head.unk138 = 0;
+            obj->head.mode = 2;
+            obj->head.step = 0;
             obj->step++;
         }
         break;
@@ -3668,7 +3665,7 @@ void func_80135E04(S4Boss *obj) {
         obj->arms[0].spin.accel.x += 0xFFF5E2ED;
         obj->arms[1].spin.accel.x += 0xFFF5E2ED;
         obj->neck.spin.accel.y += getTurn(obj->spin.pos.y, obj->neck.spin.pos.y, 0x28);
-        if (obj->head.unk134 == 0) {
+        if (obj->head.mode == 0) {
             obj->node.unk8 = 1;
             obj->unk1040 = 1;
             obj->timer = 0x78;
@@ -3701,7 +3698,7 @@ void func_80136134(S4Boss *arg0) {
         arg0->core.unk68 = 0;
         arg0->tail.active = 0;
         arg0->head.active = 0;
-        arg0->head.unk118 = 0;
+        arg0->head.aiming = 0;
         arg0->nextMode = 0;
         arg0->sway.x = 0;
         arg0->sway.y = 0;
@@ -3901,12 +3898,12 @@ static __inline__ void drawBody(S4Boss *obj) {
 static __inline__ void drawHeadBeams(S4Head *head) {
     SVec4 dir;
 
-    if (head->unk118 != 0) {
-        func_8007A030(&dir, 0x4000, head->unk11C.z, head->turn.z);
+    if (head->aiming != 0) {
+        func_8007A030(&dir, 0x4000, head->tilt.z, head->turn.z);
         func_80058558(D_80122910, &head->lockPoints[0], &dir, 0x10000200);
     }
-    if (head->unk144.z > 0) {
-        func_8005D88C(&head->unk94, 0x3A2080FF, 0x3A000000, head->unk144.z);
+    if (head->charge.z > 0) {
+        func_8005D88C(&head->muzzle, 0x3A2080FF, 0x3A000000, head->charge.z);
     }
 }
 

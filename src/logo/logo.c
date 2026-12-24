@@ -367,7 +367,6 @@ void func_80121398(void) {
     func_80120838(temp_v0, 0x38404040);
 }
 
-//C
 void func_801213FC(LogoTask_8012150C *arg0) {
     switch (arg0->state) {
     case 0:

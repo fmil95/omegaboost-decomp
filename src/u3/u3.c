@@ -397,7 +397,6 @@ void func_80121844(U3Raider *obj) {
     obj->phase += 0x55555555;
 }
 
-//C
 static __inline__ s32 isRaiderNear(U3Raider *obj, Obj7F4 *b, s32 range) {
     s32 d = obj->motion.pos.x - b->unk34;
 

@@ -717,7 +717,6 @@ void func_80123B90(U7Obj_80123B90 *arg0) {
     func_8007A6BC(arg0->unk92C);
 }
 
-//C
 /* makes a part of the pilot something that enemies can hit */
 #define setupLock(lock, at, radius, count, target) \
     { \
@@ -3101,7 +3100,6 @@ void func_8012D714(void *arg0) {
     temp_v0->unk284 = 0;
 }
 
-//C
 static __inline__ s32 springDrag(s32 vel, s32 factor) {
     vel >>= 12;
     return vel * factor;

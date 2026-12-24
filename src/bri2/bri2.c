@@ -2100,7 +2100,6 @@ void func_80128188(s32 arg0, s32 arg1, s32 arg2) {
     drawSprite(D_80120DA0, arg0, arg1, 1, (color.b << 0x10) | 0x64000000 | (color.g << 8) | color.r);
 }
 
-//C
 void func_80128264(Bri2Zoom *obj) {
     switch (obj->state) {
     case 0:

@@ -34,7 +34,6 @@ void func_8012137C(void) {
     setMainTask(func_80121198);
 }
 
-//C
 static __inline__ void initCrawlerGlow(U4Crawler *obj, void *pos, s32 size, s32 strength) {
     obj->glow.type = 1;
     obj->glow.unk1 = 0;
@@ -300,7 +299,6 @@ void func_801219F8(U4Crawler *obj) {
     }
 }
 
-//C
 void func_80122064(U4Crawler *obj) {
     s32 i;
 

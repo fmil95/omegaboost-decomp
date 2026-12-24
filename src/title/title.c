@@ -4240,7 +4240,6 @@ s32 func_80131B94(MenuCursor *cursor) {
     }
     return result;
 }
-//C
 
 s32 func_801321EC(MenuCursor *cursor, s32 button) {
     switch (button) {

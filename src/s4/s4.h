@@ -414,20 +414,19 @@ typedef struct {
     /* 0x78 */ s32 active;
     /* 0x7C */ Vec3 points[1];
     /* 0x88 */ Vec3 lockPoints[1];
-    /* 0x94 */ Vec3 unk94;
+    /* 0x94 */ Vec3 muzzle;
     /* 0xA0 */ Glow glows[1];
     /* 0xBC */ Lock locks[1];
-    /* 0xFC */ Vec3 unkFC;
-    /* 0x108 */ s32 unk108;
-    /* 0x10C */ Vec3 unk10C;
-    /* 0x118 */ s32 unk118;
-    /* 0x11C */ Vec3 unk11C;
+    /* 0xFC */ S4Node node;
+    /* 0x10C */ Vec3 nodePos;
+    /* 0x118 */ s32 aiming;
+    /* 0x11C */ Vec3 tilt; /* a spring: force, speed and angle */
     /* 0x128 */ Vec3 turn; /* a spring: force, speed and angle */
-    /* 0x134 */ s32 unk134;
-    /* 0x138 */ s32 unk138;
-    /* 0x13C */ s32 unk13C;
-    /* 0x140 */ s32 unk140;
-    /* 0x144 */ Vec3 unk144;
+    /* 0x134 */ s32 mode;
+    /* 0x138 */ s32 step;
+    /* 0x13C */ s32 timer;
+    /* 0x140 */ s32 animTime;
+    /* 0x144 */ Vec3 charge; /* a spring */
 } S4Head; /* size 0x150 */
 
 typedef struct {

@@ -1070,7 +1070,6 @@ void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_v0->timer = arg3;
 }
 
-//C
 static __inline__ void stopSound(s16 voice) {
     if (voice >= 0 && voice < 0x18) {
         func_8008BA70(voice);

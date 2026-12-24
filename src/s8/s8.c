@@ -1169,7 +1169,6 @@ void func_80125C3C(S8Boss *obj) {
     }
 }
 
-//C
 static __inline__ void playBossAnim(S8Boss *obj) {
     if (obj->anim.frame < obj->anim.end - obj->anim.model->stride) {
         obj->anim.frame += obj->anim.model->stride;
@@ -1257,7 +1256,6 @@ void func_80126428(S8Boss *obj) {
     }
 }
 
-//C
 static __inline__ s32 getPlayerYawFrom(Vec3 *pos) {
     return func_8007A858(D_8009C064->unk34 - pos->x, D_8009C064->unk3C - pos->z);
 }
@@ -3497,7 +3495,6 @@ void func_801309C4(S8Gunship *obj) {
         TASK(obj)->update = 0;
     }
 }
-//C
 
 void func_80130B18(S8Gunship *obj) {
     Vec3 push;
@@ -4110,7 +4107,6 @@ void func_80132DA0(void *arg0) {
 
 
 
-//C
 static __inline__ s32 springDrag(s32 vel, s32 factor) {
     vel >>= 12;
     return vel * factor;

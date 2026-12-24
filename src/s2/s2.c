@@ -2377,7 +2377,6 @@ void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2) {
     }
 }
 
-//C
 static __inline__ void initWormHead(S2WormHead *head, Vec3 *offset, Vec3 *angle, void *owner) {
     s32 i;
     Vec3 *pos;
