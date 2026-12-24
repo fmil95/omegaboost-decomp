@@ -704,7 +704,7 @@ typedef struct {
 typedef struct {
     s8 type;
     u8 unk1;
-    s8 unk2;
+    u8 unk2;
     s8 unk3;
     s16 strength;
     s16 unk6;
