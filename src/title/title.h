@@ -672,7 +672,6 @@ void func_8012745C(TitleBody_8012745C *arg0);
 void func_801275D0(TitleObj_801275D0 *arg0);
 void func_80128D90();
 void func_80129D04(TitleBody_80129D04 *arg0);
-void func_8012B170();
 void func_8012E61C(TitleObj_8012E61C *arg0);
 void func_8012EE4C(TitleObj_8012E61C *arg0);
 void func_8012EF88(void);
@@ -1109,6 +1108,8 @@ typedef struct {
     /* 0x20 */ s32 y;
     /* 0x24 */ s32 targetX;
     /* 0x28 */ s32 targetY;
+    /* 0x2C */ TitleBody_80129D04_Item ranks[14];
+    /* 0x9C */ s32 stages[19];
 } TitleStageSelect;
 extern s32 D_801380E0[];
 void func_80129DEC(TitleStageSelect *menu);
@@ -1261,5 +1262,14 @@ s32 func_80135014(void);
 s32 func_80130510(void);
 void func_80134E80();
 void func_80130964(void);
+extern u8 *D_8009700C[];
+extern u8 *D_80097028[];
+extern u8 *D_80097060[];
+extern u8 *D_8009707C[];
+extern u8 D_80120CC0[];
+extern u8 D_80120CC4[];
+extern u8 D_80120CC8[];
+extern u8 D_80120CD0[];
+void func_8012B170(TitleStageSelect *menu);
 
 #endif /* TITLE_H */
