@@ -3372,9 +3372,238 @@ s32 func_8012D940(void *arg0, Vec3 *pos, Vec3 *angle) {
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012E178);
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_801313D4);
-
 #define randomBelow(count) ((s32) ((nextRandom() >> 0x10) * (count)) >> 0x10)
+
+#define pushWreck(obj, push) \
+    { \
+        (obj)->motion.accel.x += (push).x; \
+        (obj)->motion.accel.y += (push).y; \
+        (obj)->motion.accel.z += (push).z; \
+    }
+
+static __inline__ s32 isWreckNear(S6Wreck *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ s32 isCoreNear(S6Wreck *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->cores[0].x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->cores[0].y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->cores[0].z - player->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ void pullWreck(S6Wreck *obj, Obj7F4 *player) {
+    Vec3 pull;
+
+    pull.x = player->unk34 - obj->motion.pos.x;
+    pull.y = player->unk38 - obj->motion.pos.y;
+    pull.z = player->unk3C - obj->motion.pos.z;
+    pull.x = pull.x * 4;
+    pull.y = pull.y * 4;
+    pull.z = pull.z * 4;
+    pushWreck(obj, pull);
+}
+
+#define smoke(obj, point) \
+    { \
+        Vec3 pos; \
+    \
+        if (((nextRandom() >> 0x10) & 3) == 0) { \
+            pos.x = (nextRandom() >> 22) - 0x200; \
+            pos.y = (nextRandom() >> 22) - 0x200; \
+            pos.z = (nextRandom() >> 22) - 0x200; \
+            pos.x += (point).x; \
+            pos.y += (point).y; \
+            pos.z += (point).z; \
+            func_80064F04(obj, &pos, D_8001567C, 0x1A); \
+        } \
+    }
+
+static __inline__ s32 getEyeFrame(s32 v) {
+    if (v >= 0x99A) {
+        return 0;
+    }
+    if (v >= 0x334) {
+        return 1;
+    }
+    if (v >= -0x332) {
+        return 2;
+    }
+    return 3;
+}
+
+#define fireGun(obj, i, base) \
+    { \
+        Vec3 angle; \
+        s32 turn; \
+    \
+        angle.x = (obj)->spin.pos.x; \
+        angle.y = (obj)->spin.pos.y; \
+        angle.z = (obj)->spin.pos.z; \
+        turn = (nextRandom() >> 0x10) * 0x2AAB + (base); \
+        angle.y += turn; \
+        func_8012B0BC(obj, &(obj)->points[i], (S6Obj_8012B0BC *) &angle); \
+    }
+
+static __inline__ s32 isWithin(s32 d, s32 range) {
+    return abs(d) <= range;
+}
+
+void func_801313D4(S6Wreck *obj) {
+    Vec3 push;
+    s32 range;
+    s32 near;
+    s32 d;
+    Obj7F4 *player;
+
+    if (obj->unk80C > 0) {
+        if (--obj->unk80C <= 0) {
+            obj->unk80C = randomBelow(0x78) - 0xF0;
+        }
+        func_8007897C(&push, 0x71C7, obj->spin.pos.x, obj->spin.pos.y);
+        pushWreck(obj, push);
+    } else {
+        if (++obj->unk80C > 0) {
+            obj->unk80C = randomBelow(0x78) + 0x78;
+        }
+        func_8007897C(&push, -0x71C7, obj->spin.pos.x, obj->spin.pos.y);
+        pushWreck(obj, push);
+    }
+    if (obj->unk810 > 0) {
+        if (--obj->unk810 <= 0) {
+            obj->unk810 = randomBelow(0x78) - 0xF0;
+        }
+        obj->spin.accel.y += 0x143A27;
+    } else {
+        if (++obj->unk810 > 0) {
+            obj->unk810 = randomBelow(0x78) + 0x78;
+        }
+        obj->spin.accel.y += 0xFFEBC5D9;
+    }
+    if (!isWreckNear(obj, D_8009C064, 0x5000)) {
+        pullWreck(obj, D_8009C064);
+    }
+    /* the two guns fire at the player, then smoke */
+    if (obj->parts[0] > 0) {
+        applyMatrix(&push, &D_801214AC, &obj->matrix);
+        range = 0x2000;
+        if (D_800A7C34 != 0) {
+            range = 0x4000;
+        }
+        player = D_8009C064;
+        d = push.x - player->unk34;
+        if (abs(d) > range) {
+            near = 0;
+        } else {
+            d = push.y - player->unk38;
+            if (abs(d) > range) {
+                near = 0;
+            } else {
+                d = push.z - player->unk3C;
+                near = isWithin(d, range);
+            }
+        }
+        if (near) {
+            obj->flare1.x += 0x1C71C;
+            if (obj->timer < 0) {
+                fireGun(obj, 17, 0x2AAAAAAA);
+                playSound(1, 3);
+                if (D_800A7C34 != 0) {
+                    obj->timer = 6;
+                } else {
+                    obj->timer = 9;
+                }
+            } else {
+                obj->timer--;
+            }
+        } else {
+            obj->timer = 0xF;
+        }
+    } else {
+        smoke(obj, obj->points[17]);
+    }
+    if (obj->parts[1] > 0) {
+        applyMatrix(&push, &D_801214B4, &obj->matrix);
+        range = 0x2000;
+        if (D_800A7C34 != 0) {
+            range = 0x4000;
+        }
+        player = D_8009C064;
+        d = push.x - player->unk34;
+        if (abs(d) > range) {
+            near = 0;
+        } else {
+            d = push.y - player->unk38;
+            if (abs(d) > range) {
+                near = 0;
+            } else {
+                d = push.z - player->unk3C;
+                near = isWithin(d, range);
+            }
+        }
+        if (near) {
+            obj->flare2.x += 0x1C71C;
+            if (obj->index < 0) {
+                fireGun(obj, 14, 0xAAAAAAAB);
+                playSound(1, 3);
+                if (D_800A7C34 != 0) {
+                    obj->index = 6;
+                } else {
+                    obj->index = 9;
+                }
+            } else {
+                obj->index--;
+            }
+        } else {
+            obj->index = 0xF;
+        }
+    } else {
+        smoke(obj, obj->points[14]);
+    }
+    if (isCoreNear(obj, D_8009C064, 0xC00)) {
+        Spring *charge = &obj->charge;
+
+        if (obj->charged == 0) {
+            func_8012531C((Obj14_2 *) charge, (s32) &obj->muzzle);
+        }
+        func_80125344(charge, 0xE38E);
+    } else {
+        Spring *charge = &obj->charge;
+
+        if (obj->charged != 0) {
+            func_80125344(charge, -0xE38E);
+            if (obj->charge.pos < 0x100) {
+                func_80125338((S6Obj_80125338 *) charge);
+            }
+        }
+    }
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
+    obj->unkD58++;
+    obj->unkD58 &= 0x1F;
+    if ((obj->unkD58 & 7) == 0) {
+        addMoveImage(&D_801214BC[obj->unkD58 >> 3], 0xEA0360);
+    }
+    addMoveImage(&D_801214DC[getEyeFrame(getSine(obj->unk7E4))], 0xEA0280);
+}
 
 /* turns the wreck to the player */
 static __inline__ void faceWreck(S6Wreck *obj, s32 factor) {
@@ -3388,13 +3617,6 @@ static __inline__ void stopWreckVoice(u16 voice) {
         func_8008BA70(voice);
     }
 }
-
-#define pushWreck(obj, push) \
-    { \
-        (obj)->motion.accel.x += (push).x; \
-        (obj)->motion.accel.y += (push).y; \
-        (obj)->motion.accel.z += (push).z; \
-    }
 
 #define hidePod(pod) \
     { \

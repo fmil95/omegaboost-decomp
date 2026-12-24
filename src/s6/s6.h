@@ -1241,5 +1241,10 @@ extern u8 D_801213FC[];
 extern u8 D_801214FC[];
 void func_80050A54();
 void func_80131FA4(S6Wreck *obj);
+void func_801313D4(S6Wreck *obj);
+extern SVec4 D_801214AC;
+extern SVec4 D_801214B4;
+extern MoveRect D_801214BC[];
+extern MoveRect D_801214DC[];
 
 #endif /* S6_H */
