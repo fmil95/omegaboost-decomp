@@ -786,7 +786,7 @@ typedef struct {
 typedef struct {
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
-    /* 0x048 */ u8 pad48[0x90];
+    /* 0x048 */ Vec3 points[12]; /* two rings of six */
     /* 0x0D8 */ Vec3 engine;
     /* 0x0E4 */ u8 padE4[0xC0];
     /* 0x1A4 */ Lock locks[6];
@@ -802,7 +802,8 @@ typedef struct {
     /* 0x620 */ s32 mode;
     /* 0x624 */ s32 step;
     /* 0x628 */ s32 timer;
-    /* 0x62C */ u8 pad62C[0x14];
+    /* 0x62C */ u8 pad62C[0x10];
+    /* 0x63C */ s32 unk63C;
     /* 0x640 */ s32 hasShell;
 } S5Gate;
 void func_801262B0(S5Gate *obj);
@@ -830,5 +831,11 @@ extern u8 D_80121720[];
 extern u8 D_80121738[];
 extern u8 D_80121740[];
 extern u8 D_80016FD0[];
+void func_801269BC(S5Gate *obj);
+extern u8 D_80120EFC[];
+extern u8 D_80120F08[];
+extern u8 D_80120F10[];
+void func_8005E70C();
+void func_8003ACC8();
 
 #endif /* S5_H */

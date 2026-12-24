@@ -869,8 +869,6 @@ void func_801266F8(S5Obj_801266F8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_801269BC);
-
 static __inline__ void clearFlag0(void) {
     Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
 
@@ -883,6 +881,94 @@ static __inline__ void clearFlag1(void) {
 
     p->unk10 = 0;
     p->bit1 = 0;
+}
+
+static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        D_8010A100.unk8[port] = time;
+        D_8010A100.active[port] = strength;
+    }
+}
+
+static __inline__ s32 getHeight(FogTable *table, s32 z) {
+    s32 *entry;
+
+    if (table == NULL) {
+        return -1;
+    } else if (z <= 0) {
+        entry = (s32 *) (table->colors + *table->map);
+    } else {
+        s32 i = z >> 15;
+
+        if (i >= table->count) {
+            i = table->count - 1;
+        }
+        entry = (s32 *) (table->colors + table->map[i]);
+    }
+    if (entry == NULL) {
+        return -1;
+    }
+    return *entry;
+}
+
+static __inline__ s32 getGround(s32 z) {
+    return getHeight((FogTable *) D_8009C030->unk48, z);
+}
+
+void func_801269BC(S5Gate *obj) {
+    Vec3 dir;
+    s32 i;
+    s32 a;
+    s32 b;
+    Vec3 *from;
+    Vec3 *to;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x3C;
+        func_8003ACC8();
+    case 1:
+        obj->motion.accel.z -= 0xE38E;
+        a = ((nextRandom() >> 0x10) * 6) >> 0x10;
+        b = a + 1;
+        if (b >= 6) {
+            b = 0;
+        }
+        a += 6;
+        b += 6;
+        from = asPoint(&obj->points[a]);
+        to = asPoint(&obj->points[b]);
+        dir.x = to->x - from->x;
+        dir.y = to->y - from->y;
+        dir.z = to->z - from->z;
+        func_80050244(obj, from, &dir, D_80120EFC);
+        if (--obj->timer < 0) {
+            func_8005E70C(obj, obj->shellAnim, &obj->motion.pos, &obj->spin.pos, 0x78);
+            obj->step++;
+            obj->unk63C = obj->hasShell = 0;
+            for (i = 0; i < 6; i++) {
+                func_8005E150(obj, &obj->points[i + 6], D_80120F08, 0x1E);
+                func_8005E150(obj, &obj->points[i + 6], D_80120F10, 0x1B);
+                func_8005E150(obj, &obj->points[i + 6], D_80120F10, 0x18);
+            }
+            vibrate(1, 0x40, 0x1E);
+            playSoundB(1, 0xB);
+            func_8003AB8C();
+        }
+        break;
+    case 2:
+        if (obj->motion.pos.z < D_8009C064->unk3C - 0x18000) {
+            clearFlag0();
+            clearFlag1();
+            killTask(obj);
+            return;
+        }
+        break;
+    }
+    if (getGround(obj->motion.pos.z + 0x2000) < 0x2000) {
+        obj->unk63C = 0;
+    }
 }
 
 static __inline__ void killBox(S5Box *p) {
