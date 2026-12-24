@@ -736,5 +736,9 @@ void func_8013333C(S3Carrier *obj);
 extern u8 D_80121C24[];
 extern u8 D_80121E2C[];
 extern u8 D_80121E44[];
+void func_80127588(S3Flyer *obj);
+extern u8 D_80120B20[];
+extern u8 D_80120B34[];
+void func_8005EFC0();
 
 #endif /* S3_H */

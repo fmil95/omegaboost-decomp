@@ -709,6 +709,27 @@ static __inline__ void setFlag1(void) {
     p->bit1 = 1;
 }
 
+static __inline__ void clearFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 0;
+}
+
+static __inline__ void clearFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 0;
+}
+
+static __inline__ void setFocus(Vec3 *pos) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk8 = pos;
+    p->unkC = 0;
+}
+
 void func_801256EC(void *arg0, Vec3 *pos) {
     S3Flyer *obj = func_8007A198(arg0, sizeof(S3Flyer), func_80125C88, func_80127C60, func_801280A4);
     Vec3 *vertex;
@@ -778,7 +799,76 @@ INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80126720);
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80126D14);
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_80127588);
+static __inline__ void stopSound(S3Sound *sound) {
+    if (sound->handle >= 0) {
+        if ((u16) sound->handle < 0x18) {
+            func_8008BA70(sound->handle);
+        }
+        sound->handle = -1;
+    }
+}
+
+static __inline__ s32 randomOffset(void) {
+    return (nextRandom() >> 0x14) - 0x800;
+}
+
+/* whether the animation got as far as the given vertex */
+static __inline__ s32 hasPlayed(ModelAnim *anim, s32 vertices) {
+    return anim->frame >= anim->start + vertices;
+}
+
+void func_80127588(S3Flyer *obj) {
+    Vec3 spot;
+    Vec3 push;
+
+    switch (obj->unk248) {
+    case 0:
+        obj->unk248 = 1;
+        obj->unk24C = 0x5A;
+        setFocus(&obj->motion.pos);
+        stopSound(&obj->sound);
+        /* fallthrough */
+    case 1:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            spot.x = randomOffset();
+            spot.y = randomOffset();
+            spot.z = randomOffset();
+            spot.x += obj->motion.pos.x;
+            spot.y += obj->motion.pos.y;
+            spot.z += obj->motion.pos.z;
+            playSoundCycleB(&spot, 2, 3);
+            func_80064F04(obj, &spot, (s32) D_8001567C, 0x1A);
+            func_8005C0A4(obj, &spot, D_80120B20);
+        }
+        if (--obj->unk24C < 0) {
+            playSoundB(1, 0xB);
+            func_8005EFC0(obj, obj, &obj->motion.pos, &obj->spin.pos, 0x3C);
+            func_8005E340(obj, &obj->motion.pos, D_80120B34);
+            func_800733D0(obj, &obj->motion.pos, (s32) D_80016FD0);
+            func_8003B7D8(obj->node);
+            clearFlag0();
+            clearFlag1();
+            setFocus(NULL);
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
+    }
+    if (hasPlayed(&obj->anim, 0x23A)) {
+        obj->motion.accel.y += -0x1C71C;
+        obj->spin.accel.x += getTurn(-0x40000000, obj->spin.pos.x, 0x28);
+        obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
+    } else {
+        func_8007897C(&push, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+        obj->spin.accel.x += getTurn(0x40000000, obj->spin.pos.x, 0x51);
+        obj->spin.accel.z += 0x6522C3;
+    }
+    updateMotion(&obj->motion, 0xA3);
+    updateSpin(&obj->spin, 0x51);
+}
 
 void func_80127C60(S3Body_80127C60 *arg0) {
     s32 i;
@@ -1986,20 +2076,6 @@ void func_801327E0(S3Carrier *obj) {
     }
     updateMotion(&obj->motion, 0x199);
     updateSpin(&obj->spin, 0x199);
-}
-
-static __inline__ void clearFlag1(void) {
-    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
-
-    p->unk10 = 0;
-    p->bit1 = 0;
-}
-
-static __inline__ void setFocus(Vec3 *pos) {
-    Obj14 *p = &D_800A7DC0;
-
-    p->unk8 = pos;
-    p->unkC = 0;
 }
 
 static __inline__ void shakePad(s32 frames, s32 power) {
