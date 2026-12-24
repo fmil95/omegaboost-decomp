@@ -1895,17 +1895,17 @@ static __inline__ void setLockOn(S8LockOn *lock, Vec3 *pos, s32 size, s32 on, vo
 static __inline__ void initDamage(S8Carrier *obj, Vec3 *pos, Vec3 *rot, s32 health) {
     func_8003B7A8(obj->node, pos, 0x2000);
     obj->health = health;
-    obj->unk1E8 = 1;
-    obj->unk1D8 = 0;
+    obj->firing = 1;
+    obj->mode = 0;
     obj->step = 0;
     obj->timer = 0;
-    obj->unk1E4 = 0;
-    obj->unk1EC = 0;
-    obj->unk1F0 = 0;
-    obj->unk1F4 = 0;
-    obj->heading = rot->y;
-    obj->unk1F8 = 0;
-    obj->unk1FC = 0;
+    obj->strafe = 0;
+    obj->aimPitch.accel = 0;
+    obj->aimPitch.vel = 0;
+    obj->aimPitch.pos = 0;
+    obj->aimYaw.pos = rot->y;
+    obj->aimYaw.accel = 0;
+    obj->aimYaw.vel = 0;
 }
 
 void func_80131220(void *arg0, Vec3 *offset) {
@@ -1963,7 +1963,88 @@ void func_80131220(void *arg0, Vec3 *offset) {
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80131560);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80131EFC);
+static __inline__ s32 isCarrierNear(S8Carrier *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ s32 getPlayerYaw(S8Carrier *obj) {
+    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+}
+
+static __inline__ void moveArm1(S8Carrier *obj, s32 factor) {
+    obj->aimPitch.vel += obj->aimPitch.accel;
+    obj->aimPitch.vel -= scaleFixed(obj->aimPitch.vel, factor);
+    obj->aimPitch.pos += obj->aimPitch.vel;
+    obj->aimPitch.accel = 0;
+}
+
+static __inline__ void moveArm2(S8Carrier *obj, s32 factor) {
+    obj->aimYaw.vel += obj->aimYaw.accel;
+    obj->aimYaw.vel -= scaleFixed(obj->aimYaw.vel, factor);
+    obj->aimYaw.pos += obj->aimYaw.vel;
+    obj->aimYaw.accel = 0;
+}
+
+void func_80131EFC(S8Carrier *obj) {
+    Vec3 push;
+    s32 random;
+
+    func_8007897C(&push, 0xB60, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += push.x;
+    obj->motion.accel.y += push.y;
+    obj->motion.accel.z += push.z;
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+    case 1:
+        if (obj->strafe > 0) {
+            obj->spin.accel.y += 0xA1D13;
+            obj->spin.accel.z -= 0x50E89;
+            obj->strafe--;
+        }
+        if (obj->strafe < 0) {
+            obj->spin.accel.y -= 0xA1D13;
+            obj->spin.accel.z += 0x50E89;
+            obj->strafe++;
+        }
+        random = nextRandom() >> 0x10;
+        if ((random >> 5) & 1) {
+            if ((random >> 4) & 1) {
+                obj->strafe = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) + 0x1E;
+            } else {
+                obj->strafe = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) - 0x5A;
+            }
+        }
+        obj->spin.accel.y += getTurn(getPlayerYaw(obj), obj->spin.pos.y, 2);
+        if (isCarrierNear(obj, D_8009C064, 0x3200)) {
+            obj->firing = 0;
+            obj->step++;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0xF;
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            obj->aimPitch.accel += 0x143A27;
+            obj->aimYaw.accel += 0x143A27;
+        }
+        obj->aimPitch.accel += getTurn(0x40000000, obj->aimPitch.pos, 0x14);
+        obj->aimYaw.accel += getTurn(0, obj->aimYaw.pos, 0x14);
+        moveArm1(obj, 0x28);
+        moveArm2(obj, 0x28);
+        break;
+    case 2:
+        if (--obj->timer < 0) {
+            obj->mode = 1;
+            obj->step = 0;
+        }
+        break;
+    }
+}
 
 void func_801322F4(S8Body_801322F4 *arg0) {
     Vec3 delta;

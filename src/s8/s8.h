@@ -7,6 +7,13 @@
 
 /* S8.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
+/* angle that is pushed, damped and pulled back */
+typedef struct {
+    s32 accel;
+    s32 vel;
+    s32 pos;
+} S8Pitch;
+
 typedef struct {
     /* 0x000 */ u8 pad0[0x28];
     /* 0x028 */ Vec3 pos;
@@ -522,12 +529,6 @@ void func_8012F8CC(S8Obj_8012F8CC *arg0);
 void func_8012F91C(void *arg0, Vec3 *arg1);
 extern void func_8012FBD8();
 typedef struct {
-    s32 accel;
-    s32 vel;
-    s32 pos;
-} S8Pitch;
-
-typedef struct {
     /* 0x000 */ s32 models[4];
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
@@ -667,17 +668,13 @@ typedef struct {
     /* 0x0C4 */ S8LockOn locks[4];
     /* 0x1C4 */ s32 node[4];
     /* 0x1D4 */ s32 health;
-    /* 0x1D8 */ s32 unk1D8;
+    /* 0x1D8 */ s32 mode;
     /* 0x1DC */ s32 step;
     /* 0x1E0 */ s32 timer;
-    /* 0x1E4 */ s32 unk1E4;
-    /* 0x1E8 */ s32 unk1E8;
-    /* 0x1EC */ s32 unk1EC;
-    /* 0x1F0 */ s32 unk1F0;
-    /* 0x1F4 */ s32 unk1F4;
-    /* 0x1F8 */ s32 unk1F8;
-    /* 0x1FC */ s32 unk1FC;
-    /* 0x200 */ s32 heading;
+    /* 0x1E4 */ s32 strafe;
+    /* 0x1E8 */ s32 firing;
+    /* 0x1EC */ S8Pitch aimPitch;
+    /* 0x1F8 */ S8Pitch aimYaw;
     /* 0x204 */ s32 turrets[3];
     /* 0x210 */ S8SoundHandle sound;
     /* 0x214 */ u8 pad214[8];
@@ -862,5 +859,6 @@ extern u8 D_801208F8[];
 extern u8 D_80120904[];
 void func_801305D0(S8Gunship *obj);
 void func_80079E34();
+void func_80131EFC(S8Carrier *obj);
 
 #endif /* S8_H */
