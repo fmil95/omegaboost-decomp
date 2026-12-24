@@ -1084,7 +1084,6 @@ extern u8 D_801221C4[];
 extern u8 D_8012220C[];
 extern u8 D_80122174[];
 void func_80049120();
-void func_80134008();
 void func_80134D8C();
 /* where a fighter of a squadron starts and where it turns to when it leaves */
 typedef struct {
@@ -1159,5 +1158,27 @@ typedef struct {
 #define TRAIL_IS_PLAIN (*(s32 *) 0x1F800038)
 #define TRAIL_SCRATCH ((TrailScratch *) 0x1F800000)
 void func_80125F90(TrailStrip *obj);
+/* one of the twenty parts of the snake, linked to the ones around it */
+typedef struct S6Segment {
+    /* 0x00 */ Motion move;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ s32 isLoose;
+    /* 0x4C */ s32 isVisible;
+    /* 0x50 */ s32 step;
+    /* 0x54 */ s32 timer;
+    /* 0x58 */ s32 swayY;
+    /* 0x5C */ s32 swayX;
+    /* 0x60 */ struct S6Segment *prev;
+    /* 0x64 */ struct S6Segment *next;
+    /* 0x68 */ void *owner;
+    /* 0x6C */ void *model;
+    /* 0x70 */ Glow glow;
+    /* 0x8C */ Lock lock;
+    /* 0xCC */ u8 node[0x10];
+    /* 0xDC */ s32 health;
+} S6Segment; /* size 0xE0 */
+extern u8 D_801221F4[];
+void func_80134008(S6Segment *obj);
+void func_80134008(S6Segment *obj);
 
 #endif /* S6_H */

@@ -3908,7 +3908,177 @@ void func_80133FE8(void) {
     func_80135A64();
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 88 instructions are in another order or use other registers */
+static __inline__ s32 isSegmentNear(S6Segment *obj, Vec3 *b, s32 range) {
+    s32 d;
+
+    d = obj->move.pos.x - b->x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->move.pos.y - b->y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->move.pos.z - b->z;
+    return abs(d) <= range;
+}
+
+/* turns a part of the way towards the direction of another segment */
+static __inline__ void followTurn(S6Segment *obj, S6Segment *other, s32 factor) {
+    Vec3 turn;
+
+    turn.x = other->spin.pos.x - obj->spin.pos.x;
+    turn.y = other->spin.pos.y - obj->spin.pos.y;
+    turn.z = other->spin.pos.z - obj->spin.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    obj->spin.accel.x += turn.x;
+    obj->spin.accel.y += turn.y;
+    obj->spin.accel.z += turn.z;
+}
+
+static __inline__ void chaseTail(S6Segment *obj, Vec3 *target, s32 factor) {
+    Vec3 aim;
+    Vec3 v;
+
+    func_80078A9C(&aim, &obj->move.pos, target);
+    v.x = aim.x - obj->spin.pos.x;
+    v.y = aim.y - obj->spin.pos.y;
+    v.z = aim.z - obj->spin.pos.z;
+    v.x = scaleFixed(v.x, factor);
+    v.y = scaleFixed(v.y, factor);
+    v.z = scaleFixed(v.z, factor);
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
+    v.x = target->x - obj->move.pos.x;
+    v.y = target->y - obj->move.pos.y;
+    v.z = target->z - obj->move.pos.z;
+    v.x *= factor;
+    v.y *= factor;
+    v.z *= factor;
+    obj->move.accel.x += v.x;
+    obj->move.accel.y += v.y;
+    obj->move.accel.z += v.z;
+}
+
+static __inline__ void moveLoose(S6Segment *obj, Vec3 *spot) {
+    Vec3 aim;
+    Vec3 v;
+
+    switch (obj->step) {
+    case 0:
+        obj->swayY = 0;
+        obj->swayX = 7;
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 15) >> 0xF) + 30;
+        obj->step++;
+    case 1:
+        if (obj->swayY > 0) {
+            obj->spin.accel.y += 0x1948B0F;
+            if (--obj->swayY <= 0) {
+                obj->swayY = -0xF;
+            }
+        } else {
+            obj->spin.accel.y -= 0x1948B0F;
+            if (++obj->swayY > 0) {
+                obj->swayY = 0xF;
+            }
+        }
+        if (obj->swayX > 0) {
+            obj->spin.accel.x += 0x1948B0F;
+            if (--obj->swayX <= 0) {
+                obj->swayX = -0xF;
+            }
+        } else {
+            obj->spin.accel.x -= 0x1948B0F;
+            if (++obj->swayX > 0) {
+                obj->swayX = 0xF;
+            }
+        }
+        if (--obj->timer < 0) {
+            obj->step++;
+        }
+        break;
+    case 2:
+        func_80078A9C(&aim, &obj->move.pos, spot);
+        v.x = aim.x - obj->spin.pos.x;
+        v.y = aim.y - obj->spin.pos.y;
+        v.z = aim.z - obj->spin.pos.z;
+        v.x = scaleFixed(v.x, 0x199);
+        v.y = scaleFixed(v.y, 0x199);
+        v.z = scaleFixed(v.z, 0x199);
+        obj->spin.accel.x += v.x;
+        obj->spin.accel.y += v.y;
+        obj->spin.accel.z += v.z;
+        func_8007897C(&v, 0x238E3, obj->spin.pos.x, obj->spin.pos.y);
+        obj->move.accel.x += v.x;
+        obj->move.accel.y += v.y;
+        obj->move.accel.z += v.z;
+        if (isSegmentNear(obj, spot, 0x1000)) {
+            obj->step++;
+        }
+        updateMotion(&obj->move, 0xCC);
+        break;
+    case 3:
+        chaseTail(obj, spot, 0x147);
+        if (isSegmentNear(obj, spot, 0x400)) {
+            func_800733D0(D_8009C064, &obj->move.pos, D_801221F4);
+            obj->isLoose = 0;
+        }
+        updateMotion(&obj->move, 0x333);
+        break;
+    }
+}
+
+void func_80134008(S6Segment *obj) {
+    if (obj->isVisible == 0) {
+        return;
+    }
+    if (obj->prev != NULL) {
+        Vec3 spot;
+
+        func_8007897C(&spot, -0x900, obj->prev->spin.pos.x, obj->prev->spin.pos.y);
+        spot.x += obj->prev->move.pos.x;
+        spot.y += obj->prev->move.pos.y;
+        spot.z += obj->prev->move.pos.z;
+        if (obj->isLoose == 0) {
+            obj->move.accel.x = 0;
+            obj->move.accel.y = 0;
+            obj->move.accel.z = 0;
+            obj->move.speed.x = 0;
+            obj->move.speed.y = 0;
+            obj->move.speed.z = 0;
+            obj->move.pos.x = spot.x;
+            obj->move.pos.y = spot.y;
+            obj->move.pos.z = spot.z;
+            followTurn(obj, obj->prev, 0xCC);
+        } else {
+            moveLoose(obj, &spot);
+        }
+        if (obj->prev->isVisible == 0) {
+            obj->prev = obj->prev->prev;
+            if (obj->isLoose == 0) {
+                obj->isLoose = 1;
+                obj->step = 0;
+            }
+        }
+    }
+    if (obj->next != NULL) {
+        if (obj->next->isLoose == 0) {
+            followTurn(obj, obj->next, 0xCC);
+        }
+        if (obj->next->isVisible == 0) {
+            obj->next = obj->next->next;
+        }
+    }
+    updateSpin(&obj->spin, 0x199);
+}
+#else
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80134008);
+#endif
 
 void func_80134C4C(S6Obj_80134C4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 temp_a1;
