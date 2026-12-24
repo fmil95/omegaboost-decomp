@@ -892,6 +892,11 @@ extern u8 D_80015208[];
 void func_80078A9C();
 void func_8012C6F8();
 void func_8012E230();
-void func_8012F04C();
+void func_8012F04C(S8Tank *obj);
+extern u8 D_80122774[];
+extern u8 D_80122780[];
+extern u8 D_80122798[];
+extern u8 D_801227A4[];
+void func_8005E9D8();
 
 #endif /* S8_H */

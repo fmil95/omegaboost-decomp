@@ -1918,7 +1918,81 @@ void func_8012DB34(S8Tank *obj) {
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012E230);
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012F04C);
+static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        D_8010A100.unk8[port] = time;
+        D_8010A100.active[port] = strength;
+    }
+}
+
+static __inline__ void setTarget(void *pos) {
+    D_800A7DC0.unk8 = pos;
+    D_800A7DC0.unkC = 0;
+}
+
+void func_8012F04C(S8Tank *obj) {
+    Vec3 spot;
+    Vec3 ground;
+    Vec3 *pos;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x96;
+        func_80025BC8(obj, &obj->motion.pos, &obj->spin.pos, D_80122774);
+    case 1:
+        if (--obj->timer < 0) {
+            obj->step++;
+            setTarget(&obj->motion.pos);
+        }
+        break;
+    case 2:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            spot.x = (nextRandom() >> 0x16) - 0x200;
+            spot.y = (nextRandom() >> 0x16) - 0x200;
+            spot.z = (nextRandom() >> 0x16) - 0x200;
+            spot.x += obj->motion.pos.x;
+            spot.y += obj->motion.pos.y;
+            spot.z += obj->motion.pos.z;
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            func_80064F04((s32) obj, &spot, (s32) D_80016174, 0x1A);
+        }
+        obj->spin.accel.x += getTurn(0x80000000, obj->spin.pos.x, 0x51);
+        obj->motion.accel.y -= 0x1C71C;
+        obj->spin.accel.y += 0xCA4587;
+        pos = &obj->motion.pos;
+        if (obj->motion.pos.y < 0xC00) {
+            playSoundB(1, 0xC);
+            func_800547C4(obj, pos, D_80122780);
+            vibrate(1, 0x58, 0xF);
+            ground.x = obj->motion.pos.x;
+            ground.y = obj->motion.pos.y;
+            ground.z = obj->motion.pos.z;
+            ground.y = 0;
+            func_800539C8((s32) obj, &ground, D_80122798, (s32) D_801227A4);
+            obj->timer = 9;
+            obj->step++;
+        }
+        break;
+    case 3:
+        if (--obj->timer < 0) {
+            obj->step++;
+            func_8003B7D8(obj->node);
+            func_8005E9D8(obj, &obj->anims[0], &obj->motion.pos, &obj->spin.pos, 0x3C);
+            func_8005E9D8(obj, &obj->anims[1], &obj->motion.pos, &obj->spin.pos, 0x3C);
+            setTarget(NULL);
+            clearFlag0();
+            clearFlag1();
+            killTask(obj);
+            return;
+        }
+        break;
+    }
+    obj->tilt.accel += getTurn(0, obj->tilt.pos, 0x199);
+    moveTilt(obj, 0x4CC);
+    updateMotion(&obj->motion, 0xCC);
+    spinTank(obj, 0x333);
+}
 
 void func_8012F7A4(S8Obj_8012B754 *arg0) {
     s32 temp_v0;
