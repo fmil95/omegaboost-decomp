@@ -532,7 +532,112 @@ void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 
 
-INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_8012560C);
+//C
+static __inline__ void killTask(void *obj) {
+    TASK(obj)->update = 0;
+}
+
+static __inline__ void stopSound(s16 voice) {
+    if (voice >= 0 && voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+static __inline__ void pushBar(Vec3 *bar, s32 force) {
+    bar->x += force;
+}
+
+static __inline__ void pullBar(Vec3 *bar, s32 strength) {
+    s32 pull = -bar->z;
+
+    pull *= strength;
+    bar->x += pull;
+}
+
+static __inline__ void moveBar(Vec3 *bar, s32 factor) {
+    s32 speed = bar->y + bar->x;
+
+    bar->x = 0;
+    speed -= (speed >> 12) * factor;
+    bar->y = speed;
+    bar->z += speed >> 12;
+}
+
+static __inline__ void limitBar(Vec3 *bar, s32 max) {
+    if (bar->z > max) {
+        bar->z = max;
+        bar->y = 0;
+        bar->x = 0;
+    }
+}
+
+static __inline__ void stopBar(Vec3 *bar) {
+    if (bar->z < 0) {
+        bar->z = 0;
+        bar->y = 0;
+        bar->x = 0;
+    }
+}
+
+static __inline__ void turnPage(Bri1StageInfo *obj) {
+    if (--obj->unk1C <= 0) {
+        obj->unk1C = 3;
+        obj->page++;
+    }
+}
+
+/* the results of a stage: the bars bounce until the text is complete */
+void func_8012560C(Bri1StageInfo *obj) {
+    s32 i;
+
+    switch (obj->state) {
+    case 0:
+        if (--obj->unk18 <= 0) {
+            obj->unk18 = 0x78;
+            obj->state++;
+            obj->unk24 = playSound(1, 6);
+            obj->unk28 = playSound(1, 7);
+        }
+        break;
+    case 1:
+        for (i = 0; i < 9; i++) {
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                pushBar(&obj->bars[i], 0x1638E38);
+            }
+        }
+        for (i = 3; i < 6; i++) {
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                pushBar(&obj->bars[i], 0x10AAAAA);
+            }
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            pushBar(&obj->bars[4], 0x10AAAAA);
+        }
+        for (i = 0; i < 9; i++) {
+            pullBar(&obj->bars[i], 0x28);
+            moveBar(&obj->bars[i], 0x199);
+            limitBar(&obj->bars[i], 0xC8000);
+            stopBar(&obj->bars[i]);
+        }
+        if (--obj->unk18 <= 0) {
+            stopSound(obj->unk24);
+            stopSound(obj->unk28);
+            killTask(obj);
+        }
+        break;
+    }
+    switch (obj->page) {
+    case 0:
+        turnPage(obj);
+        break;
+    case 1:
+        turnPage(obj);
+        break;
+    case 2:
+        turnPage(obj);
+        break;
+    }
+}
 
 static __inline__ void setTextAt(s32 x, s32 y, s32 color) {
     func_8003D2EC(color);
@@ -671,23 +776,23 @@ void func_801259B0(Bri1StageInfo *obj) {
 void func_80126058(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     s32 var_a0;
     s32 var_a1;
-    Bri1Obj_8012560C *temp_v0;
+    Bri1StageInfo *temp_v0;
     Vec3 *temp_v0_2;
 
-    temp_v0 = func_8007A198(arg0, sizeof(Bri1Obj_8012560C), func_8012560C, func_801259B0, 0);
+    temp_v0 = func_8007A198(arg0, sizeof(Bri1StageInfo), func_8012560C, func_801259B0, 0);
     var_a1 = 0;
     var_a0 = 0;
-    temp_v0->unk0 = arg1;
-    temp_v0->unk4 = arg2;
-    temp_v0->unk8 = arg3;
-    temp_v0->unk10 = 0;
-    temp_v0->unk14 = 0;
+    temp_v0->x = arg1;
+    temp_v0->y = arg2;
+    temp_v0->lineX = arg3;
+    temp_v0->state = 0;
+    temp_v0->page = 0;
     temp_v0->unk24 = 0;
     temp_v0->unk28 = 0;
-    temp_v0->unkC = arg4;
+    temp_v0->lineY = arg4;
     temp_v0->unk18 = arg5;
     temp_v0->unk1C = arg5;
-    temp_v0->unk20 = arg6;
+    temp_v0->times = (s32 *) arg6;
     do {
         temp_v0_2 = (void *) (var_a0 + (s32) temp_v0);
         temp_v0_2 = (u8 *) temp_v0_2 + 0x2C;

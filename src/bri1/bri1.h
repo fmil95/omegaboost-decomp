@@ -92,21 +92,6 @@ typedef struct {
 } Bri1Obj_80120F24; /* size 0x34 */
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ u8 pad2C[0x6C];
-} Bri1Obj_8012560C; /* size 0x98 */
-
-typedef struct {
     /* 0x00 */ u8 pad0[8];
     /* 0x08 */ s32 state;
     /* 0x0C */ s32 timer;
@@ -139,7 +124,6 @@ void func_80124CCC(Crosshair *arg0);
 void func_80124E00(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801251A0(void *arg0);
 void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8012560C(void *arg0);
 void func_80126058(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void func_8012612C(Obj18_3 *arg0);
 void func_8012627C(Obj18_3 *arg0);
@@ -285,5 +269,6 @@ extern u8 D_80120678[];
 extern Image D_80120694;
 extern Image D_801206A0;
 void func_801259B0(Bri1StageInfo *obj);
+void func_8012560C(Bri1StageInfo *obj);
 
 #endif /* BRI1_H */
