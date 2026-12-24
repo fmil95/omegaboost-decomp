@@ -1784,7 +1784,79 @@ void func_80127914(S5Raider *obj) {
     obj->phase += 0x55555555;
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80127EAC);
+#define randomBelow(count) ((s32) ((nextRandom() >> 0x10) * (count)) >> 0x10)
+
+static __inline__ void scaleTurn(Vec3 *v, s32 k) {
+    v->x = (v->x >> 12) * k;
+    v->y = (v->y >> 12) * k;
+    v->z = (v->z >> 12) * k;
+}
+
+static __inline__ void turnRaider(S5Raider *obj, Vec3 *to, s32 k) {
+    Vec3 v;
+
+    v.x = to->x - obj->spin.pos.x;
+    v.y = to->y - obj->spin.pos.y;
+    v.z = to->z - obj->spin.pos.z;
+    scaleTurn(&v, k);
+    obj->spin.accel.x += v.x;
+    obj->spin.accel.y += v.y;
+    obj->spin.accel.z += v.z;
+}
+
+static __inline__ s32 randomRoll(void) {
+    return (nextRandom() >> 0x10) * 0xFCD - 0x7E6B74F;
+}
+
+void func_80127EAC(S5Raider *obj) {
+    Vec3 push;
+    Vec3 angle;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        /* fallthrough */
+    case 1:
+        obj->motion.accel.z += 0x38E38;
+        if (D_8009C064->unk3C + obj->distance - 0x1000 < obj->motion.pos.z) {
+            obj->step++;
+            obj->shots = randomBelow(8) + 7;
+            obj->pull = randomBelow(0x29) + 0x28;
+        }
+        break;
+    case 2:
+        if ((D_800A7C34 != 0 ? (nextRandom() >> 0x10) & 0x3F : (nextRandom() >> 0x10) & 0x7F) == 0) {
+            func_8012A7D0(obj, &obj->motion.pos, 0);
+        }
+        obj->target.z = obj->motion.pos.z + 0x8000;
+        func_80078A9C(&angle, &obj->motion.pos, &obj->target);
+        turnRaider(obj, &angle, 0x28);
+        func_8007897C(&push, 0x71C71, angle.x, angle.y);
+        {
+            s32 y;
+
+            obj->motion.accel.x += push.x;
+            y = push.y;
+            obj->motion.accel.y += y;
+        }
+        if (((nextRandom() >> 0x10) & 0x1F) == 0) {
+            obj->target.x = (nextRandom() >> 0x13) - 0x1000;
+            obj->target.y = (nextRandom() >> 0x13) - 0x1000;
+        }
+        obj->motion.accel.z += getPull(D_8009C064->unk3C + obj->distance, obj->motion.pos.z, obj->pull);
+        if (((nextRandom() >> 0x10) & 0x3F) == 0) {
+            obj->spin.accel.z += randomRoll();
+        }
+        break;
+    }
+    updateMotion(&obj->motion, 0xCC);
+    {
+        s32 scroll = D_8009C030->unk4C;
+
+        obj->motion.pos.z += scroll;
+    }
+    updateSpin(&obj->spin, 0x28);
+}
 
 void func_801285A8(S5Obj_80127914 *arg0) {
     Vec3 *pos;

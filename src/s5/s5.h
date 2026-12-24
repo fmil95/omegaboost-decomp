@@ -657,7 +657,6 @@ typedef struct {
     /* 0xE0 */ s32 phase;
 } S5Raider;
 void func_80127914(S5Raider *obj);
-void func_80127EAC();
 extern u8 D_80015208[];
 typedef struct {
     /* 0x00 */ u8 pad0[0x10];
@@ -944,5 +943,6 @@ typedef struct {
 } S5WallDef; /* size 0x10 */
 extern S5WallDef D_80120B64[];
 void func_80123198(void *arg0, s32 id, s32 z, u32 angle);
+void func_80127EAC(S5Raider *obj);
 
 #endif /* S5_H */
