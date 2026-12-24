@@ -625,7 +625,6 @@ extern u8 D_80138808[];
 extern u8 D_80138C40[];
 extern CardRequest D_80138E98;
 extern void *D_80138EA8;
-extern s32 D_801391B4;
 extern s32 D_801391B8;
 extern s32 D_801391BC;
 extern s32 D_801391C0;
@@ -824,7 +823,6 @@ s32 func_801360D8(void);
 void func_80136334(void);
 void func_8013647C(void);
 void func_80136690(void);
-void func_801368A0(void);
 void func_80136B5C(void);
 void func_80136CC0(void);
 s32 func_80136DBC(void);
@@ -1184,5 +1182,30 @@ extern s32 D_80121184[];
 extern s32 D_801211A4[];
 extern Image D_80121148[];
 void func_8012F974(s32 id);
+/* grid of small pictures, lit up one after the other */
+typedef struct {
+    /* 0x00 */ s32 x;
+    /* 0x04 */ s32 y;
+    /* 0x08 */ s32 width;
+    /* 0x0C */ s32 height;
+    /* 0x10 */ s32 columns;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ void *image;
+    /* 0x1C */ s32 *colors;
+} TitleGrid; /* size 0x20 */
+typedef struct {
+    /* 0x00 */ TitleGrid grids[3];
+    /* 0x60 */ s32 lit;
+} TitleGridSet; /* size 0x64 */
+extern TitleGridSet D_801386E0[2];
+extern s32 D_801387A8;
+extern s32 D_801391B4;
+extern Image D_80122068;
+extern u8 D_80122074[];
+extern u8 *D_800972C8[];
+extern u8 *D_800972E4[];
+extern u8 *D_80097300[];
+void func_801368A0(void);
+void func_801368A0(void);
 
 #endif /* TITLE_H */

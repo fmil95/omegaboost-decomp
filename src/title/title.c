@@ -5033,7 +5033,61 @@ void func_80136690(void) {
     cursor->row = 0;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 4 instructions are in another order or use other registers */
+static __inline__ void drawCell(TitleGridSet *set, TitleGrid *grid, s32 cell) {
+    s32 x = cell % grid->columns * grid->width + grid->x;
+    s32 y = cell / grid->columns * grid->height + grid->y;
+
+    if (cell < set->lit) {
+        func_80036F18(grid->image, (y << 0x10) | (x & 0xFFFF), 1, grid->colors[0]);
+    } else {
+        func_80036F18(grid->image, (y << 0x10) | (x & 0xFFFF), 1, grid->colors[1]);
+    }
+}
+
+void func_801368A0(void) {
+    Image image = D_80122068;
+    s32 i, j, k;
+    s32 lit, previous;
+
+    func_8003D2EC(0x808080);
+    func_8003D194(0x78, 0x1A);
+    if (D_801391B4 != 0) {
+        func_8003CAE0(D_80122074, D_800972C8[D_800A7DB4]);
+    } else {
+        func_8003CAE0(D_80122074, D_800972E4[D_800A7DB4]);
+    }
+    func_8003D194(0xE8, 0x1A);
+    if (D_801391B4 != 0) {
+        func_8003CAE0(D_80122074, D_800972E4[D_800A7DB4]);
+    } else {
+        func_8003CAE0(D_80122074, D_80097300[D_800A7DB4]);
+    }
+    func_80036F18(&image, 0x1A00D0, 1, 0x64808080);
+    func_8012F7B0(0x78, 0x12, 0xB4, 0x2073);
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 18; j++) {
+            for (k = 0; k < 3; k++) {
+                drawCell(&D_801386E0[i], &D_801386E0[i].grids[k], j);
+            }
+        }
+    }
+    if ((D_801387A8++ & 3) == 0) {
+        lit = D_801386E0[0].lit;
+        D_801386E0[1].lit = lit;
+        previous = lit;
+        lit++;
+        D_801386E0[0].lit = lit;
+        if (previous >= 18) {
+            D_801386E0[1].lit = 0;
+            D_801386E0[0].lit = 0;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/title/nonmatchings/title", func_801368A0);
+#endif
 
 static __inline__ void drawSprite(void *def, s16 x, s16 y, s32 arg3, s32 color) {
     func_80036F18(def, (y << 0x10) | (x & 0xFFFF), arg3, color);
