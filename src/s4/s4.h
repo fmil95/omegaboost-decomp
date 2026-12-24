@@ -589,7 +589,17 @@ typedef struct {
 extern S4TrailDef D_80120948;
 void func_8012476C(void *arg0, Vec3 *pos, Vec3 *dir);
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
+    /* 0x0 */ u8 pad0[0x8];
+    /* 0x8 */ u16 vertexCount;
+} S4AnimDef;
+typedef struct {
+    /* 0x0 */ S4AnimDef *def;
+    /* 0x4 */ u32 start;
+    /* 0x8 */ u32 frame;
+    /* 0xC */ u32 end;
+} S4Anim;
+typedef struct {
+    /* 0x00 */ S4Anim anim;
     /* 0x10 */ Motion motion;
     /* 0x34 */ Motion spin;
     /* 0x58 */ u8 pad58[0x9C];
@@ -615,7 +625,6 @@ typedef struct {
 extern u8 D_80120DD8[];
 void func_8012D524(S4Obj_8012D524 *arg0);
 void func_8012E654();
-void func_8012EF18();
 void func_8012F818();
 typedef struct {
     /* 0x00 */ Motion motion;
@@ -850,5 +859,6 @@ extern BurstUv D_801214E0[];
 void func_80130204(void *arg0);
 void func_8012C40C(S4Worm *obj);
 void func_8012DA5C(S4Diver *obj);
+void func_8012EF18(S4Diver *obj);
 
 #endif /* S4_H */

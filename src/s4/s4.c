@@ -2321,7 +2321,102 @@ void func_8012E1B0(S4Diver *obj) {
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012E654);
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012EF18);
+/* stops the fall at the surface */
+/* advances the animation and starts it over at the end */
+static __inline__ void loopAnim(S4Anim *anim) {
+    s32 size = anim->def->vertexCount * 12;
+
+    anim->frame += size;
+    if (anim->frame >= anim->end) {
+        anim->frame = anim->start;
+    }
+}
+
+void func_8012EF18(S4Diver *obj) {
+    Vec3 push;
+    Vec3 splash;
+    Vec3 dive;
+    Vec3 spray;
+    s32 angle;
+    s32 i;
+
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        func_80067358(obj, D_8009C03C + 0x2EF0, 0x26);
+        /* fallthrough */
+    case 1:
+        loopAnim(&obj->anim);
+        loopAnim(&obj->anim);
+        angle = func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+        if (D_800A7C34 != 0) {
+            obj->spin.accel.y += getTurn(angle, obj->spin.pos.y, 0x10);
+        } else {
+            obj->spin.accel.y += getTurn(angle, obj->spin.pos.y, 4);
+        }
+        if (D_800A7C34 != 0) {
+            func_8007897C(&push, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
+        } else {
+            func_8007897C(&push, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+        }
+        obj->motion.accel.x += push.x;
+        obj->motion.accel.y += push.y;
+        obj->motion.accel.z += push.z;
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            splash.x = obj->motion.pos.x;
+            splash.y = obj->motion.pos.y;
+            splash.z = obj->motion.pos.z;
+            splash.y = 0;
+            for (i = 3; i >= 0; i--) {
+                func_80131510(obj, &splash);
+            }
+        }
+        if (--obj->timer < 0) {
+            obj->step++;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0xF;
+        }
+        break;
+    case 2:
+        loopAnim(&obj->anim);
+        turnToPlayer(obj, D_8009C064, 0x28);
+        pushDiver(obj, dive, 0x1C71C);
+        if (((nextRandom() >> 0x10) & 7) == 0) {
+            spray.x = obj->motion.pos.x;
+            spray.y = obj->motion.pos.y;
+            spray.z = obj->motion.pos.z;
+            spray.y = 0;
+            for (i = 3; i >= 0; i--) {
+                func_80131510(obj, &spray);
+            }
+        }
+        if (--obj->timer < 0) {
+            obj->step--;
+            obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0x1E;
+        }
+        break;
+    }
+    if (((nextRandom() >> 0x10) & 7) == 0) {
+        playSoundAt(&obj->motion.pos, 0, 4);
+    }
+    obj->motion.accel.y += -0x38E38;
+    updateMotion(&obj->motion, 0x199);
+    if (obj->motion.pos.y < 0) {
+        if (obj->motion.speed.y < 0) {
+            obj->motion.pos.y -= obj->motion.speed.y >> 12;
+            obj->motion.speed.y = 0;
+        }
+        obj->motion.pos.y = 0;
+    }
+    updateSpin(&obj->spin, 0x199);
+    if (--obj->life < 0) {
+        obj->mode = 4;
+        obj->step = 0;
+    }
+    if (isDiverNear(obj, D_8009C064, 0x1000)) {
+        obj->mode = 2;
+        obj->step = 0;
+    }
+}
 
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012F818);
 
