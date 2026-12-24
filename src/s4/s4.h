@@ -409,13 +409,17 @@ typedef struct {
 } S4Obj_80128DA0; /* size 0x72C */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x1C];
+    /* 0x00 */ u8 pad0[0x4];
+    /* 0x04 */ Vec3 speed;
+    /* 0x10 */ u8 pad10[0xC];
     /* 0x1C */ Vec3 pos;
     /* 0x28 */ u8 pad28[0x4];
     /* 0x2C */ s32 unk2C;
-    /* 0x30 */ u8 pad30[0x8];
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ u8 pad34[0x4];
     /* 0x38 */ s32 unk38;
-    /* 0x3C */ u8 pad3C[0x8];
+    /* 0x3C */ u8 pad3C[0x4];
+    /* 0x40 */ s32 unk40;
     /* 0x44 */ s32 unk44;
     /* 0x48 */ u8 pad48[0x4];
     /* 0x4C */ s32 unk4C;
@@ -428,14 +432,20 @@ typedef struct {
     /* 0xA30 */ u8 padA30[0x3C];
     /* 0xA6C */ s32 unkA6C;
     /* 0xA70 */ s32 unkA70;
-    /* 0xA74 */ u8 padA74[0x8C];
+    /* 0xA74 */ u8 padA74[0x1C];
+    /* 0xA90 */ Vec3 unkA90;
+    /* 0xA9C */ u8 padA9C[0x64];
     /* 0xB00 */ s32 unkB00;
     /* 0xB04 */ u8 padB04[0x28];
     /* 0xB2C */ s32 unkB2C;
     /* 0xB30 */ s32 unkB30;
-    /* 0xB34 */ u8 padB34[0x8C];
+    /* 0xB34 */ u8 padB34[0x1C];
+    /* 0xB50 */ Vec3 unkB50;
+    /* 0xB5C */ u8 padB5C[0x64];
     /* 0xBC0 */ s32 unkBC0;
-    /* 0xBC4 */ u8 padBC4[0x78];
+    /* 0xBC4 */ u8 padBC4[0x38];
+    /* 0xBFC */ s32 unkBFC;
+    /* 0xC00 */ u8 padC00[0x3C];
     /* 0xC3C */ s32 unkC3C;
     /* 0xC40 */ u8 padC40[0x9C];
     /* 0xCDC */ s32 unkCDC;
@@ -459,7 +469,9 @@ typedef struct {
     /* 0x1028 */ s32 unk1028;
     /* 0x102C */ s32 unk102C;
     /* 0x1030 */ s32 unk1030;
-    /* 0x1034 */ u8 pad1034[0xC];
+    /* 0x1034 */ s16 voice;
+    /* 0x1036 */ s16 voiceTime;
+    /* 0x1038 */ u8 pad1038[0x8];
     /* 0x1040 */ s32 unk1040;
     /* 0x1044 */ u8 pad1044[0x14];
     /* 0x1058 */ s32 unk1058;
@@ -469,7 +481,8 @@ typedef struct {
     /* 0x1068 */ s32 unk1068;
     /* 0x106C */ s32 unk106C;
     /* 0x1070 */ s32 unk1070;
-} S4Obj_80123CBC; /* size 0x1074? */
+    /* 0x1074 */ s32 unk1074;
+} S4Obj_80123CBC; /* size 0x1078? */
 
 typedef struct {
     Vec3 accel;
@@ -835,5 +848,6 @@ void func_801280AC(S4Grabber *obj);
 extern u8 D_80120C18[];
 void func_80127AE0(S4Grabber *obj);
 void func_801350DC(S4Obj_80123CBC *obj);
+void func_8013543C(S4Obj_80123CBC *obj);
 
 #endif /* S4_H */

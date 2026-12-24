@@ -2315,13 +2315,162 @@ void func_801350DC(S4Obj_80123CBC *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8013543C);
-
-//C
 static __inline__ s32 getPlayerAngle(S4Obj_80123CBC *obj) {
     return func_8007A858(D_8009C064->unk34 - obj->pos.x, D_8009C064->unk3C - obj->pos.z);
 }
 
+static __inline__ void stopVoice(s16 voice) {
+    if ((u16) voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+static __inline__ void startVoice(s16 *voice, Vec3 *pos, s32 sound, s16 variant) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    voice[0] = playSoundDir(sound, variant, dir & 0xFFFF, dir >> 0x10);
+    if (voice[0] >= 0) {
+        voice[1] = 0;
+    }
+}
+
+void func_8013543C(S4Obj_80123CBC *obj) {
+    Vec3 drift;
+    Vec3 push;
+    Vec3 shot;
+    Vec3 aim;
+    s32 diff;
+    s32 speed;
+
+    switch (obj->unk1064) {
+    case 0:
+        obj->unk1068 = 0xB4;
+        obj->unk1064 = 1;
+        obj->unkCDC = 1;
+        obj->unkC3C = 0;
+        obj->unkDE4 = 0;
+        obj->unk102C = 0;
+        obj->unk1030 = 0;
+        obj->unk1028 = 0;
+        obj->unk1060 = 2;
+        obj->unk1058 = ((s32) ((nextRandom() >> 0x10) * 0x4B) >> 14) + 0x2EE;
+        obj->unkA2C = 0;
+    case 1:
+        if (obj->unk1068 == 0x96 && isPlayerNear(obj, D_8009C064, 0x18000)) {
+            obj->unk1074 = playSound(2, 0);
+        }
+        if (--obj->unk1068 < 0) {
+            obj->unk1068 = 0x3C;
+            obj->unkFB8 = 1;
+            obj->unkB00 = 1;
+            obj->unkBC0 = 1;
+            obj->unk102C = 1;
+            obj->unk1028 = 1;
+            obj->unk1064++;
+            obj->unk106C = 0;
+            obj->unk1070 = 0;
+            stopVoice(obj->unk1074);
+            if (obj->voice >= 0) {
+                stopVoice(obj->voice);
+                obj->voice = -1;
+            }
+            startVoice(&obj->voice, &obj->pos, 2, 2);
+        }
+        break;
+    case 2:
+        func_8007897C(&drift, 0xD5555, obj->unk40, obj->unk44);
+        obj->speed.x += drift.x;
+        obj->speed.y += drift.y;
+        obj->speed.z += drift.z;
+        if (((nextRandom() >> 0x10) & 0xF) == 0) {
+            Vec3 *pos = &obj->pos;
+
+            func_80123178(obj, pos, getPlayerAngle(obj));
+        }
+        if (--obj->unk1068 < 0) {
+            obj->unk1064++;
+            obj->unk1068 = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 15) + 0x3C;
+        }
+        break;
+    case 3:
+        obj->unk2C += getTurn(getPlayerAngle(obj), obj->unk44, 0x10);
+        obj->unk30 += obj->unk2C;
+        obj->unkBFC += obj->unk2C * 4;
+        func_8007897C(&push, 0x1C71C, obj->unk40, obj->unk44);
+        obj->speed.x += push.x;
+        obj->speed.y += push.y;
+        obj->speed.z += push.z;
+        if (--obj->unk1068 < 0) {
+            obj->unk1064--;
+            obj->unk1068 = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 15) + 0x5A;
+        }
+        break;
+    }
+    speed = 0x2468AC;
+    obj->unkA6C += speed;
+    obj->unkB2C += speed;
+    if (isPlayerNear(obj, D_8009C064, 0x10000) && obj->unk1064 >= 2) {
+        if (obj->unk1070 > 0) {
+            if (--obj->unk106C < 0) {
+                func_80078A9C(&aim, &obj->pos, &D_8009C064->unk34);
+                if (aim.y - obj->unk44 < 0) {
+                    func_80078A9C(&aim, &obj->unkB50, &D_8009C064->unk34);
+                    diff = aim.y - obj->unk44;
+                    if (diff < -0x55555555) {
+                        aim.y = obj->unk44 - 0x55555555;
+                    } else if (diff > 0) {
+                        aim.y = obj->unk44;
+                        obj->unk2C += 0x143A27;
+                    }
+                    aim.x = 0x71C71C7;
+                    if (D_800A7C34 != 0) {
+                        func_8007897C(&shot, 0x555555, aim.x, aim.y);
+                    } else {
+                        func_8007897C(&shot, 0x444444, aim.x, aim.y);
+                    }
+                    func_8013A60C(obj, &obj->unkB50, &shot);
+                } else {
+                    func_80078A9C(&aim, &obj->unkA90, &D_8009C064->unk34);
+                    if (aim.y - obj->unk44 < 0) {
+                        aim.y = obj->unk44;
+                        obj->unk2C -= 0x143A27;
+                    } else if (aim.y - obj->unk44 > 0x55555555) {
+                        aim.y = obj->unk44 + 0x55555555;
+                    }
+                    aim.x = 0x15555555;
+                    if (D_800A7C34 != 0) {
+                        func_8007897C(&shot, 0x555555, aim.x, aim.y);
+                    } else {
+                        func_8007897C(&shot, 0x444444, aim.x, aim.y);
+                    }
+                    func_8013A60C(obj, &obj->unkA90, &shot);
+                }
+                playSoundAtB(&obj->pos, 2, 0);
+                obj->unk106C = 3;
+            }
+            if (--obj->unk1070 <= 0) {
+                obj->unk1070 = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 16) - 0x1E;
+            }
+        } else {
+            if (++obj->unk1070 > 0) {
+                obj->unk1070 = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 15) + 0x1E;
+            }
+        }
+    }
+    obj->unkD3C += getTurn(obj->unk44, obj->unkD54, 0x28);
+    if (--obj->unk1058 < 0 && isPlayerNear(obj, D_8009C064, 0x6000)) {
+        obj->unk105C = 1;
+        obj->unk1064 = 0;
+        if (obj->voice >= 0) {
+            stopVoice(obj->voice);
+            obj->voice = -1;
+        }
+        startVoice(&obj->voice, &obj->pos, 2, 1);
+    }
+}
+
+//C
 void func_80135E04(S4Obj_80123CBC *obj) {
     switch (obj->unk1064) {
     case 0:
