@@ -2473,7 +2473,54 @@ void func_8012E718(TitleQuestion *obj) {
     }
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_8012E9BC);
+static __inline__ s32 getOptionColor(OptionsMenu *obj, s32 row) {
+    if (row == obj->row) {
+        return 0xFFFFFF;
+    }
+    return 0x5CFF;
+}
+
+static __inline__ void drawOptionName(OptionImage *name, s32 xy, s32 color) {
+    func_80036F18(name, xy, 1, color | 0x66000000);
+}
+
+/* frame of a row of the options menu and the two lines below it */
+static __inline__ void drawOptionFrame(s32 y) {
+    func_80036F18(&D_80120F40[1], ((y - 5) << 0x10) | 0x30, 1, 0x64808080);
+    func_80036F18(&D_80120F40[2], ((y - 5) << 0x10) | 0xA0, 1, 0x64808080);
+    func_8012F7B0(0x14, y + 3, 0x118, 0x2878);
+    func_8012F7B0(0x14, y + 4, 0x118, 0x2878);
+}
+
+void func_8012E9BC(OptionsMenu *obj) {
+    s32 row = 0;
+
+    drawOptionName(&D_80120F40[3], 0x210049, getOptionColor(obj, row));
+    drawOptionFrame(0x21);
+    row++;
+    drawOptionName(&D_80120F40[8], 0x370049, getOptionColor(obj, row));
+    drawOptionFrame(0x37);
+    row++;
+    drawOptionName(&D_80120F40[9], 0x4D0049, getOptionColor(obj, row));
+    drawOptionFrame(0x4D);
+    row++;
+    drawOptionName(&D_80120F40[7], 0x630049, getOptionColor(obj, row));
+    drawOptionFrame(0x63);
+    row++;
+    drawOptionName(&D_80120F40[4], 0x790049, getOptionColor(obj, row));
+    drawOptionFrame(0x79);
+    row++;
+    drawOptionName(&D_80120F40[6], 0x8F0049, getOptionColor(obj, row));
+    drawOptionFrame(0x8F);
+    row++;
+    drawOptionName(&D_80120F40[5], 0xA50049, getOptionColor(obj, row));
+    drawOptionFrame(0xA5);
+    func_8012F7B0(0x14, 0xBC, 0x118, 0x2878);
+    func_8012F974(5);
+    func_8012F974(6);
+    func_8012F6B0(3);
+    func_8012F340();
+}
 
 RODATA("asm/title/data", rodata_F40);
 

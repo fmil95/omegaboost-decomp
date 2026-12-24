@@ -684,7 +684,6 @@ void func_80129D04(TitleBody_80129D04 *arg0);
 void func_8012B170();
 void func_8012D2F0(s32 arg0, s32 arg1, void *arg2);
 void func_8012E61C(TitleObj_8012E61C *arg0);
-void func_8012E9BC();
 void func_8012EE4C(TitleObj_8012E61C *arg0);
 void func_8012EF88(void);
 void func_8012EFB4(void);
@@ -1159,5 +1158,14 @@ typedef struct {
 } TitleCardCheck;
 void func_8012D640(TitleCardCheck *check);
 void func_80076BBC();
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ s32 row; /* the selected one */
+} OptionsMenu;
+typedef struct {
+    /* 0x0 */ s32 image[3];
+} OptionImage;
+extern OptionImage D_80120F40[]; /* 1 and 2: the frame of a row, from 3 on: the names of the rows */
+void func_8012E9BC(OptionsMenu *obj);
 
 #endif /* TITLE_H */
