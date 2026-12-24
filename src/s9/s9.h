@@ -757,5 +757,6 @@ extern CVECTOR D_801243F4;
 void func_8013597C(S9SlotMark *obj);
 void func_80134C40(S9SlotMark *obj);
 void func_8004CE7C();
+void func_80129948(S9Pod *obj);
 
 #endif /* S9_H */
