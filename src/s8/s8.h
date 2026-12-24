@@ -241,49 +241,6 @@ typedef struct {
     /* 0x18 */ s32 unk18;
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ u32 unk3C;
-    /* 0x40 */ u32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s8 unk54;
-    /* 0x55 */ s8 unk55;
-    /* 0x56 */ s8 unk56;
-    /* 0x57 */ s8 unk57;
-    /* 0x58 */ s16 unk58;
-    /* 0x5A */ s16 unk5A;
-    /* 0x5C */ s32 unk5C;
-    /* 0x60 */ s32 unk60;
-    /* 0x64 */ void *unk64;
-    /* 0x68 */ s32 unk68;
-    /* 0x6C */ s32 unk6C;
-    /* 0x70 */ s32 unk70;
-    /* 0x74 */ s32 unk74;
-    /* 0x78 */ s32 unk78;
-    /* 0x7C */ s32 unk7C;
-    /* 0x80 */ s32 unk80;
-    /* 0x84 */ s32 unk84;
-    /* 0x88 */ s32 unk88;
-    /* 0x8C */ s32 unk8C;
-} S8Obj_80123EA0; /* size 0x90 */
-
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
     /* 0x24 */ u8 pad24[0x18];
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 unk40;
@@ -555,8 +512,16 @@ void func_80123188(void *arg0);
 void func_80123258(S8Obj_80123258 *arg0);
 extern void func_801233C4();
 void func_80123D54(void *arg0, Vec3 *arg1, Vec3 *arg2);
-extern void func_80123EA0();
-void func_801243F8(S8Obj_80123EA0 *arg0);
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ s32 roll;
+    /* 0x4C */ s32 life;
+    /* 0x50 */ s32 age;
+    /* 0x54 */ Glow glow;
+    /* 0x70 */ Matrix matrix;
+} S8Blade; /* size 0x90 */
+void func_801243F8(S8Blade *arg0);
 void func_80124560(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80124670(Obj4C *arg0);
 void func_801247F8(s32 arg0);
@@ -895,5 +860,10 @@ void func_8012A3D8(S8Core *obj);
 extern u8 D_80120D3C[];
 extern u8 D_80120D44[];
 extern u8 D_80016174[];
+void func_80123EA0(S8Blade *obj);
+extern u8 D_801208C8[];
+extern u8 D_801208E0[];
+extern u8 D_801208F8[];
+extern u8 D_80120904[];
 
 #endif /* S8_H */
