@@ -3476,11 +3476,264 @@ void func_801307FC(void) {
     }
 }
 
-INCLUDE_ASM("asm/title/nonmatchings/title", func_80130964);
-
 static __inline__ s32 padWord(PadState *pad) {
     return (pad->buttons[0] << 8) | pad->buttons[1];
 }
+
+void func_80130964(void) {
+    CardRequest *request;
+
+    switch (D_80139348) {
+    case 0:
+        D_801392D0.isWatched = 0;
+        switch (func_80134D00()) {
+        case -1:
+            D_80138E98.port = func_80134DA0();
+            request = &D_80138E98;
+            if (func_80134930() == 1) {
+                request->unk31C = func_80136DBC();
+            }
+            D_80139348 = 5;
+            D_8013817C = 1;
+            break;
+        case -2:
+            D_80139348 = 0x13;
+            break;
+        }
+        break;
+    case 2:
+        D_801392D0.isWatched = 1;
+        switch (func_80134FD4()) {
+        case -1:
+            if (D_801391B4 != 0) {
+                func_801350C0();
+                D_80139348 = 3;
+            } else {
+                D_80139348 = 4;
+            }
+            break;
+        case -2:
+            D_80139348 = 0;
+            break;
+        }
+        break;
+    case 3:
+        D_801392D0.isWatched = 1;
+        switch (func_801350E0()) {
+        case -1:
+            func_80134E80();
+            if (func_80137238() != 0) {
+                func_80137564();
+            } else {
+                func_80137554();
+            }
+            D_80139348 = 4;
+            break;
+        case -2:
+            D_80139348 = 2;
+            break;
+        }
+        break;
+    case 4:
+        D_801392D0.isWatched = 1;
+        switch (func_80134E40()) {
+        case -1:
+            if (D_801391B4 != 0) {
+                if (func_80134E88() != 0) {
+                    D_80139348 = 9;
+                } else {
+                    D_80139348 = 3;
+                }
+            } else if (func_80134E88() != 0) {
+                D_80139348 = 9;
+            } else {
+                D_80139348 = 2;
+            }
+            break;
+        case -2:
+            if (D_801391B4 != 0) {
+                D_80139348 = 3;
+            } else {
+                D_80139348 = 2;
+            }
+            break;
+        }
+        break;
+    case 6:
+        switch (func_801351A0()) {
+        case -1:
+            if (func_80135160() != 0) {
+                D_80139348 = 7;
+            } else {
+                D_80139348 = 0;
+            }
+            break;
+        case -2:
+            D_80139348 = 0;
+            break;
+        }
+        break;
+    case 5:
+    case 11:
+        D_801392D0.isWatched = 1;
+        if (D_8013817C != 0) {
+            func_80130420();
+            func_80134F94();
+            D_8013817C = 0;
+            break;
+        }
+        if (D_801392D0.hasNoCard) {
+            break;
+        }
+        request = &D_80138E98;
+        if (request->unk31C != 0) {
+            if (func_80134930() == 0) {
+                if (request->count <= 0) {
+                    if (func_80135080() != 0) {
+                        request->maxCount = 1;
+                        if (func_80135060() != 0) {
+                            D_80139348 = 2;
+                            D_8013817C = 1;
+                        }
+                    } else {
+                        D_80139348 = 0xD;
+                        D_8013817C = 1;
+                    }
+                } else {
+                    if (func_80135080() != 0) {
+                        request->maxCount = request->count + 1;
+                    } else {
+                        request->maxCount = request->count;
+                    }
+                    if (func_80135060() != 0) {
+                        D_80139348 = 2;
+                        D_8013817C = 1;
+                    }
+                }
+            } else if (request->count <= 0) {
+                if (func_80135080() != 0) {
+                    D_80139348 = 7;
+                    D_8013817C = 1;
+                } else {
+                    D_80139348 = 0xD;
+                    D_8013817C = 1;
+                }
+            } else if (func_801351C0() != 0) {
+                D_80139348 = 6;
+                D_8013817C = 1;
+            }
+        } else if (request->count <= 0) {
+            D_80139348 = 0xE;
+            D_8013817C = 1;
+        } else {
+            request->maxCount = request->count;
+            if (func_80134930() == 0) {
+                if (func_80135060() != 0) {
+                    D_80139348 = 2;
+                    D_8013817C = 1;
+                }
+            } else if (func_801351C0() != 0) {
+                D_80139348 = 6;
+                D_8013817C = 1;
+            }
+        }
+        break;
+    case 7:
+        D_80139348 = 8;
+        func_80135034();
+        /* fallthrough */
+    case 8:
+        D_801392D0.isWatched = 1;
+        switch (func_80134B14()) {
+        case 1:
+            D_80139348 = 0xF;
+            break;
+        case 2:
+            D_80139348 = 0;
+            break;
+        case 0:
+            break;
+        }
+        break;
+    case 9:
+        D_80139348 = 0xA;
+        func_801372A0();
+        /* fallthrough */
+    case 10:
+        D_801392D0.isWatched = 1;
+        switch (func_80135014()) {
+        case 1:
+            D_80139348 = 0x10;
+            break;
+        case 2:
+            D_80139348 = 0;
+            break;
+        case 0:
+            break;
+        }
+        break;
+    case 12:
+        if (D_80138184 == 0) {
+            D_80138184 = 1;
+            break;
+        }
+        D_80138184 = 0;
+        if (func_80130510() == 0) {
+            func_80130420();
+            if (func_80134930() == 0) {
+                D_80139348 = 0xB;
+            } else {
+                func_80135140();
+                D_80139348 = 7;
+            }
+        }
+        break;
+    case 13:
+    case 14:
+        D_801392D0.isWatched = 1;
+        if (padWord(&D_8009C590) != 0 && padWord(&D_8009C5A0) == 0) {
+            playSound(0, 1);
+            D_80139348 = 0;
+        }
+        break;
+    case 15:
+    case 16:
+        if (padWord(&D_8009C590) != 0 && padWord(&D_8009C5A0) == 0) {
+            playSound(0, 1);
+            D_80139348 = 0x13;
+        }
+        break;
+    case 17:
+        D_80138180 = 0;
+        D_80139348 = 0x12;
+        break;
+    case 18:
+        if (D_80138180 == 0) {
+            func_80130420();
+            D_80138180 = 1;
+            func_801350B4();
+            break;
+        }
+        switch (func_80134960()) {
+        case 0:
+            break;
+        case 1:
+        case 2:
+            D_80138180 = 0;
+            D_80139348 = 0x13;
+            break;
+        }
+        break;
+    case 19:
+        break;
+    default:
+        printf((s32) D_80121480, D_80139348);
+        exit(-1);
+        break;
+    }
+}
+
+RODATA("asm/title/data", rodata_154C);
 
 void func_80131010(void) {
     CardMenu *menu = &D_801392D0;
@@ -4183,8 +4436,6 @@ void func_801335B4(SaveHeader *header, s32 blocks) {
     header->frames[1] = D_80138274;
     header->frames[2] = D_801382F4;
 }
-
-RODATA("asm/title/data", rodata_14FC);
 
 /* header of a replay file, its icon depends on the language */
 void func_8013387C(SaveHeader *header, s32 blocks) {
