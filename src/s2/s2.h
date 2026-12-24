@@ -254,7 +254,6 @@ void func_8012CA3C(ObjE4 *arg0);
 s32 func_8012CE1C();
 void func_8012E118(void *arg0, void *arg1, void *arg2);
 void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2);
-void func_80130D00(s32 arg0, s32 arg1, s32 arg2);
 void func_801315F4(void *arg0, Vec3 *arg1, S2Obj_801315F4 *arg2);
 void func_80131734(void *arg0, Vec3 *arg1, s32 arg2);
 void func_801318BC(Obj4C *arg0);
@@ -499,5 +498,36 @@ void func_8012A380(S2Tank *obj);
 void func_8012B1A0(S2Tank *obj);
 extern u8 D_80122C5C[];
 extern u8 D_80122C68[];
+/* scratchpad of the ring renderer */
+typedef struct {
+    /* 0x00 */ Vec3 center;
+    /* 0x0C */ s32 inner;
+    /* 0x10 */ s32 outer;
+    /* 0x14 */ s32 distance;
+    /* 0x18 */ s32 innerColor;
+    /* 0x1C */ s32 outerColor;
+    /* 0x20 */ DVECTOR nextInner;
+    /* 0x24 */ DVECTOR nextOuter;
+    /* 0x28 */ DVECTOR lastInner;
+    /* 0x2C */ DVECTOR lastOuter;
+    /* 0x30 */ s32 innerZ;
+    /* 0x34 */ s32 outerZ;
+    /* 0x38 */ s32 innerRadius;
+    /* 0x3C */ s32 outerRadius;
+    /* 0x40 */ s32 angle;
+    /* 0x44 */ DVECTOR corners[4];
+    /* 0x54 */ u16 width;
+    /* 0x56 */ u16 height;
+} RingScratch;
+
+#define RING_SCRATCH ((RingScratch *) 0x1F800000)
+#define RING_X (((Vec3 *) 0x1F800000)->x)
+#define RING_INNER (((Vec3 *) 0x1F80000C)->x)
+#define RING_OUTER (((Vec3 *) 0x1F800010)->x)
+#define RING_DISTANCE (((Vec3 *) 0x1F800014)->x)
+#define RING_Y (((Vec3 *) 0x1F800004)->x)
+#define RING_Z (((Vec3 *) 0x1F800008)->x)
+void func_80130D00(Vec3 *center, s32 inner, s32 outer);
+s32 func_8007A938();
 
 #endif /* S2_H */
