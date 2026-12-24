@@ -695,29 +695,32 @@ typedef struct {
 void func_801238C8(S5Beam *obj);
 extern u8 D_80120C2C[];
 extern u8 D_80121058[];
+/* the gun that turns on top of a pod */
 typedef struct {
-    /* 0x00 */ Motion motion;
-    /* 0x24 */ Vec3 spinAccel;
-    /* 0x30 */ Vec3 spinSpeed;
-    /* 0x3C */ Vec3 center;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
-    /* 0x5C */ Glow glow;
-    /* 0x78 */ Lock lock;
+    /* 0x00 */ Vec3 spinAccel;
+    /* 0x0C */ Vec3 spinSpeed;
+    /* 0x18 */ Vec3 center;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ SVec4 pos;
+    /* 0x38 */ Glow glow;
+    /* 0x54 */ Lock lock;
+    /* 0x94 */ s32 unk94;
+    /* 0x98 */ s32 unk98;
+    /* 0x9C */ s32 flare;
+    /* 0xA0 */ s32 health;
+    /* 0xA4 */ s32 unkA4;
+    /* 0xA8 */ s32 unkA8;
+    /* 0xAC */ s32 unkAC;
+    /* 0xB0 */ s32 unkB0;
+    /* 0xB4 */ s32 unkB4;
     /* 0xB8 */ s32 unkB8;
     /* 0xBC */ s32 unkBC;
-    /* 0xC0 */ s32 unkC0;
-    /* 0xC4 */ s32 health;
-    /* 0xC8 */ s32 unkC8;
-    /* 0xCC */ s32 unkCC;
-    /* 0xD0 */ s32 unkD0;
-    /* 0xD4 */ s32 unkD4;
-    /* 0xD8 */ s32 unkD8;
-    /* 0xDC */ s32 unkDC;
-    /* 0xE0 */ s32 unkE0;
+} S5PodGun; /* size 0xC0 */
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ S5PodGun gun;
 } S5Pod;
 
 typedef struct {
@@ -752,7 +755,6 @@ typedef struct {
 } S5Hive;
 void func_8012C088(void *arg0);
 void func_8012C3E4();
-void func_80131160();
 extern S5Hive *D_80132984;
 /* rocket at the back of the gate */
 typedef struct {
@@ -805,5 +807,9 @@ typedef struct {
 } S5Gate;
 void func_801262B0(S5Gate *obj);
 void func_80126E98(S5Gate *obj);
+extern SVec4 D_80121538[];
+extern SVec4 D_80121614;
+extern SVec4 D_8012161C;
+void func_80131160(S5Hive *obj);
 
 #endif /* S5_H */

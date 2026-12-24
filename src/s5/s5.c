@@ -2308,36 +2308,36 @@ static __inline__ void setFlag1(void) {
 }
 
 static __inline__ void initPodLock(S5Pod *obj, Vec3 *pos, s32 size, s32 kind, void *owner) {
-    obj->lock.type = 4;
-    obj->lock.unk1 = 0;
-    obj->lock.unk2 = 0;
-    obj->lock.unk3 = 0;
-    obj->lock.unkC = 0;
-    obj->lock.pos = pos;
-    obj->lock.size = size;
-    obj->lock.unk18 = -0x424;
-    obj->lock.unk1C = kind;
-    obj->lock.owner = owner;
-    obj->lock.unk28 = 0;
-    obj->lock.unk24 = 0;
-    obj->lock.unk2C = 0;
-    obj->lock.unk30 = 0;
-    obj->lock.unk38 = 1;
-    obj->lock.unk3C = 1;
+    obj->gun.lock.type = 4;
+    obj->gun.lock.unk1 = 0;
+    obj->gun.lock.unk2 = 0;
+    obj->gun.lock.unk3 = 0;
+    obj->gun.lock.unkC = 0;
+    obj->gun.lock.pos = pos;
+    obj->gun.lock.size = size;
+    obj->gun.lock.unk18 = -0x424;
+    obj->gun.lock.unk1C = kind;
+    obj->gun.lock.owner = owner;
+    obj->gun.lock.unk28 = 0;
+    obj->gun.lock.unk24 = 0;
+    obj->gun.lock.unk2C = 0;
+    obj->gun.lock.unk30 = 0;
+    obj->gun.lock.unk38 = 1;
+    obj->gun.lock.unk3C = 1;
 }
 
 static __inline__ void initPodGlow(S5Pod *obj, Vec3 *pos, s32 size, s32 strength) {
-    obj->glow.type = 1;
-    obj->glow.unk1 = 0;
-    obj->glow.unk2 = 0;
-    obj->glow.unk3 = 0;
-    obj->glow.strength = strength;
-    obj->glow.unk6 = 0;
-    obj->glow.unk8 = 0;
-    obj->glow.unkC = 0;
-    obj->glow.pos = pos;
-    obj->glow.size = size;
-    obj->glow.unk18 = 1;
+    obj->gun.glow.type = 1;
+    obj->gun.glow.unk1 = 0;
+    obj->gun.glow.unk2 = 0;
+    obj->gun.glow.unk3 = 0;
+    obj->gun.glow.strength = strength;
+    obj->gun.glow.unk6 = 0;
+    obj->gun.glow.unk8 = 0;
+    obj->gun.glow.unkC = 0;
+    obj->gun.glow.pos = pos;
+    obj->gun.glow.size = size;
+    obj->gun.glow.unk18 = 1;
 }
 
 static __inline__ void initHiveGlow(S5Hive *obj, Vec3 *pos, s32 size, s32 strength) {
@@ -2360,7 +2360,7 @@ static __inline__ void clearPair(s32 *a, s32 *b) {
 }
 
 static __inline__ void initPod(S5Pod *obj) {
-    clearPair(&obj->unk54, &obj->unk58);
+    clearPair((s32 *) &obj->gun.pos.x, (s32 *) &obj->gun.pos.z);
     obj->motion.accel.x = 0;
     obj->motion.accel.y = 0;
     obj->motion.accel.z = 0;
@@ -2370,28 +2370,28 @@ static __inline__ void initPod(S5Pod *obj) {
     obj->motion.pos.x = 0;
     obj->motion.pos.y = 0;
     obj->motion.pos.z = 0;
-    obj->spinAccel.x = 0;
-    obj->spinAccel.y = 0;
-    obj->spinAccel.z = 0;
-    obj->spinSpeed.x = 0;
-    obj->spinSpeed.y = 0;
-    obj->spinSpeed.z = 0;
-    obj->unk48 = 0;
-    obj->unk4C = 0;
-    obj->unk50 = 0;
-    initPodGlow(obj, &obj->center, 0x600, 0xA);
-    initPodLock(obj, &obj->center, 0xA000, 1, D_80132984);
-    obj->unkB8 = 0;
-    obj->unkBC = 0;
-    obj->unkC0 = 0;
-    obj->health = 0x2710;
-    obj->unkC8 = 0;
-    obj->unkCC = 0;
-    obj->unkD0 = 0;
-    obj->unkD4 = 0;
-    obj->unkD8 = 0;
-    obj->unkDC = 0;
-    obj->unkE0 = 0;
+    obj->gun.spinAccel.x = 0;
+    obj->gun.spinAccel.y = 0;
+    obj->gun.spinAccel.z = 0;
+    obj->gun.spinSpeed.x = 0;
+    obj->gun.spinSpeed.y = 0;
+    obj->gun.spinSpeed.z = 0;
+    obj->gun.unk24 = 0;
+    obj->gun.unk28 = 0;
+    obj->gun.unk2C = 0;
+    initPodGlow(obj, &obj->gun.center, 0x600, 0xA);
+    initPodLock(obj, &obj->gun.center, 0xA000, 1, D_80132984);
+    obj->gun.unk94 = 0;
+    obj->gun.unk98 = 0;
+    obj->gun.flare = 0;
+    obj->gun.health = 0x2710;
+    obj->gun.unkA4 = 0;
+    obj->gun.unkA8 = 0;
+    obj->gun.unkAC = 0;
+    obj->gun.unkB0 = 0;
+    obj->gun.unkB4 = 0;
+    obj->gun.unkB8 = 0;
+    obj->gun.unkBC = 0;
 }
 
 static __inline__ void initHiveLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
@@ -2490,7 +2490,66 @@ INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012FBAC);
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8013042C);
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80131160);
+static __inline__ void drawPodGun(S5PodGun *gun) {
+    pushTranslate(&gun->pos);
+    rotateMatrix(&gun->spinSpeed);
+    if (gun->unkAC == 0) {
+        func_80068FEC(D_8009C03C + 0x107D0);
+    } else {
+        func_80068FEC(D_8009C03C + 0x109FC);
+    }
+    popMatrix();
+}
+
+static __inline__ void drawPod(S5Pod *pod, SVec4 *offset) {
+    pushTranslate(offset);
+    rotateMatrix(&pod->motion.pos);
+    func_80068FEC(D_8009C03C + 0x10EC0);
+    popMatrix();
+    drawPodGun(&pod->gun);
+}
+
+static __inline__ void drawHatch(SVec4 *offset) {
+    pushTranslate(offset);
+    func_80068FEC(D_8009C03C + 0x106C0);
+    popMatrix();
+}
+
+static __inline__ void drawPodLock(S5Pod *pod) {
+    S5PodGun *gun = &pod->gun;
+
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && pod->gun.lock.unk24 > 0) {
+        func_80065B0C(pod->gun.lock.pos, &pod->gun.lock.pad34);
+    }
+    if (gun->flare > 0) {
+        func_8005D88C(&gun->center, 0x3A1010FF, 0x3A000000, gun->flare);
+    }
+}
+
+void func_80131160(S5Hive *obj) {
+    s32 i;
+    s32 j;
+    s32 k;
+
+    pushTranslateFar(&obj->motion.pos);
+    if (!isOutOfView(0x2000)) {
+        func_80077CE0(D_8009C010, &obj->scaleX);
+        func_80068FEC(D_8009C03C + 0xF66C);
+        for (i = 0; i < 6; i++) {
+            drawPod(&obj->pods[i], &D_80121538[i]);
+        }
+        drawHatch(&D_80121614);
+        drawHatch(&D_8012161C);
+    }
+    popMatrix();
+    func_8012A64C((Obj14_3 *) obj->spring);
+    for (j = 0; j < 4; j++) {
+        drawLock(&obj->locks[j]);
+    }
+    for (k = 0; k < 6; k++) {
+        drawPodLock(&obj->pods[k]);
+    }
+}
 
 s32 func_80131B5C(void) {
     return &D_80132984->scaleX;
