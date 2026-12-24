@@ -754,46 +754,6 @@ typedef struct {
     /* 0x218 */ void *unk218;
 } S6Obj_80129AA8; /* size 0x21C? */
 
-typedef struct {
-    /* 0x00 */ u8 pad0[0x734];
-    /* 0x734 */ s32 unk734;
-    /* 0x738 */ s32 unk738;
-    /* 0x73C */ s32 unk73C;
-    /* 0x740 */ u8 pad740[0x20];
-    /* 0x760 */ s32 unk760;
-    /* 0x764 */ u8 pad764[0xC];
-    /* 0x770 */ u32 unk770;
-    /* 0x774 */ u32 unk774;
-    /* 0x778 */ s32 unk778;
-} S6Obj_801337E0; /* size 0x77C? */
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x7D4];
-    /* 0x7D4 */ s32 unk7D4;
-} S6Obj_80133930; /* size 0x7D8? */
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x72C];
-    /* 0x72C */ s16 unk72C;
-    /* 0x72E */ u8 pad72E[0xA6];
-    /* 0x7D4 */ s32 unk7D4;
-    /* 0x7D8 */ s32 unk7D8;
-    /* 0x7DC */ u8 pad7DC[0x558];
-    /* 0xD34 */ s32 unkD34;
-    /* 0xD38 */ u8 padD38[0x14];
-    /* 0xD4C */ s32 unkD4C;
-} S6Obj_801338E4; /* size 0xD50? */
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0xD4C];
-    /* 0xD4C */ s32 unkD4C;
-} S6Obj_80133944; /* size 0xD50? */
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0xD50];
-    /* 0xD50 */ s32 unkD50;
-} S6Obj_80133950; /* size 0xD54? */
-
 extern s32 D_801206C8;
 extern u8 D_80120834[];
 extern u8 D_80120840[];
@@ -878,14 +838,47 @@ void func_8012C614(s32 arg0);
 void func_8012C678(S6Obj_8012C678 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void func_8012D53C(S6Obj_8012D53C *arg0);
 s32 func_8012D940(void *arg0, void *arg1, void *arg2);
-void func_801337E0(S6Obj_801337E0 *arg0);
+/* entry of the list that func_8003B7A8 adds to and func_8003B7D8 removes from */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
+    /* 0x0C */ s32 unkC;
+} S6Node; /* size 0x10 */
+
+typedef struct {
+    /* 0x000 */ u8 pad0[0x54];
+    /* 0x054 */ Vec3 points[5];
+    /* 0x090 */ u8 pad90[0x120];
+    /* 0x1B0 */ Vec3 muzzle;
+    /* 0x1BC */ u8 pad1BC[0x568];
+    /* 0x724 */ S6Node node;
+    /* 0x734 */ Motion motion;
+    /* 0x758 */ Motion spin;
+    /* 0x77C */ u8 pad77C[0x58];
+    /* 0x7D4 */ s32 mode;
+    /* 0x7D8 */ s32 state;
+    /* 0x7DC */ s32 timer;
+    /* 0x7E0 */ s32 index;
+    /* 0x7E4 */ s32 unk7E4;
+    /* 0x7E8 */ s32 voice;
+    /* 0x7EC */ u8 pad7EC[0x548];
+    /* 0xD34 */ s32 unkD34;
+    /* 0xD38 */ Spring charge;
+    /* 0xD48 */ s32 charged;
+    /* 0xD4C */ s32 unkD4C;
+    /* 0xD50 */ s32 unkD50;
+    /* 0xD54 */ s32 charging;
+} S6Wreck;
+void func_801337E0(S6Wreck *arg0);
 void func_8013386C(void *arg0);
-void func_801338E4(S6Obj_801338E4 *arg0);
+void func_801338E4(S6Wreck *arg0);
 s32 func_80133920(s32 arg0);
 s32 func_80133928(s32 arg0);
-s32 func_80133930(S6Obj_80133930 *arg0);
-void func_80133944(S6Obj_80133944 *arg0);
-s32 func_80133950(S6Obj_80133950 *arg0);
+s32 func_80133930(S6Wreck *arg0);
+void func_80133944(S6Wreck *arg0);
+s32 func_80133950(S6Wreck *arg0);
 void func_8013395C(void *arg0);
 void func_8013397C(s32 arg0);
 void func_801339F4(s32 arg0);
@@ -1012,30 +1005,6 @@ typedef struct {
 extern u8 D_80120E1C[];
 void func_8012A310(Drone *obj);
 void func_8012751C(S6Sentry *obj);
-typedef struct {
-    /* 0x000 */ u8 pad0[0x54];
-    /* 0x054 */ Vec3 points[5];
-    /* 0x090 */ u8 pad90[0x120];
-    /* 0x1B0 */ Vec3 muzzle;
-    /* 0x1BC */ u8 pad1BC[0x568];
-    /* 0x724 */ s32 node[4];
-    /* 0x734 */ Motion motion;
-    /* 0x758 */ Motion spin;
-    /* 0x77C */ u8 pad77C[0x58];
-    /* 0x7D4 */ s32 mode;
-    /* 0x7D8 */ s32 state;
-    /* 0x7DC */ s32 timer;
-    /* 0x7E0 */ s32 index;
-    /* 0x7E4 */ s32 unk7E4;
-    /* 0x7E8 */ s32 voice;
-    /* 0x7EC */ u8 pad7EC[0x548];
-    /* 0xD34 */ s32 unkD34;
-    /* 0xD38 */ Spring charge;
-    /* 0xD48 */ s32 charged;
-    /* 0xD4C */ s32 unkD4C;
-    /* 0xD50 */ s32 unkD50;
-    /* 0xD54 */ s32 charging;
-} S6Wreck;
 extern u8 D_80121340[];
 extern u8 D_801213C0[];
 void func_80132D4C(S6Wreck *obj);

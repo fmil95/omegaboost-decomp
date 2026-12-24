@@ -2288,7 +2288,7 @@ void func_8013271C(S6Wreck *obj) {
             obj->state++;
             func_800579BC(func_8007A2A4(), D_80014E04);
             playSound(3, 0);
-            func_8003B7D8(obj->node);
+            func_8003B7D8(&obj->node);
         }
         break;
     case 3:
@@ -2333,7 +2333,7 @@ void func_8013271C(S6Wreck *obj) {
             obj->spin.pos.x = angle.x;
             obj->spin.pos.y = angle.y;
             obj->spin.pos.z = angle.z;
-            func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x5000);
+            func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x5000);
         }
         break;
     case 5:
@@ -2419,14 +2419,14 @@ void func_80132D4C(S6Wreck *obj) {
 
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80133078);
 
-void func_801337E0(S6Obj_801337E0 *arg0) {
+void func_801337E0(S6Wreck *arg0) {
     Vec3 sp10;
 
-    func_8007897C(&sp10, 0x2D82, arg0->unk770, arg0->unk774);
-    arg0->unk734 += sp10.x;
-    arg0->unk738 += sp10.y;
-    arg0->unk73C += sp10.z;
-    arg0->unk760 += getTurn(0, arg0->unk778, 0x28);
+    func_8007897C(&sp10, 0x2D82, arg0->spin.pos.x, arg0->spin.pos.y);
+    arg0->motion.accel.x += sp10.x;
+    arg0->motion.accel.y += sp10.y;
+    arg0->motion.accel.z += sp10.z;
+    arg0->spin.accel.z += getTurn(0, arg0->spin.pos.z, 0x28);
 }
 
 
@@ -2453,18 +2453,18 @@ void func_8013386C(void *arg0) {
     ptr->unk4 |= 2;
 }
 
-void func_801338E4(S6Obj_801338E4 *arg0) {
+void func_801338E4(S6Wreck *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->unkD34 - 1;
     arg0->unkD34 = temp_v0;
     if (temp_v0 == 1) {
-        arg0->unk7D4 = 1;
-        arg0->unk7D8 = 0;
+        arg0->mode = 1;
+        arg0->state = 0;
     }
     if (arg0->unkD34 == 0) {
         arg0->unkD4C = 1;
-        arg0->unk72C = 1;
+        arg0->node.unk8 = 1;
     }
 }
 
@@ -2476,15 +2476,15 @@ s32 func_80133928(s32 arg0) {
     return arg0 + 0x1BC;
 }
 
-s32 func_80133930(S6Obj_80133930 *arg0) {
-    return arg0->unk7D4 == 1;
+s32 func_80133930(S6Wreck *arg0) {
+    return arg0->mode == 1;
 }
 
-void func_80133944(S6Obj_80133944 *arg0) {
+void func_80133944(S6Wreck *arg0) {
     arg0->unkD4C = 1;
 }
 
-s32 func_80133950(S6Obj_80133950 *arg0) {
+s32 func_80133950(S6Wreck *arg0) {
     return arg0->unkD50;
 }
 
