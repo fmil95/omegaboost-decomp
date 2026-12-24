@@ -456,12 +456,6 @@ typedef struct {
 } S5Obj_801261E8; /* size 0x640? */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x730];
-    /* 0x730 */ s32 unk730;
-    /* 0x734 */ s32 unk734;
-} S5Obj_80132984; /* size 0x738? */
-
-typedef struct {
     /* 0x000 */ Vec3 pos;
     /* 0x00C */ Vec3 prev;
     /* 0x018 */ Vec3 points[8];
@@ -531,7 +525,6 @@ extern u8 D_80121C1C[];
 extern u8 D_80121D80[];
 extern u8 D_80121EA0[];
 extern s32 D_80132980;
-extern S5Obj_80132984 *D_80132984;
 
 void func_801220C0(void);
 void func_801224F4(S5Barrier *arg0);
@@ -583,7 +576,6 @@ void func_8012BC48(s32 arg0);
 void func_8012BCBC(void *arg0, Vec3 *arg1, u32 *arg2);
 void func_8012BE38(S5Obj_8012BE38 *arg0);
 void func_8012C054(s32 arg0);
-void func_8012C088(void *arg0);
 s32 func_80131B5C(void);
 void func_80131B6C(s32 arg0);
 s32 func_80131B8C(void);
@@ -703,5 +695,64 @@ typedef struct {
 void func_801238C8(S5Beam *obj);
 extern u8 D_80120C2C[];
 extern u8 D_80121058[];
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Vec3 spinAccel;
+    /* 0x30 */ Vec3 spinSpeed;
+    /* 0x3C */ Vec3 center;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ Glow glow;
+    /* 0x78 */ Lock lock;
+    /* 0xB8 */ s32 unkB8;
+    /* 0xBC */ s32 unkBC;
+    /* 0xC0 */ s32 unkC0;
+    /* 0xC4 */ s32 health;
+    /* 0xC8 */ s32 unkC8;
+    /* 0xCC */ s32 unkCC;
+    /* 0xD0 */ s32 unkD0;
+    /* 0xD4 */ s32 unkD4;
+    /* 0xD8 */ s32 unkD8;
+    /* 0xDC */ s32 unkDC;
+    /* 0xE0 */ s32 unkE0;
+} S5Pod;
+
+typedef struct {
+    /* 0x000 */ Motion motion;
+    /* 0x024 */ Motion spin;
+    /* 0x048 */ s32 scaleX;
+    /* 0x04C */ s32 unk4C;
+    /* 0x050 */ s32 scaleY;
+    /* 0x054 */ s32 unk54;
+    /* 0x058 */ s32 scaleZ;
+    /* 0x05C */ s32 unk5C;
+    /* 0x060 */ s32 unk60;
+    /* 0x064 */ s32 unk64;
+    /* 0x068 */ Vec3 points[5];
+    /* 0x0A4 */ Glow glow;
+    /* 0x0C0 */ Lock locks[4];
+    /* 0x1C0 */ u8 node[0x10];
+    /* 0x1D0 */ S5Pod pods[6];
+    /* 0x728 */ s32 health;
+    /* 0x72C */ s32 maxHealth;
+    /* 0x730 */ s32 unk730;
+    /* 0x734 */ s32 unk734;
+    /* 0x738 */ s32 unk738;
+    /* 0x73C */ s32 unk73C;
+    /* 0x740 */ s32 unk740;
+    /* 0x744 */ s32 unk744;
+    /* 0x748 */ s32 unk748;
+    /* 0x74C */ s32 unk74C;
+    /* 0x750 */ u8 spring[0x14];
+    /* 0x764 */ s32 unk764;
+    /* 0x768 */ s32 unk768;
+} S5Hive;
+void func_8012C088(void *arg0);
+void func_8012C3E4();
+void func_80131160();
+extern S5Hive *D_80132984;
 
 #endif /* S5_H */

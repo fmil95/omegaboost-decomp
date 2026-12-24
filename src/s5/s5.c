@@ -2131,7 +2131,188 @@ void func_8012C054(s32 arg0) {
     func_800493BC(arg0 + 0x18, arg0 + 0x24, 0x180, 0x2E4040C0);
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012C088);
+static __inline__ void setFlag0(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit0 = 1;
+}
+
+static __inline__ void setFlag1(void) {
+    Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->bit1 = 1;
+}
+
+static __inline__ void initPodLock(S5Pod *obj, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    obj->lock.type = 4;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 = 0;
+    obj->lock.unk3 = 0;
+    obj->lock.unkC = 0;
+    obj->lock.pos = pos;
+    obj->lock.size = size;
+    obj->lock.unk18 = -0x424;
+    obj->lock.unk1C = kind;
+    obj->lock.owner = owner;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk38 = 1;
+    obj->lock.unk3C = 1;
+}
+
+static __inline__ void initPodGlow(S5Pod *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
+}
+
+static __inline__ void initHiveGlow(S5Hive *obj, Vec3 *pos, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 0;
+}
+
+static __inline__ void clearPair(s32 *a, s32 *b) {
+    *a = 0;
+    *b = 0;
+}
+
+static __inline__ void initPod(S5Pod *obj) {
+    clearPair(&obj->unk54, &obj->unk58);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0;
+    obj->spinAccel.x = 0;
+    obj->spinAccel.y = 0;
+    obj->spinAccel.z = 0;
+    obj->spinSpeed.x = 0;
+    obj->spinSpeed.y = 0;
+    obj->spinSpeed.z = 0;
+    obj->unk48 = 0;
+    obj->unk4C = 0;
+    obj->unk50 = 0;
+    initPodGlow(obj, &obj->center, 0x600, 0xA);
+    initPodLock(obj, &obj->center, 0xA000, 1, D_80132984);
+    obj->unkB8 = 0;
+    obj->unkBC = 0;
+    obj->unkC0 = 0;
+    obj->health = 0x2710;
+    obj->unkC8 = 0;
+    obj->unkCC = 0;
+    obj->unkD0 = 0;
+    obj->unkD4 = 0;
+    obj->unkD8 = 0;
+    obj->unkDC = 0;
+    obj->unkE0 = 0;
+}
+
+static __inline__ void initHiveLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+void func_8012C088(void *arg0) {
+    s32 i;
+    s32 j;
+    S5Hive *obj = func_8007A198(arg0, sizeof(S5Hive), func_8012C3E4, func_80131160, 0);
+
+    D_80132984 = obj;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = -0x1000;
+    obj->motion.pos.z = D_8009C064->unk3C - 0x20000;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->scaleX = 0x1000;
+    obj->unk4C = 0;
+    obj->scaleY = 0x1000;
+    obj->unk54 = 0;
+    obj->scaleZ = 0x1000;
+    obj->unk5C = 0;
+    obj->unk60 = 0;
+    obj->unk64 = 0;
+    initHiveGlow(obj, &obj->motion.pos, 0xC00, 0);
+    for (i = 0; i < 4; i++) {
+        initHiveLock(&obj->locks[i], &obj->points[i], 0xA000, 4, obj);
+    }
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x3000);
+    for (j = 0; j < 6; j++) {
+        initPod(&obj->pods[j]);
+    }
+    obj->health = 0x2EE0;
+    obj->maxHealth = 0x2EE0;
+    obj->unk730 = 0;
+    obj->unk734 = 0;
+    obj->unk738 = 0;
+    obj->unk73C = 0;
+    obj->unk740 = 0;
+    obj->unk744 = -1;
+    obj->unk748 = 0;
+    obj->unk74C = 0;
+    func_8012A5B0(obj->spring);
+    obj->unk764 = 0;
+    obj->unk768 = 0;
+    countSpawn();
+    setFlag0();
+    setFlag1();
+    func_80049080(obj, obj->health, 0);
+    func_8003AE00();
+}
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012C3E4);
 
@@ -2150,7 +2331,7 @@ INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8013042C);
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80131160);
 
 s32 func_80131B5C(void) {
-    return (*(s32 *) &D_80132984) + 0x48;
+    return &D_80132984->scaleX;
 }
 
 void func_80131B6C(s32 arg0) {
