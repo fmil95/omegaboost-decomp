@@ -2978,77 +2978,72 @@ void func_8012F8CC(S8Obj_8012F8CC *arg0) {
     func_8007A6BC(arg0->unk238);
 }
 
-static __inline__ void initGlow(S8Obj_8012FBD8 *obj, s32 size, s32 strength) {
-    obj->unk90 = 1;
-    obj->unk91 = 0;
-    obj->unk92 = 0;
-    obj->unk93 = 0;
-    obj->unk94 = strength;
-    obj->unk96 = 0;
-    obj->unk98 = 0;
-    obj->unk9C = 0;
-    obj->unkA0 = &obj->unk28;
-    obj->unkA4 = size;
-    obj->unkA8 = 1;
+static __inline__ void initGlow(S8Gunship *obj, s32 size, s32 strength) {
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->motion.pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = 1;
 }
 
 void func_8012F91C(void *arg0, Vec3 *arg1) {
     Vec3 rot;
     s32 i;
-    S8Obj_8012FBD8 *obj = func_8007A198(arg0, sizeof(S8Obj_8012FBD8), func_8012FBD8, func_80130E94, 0);
+    S8Gunship *obj = func_8007A198(arg0, sizeof(S8Gunship), func_8012FBD8, func_80130E94, 0);
 
     func_8006730C(obj, D_8009C03C + 0x2E1C);
     initGlow(obj, 0x800, 0xA);
     for (i = 0; i < 2; i++) {
-        setupLock((Lock *) (i * 0x40 + (u8 *) obj + 0xAC), i * 0xC + (u8 *) obj + 0x78, 0x7000, 1, obj);
+        setupLock(&obj->locks[i], &obj->guns[i], 0x7000, 1, obj);
     }
-    obj->unk10 = 0;
-    obj->unk14 = 0;
-    obj->unk18 = 0;
-    obj->unk1C = 0;
-    obj->unk20 = 0;
-    obj->unk24 = 0;
-    obj->unk28 = arg1->x;
-    obj->unk2C = arg1->y;
-    obj->unk30 = arg1->z;
-    obj->unk28 += D_8009C064->unk34;
-    obj->unk30 += D_8009C064->unk3C;
-    rot.y = func_8007A858(D_8009C064->unk34 - obj->unk28, D_8009C064->unk3C - obj->unk30);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = arg1->x;
+    obj->motion.pos.y = arg1->y;
+    obj->motion.pos.z = arg1->z;
+    obj->motion.pos.x += D_8009C064->unk34;
+    obj->motion.pos.z += D_8009C064->unk3C;
+    rot.y = func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
     rot.x = 0;
     rot.z = 0;
-    obj->unk34 = 0;
-    obj->unk38 = 0;
-    obj->unk3C = 0;
-    obj->unk40 = 0;
-    obj->unk44 = 0;
-    obj->unk48 = 0;
-    obj->unk4C = rot.x;
-    obj->unk50 = rot.y;
-    obj->unk54 = rot.z;
-    obj->unk58 = 0x1000;
-    obj->unk5C = 0;
-    obj->unk60 = 0x1000;
-    obj->unk64 = 0;
-    obj->unk68 = 0x1000;
-    obj->unk6C = 0;
-    obj->unk70 = 0;
-    obj->unk74 = 0;
-    func_8003B7A8((u8 *) obj + 0x12C, (s32) (&obj->unk28), 0x800);
-    obj->unk148 = 0x2AAAAAAA;
-    obj->unk140 = 0;
-    obj->unk144 = 0;
-    obj->unk13C = 0x64;
-    obj->unk14C = 0;
-    obj->unk150 = 0;
-    obj->unk154 = 0;
-    startSound((u8 *) obj + 0x160, &obj->unk28, 0, 3);
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = rot.x;
+    obj->spin.pos.y = rot.y;
+    obj->spin.pos.z = rot.z;
+    obj->matrix.m[0] = 0x1000;
+    obj->matrix.m[1] = 0;
+    obj->matrix.m[2] = 0x1000;
+    obj->matrix.m[3] = 0;
+    obj->matrix.m[4] = 0x1000;
+    obj->matrix.t[0] = 0;
+    obj->matrix.t[1] = 0;
+    obj->matrix.t[2] = 0;
+    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+    obj->pitch.pos = 0x2AAAAAAA;
+    obj->pitch.accel = 0;
+    obj->pitch.vel = 0;
+    obj->health = 0x64;
+    obj->mode = 0;
+    obj->state = 0;
+    obj->timer = 0;
+    startSound(&obj->sound, &obj->motion.pos, 0, 3);
     countSpawn();
 }
-
-
-
-
-
 
 INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012FBD8);
 
@@ -3211,18 +3206,18 @@ void func_80130B18(S8Gunship *obj) {
     }
 }
 
-void func_80130E94(void *arg0) {
-    s32 var_s0;
+void func_80130E94(S8Gunship *obj) {
+    s32 i;
 
-    pushTranslateFar((Vec3 *) (arg0 + 0x28));
-    func_80028658(arg0 + 0x160);
+    pushTranslateFar(&obj->motion.pos);
+    func_80028658(&obj->sound);
     if (!isOutOfView(0x1000)) {
-        func_80077CE0(D_8009C010, arg0 + 0x58);
-        func_80066718(arg0);
+        func_80077CE0(D_8009C010, &obj->matrix);
+        func_80066718(obj);
     }
     popMatrix();
-    for (var_s0 = 0; var_s0 < 2; var_s0++) {
-        drawShadow(arg0 + var_s0 * 0x40 + 0xAC);
+    for (i = 0; i < 2; i++) {
+        drawShadow(&obj->locks[i]);
     }
 }
 

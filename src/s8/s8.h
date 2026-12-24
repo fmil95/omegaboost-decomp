@@ -333,57 +333,6 @@ typedef struct {
 } S8Obj_801358F4; /* size 0x114? */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
-    /* 0x5C */ s32 unk5C;
-    /* 0x60 */ s32 unk60;
-    /* 0x64 */ s32 unk64;
-    /* 0x68 */ s32 unk68;
-    /* 0x6C */ s32 unk6C;
-    /* 0x70 */ s32 unk70;
-    /* 0x74 */ s32 unk74;
-    /* 0x78 */ u8 pad78[0x18];
-    /* 0x90 */ s8 unk90;
-    /* 0x91 */ s8 unk91;
-    /* 0x92 */ s8 unk92;
-    /* 0x93 */ s8 unk93;
-    /* 0x94 */ s16 unk94;
-    /* 0x96 */ s16 unk96;
-    /* 0x98 */ s32 unk98;
-    /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ void *unkA0;
-    /* 0xA4 */ s32 unkA4;
-    /* 0xA8 */ s32 unkA8;
-    /* 0xAC */ u8 padAC[0x90];
-    /* 0x13C */ s32 unk13C;
-    /* 0x140 */ s32 unk140;
-    /* 0x144 */ s32 unk144;
-    /* 0x148 */ s32 unk148;
-    /* 0x14C */ s32 unk14C;
-    /* 0x150 */ s32 unk150;
-    /* 0x154 */ s32 unk154;
-    /* 0x158 */ u8 pad158[0x14];
-} S8Obj_8012FBD8; /* size 0x16C */
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x1DC];
     /* 0x1DC */ s32 unk1DC;
     /* 0x1E0 */ u8 pad1E0[0x4];
@@ -491,14 +440,14 @@ void func_801287AC(S8Obj_801287AC *arg0);
 void func_8012A8EC(void *arg0);
 void func_8012F7A4(S8Obj_8012B754 *arg0);
 void func_8012F91C(void *arg0, Vec3 *arg1);
-extern void func_8012FBD8();
 typedef struct {
-    /* 0x000 */ s32 models[4];
+    /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
     /* 0x058 */ Matrix matrix;
     /* 0x078 */ Vec3 guns[2];
-    /* 0x090 */ u8 pad90[0x9C];
+    /* 0x090 */ Glow glow;
+    /* 0x0AC */ Lock locks[2];
     /* 0x12C */ u8 node[0x10];
     /* 0x13C */ s32 health;
     /* 0x140 */ S8Pitch pitch; /* of the guns */
@@ -507,10 +456,12 @@ typedef struct {
     /* 0x154 */ s32 timer;
     /* 0x158 */ s32 burst; /* shots left, or time until the next burst below 0 */
     /* 0x15C */ s32 delay;
-    /* 0x160 */ u8 sound[0xC];
+    /* 0x160 */ S8SoundHandle sound;
+    /* 0x164 */ u8 pad164[8];
 } S8Gunship;
+void func_8012FBD8(S8Gunship *obj);
 void func_80130480(S8Gunship *arg0);
-void func_80130E94(void *arg0);
+void func_80130E94(S8Gunship *obj);
 void func_801322F4(S8Body_801322F4 *arg0);
 void func_8013250C(S8Obj_8013250C *arg0);
 void func_801329A8(S8Body_801329A8 *arg0);
