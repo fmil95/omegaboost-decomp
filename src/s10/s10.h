@@ -652,7 +652,7 @@ void func_8013928C(void *arg0);
 void func_801392AC(void *arg0);
 void func_801392CC(void *arg0);
 void func_801392EC(void *arg0);
-void func_8013930C(void);
+void func_8013930C(void *arg0);
 void func_8013932C(void *arg0);
 void func_80139424(Obj4C_2 *arg0);
 void func_801395C4(void);

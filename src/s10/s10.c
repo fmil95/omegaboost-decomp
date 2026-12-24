@@ -5536,8 +5536,8 @@ void func_801392EC(void *arg0) {
     func_8012799C(arg0);
 }
 
-void func_8013930C(void) {
-    func_80130598();
+void func_8013930C(void *arg0) {
+    func_80130598(arg0);
 }
 
 void func_8013932C(void *arg0) {

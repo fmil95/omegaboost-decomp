@@ -1988,7 +1988,7 @@ void func_8012FF40(S2Worm *obj) {
 }
 
 void func_80130C30(S2Worm *obj) {
-    func_8012CE1C();
+    func_8012CE1C(&obj->head);
     if (obj->head.isHit != 0) {
         obj->head.isHit = 0;
         if (obj->body.mode == 0) {
