@@ -1579,7 +1579,50 @@ INCLUDE_ASM("asm/tu/nonmatchings/tu", func_80126B0C);
 
 INCLUDE_ASM("asm/tu/nonmatchings/tu", func_80126DB4);
 
-INCLUDE_ASM("asm/tu/nonmatchings/tu", func_801270E4);
+static __inline__ void drawPicture(TuPicture *picture, s16 x, s16 y) {
+    func_80036F18(picture, (y << 0x10) | (x & 0xFFFF), 1, 0x64808080);
+}
+
+void func_801270E4(TuLessonScreen *obj) {
+    s32 passed = obj->passed;
+    s32 lesson = obj->lesson - 1;
+
+    drawPicture(&D_80120AB4[lesson].title, 0x14, 0xC);
+    drawPicture(&D_80120AB4[lesson].picture, (0x140 - D_80120AB4[lesson].picture.width) / 2, 0x54 - D_80120AB4[lesson].picture.height / 2);
+    drawPicture(&D_80120AB4[lesson].button, (0x140 - D_80120AB4[lesson].button.width) / 2, 0x9C);
+    drawPicture(&D_80120B44[0], 1, 0x30);
+    drawPicture(&D_80120B44[1], 0x100, 0x30);
+    func_8003D3B8();
+    func_8003D22C(0, 0);
+    func_8003D2EC(0x808080);
+    func_8003D194(0x84, 0x1F);
+    if (passed == 0) {
+        func_8003CED8(D_80096B3C[D_800A7DB4]);
+    } else {
+        func_8003CED8(D_80096B74[D_800A7DB4]);
+    }
+    func_8003D22C(1, 0);
+    func_8003D2EC(obj->color);
+    if (passed == 0) {
+        func_8003D194(0xA0 - (u32) strlen(D_80096B58[D_800A7D90.stage]) * 9 / 2, 0x70);
+        func_8003CAE0(D_80096B58[D_800A7D90.stage]);
+    } else {
+        func_8003D194(0xA0 - (u32) strlen(D_80096BAC[D_800A7D90.stage]) * 9 / 2, 0x70);
+        func_8003CAE0(D_80096BAC[D_800A7D90.stage]);
+    }
+    func_8003D410();
+    func_801211C0(0x6E, 0x29, 0xBE, 0x808080);
+    if (passed == 0) {
+        func_80121384(1);
+        func_80121384(0);
+    } else {
+        func_80121384(1);
+        func_80121384(2);
+    }
+    func_80121384(5);
+    func_80121154(1);
+    func_80127520(2);
+}
 
 static __inline__ void setMode(s32 mode) {
     D_8009C5CC = mode;

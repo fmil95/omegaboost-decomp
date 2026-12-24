@@ -662,12 +662,10 @@ void func_80129D04(TitleBody_80129D04 *arg0);
 void func_80129DEC();
 void func_8012B170();
 void func_8012BB78();
-void func_8012CB0C();
 void func_8012D2F0(s32 arg0, s32 arg1, void *arg2);
 void func_8012D640();
 void func_8012D9E8();
 void func_8012E61C(TitleObj_8012E61C *arg0);
-void func_8012E718();
 void func_8012E9BC();
 void func_8012EE4C(TitleObj_8012E61C *arg0);
 void func_8012EF88(void);
@@ -906,8 +904,6 @@ typedef struct {
 extern u8 *D_800972AC[];
 extern u8 **D_80097E48[];
 extern u8 *D_80096C38[];
-extern u8 *D_80096C54[];
-extern u8 *D_80096C70[];
 extern u8 *D_80096F2C[];
 extern u8 D_801202A8[];
 extern u8 D_801202AC[];
@@ -949,7 +945,6 @@ extern u8 *D_8009746C[];
 extern u8 *D_80096C1C[];
 extern u8 *D_80097488[];
 extern u8 *D_80097974[];
-extern u8 *D_80096C8C[];
 extern u8 D_8012010C[];
 extern u8 D_80120110[];
 extern u8 D_80120114[];
@@ -960,5 +955,45 @@ extern u8 D_80120144[];
 extern u8 D_80120148[];
 s32 strlen(u8 *s);
 void func_80122B60(TitleRecordMenu *menu);
+/* question that fades in over the screen */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 answer;
+    /* 0x20 */ s32 accel;
+    /* 0x24 */ s32 speed;
+    /* 0x28 */ s32 fade;
+    /* 0x2C */ u8 pad2C[0x8];
+    /* 0x34 */ s32 light;
+} TitleQuestion;
+extern u8 *D_80096A24[];
+extern u8 *D_800970D0[];
+extern u8 *D_80097894[];
+extern u8 *D_800978B0[];
+void func_8012E718(TitleQuestion *obj);
+/* menu with the settings of the game */
+typedef struct {
+    /* 0x0 */ s32 selected;
+    /* 0x4 */ s32 music;
+} TitleSettings;
+extern u8 **D_80138118[];
+extern u8 D_80120E34[];
+extern u8 *D_80096C54[];
+extern u8 *D_80096C70[];
+extern u8 *D_80096C8C[];
+extern u8 *D_800974DC[];
+extern u8 *D_80097514[];
+extern u8 *D_8009754C[];
+extern u8 *D_80097568[];
+extern u8 *D_80097584[];
+extern u8 *D_800975A0[];
+extern u8 *D_800975BC[];
+extern u8 *D_800975F4[];
+extern u8 *D_8009762C[];
+extern u8 *D_80097664[];
+extern u8 *D_8009769C[];
+extern u8 *D_80097744[];
+extern u8 *D_80097760[];
+void func_8012CB0C(TitleSettings *menu);
 
 #endif /* TITLE_H */

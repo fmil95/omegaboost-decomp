@@ -443,5 +443,30 @@ void func_8008AC04(s16, s16);
 void func_80039128();
 void func_800729F8();
 void func_80120C10(void *arg0);
+typedef struct {
+    /* 0x0 */ s32 tpage;
+    /* 0x4 */ s32 uvClut;
+    /* 0x8 */ s16 width;
+    /* 0xA */ s16 height;
+} TuPicture; /* size 0xC */
+typedef struct {
+    /* 0x00 */ TuPicture button;
+    /* 0x0C */ TuPicture title;
+    /* 0x18 */ TuPicture picture;
+} TuLesson; /* size 0x24 */
+typedef struct {
+    /* 0x00 */ s32 lesson;
+    /* 0x04 */ u8 pad4[0x14];
+    /* 0x18 */ s32 passed;
+    /* 0x1C */ u8 pad1C[0x58];
+    /* 0x74 */ s32 color;
+} TuLessonScreen;
+extern TuLesson D_80120AB4[];
+extern TuPicture D_80120B44[2];
+extern u8 *D_80096B3C[];
+extern u8 *D_80096B58[];
+extern u8 *D_80096B74[];
+extern u8 *D_80096BAC[];
+void func_801270E4(TuLessonScreen *obj);
 
 #endif /* TU_H */
