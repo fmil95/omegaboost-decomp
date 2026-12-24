@@ -1126,5 +1126,39 @@ typedef struct {
 void func_80123F74(S6Fighter *obj);
 void func_80123898(S6Fighter *obj);
 void func_8012331C(S6Fighter *obj);
+#include "stars.h"
+/* a line with its own draw mode */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 mode;
+    /* 0x08 */ u8 r0, g0, b0, code;
+    /* 0x0C */ s16 x0, y0;
+    /* 0x10 */ u8 r1, g1, b1, p1;
+    /* 0x14 */ s16 x1, y1;
+} TrailLine; /* size 0x18 */
+/* a line through a row of points */
+typedef struct {
+    /* 0x00 */ s16 count;
+    /* 0x04 */ s32 isPlain; /* does not fade with the distance */
+    /* 0x08 */ Motion *points;
+} TrailStrip;
+typedef struct {
+    /* 0x00 */ CVECTOR color;
+    /* 0x04 */ s32 plainColor;
+    /* 0x08 */ s32 shift;
+    /* 0x0C */ Matrix matrix;
+    /* 0x2C */ s32 mode;
+    /* 0x30 */ DVECTOR from;
+    /* 0x34 */ DVECTOR to;
+    /* 0x38 */ s32 isPlain;
+    /* 0x3C */ s32 depth;
+    /* 0x40 */ s32 nextDepth;
+} TrailScratch;
+#define TRAIL_PLAIN_COLOR (*(s32 *) 0x1F800004)
+#define TRAIL_MODE (*(s32 *) 0x1F80002C)
+#define TRAIL_IS_PLAIN (*(s32 *) 0x1F800038)
+#define TRAIL_SCRATCH ((TrailScratch *) 0x1F800000)
+void func_80125F90(TrailStrip *obj);
+void func_80125F90(TrailStrip *obj);
 
 #endif /* S6_H */

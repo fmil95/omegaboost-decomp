@@ -1117,7 +1117,182 @@ void func_80125600(S6Chain *chain, Vec3 *from, Vec3 *to) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 7 instructions are in another order or use other registers */
+#define gte_ldVXY1(r0) __asm__ volatile("mtc2 %0, $2" : : "r"(r0))
+#define gte_ldVZ1(r0) __asm__ volatile("mtc2 %0, $3" : : "r"(r0))
+
+static __inline__ s32 toTrailDepth(s32 z) {
+    s32 depth;
+
+    if (z < 0x4000) {
+        depth = z >> 5;
+    } else {
+        depth = ((z - 0x4000) >> 8) + 0x200;
+    }
+    depth++;
+    if (depth >= 0x400) {
+        depth = 0x3FF;
+    }
+    return depth;
+}
+
+static __inline__ void translateFar2(Matrix *dst, Matrix *src, s32 shift) {
+    s32 a, b, c, d;
+    s32 x, y, z;
+
+    gte_SetRotMatrix(src);
+    gte_rtv0();
+    a = src->m[0];
+    b = src->m[1];
+    c = src->m[2];
+    d = src->m[3];
+    dst->m[1] = b;
+    dst->m[2] = c;
+    dst->m[3] = d;
+    dst->m[4] = src->m[4];
+    dst->m[0] = a;
+    x = readMac1() << shift;
+    y = readMac2() << shift;
+    z = readMac3() << shift;
+    dst->t[0] = x;
+    dst->t[1] = y;
+    dst->t[2] = z;
+}
+
+static __inline__ void rotateFar(Matrix *out, Matrix *m, s32 x, s32 y, s32 z, s32 shift) {
+    gte_ldVXY0((y << 0x10) | (x & 0xFFFF));
+    gte_ldVZ0(z);
+    translateFar2(out, m, shift);
+}
+
+static __inline__ s32 readSz2(void) {
+    s32 z;
+
+    gte_read(z, 18);
+    return z;
+}
+
+/* matrix of a point that may be far away */
+static __inline__ void placeFar(Matrix *out, Motion *point) {
+    Matrix *m = D_8009C010;
+    s32 x = point->pos.x - m->t[0];
+    s32 y = point->pos.y - m->t[1];
+    s32 z = point->pos.z - m->t[2];
+    s32 zeros;
+    s32 size;
+    s32 b;
+    s32 shift;
+
+    size = x;
+    if (x < 0) {
+        size = -x;
+    }
+    b = y;
+    if (y < 0) {
+        b = -y;
+    }
+    size |= b;
+    b = z;
+    if (z < 0) {
+        b = -z;
+    }
+    size |= b;
+    gte_ldlzc(size);
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    shift = getFarShift(zeros);
+    x >>= shift;
+    y >>= shift;
+    z >>= shift;
+    rotateFar(out, D_8009C010, x, y, z, shift);
+}
+
+void func_80125F90(TrailStrip *obj) {
+    TrailScratch *s;
+    TrailLine *prim;
+    s32 i;
+
+    s = TRAIL_SCRATCH;
+    *(s32 *) &s->color = 0x52FF8080;
+    TRAIL_PLAIN_COLOR = 0x52FF8080;
+    TRAIL_MODE = 0xE1000220;
+    do {
+        TRAIL_IS_PLAIN = obj->isPlain;
+    } while (0);
+    prim = (TrailLine *) D_8009C08C;
+    for (i = obj->count - 2; i >= 0; i--) {
+        Motion *point = &obj->points[i];
+        Vec3 *from = &point[0].pos;
+        Vec3 *to = &point[1].pos;
+        s32 fade;
+        s32 to2;
+
+        placeFar(&s->matrix, point);
+        s->depth = s->matrix.t[2];
+        if (s->depth < 0) {
+            continue;
+        }
+        s->shift = loadShiftedMatrix(&s->matrix);
+        gte_ldVXY0(0);
+        gte_ldVZ0(0);
+        gte_ldVXY1(((to->y - from->y) << 0x10) | ((to->x - from->x) & 0xFFFF));
+        gte_ldVZ1(to->z - from->z);
+        gte_rtpt();
+        prim->mode = s->mode;
+        gte_stsxy0(&s->from);
+        gte_stsxy1(&s->to);
+        if (!((u16) s->from.vx <= 0x140 && s->from.vy >= 0 && s->from.vy <= 0xE0) && !((u16) s->to.vx <= 0x140 && s->to.vy >= 0 && s->to.vy <= 0xE0)) {
+            continue;
+        }
+        if (s->isPlain > 0) {
+            s32 next;
+
+            fade = s->plainColor;
+            *(s32 *) &prim->r0 = fade;
+            *(s32 *) &prim->r1 = fade;
+            next = readSz2() << s->shift;
+            s->nextDepth = next;
+            s->depth = toTrailDepth((s->depth + s->nextDepth) / 2);
+        } else {
+            s32 next;
+
+            gte_ldrgb(&s->color);
+            fade = s->depth >> 3;
+            if ((u32) fade > 0x1000) {
+                continue;
+            }
+            gte_lddp(fade);
+            gte_dpcs();
+            gte_strgb(&prim->r0);
+            next = readSz2() << s->shift;
+            s->nextDepth = next;
+            fade = next >> 3;
+            if ((u32) fade > 0x1000) {
+                continue;
+            }
+            gte_lddp(fade);
+            gte_dpcs();
+            s->depth = toTrailDepth((s->depth + s->nextDepth) / 2);
+            gte_strgb(&prim->r1);
+        }
+        to2 = *(s32 *) &s->to;
+        fade = *(s32 *) &s->from;
+        *(s32 *) &prim->x1 = to2;
+        *(s32 *) &prim->x0 = fade;
+        {
+            u8 *ot = D_8009C058 + (s->depth * 4 + 0x90);
+
+            addPrimFast(ot, prim, 5);
+        }
+        prim++;
+    }
+    D_8009C08C = (u8 *) prim;
+}
+#else
 INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80125F90);
+#endif
 
 void func_801264FC(S6Obj_801264FC *arg0) {
     s32 temp_a0;
