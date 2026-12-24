@@ -776,7 +776,7 @@ typedef struct {
 } S6Pod; /* size 0xD4 */
 void func_8012C678(S6Pod *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void func_8012D53C(S6Pod *arg0);
-s32 func_8012D940(void *arg0, void *arg1, void *arg2);
+s32 func_8012D940(void *arg0, Vec3 *pos, Vec3 *angle);
 /* entry of the list that func_8003B7A8 adds to and func_8003B7D8 removes from */
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -785,31 +785,61 @@ typedef struct {
     /* 0x0A */ s16 unkA;
     /* 0x0C */ s32 unkC;
 } S6Node; /* size 0x10 */
-
+/* the part of the wreck that is hit last */
 typedef struct {
-    /* 0x000 */ u8 pad0[0x54];
-    /* 0x054 */ Vec3 points[5];
-    /* 0x090 */ u8 pad90[0x120];
+    /* 0x00 */ s32 models[2];
+    /* 0x08 */ s32 health;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 alive;
+} S6WreckCore; /* size 0x18 */
+typedef struct {
+    /* 0x0 */ s16 id;
+    /* 0x2 */ s16 unk2;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+} S6WreckSound; /* size 0xC */
+typedef struct {
+    /* 0x000 */ s32 models[21];
+    /* 0x054 */ Vec3 points[29];
     /* 0x1B0 */ Vec3 muzzle;
-    /* 0x1BC */ u8 pad1BC[0x568];
+    /* 0x1BC */ Vec3 unk1BC;
+    /* 0x1C8 */ Vec3 cores[2];
+    /* 0x1E0 */ Glow glows[5];
+    /* 0x26C */ Glow coreGlows[2];
+    /* 0x2A4 */ Lock locks[18];
     /* 0x724 */ S6Node node;
     /* 0x734 */ Motion motion;
     /* 0x758 */ Motion spin;
-    /* 0x77C */ u8 pad77C[0x58];
+    /* 0x77C */ Matrix matrix;
+    /* 0x79C */ Vec3 nozzle;
+    /* 0x7A8 */ s32 health;
+    /* 0x7AC */ s32 parts[10]; /* health of each part of the hull */
     /* 0x7D4 */ s32 mode;
     /* 0x7D8 */ s32 state;
     /* 0x7DC */ s32 timer;
     /* 0x7E0 */ s32 index;
     /* 0x7E4 */ s32 unk7E4;
     /* 0x7E8 */ s32 voice;
-    /* 0x7EC */ u8 pad7EC[0x548];
+    /* 0x7EC */ Vec3 flare1; /* a spring: force, speed and size */
+    /* 0x7F8 */ Vec3 flare2;
+    /* 0x804 */ s32 unk804;
+    /* 0x808 */ s32 unk808;
+    /* 0x80C */ s32 unk80C;
+    /* 0x810 */ s32 unk810;
+    /* 0x814 */ S6Pod pods[6];
+    /* 0xD0C */ S6WreckCore core;
+    /* 0xD24 */ S6WreckSound sound;
+    /* 0xD30 */ s32 unkD30;
     /* 0xD34 */ s32 unkD34;
     /* 0xD38 */ Spring charge;
     /* 0xD48 */ s32 charged;
     /* 0xD4C */ s32 unkD4C;
     /* 0xD50 */ s32 unkD50;
     /* 0xD54 */ s32 charging;
-} S6Wreck;
+    /* 0xD58 */ s32 unkD58;
+} S6Wreck; /* size 0xD5C */
+
 void func_801337E0(S6Wreck *arg0);
 void func_8013386C(void *arg0);
 void func_801338E4(S6Wreck *arg0);
@@ -973,5 +1003,6 @@ void func_800735E0();
 void func_80064F04();
 void func_8003B7D8();
 void func_80128318();
+void func_80133078(S6Wreck *obj);
 
 #endif /* S6_H */

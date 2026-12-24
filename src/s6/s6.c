@@ -2754,7 +2754,118 @@ void func_80132D4C(S6Wreck *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_80133078);
+static __inline__ s32 isFarOutOfView(s32 radius) {
+    s32 x, y, z;
+
+    z = D_8009C010->t[2] + radius;
+    if ((D_8009C084 >> 1) >= z) {
+        return 1;
+    }
+    y = D_8009C010->t[1] - radius;
+    if (y * -D_8009C084 + z * 0x70 < 0) {
+        return 1;
+    }
+    y += radius * 2;
+    if (y * D_8009C084 + z * 0x70 < 0) {
+        return 1;
+    }
+    x = D_8009C010->t[0] - radius;
+    if (x * -D_8009C084 + z * 0xA0 < 0) {
+        return 1;
+    }
+    x += radius * 2;
+    return x * D_8009C084 + z * 0xA0 < 0;
+}
+
+static __inline__ void drawPod(S6Wreck *obj, s32 i) {
+    S6Pod *pod = &obj->pods[i];
+
+    if (obj->pods[i].health > 0) {
+        func_80068FEC(pod->models[1]);
+    } else {
+        func_80068FEC(pod->models[2]);
+    }
+}
+
+static __inline__ void drawCore(S6Wreck *obj) {
+    S6WreckCore *core = &obj->core;
+
+    if (obj->core.alive != 0) {
+        func_80068FEC(core->models[0]);
+    } else {
+        func_80068FEC(core->models[1]);
+    }
+}
+
+static __inline__ void drawExhaust(S6Wreck *obj, SVec4 *dir) {
+    Vec3 *pos;
+    s32 size;
+
+    size = (getSine(obj->unk7E4) >> 3) + 0x1800;
+    func_8007A030(dir, -size, obj->spin.pos.x, obj->spin.pos.y);
+    pos = &obj->nozzle;
+    size = (getSine(obj->unk7E4) >> 5) + 0x800;
+    drawFlame(pos, dir, size);
+}
+
+static __inline__ void drawLock(Lock *lock) {
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && lock->unk24 > 0) {
+        func_80065B0C(lock->pos, &lock->pad34);
+    }
+}
+
+void func_80133078(S6Wreck *obj) {
+    s32 i;
+
+    if (obj->charging == 0) {
+        return;
+    }
+    pushTranslateFar(&obj->motion.pos);
+    if (!isFarOutOfView(0xA000)) {
+        func_80077CE0(D_8009C010, &obj->matrix);
+        func_800512B4(obj->models[0]);
+        func_80068FEC(obj->parts[0] > 0 ? obj->models[1] : obj->models[2]);
+        func_80068FEC(obj->parts[1] > 0 ? obj->models[3] : obj->models[4]);
+        func_80068FEC(obj->parts[2] > 0 ? obj->models[13] : obj->models[14]);
+        func_80068FEC(obj->parts[3] > 0 ? obj->models[17] : obj->models[18]);
+        func_80068FEC(obj->parts[4] > 0 ? obj->models[15] : obj->models[16]);
+        func_80068FEC(obj->parts[5] > 0 ? obj->models[19] : obj->models[20]);
+        func_80068FEC(obj->parts[6] > 0 ? obj->models[5] : obj->models[6]);
+        func_80068FEC(obj->parts[7] > 0 ? obj->models[9] : obj->models[10]);
+        func_80068FEC(obj->parts[8] > 0 ? obj->models[7] : obj->models[8]);
+        func_80068FEC(obj->parts[9] > 0 ? obj->models[11] : obj->models[12]);
+        drawCore(obj);
+        drawPod(obj, 0);
+        drawPod(obj, 1);
+        drawPod(obj, 2);
+        drawPod(obj, 3);
+        drawPod(obj, 4);
+        drawPod(obj, 5);
+    }
+    func_80028658(&obj->sound);
+    popMatrix();
+    for (i = 0; i < 18; i++) {
+        drawLock(&obj->locks[i]);
+    }
+    if (obj->flare1.z > 0) {
+        func_8005D88C(&obj->points[17], 0x3A1080FF, 0x3A000000, obj->flare1.z);
+    }
+    if (obj->flare2.z > 0) {
+        func_8005D88C(&obj->points[14], 0x3A1080FF, 0x3A000000, obj->flare2.z);
+    }
+    if (obj->mode == 2) {
+        SVec4 dir;
+
+        drawExhaust(obj, &dir);
+    }
+    func_8012D53C(&obj->pods[0]);
+    func_8012D53C(&obj->pods[1]);
+    func_8012D53C(&obj->pods[2]);
+    func_8012D53C(&obj->pods[3]);
+    func_8012D53C(&obj->pods[4]);
+    func_8012D53C(&obj->pods[5]);
+    func_801253D4((Obj14_3 *) &obj->charge);
+}
 
 void func_801337E0(S6Wreck *arg0) {
     Vec3 sp10;
