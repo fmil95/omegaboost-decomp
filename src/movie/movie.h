@@ -318,7 +318,8 @@ void func_801224A4();
 void func_801225C0();
 extern RECT D_80120124; /* all of the video memory */
 s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movie), s32 arg2, s32 arg3);
-void func_801213D0();
 void func_80122920();
+extern s32 StCdIntrFlag; /* set by the CD interrupt while the movie decoder is busy */
+void func_801213D0(void);
 
 #endif /* MOVIE_H */

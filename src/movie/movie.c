@@ -384,9 +384,8 @@ s32 func_80120A8C(MovieInfo *movie) {
     return 0;
 }
 
-INCLUDE_ASM("asm/movie/nonmatchings/movie", func_801213D0);
-
-void func_80121500(void) {
+/* a slice of the picture is decoded: starts the next one and sends this one to VRAM */
+static __inline__ void showSlice(void) {
     s32 id = D_80125048.imgid;
     Rect16 rect = D_80125048.slice;
 
@@ -401,6 +400,18 @@ void func_80121500(void) {
         D_80125048.slice.y = D_80125048.rect[D_80125048.rectid].y;
     }
     LoadImage(&rect, D_80125048.imgbuf[id]);
+}
+
+void func_801213D0(void) {
+    if (StCdIntrFlag != 0) {
+        StCdInterrupt();
+        StCdIntrFlag = 0;
+    }
+    showSlice();
+}
+
+void func_80121500(void) {
+    showSlice();
 }
 
 
