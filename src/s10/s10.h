@@ -641,7 +641,6 @@ void func_80135914(S10Obj_8012774C *arg0);
 void func_80135B70(void *arg0, Vec3 *arg1, s32 *arg2, s32 arg3);
 extern void func_80135D6C();
 void func_80136C98(void *arg0, Vec3 *owner);
-extern void func_80136EC0();
 void func_8013736C(Obj8C *arg0);
 void func_801373A8(S10Obj_801373A8 *arg0);
 void func_80139200(void);
@@ -990,5 +989,7 @@ extern S10RingDef D_80122728[];
 extern S10RingDef D_801227A0[];
 extern S10RingDef D_80122830[];
 s32 func_80130598(void *arg0);
+void func_80136EC0(HomingShot *obj);
+void func_80136EC0(HomingShot *obj);
 
 #endif /* S10_H */
