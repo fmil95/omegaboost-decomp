@@ -514,7 +514,6 @@ void func_80125BD4(void *arg0);
 void func_80125BF8(void *arg0);
 void func_80126168(void *arg0, Vec3 *arg1);
 void func_80126890(S9Obj_80126358 *arg0);
-extern void func_801268BC();
 void func_80126D98(void *arg0);
 void func_80126E30(void);
 void func_80126E68(void *arg0, Vec3 *arg1, s32 *arg2);
@@ -549,7 +548,7 @@ void func_801365D8(s32 arg0);
 s32 func_80136608(void *arg0);
 void func_801366CC(void *arg0);
 extern void func_80136B34();
-void func_801374A4(void);
+void func_801374A4(void *arg0);
 void func_80137508(void);
 void func_80137558(void);
 extern u8 D_80121648[];
@@ -745,5 +744,22 @@ typedef struct {
 extern MovingBody *D_8009C034;
 void func_8003424C();
 void func_80136814(S9Body_801366CC *obj);
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ ModelAnim anim;
+    /* 0x1C */ Vec3 target;
+    /* 0x28 */ s32 node[4];
+    /* 0x38 */ s32 step;
+    /* 0x3C */ s32 timer;
+    /* 0x40 */ s32 swing;
+    /* 0x44 */ s32 voice;
+} S9Finale; /* size 0x48 */
+void func_801268BC(S9Finale *obj);
+void func_8008BD34(s16, s32, s32);
+extern u8 D_80120560[];
+extern u8 D_80120574[];
+extern u8 D_8012058C[];
+extern u8 D_801205B0[];
+extern u8 D_801205C0[];
 
 #endif /* S9_H */

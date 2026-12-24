@@ -423,7 +423,139 @@ void func_80126890(S9Obj_80126358 *arg0) {
     func_8004B9D8(&arg0->unk48, 0x20, *arg0->unk48);
 }
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_801268BC);
+static __inline__ s32 randomSide(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        D_8010A100.unk8[port] = time;
+        D_8010A100.active[port] = strength;
+    }
+}
+
+static __inline__ s16 playMonoB(s32 kind, s16 id) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, kind, id);
+}
+
+static __inline__ void playMonoCycleB(s32 kind, s32 base) {
+    playMonoB(kind, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ void setKeyOff(s32 voice, s32 level) {
+    if (voice >= 0) {
+        func_8008BD34(voice, level, level);
+    }
+}
+
+static __inline__ void stopVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+void func_801268BC(S9Finale *obj) {
+    u8 mix[4];
+    Vec3 spot;
+    Vec3 speed;
+
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0x78;
+        obj->step++;
+        obj->voice = playSound(1, 0);
+        vibrate(1, 0x60, 0x78);
+        mix[0] = 0;
+        mix[1] = 0;
+        mix[2] = 0;
+        mix[3] = 0;
+        DsMix(mix);
+    case 1:
+        if (obj->swing > 0) {
+            if (--obj->swing <= 0) {
+                D_8009C034->spin.accel.x += 0x3F35BA7;
+                obj->swing = 0;
+            }
+        } else if (++obj->swing > 0) {
+            D_8009C034->spin.accel.x += 0xFC0CA459;
+            obj->swing = 1;
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0x96;
+            obj->step++;
+            setKeyOff(obj->voice, 0x800);
+            func_8004EA58(obj, obj, D_8012058C);
+            func_8003B7A8(obj->node, (s32) &obj->target, 0xC000);
+            vibrate(1, 0x80, 0xB4);
+        }
+        break;
+    case 2:
+        spot.x = (nextRandom() >> 0x10) - 0x7000;
+        spot.y = 0;
+        spot.z = (nextRandom() >> 0x10) - 0x7000;
+        spot.x += obj->pos.x;
+        spot.y += obj->pos.y;
+        spot.z += obj->pos.z;
+        if (randomSide()) {
+            func_8005E340(obj, &spot, D_80120574);
+            if (randomSide()) {
+                playMonoCycleB(2, 3);
+            } else {
+                playSoundB(1, 0xC);
+            }
+        }
+        func_8005C0A4(obj, &spot, D_80120560);
+        if (obj->timer == 0x1E) {
+            speed.x = 0;
+            speed.y = 0;
+            speed.z = 0;
+            func_80124768(obj, (S9Shape *) &obj->anim, &obj->pos, &speed, 0x3C);
+            func_801374A4(obj);
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0x3B;
+            obj->step++;
+            func_800579BC(obj, D_801205B0);
+        }
+        break;
+    case 3:
+        if (--obj->timer < 0) {
+            obj->timer = 0x1E;
+            obj->step++;
+            func_800579BC(obj, D_801205C0);
+            setModelDepth(4);
+            func_80134A6C(obj);
+            {
+                s32 v = D_800A7E70.unk0;
+
+                mix[1] = 0;
+                mix[3] = 0;
+                mix[0] = v;
+                mix[2] = v;
+            }
+            DsMix(mix);
+        }
+        break;
+    case 4:
+        if (--obj->timer < 0) {
+            stopVoice(obj->voice);
+            func_80137558();
+            func_8003B7D8(obj->node);
+            TASK(obj)->update = 0;
+        }
+        break;
+    }
+}
+
+RODATA("asm/s9/data", rodata_5E8);
 
 void func_80126D98(void *arg0) {
     S9Obj_801268BC *temp_v0;
@@ -2037,7 +2169,7 @@ static __inline__ void setView(s32 a, s32 b, s32 c) {
     view->unk58 = c;
 }
 
-void func_801374A4(void) {
+void func_801374A4(void *arg0) {
     D_801375CC->unk24 = 0;
     D_801375CC->unk30 = D_8009C03C + 0xC728;
     D_801375CC->unk3C = D_8009C03C + 0xAFC8;
