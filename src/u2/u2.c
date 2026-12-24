@@ -245,7 +245,250 @@ void func_80122FB0(U2Body_80122FB0 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/u2/nonmatchings/u2", func_8012356C);
+static __inline__ SoundState *getSound(void) {
+    return &D_800A7C20;
+}
+
+static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playBoltSound(getSound(), dir, kind, id);
+}
+
+static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base) {
+    playBoltSoundAt(pos, kind, D_8009C018 + base);
+    if (++D_8009C018 >= 3) {
+        D_8009C018 = 0;
+    }
+}
+
+static __inline__ s16 playMonoFrom(SoundState *snd, s32 id, s32 arg) {
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, id, arg);
+}
+
+static __inline__ void hurtPlayer(s32 time) {
+    Obj7F4 *player = D_8009C064;
+
+    if (player->unk18C <= 0) {
+        playMonoFrom(getSound(), 4, 0xC);
+        player->unk18C = 0x1E;
+    }
+    player->unk13C = time;
+}
+
+static __inline__ s16 sineAt(u32 index) {
+    return (*(s16 **) 0x1F80039C)[index];
+}
+
+static __inline__ void setGauge(Obj24_2 *g, s32 v) {
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0 && --lock->unk28 < 0) {
+            ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
+            lock->unk24 = 0;
+            lock->unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void linkTankGlow(U2Tank *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ s32 randomJolt(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x653 - 0x329161F;
+}
+
+static __inline__ void playBody(U2Tank *obj) {
+    if (obj->anim.frame < obj->anim.end - obj->anim.model->stride) {
+        obj->anim.frame += obj->anim.model->stride;
+    }
+}
+
+static __inline__ void playTurret(U2Tank *obj) {
+    if (obj->turretAnim.frame < obj->turretAnim.end - obj->turretAnim.model->stride) {
+        obj->turretAnim.frame += obj->turretAnim.model->stride;
+    }
+}
+
+static __inline__ void transformPoint(Vec3 *out, void *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+static __inline__ void placeTank(U2Tank *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+void func_8012356C(U2Tank *obj) {
+    Vec3 angle;
+    Vec3 push;
+    s32 i;
+    Vec3 *vertex;
+    s32 sine;
+    s32 cosine;
+    u32 index;
+
+    if (obj->health > 0) {
+        switch ((u8) obj->glow.unk1) {
+        case 2:
+            func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
+            playSoundCycleB(&obj->motion.pos, 1, 4);
+            if (obj->health > 0) {
+                obj->health -= obj->glow.unk6;
+                setGauge(obj->gauge, obj->health);
+            }
+            break;
+        case 1:
+            hurtPlayer(0x3C);
+            func_8005C0A4(obj, &obj->motion.pos, D_80015208);
+            playSoundAt(&obj->motion.pos, 2, 6);
+            index = nextRandom() >> 0x13;
+            cosine = sineAt(index + 0x800) * 0x7E6B;
+            sine = sineAt(index) * 0x7E6B;
+            D_8009C064->unk104 += cosine;
+            D_8009C064->unk108 += sine;
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_8007897C(&push, 0x8E38E, angle.x, angle.y);
+            D_8009C064->accel.x += push.x;
+            D_8009C064->accel.y += push.y;
+            D_8009C064->accel.z += push.z;
+            break;
+        }
+        for (i = 0; i < 5; i++) {
+            switch ((u8) obj->locks[i].unk1) {
+            case 7:
+            case 8:
+                playBoltSoundCycle(obj->locks[i].pos, 2, 3);
+                func_80064F04((s32) obj, obj->locks[i].pos, (s32) D_8001567C, 0x1A);
+                func_8005C0A4(obj, obj->locks[i].pos, D_8012176C);
+                if (obj->health > 0) {
+                    obj->health -= obj->locks[i].damage;
+                    setGauge(obj->gauge, obj->health);
+                }
+                angle.x = randomJolt();
+                angle.y = randomJolt();
+                angle.z = randomJolt();
+                obj->spin.accel.x += angle.x;
+                obj->spin.accel.y += angle.y;
+                obj->spin.accel.z += angle.z;
+                break;
+            }
+        }
+        if (obj->health <= 0) {
+            obj->mode = 1;
+            obj->step = 0;
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        switch (obj->kind) {
+        case 0:
+            func_80123F7C(obj);
+            break;
+        case 1:
+            func_80124D28(obj);
+            break;
+        case 2:
+            func_80125ADC(obj);
+            break;
+        }
+        break;
+    case 1:
+        func_80126894(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    if (obj->cooldown > 0) {
+        obj->cooldown--;
+    }
+    if (obj->animTimer > 0) {
+        playBody(obj);
+        obj->animTimer--;
+    }
+    if (obj->turretTimer > 0) {
+        playTurret(obj);
+        obj->turretTimer--;
+    }
+    angle.x = obj->spin.pos.x;
+    angle.y = obj->spin.pos.y;
+    angle.z = obj->spin.pos.z;
+    angle.x += obj->pitch.value;
+    func_80078014(&obj->matrix, &angle);
+    placeTank(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    gte_SetRotMatrix(&obj->matrix);
+    gte_SetTransMatrix(&obj->matrix);
+    vertex = &obj->anim.frame[6];
+    transformPoint(&obj->points[0], vertex);
+    vertex = &obj->anim.frame[7];
+    transformPoint(&obj->points[1], vertex);
+    vertex = &obj->turretAnim.frame[0];
+    transformPoint(&obj->points[2], vertex);
+    vertex = &obj->turretAnim.frame[1];
+    transformPoint(&obj->points[3], vertex);
+    if (obj->health > 0) {
+        linkTankGlow(obj);
+        for (i = 0; i < 5; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80123F7C);
 
@@ -287,18 +530,18 @@ static __inline__ void killBox(Lock *lock) {
     lock->unk2 |= 2;
 }
 
-void func_80126894(U2Boss *obj) {
-    U2Escort *escort;
+void func_80126894(U2Tank *obj) {
+    Obj24_2 *gauge;
     s32 i;
 
     switch (obj->step) {
         case 0:
             obj->step = 1;
             obj->timer = 0x1E;
-            escort = obj->escort;
-            if (escort != NULL) {
-                escort->mode = 2;
-                escort->step = 0;
+            gauge = obj->gauge;
+            if (gauge != NULL) {
+                gauge->unk20 = 2;
+                gauge->unk0 = 0;
             }
             countKill();
             D_8009C048.unk0 += 0x4E20;
@@ -316,9 +559,9 @@ void func_80126894(U2Boss *obj) {
                 func_8005E340(obj, pos, D_801217EC);
                 func_800733D0(obj, pos, D_80016FD0);
                 playSoundB(2, 6);
-                func_8005EFC0(obj, obj->pad0, pos, &obj->spin.pos, 0x3C);
-                func_8005EFC0(obj, obj->pad10, pos, &obj->spin.pos, 0x3C);
-                obj->unk244 = 0;
+                func_8005EFC0(obj, &obj->anim, pos, &obj->spin.pos, 0x3C);
+                func_8005EFC0(obj, &obj->turretAnim, pos, &obj->spin.pos, 0x3C);
+                obj->visible = 0;
                 obj->timer = 0x1E;
                 obj->step++;
             }
