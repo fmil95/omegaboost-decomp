@@ -305,7 +305,6 @@ extern s32 D_8012A494;
 
 void func_80121524(void);
 void func_80121584(void *arg0);
-extern void func_801215FC();
 extern void func_80121AA0();
 void func_80121CE4(void *arg0);
 void *func_80121D50(void *arg0);
@@ -498,5 +497,7 @@ extern u8 D_80121114[];
 extern u8 D_80121118[];
 void func_801289C4(Bri2TextPage *obj);
 void func_80128264(Bri2Zoom *obj);
+s32 func_8008BBF4();
+void func_801215FC(Bri2Obj_801215FC *obj);
 
 #endif /* BRI2_H */

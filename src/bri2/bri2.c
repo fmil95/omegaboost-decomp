@@ -23,7 +23,133 @@ void func_80121584(void *arg0) {
     func_80121CE4(arg0);
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801215FC);
+static __inline__ void killTask(void *obj) {
+    TASK(obj)->update = 0;
+}
+
+static __inline__ void killPart(void *part) {
+    if (part != NULL) {
+        killTask(part);
+    }
+}
+
+static __inline__ void endTask(void) {
+    MainTask *task = &D_800A7940;
+
+    task->unk14 = 0;
+    task->unk4 = 1;
+}
+
+void func_801215FC(Bri2Obj_801215FC *obj) {
+    switch (obj->step) {
+    case 5:
+    case 6:
+        if (((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x800) {
+            killPart(obj->part18);
+            killPart(obj->part20);
+            killPart(obj->part24);
+            killPart(obj->part28);
+            obj->step = 7;
+            obj->timer = 0x18;
+            func_8008BBF4(1);
+            playSound(1, 1);
+        }
+        break;
+    case 1:
+        if (((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x800) {
+            killPart(obj->part1C);
+            killPart(obj->part28);
+            obj->step = 9;
+            obj->timer = 0xC;
+            func_8008BBF4(1);
+        }
+        break;
+    }
+    switch (obj->step) {
+    case 0:
+        obj->part1C = func_80122C34(obj, 0);
+        obj->part28 = func_80121D50(obj);
+        obj->step++;
+    case 1:
+        if (--obj->timer <= 0) {
+            obj->timer = 1;
+            obj->step++;
+            killPart(obj->part1C);
+        }
+        break;
+    case 2:
+        if (--obj->timer <= 0) {
+            obj->timer = 0x18;
+            obj->step++;
+            playSound(0, 0);
+            playSound(1, 0);
+        }
+        break;
+    case 3:
+        obj->x -= 0xD;
+        obj->width = (0x140 - obj->x) * 2;
+        if (--obj->timer <= 0) {
+            obj->timer = 0x18;
+            obj->step++;
+            playSound(1, 1);
+        }
+        break;
+    case 4:
+        obj->y -= 0xA;
+        obj->height = (0xF0 - obj->y) * 2;
+        if (--obj->timer <= 0) {
+            obj->timer = 0x1EB;
+            obj->step++;
+            obj->part20 = func_80122F08(obj, 0x3C);
+        }
+        break;
+    case 5:
+        if (--obj->timer <= 0) {
+            obj->timer = 0x528;
+            obj->step++;
+            killPart(obj->part20);
+            obj->part24 = func_80122F70(obj, 0);
+            obj->part18 = func_80126B58(obj, 0);
+        }
+        break;
+    case 6:
+        if (--obj->timer <= 0) {
+            obj->timer = 0x18;
+            obj->step++;
+            killPart(obj->part18);
+            killPart(obj->part24);
+            killPart(obj->part28);
+            func_8008BBF4(1);
+            playSound(1, 1);
+        }
+        break;
+    case 7:
+        obj->y += 0xA;
+        obj->height = (0xF0 - obj->y) * 2;
+        if (--obj->timer <= 0) {
+            obj->timer = 0x18;
+            obj->step++;
+            playSound(1, 0);
+        }
+        break;
+    case 8:
+        obj->x += 0xD;
+        obj->width = (0x140 - obj->x) * 2;
+        if (--obj->timer <= 0) {
+            obj->timer = 0x30;
+            obj->step++;
+        }
+        break;
+    case 9:
+        if (--obj->timer <= 0) {
+            killTask(obj);
+            endTask();
+        }
+        break;
+    }
+}
+
+RODATA("asm/bri2/data", rodata_148);
 
 INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80121AA0);
 
