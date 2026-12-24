@@ -742,16 +742,16 @@ typedef struct {
     /* 0x728 */ s32 health;
     /* 0x72C */ s32 maxHealth;
     /* 0x730 */ s32 unk730;
-    /* 0x734 */ s32 unk734;
-    /* 0x738 */ s32 unk738;
-    /* 0x73C */ s32 unk73C;
-    /* 0x740 */ s32 unk740;
-    /* 0x744 */ s32 unk744;
-    /* 0x748 */ s32 unk748;
+    /* 0x734 */ s32 mode;
+    /* 0x738 */ s32 step;
+    /* 0x73C */ s32 timer;
+    /* 0x740 */ s32 swing;
+    /* 0x744 */ s32 voice;
+    /* 0x748 */ s32 isCrowded;
     /* 0x74C */ s32 unk74C;
     /* 0x750 */ u8 spring[0x14];
-    /* 0x764 */ s32 unk764;
-    /* 0x768 */ s32 unk768;
+    /* 0x764 */ s32 charge;
+    /* 0x768 */ s32 isAngry;
 } S5Hive;
 void func_8012C088(void *arg0);
 void func_8012C3E4();
@@ -811,5 +811,7 @@ extern SVec4 D_80121538[];
 extern SVec4 D_80121614;
 extern SVec4 D_8012161C;
 void func_80131160(S5Hive *obj);
+void func_8012E190(S5Hive *obj);
+extern Vec3 D_80121664;
 
 #endif /* S5_H */

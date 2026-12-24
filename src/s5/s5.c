@@ -2459,16 +2459,16 @@ void func_8012C088(void *arg0) {
     obj->health = 0x2EE0;
     obj->maxHealth = 0x2EE0;
     obj->unk730 = 0;
-    obj->unk734 = 0;
-    obj->unk738 = 0;
-    obj->unk73C = 0;
-    obj->unk740 = 0;
-    obj->unk744 = -1;
-    obj->unk748 = 0;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
+    obj->swing = 0;
+    obj->voice = -1;
+    obj->isCrowded = 0;
     obj->unk74C = 0;
     func_8012A5B0(obj->spring);
-    obj->unk764 = 0;
-    obj->unk768 = 0;
+    obj->charge = 0;
+    obj->isAngry = 0;
     countSpawn();
     setFlag0();
     setFlag1();
@@ -2480,7 +2480,156 @@ INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012C3E4);
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012DDD8);
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012E190);
+/* folds a pod out */
+static __inline__ void openPod(S5Pod *pod) {
+    pod->motion.accel.x += 0x329161;
+    pod->gun.spinAccel.x += 0xCA4587;
+    pod->gun.unkA8 = 1;
+}
+
+/* turns the hive by a part of what is left to the wanted angle */
+static __inline__ void turnHive(S5Hive *obj, Vec3 *angle, s32 factor) {
+    Vec3 turn;
+
+    turn.x = angle->x - obj->spin.pos.x;
+    turn.y = angle->y - obj->spin.pos.y;
+    turn.z = angle->z - obj->spin.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    obj->spin.accel.x += turn.x;
+    obj->spin.accel.y += turn.y;
+    obj->spin.accel.z += turn.z;
+}
+
+/* swings the pods to one side, and back when the time is over */
+static __inline__ void swingPods(S5Hive *obj) {
+    if (obj->swing > 0) {
+        obj->pods[0].motion.accel.y += 0x143A27;
+        obj->pods[1].motion.accel.y += 0x143A27;
+        obj->pods[2].motion.accel.y -= 0x143A27;
+        obj->pods[3].motion.accel.y -= 0x143A27;
+        obj->pods[4].motion.accel.y += 0x143A27;
+        obj->pods[5].motion.accel.y += 0x143A27;
+        obj->swing--;
+        if (obj->swing <= 0) {
+            obj->swing = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) - 0x5A;
+        }
+    } else {
+        obj->pods[0].motion.accel.y += -0x143A27;
+        obj->pods[1].motion.accel.y += -0x143A27;
+        obj->pods[2].motion.accel.y += 0x143A27;
+        obj->pods[3].motion.accel.y += 0x143A27;
+        obj->pods[4].motion.accel.y -= 0x143A27;
+        obj->pods[5].motion.accel.y -= 0x143A27;
+        obj->swing++;
+        if (obj->swing > 0) {
+            obj->swing = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) + 0x1E;
+        }
+    }
+}
+
+/* now and then a pod shoots at the player, otherwise its gun loads */
+static __inline__ void updatePodGun(S5Pod *pod) {
+    S5PodGun *gun = &pod->gun;
+    Vec3 angle;
+    Obj7F4 *player;
+
+    if (((nextRandom() >> 0x10) & 0xF) == 0) {
+        player = D_8009C064;
+        func_80078A9C(&angle, &gun->center, &player->unk34);
+        func_8012BCBC(D_80132984, &gun->center, (u32 *) &angle);
+        playBoltSoundAt(&gun->center, 2, 0);
+        gun->unk94 = 0;
+        gun->unk98 = 0;
+        gun->flare = 0x300;
+    } else {
+        pod->gun.unk94 += 0xE38E;
+    }
+}
+
+RODATA("asm/s5/data", rodata_EFC);
+
+void func_8012E190(S5Hive *obj) {
+    s32 i;
+
+    if (obj->unk74C > 0x32) {
+        obj->isCrowded = 1;
+    } else {
+        obj->isCrowded = 0;
+    }
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0;
+        obj->swing = 0;
+        obj->step++;
+    case 1:
+        obj->spin.accel.x += 0x6522C3;
+        for (i = 0; i < 6; i++) {
+            openPod(&obj->pods[i]);
+        }
+        if (obj->motion.pos.z > D_8009C064->unk3C - 0x8000) {
+            obj->timer = 0x1E;
+            obj->swing = 0;
+            obj->step++;
+        }
+        break;
+    case 2:
+        turnHive(obj, &D_80121664, 0x28);
+        if (--obj->timer < 0) {
+            obj->timer = 0x2D;
+            obj->step++;
+        }
+        break;
+    case 3:
+        turnHive(obj, &D_80121664, 0x28);
+        if (D_800A7C30.unk4 != 0) {
+            obj->motion.accel.z += getPull(D_8009C064->unk3C - 0x4000, obj->motion.pos.z, 0x14);
+        } else {
+            obj->motion.accel.z += getPull(D_8009C064->unk3C - 0x8000, obj->motion.pos.z, 0x14);
+        }
+        if (obj->isCrowded != 0) {
+            obj->step = 5;
+            obj->timer = 0xF;
+        }
+        if (--obj->timer < 0) {
+            obj->swing = 0;
+            obj->step++;
+        }
+        break;
+    case 4:
+        turnHive(obj, &D_80121664, 0x28);
+        obj->motion.accel.z += getPull(D_8009C064->unk3C - 0x8000, obj->motion.pos.z, 0x14);
+        for (i = 0; i < 6; i++) {
+            updatePodGun(&obj->pods[i]);
+        }
+        swingPods(obj);
+        if (obj->isCrowded != 0) {
+            obj->step = 5;
+            obj->timer = 0x3C;
+        }
+        break;
+    case 5:
+        obj->spin.accel.x += 0x6522C3;
+        for (i = 0; i < 6; i++) {
+            openPod(&obj->pods[i]);
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0x18;
+            obj->step = 2;
+        }
+        break;
+    }
+    obj->motion.accel.x += getPull(0, obj->motion.pos.x, 0x14);
+    obj->motion.accel.y += getPull(0, obj->motion.pos.y, 0x14);
+    if (obj->maxHealth - obj->health >= 1001) {
+        obj->maxHealth = obj->health;
+        obj->mode = 2;
+        obj->step = 0;
+    }
+}
+
+RODATA("asm/s5/data", rodata_168C);
 
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012E948);
 
@@ -2560,7 +2709,7 @@ void func_80131B6C(s32 arg0) {
 }
 
 s32 func_80131B8C(void) {
-    return D_80132984->unk734;
+    return D_80132984->mode;
 }
 
 void func_80131BA4(void *arg0) {
@@ -2909,5 +3058,3 @@ void func_801328E8(Obj40 *arg0) {
         func_80074B90(0x60000000);
     }
 }
-
-RODATA("asm/s5/data", rodata_EFC);
