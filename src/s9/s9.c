@@ -1922,11 +1922,11 @@ void func_801366CC(void *arg0) {
     obj->unk3C = 0;
     obj->unk34 = 0;
     obj->unk40 = 0;
-    obj->unk48 = 0;
-    obj->unk4C = 0;
-    obj->unk54 = 0;
-    obj->unk50 = 1;
-    obj->unk58 = 1;
+    obj->state = 0;
+    obj->timer = 0;
+    obj->speed = 0;
+    obj->isOpening = 1;
+    obj->isTimeUp = 1;
     obj->unk5C = 0;
     setCallback(func_80136608);
     obj->parts[0].modelA = D_8009C03C + 0x9CF0;
@@ -1938,10 +1938,10 @@ void func_801366CC(void *arg0) {
     obj->parts[2].modelB = D_8009C03C + 0xB65C;
     obj->parts[3].modelB = D_8009C03C + 0xDD28;
     D_801375CC = (void *) obj;
-    obj->unk60 = (0xD - ((Obj4 *) &D_800A7ED8)->unk0) * 0x151 + 0xA8C;
-    obj->unk64 = 0;
-    obj->unk68 = -1;
-    setViewRange(1, 0xFFFEC000, 0x4000);
+    obj->timeLeft = (0xD - ((Obj4 *) &D_800A7ED8)->unk0) * 0x151 + 0xA8C;
+    obj->tick = 0;
+    obj->voice = -1;
+    setViewRange(1, -0x14000, 0x4000);
 }
 
 
@@ -1953,7 +1953,79 @@ void func_801366CC(void *arg0) {
 
 
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80136814);
+static __inline__ void stopSound(s16 voice) {
+    if (voice >= 0 && voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+/* countdown at the end of the stage: the target turns faster until the time is up */
+void func_80136814(S9Body_801366CC *obj) {
+    switch (obj->state) {
+    case 0:
+        obj->speed = 0x800;
+        obj->state = 1;
+        obj->timer = 0x5A;
+    case 1:
+        obj->speed -= 0x16;
+        if (--obj->timer < 0) {
+            setViewRange(1, -0x14000, -0x4000);
+            obj->speed = 0;
+            obj->timer = 0x3C;
+            obj->state++;
+        }
+        break;
+    case 2:
+        if (--obj->timer < 0) {
+            obj->isOpening = 0;
+            obj->state++;
+            obj->parts[0].modelA = D_8009C03C + 0x955C;
+            obj->parts[0].modelB = D_8009C03C + 0xD7F4;
+        }
+        break;
+    }
+    if (obj->isTimeUp == 0) {
+        obj->timeLeft--;
+        if (++obj->tick == 0x1E) {
+            obj->tick = 0;
+            if (obj->timeLeft < 0x384) {
+                playSound(3, 2);
+            } else {
+                playSound(3, 0);
+            }
+        }
+        if (obj->timeLeft == 0x384) {
+            playSound(3, 6);
+        }
+        if (obj->timeLeft == 0x258) {
+            playSound(3, 7);
+        }
+        if (obj->timeLeft == 0x12C) {
+            obj->voice = playSound(3, 1);
+            playSound(3, 8);
+        }
+        if (obj->timeLeft < 0x12D) {
+            if (obj->timeLeft >= 0x5B) {
+                if (obj->timeLeft & 1) {
+                    D_8009C034->spin.accel.x += 0x1F9ADD3;
+                } else {
+                    D_8009C034->spin.accel.x += 0xFE06522D;
+                }
+            } else {
+                if (obj->timeLeft & 1) {
+                    D_8009C034->spin.accel.x += 0x7E6B74F;
+                } else {
+                    D_8009C034->spin.accel.x += 0xF81948B1;
+                }
+            }
+        }
+        if (obj->timeLeft == 0) {
+            obj->isTimeUp = 1;
+            stopSound(obj->voice);
+            func_8003424C(D_8009C064);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_80136B34);
 

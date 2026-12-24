@@ -69,15 +69,15 @@ typedef struct {
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 unk40;
     /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
+    /* 0x48 */ s32 state;
+    /* 0x4C */ s32 timer;
+    /* 0x50 */ s32 isOpening;
+    /* 0x54 */ s32 speed;
+    /* 0x58 */ s32 isTimeUp;
     /* 0x5C */ s32 unk5C;
-    /* 0x60 */ s32 unk60;
-    /* 0x64 */ s32 unk64;
-    /* 0x68 */ s32 unk68;
+    /* 0x60 */ s32 timeLeft;
+    /* 0x64 */ s32 tick;
+    /* 0x68 */ s32 voice;
 } S9Body_801366CC;
 
 typedef struct {
@@ -548,7 +548,6 @@ extern void func_80134C40();
 void func_801365D8(s32 arg0);
 s32 func_80136608(void *arg0);
 void func_801366CC(void *arg0);
-void func_80136814(void *arg0);
 extern void func_80136B34();
 void func_801374A4(void);
 void func_80137508(void);
@@ -738,5 +737,13 @@ extern u8 D_801214D8[];
 void func_80050A54();
 void func_8007350C();
 void func_80125C18(FlatSprite *sprite, Vec3 *pos);
+/* an object that moves and turns */
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+} MovingBody;
+extern MovingBody *D_8009C034;
+void func_8003424C();
+void func_80136814(S9Body_801366CC *obj);
 
 #endif /* S9_H */
