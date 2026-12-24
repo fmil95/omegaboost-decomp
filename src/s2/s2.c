@@ -132,21 +132,222 @@ void func_80124660(void) {
     D_80132CF4 -= 1;
 }
 
-void func_80124678(S2Obj_80124678 *arg0) {
-    if (arg0->unkB0 > 0) {
-        pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x60));
+void func_80124678(S2Turret *arg0) {
+    if (arg0->health > 0) {
+        pushTranslateFar(&arg0->pos);
         if (!isOutOfView(0x400)) {
-            func_80077CE0(D_8009C010, (u8 *) arg0 + 0x90);
-            func_80068FEC(arg0->unk0);
+            func_80077CE0(D_8009C010, &arg0->matrix);
+            func_80068FEC(arg0->model);
         }
         popMatrix();
-        if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk44 > 0)) {
-            func_80065B0C(arg0->unk30, (s32) ((u8 *) arg0 + 0x54));
+        if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->lock.unk24 > 0)) {
+            func_80065B0C(arg0->lock.pos, (s32) &arg0->lock.pad34);
         }
     }
 }
 
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_801249D4);
+static __inline__ void setupLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    lock->type = 4;
+    lock->unk1 = 0;
+    lock->unk2 = 0;
+    lock->unk3 = 0;
+    lock->unkC = 0;
+    lock->pos = pos;
+    lock->size = size;
+    lock->unk18 = -0x424;
+    lock->unk1C = kind;
+    lock->owner = owner;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk38 = 1;
+    lock->unk3C = 1;
+}
+
+static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+static __inline__ s16 playMono(s32 kind, s16 id) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bank, kind, id);
+}
+
+static __inline__ s16 playMonoB(s32 kind, s16 id) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->bankB, kind, id);
+}
+
+static __inline__ void addFlag(s32 flag) {
+    Obj14 *p = &D_800A7DC0;
+
+    p->unk10 = 0;
+    p->unk4 |= flag;
+}
+
+static __inline__ void useMatrix(Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+}
+
+static __inline__ void initGunGlow(S2Gun *gun, Vec3 *pos, s32 size, s32 strength) {
+    gun->glow.type = 1;
+    gun->glow.unk1 = 0;
+    gun->glow.unk2 = 0;
+    gun->glow.unk3 = 0;
+    gun->glow.strength = strength;
+    gun->glow.unk6 = 0;
+    gun->glow.unk8 = 0;
+    gun->glow.unkC = 0;
+    gun->glow.pos = pos;
+    gun->glow.size = size;
+    gun->glow.unk18 = 1;
+}
+
+static __inline__ void initGunLock(S2Gun *gun, Vec3 *pos, s32 size, s32 kind, void *owner) {
+    gun->lock.type = 4;
+    gun->lock.unk1 = 0;
+    gun->lock.unk2 = 0;
+    gun->lock.unk3 = 0;
+    gun->lock.unkC = 0;
+    gun->lock.pos = pos;
+    gun->lock.size = size;
+    gun->lock.unk18 = -0x424;
+    gun->lock.unk1C = kind;
+    gun->lock.owner = owner;
+    gun->lock.unk28 = 0;
+    gun->lock.unk24 = 0;
+    gun->lock.unk2C = 0;
+    gun->lock.unk30 = 0;
+    gun->lock.unk38 = 1;
+    gun->lock.unk3C = 1;
+}
+
+static __inline__ void setGlowMode(Glow *glow, s32 mode) {
+    glow->unk18 = mode;
+}
+
+static __inline__ void initGun(S2Boss *obj, S2Gun *gun, Vec3 *point, s32 i) {
+    gun->motion.accel.x = 0;
+    gun->motion.accel.y = 0;
+    gun->motion.accel.z = 0;
+    gun->motion.speed.x = 0;
+    gun->motion.speed.y = 0;
+    gun->motion.speed.z = 0;
+    gun->motion.pos.x = point->x;
+    gun->motion.pos.y = point->y;
+    gun->motion.pos.z = point->z;
+    gun->spin.accel.x = 0;
+    gun->spin.accel.y = 0;
+    gun->spin.accel.z = 0;
+    gun->spin.speed.x = 0;
+    gun->spin.speed.y = 0;
+    gun->spin.speed.z = 0;
+    gun->spin.pos.x = obj->spin.pos.x;
+    gun->spin.pos.y = obj->spin.pos.y;
+    gun->spin.pos.z = obj->spin.pos.z;
+    gun->model = D_80132CA4[i] + D_8009C03C;
+    initGunGlow(gun, &gun->motion.pos, 0x800, 0);
+    initGunLock(gun, &gun->motion.pos, 0x8000, 1, obj);
+    gun->isActive = 1;
+    gun->maxHealth = gun->health = D_80121240[i];
+    gun->unkB4 = 0;
+    gun->unkB8 = 0;
+}
+
+static __inline__ void initFlame(S2Engine *flame, s32 color, s32 gun) {
+    flame->gun = gun;
+    flame->unk4 = 0;
+    flame->unk8 = 0;
+    flame->size = 0;
+    flame->color = color;
+    flame->unk14 = ((nextRandom() >> 0x10) * 0x29 >> 0xE) + 0x28;
+}
+
+void func_801249D4(void *arg0) {
+    s32 i;
+    Vec3 *pos;
+    S2Boss *obj = func_8007A198(arg0, sizeof(S2Boss), func_80125370, func_80127F40, 0);
+
+    D_80132CF8 = obj;
+    func_80124654();
+    func_8006730C(obj, D_8009C03C + 0x3EB0);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    {
+        Obj7F4 *player = D_8009C064;
+
+        obj->motion.pos.x = D_8012148C.x + player->unk34;
+        obj->motion.pos.y = D_8012148C.y + player->unk38;
+        obj->motion.pos.z = D_8012148C.z + player->unk3C;
+    }
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = D_80121498.x;
+    obj->spin.pos.y = D_80121498.y;
+    obj->spin.pos.z = D_80121498.z;
+    for (i = 0; i < 3; i++) {
+        setupGlow(&obj->glows[i], &obj->core + i, D_80121268[i], 0);
+        setGlowMode(&obj->glows[i], 0);
+    }
+    for (i = 0; i < 5; i++) {
+        setupLock(&obj->locks[i], &obj->vents[i], 0xA000, 1, obj);
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    pos = &obj->motion.pos;
+    moveMatrix(obj->matrix, obj->motion.pos);
+    placeLocks(&obj->core, obj->locks, D_80121274, D_8012139C, 37, 5, &obj->matrix);
+    useMatrix(&obj->matrix);
+    func_80079BD0(obj->gunPoints, D_801211A0, 20);
+    func_8003B7A8(&obj->node, pos, 0x6000);
+    for (i = 0; i < 20; i++) {
+        initGun(obj, &obj->guns[i], &obj->gunPoints[i], i);
+    }
+    initTurret(obj->turrets[0], D_8009C03C + 0x11BB0, 0, obj);
+    initTurret(obj->turrets[1], D_8009C03C + 0x11BB0, 0, obj);
+    initTurret(obj->turrets[2], D_8009C03C + 0x13024, 1, obj);
+    initTurret(obj->turrets[3], D_8009C03C + 0x13024, 1, obj);
+    obj->unk1688 = 0;
+    obj->unk168C = 0xF;
+    obj->health = 0x5DC;
+    obj->unk1694 = 0;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
+    obj->tubeTimer = 0;
+    for (i = 0; i < 18; i++) {
+        initFlame(&obj->flames[i], D_801213C4[i], D_8012140C[i]);
+    }
+    func_80025BC8(obj, &obj->motion.pos, &obj->spin.pos, D_801214A4);
+    addFlag(2);
+    func_80049080(obj, obj->health, 0);
+    playMonoB(4, 4);
+    countSpawn();
+    obj->voice = playMono(1, 0);
+    obj->voiceTimer = 0x96;
+}
 
 INCLUDE_ASM("asm/s2/nonmatchings/s2", func_80125370);
 
@@ -398,7 +599,7 @@ void func_80127F40(S2Boss *obj) {
         drawGun(&obj->guns[i]);
     }
     for (i = 0; i < 4; i++) {
-        func_80124678((S2Obj_80124678 *) obj->turrets[i]);
+        func_80124678(&obj->turrets[i]);
     }
     if (obj->unk1694 == 0) {
         for (i = 0; i < 5; i++) {
@@ -1702,15 +1903,6 @@ void func_8012CA3C(ObjE4 *arg0) {
     }
 }
 
-static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
-    gte_SetRotMatrix(m);
-    gte_SetTransMatrix(m);
-    func_80079BD0(points, offsets, count);
-    if (defs != NULL) {
-        func_80065954(locks, defs, lockCount, m);
-    }
-}
-
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: one instruction is in another place */
 static __inline__ void linkGlow(Glow *glow) {
@@ -2033,25 +2225,6 @@ void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2) {
 }
 
 //C
-static __inline__ void setupLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
-    lock->type = 4;
-    lock->unk1 = 0;
-    lock->unk2 = 0;
-    lock->unk3 = 0;
-    lock->unkC = 0;
-    lock->pos = pos;
-    lock->size = size;
-    lock->unk18 = -0x424;
-    lock->unk1C = kind;
-    lock->owner = owner;
-    lock->unk28 = 0;
-    lock->unk24 = 0;
-    lock->unk2C = 0;
-    lock->unk30 = 0;
-    lock->unk38 = 1;
-    lock->unk3C = 1;
-}
-
 static __inline__ void initWormHead(S2WormHead *head, Vec3 *offset, Vec3 *angle, void *owner) {
     s32 i;
     Vec3 *pos;
@@ -2878,8 +3051,8 @@ void func_80132BDC(s32 arg0) {
     }
 }
 
-void func_80132C44(void) {
-    func_801249D4();
+void func_80132C44(void *arg0) {
+    func_801249D4(arg0);
 }
 
 void func_80132C64(void *arg0) {
