@@ -176,7 +176,9 @@
 /* one half of a vector at a time */
 #define gte_ldvxy0(p) __asm__ volatile("lwc2 $0, 0(%0)" : : "r"(p))
 #define gte_ldvxy1(p) __asm__ volatile("lwc2 $2, 0(%0)" : : "r"(p))
+#define gte_ldvxy2(p) __asm__ volatile("lwc2 $4, 0(%0)" : : "r"(p))
 #define gte_ldvz1(z) __asm__ volatile("mtc2 %0, $3" : : "r"(z))
+#define gte_ldvz2(z) __asm__ volatile("mtc2 %0, $5" : : "r"(z))
 
 /* vertices whose z is kept apart from x and y */
 #define gte_ldvertex0(xy, z) __asm__ volatile("lwc2 $0, 0(%0); lwc2 $1, 0(%1)" : : "r"(xy), "r"(z))
