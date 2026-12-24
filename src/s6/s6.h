@@ -948,7 +948,8 @@ typedef struct {
     /* 0x028 */ Motion spin;
     /* 0x04C */ u8 pad4C[0xC];
     /* 0x058 */ Vec3 target;
-    /* 0x064 */ u8 pad64[0x50];
+    /* 0x064 */ Vec3 homeAngle;
+    /* 0x070 */ u8 pad70[0x44];
     /* 0x0B4 */ Vec3 muzzles[2];
     /* 0x0CC */ u8 padCC[0x124];
     /* 0x1F0 */ s32 phase;
@@ -1010,5 +1011,6 @@ typedef struct {
 } Drone; /* size 0xC0 */
 extern u8 D_80120E1C[];
 void func_8012A310(Drone *obj);
+void func_8012751C(S6Sentry *obj);
 
 #endif /* S6_H */

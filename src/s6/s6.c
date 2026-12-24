@@ -1026,8 +1026,6 @@ void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index) {
     countSpawn();
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012751C);
-
 static __inline__ void scaleLead(Vec3 *v, s32 k) {
     v->x = v->x * k;
     v->y = v->y * k;
@@ -1073,6 +1071,99 @@ static __inline__ s32 isSentryNear(S6Sentry *obj, Obj7F4 *player, s32 range) {
     }
     d = obj->motion.pos.z - player->unk3C;
     return abs(d) <= range;
+}
+
+static __inline__ s32 isSentryHome(S6Sentry *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - obj->target.x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - obj->target.y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - obj->target.z;
+    return abs(d) <= range;
+}
+
+void func_8012751C(S6Sentry *obj) {
+    Vec3 thrust;
+    Vec3 dir;
+    Vec3 *angle;
+    s32 speed;
+    s32 pull;
+
+    func_8007897C(&thrust, 0x2D82, obj->spin.pos.x, obj->spin.pos.y);
+    obj->motion.accel.x += thrust.x;
+    obj->motion.accel.y += thrust.y;
+    obj->motion.accel.z += thrust.z;
+    dir.x = obj->target.x - obj->motion.pos.x;
+    dir.y = obj->target.y - obj->motion.pos.y;
+    dir.z = obj->target.z - obj->motion.pos.z;
+    scaleLead(&dir, 4);
+    obj->motion.accel.x += dir.x;
+    obj->motion.accel.y += dir.y;
+    obj->motion.accel.z += dir.z;
+    dir.x = obj->homeAngle.x - obj->spin.pos.x;
+    dir.y = obj->homeAngle.y - obj->spin.pos.y;
+    dir.z = obj->homeAngle.z - obj->spin.pos.z;
+    scaleTurn(&dir, 4);
+    obj->spin.accel.x += dir.x;
+    obj->spin.accel.y += dir.y;
+    obj->spin.accel.z += dir.z;
+    if (!isSentryHome(obj, 0x2000)) {
+        dir.x = obj->target.x - obj->motion.pos.x;
+        dir.y = obj->target.y - obj->motion.pos.y;
+        dir.z = obj->target.z - obj->motion.pos.z;
+        scaleLead(&dir, 0x28);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+    }
+    obj->motion.speed.x += obj->motion.accel.x;
+    obj->motion.speed.y += obj->motion.accel.y;
+    obj->motion.speed.z += obj->motion.accel.z;
+    applyDrag(&obj->motion, 0xCC);
+    obj->spin.speed.x += obj->spin.accel.x;
+    obj->spin.speed.y += obj->spin.accel.y;
+    obj->spin.speed.z += obj->spin.accel.z;
+    dir.x = scaleFixed(obj->spin.speed.x, 0xCC);
+    dir.y = scaleFixed(obj->spin.speed.y, 0xCC);
+    dir.z = scaleFixed(obj->spin.speed.z, 0xCC);
+    obj->spin.speed.x -= dir.x;
+    obj->spin.speed.y -= dir.y;
+    obj->spin.speed.z -= dir.z;
+    obj->spin.pos.x += obj->spin.speed.x;
+    obj->spin.pos.y += obj->spin.speed.y;
+    obj->spin.pos.z += obj->spin.speed.z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    angle = &obj->spin.pos;
+    if (obj->timer > 0) {
+        obj->timer--;
+    } else {
+        func_80129DB0(obj, &obj->muzzles[0], angle, &D_80120C38);
+        func_80129DB0(obj, &obj->muzzles[1], angle, &D_80120C38);
+        playSoundAt(&obj->motion.pos, 0, 0);
+        obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xD) + 0x1E;
+    }
+    if (obj->timer < 0x1E) {
+        obj->flare.accel += 0xE38E;
+    }
+    obj->flare.accel += getPull(0, obj->flare.value, 0x28);
+    obj->flare.speed += obj->flare.accel;
+    obj->flare.speed -= scaleFixed(obj->flare.speed, 0x28);
+    obj->flare.value += obj->flare.speed >> 12;
+    obj->flare.accel = 0;
+    clampFlare(obj, 0x800);
+    obj->unk210 = 0;
+    if (isSentryNear(obj, D_8009C064, 0x6000)) {
+        obj->mode = 1;
+        obj->step = 0;
+    }
 }
 
 void func_80127CB8(S6Sentry *obj) {
