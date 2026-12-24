@@ -325,7 +325,90 @@ void func_80129CB8(U8Boss *obj) {
     pullPart(core, &obj->pos, 0x199);
 }
 
-INCLUDE_ASM("asm/u8/nonmatchings/u8", func_8012A318);
+static __inline__ s32 stepValue(s32 target, s32 value, s32 factor) {
+    target = target - value;
+    target = target * factor;
+    return target;
+}
+
+static __inline__ void stopVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70((s16) voice);
+    }
+}
+
+static __inline__ s32 pullDown(s32 value, s32 factor) {
+    value = -value;
+    value = value * factor;
+    return value;
+}
+
+static __inline__ s32 pullUp(s32 value, s32 factor) {
+    s32 pull = 0xFF000 - value;
+
+    pull = pull * factor;
+    return pull;
+}
+
+void func_8012A318(U8Boss *obj) {
+    U8Part *core = getCore(&obj->groups[obj->stage]);
+    U8Part *parts = getParts(&obj->groups[obj->stage]);
+    s32 n;
+
+    pullPart(core, &obj->pos, 0x199);
+    switch (obj->step) {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x96;
+        stopVoice(obj->voice);
+        func_80034104(D_8009C064);
+        func_8004EA58(obj, obj, D_80128C0C);
+    case 1:
+        n = randomBelow(getGroup(obj, obj->stage)->model->count);
+        turnX(&parts[n].spin.accel);
+        turnY(&parts[n].spin.accel);
+        turnZ(&parts[n].spin.accel);
+        if (((nextRandom() >> 0x10) & 7) == 0) {
+            obj->red.accel += pullUp(obj->red.value, 0x199);
+            obj->green.accel += pullDown(obj->green.value, 0x199);
+            obj->blue.accel += pullDown(obj->blue.value, 0x199);
+        }
+        if (((nextRandom() >> 0x10) & 7) == 0) {
+            obj->red.accel += pullDown(obj->red.value, 0x199);
+            obj->red.accel += pullUp(obj->red.value, 0x199);
+            obj->red.accel += pullDown(obj->red.value, 0x199);
+        }
+        if (((nextRandom() >> 0x10) & 7) == 0) {
+            obj->green.accel += pullDown(obj->green.value, 0x199);
+            obj->green.accel += pullDown(obj->green.value, 0x199);
+            obj->green.accel += pullUp(obj->green.value, 0x199);
+        }
+        if (--obj->timer < 0) {
+            obj->timer = 0xD2;
+            obj->step++;
+        }
+        break;
+    case 2: {
+        s32 x;
+        s32 y;
+        s32 z;
+
+        pullParts(obj, parts);
+        x = stepValue(0x80000, obj->red.value, 0x14);
+        y = stepValue(0x80000, obj->green.value, 0x14);
+        z = stepValue(0x80000, obj->blue.value, 0x14);
+        obj->red.accel += x;
+        obj->green.accel += y;
+        obj->blue.accel += z;
+        if (--obj->timer < 0) {
+            obj->timer = 0x4B;
+            obj->unk64 = 1;
+            obj->step++;
+        }
+        break;
+    }
+    }
+}
 
 void func_8012A944(U8Body_8012A944 *arg0) {
     struct {

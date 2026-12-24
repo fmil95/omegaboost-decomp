@@ -141,5 +141,7 @@ void func_80129234();
 void func_8012A9A4();
 void func_80128FA0(void *arg0);
 void func_80129CB8(U8Boss *obj);
+extern u8 D_80128C0C[];
+void func_8012A318(U8Boss *obj);
 
 #endif /* U8_H */
