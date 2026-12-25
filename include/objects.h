@@ -143,14 +143,19 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
 } PadConfig;
 
+/* what a game starts with; a recording keeps a copy, so that it can be played back */
+typedef struct {
+    /* 0x00 */ PadConfig config;
+    /* 0x20 */ u8 unk20[0x8];
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+} GameStart; /* size 0x34 */
+
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
-    /* 0x08 */ PadConfig config;
-    /* 0x28 */ u8 unk28[0x8];
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
+    /* 0x08 */ GameStart start;
     /* 0x3C */ s32 unk3C;
 } StageSelection; /* size 0x40 */
 

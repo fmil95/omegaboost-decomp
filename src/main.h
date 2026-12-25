@@ -1479,7 +1479,6 @@ s32 func_800259DC(void);
 void func_8003BC7C(u8 c);
 void func_8003D0F4(void);
 void func_8005E2D8(void *arg0, void *pos, AnimFrame *frames, s32 count);
-void func_80060460();
 void func_80060F54(Obj_80060F54_2 *arg0);
 void func_80076BBC(void);
 void func_80077994(s32 arg0);
@@ -2703,5 +2702,18 @@ extern const s32 D_80016174[];
 s32 func_80055774(s32 *timer);
 void func_80062874(DashCamera *camera);
 extern const Vec3 D_800155B8;
+extern SVec4 D_8009BDDC;
+extern const s32 D_800153D0[];
+void func_80060460(Player *player);
+extern const char D_800122DC[];
+extern const char D_800122E8[];
+extern const char D_800122F4[];
+extern const char D_80012300[];
+extern char D_8009BB58[];
+void func_8002AFB8(void);
+void func_8002B678(void);
+void func_8002C13C(void);
+void func_8002CA8C(s32 arg0);
+void func_8002DC48(void);
 
 #endif /* MAIN_H */

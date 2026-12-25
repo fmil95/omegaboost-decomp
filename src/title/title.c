@@ -1114,7 +1114,7 @@ void func_80126D5C(TitleStageMenu *menu) {
             s32 index = getStageIndex();
             s32 lang = D_800A7DB4;
 
-            sprintf(D_801387D8, D_801208C8, *(getLanguage() + D_80097E48[index]), *getWord(D_80096C8C), *getWord(D_80096C38), func_800561D8(D_800A7C30.unk30), func_800561F0(D_800A7C30.unk4));
+            sprintf(D_801387D8, D_801208C8, *(getLanguage() + D_80097E48[index]), *getWord(D_80096C8C), *getWord(D_80096C38), func_800561D8(D_800A7C30.start.unk28), func_800561F0(D_800A7C30.unk4));
             func_8003CED8(D_801387D8);
         } else {
             func_8003CED8(D_800978E8[D_800A7DB4]);
@@ -2637,7 +2637,7 @@ static __inline__ void selectStage(s32 stage) {
     StageSelection *selection = &D_800A7C30;
 
     state->unk4[0] = stage + 3;
-    state->unk4[1] = selection->unk30;
+    state->unk4[1] = selection->start.unk28;
 }
 
 static __inline__ void setCursor(TitleMenu *obj, s32 cursor) {

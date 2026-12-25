@@ -6,6 +6,8 @@ TrailStyle D_8009BDCC;
 TrailStyle D_8009BDFC;
 s32 D_8009BEE4;
 TrailStyle D_8009BE04;
+s32 D_8009C008; /* the debug pause is on */
+s32 D_8009C00C; /* when the measured part of a frame began */
 s32 D_8009C098;
 s32 D_8009C090;
 s32 D_8009C0A0; /* the debug camera */
@@ -845,11 +847,11 @@ void func_8002938C(Obj_800A79A8 *arg0) {
         playSoundB(8, 1);
         switch (arg0->unk4) {
         case 0:
-            func_80056250(D_800A7C30.unk30);
+            func_80056250(D_800A7C30.start.unk28);
             D_800A7940.unk6 = 1;
             D_8009C048.unk0 = 0;
-            D_800A7EB8.unk4 = D_800A7C30.unk34;
-            D_800A7EB8.unkC = D_800A7C30.unk38;
+            D_800A7EB8.unk4 = D_800A7C30.start.unk2C;
+            D_800A7EB8.unkC = D_800A7C30.start.unk30;
             break;
         case 1:
             func_80057378(4);
@@ -1425,19 +1427,747 @@ void func_8002AD70(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002AFB8);
+#define PAD_BUTTONS(pad) ((pad).buttons[0] << 8 | (pad).buttons[1])
+#define PAD_NOW (*(PadState *) &D_8010A048)
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002B678);
+#define swapBuffers(buffer) \
+    do { \
+        (buffer) = D_800A7F28; \
+        if (D_8009C058 == (u8 *) (buffer)) { \
+            (buffer)++; \
+        } \
+    } while (0)
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002C13C);
+static __inline__ void startGameFrame(void) {
+    FrameBuffer *buffer;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002CA8C);
+    SetGeomScreen(D_8009C084);
+    swapBuffers(buffer);
+    D_8009C058 = (u8 *) buffer;
+    ClearOTagR(buffer->frontOt, 8);
+    ClearOTagR(buffer->ot, 0x400);
+    D_8009C08C = buffer->primitives;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002D1E8);
+static __inline__ void resetClock(void) {
+    D_8009C5B0.unk10 = 0;
+    D_8009C5B0.unk14 = 0;
+    D_8009C5B0.unk18 = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002DC48);
+static __inline__ void resetSeeds(u32 seed) {
+    D_8009C020 = 1000;
+    D_8009C05C = 0;
+    D_8009C070 = 0;
+    D_80400000 = seed;
+    D_80400010 = 1000;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002E6BC);
+static __inline__ void resetScratchMatrix(s32 i) {
+    setIdentity((Matrix *) 0x1F8003A0 + i);
+}
+
+static __inline__ void resetMatrices(void) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        resetScratchMatrix(i);
+    }
+    for (i = 0; i < 3; i++) {
+        setIdentity(&D_800A7C70[i]);
+    }
+    setMatrixDepth(0);
+}
+
+static __inline__ s32 isLooping(void) {
+    return D_800A7940.unk4 == 0;
+}
+
+static __inline__ void waitFrame(void) {
+    Obj20_2 *clock = &D_8009C5B0;
+
+    func_80076E80();
+    DrawSync(0);
+    clock->unk10 = clock->unk14;
+    clock->unk14 = VSync(-1);
+    if (clock->unk14 - clock->unk10 < clock->unk1C) {
+        if (clock->unk1C == 1) {
+            clock->unk18 = VSync(0);
+        } else {
+            clock->unk18 = VSync(clock->unk1C);
+        }
+        clock->unk14 = VSync(-1);
+    }
+}
+
+static __inline__ void showFrame(void) {
+    FrameBuffer *buffer = (FrameBuffer *) D_8009C058;
+
+    PutDispEnv(&buffer->disp);
+    PutDrawEnv(&buffer->draw);
+    addPrims(&buffer->frontOt[3], &buffer->ot[0x3FF], &buffer->ot[0]);
+    DrawOTag(&buffer->frontOt[7]);
+    D_8009C038 = 0;
+}
+
+/* select on the second pad freezes the game in debug mode */
+static __inline__ void debugPause(void) {
+    if (D_800A7DA8 != 0) {
+        if (D_8009C008 == 0) {
+            if ((PAD_BUTTONS(D_8009C590[1]) & 0x100) && !(PAD_BUTTONS(D_8009C5A0[1]) & 0x100)) {
+                D_8009C008 = 1;
+            }
+        } else {
+            do {
+                readPads();
+                if ((PAD_BUTTONS(D_8009C590[1]) & 0x100) && !(PAD_BUTTONS(D_8009C5A0[1]) & 0x100)) {
+                    D_8009C008 = 0;
+                }
+            } while (D_8009C008 != 0);
+        }
+    }
+}
+
+static __inline__ void stopMotor(s32 i) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        D_8010A100.unk8[i] = 0;
+        D_8010A100.active[i] = 0;
+    }
+}
+
+static __inline__ void stopMotors(void) {
+    stopMotor(0);
+    stopMotor(1);
+}
+
+/* the time that the parts of a frame take, in scanlines */
+static __inline__ void startTiming(void) {
+    if (D_800A7E90.unkC[2] > 0) {
+        D_8009C00C = VSync(1);
+    }
+}
+
+#define showTiming(text) \
+    if (D_800A7E90.unkC[2] > 0) { \
+        func_8003CAE0(text, VSync(1) - D_8009C00C); \
+    }
+
+static __inline__ void copyPad(PadState *to, PadState *from) {
+    to->status = from->status;
+    to->type = from->type;
+    to->buttons[0] = from->buttons[0];
+    to->buttons[1] = from->buttons[1];
+    to->rightX = from->rightX;
+    to->rightY = from->rightY;
+    to->x = from->x;
+    to->y = from->y;
+}
+
+static __inline__ void clearCue(CameraCue *cue) {
+    cue->time = -1;
+    cue->pos.x = 0;
+    cue->pos.y = 0;
+    cue->pos.z = 0;
+}
+
+static __inline__ void clearCues(CameraCues *cues) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        clearCue(&cues->cues[i]);
+    }
+    cues->index = 0;
+}
+
+static __inline__ s32 isPaused(void) {
+    s32 paused;
+
+    if (D_800A7A10.unk4 != 0) {
+        paused = D_800A7A10.unk0;
+        D_800A7A10.unk0 = 1;
+        D_800A7A10.unk4 = 0;
+        return paused;
+    }
+    return D_800A7A10.unk0;
+}
+
+static __inline__ void openPause(Obj_800A79A8 *menu) {
+    if (menu->state == 1) {
+        menu->state = 0;
+    }
+    menu->unk8 = 0;
+    menu->unk4 = 0;
+    menu->unk5C = 0;
+    menu->leaving = 0;
+}
+
+static __inline__ s32 isPlaying(void) {
+    s32 playing = FALSE;
+
+    if (isLooping()) {
+        playing = D_800A7940.unk6 == 0;
+    }
+    return playing;
+}
+
+static __inline__ void startGame(Settings *settings) {
+    settings->unk4 = 0;
+    settings->unkC[0] = 1;
+    settings->unk8 = 1;
+    settings->unkC[1] = 1;
+    settings->unkC[2] = 0;
+    settings->unkC[3] = 0;
+    settings->unk20 = 0;
+}
+
+static __inline__ void keepStart(Obj_800A7EB8 *from, StageSelection *to) {
+    to->start.unk28 = from->unk28;
+    to->start.unk2C = from->unk4;
+    to->start.unk30 = from->unkC;
+}
+
+static __inline__ void resetReplaySeeds(void) {
+    D_8009C020 = 1000;
+    D_8009C05C = 0;
+    D_8009C070 = 0;
+    D_80400000 = 0x77777777;
+}
+
+static __inline__ void startReplay(void) {
+    D_800A7E90.unk4 = 1;
+    D_800A7E90.unkC[0] = 0;
+    D_800A7E90.unk8 = 0;
+    D_800A7E90.unkC[1] = 0;
+    D_800A7E90.unkC[2] = 0;
+    D_800A7E90.unkC[3] = 0;
+    D_800A7E90.unk20 = 0;
+}
+
+static __inline__ void setDebugFlags(s32 noPause) {
+    D_800A7A10.unk0 = 0;
+    D_800A7A10.unk4 = 0;
+    D_800A7A10.unk8 = noPause;
+}
+
+static __inline__ void copyConfig(PadConfig *in, PadConfig *out) {
+    out->unk0 = in->unk0;
+    out->unk4 = in->unk4;
+    out->unk8 = in->unk8;
+    out->unkC = in->unkC;
+    out->unk10 = in->unk10;
+    out->unk14 = in->unk14;
+    out->unk18 = in->unk18;
+    out->unk1C = in->unk1C;
+}
+
+/* puts back what the game had when the recording started */
+static __inline__ void restoreStart(GameStart *replay) {
+    copyConfig(&replay->config, &D_800A7960);
+    func_80056250(replay->unk28);
+    D_8009C048.unk0 = 0;
+    D_800A7E90.unk0 = 0;
+    D_800A7A20.index = 0;
+    D_800A7EB8.unk4 = replay->unk2C;
+    D_800A7EB8.unkC = replay->unk30;
+}
+
+static __inline__ void resetGame(void) {
+    startGame(&D_800A7E90);
+}
+
+void func_8002AFB8(void) {
+    void *task;
+
+    func_800768F0();
+    resetClock();
+    setDisplayDelay(2);
+    D_8009C008 = 0;
+    func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+    task = func_8007A22C();
+    resetSeeds(0x11111111);
+    resetMatrices();
+    func_8007713C(0);
+    setDebugFlags(TRUE);
+    resetGame();
+    D_800A7E90.unk0 = 0;
+    func_800571B8(task);
+    while (isLooping()) {
+        startGameFrame();
+        readPads();
+        func_8007A2B0();
+        func_80071F70();
+        func_8007A2E8();
+        func_80076C28();
+        func_8003D0F4();
+        waitFrame();
+        showFrame();
+        debugPause();
+    }
+    func_8007A254();
+    func_80076CD4();
+    func_8008BBF4(1);
+    stopMotors();
+    func_800769A4();
+}
+
+void func_8002B678(void) {
+    void *task;
+
+    func_800768F0();
+    resetClock();
+    setDisplayDelay(2);
+    D_8009C008 = 0;
+    for (;;) {
+        Settings *settings = &D_800A7E90;
+
+        if (!isLooping()) {
+            break;
+        }
+        func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+        task = func_8007A22C();
+        resetSeeds(0x11111111);
+        resetMatrices();
+        func_800664D8();
+        D_8009C018 = 0;
+        func_8007713C(0);
+        D_800A7A10.unk0 = 0;
+        D_800A7A10.unk4 = 0;
+        D_800A7A10.unk8 = 0;
+        startGame(settings);
+        func_80071E4C();
+        D_800A7E90.unk0 = 0;
+        keepStart(&D_800A7EB8, &D_800A7C30);
+        clearCues(&D_800A7A20);
+        func_800571B8(task);
+        while (isPlaying()) {
+            startGameFrame();
+            readPads();
+            if (D_800A7940.unk8 == 0) {
+                if (isPaused() == 0) {
+                    copyPad(&D_8010A120[0], &PAD_NOW);
+                    copyPad(&PAD_NOW, &D_8009C590[0]);
+                    func_800771FC();
+                    func_80066510();
+                    startTiming();
+                    func_8007A2B0();
+                    D_800A7E90.unk0++;
+                    showTiming(D_800122DC)
+                    startTiming();
+                    func_8006607C();
+                    showTiming(D_800122E8)
+                    if (((PAD_BUTTONS(D_8009C590[0]) & 0x800) && !(PAD_BUTTONS(D_8009C5A0[0]) & 0x800)) || D_8009C590[0].type >> 4 == 0) {
+                        if (D_800A7A10.unk8 == 0) {
+                            stopMotors();
+                            D_800A7A10.unk0 = 1;
+                        }
+                        openPause(&D_800A79A8);
+                    }
+                } else {
+                    if ((PAD_BUTTONS(D_8009C590[0]) & 0x800) && !(PAD_BUTTONS(D_8009C5A0[0]) & 0x800)) {
+                        D_800A7A10.unk0 = 0;
+                    }
+                    func_8002A388();
+                }
+            }
+            D_8009C050 = 1;
+            startTiming();
+            func_80071F70();
+            func_8007A2E8();
+            showTiming(D_800122F4)
+            D_8009C050 = 0;
+            func_80076C28();
+            func_8003D0F4();
+            waitFrame();
+            showFrame();
+            debugPause();
+            D_800A7E20.unk60++;
+        }
+        if (D_800A7940.unk14 == 0) {
+            D_800A7C30.unk3C = D_800A7E90.unk0 - 0x20D;
+        } else {
+            D_800A7C30.unk3C = D_800A7E90.unk0;
+        }
+        func_80076CD4();
+        func_8008BBF4(1);
+        stopMotors();
+        func_8007A254();
+    }
+    func_80077A00();
+    func_800769A4();
+}
+
+void func_8002C13C(void) {
+    void *task;
+
+    func_800768F0();
+    resetClock();
+    setDisplayDelay(2);
+    D_8009C008 = 0;
+    while (isLooping()) {
+        func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+        task = func_8007A22C();
+        resetSeeds(0x11111111);
+        resetMatrices();
+        func_800664D8();
+        D_8009C018 = 0;
+        func_8007713C(0);
+        setDebugFlags(FALSE);
+        resetGame();
+        func_80071E4C();
+        D_800A7E90.unk0 = 0;
+        clearCues(&D_800A7A20);
+        func_800571B8(task);
+        while (isPlaying()) {
+            startGameFrame();
+            readPads();
+            if (D_800A7940.unk8 == 0) {
+                if (isPaused() == 0) {
+                    copyPad(&D_8010A120[0], &PAD_NOW);
+                    copyPad(&PAD_NOW, &D_8009C590[0]);
+                    func_800771FC();
+                    func_80066510();
+                    startTiming();
+                    func_8007A2B0();
+                    D_800A7E90.unk0++;
+                    showTiming(D_800122DC);
+                    startTiming();
+                    func_8006607C();
+                    showTiming(D_800122E8);
+                }
+            }
+            D_8009C050 = 1;
+            startTiming();
+            func_80071F70();
+            func_8007A2E8();
+            showTiming(D_800122F4);
+            D_8009C050 = 0;
+            func_80076C28();
+            func_8003D0F4();
+            waitFrame();
+            showFrame();
+            debugPause();
+        }
+        func_8008BBF4(1);
+        func_80076CD4();
+        stopMotors();
+        func_8007A254();
+    }
+    func_8008A72C(D_800A7C20.unk0);
+    func_80077A00();
+    func_800769A4();
+}
+
+static __inline__ void resetTask(void) {
+    D_800A7940.func = NULL;
+    D_800A7940.unk4 = 0;
+    D_800A7940.unk6 = 0;
+    D_800A7940.unk8 = 0;
+    D_800A7940.unkA = 0;
+    D_800A7940.unkC = 0;
+    D_800A7940.unk10 = 7;
+    D_800A7940.unk14 = 7;
+    D_800A7940.unk18 = 0;
+    D_800A7940.unk1C = 0;
+}
+
+void func_8002CA8C(s32 arg0) {
+    func_800768F0();
+    resetClock();
+    setDisplayDelay(2);
+    D_8009C008 = 0;
+    setDisplayDelay(1);
+    func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+    func_8007A22C();
+    resetSeeds(0x11111111);
+    resetMatrices();
+    D_8009C018 = 0;
+    func_8007713C(1);
+    setDebugFlags(TRUE);
+    resetGame();
+    resetTask();
+    if (arg0 == 0) {
+        func_80036054(func_8007A2A4(), 0);
+    }
+    while (isPlaying()) {
+        startGameFrame();
+        readPads();
+        func_8007A2B0();
+        D_8009C050 = 1;
+        func_80071F70();
+        func_8007A2E8();
+        D_8009C050 = 0;
+        func_80076C28();
+        if (D_800A7E90.unkC[2] > 0) {
+            func_8003CAE0(D_8009BB58, D_8009C5B0.unk18);
+        }
+        func_8003D0F4();
+        waitFrame();
+        showFrame();
+        debugPause();
+    }
+    func_8008BBF4(1);
+    func_80076CD4();
+    stopMotors();
+    func_8007A254();
+    func_800769A4();
+}
+
+void func_8002D1E8(void) {
+    void *task;
+
+    func_800768F0();
+    resetClock();
+    setDisplayDelay(2);
+    D_8009C008 = 0;
+    for (;;) {
+        s32 skipped;
+
+        if (!isLooping()) {
+            break;
+        }
+        skipped = 0;
+        func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+        task = func_8007A22C();
+        resetReplaySeeds();
+        resetMatrices();
+        func_800664D8();
+        D_8009C018 = 0;
+        func_8007713C(1);
+        setDebugFlags(FALSE);
+        startReplay();
+        func_80071E4C();
+        restoreStart(&D_800A7C30.start);
+        func_800571B8(task);
+        func_8003D42C(task);
+        while (isPlaying()) {
+            startGameFrame();
+            readPads();
+            if (isPaused() == 0) {
+                s32 buttons = PAD_BUTTONS(D_8009C590[0]);
+                s32 steps;
+                s32 i;
+
+                /* fast and slow motion */
+                if (buttons & 8) {
+                    steps = 10;
+                    func_8002A420();
+                } else if (buttons & 4) {
+                    if (++skipped >= 4) {
+                        steps = 1;
+                        skipped = 0;
+                    } else {
+                        steps = 0;
+                    }
+                    func_8002A420();
+                } else {
+                    steps = 1;
+                }
+                for (i = 0; i < steps; i++) {
+                    func_80077228();
+                    func_80066510();
+                    startTiming();
+                    func_8007A2B0();
+                    D_800A7E90.unk0++;
+                    showTiming(D_800122DC);
+                    startTiming();
+                    func_8006607C();
+                    showTiming(D_800122E8);
+                }
+                if ((PAD_BUTTONS(D_8009C590[0]) & 0x800) && !(PAD_BUTTONS(D_8009C5A0[0]) & 0x800)) {
+                    if (D_800A7A10.unk8 == 0) {
+                        stopMotors();
+                        D_800A7A10.unk0 = 1;
+                    }
+                    openPause(&D_800A79A8);
+                }
+            } else {
+                if ((PAD_BUTTONS(D_8009C590[0]) & 0x800) && !(PAD_BUTTONS(D_8009C5A0[0]) & 0x800)) {
+                    D_800A7A10.unk0 = 0;
+                }
+                func_8002A388();
+            }
+            D_8009C050 = 1;
+            startTiming();
+            func_80071F70();
+            func_8007A2E8();
+            showTiming(D_800122F4);
+            D_8009C050 = 0;
+            func_80076C28();
+            func_8003D0F4();
+            waitFrame();
+            showFrame();
+            debugPause();
+        }
+        func_80076CD4();
+        func_8008BBF4(1);
+        stopMotors();
+        func_8007A254();
+    }
+    func_800769A4();
+}
+
+static __inline__ void clearMainTask(void) {
+    D_800A7940.unk4 = 0;
+    D_800A7940.unk6 = 0;
+    D_800A7940.unk8 = 0;
+    D_800A7940.unkA = 0;
+    D_800A7940.unkC = 0;
+    D_800A7940.unk18 = 0;
+    D_800A7940.unk1C = 0;
+}
+
+static __inline__ s32 isStage(s32 stage) {
+    return (stage >= 3 && stage < 0x16) || stage == 0x17;
+}
+
+static __inline__ void setNextMode(s32 mode) {
+    D_800A7940.unk10 = mode;
+}
+
+void func_8002DC48(void) {
+    void *task;
+    s32 mode;
+    s32 stage;
+
+    stage = D_800A7C30.unk0;
+    if (stage == func_80076738()) {
+        clearMainTask();
+    } else {
+        func_8002AA88(D_800A7C30.unk0, NULL);
+    }
+    setNextMode(5);
+    func_800768F0();
+    resetClock();
+    setDisplayDelay(2);
+    D_8009C008 = 0;
+    func_800769C0(D_80012300, 1, 0xAEF, 0);
+    func_800769B0();
+    D_800A7C20.disabled = 1;
+    mode = D_800A7D90.unk0;
+    D_800A7D90.unk0 = 0;
+    func_8002628C();
+    while (isLooping()) {
+        func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+        task = func_8007A22C();
+        resetReplaySeeds();
+        resetMatrices();
+        func_800664D8();
+        D_8009C018 = 0;
+        func_8007713C(1);
+        setDebugFlags(FALSE);
+        startReplay();
+        func_80071E4C();
+        restoreStart(&D_800A7C30.start);
+        func_800571B8(task);
+        func_8003D42C(task);
+        while (isPlaying()) {
+            startGameFrame();
+            readPads();
+            if (isPaused() == 0) {
+                func_80077228();
+                func_80066510();
+                startTiming();
+                func_8007A2B0();
+                D_800A7E90.unk0++;
+                showTiming(D_800122DC);
+                startTiming();
+                func_8006607C();
+                showTiming(D_800122E8);
+            } else {
+                if ((PAD_BUTTONS(D_8009C590[0]) & 0x800) && !(PAD_BUTTONS(D_8009C5A0[0]) & 0x800)) {
+                    D_800A7A10.unk0 = 0;
+                }
+                func_8002A388();
+            }
+            func_800262C4();
+            D_8009C050 = 1;
+            startTiming();
+            func_80071F70();
+            func_8007A2E8();
+            showTiming(D_800122F4);
+            D_8009C050 = 0;
+            func_80026328();
+            func_80076C28();
+            func_8003D0F4();
+            waitFrame();
+            showFrame();
+            debugPause();
+        }
+        func_8008BBF4(1);
+        stopMotors();
+        func_8007A254();
+    }
+    D_800A7D90.unk0 = mode;
+    D_800A7C20.disabled = 0;
+    func_8008BBF4(1);
+    func_80076CD4();
+    stopMotors();
+    func_800769A4();
+    if (isStage(D_8009C7D0.unk0)) {
+        func_8007C370(&D_8009C5D0);
+    }
+}
+
+void func_8002E6BC(void) {
+    s32 time = 0xE10;
+    void *task;
+
+    func_800768F0();
+    resetClock();
+    setDisplayDelay(2);
+    D_8009C008 = 0;
+    func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+    task = func_8007A22C();
+    resetReplaySeeds();
+    resetMatrices();
+    func_800664D8();
+    D_8009C018 = 0;
+    func_8007713C(1);
+    setDebugFlags(FALSE);
+    startReplay();
+    func_80071E4C();
+    restoreStart(&D_800A7C30.start);
+    func_800571B8(task);
+    func_8003D42C(task);
+    while (isPlaying()) {
+        startGameFrame();
+        readPads();
+        func_80077228();
+        func_80066510();
+        startTiming();
+        func_8007A2B0();
+        if ((PAD_BUTTONS(D_8009C590[0]) & 0xF9FF) && !(PAD_BUTTONS(D_8009C5A0[0]) & 0xF9FF)) {
+            time = 0x2328;
+            func_80057378(5);
+        }
+        if (time < 0) {
+            func_80057378(7);
+        } else {
+            time--;
+        }
+        D_800A7E90.unk0++;
+        showTiming(D_800122DC);
+        startTiming();
+        func_8006607C();
+        showTiming(D_800122E8);
+        D_8009C050 = 1;
+        startTiming();
+        func_80071F70();
+        func_8007A2E8();
+        showTiming(D_800122F4);
+        D_8009C050 = 0;
+        func_80076C28();
+        func_8003D0F4();
+        waitFrame();
+        showFrame();
+        debugPause();
+    }
+    func_80076CD4();
+    func_8008BBF4(1);
+    stopMotors();
+    func_8007A254();
+    func_800769A4();
+}
 
 static __inline__ void clearName(BestScore *best) {
     s32 i;
@@ -1529,20 +2259,20 @@ static __inline__ void resetSelection(StageSelection *selection) {
 
     selection->unk0 = 0x29;
     selection->unk4 = 0;
-    selection->config.unk0 = 0;
-    selection->config.unk4 = 0;
-    selection->config.unk8 = 0xC0;
-    selection->config.unkC = 0x30;
-    selection->config.unk10 = 4;
-    selection->config.unk14 = 8;
-    selection->config.unk18 = 1;
-    selection->config.unk1C = 2;
+    selection->start.config.unk0 = 0;
+    selection->start.config.unk4 = 0;
+    selection->start.config.unk8 = 0xC0;
+    selection->start.config.unkC = 0x30;
+    selection->start.config.unk10 = 4;
+    selection->start.config.unk14 = 8;
+    selection->start.config.unk18 = 1;
+    selection->start.config.unk1C = 2;
     for (i = 0; i < 8; i++) {
-        selection->unk28[i] = 0x2E;
+        selection->start.unk20[i] = 0x2E;
     }
-    selection->unk30 = 0;
-    selection->unk34 = 0x4B0;
-    selection->unk38 = 0;
+    selection->start.unk28 = 0;
+    selection->start.unk2C = 0x4B0;
+    selection->start.unk30 = 0;
     selection->unk3C = 0;
 }
 
@@ -1586,19 +2316,6 @@ static __inline__ void resetC5B0(void) {
     D_8009C5B0.unk14 = 0;
     D_8009C5B0.unk18 = 0;
     D_8009C5B0.unk1C = 0;
-}
-
-static __inline__ void resetTask(void) {
-    D_800A7940.func = NULL;
-    D_800A7940.unk4 = 0;
-    D_800A7940.unk6 = 0;
-    D_800A7940.unk8 = 0;
-    D_800A7940.unkA = 0;
-    D_800A7940.unkC = 0;
-    D_800A7940.unk10 = 7;
-    D_800A7940.unk14 = 7;
-    D_800A7940.unk18 = 0;
-    D_800A7940.unk1C = 0;
 }
 
 /* sets up the libraries and everything that lives as long as the program */
@@ -1803,19 +2520,9 @@ void func_8002FD8C(void) {
     }
 }
 
-static __inline__ void copyConfig(PadConfig *in, PadConfig *out) {
-    out->unk0 = in->unk0;
-    out->unk4 = in->unk4;
-    out->unk8 = in->unk8;
-    out->unkC = in->unkC;
-    out->unk10 = in->unk10;
-    out->unk14 = in->unk14;
-    out->unk18 = in->unk18;
-    out->unk1C = in->unk1C;
-}
 static __inline__ void selectFirst(s32 mode) {
-    copyConfig(&D_800A7E50, &D_800A7C30.config);
-    copyConfig(&D_800A7C30.config, &D_800A7960);
+    copyConfig(&D_800A7E50, &D_800A7C30.start.config);
+    copyConfig(&D_800A7C30.start.config, &D_800A7960);
     D_800A7C30.unk0 = 0x16;
     D_800A7C30.unk4 = D_800A7D90.unk4[2];
     func_80056250(mode);
@@ -1940,9 +2647,7 @@ void func_800302D4(Controls *arg0) {
     arg0->unk1AC = 0;
 }
 
-#define PAD_NOW (*(PadState *) &D_8010A048)
 
-#define PAD_BUTTONS(pad) ((pad).buttons[0] << 8 | (pad).buttons[1])
 
 static __inline__ void setStick(Pilot *obj, s32 x, s32 y) {
     obj->stickX = x;
@@ -2019,7 +2724,8 @@ static __inline__ s16 sineOf(u32 index) {
     return (*(s16 **) 0x1F80039C)[index];
 }
 
-static __inline__ void transformPointX(Vec3 *out, SVECTOR *in) {
+/* with the matrix that is set in the GTE */
+static __inline__ void transformLoaded(Vec3 *out, void *in) {
     gte_ldv0(in);
     gte_rtv0tr();
     gte_stlvnl(out);
@@ -2451,8 +3157,8 @@ void func_80030558(Pilot *obj) {
         offset.vy = 0x140;
         offset.vz = sineOf(index) >> 4;
         applyMatrix(&center, &offset, (u8 *) D_8009C064 + 0x6C);
-        transformPointX(&nozzles[0], &D_80012640);
-        transformPointX(&nozzles[1], &D_80012648);
+        transformLoaded(&nozzles[0], &D_80012640);
+        transformLoaded(&nozzles[1], &D_80012648);
         throwSpark(D_8009C064, &nozzles[0], &center, D_80012634);
         throwSpark(D_8009C064, &nozzles[1], &center, D_80012634);
     }
@@ -8235,10 +8941,10 @@ void func_80056138(s32 arg0) {
 void func_80056184(void) {
     StageSelection *stage = &D_800A7C30;
 
-    D_800A7EB8.unk28 = stage->unk30;
+    D_800A7EB8.unk28 = stage->start.unk28;
     func_80055F98(&D_800A7EB8);
-    D_800A7EB8.unk4 = stage->unk34;
-    D_800A7EB8.unkC = stage->unk38;
+    D_800A7EB8.unk4 = stage->start.unk2C;
+    D_800A7EB8.unkC = stage->start.unk30;
 }
 
 u8 func_800561D8(s32 arg0) {
@@ -9494,7 +10200,106 @@ void *func_8006000C(void *arg0) {
     return player;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80060460);
+static __inline__ void placeCue(Vec3 *to, Obj7F4 *ship) {
+    to->x = ship->unk27C.x;
+    to->y = ship->unk27C.y;
+    to->z = ship->unk27C.z;
+}
+
+/* the trail keeps the newest point at its index */
+#define addTrailPoint(trail, pos) \
+    { \
+        Trail *_trail = &(trail); \
+        Vec3 *_p; \
+    \
+        if (--(trail).index < 0) { \
+            (trail).index = ((trail).count << (trail).shift) - 1; \
+        } \
+        _p = (Vec3 *) (_trail->index * 0xC + (s32) _trail->points); \
+        _p->x = (pos).x; \
+        _p->y = (pos).y; \
+        _p->z = (pos).z; \
+    }
+
+static __inline__ void scrollTrail(Trail *trail, s32 scroll) {
+    s32 i;
+
+    for (i = 0; i < trail->count << trail->shift; i++) {
+        if (i != trail->index) {
+            trail->points[i].z += scroll;
+        }
+    }
+}
+
+static __inline__ void storeCue(CameraCues *cues, Obj7F4 *ship) {
+    s32 time = D_800A7E90.unk0 - 0x78;
+
+    if (time >= 0) {
+        cues->cues[cues->index].time = time;
+        placeCue(&cues->cues[cues->index].pos, ship);
+        cues->index++;
+    }
+}
+
+static __inline__ void addCue(Obj7F4 *ship) {
+    CameraCues *now = &D_800A7A20;
+    CameraCues *cues = now;
+
+    if (cues->index < 8 && D_800A7E90.unk4 == 0) {
+        if (cues->index <= 0 || D_800A7E90.unk0 - cues->cues[cues->index - 1].time >= 0x14B) {
+            storeCue(cues, ship);
+        }
+    }
+}
+
+static __inline__ void countView(void) {
+    Obj14 *view = &D_800A7DC0;
+
+    if (view->unkC > 0 && --view->unkC <= 0) {
+        view->unk8 = NULL;
+        view->unkC = 0;
+    }
+}
+
+void func_80060460(Player *player) {
+    Vec3 tail;
+    s32 i;
+
+    func_80030558(player);
+    func_80043DA8(player->cockpit);
+    func_8006105C(&player->lock);
+    addTrailPoint(player->trails[0], player->nozzles[0].pos);
+    addTrailPoint(player->trails[1], player->nozzles[1].pos);
+    addTrailPoint(player->trails[2], player->nozzles[2].pos);
+    addTrailPoint(player->trails[3], player->nozzles[3].pos);
+    gte_SetRotMatrix(&((Player *) D_8009C064)->controls.view);
+    gte_SetTransVector(&((Player *) D_8009C064)->controls.motion.pos);
+    transformLoaded(&tail, &D_8009BDDC);
+    addTrailPoint(player->trails[4], tail);
+    if (D_8009C064->unk140 != 0) {
+        /* one of the four nozzles */
+        u8 *part = (u8 *) ((nextRandom() >> 0x1E) * 0x48 + (s32) D_8009C064);
+
+        part += 0x54C;
+        func_80073CB0(player, (Vec3 *) part, (void *) D_800153D0);
+    }
+    if (D_8009C030->unk4C != 0) {
+        for (i = 4; i >= 0; i--) {
+            scrollTrail(&player->trails[i], D_8009C030->unk4C);
+        }
+    }
+    if (D_800A7DC0.unk8 == 0 && ((nextRandom() >> 16) & 0x1FF) == 0 && D_8009C064->unk72C == 0 && (D_8009C030->unk4C > 0 || ABS(D_8009C064->speed.x) > 0x88888 || ABS(D_8009C064->speed.y) > 0x88888 || ABS(D_8009C064->speed.z) > 0x88888)) {
+        addCue(D_8009C064);
+    }
+    countView();
+    if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x100) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x100)) {
+        if (D_800A7E90.unkC[3] != 0) {
+            D_800A7E90.unkC[3] = 0;
+        } else {
+            D_800A7E90.unkC[3] = 1;
+        }
+    }
+}
 
 static __inline__ s32 isSpinning(Obj7F4 *player) {
     return player->unk180 != 0 || player->unk184 != 0;
@@ -10024,13 +10829,6 @@ void func_80061D00(Obj_80062EE4 *obj) {
     followShip(obj, D_8009C064);
     if (D_800A7E90.unk4 == 0) {
         func_80062874(&obj->unkD4);
-    }
-}
-
-static __inline__ void stopMotor(s32 i) {
-    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
-        D_8010A100.unk8[i] = 0;
-        D_8010A100.active[i] = 0;
     }
 }
 
