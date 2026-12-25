@@ -637,7 +637,7 @@ typedef struct {
     /* 0x050 */ Vec3 *angle;
     /* 0x054 */ Glow glow;
     /* 0x070 */ Lock lock;
-    /* 0x0B0 */ u8 padB0[0x10];
+    /* 0x0B0 */ S9Node node;
     /* 0x0C0 */ void *owner;
     /* 0x0C4 */ s32 mode;
     /* 0x0C8 */ s32 step;
@@ -662,7 +662,7 @@ typedef struct {
     /* 0x0D8 */ s32 model;
     /* 0x0DC */ void *offsets;
     /* 0x0E0 */ s32 isLeft;
-    /* 0x0E4 */ u8 padE4[0x10];
+    /* 0x0E4 */ S9Node node;
     /* 0x0F4 */ void *owner;
     /* 0x0F8 */ s32 mode;
     /* 0x0FC */ s32 step;
@@ -671,9 +671,7 @@ typedef struct {
     /* 0x108 */ s32 unk108;
     /* 0x10C */ s32 health;
     /* 0x110 */ s32 color;
-    /* 0x114 */ s32 unk114;
-    /* 0x118 */ s32 unk118;
-    /* 0x11C */ s32 flameSize;
+    /* 0x114 */ Vec3 flame; /* spring: its z is the size */
     /* 0x120 */ NodeTrail trail;
     /* 0x374 */ Vec3 *target;
 } S9Beam; /* size 0x378 */
@@ -686,7 +684,7 @@ typedef struct {
     /* 0x050 */ Vec3 *angle;
     /* 0x054 */ Glow glow;
     /* 0x070 */ Lock lock;
-    /* 0x0B0 */ u8 padB0[0x10];
+    /* 0x0B0 */ S9Node node;
     /* 0x0C0 */ void *owner;
     /* 0x0C4 */ s32 mode;
     /* 0x0C8 */ s32 step;
@@ -704,7 +702,7 @@ typedef struct {
     /* 0x04C */ Vec3 *angle;
     /* 0x050 */ Glow glow;
     /* 0x06C */ Lock lock;
-    /* 0x0AC */ u8 padAC[0x10];
+    /* 0x0AC */ S9Node node;
     /* 0x0BC */ void *owner;
     /* 0x0C0 */ s32 mode;
     /* 0x0C4 */ s32 step;
@@ -846,7 +844,6 @@ extern u8 D_801213C0[];
 extern u8 D_801213D8[];
 extern u8 D_801213F0[];
 extern u8 D_80121408[];
-extern u8 D_801213AC[];
 extern u8 D_80016FD0[];
 void func_80132214(S9Gunship *obj);
 void func_801309FC(S9Gunship *obj);
@@ -907,12 +904,8 @@ typedef struct {
 extern u32 D_8012095C[];
 void func_80129204(NodeTrail *obj);
 void func_8012D338(void *arg0);
-void func_8012DEA0(S9Gunship *obj);
 void func_80133510(S9Gunship *obj);
-extern u8 D_801214E4[];
-extern u8 D_8012154C[];
 extern u8 D_8012158C[];
-extern MoveRect D_80121450[];
 extern u8 D_801214B0[];
 extern u8 D_801214B8[];
 typedef struct {
@@ -937,5 +930,11 @@ extern u8 D_8012451C[];
     : : "r"(a), "r"(b) : "$1")
 #define readQuotient(q) __asm__ volatile("mflo %0" : "=r"(q))
 #define readRemainder(r) __asm__ volatile("mfhi %0" : "=r"(r))
+void func_8012DEA0(S9Gunship *obj);
+extern u8 D_80121438[];
+extern u8 D_801213AC[];
+extern u8 D_801214E4[];
+extern u8 D_8012154C[];
+extern MoveRect D_80121450[];
 
 #endif /* S9_H */

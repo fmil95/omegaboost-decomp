@@ -2713,6 +2713,21 @@ static __inline__ s16 playMono(s32 kind, s16 id) {
     return func_8008B910(snd->bank, kind, id);
 }
 
+static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+static __inline__ void placePoints(Vec3 *points, void *offsets, s32 count, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+}
+
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 5 instructions are in another order or use other registers */
 #define copyVec2(to, from) \
@@ -2774,26 +2789,11 @@ static __inline__ s16 playMono(s32 kind, s16 id) {
         (glow).unk18 = 1; \
     }
 
-static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
-    gte_SetRotMatrix(m);
-    gte_SetTransMatrix(m);
-    func_80079BD0(points, offsets, count);
-    if (defs != NULL) {
-        func_80065954(locks, defs, lockCount, m);
-    }
-}
-
 static __inline__ void addFlagP(s32 flag, void *pos) {
     Obj14 *p = &D_800A7DC0;
 
     p->unk10 = (s32) pos;
     p->unk4 |= flag;
-}
-
-static __inline__ void placePoints(Vec3 *points, void *offsets, s32 count, Matrix *m) {
-    gte_SetRotMatrix(m);
-    gte_SetTransMatrix(m);
-    func_80079BD0(points, offsets, count);
 }
 
 static __inline__ void setupLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
@@ -2955,9 +2955,9 @@ void func_8012D338(void *arg0) {
         obj->beams[0].unk108 = 0;
         obj->beams[0].health = 0x140;
         obj->beams[0].color = 0x3A1010FF;
-        obj->beams[0].unk114 = 0;
-        obj->beams[0].unk118 = 0;
-        obj->beams[0].flameSize = 0;
+        obj->beams[0].flame.x = 0;
+        obj->beams[0].flame.y = 0;
+        obj->beams[0].flame.z = 0;
         func_801284C0(&obj->beams[0].trail, &obj->beams[0].motion.pos, target);
         obj->beams[0].target = target;
     }
@@ -2998,9 +2998,9 @@ void func_8012D338(void *arg0) {
         obj->beams[1].unk108 = 0;
         obj->beams[1].health = 0x140;
         obj->beams[1].color = 0x3A1010FF;
-        obj->beams[1].unk114 = 0;
-        obj->beams[1].unk118 = 0;
-        obj->beams[1].flameSize = 0;
+        obj->beams[1].flame.x = 0;
+        obj->beams[1].flame.y = 0;
+        obj->beams[1].flame.z = 0;
         func_801284C0(&obj->beams[1].trail, &obj->beams[1].motion.pos, target);
         obj->beams[1].target = target;
     }
@@ -3080,7 +3080,514 @@ void func_8012D338(void *arg0) {
 INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012D338);
 #endif
 
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_8012DEA0);
+static __inline__ s32 randomRecoil(void) {
+    return (nextRandom() >> 0x10) * 0x4BD - 0x25ED097;
+}
+
+static __inline__ void setBossGauge(Obj24_2 *g, s32 v) {
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void emptyGauge(Obj24_2 *g) {
+    if (g != NULL) {
+        g->unk20 = 2;
+        g->unk0 = 0;
+    }
+}
+
+static __inline__ void addLockBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void rewardLock(Lock *lock, s32 hits) {
+    if (hits > 0) {
+        addLockBonus(lock);
+    }
+}
+
+static __inline__ void unlockTarget(Lock *lock) {
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18_2 *) (&D_800A7EF8)->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0 && --lock->unk28 < 0) {
+            ((Obj18_2 *) list->unk4)->unk14 -= lock->unk24;
+            lock->unk24 = 0;
+            lock->unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void setShipPosition(S9Gunship *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void setBeamPosition(S9Beam *beam, s32 x, s32 y, s32 z) {
+    beam->matrix.t[0] = x;
+    beam->matrix.t[1] = y;
+    beam->matrix.t[2] = z;
+}
+
+/* the parts of the gunship all have a glow and a lock */
+#define unlockPart(part) \
+    { \
+        s32 left = (part)->lock.unk24 - (part)->lock.unk30; \
+        (part)->lock.unk1 = 0; \
+        ((Obj18_2 *) D_800A7EF8.unk4)->unk14 -= left; \
+        (part)->lock.unk28 = 0; \
+        (part)->lock.unk24 = 0; \
+        (part)->lock.unk2C = 0; \
+        (part)->lock.unk30 = 0; \
+        (part)->lock.unk2 |= 2; \
+    }
+
+#define linkPartGlow(part) \
+    { \
+        Glow *glow_ = &(part)->glow; \
+        (part)->glow.unk1 = 0; \
+        if (!((part)->glow.unk2 & 2)) { \
+            Obj20 *list = &D_800A7EF8; \
+            (part)->glow.unkC = list->unkC; \
+            list->unkC = (s32) glow_; \
+        } \
+    }
+
+#define linkPartLock(part) \
+    { \
+        Lock *lock_ = &(part)->lock; \
+        (part)->lock.unk1 = 0; \
+        if (!((part)->lock.unk2 & 2)) { \
+            (part)->lock.unkC = D_800A7EF8.unk1C; \
+            D_800A7EF8.unk1C = (s32) lock_; \
+            if ((part)->lock.unk24 > 0 && (part)->lock.unk30 <= 0 && --(part)->lock.unk28 < 0) { \
+                ((Obj18_2 *) D_800A7EF8.unk4)->unk14 -= (part)->lock.unk24; \
+                (part)->lock.unk24 = 0; \
+                (part)->lock.unk2C = 0; \
+            } \
+            if (lock_->unk2C > 0) { \
+                lock_->unk2C--; \
+            } \
+        } \
+    }
+
+#define recoil(accel) \
+    { \
+        (accel).x += randomRecoil(); \
+        (accel).y += randomRecoil(); \
+        (accel).z += randomRecoil(); \
+    }
+
+static __inline__ void closePart(s32 *mode, s32 *step) {
+    if (*mode == 1) {
+        *mode = 2;
+        *step = 0;
+    }
+}
+
+static __inline__ s32 getSpeed(s32 speed, s32 force, s32 factor) {
+    speed += force;
+    return speed - scaleFixed(speed, factor);
+}
+
+/* takes the part off the list of targets */
+#define stopPart(part, pointer) \
+    { \
+        pointer = &(part); \
+        if (isLinked(&(part).node)) { \
+            func_8003B7D8(&pointer->node); \
+        } \
+        closePart(&pointer->mode, &pointer->step); \
+    }
+
+static __inline__ void updateGun(S9Gunship *obj) {
+    S9Gun *gun = &obj->gun;
+
+    if (obj->gun.health > 0) {
+        Glow *glow = &obj->gun.glow;
+
+        if (obj->gun.glow.unk1 == 2) {
+            func_800735E0(obj->gun.owner, (void *) obj->gun.glow.unk8, D_80017058);
+            playSoundCycleB((void *) glow->unk8, 1, 4);
+        if (gun->health > 0) {
+            gun->health -= gun->glow.unk6;
+            func_8013499C(gun->glow.unk6);
+        }
+        }
+        switch (gun->lock.unk1) {
+        case 7:
+        case 8:
+            playSoundCycleB(&gun->motion.pos, 2, 3);
+            func_80064F04((s32) gun->owner, &gun->motion.pos, (s32) D_8001567C, 0x1A);
+            recoil(gun->spin.accel);
+            gun->health -= gun->lock.damage;
+            func_8013499C(gun->lock.damage);
+            break;
+        }
+        if (gun->health <= 0) {
+            func_8005C0A4(gun->owner, &gun->motion.pos, D_801213AC);
+            func_8005E3F4(gun->owner, &gun->motion.pos, D_80121438);
+            unlockPart(gun);
+            gun->model = D_8009C03C + 0x3A70;
+        }
+    } else {
+        Glow *glow = &obj->gun.glow;
+
+        if (obj->gun.glow.unk1 == 2) {
+            func_800735E0(obj->gun.owner, (void *) obj->gun.glow.unk8, D_80017058);
+            playSoundCycleB((void *) glow->unk8, 1, 4);
+        }
+    }
+    switch (gun->mode) {
+    case 0:
+        func_80129678((S9Obj_80129678 *) gun);
+        break;
+    case 1:
+        func_80129948((S9Pod *) gun);
+        break;
+    case 2:
+        func_8012A0E4((S9Pod *) gun);
+        break;
+    }
+    linkPartGlow(gun);
+    if (gun->health > 0) {
+        linkPartLock(gun);
+    }
+    func_80128610(&gun->trail, &gun->motion.pos);
+    if (gun->frame < 12 && --gun->delay < 0) {
+        addMoveImage(&D_80121450[gun->frame], 0xD40340);
+        gun->frame++;
+        gun->delay = 2;
+    }
+}
+
+/* moves one of the two beam guns: its first tests read it through the gunship */
+#define updateBeam(obj, n) \
+    { \
+        S9Beam *beam = &(obj)->beams[n]; \
+\
+        if ((obj)->beams[n].health > 0) { \
+            Glow *glow = &(obj)->beams[n].glow; \
+\
+            if ((obj)->beams[n].glow.unk1 == 2) { \
+                func_800735E0((obj)->beams[n].owner, (void *) (obj)->beams[n].glow.unk8, D_80017058); \
+                playSoundCycleB((void *) glow->unk8, 1, 4); \
+            if (beam->health > 0) { \
+                beam->health -= beam->glow.unk6; \
+                func_8013499C(beam->glow.unk6); \
+            } \
+            } \
+            switch (beam->lock.unk1) { \
+            case 7: \
+            case 8: \
+                playSoundCycleB(&beam->motion.pos, 2, 3); \
+                func_80064F04((s32) beam->owner, &beam->motion.pos, (s32) D_8001567C, 0x1A); \
+                recoil(beam->spin.accel); \
+                beam->health -= beam->lock.damage; \
+                func_8013499C(beam->lock.damage); \
+                break; \
+            } \
+            if (beam->health <= 0) { \
+                func_8005C0A4(beam->owner, &beam->motion.pos, D_801213AC); \
+                func_8005E3F4(beam->owner, &beam->motion.pos, D_80121438); \
+                unlockPart(beam); \
+                if (beam->isLeft != 0) { \
+                    beam->model = D_8009C03C + 0x4B24; \
+                } else { \
+                    beam->model = D_8009C03C + 0x4E10; \
+                } \
+            } \
+        } else { \
+            Glow *glow = &(obj)->beams[n].glow; \
+\
+            if ((obj)->beams[n].glow.unk1 == 2) { \
+                func_800735E0((obj)->beams[n].owner, (void *) (obj)->beams[n].glow.unk8, D_80017058); \
+                playSoundCycleB((void *) glow->unk8, 1, 4); \
+            } \
+        } \
+        switch (beam->mode) { \
+        case 0: \
+            func_8012A5F0((S9Obj_8012A5F0 *) beam); \
+            break; \
+        case 1: \
+            func_8012A800((S9Lead *) beam); \
+            break; \
+        case 2: \
+            func_8012AFE8((S9Lead *) beam); \
+            break; \
+        } \
+        func_80078014(&beam->matrix, &beam->spin.pos); \
+        setBeamPosition(beam, beam->motion.pos.x, beam->motion.pos.y, beam->motion.pos.z); \
+        placePoints(&beam->muzzle, beam->offsets, 1, &beam->matrix); \
+        if (beam->delay > 0) { \
+            beam->delay--; \
+        } else if (beam->health > 0) { \
+            beam->flame.x += 0xE38E; \
+        } \
+        springPull(beam->flame, 0x51); \
+        { \
+            s32 speed = getSpeed(beam->flame.y, beam->flame.x, 0x199); \
+\
+            beam->flame.x = 0; \
+            beam->flame.y = speed; \
+            beam->flame.z += speed >> 12; \
+        } \
+        springKeep(beam->flame, 0x1000); \
+        linkPartGlow(beam); \
+        if (beam->health > 0) { \
+            linkPartLock(beam); \
+        } \
+        func_80128610(&beam->trail, &beam->motion.pos); \
+    }
+
+static __inline__ void updateRearGun(S9Gunship *obj) {
+    S9RearGun *gun = &obj->rearGun;
+
+    if (obj->rearGun.health > 0) {
+        Glow *glow = &obj->rearGun.glow;
+
+        if (obj->rearGun.glow.unk1 == 2) {
+            func_800735E0(obj->rearGun.owner, (void *) obj->rearGun.glow.unk8, D_80017058);
+            playSoundCycleB((void *) glow->unk8, 1, 4);
+        gun->health -= gun->glow.unk6;
+        func_8013499C(gun->glow.unk6);
+        }
+        switch (gun->lock.unk1) {
+        case 7:
+        case 8:
+            playSoundCycleB(&gun->motion.pos, 2, 3);
+            func_80064F04((s32) gun->owner, &gun->motion.pos, (s32) D_8001567C, 0x1A);
+            recoil(gun->spin.accel);
+            gun->health -= gun->lock.damage;
+            func_8013499C(gun->lock.damage);
+            break;
+        }
+        if (gun->health <= 0) {
+            func_8005C0A4(gun->owner, &gun->motion.pos, D_801213AC);
+            func_8005E3F4(gun->owner, &gun->motion.pos, D_80121438);
+            unlockPart(gun);
+            gun->model = D_8009C03C + 0x46B8;
+        }
+    }
+    switch (gun->mode) {
+    case 0:
+        func_8012B4EC((S9Obj_8012B4EC *) gun);
+        break;
+    case 1:
+        func_8012B6F0((S9Arm *) gun);
+        break;
+    case 2:
+        func_8012BE88((S9Arm *) gun);
+        break;
+    }
+    if (gun->health > 0) {
+        linkPartGlow(gun);
+        linkPartLock(gun);
+    }
+    func_80128610(&gun->trail, &gun->motion.pos);
+}
+
+static __inline__ void updateHatch(S9Gunship *obj) {
+    S9Hatch *hatch = &obj->hatch;
+
+    if (obj->hatch.health > 0) {
+        Glow *glow = &obj->hatch.glow;
+
+        if (obj->hatch.glow.unk1 == 2) {
+            func_800735E0(obj->hatch.owner, (void *) obj->hatch.glow.unk8, D_80017058);
+            playSoundCycleB((void *) glow->unk8, 1, 4);
+        hatch->health -= hatch->glow.unk6 * 8;
+        func_8013499C(hatch->glow.unk6 * 8);
+        }
+        switch (hatch->lock.unk1) {
+        case 7:
+        case 8:
+            playSoundCycleB(&hatch->motion.pos, 2, 3);
+            func_80064F04((s32) hatch->owner, &hatch->motion.pos, (s32) D_8001567C, 0x1A);
+            recoil(hatch->spin.accel);
+            hatch->health -= hatch->lock.damage * 6;
+            func_8013499C(hatch->lock.damage * 6);
+            break;
+        }
+    }
+    switch (hatch->mode) {
+    case 0:
+        func_8012C394((S9Obj_8012C394 *) hatch);
+        break;
+    case 1:
+        func_8012C5E0((S9Leech *) hatch);
+        break;
+    case 2:
+        func_8012CB94((S9Wing *) hatch);
+        break;
+    }
+    if (hatch->health > 0 && hatch->mode != 0) {
+        linkPartGlow(hatch);
+        linkPartLock(hatch);
+    }
+    func_80128610(&hatch->trail, &hatch->motion.pos);
+}
+
+void func_8012DEA0(S9Gunship *obj) {
+    s32 i;
+
+    if (obj->unk344 == 0) {
+        Glow *glow = &obj->glow;
+
+        if (obj->glow.unk1 == 2) {
+            func_800735E0(obj, (void *) obj->glow.unk8, D_80017058);
+            playSoundCycleB((void *) glow->unk8, 1, 4);
+        obj->health -= obj->glow.unk6;
+        if (obj->unk34C > 0) {
+            obj->unk34C -= obj->glow.unk6;
+        }
+        if (obj->health <= 0) {
+            for (i = 0; i < 8; i++) {
+                rewardLock(&obj->locks[i], obj->locks[i].unk30);
+            }
+        }
+        setBossGauge(D_8009C054, obj->health);
+        }
+        for (i = 0; i < 8; i++) {
+            switch (obj->locks[i].unk1) {
+            case 7:
+            case 8:
+                playSoundCycleB(&obj->points[i], 2, 3);
+            func_80064F04((s32) obj, &obj->points[i], (s32) D_8001567C, 0x1A);
+                recoil(obj->spin.accel);
+                obj->health -= obj->locks[i].damage;
+                if (obj->unk34C > 0) {
+                    obj->unk34C -= obj->locks[i].damage;
+                }
+                setBossGauge(D_8009C054, obj->health);
+                break;
+            }
+        }
+        if (obj->health <= 0) {
+            S9Gun *gun;
+            S9Beam *beam;
+            S9RearGun *rearGun;
+            S9Hatch *hatch;
+
+            obj->unk344 = 1;
+            for (i = 0; i < 8; i++) {
+                unlockTarget(&obj->locks[i]);
+            }
+            emptyGauge(D_8009C054);
+            obj->gun.unkD0 = 1;
+            obj->gun.health = 0;
+            unlockPart(&obj->gun);
+            stopPart(obj->gun, gun);
+            obj->beams[0].unk108 = 1;
+            obj->beams[0].health = 0;
+            unlockPart(&obj->beams[0]);
+            stopPart(obj->beams[0], beam);
+            obj->beams[1].unk108 = 1;
+            obj->beams[1].health = 0;
+            unlockPart(&obj->beams[1]);
+            stopPart(obj->beams[1], beam);
+            obj->rearGun.unkD0 = 1;
+            obj->rearGun.health = 0;
+            unlockPart(&obj->rearGun);
+            stopPart(obj->rearGun, rearGun);
+            obj->hatch.unkCC = 1;
+            obj->hatch.health = 0;
+            unlockPart(&obj->hatch);
+            stopPart(obj->hatch, hatch);
+            obj->firing = 0;
+            countKill();
+            D_8009C048.unk0 += 0x9C40;
+            obj->mode = 5;
+            obj->step = 0;
+        } else if (obj->model == D_8009C03C + 0x50C && obj->unk34C <= 0) {
+            func_8005C0A4(obj, &obj->motion.pos, D_801213AC);
+            func_8005E3F4(obj, &obj->motion.pos, D_80121438);
+            obj->model = D_8009C03C + 0x3F7C;
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        func_80130654((S9Obj_80130654 *) obj);
+        break;
+    case 1:
+        func_801309FC(obj);
+        break;
+    case 2:
+        func_801312E8(obj);
+        break;
+    case 3:
+        func_80131BDC(obj);
+        break;
+    case 4:
+        func_80132214(obj);
+        break;
+    case 5:
+        func_80132B78(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    if (obj->mode != 0 && obj->mode != 5) {
+        if (((nextRandom() >> 0x10) & 0xFF) == 0) {
+            playMono(3, 5);
+        }
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    setShipPosition(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, obj->locks, D_801214E4, D_8012154C, 13, 8, &obj->matrix);
+    if (obj->health > 0) {
+        linkPartGlow(obj);
+        for (i = 0; i < 8; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+    updateGun(obj);
+    updateBeam(obj, 0);
+    updateBeam(obj, 1);
+    updateRearGun(obj);
+    updateHatch(obj);
+}
 
 void func_80130654(S9Obj_80130654 *arg0) {
     u16 temp_a0;
@@ -3265,13 +3772,6 @@ static __inline__ void freeVoice(u16 voice) {
 static __inline__ void openPart(s32 *mode, s32 *step) {
     *mode = 1;
     *step = 0;
-}
-
-static __inline__ void closePart(s32 *mode, s32 *step) {
-    if (*mode == 1) {
-        *mode = 2;
-        *step = 0;
-    }
 }
 
 static __inline__ s32 isHome(S9Gunship *obj, s32 range) {
@@ -3689,8 +4189,8 @@ static __inline__ void drawBeam(S9Beam *beam) {
         func_80065B0C(beam->lock.pos, beam->lock.pad34);
     }
     func_80129204(&beam->trail);
-    if (beam->flameSize > 0) {
-        func_8005D88C(&beam->muzzle, beam->color, 0x3A000000, beam->flameSize);
+    if (beam->flame.z > 0) {
+        func_8005D88C(&beam->muzzle, beam->color, 0x3A000000, beam->flame.z);
     }
 }
 
