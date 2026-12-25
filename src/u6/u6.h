@@ -122,7 +122,6 @@ extern U6Obj_8012690C *D_80126A6C;
 void func_80120DDC(void);
 void func_80120E3C(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80121000(U6Drone *obj);
-void func_80121350(U6Drone *obj);
 extern s32 D_800A7C34;
 extern Vec3 D_8012077C;
 extern Vec3 D_80120788;
@@ -232,5 +231,7 @@ void func_80125134(U6Boss *obj);
 extern SVECTOR D_80120AD0[];
 void func_8003B880();
 void func_801236B8(U6Boss *obj);
+void func_80121350(U6Drone *obj);
+void func_80079C58();
 
 #endif /* U6_H */

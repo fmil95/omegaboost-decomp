@@ -184,7 +184,167 @@ block_17:
     }
 }
 
-INCLUDE_ASM("asm/u6/nonmatchings/u6", func_80121350);
+static __inline__ void stepDroneAnim(U6Drone *obj) {
+    u32 size = obj->anim.model->stride * sizeof(Vec3);
+
+    if ((u32) obj->anim.frame < (u32) obj->anim.end - size) {
+        obj->anim.frame = (Vec3 *) ((u32) obj->anim.frame + size);
+    }
+}
+
+static __inline__ s32 isAtTarget(U6Drone *obj, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - obj->target.x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - obj->target.y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - obj->target.z;
+    return abs(d) <= range;
+}
+
+static __inline__ s32 times(s32 v, s32 factor) {
+    return v * factor;
+}
+
+static __inline__ void pickTarget(U6Drone *obj) {
+    u32 pitch = nextRandom();
+    u32 yaw = nextRandom();
+
+    func_8007897C(&obj->target, 0x2000, pitch, yaw);
+    obj->target.x += D_8009C064->unk34;
+    obj->target.y += D_8009C064->unk38;
+    obj->target.z += D_8009C064->unk3C;
+}
+
+/* how far an angle is from the one it turns to */
+static __inline__ s32 getGap(s32 target, s32 angle) {
+    s32 gap = -angle;
+
+    gap += target;
+    return gap;
+}
+
+static __inline__ void shoot(U6Drone *obj) {
+    Vec3 shot;
+
+    if (D_800A7C34 != 0) {
+        func_80079C58(&shot, &D_80120788, &obj->spin.pos);
+    } else {
+        func_80079C58(&shot, &D_8012077C, &obj->spin.pos);
+    }
+    func_801226E0(obj, &obj->motion.pos, &shot);
+}
+
+void func_80121350(U6Drone *obj) {
+    switch (obj->step) {
+    case 0:
+        obj->timer = 0xF;
+        obj->step++;
+    case 1:
+        obj->spin.accel.y += 0xCA4587;
+        updateMotion(&obj->motion, 0x14);
+        updateSpin(&obj->spin, 0x199);
+        if (--obj->timer < 0) {
+            obj->timer = 0x1F;
+            obj->step++;
+        }
+        break;
+    case 2: {
+        Vec3 aim;
+        Vec3 turn;
+
+        obj->spin.accel.y += 0xCA4587;
+        stepDroneAnim(obj);
+        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+        turn.x = getGap(aim.x, obj->spin.pos.x);
+        turn.y = getGap(aim.y, obj->spin.pos.y);
+        turn.z = getGap(aim.z, obj->spin.pos.z);
+        turn.x = scaleFixed(turn.x, 0xCC);
+        turn.y = scaleFixed(turn.y, 0xCC);
+        turn.z = scaleFixed(turn.z, 0xCC);
+        obj->spin.accel.x += turn.x;
+        obj->spin.accel.y += turn.y;
+        obj->spin.accel.z += turn.z;
+        updateMotion(&obj->motion, 0x199);
+        obj->spin.speed.x += obj->spin.accel.x;
+        obj->spin.speed.y += obj->spin.accel.y;
+        obj->spin.speed.z += obj->spin.accel.z;
+        turn.x = scaleFixed(obj->spin.speed.x, 0x199);
+        turn.y = scaleFixed(obj->spin.speed.y, 0x199);
+        turn.z = scaleFixed(obj->spin.speed.z, 0x199);
+        obj->spin.speed.x -= turn.x;
+        obj->spin.speed.y -= turn.y;
+        obj->spin.speed.z -= turn.z;
+        obj->spin.pos.x += obj->spin.speed.x;
+        obj->spin.pos.y += obj->spin.speed.y;
+        obj->spin.pos.z += obj->spin.speed.z;
+        obj->spin.accel.x = 0;
+        obj->spin.accel.y = 0;
+        obj->spin.accel.z = 0;
+        if (--obj->timer < 0) {
+            obj->step++;
+            pickTarget(obj);
+        }
+        break;
+    }
+    case 3: {
+        Vec3 way;
+
+        way.x = obj->target.x - obj->motion.pos.x;
+        way.y = obj->target.y - obj->motion.pos.y;
+        way.z = obj->target.z - obj->motion.pos.z;
+        way.x = times(way.x, 0x333);
+        way.y = times(way.y, 0x333);
+        way.z = times(way.z, 0x333);
+        obj->motion.speed.x = way.x;
+        obj->motion.speed.y = way.y;
+        obj->motion.speed.z = way.z;
+        obj->motion.accel.x = 0;
+        obj->motion.accel.y = 0;
+        obj->motion.accel.z = 0;
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        obj->motion.pos.x += obj->motion.speed.x >> 12;
+        obj->motion.pos.y += obj->motion.speed.y >> 12;
+        obj->motion.pos.z += obj->motion.speed.z >> 12;
+        obj->motion.accel.x = 0;
+        obj->motion.accel.y = 0;
+        obj->motion.accel.z = 0;
+        func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->unk34);
+        if (isAtTarget(obj, 0x1000)) {
+            obj->timer = 7;
+            obj->step++;
+        }
+        break;
+    }
+    case 4:
+        updateMotion(&obj->motion, 0x333);
+        func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->unk34);
+        if (--obj->timer < 0) {
+            obj->timer = 0xF;
+            obj->step++;
+            playSoundAtB(&obj->motion.pos, 2, 2);
+            shoot(obj);
+        }
+        break;
+    case 5:
+        updateMotion(&obj->motion, 0x333);
+        func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->unk34);
+        if (--obj->timer < 0) {
+            pickTarget(obj);
+            obj->step = 3;
+        }
+        break;
+    }
+}
+
+RODATA("asm/u6/data", rodata_7B0);
 
 void func_801222CC(U6Drone *obj) {
     pushTranslateFar(&obj->motion.pos);
