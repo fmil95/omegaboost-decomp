@@ -2502,7 +2502,18 @@ void func_8003AB8C(void) {
     addAim(state, state->unk6C, D_8009C030->unk34);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003ACC8);
+void func_8003ACC8(void) {
+    AimState *state = (AimState *) D_8009C030;
+
+    if (isLinked((ListNode *) &state->node)) {
+        if (state->unk78 < 0) {
+            return;
+        }
+        detachAim(state);
+    }
+    state->unk78 = -0x10000;
+    addAim(state, state->unk6C, D_8009C030->unk34);
+}
 
 /* takes the node of the view itself out of the list */
 static __inline__ void unlinkView(GameState *game, ListNode *node) {
