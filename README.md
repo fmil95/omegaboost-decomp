@@ -141,6 +141,25 @@ make diff OVL=s1 FUNC=func_80126D04   # diff an overlay function
 - `python3 tools/find_dupes.py [MAX_INSNS]` lists unmatched overlay functions grouped by identical
   code, so one match can be reused for every copy.
 
+### Functions that are equivalent but do not match
+
+Some overlay functions have C that does the same as the original but compiles to slightly different
+code. They keep the assembly in the build and the C next to it:
+
+```c
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: what differs */
+void func_XXXXXXXX(void) { ... }
+#else
+INCLUDE_ASM("asm/s1/nonmatchings/s1", func_XXXXXXXX);
+#endif
+```
+
+`make` always uses the assembly, so the checksums still hold, and the progress report counts these
+functions as unmatched. `make check-nonmatching` checks that their C compiles. The equivalence was
+tested by running both versions in an emulator with thousands of random inputs and comparing memory,
+calls and results. That is strong evidence, not a proof.
+
 ## Workflow
 
 Asm for functions still to do is in `asm/**/nonmatchings/`; matched ones stay in `asm/**/matchings/`.
