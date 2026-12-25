@@ -499,7 +499,96 @@ void func_80026328(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80026380);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800265EC);
+#define gte_stsz3c(r0) __asm__ volatile("swc2 $17, 0(%0);swc2 $18, 4(%0);swc2 $19, 8(%0)" : : "r"(r0) : "memory")
+
+/* notes whether a point is out of the screen */
+#define checkPoint(i) \
+    if (s->xy[i].vx < 0 || s->xy[i].vx > s->width || s->xy[i].vy < 0 || s->xy[i].vy > s->height) { \
+        s->hidden[i] = 1; \
+    } else { \
+        s->hidden[i] = 0; \
+    }
+
+/* draws the tail behind an object */
+void func_800265EC(Obj_80026FD0 *arg0) {
+    TailScratch *s;
+    TailLine *line;
+    s32 i;
+    Vec3 *pos = (Vec3 *) arg0->unk0;
+
+    pushTranslateFar(pos);
+    s = (TailScratch *) 0x1F800000;
+    s->shift = loadShiftedMatrix(D_8009C010);
+    gte_ldv0(&arg0->items[0]);
+    gte_ldv1(&arg0->items[1]);
+    gte_ldv2(&arg0->items[2]);
+    gte_rtpt();
+    s->width = 320;
+    s->height = 224;
+    s->tpage = 0xE1000220;
+    s->color = arg0->x;
+    s->index = arg0->unk98 + 1;
+    if (s->index >= 16) {
+        s->index = 0;
+    }
+    for (i = 3; i < 14; i += 3) {
+        gte_stsxy3c(&s->xy[i - 3]);
+        gte_stsz3c(&s->z[i - 3]);
+        gte_ldv0(&arg0->items[i]);
+        gte_ldv1(&arg0->items[i + 1]);
+        gte_ldv2(&arg0->items[i + 2]);
+        gte_rtpt();
+        checkPoint(i - 3);
+        checkPoint(i - 2);
+        checkPoint(i - 1);
+    }
+    gte_stsxy3c(&s->xy[i - 3]);
+    gte_stsz3c(&s->z[i - 3]);
+    checkPoint(i - 3);
+    checkPoint(i - 2);
+    checkPoint(i - 1);
+    for (; i < 16; i++) {
+        gte_ldv0(&arg0->items[i]);
+        gte_rtps();
+        gte_stsxy(&s->xy[i]);
+        gte_stsz(&s->z[i]);
+        checkPoint(i);
+    }
+    line = (TailLine *) D_8009C08C;
+    for (i = 0; i < 15; i++) {
+        s32 a;
+        s32 b;
+        s32 c;
+        s32 d;
+        s32 z;
+        u8 *ot;
+
+        s->next = s->index + 1;
+        if (s->next >= 16) {
+            s->next = 0;
+        }
+        if (s->hidden[s->index] != 0 || s->hidden[s->next] != 0) {
+            s->index = s->next;
+            continue;
+        }
+        a = s->tpage;
+        b = s->color;
+        c = *(s32 *) &s->xy[s->index];
+        d = *(s32 *) &s->xy[s->next];
+        line->tpage = a;
+        line->color = b;
+        line->from = c;
+        line->to = d;
+        s->index = s->next;
+        z = s->z[s->index] << s->shift;
+        toLineDepth(z);
+        ot = D_8009C058 + (z * 4 + 0x90);
+        addPrimFast(ot, line, 4);
+        line++;
+    }
+    D_8009C08C = (u8 *) line;
+    popMatrix();
+}
 
 static __inline__ void clearPair(Pair *pair) {
     pair->unk0 = 0;
@@ -542,7 +631,344 @@ void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3) {
     obj->z = pos->z;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002709C);
+static __inline__ s16 lookUpSine(u32 i) {
+    return (*(s16 **) 0x1F80039C)[i];
+}
+
+/* the members of GaugeScratch, one by one */
+#define FRAME_CORNER(i) (((Vec3 *) (0x1F800000 + (i) * 4))->x)
+
+#define BAR_CORNER(i) (((Vec3 *) (0x1F800010 + (i) * 4))->x)
+
+#define BAR_X(i) (((ShortPair *) (0x1F800010 + (i) * 4))->x)
+
+#define BAR_Y(i) (((ShortPair *) (0x1F800012 + (i) * 4))->x)
+
+#define GAUGE_VALUE (((Vec3 *) 0x1F800020)->x)
+
+#define GAUGE_MAX (((Vec3 *) 0x1F800024)->x)
+
+#define GAUGE_SHOWN (((Vec3 *) 0x1F800028)->x)
+
+#define SWEEP_COLOR(i) (((Vec3 *) (0x1F80002C + (i) * 4))->x)
+
+#define SWEEP_CORNER(i) (((Vec3 *) (0x1F80003C + (i) * 4))->x)
+
+#define SWEEP_X(i) (((ShortPair *) (0x1F80003C + (i) * 4))->x)
+
+#define SWEEP_Y(i) (((ShortPair *) (0x1F80003E + (i) * 4))->x)
+
+#define addGaugePrim(prim, words) \
+    { \
+        u8 *ot = D_8009C058; \
+    \
+        addPrimFast(ot + 0x74, (prim), words); \
+        D_8009C08C = (u8 *) ((prim) + 1); \
+    }
+
+#define drawGaugeFrame(prim, a, b, c, d) \
+    { \
+        *(s32 *) &(prim)->xy0 = a; \
+        *(s32 *) &(prim)->xy1 = b; \
+        *(s32 *) &(prim)->xy2 = c; \
+        *(s32 *) &(prim)->xy3 = d; \
+        *(s32 *) &(prim)->xy4 = a; \
+        *(s32 *) &(prim)->color0 = 0x5CFFC080; \
+        *(s32 *) &(prim)->color1 = 0x5CC0FF80; \
+        *(s32 *) &(prim)->color2 = 0x5CC0FF80; \
+        *(s32 *) &(prim)->color3 = 0x5CFFC080; \
+        *(s32 *) &(prim)->color4 = 0x5CFFC080; \
+        (prim)->end = 0x55555555; \
+        addGaugePrim((prim), 11); \
+    }
+
+#define drawBar(prim, tint, a, b, c, d) \
+    { \
+        s32 p; \
+        s32 q; \
+        s32 r; \
+        s32 t; \
+    \
+        p = tint; \
+        *(s32 *) &(prim)->color = p; \
+        p = s->a.word; \
+        q = s->b.word; \
+        r = s->c.word; \
+        t = s->d.word; \
+        *(s32 *) &(prim)->xy0 = p; \
+        *(s32 *) &(prim)->xy1 = q; \
+        *(s32 *) &(prim)->xy2 = r; \
+        *(s32 *) &(prim)->xy3 = t; \
+        addGaugePrim((prim), 5); \
+    }
+
+#define drawLostBar(prim, tint, a, b, c, d) \
+    { \
+        s32 p; \
+        s32 q; \
+        s32 r; \
+        s32 t; \
+    \
+        *(s32 *) &(prim)->color = tint; \
+        p = s->a.word; \
+        q = s->b.word; \
+        r = s->c.word; \
+        t = s->d.word; \
+        *(s32 *) &(prim)->xy0 = p; \
+        *(s32 *) &(prim)->xy1 = q; \
+        *(s32 *) &(prim)->xy2 = r; \
+        *(s32 *) &(prim)->xy3 = t; \
+        addGaugePrim((prim), 5); \
+    }
+
+static __inline__ s32 isBoostReady(Obj_800A7EB8 *boost) {
+    s32 ready = 0;
+
+    if (boost->unkC > 0x400) {
+        ready = boost->unk24 != 0;
+    }
+    return ready;
+}
+
+static __inline__ s32 getAhead(Controls *arg0, s32 x) {
+    s32 end = arg0->unk1A8 + 0x10;
+
+    return end - x;
+}
+
+static __inline__ s32 pullToward(s32 target, s32 pos, s32 strength) {
+    s32 pull = target - pos;
+
+    pull *= strength;
+    return pull;
+}
+
+static __inline__ void setGauge(Controls *arg0, s32 pos) {
+    arg0->unk190 = 0;
+    arg0->unk194 = 0;
+    arg0->unk198 = pos;
+}
+
+static __inline__ void updateGauge(Controls *arg0, s32 target, s32 strength, s32 factor) {
+    s32 accel;
+    s32 speed;
+    s32 slowed;
+
+    accel = arg0->unk190;
+    accel += pullToward(target, arg0->unk198, strength);
+    arg0->unk190 = accel;
+    speed = arg0->unk194 + accel;
+    slowed = speed - scaleFixed(speed, factor);
+    arg0->unk190 = 0;
+    arg0->unk194 = slowed;
+    arg0->unk198 += slowed >> 12;
+}
+
+/* draws the shield gauge, and the boost gauge */
+void func_8002709C(Controls *arg0) {
+    GaugeScratch *s;
+    LostPrim *prim;
+
+    if (D_800A7E90.unkC[0] == 0 || D_800A7D90.unk0 == 0) {
+        return;
+    }
+    {
+        s32 width = D_800A7EB8.unk4 * 0x60 / D_800A7EB8.unk0;
+        s32 shown;
+
+        s = (GaugeScratch *) 0x1F800000;
+        GAUGE_VALUE = D_800A7EB8.unk4;
+        GAUGE_MAX = D_800A7EB8.unk0;
+        GAUGE_SHOWN = arg0->unk198 >> 12;
+        shown = GAUGE_SHOWN * 0x60 / GAUGE_MAX;
+        s->frame[0].word = 0x00100010;
+        FRAME_CORNER(1) = 0x00100070;
+        FRAME_CORNER(2) = 0x00150075;
+        FRAME_CORNER(3) = 0x00150015;
+        BAR_X(0) = width + 0x10;
+        BAR_Y(0) = 0x10;
+        BAR_X(1) = width + 0x15;
+        BAR_Y(1) = 0x15;
+        BAR_X(2) = shown + 0x10;
+        BAR_Y(2) = 0x10;
+        BAR_X(3) = shown + 0x15;
+        BAR_Y(3) = 0x15;
+    }
+    {
+        FramePrim *prim = (FramePrim *) D_8009C08C;
+
+        drawGaugeFrame(prim, 0x00100010, 0x00100070, 0x00150075, 0x00150015);
+    }
+    arg0->unk1A8 += 4;
+    if (BAR_X(0) + 0x30 < arg0->unk1A8) {
+        arg0->unk1A8 = 0;
+    }
+    if (arg0->unk1A8 - 0x40 < 0) {
+        if (arg0->unk1A8 > BAR_X(0) - 0x10) {
+            s32 from = func_80079AF4(0x3A004040, 0x3A000000, (arg0->unk1A8 << 12) / 0x40);
+            s32 to = func_80079AF4(0x3A004040, 0x3A000000, (getAhead(arg0, BAR_X(0)) << 12) / 0x40);
+
+            SWEEP_COLOR(0) = from;
+            SWEEP_COLOR(1) = to;
+            SWEEP_COLOR(2) = from;
+            SWEEP_COLOR(3) = to;
+            SWEEP_CORNER(0) = s->frame[0].word;
+            SWEEP_CORNER(1) = BAR_CORNER(0);
+            SWEEP_CORNER(2) = BAR_CORNER(1);
+            SWEEP_CORNER(3) = FRAME_CORNER(3);
+        } else {
+            s32 from = func_80079AF4(0x3A004040, 0x3A000000, (arg0->unk1A8 << 12) / 0x40);
+            s32 a;
+            s32 b;
+
+            SWEEP_COLOR(0) = from;
+            SWEEP_COLOR(1) = 0x3A004040;
+            SWEEP_COLOR(2) = from;
+            SWEEP_COLOR(3) = 0x3A004040;
+            SWEEP_X(1) = arg0->unk1A8 + 0x10;
+            SWEEP_Y(1) = 0x10;
+            a = s->frame[0].word;
+            SWEEP_X(2) = arg0->unk1A8 + 0x15;
+            b = FRAME_CORNER(3);
+            SWEEP_CORNER(0) = a;
+            SWEEP_Y(2) = 0x15;
+            SWEEP_CORNER(3) = b;
+        }
+    } else if (arg0->unk1A8 < BAR_X(0) - 0x10) {
+        SWEEP_COLOR(0) = 0x3A000000;
+        SWEEP_COLOR(1) = 0x3A004040;
+        SWEEP_COLOR(2) = 0x3A000000;
+        SWEEP_COLOR(3) = 0x3A004040;
+        SWEEP_X(0) = arg0->unk1A8 - 0x30;
+        SWEEP_Y(0) = 0x10;
+        SWEEP_X(1) = arg0->unk1A8 + 0x10;
+        SWEEP_Y(1) = 0x10;
+        SWEEP_X(2) = arg0->unk1A8 + 0x15;
+        SWEEP_Y(2) = 0x15;
+        SWEEP_X(3) = arg0->unk1A8 - 0x2B;
+        SWEEP_Y(3) = 0x15;
+    } else {
+        s32 to = func_80079AF4(0x3A004040, 0x3A000000, (getAhead(arg0, BAR_X(0)) << 12) / 0x40);
+        s32 a;
+        s32 b;
+
+        SWEEP_COLOR(0) = 0x3A000000;
+        SWEEP_COLOR(1) = to;
+        SWEEP_COLOR(2) = 0x3A000000;
+        SWEEP_COLOR(3) = to;
+        SWEEP_X(0) = arg0->unk1A8 - 0x30;
+        SWEEP_Y(0) = 0x10;
+        a = BAR_CORNER(0);
+        b = BAR_CORNER(1);
+        SWEEP_X(3) = arg0->unk1A8 - 0x2B;
+        SWEEP_Y(3) = 0x15;
+        SWEEP_CORNER(1) = a;
+        SWEEP_CORNER(2) = b;
+    }
+    {
+        SweepPrim *prim = (SweepPrim *) D_8009C08C;
+        s32 a;
+        s32 b;
+        s32 c;
+        s32 d;
+
+        a = s->colors[0];
+        b = s->colors[1];
+        c = s->colors[2];
+        d = s->colors[3];
+        *(s32 *) &prim->color0 = a;
+        *(s32 *) &prim->color1 = b;
+        *(s32 *) &prim->color2 = c;
+        *(s32 *) &prim->color3 = d;
+        a = s->sweep[0].word;
+        b = s->sweep[1].word;
+        c = s->sweep[3].word;
+        d = s->sweep[2].word;
+        prim->tpage = 0xE1000220;
+        *(s32 *) &prim->xy0 = a;
+        *(s32 *) &prim->xy1 = b;
+        *(s32 *) &prim->xy2 = c;
+        *(s32 *) &prim->xy3 = d;
+        addGaugePrim(prim, 9);
+        drawBar((BarPrim *) (prim + 1), 0x2800A000, frame[0], bar[0], frame[3], bar[1]);
+        if (s->shown > s->value) {
+            drawLostBar((BarPrim *) (prim + 1) + 1, 0x280000FF, bar[0], bar[2], bar[1], bar[3]);
+            if (arg0->unk19C <= 0) {
+                updateGauge(arg0, s->value << 12, 0x28, 0x199);
+            }
+        } else {
+            setGauge(arg0, s->value << 12);
+        }
+    }
+    if (arg0->unk19C > 0) {
+        arg0->unk19C--;
+    }
+    {
+        s32 a;
+        s32 b;
+        s32 c;
+        s32 d;
+
+        prim = (LostPrim *) D_8009C08C;
+        a = 0xE1000200;
+        b = 0x2A0000FF;
+        prim->tpage = a;
+        *(s32 *) &prim->color = b;
+        a = s->bar[2].word;
+        b = s->frame[1].word;
+        c = s->bar[3].word;
+        d = s->frame[2].word;
+        *(s32 *) &prim->xy0 = a;
+        *(s32 *) &prim->xy1 = b;
+        *(s32 *) &prim->xy2 = c;
+        *(s32 *) &prim->xy3 = d;
+        addGaugePrim(prim, 6);
+    }
+    if (D_800A7EB8.unk24 != 0) {
+        s32 width = D_800A7EB8.unkC * 0x60 / D_800A7EB8.unk8;
+        GaugeScratch *s;
+
+        s = (GaugeScratch *) 0x1F800000;
+        GAUGE_VALUE = D_800A7EB8.unkC;
+        GAUGE_MAX = D_800A7EB8.unk8;
+        BAR_X(0) = 0xB;
+        BAR_Y(0) = 0xB;
+        BAR_X(1) = width + 0xB;
+        BAR_Y(1) = 0xB;
+        BAR_X(2) = 0xE;
+        BAR_Y(2) = 0xE;
+        BAR_X(3) = width + 0xE;
+        BAR_Y(3) = 0xE;
+        s->frame[0].word = 0x000B000B;
+        FRAME_CORNER(1) = 0x000B006B;
+        FRAME_CORNER(2) = 0x000E006E;
+        FRAME_CORNER(3) = 0x000E000E;
+        drawGaugeFrame((FramePrim *) (prim + 1), 0x000B000B, 0x000B006B, 0x000E006E, 0x000E000E);
+        {
+            BarPrim *bar = (BarPrim *) ((FramePrim *) (prim + 1) + 1);
+            s32 a;
+            s32 b;
+            s32 c;
+            s32 d;
+
+            if (isBoostReady(&D_800A7EB8)) {
+                arg0->unk1AC += 0x19999999;
+                *(s32 *) &bar->color = func_80079AF4(0x28FF8000, 0x2880FF00, (lookUpSine((u32) arg0->unk1AC >> 19) + 0x1000) / 2);
+            } else {
+                *(s32 *) &bar->color = 0x280000C0;
+            }
+            a = s->bar[0].word;
+            b = s->bar[1].word;
+            c = s->bar[2].word;
+            d = s->bar[3].word;
+            *(s32 *) &bar->xy0 = a;
+            *(s32 *) &bar->xy1 = b;
+            *(s32 *) &bar->xy2 = c;
+            *(s32 *) &bar->xy3 = d;
+            addGaugePrim(bar, 5);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800279F8);
 
@@ -737,10 +1163,6 @@ static __inline__ s32 getBits(s32 x, s32 y, s32 z) {
 
 static __inline__ s32 getVectorShift(Vec3 *v) {
     return getBits(v->x, v->y, v->z);
-}
-
-static __inline__ s16 lookUpSine(u32 i) {
-    return (*(s16 **) 0x1F80039C)[i];
 }
 
 void func_80028234(void *arg0, s16 *out) {
@@ -8105,7 +8527,173 @@ void func_8004A828(FlatSprite *sprite, Vec3 *pos) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004ADB0);
+static __inline__ s32 getPositionShift(s32 z) {
+    s32 zeros;
+
+    gte_ldlzc(z);
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    return getFarShift(zeros);
+}
+
+/* gives the position of a matrix to the GTE, shifted right so that it fits; returns the shift */
+static __inline__ s32 loadFarPosition(Matrix *m) {
+    s32 z = m->t[2];
+    s32 shift = getPositionShift(z);
+
+    gte_ldcontrol(m->t[0] >> shift, 5);
+    gte_ldcontrol(m->t[1] >> shift, 6);
+    gte_ldcontrol(z >> shift, 7);
+    return shift;
+}
+
+#define STRETCH_MATRIX (*(Matrix *) 0x1F80002C)
+
+#define STRETCH_DEPTH (((Vec3 *) 0x1F800028)->x)
+
+#define STRETCH_FROM (*(Vec3 **) 0x1F80004C)
+
+#define STRETCH_TO (*(Vec3 **) 0x1F800050)
+
+#define STRETCH_SPRITE (*(FlatSprite **) 0x1F800058)
+
+/* a picture stretched between two points of the world */
+void func_8004ADB0(FlatSprite *sprite, Vec3 *from, Vec3 *to, s32 size) {
+    StretchScratch *s = (StretchScratch *) 0x1F800000;
+    Matrix *old = D_8009C010;
+    FlatSprite *picture;
+    POLY_FT4 *prim;
+    s32 angle;
+    s32 shift;
+    s32 i;
+    s32 z;
+    u32 w0, w1, w2, w3;
+    u8 *ot;
+
+    STRETCH_FROM = from;
+    STRETCH_TO = to;
+    STRETCH_SPRITE = sprite;
+    STRETCH_DEPTH = 0;
+    for (i = 1; i >= 0; i--) {
+        Matrix *matrix = &STRETCH_MATRIX;
+        Vec3 *pos = s->points[i];
+        Matrix *m = D_8009C010;
+        s32 x = pos->x - m->t[0];
+        s32 y = pos->y - m->t[1];
+        s32 z = pos->z - m->t[2];
+        s32 a, b, zeros;
+        s32 depth;
+        s32 word0, word1, word2, word3, word4;
+        Matrix *inner;
+
+        a = x;
+        if (a < 0) {
+            a = -a;
+        }
+        b = y;
+        if (b < 0) {
+            b = -b;
+        }
+        a |= b;
+        b = z;
+        if (b < 0) {
+            b = -b;
+        }
+        a |= b;
+        gte_ldlzc(a);
+        gte_nop();
+        gte_nop();
+        gte_read(zeros, 31);
+        shift = getFarShift(zeros);
+        old = m;
+        x >>= shift;
+        y >>= shift;
+        z >>= shift;
+        gte_ldVXY0((y << 0x10) | (x & 0xFFFF));
+        gte_ldVZ0(z);
+        gte_SetRotMatrix(old);
+        gte_rtv0();
+        word0 = old->m[0];
+        word1 = old->m[1];
+        word2 = old->m[2];
+        word3 = old->m[3];
+        matrix->m[1] = word1;
+        matrix->m[2] = word2;
+        matrix->m[3] = word3;
+        word4 = old->m[4];
+        matrix->m[0] = word0;
+        matrix->m[4] = word4;
+        {
+            s32 tx = readMac1() << shift;
+            s32 ty = readMac2() << shift;
+            s32 tz = readMac3() << shift;
+
+            matrix->t[0] = tx;
+            matrix->t[1] = ty;
+            matrix->t[2] = tz;
+        }
+        depth = s->matrix.t[2];
+        s->depths[i] = depth;
+        inner = &s->matrix;
+        if (depth < 0) {
+            return;
+        }
+        shift = loadFarPosition(inner);
+        gte_ldcontrol(size >> shift, 27);
+        gte_ldVXY0(0);
+        gte_ldVZ0(0);
+        gte_rtps();
+        s->depth += depth / 2;
+        gte_stsxy(&s->ends[i]);
+        gte_stdp(&s->sizes[i]);
+    }
+    s->dx = s->ends[1].vx - s->ends[0].vx;
+    s->dy = s->ends[1].vy - s->ends[0].vy;
+    angle = func_8007A858(s->dy, s->dx);
+    sinCos(&s->sine, &s->cosine, angle + 0x20000000);
+    sinCos(&s->otherSine, &s->otherCosine, angle - 0x20000000);
+    s->corners[0].vx = s->ends[0].vx + ((s->sizes[0] * -s->sine) >> 12);
+    s->corners[0].vy = s->ends[0].vy + ((s->sizes[0] * s->cosine) >> 12);
+    s->corners[1].vx = s->ends[0].vx + ((s->sizes[0] * s->otherSine) >> 12);
+    s->corners[1].vy = s->ends[0].vy + ((s->sizes[0] * -s->otherCosine) >> 12);
+    s->corners[2].vx = s->ends[1].vx + ((s->sizes[1] * -s->otherSine) >> 12);
+    s->corners[2].vy = s->ends[1].vy + ((s->sizes[1] * s->otherCosine) >> 12);
+    s->corners[3].vx = s->ends[1].vx + ((s->sizes[1] * s->sine) >> 12);
+    s->corners[3].vy = s->ends[1].vy + ((s->sizes[1] * -s->cosine) >> 12);
+    rejectOffScreen(s->corners, 0x140, 0xE0, return);
+    prim = (POLY_FT4 *) D_8009C08C;
+    w0 = *(s32 *) &s->corners[0];
+    w1 = *(s32 *) &s->corners[1];
+    w2 = *(s32 *) &s->corners[2];
+    w3 = *(s32 *) &s->corners[3];
+    *(s32 *) &prim->x0 = w0;
+    *(s32 *) &prim->x1 = w1;
+    *(s32 *) &prim->x2 = w2;
+    *(s32 *) &prim->x3 = w3;
+    picture = s->sprite;
+    w0 = picture->uv0;
+    w1 = picture->uv1;
+    w2 = picture->uv2;
+    w3 = picture->uv3;
+    *(u32 *) &prim->u0 = w0;
+    *(u32 *) &prim->u1 = w1;
+    *(u32 *) &prim->u2 = w2;
+    *(u32 *) &prim->u3 = w3;
+    *(u32 *) &prim->r0 = sprite->color;
+    z = s->depth >> 5;
+    if (s->depth >= 0x4000) {
+        z = ((s->depth - 0x4000) >> 8) + 0x200;
+    }
+    z++;
+    if (z >= 0x400) {
+        z = 0x3FF;
+    }
+    ot = D_8009C058;
+    ot += z * 4 + 0x90;
+    addPrimFast(ot, prim, 9);
+    D_8009C08C = (u8 *) (prim + 1);
+}
 
 /* links two primitives in front of the entry, the second one drawn first */
 #define addPrimPair(ot, prim, words, first, firstWords) \

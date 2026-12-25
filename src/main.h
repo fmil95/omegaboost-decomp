@@ -1590,7 +1590,7 @@ void func_800654B4(void);
 void func_800530A8(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void *func_80055AD8(void *arg0);
 void func_80026380();
-void func_800265EC();
+void func_800265EC(Obj_80026FD0 *arg0);
 void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3);
 void func_8003443C(void *arg0);
 void func_8007AF5C(DebugCamera *arg0);
@@ -2980,5 +2980,99 @@ extern char D_8009BBD8[];
 extern char D_8009BBE0[];
 extern char D_8009BBE8[];
 extern const char D_80013120[];
+typedef struct {
+    /* 0x00 */ DVECTOR xy[16];
+    /* 0x40 */ s32 z[16];
+    /* 0x80 */ s32 hidden[16];
+    /* 0xC0 */ s32 shift;
+    /* 0xC4 */ s32 tpage;
+    /* 0xC8 */ s32 color;
+    /* 0xCC */ s32 index;
+    /* 0xD0 */ s32 next;
+    /* 0xD4 */ s32 width;
+    /* 0xD8 */ s32 height;
+} TailScratch;
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 tpage;
+    /* 0x08 */ s32 color;
+    /* 0x0C */ s32 from;
+    /* 0x10 */ s32 to;
+} TailLine; /* size 0x14 */
+void func_8004ADB0(FlatSprite *sprite, Vec3 *from, Vec3 *to, s32 size);
+typedef struct {
+    /* 0x00 */ DVECTOR ends[2];
+    /* 0x08 */ DVECTOR corners[4];
+    /* 0x18 */ s32 sizes[2]; /* on the screen */
+    /* 0x20 */ s32 depths[2];
+    /* 0x28 */ s32 depth;
+    /* 0x2C */ Matrix matrix;
+    /* 0x4C */ Vec3 *points[2];
+    /* 0x54 */ s16 dx;
+    /* 0x56 */ s16 dy;
+    /* 0x58 */ FlatSprite *sprite;
+    /* 0x5C */ s32 sine;
+    /* 0x60 */ s32 cosine;
+    /* 0x64 */ s32 otherSine;
+    /* 0x68 */ s32 otherCosine;
+} StretchScratch; /* 0x6C */
+/* work variables of the gauges, on the scratchpad */
+typedef struct {
+    /* 0x00 */ ScreenXY frame[4];
+    /* 0x10 */ ScreenXY bar[4]; /* the first two: the value; the others: the value shown */
+    /* 0x20 */ s32 value;
+    /* 0x24 */ s32 max;
+    /* 0x28 */ s32 shown;
+    /* 0x2C */ s32 colors[4];
+    /* 0x3C */ ScreenXY sweep[4];
+} GaugeScratch;
+typedef struct {
+    s16 x;
+    s16 y;
+} ShortPair;
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ CVECTOR color0;
+    /* 0x08 */ DVECTOR xy0;
+    /* 0x0C */ CVECTOR color1;
+    /* 0x10 */ DVECTOR xy1;
+    /* 0x14 */ CVECTOR color2;
+    /* 0x18 */ DVECTOR xy2;
+    /* 0x1C */ CVECTOR color3;
+    /* 0x20 */ DVECTOR xy3;
+    /* 0x24 */ CVECTOR color4;
+    /* 0x28 */ DVECTOR xy4;
+    /* 0x2C */ s32 end;
+} FramePrim; /* size 0x30 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 tpage;
+    /* 0x08 */ CVECTOR color0;
+    /* 0x0C */ DVECTOR xy0;
+    /* 0x10 */ CVECTOR color1;
+    /* 0x14 */ DVECTOR xy1;
+    /* 0x18 */ CVECTOR color2;
+    /* 0x1C */ DVECTOR xy2;
+    /* 0x20 */ CVECTOR color3;
+    /* 0x24 */ DVECTOR xy3;
+} SweepPrim; /* size 0x28 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ CVECTOR color;
+    /* 0x08 */ DVECTOR xy0;
+    /* 0x0C */ DVECTOR xy1;
+    /* 0x10 */ DVECTOR xy2;
+    /* 0x14 */ DVECTOR xy3;
+} BarPrim; /* size 0x18 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 tpage;
+    /* 0x08 */ CVECTOR color;
+    /* 0x0C */ DVECTOR xy0;
+    /* 0x10 */ DVECTOR xy1;
+    /* 0x14 */ DVECTOR xy2;
+    /* 0x18 */ DVECTOR xy3;
+} LostPrim; /* size 0x1C */
+void func_8002709C(Controls *arg0);
 
 #endif /* MAIN_H */
