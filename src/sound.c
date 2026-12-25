@@ -172,7 +172,145 @@ void func_80084704(void) {
 
 RODATA("asm/data", rodata_14580);
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_80084C5C);
+/* starts a voice for an effect */
+void func_80084C5C(u8 id) {
+    Song *song = D_80112948;
+    SoundDriver *driver = &D_80114448;
+    s16 tone;
+    s16 voice;
+    u8 range;
+    u16 leftVolume;
+    u16 rightVolume;
+    u16 left;
+    u16 right;
+
+    song += id;
+    if (song->unk3 == 0) {
+        func_80086B68(id);
+        return;
+    }
+    tone = song->unk2 - D_8009C0D4->unk6;
+    D_8009C0D8 += tone;
+    D_8009C0E0->unkA = 0x40;
+    voice = func_800866F4(D_8009C0D8->low, D_8009C0D8->high, tone);
+    if (voice == 0xFF) {
+        song->pos += 4;
+        driver->unk4 = 0;
+        return;
+    }
+    if (D_8009C0D8->unkF & 1) {
+        D_801118F8[voice].stopping = 0;
+        D_801118F8[voice].unkC = 1;
+    } else {
+        D_801118F8[voice].stopping = 1;
+        D_801118F8[voice].unkC = 0;
+    }
+    D_801118F8[voice].used = 1;
+    D_801118F8[voice].note = song->unk2;
+    D_801118F8[voice].track = song->unk0 & 0xF;
+    D_801118F8[voice].song = id;
+    D_801118F8[voice].unkA = driver->unk0;
+    D_801118F8[voice].unkE = tone;
+    D_801118F8[voice].unk12 = 0;
+    D_801118F8[voice].unk18 = 0;
+    D_801118F8[voice].active = 1;
+    D_801118F8[voice].unk1C = 4;
+    D_801118F8[voice].priority = D_8009C0D8->high;
+    D_801118F8[voice].unk20 = D_8009C0D8->low;
+    D_801118F8[voice].bank = song->bank;
+    D_801118F8[voice].unk24 = song->unk1D;
+    D_801118F8[voice].unk26 = song->unk1F;
+    D_801118F8[voice].unk28 = D_8009C0E0->unkE;
+    D_801118F8[voice].unk2A = D_8009C0D4->unk1;
+    D_801118F8[voice].unk2C = *(D_8009C0BC + 1 + song->unk3);
+    D_801118F8[voice].unk2E = D_8009C0D8->unkB;
+    D_801118F8[voice].side[0] = D_80099A64[func_8008714C(4, 0) >> 2][0];
+    D_801118F8[voice].side[1] = D_80099A64[func_8008714C(4, 0) >> 2][1];
+    D_801118F8[voice].unk34 = D_8009C0E0->unk3;
+    D_801118F8[voice].fine = D_8009C0D8->fine;
+    D_801118F8[voice].unk38 = D_8009C0E0->unkA;
+    D_801118F8[voice].range = D_8009C0D8->range;
+    D_801118F8[voice].unk3C = D_8009C0E0->unkC;
+    D_801118F8[voice].unk3E = song->unk5;
+    D_801118F8[voice].center = D_8009C0D8->center;
+    D_801118F8[voice].unk44 = 0;
+    D_801118F8[voice].unk4A = D_8009C0D8->unkA;
+    D_801118F8[voice].unk4C = D_8009C0D8->unkC;
+    D_801118F8[voice].unk4E = 0x78;
+    driver->unk0 += driver->unk0 < 0x18;
+    if (D_8009C0D8->unkF & 0x20) {
+        if (D_8009C0D8->unkF & 0x40) {
+            D_801118F8[voice].unk10 = D_8009C0D4->unk5;
+        } else {
+            D_801118F8[voice].unk10 = D_8009C0D8->unkE;
+        }
+        D_801118F8[voice].unk14 = 1;
+        D_801118F8[voice].unk16 = 0x7F;
+    } else {
+        D_801118F8[voice].unk14 = 0;
+    }
+    leftVolume = func_80087088(id, func_8008714C(4, 0), 0);
+    rightVolume = func_80087088(id, func_8008714C(4, 0), 1);
+    if (D_8009C0D8->unkF & 0x10) {
+        range = D_8009C0D4->unk4;
+    } else {
+        range = D_8009C0D8->range;
+    }
+    if (song->unkE5 != 0) {
+        D_8009C000->voices[voice].pitch =
+            (func_80086F68(D_8009C0D8->center, song->unk2, D_8009C0D8->fine, D_8009C0E0->unkA, range) * song->unkE8) >> 12;
+        left = func_80089AF4(leftVolume, song->unkEA);
+        right = func_80089AF4(rightVolume, song->unkEC);
+        D_801118F8[voice].unk42 = 1;
+    } else {
+        D_8009C000->voices[voice].pitch =
+            func_80086F68(D_8009C0D8->center, song->unk2, D_8009C0D8->fine, D_8009C0E0->unkA, range);
+        left = func_80089AF4(leftVolume, 0x1000);
+        right = func_80089AF4(rightVolume, 0x1000);
+        D_801118F8[voice].unk42 = 0;
+    }
+    if (driver->mono != 0) {
+        right = func_80089A6C(left, right);
+        left = right;
+    }
+    D_8009C000->voices[voice].left = left;
+    D_8009C000->voices[voice].right = right;
+    D_8009C000->voices[voice].start = D_8009C0D8->start + D_80112288[song->bank].unk8;
+    D_8009C000->voices[voice].attack = D_8009C0D8->attack;
+    D_8009C000->voices[voice].release = D_8009C0D8->release;
+    func_80086E0C(id, voice);
+    if (song->unkE6 != 0) {
+        if (voice < 0x10) {
+            driver->unk10 |= 1 << voice;
+        } else {
+            driver->unk12 |= 1 << (voice - 0x10);
+        }
+    } else if (D_8009C0D8->unkF & 0x80) {
+        if (voice < 0x10) {
+            driver->unk10 |= 1 << voice;
+        } else {
+            driver->unk12 |= 1 << (voice - 0x10);
+        }
+    } else {
+        if (voice < 0x10) {
+            driver->unk10 &= ~(1 << voice);
+        } else {
+            driver->unk12 &= ~(1 << (voice - 0x10));
+        }
+    }
+    if (D_8009C0D8->unkF & 2) {
+        func_80086E68(id, voice);
+        D_8009C000->control = (D_8009C000->control & 0xC0FF) | (D_8009C0D8->center << 8);
+    } else {
+        if (voice < 0x10) {
+            driver->unk14 &= ~(1 << voice);
+        } else {
+            driver->unk16 &= ~(1 << (voice - 0x10));
+        }
+    }
+    D_8009C0D8 -= tone;
+    song->pos += 4;
+}
 
 /* starts the voices of a note */
 void func_80085380(u8 id) {
@@ -1241,7 +1379,7 @@ void func_80089924(s16 id, s16 track, s16 volume) {
     }
 }
 
-s32 func_80089A6C(s16 a, s16 b) {
+s16 func_80089A6C(s16 a, s16 b) {
     if (b < a) {
         return a;
     }
@@ -1598,7 +1736,7 @@ INCLUDE_ASM("asm/nonmatchings/sound", func_8008A81C);
 void func_8008A8E0(s32 left, s32 right) {
     SoundDriver *driver = &D_80114448;
     SpuRegs *spu = (SpuRegs *) 0x1F801C00;
-    s32 l, r;
+    s16 l, r;
 
     if (driver->reverbType != 0 && (s16) left < 0x80 && (s16) right < 0x80) {
         l = left << 8;
@@ -1825,8 +1963,8 @@ void func_8008B150(s16 on, s16 cd) {
 
 void func_8008B1EC(s32 left, s32 right) {
     SoundDriver *driver = &D_80114448;
-    s32 l = left << 8;
-    s32 r = right << 8;
+    s16 l = left << 8;
+    s16 r = right << 8;
 
     if (driver->mono != 0) {
         r = func_80089A6C(l, r);
@@ -1838,8 +1976,8 @@ void func_8008B1EC(s32 left, s32 right) {
 
 void func_8008B244(s32 left, s32 right) {
     SoundDriver *driver = &D_80114448;
-    s32 l = left << 8;
-    s32 r = right << 8;
+    s16 l = left << 8;
+    s16 r = right << 8;
 
     if (driver->mono != 0) {
         r = func_80089A6C(l, r);

@@ -364,7 +364,7 @@ extern u16 D_80099AA4[]; /* 33 values for each type of reverb */
 
 /* functions */
 
-s32 func_80089A6C(s16 a, s16 b);
+s16 func_80089A6C(s16 a, s16 b);
 s16 func_8008A168(void);
 void func_800862B8(s32 time);
 void func_80086E0C(u8 id, u8 voice);
@@ -452,5 +452,7 @@ void func_80084704(void);
 s16 func_8008B804(s16 id);
 u8 func_80086510(void);
 void func_80085380(u8 id);
+u8 func_800866F4(u8 low, u8 high, s16 tone);
+void func_80084C5C(u8 id);
 
 #endif /* SOUND_H */
