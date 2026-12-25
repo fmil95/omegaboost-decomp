@@ -1,12 +1,12 @@
 #include "common.h"
 #include "sound.h"
 
-volatile u32 *D_8009BFFC;
-volatile u32 *D_8009BFF4;
-volatile u32 *D_8009BFF0;
-volatile u32 *D_8009BFEC;
-volatile u32 *D_8009BFF8;
-SpuRegs *D_8009C000;
+u32 *D_8009BFFC;
+u32 *D_8009BFF4;
+u32 *D_8009BFF0;
+u32 *D_8009BFEC;
+u32 *D_8009BFF8;
+volatile SpuRegs *D_8009C000;
 u8 D_8009C004;
 u8 *D_8009C0B0;
 u8 *D_8009C0B4;

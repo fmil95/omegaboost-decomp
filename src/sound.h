@@ -8,47 +8,47 @@
 
 /* types */
 
-/* the registers of the SPU; volatile, as they are hardware */
+/* the registers of the SPU */
 typedef struct {
-    /* 0x0 */ volatile u16 left;
-    /* 0x2 */ volatile u16 right;
-    /* 0x4 */ volatile u16 pitch;
-    /* 0x6 */ volatile u16 start;
-    /* 0x8 */ volatile u16 attack;
-    /* 0xA */ volatile u16 release;
-    /* 0xC */ volatile u16 level;
-    /* 0xE */ volatile u16 repeat;
+    /* 0x0 */ u16 left;
+    /* 0x2 */ u16 right;
+    /* 0x4 */ u16 pitch;
+    /* 0x6 */ u16 start;
+    /* 0x8 */ u16 attack;
+    /* 0xA */ u16 release;
+    /* 0xC */ u16 level;
+    /* 0xE */ u16 repeat;
 } SpuVoiceRegs; /* size 0x10 */
 
 typedef struct {
     /* 0x000 */ SpuVoiceRegs voices[24];
-    /* 0x180 */ volatile u16 mainLeft;
-    /* 0x182 */ volatile u16 mainRight;
-    /* 0x184 */ volatile u16 reverbLeft;
-    /* 0x186 */ volatile u16 reverbRight;
-    /* 0x188 */ volatile u16 keyOnLow;
-    /* 0x18A */ volatile u16 keyOnHigh;
-    /* 0x18C */ volatile u16 keyOffLow;
-    /* 0x18E */ volatile u16 keyOffHigh;
+    /* 0x180 */ u16 mainLeft;
+    /* 0x182 */ u16 mainRight;
+    /* 0x184 */ u16 reverbLeft;
+    /* 0x186 */ u16 reverbRight;
+    /* 0x188 */ u16 keyOnLow;
+    /* 0x18A */ u16 keyOnHigh;
+    /* 0x18C */ u16 keyOffLow;
+    /* 0x18E */ u16 keyOffHigh;
     /* 0x190 */ u8 pad190[8];
-    /* 0x198 */ volatile u16 reverbOnLow;
-    /* 0x19A */ volatile u16 reverbOnHigh;
+    /* 0x198 */ u16 reverbOnLow;
+    /* 0x19A */ u16 reverbOnHigh;
     /* 0x19C */ u8 pad19C[6];
-    /* 0x1A2 */ volatile u16 reverbStart;
+    /* 0x1A2 */ u16 reverbStart;
     /* 0x1A4 */ u8 pad1A4[2];
-    /* 0x1A6 */ volatile u16 transferStart;
+    /* 0x1A6 */ u16 transferStart;
     /* 0x1A8 */ u8 pad1A8[2];
-    /* 0x1AA */ volatile u16 control;
-    /* 0x1AC */ volatile u16 transferControl;
+    /* 0x1AA */ u16 control;
+    /* 0x1AC */ u16 transferControl;
     /* 0x1AE */ u8 pad1AE[2];
-    /* 0x1B0 */ volatile u16 cdLeft;
-    /* 0x1B2 */ volatile u16 cdRight;
-    /* 0x1B4 */ volatile u16 extLeft;
-    /* 0x1B6 */ volatile u16 extRight;
-    /* 0x1B8 */ volatile u16 currentLeft;
-    /* 0x1BA */ volatile u16 currentRight;
+    /* 0x1B0 */ u16 cdLeft;
+    /* 0x1B2 */ u16 cdRight;
+    /* 0x1B4 */ u16 extLeft;
+    /* 0x1B6 */ u16 extRight;
+    /* 0x1B8 */ u16 currentLeft;
+    /* 0x1BA */ u16 currentRight;
     /* 0x1BC */ u8 pad1BC[4];
-    /* 0x1C0 */ volatile u16 reverb[0x20]; /* settings of the reverb */
+    /* 0x1C0 */ u16 reverb[0x20]; /* settings of the reverb */
 } SpuRegs;
 
 /* a section of a bank or a song */
