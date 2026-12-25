@@ -59,7 +59,61 @@ void func_80024CDC(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80024CFC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800251C4);
+static __inline__ void setMenuState(s32 state) {
+    s32 last = D_8009C5B0.unk0;
+
+    D_8009C5B0.unk0 = 3;
+    D_8009C5B0.unk8 = state;
+    D_8009C5B0.unkC = 0;
+    D_8009C5B0.unk4 = last;
+}
+
+static __inline__ void leaveMenu(s32 state, s32 task) {
+    setMenuState(state);
+    D_800A7940.unk14 = task;
+    D_800A7940.unk4 = 1;
+}
+
+s32 func_800251C4(Obj_8009C148 *arg0) {
+    switch (arg0->titleState) {
+    case 0:
+        arg0->titleState = 1;
+        arg0->titleTimer = 0x13C680;
+    case 1:
+        if (arg0->titleOffset > 0) {
+            arg0->titleOffset -= 7;
+            if (arg0->titleOffset < 0) {
+                arg0->titleOffset = 0;
+            }
+        }
+        if (arg0->titleOffset == 0 && ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x8F0) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x8F0)) {
+            arg0->titleTimer = 0;
+        }
+        if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x8F0) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x8F0)) {
+            arg0->titleOffset = 0;
+        }
+        if (--arg0->titleTimer < 0) {
+            arg0->titleTimer = 0x21;
+            arg0->titleState++;
+        }
+        break;
+    case 2:
+        if (arg0->titleOffset >= -0xDF) {
+            arg0->titleOffset -= 7;
+            if (arg0->titleOffset < -0xE0) {
+                arg0->titleOffset = -0xE0;
+            }
+        }
+        if (--arg0->titleTimer < 0) {
+            if (func_80036ED0() >= 0) {
+                return 1;
+            }
+            leaveMenu(1, 5);
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002538C);
 
@@ -572,15 +626,6 @@ static __inline__ s32 isShortStage(s32 id) {
         result = 1;
     }
     return result;
-}
-
-static __inline__ void setMenuState(s32 state) {
-    s32 last = D_8009C5B0.unk0;
-
-    D_8009C5B0.unk0 = 3;
-    D_8009C5B0.unk8 = state;
-    D_8009C5B0.unkC = 0;
-    D_8009C5B0.unk4 = last;
 }
 
 void func_8002FD8C(void) {
@@ -3709,19 +3754,148 @@ void func_80066510(void) {
     D_800A7EF8.unk1C = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80066538);
+static __inline__ void selectMatrix(s32 depth) {
+    D_8009C02C = depth;
+    D_8009C010 = depth < 3 ? (Matrix *) 0x1F8003A0 + depth : D_800A7C10 + depth;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80066718);
+static __inline__ void pushPose(PartPose *pose) {
+    Matrix *old = D_8009C010;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800668F4);
+    selectMatrix(D_8009C02C + 1);
+    translateMatrix(D_8009C010, old, &pose->offset);
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80066AD0);
+static __inline__ s32 rotatePose(s32 angles) {
+    Matrix *m;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80066CAC);
+    if (angles & PART_HIDDEN) {
+        return 0;
+    }
+    m = D_8009C010;
+    func_80078220((Matrix *) 0x1F800320, angles);
+    func_80077CE0(m, 0x1F800320);
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80066E88);
+void func_80066538(void *arg0) {
+    PosedObj *obj = arg0;
+    PosedPart *part = obj->model->parts;
+    PartPose *poses = obj->poses;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80067064);
+    do {
+        PartPose *pose = poses++;
+
+        pushPose(pose);
+        if (rotatePose(pose->angles)) {
+            func_800674D0(part, 0x140, 0xE0);
+        }
+        selectMatrix(D_8009C02C - 1);
+        part = part->next;
+    } while (part != NULL);
+}
+
+void func_80066718(void *arg0) {
+    PosedObj *obj = arg0;
+    PosedPart *part = obj->model->parts;
+    PartPose *poses = obj->poses;
+
+    do {
+        PartPose *pose = poses++;
+
+        pushPose(pose);
+        if (rotatePose(pose->angles)) {
+            func_80068FEC(part);
+        }
+        selectMatrix(D_8009C02C - 1);
+        part = part->next;
+    } while (part != NULL);
+}
+
+void func_800668F4(void *arg0) {
+    PosedObj *obj = arg0;
+    PosedPart *part = obj->model->parts;
+    PartPose *poses = obj->poses;
+
+    do {
+        PartPose *pose = poses++;
+
+        pushPose(pose);
+        if (rotatePose(pose->angles)) {
+            func_800512B4(part);
+        }
+        selectMatrix(D_8009C02C - 1);
+        part = part->next;
+    } while (part != NULL);
+}
+
+void func_80066AD0(void *arg0) {
+    PosedObj *obj = arg0;
+    PosedPart *part = obj->model->parts;
+    PartPose *poses = obj->poses;
+
+    do {
+        PartPose *pose = poses++;
+
+        pushPose(pose);
+        if (rotatePose(pose->angles)) {
+            func_8006ACD4(part, 1);
+        }
+        selectMatrix(D_8009C02C - 1);
+        part = part->next;
+    } while (part != NULL);
+}
+
+void func_80066CAC(void *arg0) {
+    PosedObj *obj = arg0;
+    PosedPart *part = obj->model->parts;
+    PartPose *poses = obj->poses;
+
+    do {
+        PartPose *pose = poses++;
+
+        pushPose(pose);
+        if (rotatePose(pose->angles)) {
+            func_8006ACD4(part, 0);
+        }
+        selectMatrix(D_8009C02C - 1);
+        part = part->next;
+    } while (part != NULL);
+}
+
+void func_80066E88(void *arg0) {
+    PosedObj *obj = arg0;
+    PosedPart *part = obj->model->parts;
+    PartPose *poses = obj->poses;
+
+    do {
+        PartPose *pose = poses++;
+
+        pushPose(pose);
+        if (rotatePose(pose->angles)) {
+            func_8006D0BC(part, 0);
+        }
+        selectMatrix(D_8009C02C - 1);
+        part = part->next;
+    } while (part != NULL);
+}
+
+void func_80067064(void *arg0) {
+    PosedObj *obj = arg0;
+    PosedPart *part = obj->model->parts;
+    PartPose *poses = obj->poses;
+
+    do {
+        PartPose *pose = poses++;
+
+        pushPose(pose);
+        if (rotatePose(pose->angles)) {
+            func_8003721C(part, 0x140, 0xE0);
+        }
+        selectMatrix(D_8009C02C - 1);
+        part = part->next;
+    } while (part != NULL);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80067244);
 

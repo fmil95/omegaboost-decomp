@@ -151,7 +151,7 @@ void func_80063C98(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80063D70(void *arg0);
 void func_80064F04(void *arg0, Vec3 *pos, s32 arg2, s32 arg3);
 void func_80066718(void *arg0);
-void func_80066AD0();
+void func_80066AD0(void *arg0);
 void func_80067244(s32 *arg0, s32 count, s32 base);
 void func_8006730C(void *arg0, void *arg1);
 void func_80067358(void *arg0, s32 arg1, s32 arg2);

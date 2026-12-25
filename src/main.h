@@ -1703,4 +1703,33 @@ void func_800460DC();
 extern char *D_80098A00[];
 extern s32 D_8009BB68[];
 
+/* how a part of a model is placed: where it is, and its angles as 10 bits each */
+typedef struct {
+    /* 0x00 */ SVec4 offset;
+    /* 0x08 */ s32 angles; /* PART_HIDDEN: not drawn */
+} PartPose; /* size 0xC */
+#define PART_HIDDEN 0x40000000
+typedef struct PosedPart {
+    /* 0x00 */ u8 pad0[0x38];
+    /* 0x38 */ struct PosedPart *next;
+} PosedPart;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ PosedPart parts[1];
+} PosedModel;
+typedef struct {
+    /* 0x00 */ PosedModel *model;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ PartPose *poses;
+} PosedObj;
+void func_80078220();
+void func_800674D0();
+void func_8006D0BC();
+void func_8003721C();
+void func_80066538(void *arg0);
+void func_800668F4(void *arg0);
+void func_80066CAC(void *arg0);
+void func_80066E88(void *arg0);
+void func_80067064(void *arg0);
+
 #endif /* MAIN_H */
