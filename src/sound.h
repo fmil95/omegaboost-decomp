@@ -421,5 +421,6 @@ s16 func_8008B978(u8 bank, u8 program, u8 note, s16 left, s16 right, s16 arg5);
 void func_8008924C(u8 id);
 s16 func_8008B5F8(s16 id, s16 time, s16 volume);
 s16 func_80089AF4(s32 pitch, s32 bend);
+s32 func_80088D6C(u8 id);
 
 #endif /* SOUND_H */

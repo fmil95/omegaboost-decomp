@@ -699,7 +699,44 @@ void func_8002A388(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002A420);
+static __inline__ void drawGauge(s16 width, s32 height) {
+    Pair97E20 *style = &D_80097E20;
+
+    func_80037114(style, 0xB80030, (height << 16) | width, style->unk4);
+}
+
+void func_8002A420(void) {
+    s32 width;
+
+    if (D_800A7D90.unk0 != 0) {
+        func_8003D3B8();
+        func_8003D22C(1, 0);
+        func_8003D2EC(0x808080);
+        func_8003D194(0x2C, 0xA8);
+        func_8003CAE0(D_80097A70[D_800A7D90.stage]);
+        func_8003D194(0x10C, 0xA8);
+        func_8003CAE0(D_80097A8C[D_800A7D90.stage]);
+        {
+            s32 minutes = D_800A7E90.unk0 / 1800;
+            s32 seconds = D_800A7E90.unk0 % 1800 / 30;
+
+            func_8003D194(0x78, 0xA8);
+            func_8003CAE0(D_8009BB50, minutes, seconds);
+        }
+        func_8003CAE0(D_800122D0, D_800A7C30.unk3C / 1800, D_800A7C30.unk3C % 1800 / 30);
+        func_8003D410();
+        func_80037080(0xB80030, 0xC00E0, 0x4C808080, 0);
+        if (D_800A7C30.unk3C <= 0) {
+            width = 0;
+        } else {
+            width = D_800A7E90.unk0 * 0xE0 / D_800A7C30.unk3C;
+            if (width > 0xE0) {
+                width = 0xE0;
+            }
+        }
+        drawGauge(width, 0xC);
+    }
+}
 
 static __inline__ void setIdentity(Matrix *m) {
     m->m[0] = 0x1000;
@@ -1153,7 +1190,26 @@ void func_8002F604(void) {
     D_800A7940.unk10 = 7;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002F748);
+static __inline__ void setTaskMode(s32 mode) {
+    D_800A7940.unk10 = mode;
+}
+
+void func_8002F748(void) {
+    void *buffer;
+
+    func_8007C1F0(&D_8009C5D0);
+    buffer = func_8007A53C(0x5B6C);
+    func_8002ABF8(D_800A7D90.unk4[3], 0, buffer);
+    func_8007C370(buffer);
+    func_8007A6BC(buffer);
+    setTaskMode(2);
+    func_8002AA88(D_800A7C30.unk0, func_80024720);
+    func_8002D1E8();
+    func_8007C370(&D_8009C5D0);
+    D_8009C5D0.selection.unk0 = 0x29;
+    setMenuState(4);
+    setTaskMode(7);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002F814);
 
@@ -3034,9 +3090,59 @@ void func_80042DB0(CockpitPart *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80042FB0);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80043238);
+static __inline__ s32 randomShake(void) {
+    return (nextRandom() >> 0x10) * 0x7E7 + (s32) 0xFC0CA459;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80043468);
+void func_80043238(void) {
+    Vec3 *shake = (Vec3 *) 0x1F800028;
+
+    shake->x = randomShake();
+    SHAKE_Y = randomShake();
+    SHAKE_Z = randomShake();
+    D_8009C064->unk104 += shake->x;
+    D_8009C064->unk108 += SHAKE_Y;
+    D_8009C064->unk10C += SHAKE_Z;
+    D_8009C064->unk2A0 -= SHAKE_Z * 8;
+    SHAKE_X = -SHAKE_X * 4;
+    SHAKE_Y = -SHAKE_Y * 4;
+    SHAKE_Z = -SHAKE_Z * 4;
+    D_8009C064->unk2F8 += shake->x;
+    D_8009C064->unk2FC += SHAKE_Y;
+    D_8009C064->unk300 += SHAKE_Z;
+    D_8009C064->unk328 += shake->x;
+    D_8009C064->unk32C += SHAKE_Y;
+    D_8009C064->unk330 += SHAKE_Z;
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        D_8010A100.unk8[1] = 3;
+        D_8010A100.active[1] = 0xFF;
+    }
+}
+
+void func_80043468(void) {
+    Vec3 *shake = (Vec3 *) 0x1F800028;
+
+    shake->x = randomShake();
+    SHAKE_Y = randomShake();
+    SHAKE_Z = randomShake();
+    D_8009C064->unk104 += shake->x;
+    D_8009C064->unk108 += SHAKE_Y;
+    D_8009C064->unk10C += SHAKE_Z;
+    D_8009C064->unk2A0 -= SHAKE_Z * 8;
+    shake->x = -shake->x * 4;
+    SHAKE_Y = -SHAKE_Y * 4;
+    SHAKE_Z = -SHAKE_Z * 4;
+    D_8009C064->unk2F8 += shake->x;
+    D_8009C064->unk2FC += SHAKE_Y;
+    D_8009C064->unk300 += SHAKE_Z;
+    D_8009C064->unk328 += shake->x;
+    D_8009C064->unk32C += SHAKE_Y;
+    D_8009C064->unk330 += SHAKE_Z;
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        D_8010A100.unk8[1] = 9;
+        D_8010A100.active[1] = 0xDC;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80043698);
 
@@ -3393,7 +3499,53 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8004B8CC);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8004B9D8);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004CBAC);
+static __inline__ void setPart(Obj_8004D030 *part, Vec3 *at, Vec3 *angle) {
+    part->accel.x = 0;
+    part->accel.y = 0;
+    part->accel.z = 0;
+    part->speed.x = 0;
+    part->speed.y = 0;
+    part->speed.z = 0;
+    part->pos.x = at->x;
+    part->pos.y = at->y;
+    part->pos.z = at->z;
+    part->spinAccel.x = 0;
+    part->spinAccel.y = 0;
+    part->spinAccel.z = 0;
+    part->spin.x = 0;
+    part->spin.y = 0;
+    part->spin.z = 0;
+    part->angle.x = angle->x;
+    part->angle.y = angle->y;
+    part->angle.z = angle->z;
+}
+
+static __inline__ void addPos(Vec3 *out, Vec3 *a, Vec3 *b) {
+    out->x = a->x + b->x;
+    out->y = a->y + b->y;
+    out->z = a->z + b->z;
+}
+
+void func_8004CBAC(void *arg0, void *arg1, void *arg2) {
+    Obj_8004CE7C *cloud = arg0;
+    Vec3 *pos = arg1;
+    Vec3 *angle = arg2;
+    Matrix matrix;
+    Vec3 at;
+    s32 i;
+
+    func_80078014(&matrix, angle);
+    matrix.t[0] = pos->x;
+    matrix.t[1] = pos->y;
+    matrix.t[2] = pos->z;
+    gte_SetRotMatrix(&matrix);
+    gte_SetTransMatrix(&matrix);
+    for (i = 0; i < cloud->model->partCount; i++) {
+        addPos(&at, &cloud->model->parts[i].offset, pos);
+
+        setPart(&cloud->parts[i], &at, angle);
+    }
+}
 
 void func_8004CD58(Obj_8004CE7C *arg0, Obj_8004CE7C_2 *model, s32 arg2) {
     s32 i;
@@ -3455,7 +3607,7 @@ void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2) {
     arg0->unk66 = 0;
     arg0->unk68 = 0;
     arg0->unk6C = 0;
-    arg0->unk70 = arg0->unk18;
+    arg0->unk70 = &arg0->pos;
     arg0->unk74 = arg0->unk54;
     arg0->unk78 = 1;
     arg0->unk7C = 4;
@@ -3463,7 +3615,7 @@ void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2) {
     arg0->unk7E = 0;
     arg0->unk7F = 0;
     arg0->unk88 = 0;
-    arg0->unk8C = arg0->unk18;
+    arg0->unk8C = &arg0->pos;
     arg0->unk90 = 0x7000;
     arg0->unk94 = -0x424;
     arg0->unk98 = 1;
@@ -3839,7 +3991,92 @@ void func_80054A34(void) {
 
 RODATA("asm/data", rodata_4AAC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80054B34);
+static __inline__ void resetTurn(CameraMotion *camera) {
+    camera->turnAccel.x = 0;
+    camera->turnAccel.y = 0;
+    camera->turnAccel.z = 0;
+    camera->turnVel.x = 0;
+    camera->turnVel.y = 0;
+    camera->turnVel.z = 0;
+    camera->angle.x = 0;
+    camera->angle.y = 0;
+    camera->angle.z = 0;
+}
+
+static __inline__ void resetMove(CameraMotion *camera) {
+    camera->accel.x = 0;
+    camera->accel.y = 0;
+    camera->accel.z = 0;
+    camera->vel.x = 0;
+    camera->vel.y = 0;
+    camera->vel.z = 0;
+    camera->pos.x = 0;
+    camera->pos.y = 0;
+    camera->pos.z = 0;
+}
+
+static __inline__ void placeBehindPlayer(CameraMotion *camera, s32 distance) {
+    func_8007897C(&camera->pos, distance, camera->angle.x, camera->angle.y);
+    camera->pos.x += D_8009C064->unk34;
+    camera->pos.y += D_8009C064->unk38;
+    camera->pos.z += D_8009C064->unk3C;
+}
+
+static __inline__ s32 getKind(s32 id) {
+    if ((u32) (id - 3) < 0x15) {
+        return id - 3;
+    }
+    return -1;
+}
+
+FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode) {
+    FinalCamera *camera;
+
+    switch (mode) {
+    case 0:
+        camera = func_8007A198(arg0, sizeof(FinalCamera), func_800553BC, 0, 0);
+        break;
+    case 1:
+        camera = func_8007A198(arg0, sizeof(FinalCamera), func_80055324, 0, 0);
+        resetTurn(&camera->motion);
+        camera->motion.angle.x = 0x3C71C71C;
+        resetMove(&camera->motion);
+        placeBehindPlayer(&camera->motion, 0x9000);
+        if (D_800A7E90.unk4 != 0) {
+            D_800A7DC0.unk0 = mode;
+        }
+        break;
+    default:
+        camera = func_8007A198(arg0, sizeof(FinalCamera), func_80054E6C, 0, 0);
+        resetTurn(&camera->motion);
+        resetMove(&camera->motion);
+        placeBehindPlayer(&camera->motion, -0x800);
+        break;
+    }
+    camera->duration = time;
+    camera->timer = time;
+    if (D_8009C034 != NULL) {
+        D_8009C034->unk68 = 1;
+    }
+    if (D_800A7E90.unk4 == 0 && D_800A7D90.unk0 != 0) {
+        s32 kind = getKind(D_800A7C30.unk0);
+
+        if (kind == -1) {
+            kind = 0x13;
+        }
+        if (kind == 0x13) {
+            s32 stage = D_800A7D90.stage;
+
+            sprintf(D_8009C580, D_8009BD24, D_80097E48[0x13][stage]);
+        } else {
+            s32 stage = D_800A7D90.stage;
+
+            sprintf(D_8009C580, D_8009BD28, D_80097E48[kind][stage], D_80096C8C[stage]);
+        }
+        func_8003BB34(D_8001424C, D_8009C580, 0xA0 - ((u32) (strlen(D_8009C580) * 13) >> 1), 0x50);
+    }
+    return camera;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80054E6C);
 
@@ -3875,7 +4112,30 @@ void func_800553BC(Obj_800553BC *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80055434);
+static __inline__ void addVec(Vec3 *v, Vec3 *other) {
+    v->x += other->x;
+    v->y += other->y;
+    v->z += other->z;
+}
+
+void func_80055434(void *arg0, Vec3 *pos, Vec3 *target) {
+    Kick *kick = func_8007A198(arg0, sizeof(Kick), func_800555C0, 0, 0);
+    Vec3 *at;
+    Vec3 push;
+    Vec3 angle;
+
+    kick->target = target;
+    kick->pos = pos;
+    push.x = (nextRandom() >> 16) * 2023 + 0xFC0CA459;
+    push.y = (nextRandom() >> 16) * 2023 + 0xFC0CA459;
+    push.z = (nextRandom() >> 16) * 2023 + 0xFC0CA459;
+    at = kick->pos;
+    at->x += push.x;
+    at->y += push.y;
+    at->z += push.z;
+    func_800795A8(&angle, target);
+    func_8007A030(&kick->speed, 0x19, angle.x, angle.y);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800555C0);
 
@@ -5109,7 +5369,53 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80061850);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80061D00);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80062598);
+static __inline__ void stopMotor(s32 i) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        D_8010A100.unk8[i] = 0;
+        D_8010A100.active[i] = 0;
+    }
+}
+
+static __inline__ void freePart(TailPart *part) {
+    func_8007A6BC(part->unk8);
+}
+
+void func_80062598(Obj_80062EE4 *arg0) {
+    s32 i;
+
+    arg0->unkCC = 0;
+    arg0->unkD0 = 0;
+    func_8007A6BC(arg0->unk1C);
+    for (i = 0; i < 5; i++) {
+        freePart(&arg0->parts[i]);
+    }
+    arg0->unkCC = 0;
+    if (D_800A7E90.unk4 == 0) {
+        D_800A7E90.unk8 = 1;
+        D_800A7E90.unkC[1] = 1;
+    }
+    if (D_8009C064->unk730 == 0) {
+        D_8009C064->unk13C = 0x2D;
+        D_8009C064->unk108 += 0x2781948B;
+    }
+    D_8009C064->unk230 = 0;
+    D_8009C064->unk220 = 0;
+    D_8009C064->unk224 = 0;
+    D_8009C064->unk228 = 0;
+    stopSpin();
+    D_8009C064->unk128 = 3;
+    D_8009C064->unk138 = 0;
+    playSoundB(1, 0xE);
+    stopMotor(0);
+    stopMotor(1);
+    if (D_800A7EB8.unk30 == 0) {
+        D_800A7EB8.unkC -= 0x400;
+        if (D_800A7EB8.unkC < 0) {
+            D_800A7EB8.unkC = 0;
+        }
+    }
+    popRenderState();
+}
 
 static __inline__ void placeAt(Vec3 *pos, s32 dist, Vec3 *angle) {
     func_8007897C(pos, dist, angle->x, angle->y);
@@ -5884,7 +6190,38 @@ s32 func_800714DC(Obj_800714DC *arg0) {
     return getFrame(arg0, D_8009C064->unk3C)->unk0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80071544);
+static __inline__ s32 isStepDone(Script *script) {
+    s32 done = 0;
+
+    if (script->wait == -100) {
+        done = TASK(script)->children == NULL;
+    } else {
+        if (--script->wait < 0 || TASK(script)->children == NULL) {
+            done = 1;
+        }
+    }
+    return done;
+}
+
+static __inline__ void startStep(Script *script, ScriptStep *step) {
+    if (step->func == NULL) {
+        script->endTimer = 0x5A;
+    } else {
+        step->func(script);
+        script->wait = step->wait;
+    }
+}
+
+void func_80071544(Script *arg0) {
+    if (arg0->endTimer == 0) {
+        if (isStepDone(arg0)) {
+            startStep(arg0, &arg0->steps[++arg0->index]);
+        }
+    } else if (--arg0->endTimer == 0) {
+        func_80034104(D_8009C064);
+        TASK(arg0)->update = 0;
+    }
+}
 
 void func_80071624(void *arg0, void *arg1) {
     Script *script = func_8007A198(arg0, 0x10, func_80071544, 0, 0);

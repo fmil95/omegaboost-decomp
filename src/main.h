@@ -828,8 +828,12 @@ typedef struct {
 } Obj_80062EE4;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x18];
-    /* 0x18 */ u8 unk18[0x30];
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 speed;
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ Vec3 spinAccel;
+    /* 0x30 */ Vec3 spin;
+    /* 0x3C */ Vec3 angle;
     /* 0x48 */ s32 unk48;
     /* 0x4C */ s32 unk4C;
     /* 0x50 */ s32 unk50;
@@ -868,8 +872,8 @@ typedef struct {
 } Obj_8004D030;
 
 typedef struct {
-    /* 0x00 */ Matrix unk0;
-    /* 0x20 */ s32 unk20;
+    /* 0x00 */ Vec3 offset;
+    /* 0x0C */ u8 padC[0x18];
     /* 0x24 */ s32 unk24;
     /* 0x28 */ s32 unk28;
     /* 0x2C */ u8 pad2C[0x10];
@@ -1455,7 +1459,7 @@ void func_80074CFC(s16 x, s16 y, s16 w, s16 h);
 void func_80077A7C(void);
 void func_80079B48(Vec3 *out, SVec4 *in, s32 count);
 void func_80079BD0(Vec3 *out, SVec4 *in, s32 count);
-void func_80062598(void *arg0);
+void func_80062598(Obj_80062EE4 *arg0);
 void func_80033E28(Controls *arg0);
 void func_800341C0(Controls *arg0, s32 arg1);
 void func_80079DA8(Vec3 *out, SVec4 *in, Vec3 *angle);
@@ -1552,7 +1556,7 @@ void func_8004E270();
 void func_80039228();
 void func_8003AEF0();
 void func_80039128(s32 arg0);
-void func_80055434();
+void func_80055434(void *arg0, Vec3 *pos, Vec3 *target);
 void func_80043CA4(void);
 void func_80026EC8(void *arg0, Vec3 *pos, s32 arg2);
 void func_80074708(FrameBuffer *arg0, s32 w, s32 h);
@@ -2036,5 +2040,34 @@ extern PadBuffer D_800A7DD8[2];
 s32 func_80074D84(void);
 void func_80071F70(void);
 void func_800758D8(void);
+extern char *D_80097A70[];
+extern char *D_80097A8C[];
+extern char D_8009BB50[];
+extern const char D_800122D0[];
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+} Pair97E20;
+extern Pair97E20 D_80097E20;
+void func_8002A420(void);
+void func_80043238(void);
+extern char **D_80097E48[]; /* what the stages are called, in each language */
+extern char *D_80096C8C[];
+extern const char D_8001424C[];
+extern char D_8009C580[];
+extern char D_8009BD24[];
+extern char D_8009BD28[];
+/* the camera at the end of a stage */
+typedef struct {
+    /* 0x00 */ CameraMotion motion;
+    /* 0x48 */ s32 duration;
+    /* 0x4C */ s32 timer;
+    /* 0x50 */ s32 unk50;
+} FinalCamera; /* size 0x54 */
+void func_80054E6C();
+FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode);
+void func_80043468(void);
+void func_8002F748(void);
 
 #endif /* MAIN_H */

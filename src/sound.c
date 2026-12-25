@@ -629,7 +629,24 @@ void func_80088B5C(u8 id) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_80088D6C);
+s32 func_80088D6C(u8 id) {
+    Song *song = D_80112948;
+    u8 status;
+
+    song += id;
+    status = D_8009C0B0[song->pos];
+    if (status & 0x80) {
+        song->unk1 = status;
+        song->unk0 = D_8009C0B0[song->pos];
+    } else {
+        song->pos--;
+        song->unk0 = song->unk1;
+    }
+    song->unk2 = D_8009C0B0[song->pos + 1];
+    song->unk3 = D_8009C0B0[song->pos + 2];
+    song->unk5 = D_8009C0B0[song->pos + 3];
+    return 0;
+}
 
 void func_80088E34(void) {
     Song *song = D_80112948;
