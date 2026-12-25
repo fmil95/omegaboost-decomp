@@ -35,9 +35,12 @@ typedef struct {
     /* 0x19A */ volatile u16 reverbOnHigh;
     /* 0x19C */ u8 pad19C[6];
     /* 0x1A2 */ volatile u16 reverbStart;
-    /* 0x1A4 */ u8 pad1A4[6];
+    /* 0x1A4 */ u8 pad1A4[2];
+    /* 0x1A6 */ volatile u16 transferStart;
+    /* 0x1A8 */ u8 pad1A8[2];
     /* 0x1AA */ volatile u16 control;
-    /* 0x1AC */ u8 pad1AC[4];
+    /* 0x1AC */ volatile u16 transferControl;
+    /* 0x1AE */ u8 pad1AE[2];
     /* 0x1B0 */ volatile u16 cdLeft;
     /* 0x1B2 */ volatile u16 cdRight;
     /* 0x1B4 */ volatile u16 extLeft;
@@ -57,7 +60,10 @@ typedef struct {
 } BankEntry;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ u32 size;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ u32 magic; /* "SShd" */
     /* 0x10 */ BankEntry entries[1];
     /* 0x20 */ s32 unk20;
 } SoundBankHeader;
@@ -67,7 +73,8 @@ typedef struct {
     /* 0x2 */ u8 unk2;
     /* 0x3 */ u8 unk3;
     /* 0x4 */ u8 unk4;
-    /* 0x5 */ u8 pad5[5];
+    /* 0x5 */ u8 pad5[4];
+    /* 0x9 */ u8 unk9;
     /* 0xA */ u8 unkA;
     /* 0xB */ u8 unkB;
     /* 0xC */ u8 padC[2];
@@ -79,6 +86,19 @@ typedef struct {
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ SongTrack tracks[16];
 } SongHeader;
+
+/* the effects of a bank: like a song, with a track for each voice and tones of its own */
+typedef struct {
+    /* 0x000 */ u8 pad0[0x10];
+    /* 0x010 */ SongTrack tracks[24];
+    /* 0x190 */ u8 tones[8];
+} EffectsHeader;
+
+/* where each tone is, from the start of the table */
+typedef struct {
+    /* 0x0 */ u16 count;
+    /* 0x2 */ u16 offsets[1];
+} ToneTable;
 
 /* a song or an effect that is being played */
 typedef struct {
@@ -142,7 +162,7 @@ typedef struct {
     /* 0x104 */ s16 unk104;
     /* 0x106 */ u8 pad106[0xE];
     /* 0x114 */ s32 unk114;
-    /* 0x118 */ u8 pad118;
+    /* 0x118 */ u8 unk118;
     /* 0x119 */ u8 unk119;
     /* 0x11A */ u8 unk11A;
     /* 0x11B */ u8 unk11B;
@@ -151,14 +171,18 @@ typedef struct {
 } Song; /* size 0x120 */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[3];
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 pad1[2];
     /* 0x03 */ u8 unk3;
     /* 0x04 */ u8 pad4[4];
     /* 0x08 */ SoundBankHeader *bank;
-    /* 0x0C */ u8 padC[8];
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 padD;
+    /* 0x0E */ u8 unkE;
+    /* 0x0F */ u8 padF[5];
     /* 0x14 */ u16 unk14;
     /* 0x16 */ u16 unk16;
-    /* 0x18 */ u8 pad18[4];
+    /* 0x18 */ s32 event;
     /* 0x1C */ u16 unk1C;
     /* 0x1E */ u8 unk1E;
     /* 0x1F */ u8 unk1F;
@@ -176,7 +200,7 @@ typedef struct {
     /* 0x34 */ u8 unk34;
     /* 0x35 */ u8 queued;
     /* 0x36 */ u8 pad36[8];
-    /* 0x3E */ s16 unk3E;
+    /* 0x3E */ u16 unk3E;
 } SoundDriver;
 
 typedef struct {
@@ -184,6 +208,14 @@ typedef struct {
     /* 0x4 */ SoundBankHeader *bank;
     /* 0x8 */ s32 unk8;
 } BankSlot; /* size 0xC */
+
+typedef struct {
+    /* 0x0 */ s32 words[3];
+} BankSlotWords; /* size 0xC */
+
+typedef struct {
+    /* 0x000 */ BankSlotWords slots[128];
+} AllBankSlotWords;
 
 /* a voice of the SPU and what it is used for */
 typedef struct {
@@ -196,7 +228,7 @@ typedef struct {
     /* 0x0C */ u16 unkC;
     /* 0x0E */ u8 padE[6];
     /* 0x14 */ u16 unk14;
-    /* 0x16 */ u8 pad16[2];
+    /* 0x16 */ u16 unk16;
     /* 0x18 */ u16 unk18;
     /* 0x1A */ u16 active;
     /* 0x1C */ u8 pad1C[6];
@@ -214,10 +246,26 @@ typedef struct {
     /* 0x3C */ u8 pad3C[2];
     /* 0x3E */ u16 unk3E;
     /* 0x40 */ u16 center;
-    /* 0x42 */ u8 pad42[8];
+    /* 0x42 */ u8 pad42[2];
+    /* 0x44 */ u16 unk44;
+    /* 0x46 */ u8 pad46[4];
     /* 0x4A */ u16 unk4A;
-    /* 0x4C */ u8 pad4C[0x1A];
+    /* 0x4C */ u8 pad4C[2];
+    /* 0x4E */ u16 unk4E;
+    /* 0x50 */ u8 pad50[0x10];
+    /* 0x60 */ u16 unk60;
+    /* 0x62 */ u16 unk62;
+    /* 0x64 */ u16 unk64;
 } Voice; /* size 0x66 */
+
+/* the same as an array, to clear it or to index its fields */
+typedef struct {
+    /* 0x00 */ u16 words[0x33];
+} VoiceWords; /* size 0x66 */
+
+typedef struct {
+    /* 0x000 */ VoiceWords voices[24];
+} AllVoiceWords;
 
 /* a transfer to or from the memory of the SPU */
 typedef struct {
@@ -292,7 +340,7 @@ s16 func_8008B910(s32 arg0, s32 arg1, s32 arg2);
 void func_8008BD34(s16 id, s16 left, s16 right);
 void func_8008BDCC(s16 id, s32 arg1);
 void func_800874DC(u8 id);
-void func_80089B44(s32 toRam, u32 ram, u32 size, u32 spu);
+s16 func_80089B44(u8 toRam, u32 ram, u32 size, u32 spu);
 s16 func_80089F74(u32 ram, u32 spu, u32 size);
 s16 func_8008A070(u32 spu, u32 ram, u32 size);
 void func_8008A970(s16 delay);
@@ -316,5 +364,14 @@ s32 func_8008A384(s16 bank);
 void func_8008BBF4(s16 arg0);
 void func_800888E8(u8 id);
 void func_8008BA70(s16 arg0);
+s16 func_8008AE1C(s16 bank, s16 volume);
+s16 func_8008AC04(s16 id, s16 volume);
+void func_80087A80(u8 id);
+void func_800890F8(void);
+void func_80089C58(void);
+void func_80089E1C(void);
+s16 func_80089390(u8 id, u8 side);
+s16 func_8008A19C(u32 ram, SoundBankHeader *bank, u32 spu);
+void func_8008767C(u8 id);
 
 #endif /* SOUND_H */
