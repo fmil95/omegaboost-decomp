@@ -1,6 +1,7 @@
 #include "common.h"
 #include "main.h"
 
+s32 D_8009C090;
 s32 D_8009C0A0; /* the debug camera */
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800243E4);
@@ -2566,11 +2567,11 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80071544);
 void func_80071624(void *arg0, void *arg1) {
     Script *script = func_8007A198(arg0, 0x10, func_80071544, 0, 0);
 
-    script->step = arg1;
-    script->unk4 = 0;
-    script->unk8 = script->step->unk4;
-    script->step->func(script);
-    script->unkC = 0;
+    script->steps = arg1;
+    script->index = 0;
+    script->wait = script->steps->wait;
+    script->steps->func(script);
+    script->endTimer = 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80071694);

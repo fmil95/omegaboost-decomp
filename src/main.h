@@ -293,10 +293,18 @@ typedef struct {
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
-    /* 0x10 */ u8 pad10[0x18];
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
     /* 0x28 */ u32 unk28;
     /* 0x2C */ s32 unk2C;
     /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ s32 unk3C;
 } Obj_800A7EB8;
 
 typedef struct {
@@ -450,14 +458,14 @@ typedef struct {
 
 typedef struct {
     /* 0x0 */ void (*func)();
-    /* 0x4 */ s32 unk4;
+    /* 0x4 */ s32 wait;
 } ScriptStep;
 
 typedef struct {
-    /* 0x0 */ ScriptStep *step;
-    /* 0x4 */ s32 unk4;
-    /* 0x8 */ s32 unk8;
-    /* 0xC */ s32 unkC;
+    /* 0x0 */ ScriptStep *steps;
+    /* 0x4 */ s32 index;
+    /* 0x8 */ s32 wait;
+    /* 0xC */ s32 endTimer;
 } Script; /* size 0x10 */
 
 typedef struct {
@@ -935,18 +943,22 @@ typedef struct {
 
 /* a model, and the state of its parts */
 typedef struct {
-    /* 0x00 */ u8 pad0[0x2];
+    /* 0x00 */ u16 vectorCount;
     /* 0x02 */ u16 partCount;
-    /* 0x04 */ u8 pad4[0x6];
+    /* 0x04 */ u16 unk4;
+    /* 0x06 */ u8 pad6[0x4];
     /* 0x0A */ u16 meshCount;
-    /* 0x0C */ u8 padC[0x10];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ Obj_8004D030_2 *parts;
     /* 0x1C */ u8 (*meshes)[0x44];
 } Obj_8004CE7C_2;
-
 typedef struct {
     /* 0x0 */ Obj_8004CE7C_2 *model;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ Obj_8004D030 *parts;
+    /* 0xC */ Vec3 *vectors;
 } Obj_8004CE7C;
 
 /* somebody that can speak, picked at random by weight */
@@ -1118,7 +1130,7 @@ void func_800769A4(void);
 void func_800769B0(void);
 void func_800772BC(void);
 Task *func_8007A22C(void);
-void func_8007A360(Task **list);
+void func_8007A360(Task **link);
 void func_8007A2B0(void);
 void func_8007A440(Task **list);
 void func_8007A2E8(void);
@@ -1150,7 +1162,7 @@ void func_800343A4(Controls *arg0);
 void func_800343E8(Controls *arg0);
 void func_80034344(Controls *arg0);
 void func_8006476C(void *arg0, s32 arg1);
-void func_80072438(void *arg0);
+void func_80072438(Vec3 *arg0);
 void func_800729F8(void *arg0);
 void func_8007BCD0(Obj_8007B7B4 *arg0);
 void func_8007B868(Obj_8007B7B4 *arg0);
@@ -1207,7 +1219,7 @@ void func_8005E2D8(void *arg0, void *pos, AnimFrame *frames, s32 count);
 void func_80060F54(Obj_80060F54_2 *arg0);
 void func_80076BBC(void);
 void func_80077994(s32 arg0);
-s32 func_8007C0D0(void *arg0, s32 arg1);
+s32 func_8007C0D0(u8 *arg0, u8 *dest);
 s32 func_8007BFD8(void *arg0, s32 size, void *src, s32 mode);
 void func_8004EE5C(Obj_8004EE5C *arg0);
 void func_8002621C(Obj_8004EE5C *arg0);
@@ -1315,7 +1327,7 @@ void func_8004CE7C(Obj_8004CE7C *arg0, void *arg1);
 void func_80064FCC(void *arg0, Vec3 *pos, s32 arg2, s32 arg3);
 void func_800654B4(void);
 void func_800530A8(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80055AD8(void *arg0);
+void *func_80055AD8(void *arg0);
 void func_80026380();
 void func_800265EC();
 void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3);
