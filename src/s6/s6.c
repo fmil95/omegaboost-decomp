@@ -3370,16 +3370,48 @@ s32 func_8012D940(void *arg0, Vec3 *pos, Vec3 *angle) {
     return (s32) obj;
 }
 
-INCLUDE_ASM("asm/s6/nonmatchings/s6", func_8012E178);
+typedef struct {
+    u8 pad0[0x39C];
+    s16 *sines;
+} SineScratch;
 
-#define randomBelow(count) ((s32) ((nextRandom() >> 0x10) * (count)) >> 0x10)
-
-#define pushWreck(obj, push) \
-    { \
-        (obj)->motion.accel.x += (push).x; \
-        (obj)->motion.accel.y += (push).y; \
-        (obj)->motion.accel.z += (push).z; \
+static __inline__ void setBossGauge(Obj24_2 *g, s32 v) {
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
     }
+}
+
+static __inline__ void emptyGauge(Obj24_2 *g) {
+    if (g != NULL) {
+        g->unk20 = 2;
+        g->unk0 = 0;
+    }
+}
+
+static __inline__ void stopWreckSound(S6WreckSound *sound) {
+    if (sound->id >= 0) {
+        if ((u16) sound->id < 0x18) {
+            func_8008BA70(sound->id);
+        }
+        sound->id = -1;
+    }
+}
 
 static __inline__ s32 isWreckNear(S6Wreck *obj, Obj7F4 *player, s32 range) {
     s32 d;
@@ -3395,6 +3427,705 @@ static __inline__ s32 isWreckNear(S6Wreck *obj, Obj7F4 *player, s32 range) {
     d = obj->motion.pos.z - player->unk3C;
     return abs(d) <= range;
 }
+
+static __inline__ void followPlayer(S6Wreck *obj, Obj7F4 *player, s32 factor) {
+    Vec3 pull;
+
+    pull.x = player->unk34 - obj->motion.pos.x;
+    pull.y = player->unk38 - obj->motion.pos.y;
+    pull.z = player->unk3C - obj->motion.pos.z;
+    pull.x = pull.x * factor;
+    pull.y = pull.y * factor;
+    pull.z = pull.z * factor;
+    obj->motion.accel.x += pull.x;
+    obj->motion.accel.y += pull.y;
+    obj->motion.accel.z += pull.z;
+}
+
+static __inline__ s32 getSpeed(s32 speed, s32 force, s32 factor) {
+    speed += force;
+    return speed - scaleFixed(speed, factor);
+}
+
+#define springStep(spring, factor) \
+    { \
+        s32 speed = getSpeed((spring).y, (spring).x, factor); \
+    \
+        (spring).x = 0; \
+        (spring).y = speed; \
+        (spring).z += speed >> 12; \
+    }
+
+/* smoke and explosions once the core is destroyed */
+static __inline__ void updateCore(S6Wreck *obj, S6WreckCore *core, Vec3 *pos) {
+    if (obj->core.health > 0) {
+        return;
+    }
+    switch (obj->core.unkC) {
+    case 0:
+        obj->core.unk10 = 0x3C;
+        obj->core.unkC++;
+    case 1:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            Vec3 spot;
+
+            spot.x = (nextRandom() >> 0x14) - 0x800;
+            spot.y = (nextRandom() >> 0x14) - 0x800;
+            spot.z = (nextRandom() >> 0x14) - 0x800;
+            spot.x += pos->x;
+            spot.y += pos->y;
+            spot.z += pos->z;
+            func_80064F04((s32) obj, &spot, (s32) D_80015A24, 0x34);
+            playSoundCycleB(pos, 2, 3);
+            func_8005C0A4(obj, pos, D_801213C0);
+        }
+        if (--core->unk10 < 0) {
+            func_8005C0A4(obj, pos, D_801213C0);
+            func_8005E150((s32) obj, pos, D_80121440, 0x3C);
+            func_8005E150((s32) obj, pos, D_80121440, 0x3C);
+            playSoundAtB(pos, 1, 0xC);
+            core->alive = 0;
+            core->unkC++;
+        }
+        break;
+    case 2:
+        if (obj->mode == 2) {
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                Vec3 spot;
+
+                spot.x = (nextRandom() >> 0x15) - 0x400;
+                spot.y = (nextRandom() >> 0x15) - 0x400;
+                spot.z = (nextRandom() >> 0x15) - 0x400;
+                spot.x += obj->points[4].x;
+                spot.y += obj->points[4].y;
+                spot.z += obj->points[4].z;
+                func_80064F04((s32) obj, &spot, (s32) D_8001567C, 0x1A);
+            }
+        }
+        break;
+    }
+}
+
+/* the inverse of a rotation */
+#define getInverse(out, in) \
+    { \
+        (out).m[0] = (u16) (in).m[0] | ((in).m[1] & 0xFFFF0000); \
+        (out).m[1] = (u16) (in).m[3] | ((in).m[0] & 0xFFFF0000); \
+        (out).m[2] = (u16) (in).m[2] | ((in).m[3] & 0xFFFF0000); \
+        (out).m[3] = (u16) (in).m[1] | ((in).m[2] & 0xFFFF0000); \
+        (out).m[4] = (in).m[4]; \
+    }
+
+static __inline__ s16 sineOf(u32 index) {
+    return ((SineScratch *) 0x1F800000)->sines[index];
+}
+
+/* turn a pod around one of its axes */
+static __inline__ void pitchPod(S6Pod *pod, Matrix *m, u32 angle) {
+    SVECTOR v;
+    SVECTOR out;
+    u32 index = angle >> 0x13;
+    s16 sine = sineOf(index);
+    s16 cosine = sineOf(index + 0x800);
+
+    gte_SetRotMatrix(m);
+    v.vx = 0;
+    v.vy = cosine;
+    v.vz = sine;
+    gte_ldv0(&v);
+    gte_rtv0();
+    v.vy = -sine;
+    v.vz = cosine;
+    gte_stsv(&out);
+    ((s16 *) &pod->matrix)[1] = out.vx;
+    ((s16 *) &pod->matrix)[4] = out.vy;
+    ((s16 *) &pod->matrix)[7] = out.vz;
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stsv(&out);
+    ((s16 *) &pod->matrix)[2] = out.vx;
+    ((s16 *) &pod->matrix)[5] = out.vy;
+    ((s16 *) &pod->matrix)[8] = out.vz;
+}
+
+static __inline__ void yawPod(S6Pod *pod, Matrix *m, u32 angle) {
+    SVECTOR v;
+    SVECTOR out;
+    u32 index = angle >> 0x13;
+    s16 sine = sineOf(index);
+    s16 cosine = sineOf(index + 0x800);
+
+    gte_SetRotMatrix(m);
+    v.vx = cosine;
+    v.vy = 0;
+    v.vz = -sine;
+    gte_ldv0(&v);
+    gte_rtv0();
+    v.vx = sine;
+    v.vz = cosine;
+    gte_stsv(&out);
+    ((s16 *) &pod->matrix)[0] = out.vx;
+    ((s16 *) &pod->matrix)[3] = out.vy;
+    ((s16 *) &pod->matrix)[6] = out.vz;
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stsv(&out);
+    ((s16 *) &pod->matrix)[2] = out.vx;
+    ((s16 *) &pod->matrix)[5] = out.vy;
+    ((s16 *) &pod->matrix)[8] = out.vz;
+}
+
+static __inline__ void rollPod(S6Pod *pod, Matrix *m, u32 angle) {
+    SVECTOR v;
+    SVECTOR out;
+    u32 index = angle >> 0x13;
+    s16 sine = sineOf(index);
+    s16 cosine = sineOf(index + 0x800);
+
+    gte_SetRotMatrix(m);
+    v.vx = cosine;
+    v.vy = sine;
+    v.vz = 0;
+    gte_ldv0(&v);
+    gte_rtv0();
+    v.vx = -sine;
+    v.vy = cosine;
+    gte_stsv(&out);
+    ((s16 *) &pod->matrix)[0] = out.vx;
+    ((s16 *) &pod->matrix)[3] = out.vy;
+    ((s16 *) &pod->matrix)[6] = out.vz;
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stsv(&out);
+    ((s16 *) &pod->matrix)[1] = out.vx;
+    ((s16 *) &pod->matrix)[4] = out.vy;
+    ((s16 *) &pod->matrix)[7] = out.vz;
+}
+
+static __inline__ void turnPodMatrix(S6Pod *pod, Matrix *m, Vec3 *angle) {
+    pitchPod(pod, m, angle->x);
+    yawPod(pod, m, angle->y);
+    rollPod(pod, m, angle->z);
+}
+
+static __inline__ void placePod(S6Pod *pod, s32 x, s32 y, s32 z) {
+    pod->matrix.t[0] = x;
+    pod->matrix.t[1] = y;
+    pod->matrix.t[2] = z;
+}
+
+static __inline__ void turnPodTo(S6Pod *pod, Vec3 *to, s32 factor) {
+    Vec3 turn;
+
+    turn.x = to->x - pod->spin.pos.x;
+    turn.y = to->y - pod->spin.pos.y;
+    turn.z = to->z - pod->spin.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    pod->spin.accel.x += turn.x;
+    pod->spin.accel.y += turn.y;
+    pod->spin.accel.z += turn.z;
+}
+
+#define copyPoint(to, from) \
+    { \
+        s32 x = (from).x; \
+        s32 y = (from).y; \
+        s32 z = (from).z; \
+        (to).x = x; \
+        (to).y = y; \
+        (to).z = z; \
+    }
+
+/* near = whether the player is less than range away from the point, on each axis */
+#define checkPodNear(near, point, player, range) \
+    { \
+        s32 max = range; \
+        s32 d; \
+    \
+        d = (player)->unk34 - (point).x; \
+        if (abs(d) > max) { \
+            near = 0; \
+        } else { \
+            d = (player)->unk38 - (point).y; \
+            if (abs(d) > max) { \
+                near = 0; \
+            } else { \
+                d = (player)->unk3C - (point).z; \
+                near = max >= abs(d); \
+            } \
+        } \
+    }
+
+#define movePod(obj, n, getAngle, inverse) \
+    copyPoint((obj)->pods[n].pos, (obj)->points[23 + n]); \
+    if ((obj)->pods[n].shielded == 0) { \
+        Vec3 angle; \
+        Vec3 dir; \
+        s32 near; \
+    \
+        checkPodNear(near, (obj)->points[23 + n], D_8009C064, 0x6000); \
+        if (near) { \
+            Obj7F4 *player = D_8009C064; \
+    \
+            dir.x = player->unk34 - pod->pos.x; \
+            dir.y = player->unk38 - pod->pos.y; \
+            dir.z = player->unk3C - pod->pos.z; \
+            func_80079E34(&dir, &dir, inverse); \
+            getAngle(&angle, &dir); \
+            turnPodTo(pod, &angle, 0x28); \
+        } \
+        updateSpin(&pod->spin, 0x199); \
+    }
+
+#define copyMatrix(out, in) \
+    { \
+        s32 w0 = (in)->m[0]; \
+        s32 w1 = (in)->m[1]; \
+        s32 w2 = (in)->m[2]; \
+        s32 w3 = (in)->m[3]; \
+    \
+        (out)->m[0] = w0; \
+        (out)->m[1] = w1; \
+        (out)->m[2] = w2; \
+        (out)->m[3] = w3; \
+        w0 = (in)->m[4]; \
+        w1 = (in)->t[0]; \
+        w2 = (in)->t[1]; \
+        w3 = (in)->t[2]; \
+        (out)->m[4] = w0; \
+        (out)->t[0] = w1; \
+        (out)->t[1] = w2; \
+        (out)->t[2] = w3; \
+    }
+
+#define linkCoreGlow(obj, n) \
+    { \
+        Glow *glow = &(obj)->coreGlows[n]; \
+    \
+        (obj)->coreGlows[n].unk1 = 0; \
+        if (!((obj)->coreGlows[n].unk2 & 2)) { \
+            Obj20 *list = &D_800A7EF8; \
+    \
+            (obj)->coreGlows[n].unkC = (s32) list->unk10; \
+            list->unk10 = glow; \
+        } \
+    }
+
+#define rotatePod(pod, wreck) \
+    { \
+        copyMatrix(&(pod)->matrix, wreck); \
+        func_80078014((Matrix *) 0x1F800320, &(pod)->spin.pos); \
+        func_80077CE0(&(pod)->matrix, (Matrix *) 0x1F800320); \
+        placePod(pod, (pod)->pos.x, (pod)->pos.y, (pod)->pos.z); \
+    }
+
+#define turnPod(pod, wreck) \
+    { \
+        copyMatrix(&(pod)->matrix, wreck); \
+        turnPodMatrix(pod, &(pod)->matrix, &(pod)->spin.pos); \
+        placePod(pod, (pod)->pos.x, (pod)->pos.y, (pod)->pos.z); \
+    }
+
+static __inline__ void updatePod0(S6Wreck *obj, S6Pod *pod, Matrix *wreck, Matrix *back) {
+    s32 canFire = 1;
+
+    movePod(obj, 0, func_80078CBC, back);
+    {
+        s32 *angle = &pod->spin.pos.x;
+
+        if (*angle > 0) {
+            *angle = 0;
+        }
+        if (*angle < (s32) 0xE0000000) {
+            *angle = (s32) 0xE0000000;
+            canFire = 0;
+        }
+    }
+    func_8012C7B4(pod, canFire);
+    rotatePod(pod, wreck);
+}
+
+static __inline__ void updatePod1(S6Wreck *obj, S6Pod *pod, Matrix *wreck, Matrix *back) {
+    s32 canFire = 1;
+
+    movePod(obj, 1, func_800790A4, back);
+    {
+        s32 *angle = &pod->spin.pos.y;
+
+        if (*angle > 0) {
+            *angle = 0;
+        }
+        if (*angle < (s32) 0xE0000000) {
+            *angle = (s32) 0xE0000000;
+            canFire = 0;
+        }
+    }
+    func_8012C7B4(pod, canFire);
+    turnPod(pod, wreck);
+}
+
+static __inline__ void updatePod2(S6Wreck *obj, S6Pod *pod, Matrix *wreck, Matrix *back) {
+    s32 canFire = 1;
+
+    movePod(obj, 2, func_80078CBC, back);
+    {
+        s32 *angle = &pod->spin.pos.x;
+
+        if (*angle < 0) {
+            *angle = 0;
+        }
+        if (*angle > 0x20000000) {
+            *angle = 0x20000000;
+            canFire = 0;
+        }
+    }
+    func_8012C7B4(pod, canFire);
+    rotatePod(pod, wreck);
+}
+
+static __inline__ void updatePod3(S6Wreck *obj, S6Pod *pod, Matrix *wreck, Matrix *back) {
+    s32 canFire = 1;
+
+    movePod(obj, 3, func_800790A4, back);
+    {
+        s32 *angle = &pod->spin.pos.y;
+
+        if (*angle < 0) {
+            *angle = 0;
+        }
+        if (*angle > 0x20000000) {
+            *angle = 0x20000000;
+            canFire = 0;
+        }
+    }
+    func_8012C7B4(pod, canFire);
+    turnPod(pod, wreck);
+}
+
+static __inline__ void updatePod4(S6Wreck *obj, S6Pod *pod, Matrix *wreck, Matrix *back) {
+    s32 canFire = 1;
+
+    movePod(obj, 4, func_80078CBC, back);
+    {
+        s32 *angle = &pod->spin.pos.x;
+
+        if (*angle < 0) {
+            *angle = 0;
+        }
+        if (*angle > 0x20000000) {
+            *angle = 0x20000000;
+            canFire = 0;
+        }
+    }
+    func_8012C7B4(pod, canFire);
+    rotatePod(pod, wreck);
+}
+
+static __inline__ void updatePod5(S6Wreck *obj, S6Pod *pod, Matrix *wreck, Matrix *back) {
+    s32 canFire = 1;
+
+    movePod(obj, 5, func_80078CBC, back);
+    {
+        s32 *angle = &pod->spin.pos.x;
+
+        if (*angle > 0) {
+            canFire = 0;
+        }
+        *angle = 0;
+    }
+    func_8012CE90(pod, canFire);
+    rotatePod(pod, wreck);
+}
+
+#define releaseLock(lock) \
+    { \
+        s32 left; \
+    \
+        (lock).unk1 = 0; \
+        left = (lock).unk24 - (lock).unk30; \
+        ((Obj18_2 *) (&D_800A7EF8)->unk4)->unk14 -= left; \
+        (lock).unk28 = 0; \
+        (lock).unk24 = 0; \
+        (lock).unk2C = 0; \
+        (lock).unk30 = 0; \
+        (lock).unk2 |= 2; \
+    }
+
+#define destroyPod(pod) \
+    { \
+        releaseLock((pod).lock); \
+        (pod).alive = 0; \
+    }
+
+static __inline__ void stopCharge(S6Wreck *obj, S6Obj_80125338 *charge) {
+    if (obj->charged == 0) {
+        func_80125338(charge);
+    }
+}
+
+static __inline__ void unlockAll(S6Wreck *obj) {
+    s32 i;
+
+    for (i = 0; i < 18; i++) {
+        unlockTarget(&obj->locks[i]);
+    }
+}
+
+static __inline__ void linkTargets(S6Wreck *obj) {
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        linkGlow(&obj->glows[i]);
+    }
+    for (i = 0; i < 18; i++) {
+        linkLock(&obj->locks[i]);
+    }
+}
+
+static __inline__ s16 playShieldSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
+    s32 x = pos & 0xFFFF;
+    s32 y = pos >> 0x10;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(snd->bank, kind, id, (s16) x, (s16) y, 0x1000);
+}
+
+static __inline__ s16 playShieldSoundAt(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playShieldSound(getSound(), dir, kind, id);
+}
+
+static __inline__ void hitGlow(S6Wreck *obj, Glow *glow, u8 hit, s32 i) {
+    if (hit == 2) {
+        if (obj->unkD30 != 0) {
+            func_80049120(obj, &obj->matrix, obj->glows[i].unk8, 0x1E);
+            playShieldSoundAt((void *) glow->unk8, 3, 1);
+        } else {
+            func_800735E0(obj, (void *) obj->glows[i].unk8, D_80017058);
+            playSoundCycleB(&obj->points[i], 1, 4);
+            if (i == 4) {
+                obj->core.health -= obj->glows[4].unk6 / 2;
+                if (obj->core.health <= 0) {
+                    obj->glows[4].unk2 |= 2;
+                }
+            } else {
+                setBossGauge(D_8009C054, obj->health -= obj->glows[i].unk6 / 2);
+            }
+        }
+    }
+}
+
+void func_8012E178(S6Wreck *obj) {
+    s32 i;
+    Vec3 *angle;
+
+    if (obj->mode != 3 && obj->mode != 4) {
+        if (obj->coreGlows[0].unk1 == 1 || obj->coreGlows[1].unk1 == 1) {
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                playSound(1, 7);
+            }
+        }
+        for (i = 0; i < 5; i++) {
+            hitGlow(obj, &obj->glows[i], obj->glows[i].unk1, i);
+        }
+        if (obj->health <= 0) {
+            for (i = 0; i < 18; i++) {
+                rewardLock(&obj->locks[i], obj->locks[i].unk30);
+            }
+        }
+        for (i = 0; i < 18; i++) {
+            if (obj->locks[i].unk1 != 0) {
+                if (obj->unkD30 != 0) {
+                    func_8005E2D8(obj, &obj->points[i + 5], D_80121390, 3);
+                    playShieldSoundAt(&obj->points[i + 5], 3, 2);
+                } else {
+                    func_80064F04((s32) obj, &obj->points[i + 5], (s32) D_80015A24, 0x34);
+                    playSoundCycleB(&obj->points[i + 5], 2, 3);
+                    obj->spin.accel.z += (s32) ((nextRandom() >> 0x10) << 0x10) >> 7;
+                    setBossGauge(D_8009C054, obj->health -= obj->locks[i].damage);
+                    switch (i) {
+                    case 15:
+                        if ((obj->core.health -= obj->locks[i].damage) <= 0) {
+                            releaseLock(obj->locks[i]);
+                            setBossGauge(D_8009C054, obj->health -= 0x1F4);
+                        }
+                        break;
+                    case 12:
+                        if ((obj->parts[0] -= obj->locks[i].damage) <= 0) {
+                            releaseLock(obj->locks[i]);
+                            func_8005C0A4(obj, &obj->points[i + 5], D_801213C0);
+                            setBossGauge(D_8009C054, obj->health -= 0x1F4);
+                        }
+                        break;
+                    case 9:
+                        if ((obj->parts[1] -= obj->locks[i].damage) <= 0) {
+                            releaseLock(obj->locks[i]);
+                            func_8005C0A4(obj, &obj->points[i + 5], D_801213C0);
+                            setBossGauge(D_8009C054, obj->health -= 0x1F4);
+                        }
+                        break;
+                    case 0:
+                        if ((obj->parts[2] -= obj->locks[i].damage) <= 0) {
+                            releaseLock(obj->locks[i]);
+                            func_8005C0A4(obj, &obj->points[i + 5], D_801213C0);
+                        }
+                        break;
+                    case 1:
+                        if ((obj->parts[3] -= obj->locks[i].damage) <= 0) {
+                            releaseLock(obj->locks[i]);
+                            func_8005C0A4(obj, &obj->points[i + 5], D_801213C0);
+                        }
+                        break;
+                    case 2:
+                        if ((obj->parts[4] -= obj->locks[i].damage) <= 0) {
+                            releaseLock(obj->locks[i]);
+                            func_8005C0A4(obj, &obj->points[i + 5], D_801213C0);
+                        }
+                        break;
+                    case 3:
+                        if ((obj->parts[5] -= obj->locks[i].damage) <= 0) {
+                            releaseLock(obj->locks[i]);
+                            func_8005C0A4(obj, &obj->points[i + 5], D_801213C0);
+                        }
+                        break;
+                    case 4:
+                        if ((obj->parts[6] -= obj->locks[i].damage) <= 0) {
+                            releaseLock(obj->locks[i]);
+                            func_8005C0A4(obj, &obj->points[i + 5], D_801213C0);
+                        }
+                        break;
+                    case 5:
+                        if ((obj->parts[7] -= obj->locks[i].damage) <= 0) {
+                            releaseLock(obj->locks[i]);
+                            func_8005C0A4(obj, &obj->points[i + 5], D_801213C0);
+                        }
+                        break;
+                    case 6:
+                        if ((obj->parts[8] -= obj->locks[i].damage) <= 0) {
+                            releaseLock(obj->locks[i]);
+                            func_8005C0A4(obj, &obj->points[i + 5], D_801213C0);
+                        }
+                        break;
+                    case 7:
+                        if ((obj->parts[9] -= obj->locks[i].damage) <= 0) {
+                            releaseLock(obj->locks[i]);
+                            func_8005C0A4(obj, &obj->points[i + 5], D_801213C0);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        if (obj->health <= 0) {
+            stopCharge(obj, (S6Obj_80125338 *) &obj->charge);
+            obj->mode = 3;
+            obj->state = 0;
+            unlockAll(obj);
+            emptyGauge(D_8009C054);
+            countKill();
+            D_8009C048.unk0 += 0x4650;
+            stopWreckSound(&obj->sound);
+            destroyPod(obj->pods[0]);
+            destroyPod(obj->pods[1]);
+            destroyPod(obj->pods[2]);
+            destroyPod(obj->pods[3]);
+            destroyPod(obj->pods[4]);
+            destroyPod(obj->pods[5]);
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        func_801337E0(obj);
+        break;
+    case 1:
+        func_80131FA4(obj);
+        break;
+    case 2:
+        func_801313D4(obj);
+        break;
+    case 3:
+        func_8013271C(obj);
+        break;
+    case 4:
+        func_80132D4C(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    case 5:
+        break;
+    }
+    if (!isWreckNear(obj, D_8009C064, 0x14000)) {
+        followPlayer(obj, D_8009C064, 0x14);
+    }
+    func_8007897C(&obj->nozzle, -0x4200, obj->spin.pos.x, obj->spin.pos.y);
+    obj->nozzle.x += obj->motion.pos.x;
+    obj->nozzle.y += obj->motion.pos.y;
+    obj->nozzle.z += obj->motion.pos.z;
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x266);
+    springPull(obj->flare1, 0x10);
+    springPull(obj->flare2, 0x10);
+    springStep(obj->flare1, 0x28);
+    springStep(obj->flare2, 0x28);
+    angle = &obj->spin.pos;
+    springKeep(obj->flare1, 0x800);
+    springKeep(obj->flare2, 0x800);
+    func_80078014(&obj->matrix, angle);
+    placeWreck(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, obj->locks, D_80121114, D_8012121C, 33, 18, &obj->matrix);
+    rotateOffset(&D_801212C0[0]);
+    gte_stlvnl2(&obj->pods[0].lock.unk18);
+    rotateOffset(&D_801212C0[1]);
+    gte_stlvnl2(&obj->pods[1].lock.unk18);
+    rotateOffset(&D_801212C0[2]);
+    gte_stlvnl2(&obj->pods[2].lock.unk18);
+    rotateOffset(&D_801212C0[3]);
+    gte_stlvnl2(&obj->pods[3].lock.unk18);
+    rotateOffset(&D_801212C0[4]);
+    gte_stlvnl2(&obj->pods[4].lock.unk18);
+    rotateOffset(&D_801212C0[5]);
+    gte_stlvnl2(&obj->pods[5].lock.unk18);
+    updateCore(obj, &obj->core, &obj->points[4]);
+    {
+        Matrix inverse;
+
+        getInverse(inverse, obj->matrix);
+        updatePod0(obj, &obj->pods[0], &obj->matrix, &inverse);
+        updatePod1(obj, &obj->pods[1], &obj->matrix, &inverse);
+        updatePod2(obj, &obj->pods[2], &obj->matrix, &inverse);
+        updatePod3(obj, &obj->pods[3], &obj->matrix, &inverse);
+        updatePod4(obj, &obj->pods[4], &obj->matrix, &inverse);
+        updatePod5(obj, &obj->pods[5], &obj->matrix, &inverse);
+    }
+    if (obj->mode != 3 && obj->mode != 4) {
+        linkTargets(obj);
+    }
+    if (obj->charged != 0 && obj->charge.pos > 0x1000) {
+        linkCoreGlow(obj, 0);
+    }
+    if (obj->mode == 2) {
+        linkCoreGlow(obj, 1);
+    }
+    obj->unk7E4 += 0x55555555;
+}
+
+RODATA("asm/s6/data", rodata_14AC);
+
+#define randomBelow(count) ((s32) ((nextRandom() >> 0x10) * (count)) >> 0x10)
+
+#define pushWreck(obj, push) \
+    { \
+        (obj)->motion.accel.x += (push).x; \
+        (obj)->motion.accel.y += (push).y; \
+        (obj)->motion.accel.z += (push).z; \
+    }
 
 static __inline__ s32 isCoreNear(S6Wreck *obj, Obj7F4 *player, s32 range) {
     s32 d;

@@ -1003,7 +1003,6 @@ extern u8 D_8012121C[];
 extern u8 D_801212AC[];
 extern SVec4 D_801212C0[];
 extern MoveRect D_80121448;
-void func_8012E178();
 void func_80065954();
 void func_80079BD0();
 s32 func_8012D940(void *arg0, Vec3 *pos, Vec3 *angle);
@@ -1246,5 +1245,9 @@ extern SVec4 D_801214AC;
 extern SVec4 D_801214B4;
 extern MoveRect D_801214BC[];
 extern MoveRect D_801214DC[];
+void func_8012E178(S6Wreck *obj);
+void func_800790A4(void *out, void *v);
+void func_80079E34();
+extern u8 D_80121440[];
 
 #endif /* S6_H */
