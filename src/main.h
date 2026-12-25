@@ -1452,7 +1452,7 @@ void func_800546C4(void *arg0, Vec3 *pos, s32 *arg2, s32 time);
 s32 func_800714DC(Obj_800714DC *arg0);
 void func_80028234(void *arg0, s16 *arg1);
 void func_800492AC(Obj_800492AC *arg0);
-void func_8005E650();
+void func_8005E650(Obj_8005E650 *arg0);
 void func_80072A88(void *arg0);
 void func_80073478(void *arg0, void *pos, Obj_80073478_2 *arg2);
 void func_8007350C(void *arg0, void *pos, Obj_80073478_2 *arg2, s32 size);
@@ -1504,7 +1504,7 @@ void func_800769C0(char *name, s32 channel, s32 length, s32 arg3);
 void func_800572C8(s32 arg0);
 void func_80024788(DebugCamera *camera);
 void func_80024C28(void *arg0);
-void func_80054988();
+void func_80054988(Obj_800547C4 *obj);
 void func_80065094(void *arg0, Vec3 *pos, s32 arg2, s32 arg3);
 void func_80048280(Obj_80048280 *arg0);
 void func_800531D4(void *arg0);
@@ -2010,5 +2010,8 @@ void func_80076324(void);
 void func_80076558(void);
 void func_80075C6C(void);
 void func_800759CC(void);
+void func_80074C30(void);
+extern const HighScores D_80012A08;
+void func_80035AA4(void);
 
 #endif /* MAIN_H */

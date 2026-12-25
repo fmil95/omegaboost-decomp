@@ -1634,7 +1634,21 @@ s32 func_80035A24(MapCursor *arg0) {
     return found;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80035AA4);
+void func_80035AA4(void) {
+    s32 i;
+    s32 j;
+    HighScores *scores = &D_8010A058;
+
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 4; j++) {
+            scores->entries[i].name[j] = D_80012A08.entries[i].name[j];
+        }
+        scores->entries[i].result.unk0 = D_80012A08.entries[i].result.unk0;
+        scores->entries[i].result.unk4 = D_80012A08.entries[i].result.unk4;
+        scores->entries[i].result.score = D_80012A08.entries[i].result.score;
+    }
+    scores->last = -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80035B28);
 
@@ -3655,7 +3669,25 @@ void func_80054928(Obj_80054928 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80054988);
+void func_80054988(Obj_800547C4 *obj) {
+    s32 mode;
+    s32 color;
+    s32 i;
+
+    if (obj->timer < 0) {
+        gte_ldrgb(&obj->color);
+        gte_lddp(-obj->timer << 8);
+        gte_dpcs();
+        mode = 0x3A000000;
+        gte_read(color, 22);
+    } else {
+        color = obj->color;
+        mode = 0x3A000000;
+    }
+    for (i = obj->count; i > 0; i--) {
+        func_80053ABC(obj, color, mode, obj->size);
+    }
+}
 
 static __inline__ s32 getStageKind(s32 id) {
     s32 kind = -1;
@@ -4704,7 +4736,29 @@ void func_8005E5F0(Obj_8005E5F0 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005E650);
+void func_8005E650(Obj_8005E650 *arg0) {
+    s32 code;
+    s32 color;
+    s32 i;
+
+    if (arg0->timer < 0) {
+        gte_ldrgb(&arg0->color);
+        gte_lddp(-arg0->timer << 8);
+        gte_dpcs();
+        code = 0x3A000000;
+        gte_read(color, 22);
+    } else {
+        color = arg0->color;
+        code = 0x3A000000;
+    }
+    for (i = arg0->count; i > 0; i--) {
+        if (arg0->pos != NULL) {
+            func_8005D88C(arg0->pos, color, code, arg0->unk10);
+        } else {
+            func_8005D88C(arg0, color, code, arg0->unk10);
+        }
+    }
+}
 
 static __inline__ void copyShort(SVec4 *to, SVec4 *from) {
     *(s32 *) &to->x = *(s32 *) &from->x;
@@ -6232,7 +6286,22 @@ void func_80074BE0(s32 color) {
     fillScreen(color, 0, 0x1E00280);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80074C30);
+static __inline__ void setScreenX(FrameBuffer *buffer, s32 x) {
+    buffer->disp.screen.x = x;
+}
+
+static __inline__ void setScreenY(FrameBuffer *buffer, s32 y) {
+    buffer->disp.screen.y = y;
+}
+
+void func_80074C30(void) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        setScreenX(&D_800A7F28[i], D_800A7E20.unk58);
+        setScreenY(&D_800A7F28[i], D_800A7E20.unk5A);
+    }
+}
 
 void func_80074C74(void) {
     DR_AREA *area = (DR_AREA *) D_8009C08C;
