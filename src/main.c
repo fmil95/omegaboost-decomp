@@ -3259,7 +3259,32 @@ void func_80040914(Pulled *arg0, s32 pull, s32 friction) {
     arg0->accel.z = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80040A90);
+void func_80040A90(Obj_80040A90 *arg0, s32 arg1, s32 pull, s32 friction) {
+    Vec3 drag;
+    s32 x, y;
+
+    x = -arg0->pos.x;
+    x = (x >> 12) * pull;
+    y = -arg0->pos.y;
+    y = (y >> 12) * pull;
+    arg0->accel.x += x;
+    arg0->accel.y += y;
+    arg0->speed.x += arg0->accel.x;
+    arg0->speed.y += arg0->accel.y;
+    arg0->speed.z += arg0->accel.z;
+    drag.x = (arg0->speed.x >> 12) * friction;
+    drag.y = (arg0->speed.y >> 12) * friction;
+    drag.z = (arg0->speed.z >> 12) * friction;
+    arg0->speed.x -= drag.x;
+    arg0->speed.y -= drag.y;
+    arg0->speed.z -= drag.z;
+    arg0->pos.x += arg0->speed.x;
+    arg0->pos.y += arg0->speed.y;
+    arg0->pos.z += arg0->speed.z;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+}
 
 void func_80040BC8(Pulled *arg0, s32 pull, s32 friction) {
     Vec3 force;
@@ -7657,7 +7682,48 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8006D0BC);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8006F448);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80070EA8);
+static __inline__ CoursePiece *getPiece(Course *course, s32 z) {
+    if (z <= 0) {
+        return &course->pieces[course->order[0]];
+    } else {
+        s32 count = course->count;
+        s32 i = z >> 15;
+
+        if (i >= count) {
+            i = count - 1;
+        }
+        return &course->pieces[course->order[i]];
+    }
+}
+
+void func_80070EA8(Course *course) {
+    Vec3 pos;
+
+    pos.x = 0;
+    pos.y = 0;
+    pos.z = 0;
+    pos.z = ((D_800A7D18.unk8 - 0x10000) & ~0x7FFF) + 0x4000;
+    while (1) {
+        CoursePiece *piece;
+
+        if (pos.z >= D_800A7D18.unk8 + 0x14000) {
+            break;
+        }
+        piece = getPiece(course, pos.z);
+
+        pushTranslateFar(&pos);
+        if (isOutOfView(0x4000)) {
+            popMatrix();
+        } else {
+            func_800512B4(piece->near);
+            if (piece->far != NULL) {
+                func_800512B4(piece->far);
+            }
+            popMatrix();
+        }
+        pos.z += 0x8000;
+    }
+}
 
 void func_8007129C(void *arg0, s32 items, s32 count, s32 arg3, s32 arg4) {
     Obj_8007129C *obj = arg0;

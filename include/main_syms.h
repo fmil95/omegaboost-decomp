@@ -161,7 +161,6 @@ void func_80067358(void *arg0, s32 arg1, s32 arg2);
 void func_80068FEC();
 void func_8006ACD4();
 void func_8006F448(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80070EA8(s32 arg0);
 void func_8007129C(void *arg0, s32 items, s32 count, s32 arg3, s32 arg4);
 s32 func_800713B4(void *arg0, Vec3 *pos);
 s32 func_80071444(void *arg0, Vec3 *pos, s32 margin);

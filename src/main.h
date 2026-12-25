@@ -2314,5 +2314,34 @@ void func_8003C710(s32 value, s32 isSigned, NumberFormat format);
 extern const s32 D_8001D358[];
 extern s32 D_80098A54[];
 extern s32 D_80098A74[];
+/* a course that is made of pieces, 0x8000 long each */
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ void *near;
+    /* 0x8 */ void *far;
+    /* 0xC */ s32 unkC;
+} CoursePiece;
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ CoursePiece *pieces;
+    /* 0x8 */ s32 count;
+    /* 0xC */ u8 *order;
+} Course;
+void func_80070EA8(Course *course);
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ Vec3 accel;
+    /* 0x10 */ Vec3 speed;
+    /* 0x1C */ Vec3 pos;
+} Obj_80040A90;
+/* an entry of the list of things that pull the view */
+typedef struct AimNode {
+    /* 0x0 */ void *unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s16 unk8;
+    /* 0xA */ s16 unkA;
+    /* 0xC */ ListNode *next;
+} AimNode;
+void func_80040A90(Obj_80040A90 *arg0, s32 arg1, s32 pull, s32 friction);
 
 #endif /* MAIN_H */
