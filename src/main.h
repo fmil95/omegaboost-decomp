@@ -3273,5 +3273,6 @@ typedef struct {
     /* 0x78 */ s32 depth;
 } SpriteShape;
 s32 func_80050448(SpriteShape *shape);
+extern const char D_80017220[];
 
 #endif /* MAIN_H */

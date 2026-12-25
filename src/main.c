@@ -17932,7 +17932,35 @@ void func_80074CFC(s16 x, s16 y, s16 w, s16 h) {
     D_8009C08C = (u8 *) (area + 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80074D84);
+s32 func_80074D84(void) {
+    s32 result;
+
+    func_8007A518(&D_80120000, 0x801F7F00);
+    func_8007A22C();
+    initMatrices();
+    func_80074484(4);
+    D_8010A178.timer = 0xF;
+    D_8010A178.state = 0;
+    func_800579BC(func_8007A2A4(), D_80017220);
+    for (;;) {
+        startGameFrame();
+        readPads();
+        result = func_8007512C();
+        func_8007A2B0();
+        func_80071F70();
+        func_8007A2E8();
+        func_800758D8();
+        func_8003D0F4();
+        endFrame();
+        if (result != 0x29) {
+            break;
+        }
+    }
+    DrawSync(0);
+    func_8008BBF4(1);
+    func_8007A254();
+    return result;
+}
 
 s32 func_8007512C(void) {
     StageSelect *menu = &D_8010A178;
