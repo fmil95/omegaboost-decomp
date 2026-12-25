@@ -1453,6 +1453,8 @@ s32 func_800259DC(void);
 void func_8003BC7C(u8 c);
 void func_8003D0F4(void);
 void func_8005E2D8(void *arg0, void *pos, AnimFrame *frames, s32 count);
+void func_80060460();
+void func_80060A60();
 void func_80060F54(Obj_80060F54_2 *arg0);
 void func_80076BBC(void);
 void func_80077994(s32 arg0);
@@ -2098,7 +2100,7 @@ typedef struct {
     /* 0x4C */ s32 timer;
     /* 0x50 */ s32 unk50;
 } FinalCamera; /* size 0x54 */
-void func_80054E6C();
+void func_80054E6C(FinalCamera *arg0);
 FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode);
 void func_80043468(void);
 void func_8002F748(void);
@@ -2170,5 +2172,72 @@ void func_8007ABA4(DebugShip *arg0);
 void func_80043698(void);
 void func_800302D4(Controls *arg0);
 void func_800424D8(CockpitPart *arg0);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x5C];
+    /* 0x5C */ s32 time;
+} VolumeMenu;
+extern const char *D_80097958[];
+extern s32 D_800A7DA8;
+extern s32 D_800121E4;
+void func_80029F88(VolumeMenu *arg0);
+typedef struct {
+    /* 0x0 */ s32 kind;
+    /* 0x4 */ u8 shift;
+} TrailStyle;
+typedef struct {
+    /* 0x000 */ Controls controls;
+    /* 0x1B0 */ LockOn lock;
+    /* 0x24C */ u8 cockpit[0x4E0];
+    /* 0x72C */ s32 unk72C;
+    /* 0x730 */ s32 unk730;
+    /* 0x734 */ u8 pad734[0x58];
+    /* 0x78C */ Trail trails[5];
+    /* 0x7F0 */ s32 unk7F0;
+} Player; /* size 0x7F4 */
+typedef struct HitNode {
+    /* 0x00 */ u8 type;
+    /* 0x01 */ u8 hit;
+    /* 0x02 */ u8 flags;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u16 strength;
+    /* 0x06 */ u16 damage;
+    /* 0x08 */ void *by;
+    /* 0x0C */ struct HitNode *next;
+    /* 0x10 */ void *pos;
+    /* 0x14 */ s32 radius;
+    /* 0x18 */ s32 solid;
+    /* 0x1C */ s32 bounces;
+} HitNode;
+typedef struct {
+    /* 0x00 */ HitNode *player;
+    /* 0x04 */ void *lock;
+    /* 0x08 */ HitNode *shots;
+    /* 0x0C */ HitNode *targets;
+    /* 0x10 */ HitNode *bullets;
+    /* 0x14 */ HitNode *walls;
+    /* 0x18 */ HitNode *model;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+} HitLists;
+s32 func_80065E9C();
+s32 func_80065D18();
+void func_8006607C(void);
+typedef struct {
+    /* 0x0 */ u8 type;
+    /* 0x1 */ u8 hit;
+    /* 0x2 */ u8 flags;
+    /* 0x3 */ u8 unk3;
+    /* 0x4 */ u8 pad4[0x8];
+    /* 0xC */ s32 next;
+} PartNode;
+typedef struct {
+    /* 0x00 */ PartNode node;
+    /* 0x10 */ u8 pad10[0x14];
+    /* 0x24 */ s32 damage;
+    /* 0x28 */ s32 delay;
+    /* 0x2C */ s32 flash;
+    /* 0x30 */ s32 unk30;
+} PartLock;
 
 #endif /* MAIN_H */

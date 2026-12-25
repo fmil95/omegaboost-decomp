@@ -1,6 +1,8 @@
 #include "common.h"
 #include "main.h"
 
+TrailStyle D_8009BDD4;
+TrailStyle D_8009BDCC;
 s32 D_8009C098;
 s32 D_8009C090;
 s32 D_8009C0A0; /* the debug camera */
@@ -684,7 +686,103 @@ void func_80029D98(Obj_800A79A8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80029F88);
+static __inline__ s32 isButtonRepeated(s32 button, s32 delay, s32 interval) {
+    if (D_8009C590[0].buttons[1] & button) {
+        if (!(D_8009C5A0[0].buttons[1] & button)) {
+            D_8009C028 = 0;
+            D_8009C080 = 0;
+            return 1;
+        }
+        D_8009C080++;
+        if (D_8009C028 == 0) {
+            if (D_8009C080 > delay) {
+                D_8009C028 = 1;
+                D_8009C080 = 0;
+                return 1;
+            }
+        } else if (D_8009C080 > interval) {
+            D_8009C080 = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static __inline__ s16 limitVolume(s16 volume) {
+    if (volume >= 0x80) {
+        volume = 0x7F;
+    }
+    return volume;
+}
+
+static __inline__ void setBankVolume(s16 volume) {
+    func_8008AE1C(D_800A7C20.banks[0], limitVolume(volume));
+    func_8008AE1C(D_800A7C20.banks[1], limitVolume(volume));
+}
+
+static __inline__ void playTest(void) {
+    if (D_800A7C20.disabled == 0) {
+        func_8008B910(D_800A7C20.banks[0], 8, 0);
+    }
+}
+
+static __inline__ void drawImage(void *image, s32 x, s32 y, s32 width, s32 height, s32 color) {
+    func_80037114(image, (y << 16) | (x & 0xFFFF), (height << 16) | (width & 0xFFFF), color);
+}
+
+/* the volume, on the lower buttons of a debug menu */
+void func_80029F88(VolumeMenu *arg0) {
+    Image images[4];
+    s32 i;
+
+    if (D_800A7DA8 != 0 && (D_8009C590[0].buttons[1] & 4)) {
+        return;
+    }
+    if (D_8009C590[0].buttons[1] & 3) {
+        arg0->time = 0x1E;
+    }
+    if (isButtonRepeated(1, 0xF, 2)) {
+        s32 volume = D_800A7E20.soundVolume;
+
+        if (volume > 0) {
+            volume -= 8;
+            if (volume < 0) {
+                volume = 0;
+            }
+            D_800A7E20.soundVolume = volume;
+            setBankVolume(volume);
+            playTest();
+        }
+    }
+    if (isButtonRepeated(2, 0xF, 2)) {
+        s32 volume = D_800A7E20.soundVolume;
+
+        if (volume < 0x80) {
+            volume += 8;
+            if (volume > 0x80) {
+                volume = 0x80;
+            }
+            D_800A7E20.soundVolume = volume;
+            setBankVolume(volume);
+            playTest();
+        }
+    }
+    if (arg0->time > 0) {
+        arg0->time--;
+        for (i = 0; i < 16; i++) {
+            s32 color = i < D_800A7E20.soundVolume / 8 ? 0x48C9 : 0x808080;
+            s32 x = i < 8 ? i * 5 + 0x78 : i * 5 + 0x7B;
+
+            drawImage(&D_800121E4, x, 0x36, 3, 0xC, color | 0x60000000);
+        }
+        func_8003D3B8();
+        func_8003D22C(1, 0);
+        func_8003D2EC(0x48C9);
+        func_8003D194(0x64, 0x34);
+        func_8003CAE0(D_80097958[D_800A7DB4]);
+        func_8003D410();
+    }
+}
 
 void func_8002A388(void) {
     D_800A79A8.angle += 0x8888888;
@@ -4043,7 +4141,91 @@ void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2) {
     arg0->unkB8 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004D0F0);
+#define turnBy(accel, speed, pos, factor) \
+    { \
+        Vec3 drag; \
+    \
+        speed.x += accel.x; \
+        speed.y += accel.y; \
+        speed.z += accel.z; \
+        drag.x = scaleFixed(speed.x, factor); \
+        drag.y = scaleFixed(speed.y, factor); \
+        drag.z = scaleFixed(speed.z, factor); \
+        speed.x -= drag.x; \
+        speed.y -= drag.y; \
+        speed.z -= drag.z; \
+        pos.x += speed.x; \
+        pos.y += speed.y; \
+        pos.z += speed.z; \
+        accel.x = 0; \
+        accel.y = 0; \
+        accel.z = 0; \
+    }
+
+#define moveBy(accel, speed, pos, factor) \
+    { \
+        Vec3 drag; \
+    \
+        speed.x += accel.x; \
+        speed.y += accel.y; \
+        speed.z += accel.z; \
+        scaleFar(&drag, &speed, factor); \
+        speed.x -= drag.x; \
+        speed.y -= drag.y; \
+        speed.z -= drag.z; \
+        pos.x += speed.x >> 12; \
+        pos.y += speed.y >> 12; \
+        pos.z += speed.z >> 12; \
+        accel.x = 0; \
+        accel.y = 0; \
+        accel.z = 0; \
+    }
+
+void func_8004D0F0(Obj_8004D030 *arg0, void *arg1) {
+    PartLock *lock;
+
+    if (arg1 != NULL) {
+        if (arg0->unk54 > 0) {
+            u8 *node = &arg0->unk60;
+
+            arg0->unk61 = 0;
+            if (!(arg0->unk62 & 2)) {
+                Obj20 *list = &D_800A7EF8;
+
+                arg0->unk6C = list->unkC;
+                list->unkC = (s32) node;
+            }
+        }
+        lock = (PartLock *) &arg0->unk7C;
+        arg0->unk7D = 0;
+        if (!(arg0->unk7E & 2)) {
+            Obj20 *list = &D_800A7EF8;
+
+            arg0->unk88 = list->unk1C;
+            list->unk1C = (s32) lock;
+            if (arg0->unkA0 > 0 && arg0->unkAC <= 0) {
+                if (--arg0->unkA4 < 0) {
+                    ((Obj18_2 *) list->unk4)->unk14 -= arg0->unkA0;
+                    arg0->unkA0 = 0;
+                    arg0->unkA8 = 0;
+                }
+            }
+            if (lock->flash > 0) {
+                lock->flash--;
+            }
+        }
+    }
+    {
+        s32 factor = arg0->unk48;
+
+        moveBy(arg0->accel, arg0->speed, arg0->pos, factor);
+    }
+    {
+        s32 factor = arg0->unk4C;
+
+        turnBy(arg0->spinAccel, arg0->spin, arg0->angle, factor);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8004D4C8);
 
@@ -4493,7 +4675,107 @@ FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode) {
     return camera;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80054E6C);
+void func_80054E6C(FinalCamera *arg0) {
+    Vec3 v;
+
+    if (--arg0->timer >= 0x1F) {
+        arg0->motion.turnAccel.y += 0x50E89C;
+        arg0->motion.turnVel.x += arg0->motion.turnAccel.x;
+        arg0->motion.turnVel.y += arg0->motion.turnAccel.y;
+        arg0->motion.turnVel.z += arg0->motion.turnAccel.z;
+        v.x = scaleFixed(arg0->motion.turnVel.x, 0x199);
+        v.y = scaleFixed(arg0->motion.turnVel.y, 0x199);
+        v.z = scaleFixed(arg0->motion.turnVel.z, 0x199);
+        arg0->motion.turnVel.x -= v.x;
+        arg0->motion.turnVel.y -= v.y;
+        arg0->motion.turnVel.z -= v.z;
+        arg0->motion.angle.x += arg0->motion.turnVel.x;
+        arg0->motion.angle.y += arg0->motion.turnVel.y;
+        arg0->motion.angle.z += arg0->motion.turnVel.z;
+        arg0->motion.turnAccel.x = 0;
+        arg0->motion.turnAccel.y = 0;
+        arg0->motion.turnAccel.z = 0;
+        arg0->motion.angle.x = 0xAAAAAAA;
+        placeBehindPlayer(&arg0->motion, -0x800);
+    } else {
+        s32 pull = (0x1E - arg0->timer) * 0x44;
+        Vec3 *to = NULL;
+
+        if (D_8009C034 != NULL) {
+            to = (Vec3 *) &D_8009C034->unk48;
+        }
+        v.x = to->x - arg0->motion.pos.x;
+        v.y = to->y - arg0->motion.pos.y;
+        v.z = to->z - arg0->motion.pos.z;
+        v.x *= pull;
+        v.y *= pull;
+        v.z *= pull;
+        arg0->motion.vel.x = v.x;
+        arg0->motion.vel.y = v.y;
+        arg0->motion.vel.z = v.z;
+        arg0->motion.accel.x = 0;
+        arg0->motion.accel.y = 0;
+        arg0->motion.accel.z = 0;
+        to = NULL;
+        if (D_8009C034 != NULL) {
+            to = (Vec3 *) &D_8009C034->unk54;
+        }
+        v.x = to->x - arg0->motion.angle.x;
+        v.y = to->y - arg0->motion.angle.y;
+        v.z = to->z - arg0->motion.angle.z;
+        v.x = scaleFixed(v.x, pull);
+        v.y = scaleFixed(v.y, pull);
+        v.z = scaleFixed(v.z, pull);
+        arg0->motion.turnVel.x = v.x;
+        arg0->motion.turnVel.y = v.y;
+        arg0->motion.turnVel.z = v.z;
+        arg0->motion.turnAccel.x = 0;
+        arg0->motion.turnAccel.y = 0;
+        arg0->motion.turnAccel.z = 0;
+        arg0->motion.vel.x += arg0->motion.accel.x;
+        arg0->motion.vel.y += arg0->motion.accel.y;
+        arg0->motion.vel.z += arg0->motion.accel.z;
+        arg0->motion.pos.x += arg0->motion.vel.x >> 12;
+        arg0->motion.pos.y += arg0->motion.vel.y >> 12;
+        arg0->motion.pos.z += arg0->motion.vel.z >> 12;
+        arg0->motion.turnVel.x += arg0->motion.turnAccel.x;
+        arg0->motion.turnVel.y += arg0->motion.turnAccel.y;
+        arg0->motion.turnVel.z += arg0->motion.turnAccel.z;
+        arg0->motion.angle.x += arg0->motion.turnVel.x;
+        arg0->motion.angle.y += arg0->motion.turnVel.y;
+        arg0->motion.angle.z += arg0->motion.turnVel.z;
+        arg0->motion.accel.x = 0;
+        arg0->motion.accel.y = 0;
+        arg0->motion.accel.z = 0;
+        arg0->motion.turnAccel.x = 0;
+        arg0->motion.turnAccel.y = 0;
+        arg0->motion.turnAccel.z = 0;
+    }
+    v.x = arg0->motion.pos.x;
+    v.y = arg0->motion.pos.y;
+    v.z = arg0->motion.pos.z;
+    if (arg0->timer < 0x1F) {
+        v.z += D_8009C030->unk4C;
+    }
+    D_800A7D18.unk0 = v.x;
+    D_800A7D18.unk4 = v.y;
+    D_800A7D18.unk8 = v.z;
+    D_800A7D18.unkC = arg0->motion.angle.x;
+    D_800A7D18.unk10 = arg0->motion.angle.y;
+    D_800A7D18.unk14 = arg0->motion.angle.z;
+    if (arg0->timer <= 0) {
+        TASK(arg0)->update = 0;
+        if (D_8009C034 != NULL && D_800A7E90.unk4 == 0) {
+            D_8009C034->unk68 = 0;
+        }
+        D_800A7E90.unkC[1] = 1;
+        D_800A7E90.unk8 = 1;
+        D_800A7E90.unkC[0] = 1;
+    }
+    if (D_800A7C30.unk0 == 0x16) {
+        D_800A7E90.unkC[0] = 0;
+    }
+}
 
 void func_80055324(Obj_800553BC *arg0) {
     func_80078A9C(&arg0->angle, &arg0->pos, &D_8009C064->unk34);
@@ -5687,7 +5969,59 @@ void func_8005FFE8(Obj_8005FFE8 *arg0) {
     func_8007A6BC(arg0->unk20);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8006000C);
+static __inline__ void holdPartner(void) {
+    if (D_800A7E90.unk4 != 0) {
+        if (D_8009C034 != NULL) {
+            D_8009C034->unk68 = 1;
+        }
+    } else if (D_8009C034 != NULL) {
+        D_8009C034->unk68 = 0;
+    }
+}
+
+#define startTrail(obj, n, trailStyle) \
+    { \
+        Trail *trail; \
+        Vec3 *at; \
+        s32 i; \
+    \
+        (obj)->trails[n].style = (s32 *) &trailStyle; \
+        (obj)->trails[n].count = 5; \
+        (obj)->trails[n].index = 0; \
+        (obj)->trails[n].shift = trailStyle.shift; \
+        (obj)->trails[n].age = 0; \
+        trail = &(obj)->trails[n]; \
+        at = (Vec3 *) &D_8009C064->unk34; \
+        (obj)->trails[n].points = func_8007A53C((5 << (obj)->trails[n].shift) * sizeof(Vec3)); \
+        i = 0; \
+        if (i < (obj)->trails[n].count << (obj)->trails[n].shift) { \
+            do { \
+                copyVec(&trail->points[i], at); \
+                i++; \
+            } while (i < trail->count << trail->shift); \
+        } \
+    }
+
+void *func_8006000C(void *arg0) {
+    Player *player = func_8007A198(arg0, sizeof(Player), func_80060460, func_80060A60, func_80060F54);
+
+    D_8009C064 = (Obj7F4 *) player;
+    func_80062FA8(player);
+    holdPartner();
+    func_800302D4(&player->controls);
+    func_80060FBC(&player->lock);
+    func_800417E8(player->cockpit);
+    player->unk72C = 0;
+    player->unk730 = 0;
+    startTrail(player, 0, D_8009BDCC);
+    startTrail(player, 1, D_8009BDCC);
+    startTrail(player, 2, D_8009BDCC);
+    startTrail(player, 3, D_8009BDCC);
+    startTrail(player, 4, D_8009BDD4);
+    func_80054A34();
+    D_8009C064->unk7F0 = 0;
+    return player;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80060460);
 
@@ -6354,7 +6688,140 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80065D18);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80065E9C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8006607C);
+#define HIT_LISTS ((HitLists *) &D_800A7EF8)
+
+static __inline__ void hitPlayerTargets(void) {
+    HitNode *node = HIT_LISTS->targets;
+
+    if (HIT_LISTS->player != NULL && node != NULL) {
+        do {
+            if (func_80065D18(HIT_LISTS->player, node) > 0) {
+                HIT_LISTS->player->hit |= 3;
+                node->hit |= 1;
+                node->damage = HIT_LISTS->player->strength;
+                HIT_LISTS->player->damage = node->strength;
+            }
+            node = node->next;
+        } while (node != NULL);
+    }
+}
+
+static __inline__ void hitPlayerBullets(void) {
+    HitNode *node = HIT_LISTS->bullets;
+
+    if (HIT_LISTS->player != NULL && node != NULL) {
+        do {
+            if (func_80065D18(HIT_LISTS->player, node) != 0) {
+                HIT_LISTS->player->hit |= 4;
+                node->hit |= 1;
+                HIT_LISTS->player->by = node->pos;
+                HIT_LISTS->player->damage = node->strength;
+            }
+            node = node->next;
+        } while (node != NULL);
+    }
+}
+
+static __inline__ void hitPlayerWalls(void) {
+    HitNode *node = HIT_LISTS->walls;
+
+    if (HIT_LISTS->player != NULL && node != NULL) {
+        do {
+            if (func_80065D18(HIT_LISTS->player, node) != 0) {
+                HIT_LISTS->player->hit |= 5;
+                node->hit |= 1;
+                HIT_LISTS->player->by = node->pos;
+                HIT_LISTS->player->damage = node->strength;
+            }
+            node = node->next;
+        } while (node != NULL);
+    }
+}
+
+static __inline__ void hitShotsWalls(void) {
+    HitNode *shot = HIT_LISTS->shots;
+    HitNode *node;
+
+    if (shot != NULL && HIT_LISTS->walls != NULL) {
+        do {
+            for (node = HIT_LISTS->walls; node != NULL; node = node->next) {
+                if (func_80065E9C(shot, node) != 0) {
+                    if (shot->bounces != 0 && node->solid != 0) {
+                        shot->bounces = 0;
+                        shot->hit |= 9;
+                        shot->by = node->pos;
+                    } else {
+                        shot->hit |= 5;
+                        node->hit |= 2;
+                        shot->by = (void *) (s32) node->flags;
+                        node->by = shot->pos;
+                        node->damage = shot->strength;
+                    }
+                    break;
+                }
+            }
+            shot = shot->next;
+        } while (shot != NULL);
+    }
+}
+
+static __inline__ void hitShotsModel(void) {
+    HitNode *shot;
+
+    if (HIT_LISTS->model != NULL) {
+        for (shot = HIT_LISTS->shots; shot != NULL; shot = shot->next) {
+            if (func_80071314(HIT_LISTS->model->pos, (Obj_80071314 *) shot) != 0) {
+                HIT_LISTS->model->hit |= 2;
+                shot->hit |= 6;
+                shot->by = HIT_LISTS->model->pos;
+            }
+        }
+    }
+}
+
+static __inline__ void hitShotsTargets(void) {
+    HitNode *shot = HIT_LISTS->shots;
+    HitNode *node;
+
+    if (shot != NULL && HIT_LISTS->targets != NULL) {
+        do {
+            for (node = HIT_LISTS->targets; node != NULL; node = node->next) {
+                if (func_80065E9C(shot, node) != 0) {
+                    if (shot->bounces != 0 && node->solid != 0) {
+                        shot->bounces = 0;
+                        shot->hit |= 9;
+                        shot->by = node->pos;
+                    } else {
+                        shot->hit |= 3;
+                        node->hit |= 2;
+                        shot->by = (void *) (s32) node->flags;
+                        node->by = shot->pos;
+                        node->damage = shot->strength;
+                    }
+                    break;
+                }
+            }
+            shot = shot->next;
+        } while (shot != NULL);
+    }
+}
+
+/* what has hit what in this frame */
+void func_8006607C(void) {
+    func_800652A4();
+    hitPlayerTargets();
+    hitPlayerBullets();
+    hitPlayerWalls();
+    hitShotsWalls();
+    hitShotsModel();
+    hitShotsTargets();
+    if (HIT_LISTS->unk20 != 0) {
+        func_80065CE0();
+    }
+    if (HIT_LISTS->unk24 != 0) {
+        func_8006557C();
+    }
+}
 
 void func_800664D8(void) {
     D_800A7EF8.unk0 = 0;
