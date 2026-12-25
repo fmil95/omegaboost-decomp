@@ -447,7 +447,138 @@ void func_80085380(u8 id) {
     song->pos += 3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_800859F4);
+/* moves the pitch and the volume of the voices that have a vibrato, a bend or a fade */
+void func_800859F4(void) {
+    Song *song = D_80112948;
+    SoundDriver *driver = &D_80114448;
+    s16 i;
+    u8 center;
+    u8 note;
+    s8 fine;
+    u8 bend;
+    u8 range;
+    s16 scale;
+    u16 left;
+    u16 right;
+    s32 pitch;
+    s32 wave;
+
+    for (i = 0; i < 0x18; i++) {
+        if (D_801118F8[i].used == 1) {
+            song += D_801118F8[i].song;
+            if (D_801118F8[i].unk14 == 1 || D_801118F8[i].unk44 == 1 || song->unk100 == 1) {
+                fine = D_801118F8[i].fine;
+                note = D_801118F8[i].note;
+                center = D_801118F8[i].center;
+                bend = D_801118F8[i].unk38;
+                range = D_801118F8[i].range;
+                if (D_801118F8[i].unk14 == 1 || D_801118F8[i].unk44 == 1) {
+                    if (center <= note) {
+                        center = 0x78 - (note - center);
+                    } else {
+                        center = center - note + 0x78;
+                    }
+                    if (D_801118F8[i].unk14 != 0) {
+                        D_801118F8[i].unk12 += D_801118F8[i].unk3C;
+                        if (D_801118F8[i].unk12 >= 0xF0) {
+                            D_801118F8[i].unk12 = D_801118F8[i].unk3C >> 1;
+                        }
+                        note = D_801118F8[i].unk4E;
+                        wave = D_8009C0C4[((u16 *) D_8009C0C0)[D_801118F8[i].unk10 + 1] + (D_801118F8[i].unk12 >> 2)];
+                        if (D_801118F8[i].unk1C == 0) {
+                            if (D_801118F8[i].unk38 >= 0x40) {
+                                note += (D_801118F8[i].unk38 - 0x40) * D_801118F8[i].range / 64;
+                                fine += (D_801118F8[i].unk38 - 0x40) * D_801118F8[i].range / 4 % 16;
+                            } else {
+                                note -= (0x40 - D_801118F8[i].unk38) * D_801118F8[i].range / 64;
+                                fine = -((0x40 - D_801118F8[i].unk38) * D_801118F8[i].range / 4 % 16) + fine;
+                            }
+                            range = 1;
+                        }
+                        bend = wave * D_801118F8[i].unk16 / 255 - (((D_801118F8[i].unk16 + 1) >> 1) - 0x40);
+                    }
+                    if (D_801118F8[i].unk44 != 0 && D_801118F8[i].unk62 != 0) {
+                        D_801118F8[i].unk62--;
+                        if (D_801118F8[i].unk60 & 0x80) {
+                            note = D_801118F8[i].unk4E - (D_801118F8[i].unk64 - D_801118F8[i].unk62) *
+                                                             (0x100 - D_801118F8[i].unk60) / 10 / D_801118F8[i].unk64;
+                            fine -= ((D_801118F8[i].unk64 - D_801118F8[i].unk62) * (u8) -D_801118F8[i].unk60 * 0xC0 /
+                                    (D_801118F8[i].unk64 * 0x78)) % 16;
+                        } else {
+                            note = D_801118F8[i].unk4E + (D_801118F8[i].unk64 - D_801118F8[i].unk62) *
+                                                             D_801118F8[i].unk60 / 10 / D_801118F8[i].unk64;
+                            fine += ((D_801118F8[i].unk64 - D_801118F8[i].unk62) * D_801118F8[i].unk60 * 0xC0 /
+                                    (D_801118F8[i].unk64 * 0x78)) % 16;
+                        }
+                        if (note < 0xD) {
+                            note = 0xC;
+                        }
+                        if (note >= 0xF3) {
+                            note = 0xF3;
+                        }
+                        song->unk118 = note;
+                        if (D_801118F8[i].unk62 == 0) {
+                            D_801118F8[i].unk4E = note;
+                            D_801118F8[i].unk44 = 0;
+                        }
+                    }
+                }
+                if (D_801118F8[i].unk42 == 1 || song->unk100 == 1) {
+                    scale = song->unkE8;
+                } else {
+                    scale = 0x1000;
+                }
+                pitch = (func_80086F68(center, note, fine, bend, range) * scale) >> 12;
+                D_8009C000->voices[i].pitch = pitch;
+            }
+            if (D_801118F8[i].unk46 == 1 || D_801118F8[i].unk48 == 1 || song->unk101 == 1) {
+                if (D_801118F8[i].unk46 != 0) {
+                    if (D_801118F8[i].unk50 != D_801118F8[i].unk52) {
+                        if (D_801118F8[i].unk54 != 0) {
+                            D_801118F8[i].unk2C = func_80089438(D_801118F8[i].unk50, D_801118F8[i].unk52, D_801118F8[i].unk56,
+                                                               D_801118F8[i].unk54);
+                            D_801118F8[i].unk54--;
+                        } else {
+                            D_801118F8[i].unk2C = D_801118F8[i].unk50;
+                            D_801118F8[i].unk46 = 0;
+                        }
+                    } else {
+                        D_801118F8[i].unk46 = 0;
+                    }
+                }
+                if (D_801118F8[i].unk48 != 0) {
+                    if (D_801118F8[i].unk58 == D_801118F8[i].unk5A) {
+                        D_801118F8[i].unk48 = 0;
+                    } else {
+                        if (D_801118F8[i].unk5C != 0) {
+                            D_801118F8[i].unk4C = func_80089438(D_801118F8[i].unk58, D_801118F8[i].unk5A, D_801118F8[i].unk5E,
+                                                               D_801118F8[i].unk5C);
+                            D_801118F8[i].unk5C--;
+                        } else {
+                            D_801118F8[i].unk4C = D_801118F8[i].unk58;
+                            D_801118F8[i].unk48 = 0;
+                        }
+                        D_801118F8[i].side[0] = D_80099A64[D_801118F8[i].unk4C >> 2][0];
+                        D_801118F8[i].side[1] = D_80099A64[D_801118F8[i].unk4C >> 2][1];
+                    }
+                }
+                left = func_80089390(i, 0);
+                right = func_80089390(i, 1);
+                if (D_801118F8[i].unk42 == 1 || song->unk101 == 1) {
+                    left = func_80089AF4(left, song->unkEA);
+                    right = func_80089AF4(right, song->unkEC);
+                }
+                if (driver->mono != 0) {
+                    right = func_80089A6C(left, right);
+                    left = right;
+                }
+                D_8009C000->voices[i].left = left;
+                D_8009C000->voices[i].right = right;
+            }
+            song -= D_801118F8[i].song;
+        }
+    }
+}
 
 void func_800862B8(s32 time) {
     time *= 0x300;
