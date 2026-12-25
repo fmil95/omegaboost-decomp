@@ -439,5 +439,6 @@ s32 func_80088D6C(u8 id);
 void func_800884D4(u8 id);
 u8 func_80086374(u8 id);
 void func_80084704(void);
+s16 func_8008B804(s16 id);
 
 #endif /* SOUND_H */

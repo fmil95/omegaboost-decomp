@@ -1864,7 +1864,26 @@ s16 func_8008B7D8(s16 id) {
     return song->unk104;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_8008B804);
+s16 func_8008B804(s16 id) {
+    Song *song = D_80112948;
+    SoundDriver *driver = &D_80114448;
+    s16 flags;
+    s16 result;
+    s32 other;
+
+    song += id;
+    result = song->unk25;
+    result |= song->unkE4 << 1;
+    flags = result;
+    if (song->unk38 != 0) {
+        other = flags;
+        if (song->unk36 == 0) {
+            other |= 4;
+        }
+        result = other | (song->unk36 << 3);
+    }
+    return result | (driver->unk26 << 4) | (driver->unk27 << 5);
+}
 
 s16 func_8008B890(s16 id, s16 track, s16 arg2) {
     Song *song = D_80112948;
