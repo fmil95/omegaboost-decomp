@@ -899,14 +899,7 @@ typedef struct {
     /* 0x0F0 */ Vec3 beamTo;
     /* 0x0FC */ Glow boxes[6];
     /* 0x1A4 */ Lock locks[6];
-    /* 0x324 */ s32 scaleX;
-    /* 0x328 */ s32 unk328;
-    /* 0x32C */ s32 scaleY;
-    /* 0x330 */ s32 unk330;
-    /* 0x334 */ s32 scaleZ;
-    /* 0x338 */ s32 unk338;
-    /* 0x33C */ s32 unk33C;
-    /* 0x340 */ s32 unk340;
+    /* 0x324 */ Matrix matrix;
     /* 0x344 */ ModelAnim bodyAnim;
     /* 0x354 */ ModelAnim ringAnim;
     /* 0x364 */ Vec3 swing; /* spring: accel, speed, position */
@@ -925,13 +918,12 @@ typedef struct {
     /* 0x644 */ s32 lightFrame;
 } S5Core;
 void func_80124D58(void *arg0);
-void func_80125140();
 typedef struct {
     s32 pos;
     s32 size;
 } S5PageArea; /* a part of VRAM, packed as the GPU takes it */
 extern S5PageArea D_80120E34[];
-extern SVec4 D_80120E1C[];
+extern const SVec4 D_80120E1C[];
 extern u8 D_80120DA4[];
 void func_80126E98();
 void func_80127588();
@@ -982,5 +974,7 @@ typedef struct {
 } HaloQuad;
 extern s32 D_80121330[2];
 void func_8012B38C(RingBody *obj);
+void func_80125140(S5Core *obj);
+void func_80079BD0();
 
 #endif /* S5_H */

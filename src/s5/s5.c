@@ -363,12 +363,12 @@ void func_801228CC(RainField *field) {
 void func_80123190(void) {
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: about 8 instructions are in another order or use other registers */
 static __inline__ s16 sineAt(u32 index) {
     return ((S5Scratch *) 0x1F800000)->sines[index];
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: about 8 instructions are in another order or use other registers */
 static __inline__ void setRotZ(MATRIX *m, u32 angle) {
     s16 sine = sineAt(angle >> 0x13);
     s16 cosine = sineAt((angle >> 0x13) + 0x800);
@@ -1081,14 +1081,14 @@ void func_80124D58(void *arg0) {
     for (i = 0; i < 12; i++) {
         moveToCore(&obj->points[i], obj);
     }
-    obj->scaleX = 0x1000;
-    obj->unk328 = 0;
-    obj->scaleY = 0x1000;
-    obj->unk330 = 0;
-    obj->scaleZ = 0x1000;
-    obj->unk338 = 0;
-    obj->unk33C = 0;
-    obj->unk340 = 0;
+    obj->matrix.m[0] = 0x1000;
+    obj->matrix.m[1] = 0;
+    obj->matrix.m[2] = 0x1000;
+    obj->matrix.m[3] = 0;
+    obj->matrix.m[4] = 0x1000;
+    obj->matrix.t[0] = 0;
+    obj->matrix.t[1] = 0;
+    obj->matrix.t[2] = 0;
     func_8006730C(&obj->bodyAnim, D_8009C03C + 0x28B0);
     func_8006730C(&obj->ringAnim, D_8009C03C + 0x4738);
     func_80123D64((S5Obj_80123D64_2 *) &obj->arms[0], &obj->center, (s32) obj);
@@ -1117,7 +1117,370 @@ void func_80124D58(void *arg0) {
 INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80124D58);
 #endif
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_80125140);
+static __inline__ void placeCore(S5Core *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void placeAllPoints(Vec3 *points, void *offsets, s32 count, void *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+}
+
+static __inline__ void pushBy(s32 *v, s32 force) {
+    *v += force;
+}
+
+static __inline__ Glow *asGlow(Glow *p) {
+    return p;
+}
+
+static __inline__ void setGauge(s32 v) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = g->unk0 << 0xC;
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = g->unk0 << 0xC;
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void unlock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void addBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void scoreIfLocked(Lock *lock, s32 shots) {
+    if (shots > 0) {
+        addBonus(lock);
+    }
+}
+
+static __inline__ s32 randomSide(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ void freeVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+#define stopRocket(rocket) \
+    (rocket).isFading = 1; \
+    if ((rocket).voice >= 0) { \
+        freeVoice((rocket).voice); \
+        (rocket).voice = -1; \
+    }
+
+#define randomBelow(count) ((s32) ((nextRandom() >> 0x10) * (count)) >> 0x10)
+
+static __inline__ s32 getHeight(FogTable *table, s32 z) {
+    s32 *entry;
+
+    if (table == NULL) {
+        return -1;
+    } else if (z <= 0) {
+        entry = (s32 *) (table->colors + *table->map);
+    } else {
+        s32 i = z >> 15;
+
+        if (i >= table->count) {
+            i = table->count - 1;
+        }
+        entry = (s32 *) (table->colors + table->map[i]);
+    }
+    if (entry == NULL) {
+        return -1;
+    }
+    return *entry;
+}
+
+static __inline__ s32 getGround(s32 z) {
+    return getHeight((FogTable *) D_8009C030->unk48, z);
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0) {
+            if (--lock->unk28 < 0) {
+                ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
+                lock->unk24 = 0;
+                lock->unk2C = 0;
+            }
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void unlockEye(S5Core *obj) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = obj->eye.lock.unk24 - obj->eye.lock.unk30;
+
+    obj->eye.lock.unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    obj->eye.lock.unk28 = 0;
+    obj->eye.lock.unk24 = 0;
+    obj->eye.lock.unk2C = 0;
+    obj->eye.lock.unk30 = 0;
+    obj->eye.lock.unk2 |= 2;
+}
+
+/* the eye goes out when it has no health left */
+#define hitEye(obj, damage) \
+    if ((obj)->eye.active != 0) { \
+        S5Eye *eye = &(obj)->eye; \
+    \
+        (obj)->eye.health -= damage; \
+        if ((obj)->eye.health <= 0) { \
+            unlockEye(obj); \
+            countKill(); \
+            D_8009C048.unk0 += 0xBB8; \
+            (obj)->eye.active = 0; \
+            vec.x = 0; \
+            vec.y = 0; \
+            vec.z = 0; \
+            func_8005E70C((obj)->eye.owner, eye, (obj)->eye.pos, (obj)->eye.angle, 0x78); \
+            func_8005E3F4((obj)->eye.owner, (obj)->eye.pos, D_80120D8C); \
+            playSoundAtB(eye->pos, 1, 0xB); \
+        } \
+    }
+
+static __inline__ void pushPlayer(Obj7F4 *player, Vec3 *push) {
+    u32 index;
+    s32 cosine;
+    s32 sine;
+
+    player->accel.x += push->x;
+    player->accel.y += push->y;
+    player->accel.z += push->z;
+    index = nextRandom() >> 0x13;
+    cosine = sineAt(index + 0x800) * 0x7E6B;
+    sine = sineAt(index) * 0x7E6B;
+    player->unk104 += cosine;
+    player->unk108 += sine;
+    playSoundNearA(&player->unk34, 3, 0);
+}
+
+static __inline__ void moveSwing(S5Core *obj, s32 factor) {
+    obj->swing.y += obj->swing.x;
+    obj->swing.y -= scaleFixed(obj->swing.y, factor);
+    obj->swing.z += obj->swing.y >> 12;
+    obj->swing.x = 0;
+}
+
+void func_80125140(S5Core *obj) {
+    Vec3 vec;
+    Vec3 push;
+    Vec3 *pos;
+    s32 i;
+
+    if (obj->health > 0) {
+        for (i = 0; i < 6; i++) {
+            s32 state = obj->boxes[i].unk1;
+            Glow *box = asGlow(&obj->boxes[i]);
+
+            switch (state) {
+            case 2: {
+                s32 damage;
+
+                func_800735E0(obj, obj->boxes[i].unk8, D_80017058);
+                playSoundCycleB((void *) box->unk8, 1, 4);
+                damage = obj->boxes[i].unk6;
+                obj->health -= damage;
+                setGauge(obj->health);
+                hitEye(obj, damage);
+                break;
+            }
+            case 1:
+                if (obj->touchTime <= 0) {
+                    obj->touchTime = 0x1E;
+                    hurtPlayer(0x3C);
+                    func_800735E0(obj, &D_8009C064->unk34, D_80017058);
+                    func_80078A9C(&vec, &obj->motion.pos, &D_8009C064->unk34);
+                    func_8007897C(&push, 0xE38E, vec.x, vec.y);
+                    pushPlayer(D_8009C064, &push);
+                }
+                break;
+            }
+        }
+        if (obj->health <= 0) {
+            for (i = 0; i < 6; i++) {
+                scoreIfLocked(&obj->locks[i], obj->locks[i].unk30);
+            }
+        }
+        for (i = 0; i < 6; i++) {
+            switch (obj->locks[i].unk1) {
+            case 7:
+            case 8: {
+                s32 damage;
+
+                playSoundCycleB(&obj->points[i + 6], 2, 3);
+                func_80064F04(obj, &obj->points[i + 6], D_8001567C, 0x1A);
+                damage = obj->locks[i].damage;
+                obj->health -= damage;
+                setGauge(obj->health);
+                hitEye(obj, damage);
+                break;
+            }
+            }
+        }
+        if (obj->health <= 0) {
+            for (i = 0; i < 6; i++) {
+                unlock(&obj->locks[i]);
+            }
+            stopRocket(obj->arms[0]);
+            stopRocket(obj->arms[1]);
+            obj->beam.active = 0;
+            if (D_8009C054 != NULL) {
+                D_8009C054->unk20 = 2;
+                D_8009C054->unk0 = 0;
+            }
+            countKill();
+            D_8009C048.unk0 += 0x3A98;
+            obj->mode = 3;
+            obj->step = 0;
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        func_801261E8((S5Obj_801261E8 *) obj);
+        break;
+    case 1:
+        func_801262B0((S5Gate *) obj);
+        break;
+    case 2:
+        func_801266F8((S5Obj_801266F8 *) obj);
+        break;
+    case 3:
+        func_801269BC((S5Gate *) obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    case 4:
+        func_80126D24((S5Body_80126D24 *) obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    if (obj->touchTime > 0) {
+        obj->touchTime--;
+    }
+    if (obj->mode != 0 && obj->mode != 4 && randomSide()) {
+        s32 spot = randomBelow(3);
+
+        vec.x = obj->motion.pos.x + D_80120E1C[spot].x;
+        vec.y = obj->motion.pos.y + D_80120E1C[spot].y;
+        vec.z = obj->motion.pos.z + D_80120E1C[spot].z;
+        func_80073B30(obj, &vec, func_8007A858(vec.y, vec.x) + 0x40000000, D_80017058);
+    }
+    if (obj->mode == 1 || obj->mode == 2) {
+        DR_MOVE *prim;
+        u8 *ot;
+        s32 from;
+        s32 size;
+        S5PageArea *area;
+
+        obj->lightFrame = (obj->lightFrame + 1) & 0xF;
+        prim = (DR_MOVE *) D_8009C08C;
+        area = &D_80120E34[obj->lightFrame];
+        prim->code[0] = 0x01000000;
+        from = area->pos;
+        size = area->size;
+        prim->code[1] = 0x80000000;
+        prim->code[2] = from;
+        prim->code[3] = 0xD80350;
+        prim->code[4] = size;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x8C, prim, 5);
+        D_8009C08C = (u8 *) (prim + 1);
+    }
+    updateMotion(&obj->motion, 0x199);
+    pos = &obj->motion.pos;
+    obj->spin.speed.x += obj->spin.accel.x;
+    obj->spin.speed.y += obj->spin.accel.y;
+    obj->spin.speed.z += obj->spin.accel.z;
+    vec.x = scaleFixed(obj->spin.speed.x, 8);
+    vec.y = scaleFixed(obj->spin.speed.y, 8);
+    vec.z = scaleFixed(obj->spin.speed.z, 8);
+    obj->spin.speed.x -= vec.x;
+    obj->spin.speed.y -= vec.y;
+    obj->spin.speed.z -= vec.z;
+    obj->spin.pos.x += obj->spin.speed.x;
+    obj->spin.pos.y += obj->spin.speed.y;
+    obj->spin.pos.z += obj->spin.speed.z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    func_801249A4((S5Part *) &obj->eye);
+    obj->swing.x -= obj->swing.z * 4;
+    moveSwing(obj, 0x28);
+    springKeep(obj->swing, 0x600);
+    func_80123F38(&obj->arms[0]);
+    func_80123F38(&obj->arms[1]);
+    func_801238C8(&obj->beam);
+    if (obj->followsView != 0) {
+        pushBy(&obj->motion.pos.z, D_8009C030->unk4C);
+    }
+    if (obj->mode != 3 && obj->mode != 4 && getGround(pos->z + 0x2000) < 0x2000) {
+        obj->mode = 4;
+        obj->step = 0;
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeCore(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeAllPoints(obj->points, D_80120DA4, 15, &obj->matrix);
+    if (obj->health > 0 && obj->mode != 0) {
+        for (i = 0; i < 6; i++) {
+            linkBox(&obj->boxes[i]);
+        }
+        for (i = 0; i < 6; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
+
+RODATA("asm/s5/data", rodata_ECC);
 
 void func_801261E8(S5Obj_801261E8 *arg0) {
     s32 temp_v1;
@@ -1173,12 +1536,6 @@ static __inline__ void startVoice(s16 *voice, Vec3 *pos, s32 sound, s16 variant)
     }
 }
 
-static __inline__ void freeVoice(u16 voice) {
-    if (voice < 0x18) {
-        func_8008BA70(voice);
-    }
-}
-
 #define startRocket(rocket) \
     { \
         S5Rocket *_rocket = &(rocket); \
@@ -1199,13 +1556,6 @@ static __inline__ void freeVoice(u16 voice) {
         (rocket).motion.pos.z = _source->z; \
         fillTrail((rocket).trail, _rocket->source); \
         startVoice(&_rocket->voice, &_rocket->motion.pos, 1, 0); \
-    }
-
-#define stopRocket(rocket) \
-    (rocket).isFading = 1; \
-    if ((rocket).voice >= 0) { \
-        freeVoice((rocket).voice); \
-        (rocket).voice = -1; \
     }
 
 void func_801262B0(S5Gate *obj) {
@@ -1356,31 +1706,6 @@ static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
         D_8010A100.unk8[port] = time;
         D_8010A100.active[port] = strength;
     }
-}
-
-static __inline__ s32 getHeight(FogTable *table, s32 z) {
-    s32 *entry;
-
-    if (table == NULL) {
-        return -1;
-    } else if (z <= 0) {
-        entry = (s32 *) (table->colors + *table->map);
-    } else {
-        s32 i = z >> 15;
-
-        if (i >= table->count) {
-            i = table->count - 1;
-        }
-        entry = (s32 *) (table->colors + table->map[i]);
-    }
-    if (entry == NULL) {
-        return -1;
-    }
-    return *entry;
-}
-
-static __inline__ s32 getGround(s32 z) {
-    return getHeight((FogTable *) D_8009C030->unk48, z);
 }
 
 void func_801269BC(S5Gate *obj) {
@@ -1651,14 +1976,6 @@ void func_8012761C(void *arg0, Vec3 *arg1, s32 arg2) {
     }
 }
 
-static __inline__ void addBonus(Lock *lock) {
-    s32 *score = (s32 *) &D_8009C048;
-    s32 hp = lock->unk30;
-
-    score[1] = 1;
-    D_8009C048.unk0 += hp * 0x280;
-}
-
 static __inline__ void unlockRaider(S5Raider *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
@@ -1783,8 +2100,6 @@ void func_80127914(S5Raider *obj) {
     }
     obj->phase += 0x55555555;
 }
-
-#define randomBelow(count) ((s32) ((nextRandom() >> 0x10) * (count)) >> 0x10)
 
 static __inline__ void scaleTurn(Vec3 *v, s32 k) {
     v->x = (v->x >> 12) * k;
