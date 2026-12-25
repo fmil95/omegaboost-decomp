@@ -19,7 +19,65 @@ s32 D_8009C098;
 s32 D_8009C090;
 s32 D_8009C0A0; /* the debug camera */
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800243E4);
+static __inline__ u32 randomNumber(void) {
+    D_8009C024 = D_8009C024 * 0x5D588B65 + 1;
+    return D_8009C024;
+}
+
+static __inline__ u32 scaleRandom(u32 value, u32 count) {
+    return (value * count) >> 16;
+}
+
+#define randomIn(count) scaleRandom(randomNumber() >> 16, count)
+
+/* a screen full of random letters: what is shown while an overlay is missing */
+void func_800243E4(void *arg0) {
+    s32 *index = arg0;
+    s32 i;
+    s32 j;
+
+    func_8003D3B8();
+    func_8003D22C(0, 0);
+    if (isPadPressed(0x8000)) {
+        func_8003D2EC(0xFF00);
+        func_8003D194(0x18, 0x20);
+        func_8003CAE0(D_8009BAAC, D_80011D44[*index]);
+        if ((u32) ++*index >= 10) {
+            *index = 0;
+        }
+    } else {
+        s32 x = randomIn(32);
+        s32 y = randomIn(20);
+        TILE *tile;
+        u8 *ot;
+
+        func_8003D2EC(0xFF00);
+        x = x * 8 + 0x20;
+        y = y * 8 + 0x20;
+        func_8003D194(x, y);
+        func_8003CAE0(D_8009BAAC, D_80011D44[randomIn(10)]);
+        tile = (TILE *) D_8009C08C;
+        *(s32 *) &tile->r0 = 0x60000000;
+        ot = D_8009C058;
+        tile->x0 = x;
+        tile->y0 = y;
+        tile->w = 8;
+        tile->h = 8;
+        addPrimFast(ot + 0x74, tile, 3);
+        D_8009C08C = (u8 *) (tile + 1);
+    }
+    func_8003D2EC(0x4078B0);
+    for (i = 0; i < 20; i++) {
+        for (j = 0; j < 32; j++) {
+            D_8009C0F0[j] = randomIn(0x4D) + 'A';
+        }
+        D_8009C0F0[j] = 0;
+        func_8003D194(0x20, i * 8 + 0x20);
+        func_8003CAE0(D_8009C0F0);
+    }
+    func_8003D410();
+    func_80074B90(0x60000000);
+}
 
 void func_80024720(void *arg0) {
     s32 *task = func_8007A198(arg0, 4, func_80024758, func_800243E4, 0);
@@ -989,11 +1047,6 @@ void func_80027C44(s32* arg0) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80027C64);
-
-static __inline__ u32 randomNumber(void) {
-    D_8009C024 = D_8009C024 * 0x5D588B65 + 1;
-    return D_8009C024;
-}
 
 static __inline__ void addLine(void *group, s32 y) {
     SweepLine *line = func_8007A198(group, 4, func_80027F0C, func_80027C64, 0);
@@ -15105,10 +15158,6 @@ void func_80062780(DashCamera *arg0) {
     arg0->motion.pos.z += D_8009C064->unk3C;
     arg0->time = 0;
     arg0->step = 0;
-}
-
-static __inline__ u32 scaleRandom(u32 value, u32 count) {
-    return (value * count) >> 16;
 }
 
 static __inline__ s32 getDistance(DashCamera *a, Obj7F4 *b) {

@@ -3274,5 +3274,8 @@ typedef struct {
 } SpriteShape;
 s32 func_80050448(SpriteShape *shape);
 extern const char D_80017220[];
+extern u8 D_8009BAAC[];
+extern const u8 D_80011D44[];
+extern u8 D_8009C0F0[];
 
 #endif /* MAIN_H */
