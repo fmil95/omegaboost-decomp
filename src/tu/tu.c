@@ -1848,7 +1848,7 @@ void func_801267B0(TuObj_80127578 *arg0) {
             if (D_800A7A18 == 0) {
                 clearSlot(0);
                 clearSlot(1);
-                D_800A7A10 = 1;
+                D_800A7A10.unk0 = 1;
             }
             if (func_80127490() != 0) {
                 D_8009C064->unk230 = 1;
@@ -1915,7 +1915,7 @@ void func_80126B0C(TuObj_80127578 *obj) {
             if (((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x60) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x60)) || (obj->unk10 >= 0x10 && (((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x800) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x800))) {
                 obj->unkC = 1;
                 obj->unk8 = 0;
-                D_800A7A10 = 0;
+                D_800A7A10.unk0 = 0;
                 if (func_80127490() != 0) {
                     D_8009C064->unk230 = 0;
                     D_8009C064->unk220 = 0;
@@ -1928,7 +1928,7 @@ void func_80126B0C(TuObj_80127578 *obj) {
                 obj->unkC = 0;
                 obj->unk8 = 0;
                 playSoundB(1, 1);
-                D_800A7A10 = 0;
+                D_800A7A10.unk0 = 0;
             }
         } else {
             obj->unk10 = 0;

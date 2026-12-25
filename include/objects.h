@@ -721,17 +721,35 @@ typedef struct {
     /* 0x8C */ s32 unk8C; /* heading, as angles around x and y */
     /* 0x90 */ s32 unk90;
     /* 0x94 */ s32 unk94;
-    /* 0x98 */ u8 pad98[0x6C];
+    /* 0x98 */ u8 pad98[0x48];
+    /* 0xE0 */ s32 unkE0;
+    /* 0xE4 */ s32 unkE4;
+    /* 0xE8 */ s32 unkE8;
+    /* 0xEC */ s32 unkEC;
+    /* 0xF0 */ s32 unkF0;
+    /* 0xF4 */ s32 unkF4;
+    /* 0xF8 */ s32 unkF8;
+    /* 0xFC */ s32 unkFC;
+    /* 0x100 */ s32 unk100;
     /* 0x104 */ s32 unk104; /* push that a hit gives to the view */
     /* 0x108 */ s32 unk108;
-    /* 0x10C */ u8 pad10C[0x30];
+    /* 0x10C */ u8 pad10C[0x28];
+    /* 0x134 */ s32 unk134;
+    /* 0x138 */ s32 unk138;
     /* 0x13C */ s32 unk13C;
     /* 0x140 */ s32 unk140; /* time left of a boost */
-    /* 0x144 */ u8 pad144[0x14];
+    /* 0x144 */ s32 unk144;
+    /* 0x148 */ s32 unk148;
+    /* 0x14C */ s32 unk14C;
+    /* 0x150 */ s32 unk150;
+    /* 0x154 */ u8 pad154[0x4];
     /* 0x158 */ s32 unk158;
     /* 0x15C */ u8 pad15C[0xC];
     /* 0x168 */ s32 unk168;
-    /* 0x16C */ u8 pad16C[0x20];
+    /* 0x16C */ u8 pad16C[0x14];
+    /* 0x180 */ s32 unk180;
+    /* 0x184 */ s32 unk184;
+    /* 0x188 */ u8 pad188[0x4];
     /* 0x18C */ s32 unk18C;
     /* 0x190 */ u8 pad190[0x10];
     /* 0x1A0 */ s32 unk1A0;

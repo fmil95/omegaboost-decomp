@@ -647,7 +647,47 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80032D50);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800334D8);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80033C60);
+void func_80033C60(Obj7F4 *arg0) {
+    if (arg0->unk138 == 0) {
+        if (D_8009C064->unk7F0 == 0) {
+            playSoundAtB(&D_8009C064->unk34, 1, 0);
+        } else {
+            playSoundAtB(&D_8009C064->unk34, 6, 0);
+        }
+    }
+    arg0->unk13C = 0;
+    if (arg0->unk140 > 0) {
+        arg0->unk140 = 0;
+        arg0->unk134 = 0;
+        arg0->unk150 = 0;
+        arg0->unk144 = 0;
+        arg0->unk148 = 0;
+        arg0->unk14C = 0;
+        D_8009C064->unk230 = 0;
+        D_8009C064->unk220 = 0;
+        D_8009C064->unk224 = 0;
+        D_8009C064->unk228 = 0;
+    }
+    func_8005E150(D_8009C064, (Vec3 *) ((u8 *) D_8009C064 + 0x54C), D_8009BB68, 6);
+    func_8005E150(D_8009C064, (Vec3 *) ((u8 *) D_8009C064 + 0x594), D_8009BB68, 6);
+    func_8005E150(D_8009C064, (Vec3 *) ((u8 *) D_8009C064 + 0x5DC), D_8009BB68, 6);
+    func_8005E150(D_8009C064, (Vec3 *) ((u8 *) D_8009C064 + 0x624), D_8009BB68, 6);
+    arg0->unk134 = 0;
+    func_80038F68();
+    D_8009C030->unk8 = 0;
+    D_8009C030->unk30 = 0;
+    arg0->unkE0 = 0;
+    arg0->unkE4 = 0;
+    arg0->unkE8 = 0;
+    arg0->unkEC = 0;
+    arg0->unkF0 = 0;
+    arg0->unkF4 = 0;
+    arg0->unkF8 = 0;
+    arg0->unkFC = 0;
+    arg0->unk100 = 0;
+    arg0->unk180 = 0;
+    arg0->unk184 = 0;
+}
 
 static __inline__ void updateTrigger(Controls *controls, s32 held) {
     controls->trigger.last = controls->trigger.held;
@@ -1710,11 +1750,21 @@ void func_80040BC8(Pulled *arg0, s32 pull, s32 friction) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80040D44);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80040F0C);
+void func_80040F0C(CockpitPart *arg0) {
+    pushTranslate(&arg0[1].unk10);
+    rotateMatrix(&arg0[1].unk4);
+    func_8006ACD4(arg0->unk0, 1);
+    popMatrix();
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800410C8);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800412B8);
+void func_800412B8(CockpitPart *arg0) {
+    pushTranslate(&arg0[1].unk10);
+    rotateMatrix(&arg0[1].unk4);
+    func_8006ACD4(arg0->unk0, 1);
+    popMatrix();
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80041474);
 
@@ -1911,7 +1961,41 @@ void func_80045D30(void) {
     D_8009C064->unk328 += 0x17B425ED;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80045D80);
+void func_80045D80(Obj7F4 *arg0) {
+    EndCamera *camera = func_8007A198(arg0, sizeof(EndCamera), func_80045ECC, func_800460DC, 0);
+
+    camera->accel.x = 0;
+    camera->accel.y = 0;
+    camera->accel.z = 0;
+    camera->speed.x = 0;
+    camera->speed.y = 0;
+    camera->speed.z = 0;
+    camera->angle.x = 0;
+    camera->angle.y = 0;
+    camera->angle.z = 0;
+    camera->angle.y = 0xB1C71C72;
+    func_8007897C(&camera->pos, -0x2000, camera->angle.x, camera->angle.y);
+    camera->pos.x += D_8009C064->unk34;
+    camera->pos.y += D_8009C064->unk38;
+    camera->pos.z += D_8009C064->unk3C;
+    camera->unk30 = 0;
+    camera->unk34 = 0;
+    camera->unk38 = -0x800;
+    camera->unk3C = 0;
+    camera->timer = 0x12C;
+    camera->unk44 = D_800A7E90.unk0;
+    if (D_8009C034 != NULL) {
+        D_8009C034->unk68 = 1;
+    }
+    if (D_800A7E90.unk4 == 0) {
+        D_800A7E90.unkC[1] = 0;
+        D_800A7E90.unk8 = 0;
+        D_800A7A10.unk8 = 1;
+    }
+    func_80076CD4();
+    func_800769C0(D_800136B8, 0, 0x901, 0);
+    func_8003D158();
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80045ECC);
 
@@ -4317,7 +4401,37 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80075E24);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80076324);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80076558);
+void func_80076558(void) {
+    if (D_80098A00[D_8010A188.index] == NULL) {
+        D_8010A188.state = 0;
+        D_8010A188.step = 5;
+        return;
+    }
+    switch (D_8010A188.state) {
+    case 0:
+        DsReadFile(D_80098A00[D_8010A188.index], (u_long *) D_8010A188.end, 0);
+        printf(D_8001812C, D_80098A00[D_8010A188.index]);
+        D_8010A188.name = D_80098A00[D_8010A188.index];
+        D_8010A188.state++;
+        D_8010A188.time = 0;
+        break;
+    case 1: {
+        s32 left = DsReadSync(D_8010A188.result);
+
+        if (left == 0) {
+            D_8010A188.state++;
+        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+            D_8010A188.state = 0;
+        }
+        break;
+    }
+    case 2:
+        D_8010A188.step = 5;
+        D_8010A188.state = 0;
+        printf(D_80018140, D_80098A00[D_8010A188.index]);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800766A8);
 

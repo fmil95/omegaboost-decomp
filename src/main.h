@@ -191,7 +191,12 @@ typedef struct {
 
 /* the state behind the pause menu and the briefing */
 typedef struct {
-    /* 0x000 */ u8 unk0[0x154];
+    /* 0x000 */ u8 unk0[0x140];
+    /* 0x140 */ s32 titleState;
+    /* 0x144 */ s32 titleTimer;
+    /* 0x148 */ s32 unk148;
+    /* 0x14C */ s32 titleOffset; /* slides in, and out again */
+    /* 0x150 */ s32 unk150;
     /* 0x154 */ u8 unk154[0x1F0];
     /* 0x344 */ s32 state;
 } Obj_8009C148;
@@ -1508,8 +1513,8 @@ void func_8002FD8C(void);
 void func_80057D64(ScreenFade *arg0);
 void func_80057E38(ScreenFade *arg0);
 void func_80040D44();
-void func_80040F0C();
-void func_800412B8();
+void func_80040F0C(CockpitPart *arg0);
+void func_800412B8(CockpitPart *arg0);
 void func_800410C8();
 void func_80045078(CockpitPart *arg0);
 void func_80055BBC();
@@ -1678,5 +1683,24 @@ typedef struct {
 } ShotGroups;
 
 void func_80038230();
+
+/* the camera of the scene where the player goes down */
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ Vec3 accel;
+    /* 0x18 */ Vec3 speed;
+    /* 0x24 */ Vec3 angle;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 timer;
+    /* 0x44 */ s32 unk44;
+} EndCamera; /* size 0x48 */
+extern char D_800136B8[];
+void func_80045ECC();
+void func_800460DC();
+extern char *D_80098A00[];
+extern s32 D_8009BB68[];
 
 #endif /* MAIN_H */

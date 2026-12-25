@@ -55,7 +55,12 @@ extern u8 D_8009C593;
 extern u8 D_8009C5A3;
 extern Obj20_2 D_8009C5B0;
 extern s32 D_8009C5CC;
-extern s32 D_800A7A10;
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8; /* set when the replay may not go on; the overlays know it as D_800A7A18 */
+} ReplayFlags;
+extern ReplayFlags D_800A7A10;
 extern s32 D_800A7A18;
 extern StageSelection D_800A7C30;
 extern s32 D_800A7C34;
