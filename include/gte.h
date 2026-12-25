@@ -24,6 +24,7 @@
 #define gte_rtpt() GTE_CMD(0x4A280030) /* perspective transform V0-V2 */
 #define gte_rtpt_b() GTE_CMD_B(0x4A280030)
 #define gte_rtv0() GTE_CMD(0x4A486012) /* rotation matrix * V0 */
+#define gte_rtv0_b() GTE_CMD_B(0x4A486012)
 #define gte_rtv0tr() GTE_CMD(0x4A480012) /* rotation matrix * V0 + translation */
 #define gte_lwIR1(r0) __asm__ volatile("lwc2 $9, 0(%0)" : : "r"(r0)) /* loads one component of the IR vector */
 #define gte_lwIR2(r0) __asm__ volatile("lwc2 $10, 0(%0)" : : "r"(r0))

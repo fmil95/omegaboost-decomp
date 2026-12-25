@@ -2144,7 +2144,90 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80036054);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80036350);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80036724);
+static __inline__ void setLine(ScoreLine *line, s32 state) {
+    line->state = state;
+    line->timer = 0;
+}
+
+static __inline__ void setLines(ScoreScreen *screen, s32 state) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        setLine(&screen->lines[i], state);
+    }
+}
+
+void func_80036724(ScoreScreen *arg0) {
+    s32 i;
+
+    switch (arg0->state) {
+    case 0:
+        arg0->state = 1;
+        arg0->timer = 0x3C;
+        arg0->x = 0xE0;
+    case 1:
+        if (--arg0->timer < 0) {
+            arg0->state++;
+        }
+        break;
+    case 2:
+        arg0->x -= 4;
+        if (arg0->x < 0xD) {
+            arg0->x = 0xC;
+            arg0->timer = 0x3C;
+            arg0->state++;
+            for (i = 0; i < 10; i++) {
+                setLine(&arg0->lines[i], 1);
+            }
+        }
+        break;
+    case 3:
+        if (--arg0->timer < 0) {
+            arg0->timer = 0x258;
+            arg0->state++;
+            for (i = 0; i < 10; i++) {
+                setLine(&arg0->lines[i], 2);
+            }
+        }
+        break;
+    case 4:
+        if (--arg0->timer < 0) {
+            if (arg0->unk218 == 0) {
+                arg0->leaving = 1;
+            }
+        }
+        break;
+    case 100:
+        arg0->x -= 8;
+        if (--arg0->timer < 0) {
+            if (arg0->unk218 == 0) {
+                func_80057378(7);
+            }
+            TASK(arg0)->update = 0;
+            return;
+        }
+        break;
+    }
+    if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x8F0) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x8F0)) {
+        if (arg0->state < 4) {
+            arg0->x = 0xC;
+            arg0->state = 4;
+            arg0->timer = 0x258;
+            for (i = 0; i < 10; i++) {
+                setLine(&arg0->lines[i], 2);
+            }
+        } else {
+            arg0->leaving = 1;
+        }
+    }
+    if (arg0->leaving != 0 && arg0->state != 100) {
+        arg0->state = 100;
+        arg0->timer = 0x1E;
+        for (i = 0; i < 10; i++) {
+                setLine(&arg0->lines[i], 3);
+            }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800369FC);
 
@@ -4586,7 +4669,54 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80050244);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80050448);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80050918);
+#define SCREEN_XY ((s32 *) 0x1F800014)
+
+#define SCREEN_COLOR (*(s32 *) 0x1F80001C)
+
+#define copyWords4(to, from, i) \
+    a = (from)[i]; \
+    b = (from)[i + 1]; \
+    c = (from)[i + 2]; \
+    d = (from)[i + 3]; \
+    (to)[i] = a; \
+    (to)[i + 1] = b; \
+    (to)[i + 2] = c; \
+    (to)[i + 3] = d
+
+void func_80050918(Obj_80050918 *arg0) {
+    LinePacket *line;
+    u8 *ot;
+
+    arg0->fade += arg0->fadeSpeed;
+    if (arg0->fade >= 0x1000) {
+        TASK(arg0)->update = 0;
+        return;
+    }
+    if (arg0->moved != 0) {
+        if (func_80050448(arg0) == 0) {
+            TASK(arg0)->update = 0;
+            return;
+        }
+        arg0->moved = 0;
+    }
+    line = (LinePacket *) D_8009C08C;
+    gte_ldrgb(&arg0->color);
+    gte_lddpm(&arg0->fade);
+    gte_dpcs();
+    line->tpage = 0xE1000220;
+    line->end = 0x55555555;
+    gte_strgb(&line->color);
+    {
+        s32 a, b, c, d;
+
+        copyWords4(line->points.points, arg0->points.points, 0);
+        copyWords4(line->points.points, arg0->points.points, 4);
+    }
+    *(s32 *) &line->last = *(s32 *) &arg0->last;
+    ot = D_8009C058 + (arg0->depth * 4 + 0x90);
+    addPrimFast(ot, line, 12);
+    D_8009C08C = (u8 *) (line + 1);
+}
 
 void func_80050A4C(void) {
 }
@@ -7152,7 +7282,43 @@ void func_8006557C(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80065708);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80065954);
+#define PLAYER ((PlayerX *) D_8009C064)
+
+#define gte_stmac3(p) __asm__ volatile("swc2 $27, 0(%0)" : : "r"(p))
+
+#define gte_CR(v, reg) __asm__ volatile("ctc2 %0, $" #reg : : "r"(v))
+
+#define PACK(lo, hi, shift) ((((hi) >> (shift)) << 16) | (((lo) >> (shift)) & 0xFFFF))
+
+static __inline__ void setMatrixNear(MATRIX *matrix) {
+    s32 shift;
+
+    gte_ldlzc(matrix->t[2]);
+    shift = getFarShift(readZeros());
+    gte_CR(PACK(matrix->m[0][0], matrix->m[0][1], shift), 0);
+    gte_CR(PACK(matrix->m[0][2], matrix->m[1][0], shift), 1);
+    gte_CR(PACK(matrix->m[1][1], matrix->m[1][2], shift), 2);
+    gte_CR(PACK(matrix->m[2][0], matrix->m[2][1], shift), 3);
+    gte_CR(matrix->m[2][2] >> shift, 4);
+    gte_CR(matrix->t[0] >> shift, 5);
+    gte_CR(matrix->t[1] >> shift, 6);
+    gte_CR(matrix->t[2] >> shift, 7);
+}
+
+void func_80065954(LockPoint *out, SVec4 *in, s32 count, Matrix *matrix) {
+    s32 i;
+
+    setMatrixNear((MATRIX *) &PLAYER->mtx98);
+    func_80077E68(matrix);
+    gte_ldv0(&in[0]);
+    gte_rtv0();
+    for (i = 1; i < count; i++) {
+        gte_stmac3(&out[i - 1].depth);
+        gte_ldv0(&in[i]);
+        gte_rtv0();
+    }
+    gte_stmac3(&out[i - 1].depth);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80065B0C);
 
@@ -9303,7 +9469,134 @@ s32 func_800772F4(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80077528);
+static __inline__ void saveLast(u8 *last, u8 *now) {
+    last[0] = now[0];
+    last[1] = now[1];
+    last[2] = now[2];
+    last[3] = now[3];
+    last[4] = now[4];
+    last[5] = now[5];
+    last[6] = now[6];
+    last[7] = now[7];
+}
+
+#define HEAD (((RecordHead *) last)[-1])
+
+static __inline__ void endRecord(u8 *last, u8 *p) {
+    s32 i;
+
+    if (D_800A7980.unk20 != 0) {
+        p = func_80077908(p);
+    }
+    HEAD.active = 0;
+    for (i = 0; i < 4; i++) {
+        *p++ = 0xFF;
+    }
+    D_800A7980.pos = p - D_800A7980.data;
+}
+
+s32 func_80077528(void) {
+    u8 mask = 0;
+    u8 *last = D_800A7980.last;
+    u8 *p = HEAD.data + HEAD.pos;
+
+    if (HEAD.active == 0) {
+        return 0;
+    }
+    if (HEAD.pos >= HEAD.size) {
+        endRecord(last, p);
+        return 0;
+    }
+    ((RecordState *) last)->frames++;
+    if (HEAD.pos == 0) {
+        switch (D_8010A048.active[1] >> 4) {
+        case 2:
+        case 5:
+        case 7:
+            mask = 0xFF;
+            break;
+        case 4:
+            mask = 0xF;
+            break;
+        }
+        saveLast(D_800A7980.last, D_8010A048.active);
+    } else {
+        if (D_8010A048.active[0] != last[0]) {
+            mask |= 0x1;
+            last[0] = D_8010A048.active[0];
+        }
+        if (D_8010A048.active[1] != last[1]) {
+            mask |= 0x2;
+            last[1] = D_8010A048.active[1];
+        }
+        if (D_8010A048.active[2] != last[2]) {
+            mask |= 0x4;
+            last[2] = D_8010A048.active[2];
+        }
+        if (D_8010A048.active[3] != last[3]) {
+            mask |= 0x8;
+            last[3] = D_8010A048.active[3];
+        }
+        if (D_8010A048.active[4] != last[4]) {
+            mask |= 0x10;
+            last[4] = D_8010A048.active[4];
+        }
+        if (D_8010A048.active[5] != last[5]) {
+            mask |= 0x20;
+            last[5] = D_8010A048.active[5];
+        }
+        if (D_8010A048.active[6] != last[6]) {
+            mask |= 0x40;
+            last[6] = D_8010A048.active[6];
+        }
+        if (D_8010A048.active[7] != last[7]) {
+            mask |= 0x80;
+            last[7] = D_8010A048.active[7];
+        }
+    }
+    if (mask != 0) {
+        if (D_800A7980.unk20 != 0) {
+            p = func_80077908(p);
+        }
+        *p++ = mask;
+        if (mask & 0x1) {
+            *p++ = D_8010A048.active[0];
+        }
+        if (mask & 0x2) {
+            *p++ = D_8010A048.active[1];
+        }
+        if (mask & 0x4) {
+            *p++ = D_8010A048.active[2];
+        }
+        if (mask & 0x8) {
+            *p++ = D_8010A048.active[3];
+        }
+        if (mask & 0x10) {
+            *p++ = D_8010A048.active[4];
+        }
+        if (mask & 0x20) {
+            *p++ = D_8010A048.active[5];
+        }
+        if (mask & 0x40) {
+            *p++ = D_8010A048.active[6];
+        }
+        if (mask & 0x80) {
+            *p++ = D_8010A048.active[7];
+        }
+        D_800A7980.pos = p - D_800A7980.data;
+    } else if (D_800A7980.unk20 <= 0x1EFFFFFF) {
+        D_800A7980.unk20++;
+    } else {
+        s32 count = D_800A7980.unk20;
+
+        *p++ = mask;
+        *p++ = ((u32) count >> 24) | 0xE0;
+        *p++ = count >> 16;
+        *p++ = count >> 8;
+        *p++ = count;
+    }
+    return 1;
+}
 
 /* writes how many frames the buttons stayed as they are, in as few bytes as it takes */
 u8 *func_80077908(u8 *arg0) {
@@ -9405,8 +9698,6 @@ void func_80077B04(Placed *arg0, Vec3 *angle, s32 factor) {
     func_80079270(&arg0->angle, old, &oldUp);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80077CE0);
-
 #define gte_ldvxy0r(xy) __asm__ volatile("mtc2 %0, $0" : : "r"(xy))
 
 #define gte_ldvz0r(z) __asm__ volatile("mtc2 %0, $1" : : "r"(z))
@@ -9432,15 +9723,60 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80077CE0);
 /* R11 and R12, R13 and R21, R22 and R23, R31 and R32, R33 */
 #define gte_ldrot(r0, reg) __asm__ volatile("ctc2 %0, $" #reg : : "r"(r0))
 
+#define WORK_COLUMNS ((Columns *) 0x1F800378)
+
+/* one component of a column */
+#define WORK_CELL(i, j) (*(s32 *) (0x1F800378 + (i) * 12 + (j) * 4))
+
+static __inline__ s32 packPair(s16 low, s16 high) {
+    return (high << 16) | (u16) low;
+}
+
+void func_80077CE0(MATRIX *m, MATRIX *by) {
+    s32 z;
+    s32 xy;
+
+    gte_SetRotMatrix(m);
+    z = by->m[2][0];
+    xy = packPair(by->m[0][0], by->m[1][0]);
+    gte_ldvxy0r(xy);
+    gte_ldvz0r(z);
+    gte_rtv0();
+    z = by->m[2][1];
+    xy = packPair(by->m[0][1], by->m[1][1]);
+    gte_stir1(&WORK_CELL(0, 0));
+    gte_stir2(&WORK_CELL(0, 1));
+    gte_stir3(&WORK_CELL(0, 2));
+    gte_ldvxy0r(xy);
+    gte_ldvz0r(z);
+    gte_rtv0();
+    z = by->m[2][2];
+    xy = packPair(by->m[0][2], by->m[1][2]);
+    gte_stir1(&WORK_CELL(1, 0));
+    gte_stir2(&WORK_CELL(1, 1));
+    gte_stir3(&WORK_CELL(1, 2));
+    gte_ldvxy0r(xy);
+    gte_ldvz0r(z);
+    z = (WORK_CELL(1, 0) << 16) | (u16) WORK_CELL(0, 0);
+    gte_nop();
+    gte_rtv0_b();
+    ((Matrix *) m)->m[0] = z;
+    ((Matrix *) m)->m[3] = (WORK_CELL(1, 2) << 16) | (u16) WORK_CELL(0, 2);
+    gte_stir1(&WORK_CELL(2, 0));
+    gte_stir2(&WORK_CELL(2, 1));
+    gte_stir3(&WORK_CELL(2, 2));
+    z = (WORK_CELL(0, 1) << 16) | (u16) WORK_CELL(2, 0);
+    ((Matrix *) m)->m[1] = z;
+    xy = (WORK_CELL(2, 1) << 16) | (u16) WORK_CELL(1, 1);
+    ((Matrix *) m)->m[2] = xy;
+    ((Matrix *) m)->m[4] = WORK_CELL(2, 2);
+}
+
 #define TURN_COLUMNS ((Columns *) 0x1F800020)
 
 #define TURN_CELL(i, j) (*(s32 *) (0x1F800020 + (i) * 12 + (j) * 4))
 
 #define TURN_MATRIX(i) (*(s32 *) (0x1F800000 + (i) * 4))
-
-static __inline__ s32 packPair(s16 low, s16 high) {
-    return (high << 16) | (u16) low;
-}
 
 /* turns the rotation that the GTE has */
 void func_80077E68(MATRIX *by) {

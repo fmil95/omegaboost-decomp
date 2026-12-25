@@ -1474,7 +1474,7 @@ s32 func_8007BFD8(void *arg0, s32 size, void *src, s32 mode);
 void func_8004EE5C(Obj_8004EE5C *arg0);
 void func_8002621C(Obj_8004EE5C *arg0);
 void func_80055F68(void);
-void func_80077528(void);
+s32 func_80077528(void);
 void func_800771FC(void);
 void func_80047784(Obj_80047714 *arg0);
 void func_80047214(void *arg0);
@@ -1986,7 +1986,6 @@ extern UnlockRule D_80097EF4[11];
 void func_8005C2F0();
 void func_8005D080();
 void func_8005C9AC();
-void func_80050918();
 s32 func_8007A9B0(s32, s32);
 void func_80031818(Controls *arg0);
 extern const Vec3 D_80012650;
@@ -2343,5 +2342,68 @@ typedef struct AimNode {
     /* 0xC */ ListNode *next;
 } AimNode;
 void func_80040A90(Obj_80040A90 *arg0, s32 arg1, s32 pull, s32 friction);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x24];
+    /* 0x24 */ s32 state;
+    /* 0x28 */ s32 timer;
+    /* 0x2C */ u8 pad2C[0x8];
+} ScoreLine; /* size 0x34 */
+/* the screen with the best scores */
+typedef struct {
+    /* 0x000 */ s32 x;
+    /* 0x004 */ ScoreLine lines[10];
+    /* 0x20C */ s32 leaving;
+    /* 0x210 */ s32 state;
+    /* 0x214 */ s32 timer;
+    /* 0x218 */ s32 unk218;
+} ScoreScreen;
+void func_80036724(ScoreScreen *arg0);
+typedef struct {
+    s32 active;
+    s32 size;
+    s32 pos;
+    u8 *data;
+} RecordHead;
+/* the part of the recorder after its header */
+typedef struct {
+    u8 last[8];
+    s32 frames;
+    s32 unkC;
+    s32 held;
+} RecordState;
+/* a line strip with a drawing mode command in front */
+typedef struct {
+    s32 points[8];
+} LinePoints;
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 tpage;
+    /* 0x08 */ s32 color;
+    /* 0x0C */ LinePoints points;
+    /* 0x2C */ TextPos last;
+    /* 0x30 */ s32 end;
+} LinePacket; /* size 0x34 */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x54];
+    /* 0x54 */ LinePoints points;
+    /* 0x74 */ TextPos last;
+    /* 0x78 */ s32 depth;
+    /* 0x7C */ s32 color;
+    /* 0x80 */ s32 fade;
+    /* 0x84 */ s32 fadeSpeed;
+    /* 0x88 */ s32 moved;
+} Obj_80050918;
+s32 func_80050448(void *arg0);
+void func_80050918(Obj_80050918 *arg0);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ s32 depth;
+    /* 0x1C */ u8 pad1C[0x24];
+} LockPoint; /* size 0x40 */
+typedef struct {
+    u8 pad0[0x98];
+    Matrix mtx98;
+} PlayerX;
+void func_80065954(LockPoint *out, SVec4 *in, s32 count, Matrix *matrix);
 
 #endif /* MAIN_H */
