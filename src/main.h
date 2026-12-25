@@ -2970,5 +2970,9 @@ typedef struct {
 } BarWork;
 void func_80061598(ShotGauge *arg0);
 void func_80026184(PathCamera *arg0);
+extern char D_8009BF78[];
+extern char D_8009BF7C[];
+extern char D_8009BF80[];
+extern char *D_80097F20[];
 
 #endif /* MAIN_H */

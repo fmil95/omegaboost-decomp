@@ -15207,7 +15207,22 @@ s32 func_8007512C(void) {
     return 0x29;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800758D8);
+/* lists the stages, with a mark at the one that is selected */
+void func_800758D8(void) {
+    s32 i;
+
+    for (i = 0; i < 0x28; i++) {
+        func_8003D194(i / 23 * 0x70 + 0x18, i % 23 * 8 + 0x18);
+        if (i == D_8010A178.cursor) {
+            func_8003CAE0(D_8009BF78);
+        } else {
+            func_8003CAE0(D_8009BF7C);
+        }
+        func_8003CAE0(D_8009BF80, D_80097F20[i]);
+    }
+    func_80037178(0, 0xE0, 0xD0, 0);
+    func_80074B90(0x60280000);
+}
 
 void func_800759C0(void) {
     D_8010A178.cursor = 0;
