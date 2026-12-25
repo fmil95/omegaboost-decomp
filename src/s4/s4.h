@@ -807,13 +807,9 @@ typedef struct {
     /* 0x0E0 */ s32 unkE0;
     /* 0x0E4 */ Vec3 target;
     /* 0x0F0 */ S4Link links[10];
-    /* 0x780 */ s16 sound;
-    /* 0x782 */ s16 unk782;
-    /* 0x784 */ s32 unk784;
-    /* 0x788 */ s32 unk788;
+    /* 0x780 */ S4Voice voice;
 } S4Worm;
 void func_8012A344(void *arg0);
-void func_8012A714();
 extern S4Worm *D_8013BE2C;
 void func_801257BC(S4Drone *obj);
 extern u8 D_80120A04[];
@@ -994,5 +990,13 @@ extern Vec3 D_80122938;
 extern Vec3 D_80122944;
 void func_80079E34();
 void func_80128DA0(S4Pod *obj);
+void func_8012A714(S4Worm *obj);
+/* the scratchpad keeps the address of the sine table */
+typedef struct {
+    s16 *sine;
+} S4SineTable;
+
+extern Vec3 D_80120D2C[];
+void func_8008BA70();
 
 #endif /* S4_H */
