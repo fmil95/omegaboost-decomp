@@ -16515,7 +16515,35 @@ void func_800785F0(Vec3 *result, Vec3 *in, Vec3 *angle) {
     rotateWork(result, in);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007897C);
+static __inline__ s32 getLengthShift(s32 length) {
+    gte_ldlzc(length);
+    return getFarShift(readZeros());
+}
+
+void func_8007897C(Vec3 *out, s32 length, u32 rx, u32 ry) {
+    s32 x[2], y[2];
+    s32 shift = getLengthShift(length);
+    s32 v;
+
+    length >>= shift;
+    getSinCos(x, rx);
+    gte_mult(length, x[1]);
+    getSinCos(y, ry);
+    gte_ldVXY0((x[0] << 0x10) | (y[0] & 0xFFFF));
+    gte_ldVZ0(y[1]);
+    length = -length;
+    gte_ldcontrol(0, 3);
+    gte_ldcontrol(0, 1);
+    gte_mflo(v);
+    v >>= 12;
+    gte_ldcontrol(v & 0xFFFF, 0);
+    gte_ldcontrol(v & 0xFFFF, 4);
+    gte_ldcontrol(length & 0xFFFF, 2);
+    gte_rtv0();
+    out->x = readMac1() << shift;
+    out->y = readMac2() << shift;
+    out->z = readMac3() << shift;
+}
 
 static __inline__ void rotateRel(void) {
     s32 shift;
@@ -16896,7 +16924,27 @@ void func_80079F98(void *arg0, void *in, void *angle) {
     gte_stsv(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007A030);
+/* the 16-bit vector of a length in a direction */
+void func_8007A030(SVec4 *out, s16 length, s32 rx, s32 ry) {
+    s32 x[2], y[2];
+    s32 v;
+
+    getSinCos(x, rx);
+    gte_mult(length, x[1]);
+    getSinCos(y, ry);
+    gte_ldVXY0((x[0] << 0x10) | (y[0] & 0xFFFF));
+    gte_ldVZ0(y[1]);
+    length = -length;
+    gte_ldcontrol(0, 3);
+    gte_ldcontrol(0, 1);
+    gte_ldcontrol(length & 0xFFFF, 2);
+    gte_mflo(v);
+    v >>= 12;
+    gte_ldcontrol(v & 0xFFFF, 0);
+    gte_ldcontrol(v & 0xFFFF, 4);
+    gte_rtv0();
+    gte_stsv(out);
+}
 
 void *func_8007A104(void *arg0, s32 size, void (*update)(), void (*draw)(), void (*onDestroy)()) {
     Task *task = func_8007A53C(size + sizeof(Task));
