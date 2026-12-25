@@ -30,7 +30,9 @@ typedef struct {
     /* 0x18A */ u16 keyOnHigh;
     /* 0x18C */ u16 keyOffLow;
     /* 0x18E */ u16 keyOffHigh;
-    /* 0x190 */ u8 pad190[8];
+    /* 0x190 */ u8 pad190[4];
+    /* 0x194 */ u16 noiseOnLow;
+    /* 0x196 */ u16 noiseOnHigh;
     /* 0x198 */ u16 reverbOnLow;
     /* 0x19A */ u16 reverbOnHigh;
     /* 0x19C */ u8 pad19C[6];
@@ -180,7 +182,8 @@ typedef struct {
     /* 0x11A */ u8 unk11A;
     /* 0x11B */ u8 unk11B;
     /* 0x11C */ u8 unk11C;
-    /* 0x11D */ u8 pad11D[3];
+    /* 0x11D */ u8 pad11D;
+    /* 0x11E */ u16 unk11E;
 } Song; /* size 0x120 */
 
 /* the same with the fades of the tracks as one array, to clear them */
@@ -191,14 +194,18 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 pad1[2];
+    /* 0x01 */ u8 song; /* the one that is being played now */
+    /* 0x02 */ u8 pad2;
     /* 0x03 */ u8 unk3;
-    /* 0x04 */ u8 pad4[4];
+    /* 0x04 */ u8 unk4;
+    /* 0x05 */ u8 pad5[3];
     /* 0x08 */ SoundBankHeader *bank;
     /* 0x0C */ u8 unkC;
     /* 0x0D */ u8 padD;
     /* 0x0E */ u8 unkE;
-    /* 0x0F */ u8 padF[5];
+    /* 0x0F */ u8 padF;
+    /* 0x10 */ u16 unk10;
+    /* 0x12 */ u16 unk12;
     /* 0x14 */ u16 unk14;
     /* 0x16 */ u16 unk16;
     /* 0x18 */ s32 event;
@@ -218,7 +225,10 @@ typedef struct {
     /* 0x32 */ u16 mono;
     /* 0x34 */ u8 unk34;
     /* 0x35 */ u8 queued;
-    /* 0x36 */ u8 pad36[8];
+    /* 0x36 */ u16 unk36;
+    /* 0x38 */ u16 unk38;
+    /* 0x3A */ u16 unk3A;
+    /* 0x3C */ u16 unk3C;
     /* 0x3E */ u16 unk3E;
 } SoundDriver;
 
@@ -251,7 +261,9 @@ typedef struct {
     /* 0x16 */ u16 unk16;
     /* 0x18 */ u16 unk18;
     /* 0x1A */ u16 active;
-    /* 0x1C */ u8 pad1C[6];
+    /* 0x1C */ u8 pad1C[2];
+    /* 0x1E */ u16 priority;
+    /* 0x20 */ u16 unk20;
     /* 0x22 */ u16 bank;
     /* 0x24 */ u16 unk24;
     /* 0x26 */ u16 unk26;
@@ -312,7 +324,9 @@ typedef struct {
 typedef struct {
     /* 0x0 */ u8 low;
     /* 0x1 */ u8 high;
-    /* 0x2 */ u8 pad2[8];
+    /* 0x2 */ u8 pad2[4];
+    /* 0x6 */ u16 attack;
+    /* 0x8 */ u16 release;
     /* 0xA */ u8 unkA;
     /* 0xB */ u8 unkB;
     /* 0xC */ u8 unkC;
