@@ -473,7 +473,35 @@ void func_8002AA88(s32 arg0, void (*arg1)()) {
     SetDispMask(1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002ABF8);
+void func_8002ABF8(s32 arg0, void (*arg1)(), void *arg2) {
+    void *task;
+    s32 i;
+
+    setDisplayDelay(1);
+    SetDispMask(0);
+    func_80074484(4);
+    func_800749D8();
+    func_8007A518((void *) 0x801D7F00, 0x801F7F00);
+    task = func_8007A22C();
+    *(s16 **) 0x1F80039C = D_80018338;
+    for (i = 0; i < 3; i++) {
+        setIdentity((Matrix *) 0x1F8003A0 + i);
+    }
+    for (i = 0; i < 3; i++) {
+        setIdentity(&D_800A7C70[i]);
+    }
+    setMatrixDepth(0);
+    func_80076750(arg0, (s32) arg2);
+    if (arg1 != NULL) {
+        arg1(task);
+        SetDispMask(1);
+    }
+    func_8002A67C();
+    SetDispMask(0);
+    func_80074484(4);
+    func_800748B8();
+    SetDispMask(1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002AD70);
 
@@ -1593,11 +1621,67 @@ void func_800406D8(Obj_800406D8 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80040790);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80040914);
+static __inline__ void scaleVec(Vec3 *v, Vec3 *in, s32 factor) {
+    v->x = (in->x >> 12) * factor;
+    v->y = (in->y >> 12) * factor;
+    v->z = (in->z >> 12) * factor;
+}
+
+void func_80040914(Pulled *arg0, s32 pull, s32 friction) {
+    Vec3 force;
+
+    force.x = -arg0->pos.x;
+    force.y = -arg0->pos.y;
+    force.z = -arg0->pos.z;
+    scaleVec(&force, &force, pull);
+    arg0->accel.x += force.x;
+    arg0->accel.y += force.y;
+    arg0->accel.z += force.z;
+    arg0->speed.x += arg0->accel.x;
+    arg0->speed.y += arg0->accel.y;
+    arg0->speed.z += arg0->accel.z;
+    force.x = (arg0->speed.x >> 12) * friction;
+    force.y = (arg0->speed.y >> 12) * friction;
+    force.z = (arg0->speed.z >> 12) * friction;
+    arg0->speed.x -= force.x;
+    arg0->speed.y -= force.y;
+    arg0->speed.z -= force.z;
+    arg0->pos.x += arg0->speed.x;
+    arg0->pos.y += arg0->speed.y;
+    arg0->pos.z += arg0->speed.z;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80040A90);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80040BC8);
+void func_80040BC8(Pulled *arg0, s32 pull, s32 friction) {
+    Vec3 force;
+
+    force.x = -arg0->pos.x;
+    force.y = -arg0->pos.y;
+    force.z = -arg0->pos.z;
+    scaleVec(&force, &force, pull);
+    arg0->accel.x += force.x;
+    arg0->accel.y += force.y;
+    arg0->accel.z += force.z;
+    arg0->speed.x += arg0->accel.x;
+    arg0->speed.y += arg0->accel.y;
+    arg0->speed.z += arg0->accel.z;
+    force.x = (arg0->speed.x >> 12) * friction;
+    force.y = (arg0->speed.y >> 12) * friction;
+    force.z = (arg0->speed.z >> 12) * friction;
+    arg0->speed.x -= force.x;
+    arg0->speed.y -= force.y;
+    arg0->speed.z -= force.z;
+    arg0->pos.x += arg0->speed.x;
+    arg0->pos.y += arg0->speed.y;
+    arg0->pos.z += arg0->speed.z;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80040D44);
 
@@ -3626,7 +3710,33 @@ void func_80073868(void *arg0, Vec3 *pos, void *arg2) {
     burst->unk154 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800739AC);
+void func_800739AC(void *arg0, Vec3 *pos, void *target, BurstConfig *config) {
+    Burst *burst = func_8007A104(arg0, sizeof(Burst), func_800743D0, func_80073DEC, 0);
+    Vec3 angle;
+    Vec3 *rotation;
+    s32 i;
+
+    func_80078A9C(&angle, target, pos);
+    i = 15;
+    rotation = &angle;
+    for (; i >= 0; i--) {
+        s32 speed = config->speed;
+        s32 *x = &burst->sparks[i].pos[0];
+        s32 *y = &burst->sparks[i].pos[1];
+        s32 *v = burst->sparks[i].speed;
+
+        *x = 0;
+        *y = 0;
+        func_8007A030((SVec4 *) v, speed, -((nextRandom() >> 16) << 14), nextRandom());
+        func_80079F98(v, v, rotation);
+    }
+    burst->pos.x = pos->x;
+    burst->pos.y = pos->y;
+    burst->pos.z = pos->z;
+    burst->unk14C = config->unk4;
+    burst->time = config->time;
+    burst->unk154 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80073B30);
 

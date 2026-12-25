@@ -1570,4 +1570,37 @@ s32 func_80057538(u16 *uv, s32 c);
 void func_8003459C();
 void func_80034970();
 
+/* a cloud of points that are thrown back to the middle when they come too close to it */
+typedef struct {
+    /* 0x0 */ s16 x;
+    /* 0x2 */ s16 y;
+    /* 0x4 */ s16 z;
+    /* 0x6 */ s16 pad6;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} CloudPoint; /* size 0x10 */
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 time;
+    /* 0x8 */ s16 shift;
+    /* 0xA */ s16 size;
+} CloudConfig;
+typedef struct {
+    /* 0x000 */ CloudPoint points[64];
+    /* 0x400 */ void *unk400;
+    /* 0x404 */ s32 unk404;
+    /* 0x408 */ s32 time;
+    /* 0x40C */ s32 shift;
+    /* 0x410 */ s32 size;
+    /* 0x414 */ s32 unk414;
+} Cloud; /* size 0x418 */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ Vec3 accel;
+    /* 0x10 */ Vec3 speed;
+    /* 0x1C */ Vec3 pos;
+} Pulled;
+void func_80050BC4(Cloud *arg0);
+void func_80050D44();
+
 #endif /* MAIN_H */
