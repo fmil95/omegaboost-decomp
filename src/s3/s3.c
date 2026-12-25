@@ -2206,13 +2206,13 @@ void func_80131530(S3Carrier *obj) {
             obj->cores[2].state = 1;
             obj->cores[2].timer = 0;
         }
-        if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->leftArm.broken == 0) {
-            obj->leftArm.state = 1;
-            obj->leftArm.timer = 0;
+        if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->arms[0].broken == 0) {
+            obj->arms[0].state = 1;
+            obj->arms[0].timer = 0;
         }
-        if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->rightArm.broken == 0) {
-            obj->rightArm.state = 1;
-            obj->rightArm.timer = 0;
+        if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->arms[1].broken == 0) {
+            obj->arms[1].state = 1;
+            obj->arms[1].timer = 0;
         }
     }
     obj->elapsed++;
@@ -2333,8 +2333,8 @@ static __inline__ void setBehind(Vec3 *spot, s32 pitch, s32 yaw) {
     func_8007897C(spot, -0x1800, pitch, yaw);
 }
 
-static __inline__ void emitSmoke(s32 smoke, Vec3 *spot, Vec3 *angle) {
-    func_800539C8(smoke, spot, D_80016FD0, angle);
+static __inline__ void emitSmoke(void *owner, Vec3 *spot, Vec3 *angle) {
+    func_800539C8(owner, spot, D_80016FD0, angle);
 }
 
 #define smokeEngine(obj, i, spot) \
@@ -2345,7 +2345,7 @@ static __inline__ void emitSmoke(s32 smoke, Vec3 *spot, Vec3 *angle) {
         spot.x += (obj)->engines[i].motion.pos.x; \
         spot.y += (obj)->engines[i].motion.pos.y; \
         spot.z += (obj)->engines[i].motion.pos.z; \
-        emitSmoke((obj)->engines[i].smoke, &spot, angle); \
+        emitSmoke((obj)->engines[i].owner, &spot, angle); \
     }
 
 void func_801327E0(S3Carrier *obj) {
@@ -2439,13 +2439,13 @@ void func_801327E0(S3Carrier *obj) {
                 obj->cores[2].state = 1;
                 obj->cores[2].timer = 0;
             }
-            if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->leftArm.broken == 0) {
-                obj->leftArm.state = 1;
-                obj->leftArm.timer = 0;
+            if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->arms[0].broken == 0) {
+                obj->arms[0].state = 1;
+                obj->arms[0].timer = 0;
             }
-            if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->rightArm.broken == 0) {
-                obj->rightArm.state = 1;
-                obj->rightArm.timer = 0;
+            if (((nextRandom() >> 0x10) & 0x3F) == 0 && obj->arms[1].broken == 0) {
+                obj->arms[1].state = 1;
+                obj->arms[1].timer = 0;
             }
         }
     }
@@ -2468,7 +2468,7 @@ static __inline__ void dropEngine(S3Engine *engine) {
     for (i = 0; i < 2; i++) {
         unlock(&engine->locks[i]);
     }
-    func_8005E70C(engine->smoke, engine, &engine->motion.pos, &engine->spin.pos, 0x78);
+    func_8005E70C(engine->owner, engine, &engine->motion.pos, &engine->spin.pos, 0x78);
 }
 
 static __inline__ void unlockArm(S3Arm *arm) {
@@ -2537,24 +2537,24 @@ void func_8013333C(S3Carrier *obj) {
             }
         }
         if (((nextRandom() >> 0x10) & 0x1F) == 0) {
-            S3Arm *arm = &obj->leftArm;
+            S3Arm *arm = &obj->arms[0];
 
-            if (!(obj->leftArm.state >= 2 && obj->leftArm.state <= 3)) {
-                obj->leftArm.broken = 1;
-                obj->leftArm.health = 0;
-                obj->leftArm.state = 2;
-                obj->leftArm.timer = 0;
+            if (!(obj->arms[0].state >= 2 && obj->arms[0].state <= 3)) {
+                obj->arms[0].broken = 1;
+                obj->arms[0].health = 0;
+                obj->arms[0].state = 2;
+                obj->arms[0].timer = 0;
                 unlockArm(arm);
             }
         }
         if (((nextRandom() >> 0x10) & 0x1F) == 0) {
-            S3Arm *arm = &obj->rightArm;
+            S3Arm *arm = &obj->arms[1];
 
-            if (!(obj->rightArm.state >= 2 && obj->rightArm.state <= 3)) {
-                obj->rightArm.broken = 1;
-                obj->rightArm.health = 0;
-                obj->rightArm.state = 2;
-                obj->rightArm.timer = 0;
+            if (!(obj->arms[1].state >= 2 && obj->arms[1].state <= 3)) {
+                obj->arms[1].broken = 1;
+                obj->arms[1].health = 0;
+                obj->arms[1].state = 2;
+                obj->arms[1].timer = 0;
                 unlockArm(arm);
             }
         }
@@ -2630,12 +2630,12 @@ void func_80133F1C(S3Carrier *obj) {
         }
         func_80077CE0(D_8009C010, obj->matrix);
         func_800512B4(D_8009C03C + 0xECAC);
-        if (obj->leftArm.health > 0) {
+        if (obj->arms[0].health > 0) {
             func_800512B4(D_8009C03C + 0x17BC8);
         } else {
             func_800512B4(D_8009C03C + 0x18A88);
         }
-        if (obj->rightArm.health > 0) {
+        if (obj->arms[1].health > 0) {
             func_800512B4(D_8009C03C + 0x1814C);
         } else {
             func_800512B4(D_8009C03C + 0x18B5C);
@@ -2648,13 +2648,13 @@ void func_80133F1C(S3Carrier *obj) {
         }
         popMatrix();
         for (i = 0; i < 39; i++) {
-            drawShadow(&obj->shadows[i]);
+            drawShadow(&obj->locks[i]);
         }
     }
     func_8012B2C0((S3Body_8012B2C0 *) &obj->engines[0]);
     func_8012B2C0((S3Body_8012B2C0 *) &obj->engines[1]);
-    func_8012B6B4((S3Body_8012B6B4 *) &obj->leftArm);
-    func_8012B6B4((S3Body_8012B6B4 *) &obj->rightArm);
+    func_8012B6B4((S3Body_8012B6B4 *) &obj->arms[0]);
+    func_8012B6B4((S3Body_8012B6B4 *) &obj->arms[1]);
     pos = &obj->points[4];
     if (obj->cores[1].broken == 0 && obj->cores[1].glow > 0) {
         func_8005D88C(pos, 0x3A10C0FF, 0x3A000000, obj->cores[1].glow);
@@ -3562,8 +3562,8 @@ void func_8013771C(void *arg0) {
     func_80056ED8(arg0);
 }
 
-void func_8013773C(void) {
-    func_8012B9D0();
+void func_8013773C(void *arg0) {
+    func_8012B9D0(arg0);
 }
 
 void func_8013775C(s32 arg0, void *arg1) {
