@@ -1793,7 +1793,7 @@ typedef struct {
 } PosedObj;
 void func_800674D0(void *arg0, u16 width, u16 height);
 void func_8006D0BC(void *arg0, s32 arg1);
-void func_8003721C();
+void func_8003721C(void *arg0, u16 width, u16 height);
 void func_80066538(void *arg0);
 void func_800668F4(void *arg0);
 void func_80066CAC(void *arg0);
@@ -4028,5 +4028,73 @@ typedef struct {
     /* 0x12 */ s16 start;
 } Ribbon;
 extern const char D_8009BCAC[];
+/* a face of a wireframe: its colour and the numbers of its corners */
+typedef struct {
+    /* 0x0 */ u32 color;
+    /* 0x4 */ u32 corners;
+} WireTri; /* size 0x8 */
+typedef struct {
+    /* 0x0 */ u32 color;
+    /* 0x4 */ u32 corners;
+    /* 0x8 */ s32 unk8;
+} WireQuad; /* size 0xC */
+typedef struct {
+    /* 0x00 */ u32 color;
+    /* 0x04 */ u32 corners;
+    /* 0x08 */ s32 unk8[3];
+} WireUvTri; /* size 0x14 */
+typedef struct {
+    /* 0x00 */ u32 color;
+    /* 0x04 */ u32 corners;
+    /* 0x08 */ s32 unk8[4];
+} WireUvQuad; /* size 0x18 */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ SVECTOR *points;
+    /* 0x08 */ s32 unk8[2];
+    /* 0x10 */ s32 plainCounts; /* triangles and quads, 16 bits each */
+    /* 0x14 */ s32 uvCounts;
+    /* 0x18 */ s32 unk18[6];
+    /* 0x30 */ void *faces;
+} WirePart;
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 xy1;
+    /* 0x10 */ s32 xy2;
+    /* 0x14 */ s32 xy3;
+    /* 0x18 */ s32 end;
+} WireLine3; /* size 0x1C */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 xy1;
+    /* 0x10 */ s32 xy2;
+    /* 0x14 */ s32 xy3;
+    /* 0x18 */ s32 xy4;
+    /* 0x1C */ s32 end;
+} WireLine4; /* size 0x20 */
+/* the scratchpad while a wireframe is drawn */
+typedef struct {
+    /* 0x00 */ SVECTOR *points;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u16 triCount;
+    /* 0x0A */ u16 quadCount;
+    /* 0x0C */ u16 uvTriCount;
+    /* 0x0E */ u16 uvQuadCount;
+    /* 0x10 */ u16 shift;
+    /* 0x12 */ u8 pad12[0x16];
+    /* 0x28 */ u16 width;
+    /* 0x2A */ u16 height;
+    /* 0x2C */ u8 pad2C[0xC];
+    /* 0x38 */ DVECTOR xy[4];
+    /* 0x48 */ SVECTOR fourth;
+    /* 0x50 */ u8 pad50[0xC];
+    /* 0x5C */ s32 color;
+    /* 0x60 */ u8 pad60[8];
+    /* 0x68 */ s32 depth;
+} WireScratch;
 
 #endif /* MAIN_H */

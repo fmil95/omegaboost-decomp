@@ -12,6 +12,8 @@
 #define GTE_CMD(op) __asm__ volatile("nop;nop;.word " #op)
 #define GTE_CMD_B(op) __asm__ volatile(".word " #op) /* no leading nops */
 
+#define GTE_DEPTH_OVERFLOW 0x20000 /* flag: the depth did not fit (behind the camera or too far) */
+
 /* Commands */
 #define gte_avsz4_b() GTE_CMD_B(0x4B68002E)
 #define gte_dpcs() GTE_CMD(0x4A780010) /* depth cue colour */

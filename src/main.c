@@ -6382,7 +6382,492 @@ void func_80037178(s32 i, s32 x, s32 y, s32 depth) {
     func_80036F18(item, (y << 16) | (x & 0xFFFF), depth, 0x66808080);
 }
 
+#define gte_readflag(r0) __asm__ volatile("cfc2 %0, $31" : "=r"(r0) : "r"(0) : "memory")
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and two copies are missing */
+#define WIRE_POINTS (((WireScratch *) 0x1F800000)->points)
+
+#define WIRE_COUNTS (((Vec3 *) 0x1F800008)->x)
+
+#define WIRE_UV_COUNTS (((Vec3 *) 0x1F80000C)->x)
+
+#define WIRE_SHIFT (*(u16 *) 0x1F800010)
+
+#define WIRE_WIDTH (*(u16 *) 0x1F800028)
+
+#define WIRE_HEIGHT (*(u16 *) 0x1F80002A)
+
+#define skipIf(next, cond) \
+    do { \
+        if (cond) { \
+            goto next; \
+        } \
+    } while (0)
+
+#define skipOff3(next, axis, size) \
+    { \
+        s32 min, max; \
+        s32 less, more; \
+        s32 v1, v2; \
+        s32 limit; \
+    \
+        min = s->xy[0].axis; \
+        max = min; \
+        less = s->xy[1].axis < min; \
+        v1 = s->xy[1].axis; \
+        more = max < v1; \
+        if (less) { \
+            min = v1; \
+        } \
+        less = s->xy[2].axis < min; \
+        if (more) { \
+            max = v1; \
+        } \
+        v2 = s->xy[2].axis; \
+        more = max < v2; \
+        if (less) { \
+            min = v2; \
+        } \
+        if (more) { \
+            max = v2; \
+        } \
+        limit = size; \
+        if (max <= 0 || min >= limit) { \
+            goto next; \
+        } \
+    }
+
+#define skipOff4(next, axis, size) \
+    { \
+        s32 min, max; \
+        s32 less, more; \
+        s32 v1, v2, v3; \
+        s32 limit; \
+    \
+        min = s->xy[0].axis; \
+        max = min; \
+        less = s->xy[1].axis < min; \
+        v1 = s->xy[1].axis; \
+        more = max < v1; \
+        if (less) { \
+            min = v1; \
+        } \
+        less = s->xy[2].axis < min; \
+        if (more) { \
+            max = v1; \
+        } \
+        v2 = s->xy[2].axis; \
+        more = max < v2; \
+        if (less) { \
+            min = v2; \
+        } \
+        less = s->xy[3].axis < min; \
+        if (more) { \
+            max = v2; \
+        } \
+        v3 = s->xy[3].axis; \
+        more = max < v3; \
+        if (less) { \
+            min = v3; \
+        } \
+        if (more) { \
+            max = v3; \
+        } \
+        limit = size; \
+        if (max <= 0 || min >= limit) { \
+            goto next; \
+        } \
+    }
+
+static __inline__ s32 readScreenZ1(void) {
+    s32 r;
+
+    gte_read(r, 17);
+    return r;
+}
+
+static __inline__ s32 readScreenZ2(void) {
+    s32 r;
+
+    gte_read(r, 18);
+    return r;
+}
+
+static __inline__ s32 readScreenZ3(void) {
+    s32 r;
+
+    gte_read(r, 19);
+    return r;
+}
+
+static __inline__ s32 toWireDepth(s32 z) {
+    s32 depth;
+
+    if (z < 0x4000) {
+        depth = z >> 5;
+    } else {
+        depth = ((z - 0x4000) >> 8) + 0x200;
+    }
+    depth++;
+    if (depth >= 0x400) {
+        depth = 0x3FF;
+    }
+    return depth;
+}
+
+#define WIRE_FOURTH ((SVECTOR *) 0x1F800048)
+
+#define addDepths(z1, z2, high1, high2) \
+    { \
+        s32 less, more; \
+    \
+        high1 = z1; \
+        high2 = z2; \
+        less = z1 < near; \
+        more = far < z1; \
+        if (less) { \
+            near = z1; \
+        } \
+        less = z2 < near; \
+        if (more) { \
+            far = high1; \
+        } \
+        more = far < z2; \
+        if (less) { \
+            near = z2; \
+        } \
+        if (more) { \
+            far = high2; \
+        } \
+    }
+
+#define addWire(prim, z, words) \
+    { \
+        u8 *ot; \
+    \
+        ot = D_8009C058 + (toWireDepth(z) * 4 + 0x90); \
+        addPrimFast(ot, prim, words); \
+        prim++; \
+    }
+
+/* draws a part of a model as lines */
+void func_8003721C(void *arg0, u16 width, u16 height) {
+    WirePart *part = arg0;
+    void *faces;
+    s32 plainCounts;
+    s32 uvCounts;
+
+    WIRE_POINTS = part->points;
+    WIRE_SHIFT = loadShiftedMatrix(D_8009C010);
+    WIRE_WIDTH = width;
+    WIRE_HEIGHT = height;
+    faces = part->faces;
+    plainCounts = part->plainCounts;
+    uvCounts = part->uvCounts;
+    if (plainCounts != 0 || uvCounts != 0) {
+        WireTri *face = faces;
+        WireLine3 *prim;
+        s32 count;
+        WireScratch *s;
+        s32 *counts = &WIRE_COUNTS;
+
+        *counts = plainCounts;
+        WIRE_UV_COUNTS = uvCounts;
+        prim = (WireLine3 *) D_8009C08C;
+        count = *(u16 *) counts;
+        s = (WireScratch *) 0x1F800000;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side;
+            s32 far, near, a, b, c, d, z1, z2, high1, high2;
+
+            gte_ldv0(&points[corners & 0xFF]);
+            gte_ldv1(&points[(corners >> 8) & 0xFF]);
+            gte_ldv2(&points[(corners >> 16) & 0xFF]);
+            gte_rtpt_b();
+            count--;
+            {
+                s32 color = face->color;
+
+                z1 = color & 0xFFFFFF;
+                prim->color = z1 | 0x4C000000;
+            }
+            gte_readflag(flag);
+            gte_read(far, 17);
+            gte_read(high1, 18);
+            z1 = high1;
+            gte_read(high2, 19);
+            z2 = high2;
+            skipIf(next1, flag & GTE_DEPTH_OVERFLOW);
+            gte_nclip_b();
+            near = far;
+            addDepths(z1, z2, high1, high2);
+            gte_read(side, 24);
+            gte_stsxy3c(s->xy);
+            skipOff3(next1, vx, s->width);
+            skipOff3(next1, vy, s->height);
+            {
+
+                far += near;
+                far /= 2;
+                far <<= s->shift;
+                prim->end = 0x55555555;
+                a = WORD(s->xy[0]);
+                b = WORD(s->xy[1]);
+                c = WORD(s->xy[2]);
+                prim->xy1 = b;
+                prim->xy0 = a;
+                prim->xy2 = c;
+                prim->xy3 = a;
+            }
+            addWire(prim, far, 6);
+        next1:;
+        }
+        {
+            WireQuad *quad = (WireQuad *) face;
+            WireLine4 *line = (WireLine4 *) prim;
+            s32 count = *(u16 *) 0x1F80000A;
+            WireScratch *s = (WireScratch *) 0x1F800000;
+
+            D_8009C08C = (u8 *) line;
+            for (; count != 0; quad++) {
+                u32 corners = quad->corners;
+                SVECTOR *last = WIRE_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, flag2, side;
+                s32 far, near, a, b, c, d, z0, z1, z2, high1, high2, z3;
+
+                {
+                    s32 *fourth = (s32 *) &points[corners >> 24];
+                    s32 low = fourth[0];
+                    s32 high = fourth[1];
+
+                    gte_ldv0(&points[corners & 0xFF]);
+                    gte_ldv1(&points[(corners >> 8) & 0xFF]);
+                    gte_ldv2(&points[(corners >> 16) & 0xFF]);
+                    ((s32 *) &s->fourth)[0] = low;
+                    ((s32 *) &s->fourth)[1] = high;
+                }
+                gte_rtpt_b();
+                count--;
+                {
+                    s32 color = quad->color;
+
+                    z1 = color & 0xFFFFFF;
+                    line->color = z1 | 0x4C000000;
+                }
+                gte_nclip_b();
+                gte_ldv0(last);
+                gte_stsxy3c(s->xy);
+                gte_read(side, 24);
+                gte_readflag(flag);
+                gte_read(z0, 17);
+                gte_read(high1, 18);
+                z1 = high1;
+                gte_read(high2, 19);
+                z2 = high2;
+                skipIf(next2, flag & GTE_DEPTH_OVERFLOW);
+                gte_rtps_b();
+                far = z0;
+                near = far;
+                addDepths(z1, z2, high1, high2);
+                gte_readflag(flag2);
+                flag |= flag2;
+                skipIf(next2, flag & GTE_DEPTH_OVERFLOW);
+                gte_stsxy(&s->xy[3]);
+                gte_read(z3, 19);
+                gte_nclip_b();
+                if (far < z3) {
+                    far = z3;
+                }
+                if (z3 < near) {
+                    near = z3;
+                }
+                gte_read(side, 24);
+                skipOff4(next2, vx, s->width);
+                skipOff4(next2, vy, s->height);
+                {
+
+                    far += near;
+                    far /= 2;
+                    far <<= s->shift;
+                    line->end = 0x55555555;
+                    a = WORD(s->xy[0]);
+                    b = WORD(s->xy[1]);
+                    c = WORD(s->xy[2]);
+                    d = WORD(s->xy[3]);
+                    line->xy2 = d;
+                    line->xy0 = a;
+                    line->xy1 = b;
+                    line->xy3 = c;
+                    line->xy4 = a;
+                }
+                addWire(line, far, 7);
+            next2:;
+            }
+            {
+                WireUvTri *tri = (WireUvTri *) quad;
+                WireLine3 *prim = (WireLine3 *) line;
+                s32 count = *(u16 *) 0x1F80000C;
+                WireScratch *s = (WireScratch *) 0x1F800000;
+
+                D_8009C08C = (u8 *) prim;
+                for (; count != 0; tri++) {
+                    u32 corners = tri->corners;
+                    SVECTOR *points = s->points;
+                    s32 flag, side;
+                    s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+
+                    gte_ldv0(&points[corners & 0xFF]);
+                    gte_ldv1(&points[(corners >> 8) & 0xFF]);
+                    gte_ldv2(&points[(corners >> 16) & 0xFF]);
+                    gte_rtpt_b();
+                    count--;
+                    gte_readflag(flag);
+                    gte_read(z0, 17);
+                    gte_read(high1, 18);
+                    z1 = high1;
+                    gte_read(high2, 19);
+                    z2 = high2;
+                    skipIf(next3, flag & GTE_DEPTH_OVERFLOW);
+                    gte_nclip_b();
+                    far = z0;
+                    near = far;
+                    addDepths(z1, z2, high1, high2);
+                    gte_read(side, 24);
+                    gte_stsxy3c(s->xy);
+                    skipOff3(next3, vx, s->width);
+                    skipOff3(next3, vy, s->height);
+                    {
+
+                        far += near;
+                        far /= 2;
+                        far <<= s->shift;
+                        s->depth = far;
+                        a = WORD(s->xy[0]);
+                        b = WORD(s->xy[1]);
+                        c = WORD(s->xy[2]);
+                        prim->xy0 = a;
+                        prim->xy2 = c;
+                        prim->xy3 = a;
+                        prim->end = 0x55555555;
+                        prim->xy1 = b;
+                    }
+                    {
+                        s32 color = tri->color;
+
+                        color = (color & 0xFFFFFF) | 0x4C000000;
+                        s->color = color;
+                        prim->color = color;
+                    }
+                    {
+                        s32 z = s->depth;
+
+                        addWire(prim, z, 6);
+                    next3:;
+                    }
+                }
+                {
+                    WireUvQuad *quad = (WireUvQuad *) tri;
+                    WireLine4 *line = (WireLine4 *) prim;
+                    s32 count = *(u16 *) 0x1F80000E;
+                    WireScratch *s = (WireScratch *) 0x1F800000;
+
+                    D_8009C08C = (u8 *) line;
+                    if (count != 0) {
+                        for (; count != 0; quad++) {
+                            u32 corners = quad->corners;
+                            SVECTOR *last = WIRE_FOURTH;
+                            SVECTOR *points = s->points;
+                            s32 flag, flag2, side;
+                            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2, z3;
+
+                            {
+                                s32 *fourth = (s32 *) &points[corners >> 24];
+                                s32 low = fourth[0];
+                                s32 high = fourth[1];
+
+                                gte_ldv0(&points[corners & 0xFF]);
+                                gte_ldv1(&points[(corners >> 8) & 0xFF]);
+                                gte_ldv2(&points[(corners >> 16) & 0xFF]);
+                                ((s32 *) &s->fourth)[0] = low;
+                                ((s32 *) &s->fourth)[1] = high;
+                            }
+                            gte_rtpt_b();
+                            count--;
+                            gte_nclip_b();
+                            gte_stsxy3c(s->xy);
+                            gte_read(side, 24);
+                            gte_readflag(flag);
+                            gte_read(z0, 17);
+                            gte_read(high1, 18);
+                            z1 = high1;
+                            gte_read(high2, 19);
+                            z2 = high2;
+                            gte_ldv0(last);
+                            skipIf(next4, flag & GTE_DEPTH_OVERFLOW);
+                            gte_rtps_b();
+                            far = z0;
+                            near = far;
+                            addDepths(z1, z2, high1, high2);
+                            gte_readflag(flag2);
+                            flag |= flag2;
+                            skipIf(next4, flag & GTE_DEPTH_OVERFLOW);
+                            gte_stsxy(&s->xy[3]);
+                            gte_read(z3, 19);
+                            gte_nclip_b();
+                            if (far < z3) {
+                                far = z3;
+                            }
+                            if (z3 < near) {
+                                near = z3;
+                            }
+                            gte_read(side, 24);
+                            skipOff4(next4, vx, s->width);
+                            skipOff4(next4, vy, s->height);
+                            far += near;
+                            far /= 2;
+                            far <<= s->shift;
+                            s->depth = far;
+                            {
+                                s32 color = quad->color;
+
+                                color = (color & 0xFFFFFF) | 0x4C000000;
+                                s->color = color;
+                                line->color = color;
+                            }
+                            {
+
+                                a = WORD(s->xy[0]);
+                                b = WORD(s->xy[1]);
+                                c = WORD(s->xy[2]);
+                                d = WORD(s->xy[3]);
+                                line->end = 0x55555555;
+                                line->xy0 = a;
+                                line->xy1 = b;
+                                line->xy2 = d;
+                                line->xy3 = c;
+                                line->xy4 = a;
+                            }
+                            {
+                                s32 z = s->depth;
+
+                                addWire(line, z, 7);
+                            next4:;
+                            }
+                        }
+                        D_8009C08C = (u8 *) line;
+                    }
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8003721C);
+#endif
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers and the order of the loads differ */
@@ -12433,10 +12918,6 @@ void func_8004D0F0(Obj_8004D030 *arg0, void *arg1) {
 #define gte_ldv3(r0) __asm__ volatile("lwc2 $0, 0(%0);lwc2 $1, 4(%0);lwc2 $2, 8(%0);lwc2 $3, 12(%0);lwc2 $4, 16(%0);lwc2 $5, 20(%0)" : : "r"(r0))
 
 #define gte_stsxy3(r0, r1, r2) __asm__ volatile("swc2 $12, 0(%0);swc2 $13, 0(%1);swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
-
-#define GTE_DEPTH_OVERFLOW 0x20000 /* flag: the depth did not fit (behind the camera or too far) */
-
-#define gte_readflag(r0) __asm__ volatile("cfc2 %0, $31" : "=r"(r0) : "r"(0) : "memory")
 
 /* texture coordinates of a point in a sphere map, from its normal */
 #define setSphereUv(out, uv, normal) \
@@ -20041,13 +20522,6 @@ s32 func_80067430(VertexList *arg0) {
         out3 = _d; \
     }
 
-#define skipIf(next, cond) \
-    do { \
-        if (cond) { \
-            goto next; \
-        } \
-    } while (0)
-
 #define skipFaceOff3(next, axis, size) \
     { \
         s32 min, max; \
@@ -20137,30 +20611,6 @@ static __inline__ s32 toMeshDepth(s32 z) {
     }
     return depth;
 }
-
-#define addDepths(z1, z2, high1, high2) \
-    { \
-        s32 less, more; \
-    \
-        high1 = z1; \
-        high2 = z2; \
-        less = z1 < near; \
-        more = far < z1; \
-        if (less) { \
-            near = z1; \
-        } \
-        less = z2 < near; \
-        if (more) { \
-            far = high1; \
-        } \
-        more = far < z2; \
-        if (less) { \
-            near = z2; \
-        } \
-        if (more) { \
-            far = high2; \
-        } \
-    }
 
 /* gives the first three corners of a face to the GTE */
 #define loadCorners(points, corners) \
