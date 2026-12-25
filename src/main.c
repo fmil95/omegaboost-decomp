@@ -759,7 +759,37 @@ void func_800343E8(Controls *arg0) {
     updateTrigger(arg0, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003443C);
+static __inline__ s32 scaleRandom16(u32 value, u32 count) {
+    return value * count;
+}
+
+static __inline__ s32 randomFrom(s32 base, u32 value) {
+    return base + ((value >> 16) << 2);
+}
+
+void func_8003443C(void *arg0) {
+    Obj_8003443C *obj = func_8007A198(arg0, sizeof(Obj_8003443C), func_8003459C, func_80034970, 0);
+    s32 i;
+
+    obj->points[0].x = 0;
+    obj->points[0].y = 0;
+    obj->points[0].z = scaleRandom16(randomNumber() >> 16, 0x14);
+    obj->points[1].x = 0;
+    obj->points[1].y = 0;
+    obj->points[1].z = scaleRandom16(randomNumber() >> 16, 0xE);
+    obj->points[2].x = 0;
+    obj->points[2].y = 0;
+    obj->points[2].z = randomFrom(0x20000, randomNumber());
+    obj->points[3].x = 0;
+    obj->points[3].y = 0;
+    obj->points[3].z = randomFrom(0x20000, randomNumber());
+    for (i = 0; i < 4; i++) {
+        obj->unk30[i].x = obj->points[0].z >> 12;
+        obj->unk30[i].y = obj->points[1].z >> 12;
+        obj->unk40[i].x = obj->points[2].z >> 12;
+        obj->unk40[i].y = obj->points[3].z >> 12;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003459C);
 
@@ -1191,7 +1221,29 @@ void func_8003BBD8(WorldText *arg0) {
     func_8003D410();
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003BC7C);
+void func_8003BC7C(u8 c) {
+    u16 uv;
+
+    if (c == '\n') {
+        TextPos *pos = (TextPos *) &D_8009C490.states[D_8009C490.depth].pos;
+
+        pos->x = 0x10;
+        pos->y += 8;
+        return;
+    }
+    if (func_80057538(&uv, c) != 0) {
+        SPRT_8 *sprite = (SPRT_8 *) D_8009C08C;
+        u8 *ot;
+
+        *(s32 *) &sprite->u0 = ((D_8009C490.states[D_8009C490.depth].unk4 + 0xE8) << 6 | 0x3C) << 16 | uv;
+        *(s32 *) &sprite->r0 = D_8009C490.states[D_8009C490.depth].color;
+        *(s32 *) &sprite->x0 = D_8009C490.states[D_8009C490.depth].pos;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x74, sprite, 3);
+        D_8009C08C = (u8 *) (sprite + 1);
+    }
+    ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x += 8;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003BDCC);
 
