@@ -527,7 +527,56 @@ void func_80028234(void *arg0, s16 *out) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80028400);
+void func_80028400(void *arg0, s16 *out) {
+    Vec3 *pos = arg0;
+    s32 angle;
+    s32 shift;
+    s32 sum;
+
+    SPRITE_REL_X = pos->x - D_8009C010->t[0];
+    SPRITE_REL_Y = pos->y - D_8009C010->t[1];
+    SPRITE_REL_Z = pos->z - D_8009C010->t[2];
+    shift = getBits(SPRITE_REL_X, SPRITE_REL_Y, SPRITE_REL_Z);
+    gte_ldVXY0(((SPRITE_REL_Y >> shift) << 16) | ((SPRITE_REL_X >> shift) & 0xFFFF));
+    gte_ldVZ0(SPRITE_REL_Z >> shift);
+    gte_SetRotMatrix(D_8009C010);
+    gte_rtv0();
+    angle = func_8007A858(readMac1(), readMac3());
+    gte_sqr0();
+    sum = readMac1();
+    sum += readMac2();
+    sum += readMac3();
+    if (sum == 0) {
+        out[0] = 0x1000;
+        out[1] = 0x1000;
+    } else {
+        s32 volume = func_8007A9B0(sum, 0) << shift;
+
+        volume -= 0x1800;
+        if (volume > 0x7FFF) {
+            out[0] = 0;
+            out[1] = 0;
+        } else {
+            s32 left;
+            s32 right;
+
+            if (volume < 0) {
+                volume = 0xFFF;
+            } else {
+                volume = 0x1000 - (volume >> 3);
+            }
+            if (angle < 0) {
+                left = volume;
+                right = volume * lookUpSine(((u32) angle >> 19) + 0x800) >> 12;
+            } else {
+                left = volume * lookUpSine(((u32) angle >> 19) + 0x800) >> 12;
+                right = volume;
+            }
+            out[0] = left;
+            out[1] = right;
+        }
+    }
+}
 
 void func_80028658(Obj_80028658 *arg0) {
     s16 volume[2];
@@ -697,7 +746,130 @@ void func_8002ABF8(s32 arg0, void (*arg1)(), void *arg2) {
     SetDispMask(1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002AD70);
+/* the overlays load the files they need */
+void func_8002AD70(s32 arg0) {
+    switch (arg0) {
+    case 0:
+        break;
+    case 1:
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80122310();
+        break;
+    case 4:
+        func_80123640();
+        break;
+    case 5:
+        func_80122F94();
+        break;
+    case 6:
+        func_80123118();
+        break;
+    case 7:
+        func_801220C0();
+        break;
+    case 8:
+        func_80122538();
+        break;
+    case 9:
+        func_80123128();
+        break;
+    case 10:
+        func_80124708();
+        break;
+    case 11:
+        func_80124040();
+        break;
+    case 12:
+        func_80120A70();
+        break;
+    case 13:
+        func_80121A90();
+        break;
+    case 14:
+        func_80120BB8();
+        break;
+    case 15:
+        func_8012137C();
+        break;
+    case 16:
+        func_80120E84();
+        break;
+    case 17:
+        func_80120DDC();
+        break;
+    case 18:
+        func_80122098();
+        break;
+    case 19:
+        func_80128F40();
+        break;
+    case 20:
+        func_80121A80();
+        break;
+    case 21:
+        func_80121148();
+        break;
+    case 22:
+        func_80120D84();
+        break;
+    case 23:
+        break;
+    case 24:
+        func_80120E4C();
+        break;
+    case 25:
+        func_80121524();
+        break;
+    case 26:
+        func_80120424();
+        break;
+    case 27:
+        break;
+    case 28:
+        func_80120190();
+        break;
+    case 29:
+        func_80120214();
+        break;
+    case 30:
+        func_80120298();
+        break;
+    case 31:
+        func_80120310();
+        break;
+    case 32:
+        func_80120390();
+        break;
+    case 33:
+        func_80120410();
+        break;
+    case 34:
+        func_80120490();
+        break;
+    case 35:
+        break;
+    case 36:
+        break;
+    case 37:
+        break;
+    case 38:
+        func_801205A0();
+        break;
+    case 39:
+        func_801222C4();
+        break;
+    case 40:
+        func_80120370();
+        break;
+    case 41:
+        break;
+    }
+}
+
+RODATA("asm/data", rodata_2C88);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002AFB8);
 
@@ -818,13 +990,134 @@ INCLUDE_ASM("asm/nonmatchings/main", func_800302D4);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80030558);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80031818);
+static __inline__ void turnMatrix(Matrix *m, Vec3 *angle) {
+    func_80078014(WORK_ROTATION, angle);
+    func_80077CE0(m, WORK_ROTATION);
+}
+
+void func_80031818(Controls *arg0) {
+    Vec3 *angle;
+
+    arg0->unk134 = 0x1000;
+    if (D_800A7EE0.unkC != 0) {
+        arg0->sway.accel.y += -arg0->stickX * 0x1234;
+        arg0->sway.accel.x += -arg0->stickY * 0x1234;
+    } else {
+        arg0->sway.accel.y += -arg0->stickX * 0x91A;
+        arg0->sway.accel.x += -arg0->stickY * 0x91A;
+    }
+    {
+        s32 x = getTurn(0, arg0->sway.pos.x, 0x400);
+        s32 y = getTurn(0, arg0->sway.pos.y, 0x400);
+
+        arg0->sway.accel.x += x;
+        arg0->sway.accel.y += y;
+    }
+    updateSpin(&arg0->sway, 0x800);
+    angle = &arg0->sway.pos;
+    if (arg0->sway.pos.x >= -4 && arg0->sway.pos.x <= 4) {
+        arg0->sway.pos.x = 0;
+    }
+    if (arg0->sway.pos.y >= -4 && arg0->sway.pos.y <= 4) {
+        arg0->sway.pos.y = 0;
+    }
+    if (arg0->sway.pos.x != 0 || arg0->sway.pos.y != 0) {
+        turnMatrix(&arg0->matrix, angle);
+        func_80078580(&arg0->matrix, &arg0->aim);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80031ABC);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80031DB0);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80032144);
+static __inline__ void clearTargets(LockOn *thrust, LockOn *lock) {
+    s32 i;
+
+    for (i = 15; i >= 0; i--) {
+        lock->targets[i] = 0;
+    }
+    lock->unk60 = 0;
+    lock->unk64 = 0;
+    thrust->unk70 = 0;
+    thrust->unk74 = 0;
+}
+
+static __inline__ void addThrust(Controls *arg0, Vec3 *v) {
+    arg0->unk144 += v->x;
+    arg0->unk148 += v->y;
+    arg0->unk14C += v->z;
+}
+
+void func_80032144(Controls *arg0) {
+    Vec3 v;
+    s32 moved = 0;
+
+    if (arg0->unk138 == 0) {
+        if (D_8009C064->unk7F0 == 0) {
+            playSoundAtB(&D_8009C064->unk34, 1, 9);
+        } else {
+            playSoundAtB(&D_8009C064->unk34, 6, 4);
+        }
+    }
+    if (D_800A7EE0.unk14 != 0) {
+        arg0->unk144 = 0;
+        arg0->unk148 = 0;
+        arg0->unk14C = 0;
+        if (arg0->stickX < -0x800) {
+            func_80079C58(&v, &D_80012650, &arg0->heading);
+            arg0->unk144 += v.x;
+            arg0->unk148 += v.y;
+            arg0->unk14C += v.z;
+            moved = 1;
+        } else if (arg0->stickX > 0x800) {
+            func_80079C58(&v, &D_8001265C, &arg0->heading);
+            arg0->unk144 += v.x;
+            arg0->unk148 += v.y;
+            arg0->unk14C += v.z;
+            moved = 1;
+        }
+        if (arg0->stickY < -0x800) {
+            func_80079C58(&v, &D_80012668, &arg0->heading);
+            arg0->unk144 += v.x;
+            arg0->unk148 += v.y;
+            arg0->unk14C += v.z;
+            moved = 1;
+        } else if (arg0->stickY > 0x800) {
+            func_80079C58(&v, &D_80012674, &arg0->heading);
+            arg0->unk144 += v.x;
+            arg0->unk148 += v.y;
+            arg0->unk14C += v.z;
+            moved = 1;
+        }
+        if (!moved) {
+            func_8007897C((Vec3 *) &arg0->unk144, 0x71C71, arg0->heading.x, arg0->heading.y);
+        }
+    } else {
+        func_8007897C((Vec3 *) &arg0->unk144, 0x71C71, arg0->heading.x, arg0->heading.y);
+    }
+    if (D_8009C030->unk4C != 0) {
+        arg0->unk14C = 0;
+    }
+    if (!moved) {
+        if (arg0->stickX > 0x800) {
+            arg0->unk150 = 0x6522C3F;
+        } else if (arg0->stickX < -0x800) {
+            arg0->unk150 = 0xF9ADD3C1;
+        } else {
+            arg0->unk150 = 0;
+        }
+        arg0->unk140 = 0x12;
+    } else {
+        arg0->unk150 = 0;
+        arg0->unk140 = 6;
+    }
+    clearTargets((LockOn *) ((u8 *) D_8009C064 + 0x1B0), (LockOn *) D_800A7EF8.unk4);
+    D_8009C064->unk230 = 1;
+    D_8009C064->unk220 = 0;
+    D_8009C064->unk224 = 0;
+    D_8009C064->unk228 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80032414);
 
@@ -884,18 +1177,6 @@ static __inline__ void updateTrigger(Controls *controls, s32 held) {
     }
 }
 
-static __inline__ void clearTargets(LockOn *thrust, LockOn *lock) {
-    s32 i;
-
-    for (i = 15; i >= 0; i--) {
-        lock->targets[i] = 0;
-    }
-    lock->unk60 = 0;
-    lock->unk64 = 0;
-    thrust->unk70 = 0;
-    thrust->unk74 = 0;
-}
-
 static __inline__ void stopBoost(Controls *arg0) {
     Obj7F4 *player;
 
@@ -922,7 +1203,68 @@ void func_80033E28(Controls *arg0) {
     stopBoost(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80033EC4);
+static __inline__ void updateButton(Controls *controls, s32 held) {
+    controls->button.last = controls->button.held;
+    controls->button.held = held;
+    if (held && controls->button.last == 0) {
+        controls->button.pressed = 1;
+    } else {
+        controls->button.pressed = 0;
+    }
+    if (controls->button.held == 0 && controls->button.last != 0) {
+        controls->button.released = 1;
+    } else {
+        controls->button.released = 0;
+    }
+}
+
+void func_80033EC4(Controls *arg0) {
+    switch (arg0->step) {
+    case 0:
+        arg0->unk130 = 0x5A;
+        arg0->step++;
+    case 1:
+        updateButton(arg0, 1);
+        updateTrigger(arg0, 0);
+        func_80032D50(arg0);
+        if (--arg0->unk130 < 0) {
+            arg0->trigger.pressed = 1;
+            func_80033C60(arg0);
+            arg0->unk130 = 0x1E;
+            arg0->step++;
+        }
+        break;
+    case 2:
+        updateButton(arg0, 1);
+        updateTrigger(arg0, 0);
+        arg0->trigger.held = 1;
+        func_800334D8(arg0);
+        if (--arg0->unk130 < 0) {
+            arg0->unk130 = 0x1E;
+            arg0->step++;
+        }
+        break;
+    case 3:
+        updateButton(arg0, 1);
+        updateTrigger(arg0, 0);
+        func_80032D50(arg0);
+        if (--arg0->unk130 < 0) {
+            arg0->trigger.pressed = 1;
+            func_80033C60(arg0);
+            arg0->unk130 = 0x1E;
+            arg0->step++;
+        }
+        break;
+    case 4:
+        updateButton(arg0, 1);
+        updateTrigger(arg0, 0);
+        arg0->trigger.held = 1;
+        func_800334D8(arg0);
+        break;
+    }
+}
+
+RODATA("asm/data", rodata_2EBC);
 
 static __inline__ void startBoost(Controls *arg0) {
     arg0->unk128 = 7;
@@ -1008,21 +1350,6 @@ void func_800342FC(Controls *arg0) {
         player->unk220 = 0;
         player->unk224 = 0;
         player->unk228 = 0;
-    }
-}
-
-static __inline__ void updateButton(Controls *controls, s32 held) {
-    controls->button.last = controls->button.held;
-    controls->button.held = held;
-    if (held && controls->button.last == 0) {
-        controls->button.pressed = 1;
-    } else {
-        controls->button.pressed = 0;
-    }
-    if (controls->button.held == 0 && controls->button.last != 0) {
-        controls->button.released = 1;
-    } else {
-        controls->button.released = 0;
     }
 }
 
@@ -5823,7 +6150,45 @@ void func_80077A7C(void) {
     func_8003CAE0(D_800181A0, D_800A7980.pos, D_800A7980.size, minutes, seconds);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80077B04);
+static __inline__ void getAxes(Vec3 *front, Vec3 *up, SVec4 *axis, Vec3 *angle) {
+    func_80079DA8(front, axis, angle);
+    gte_ldv0(&D_8009BFAC);
+    gte_rtv0();
+    gte_stlvnl(up);
+}
+
+void func_80077B04(Placed *arg0, Vec3 *angle, s32 factor) {
+    Vec3 front;
+    Vec3 up;
+    Vec3 oldFront;
+    Vec3 oldUp;
+    Vec3 step;
+    SVec4 *axis = &D_8009BFA4;
+    Vec3 *old;
+
+    getAxes(&front, &up, axis, angle);
+    old = &oldFront;
+    getAxes(old, &oldUp, axis, &arg0->angle);
+    step.x = front.x - oldFront.x;
+    step.y = front.y - oldFront.y;
+    step.z = front.z - oldFront.z;
+    step.x = step.x * factor >> 12;
+    step.y = step.y * factor >> 12;
+    step.z = step.z * factor >> 12;
+    oldFront.x += step.x;
+    oldFront.y += step.y;
+    oldFront.z += step.z;
+    step.x = up.x - oldUp.x;
+    step.y = up.y - oldUp.y;
+    step.z = up.z - oldUp.z;
+    step.x = step.x * factor >> 12;
+    step.y = step.y * factor >> 12;
+    step.z = step.z * factor >> 12;
+    oldUp.x += step.x;
+    oldUp.y += step.y;
+    oldUp.z += step.z;
+    func_80079270(&arg0->angle, old, &oldUp);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80077CE0);
 
@@ -6311,7 +6676,17 @@ s32 func_8007A77C(void) {
     return count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007A7A8);
+s32 func_8007A7A8(void) {
+    HeapBlock *next = D_8010F220.first;
+    HeapBlock *block;
+    s32 total = 0;
+
+    while ((block = next) != NULL) {
+        total += next->size;
+        next = block->next;
+    }
+    return total;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8007A7D8);
 

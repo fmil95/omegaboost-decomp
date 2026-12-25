@@ -46,8 +46,8 @@ AS_FLAGS    := -EL -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0 -Iinclude
 # (--use-comm-section: small globals defined in C become common symbols, so that the
 #  addresses in the linker scripts place them and they are still reached through $gp)
 MASPSX_FLAGS = --aspsx-version=2.79 --expand-div $(if $(filter 0,$(GVALUE)),,-G$(GVALUE) --use-comm-section)
-# Jump tables of the overlays: see tools/jtbl_align.awk
-FIX_ALIGN    = $(if $(filter 0,$(GVALUE)),| awk -f tools/jtbl_align.awk)
+# Jump tables: see tools/jtbl_align.awk
+FIX_ALIGN    = | awk -f tools/jtbl_align.awk
 # GCC 2.7.2 leaves filling the delay slots to the assembler: see tools/fill_delay.awk
 FILL_DELAY   = $(if $(filter 2.7.2,$(GCC_VERSION)),| awk -f tools/fill_delay.awk )
 # Sign bit constants: see tools/signbit.awk
@@ -69,7 +69,7 @@ MAIN_EXE    := $(BUILD_DIR)/SCUS_944.49
 MAIN_ELF    := $(BUILD_DIR)/scus_944.49.elf
 MAIN_LD     := $(BUILD_DIR)/scus_944.49.ld
 MAIN_C      := $(filter-out $(OVERLAYS:%=src/%/%),$(shell find src -name '*.c' 2>/dev/null))
-MAIN_S      := $(filter-out $(OVERLAYS:%=asm/%/%) asm/nonmatchings/% asm/matchings/%,$(shell find asm -name '*.s' 2>/dev/null))
+MAIN_S      := $(filter-out $(OVERLAYS:%=asm/%/%) asm/nonmatchings/% asm/matchings/%,$(shell find asm -name '*.s' -not -name 'rodata_*' 2>/dev/null))
 MAIN_BIN    := $(shell find assets -name '*.bin' 2>/dev/null)
 MAIN_O      := $(MAIN_C:%.c=$(BUILD_DIR)/%.c.o) $(MAIN_S:%.s=$(BUILD_DIR)/%.s.o) \
                $(MAIN_BIN:%.bin=$(BUILD_DIR)/%.bin.o)
@@ -93,7 +93,8 @@ $(MAIN_ELF): $(MAIN_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt
 	    -T config/symbol_addrs_ld.txt -o $@
 
 # ---- Overlays (all load at 0x80120000) ----
-# (rodata_<offset>.rodata.s pieces are included by the .c files, see config/overlays/jump_tables.txt)
+# (rodata_<offset>.rodata.s pieces are included by the .c files, see config/jump_tables.txt and
+#  config/overlays/jump_tables.txt)
 define OVERLAY_template
 $(1)_C   := $$(shell find src/$(1) -name '*.c' 2>/dev/null)
 $(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/*matchings/*' -not -name 'rodata_*' 2>/dev/null)

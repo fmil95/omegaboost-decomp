@@ -170,7 +170,7 @@ static __inline__ void popMatrix(void) {
 
 /*
  * .rodata that is still assembly but sits between the jump tables of functions written in C.
- * See config/overlays/jump_tables.txt.
+ * See config/jump_tables.txt and config/overlays/jump_tables.txt.
  */
 #define RODATA(FOLDER, NAME) \
     __asm__( \

@@ -260,9 +260,20 @@ typedef struct {
 } Trigger; /* size 0xC */
 
 typedef struct {
-    /* 0x000 */ u8 pad0[0x128];
+    /* 0x000 */ u8 pad0[0x1C];
+    /* 0x01C */ Motion motion;
+    /* 0x040 */ Matrix matrix;
+    /* 0x060 */ Vec3 aim;
+    /* 0x06C */ u8 pad6C[0x20];
+    /* 0x08C */ Vec3 heading;
+    /* 0x098 */ u8 pad98[0x20];
+    /* 0x0B8 */ s16 stickX;
+    /* 0x0BA */ s16 stickY;
+    /* 0x0BC */ u8 padBC[0x24];
+    /* 0x0E0 */ Motion sway;
+    /* 0x104 */ u8 pad104[0x24];
     /* 0x128 */ s32 unk128;
-    /* 0x12C */ u8 pad12C[0x4];
+    /* 0x12C */ s32 step;
     /* 0x130 */ s32 unk130;
     /* 0x134 */ s32 unk134;
     /* 0x138 */ s32 unk138;
@@ -1917,5 +1928,23 @@ void func_8005C2F0();
 void func_8005D080();
 void func_8005C9AC();
 void func_80050918();
+s32 func_8007A9B0(s32, s32);
+void func_80031818(Controls *arg0);
+extern Vec3 D_80012650;
+extern Vec3 D_8001265C;
+extern Vec3 D_80012668;
+extern Vec3 D_80012674;
+void func_80032144(Controls *arg0);
+void func_8002AD70(s32 arg0);
+void func_80033EC4(Controls *arg0);
+/* where something is, and its angles */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ Vec3 angle;
+} Placed;
+extern SVec4 D_8009BFA4;
+extern SVec4 D_8009BFAC;
+void func_80077B04(Placed *arg0, Vec3 *angle, s32 factor);
+s32 func_8007A7A8(void);
 
 #endif /* MAIN_H */

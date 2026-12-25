@@ -88,6 +88,9 @@ typedef struct {
     s32 index;
     s32 unk4;
     s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
 } Level;
 extern Level D_800A7EE0; /* the difficulty */
 extern Obj20 D_800A7EF8;

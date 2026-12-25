@@ -1,0 +1,4 @@
+# Jump tables that the compiler generates from C in the main EXE, one per line: source file, start, end
+# (offsets in the EXE after its 0x800 byte header). tools/gen_main_rodata.py cuts them out of the .rodata.
+main 0x23e0 0x2488   # func_8002AD70
+main 0x26a8 0x26bc   # func_80033EC4
