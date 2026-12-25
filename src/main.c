@@ -21430,8 +21430,6 @@ static __inline__ s32 getRangeShift(s32 range) {
     return getFarShift(readZeros());
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: registers of the product differ */
 #define AHEAD_WORK ((AheadWork *) 0x1F800000)
 
 #define gte_sqr12_b() GTE_CMD_B(0x4AA80428)
@@ -21460,6 +21458,7 @@ static __inline__ s32 isInCone(s32 x, s32 y, s32 z) {
 
 /* is the target in front of the player, and near enough? */
 s32 func_80065708(void *arg0, Speaker *target) {
+    s32 isPositive;
     AheadWork *work = AHEAD_WORK;
     Vec3 *pos;
     Vec3 *at;
@@ -21482,7 +21481,8 @@ s32 func_80065708(void *arg0, Speaker *target) {
     if (x < y) {
         x = y;
     }
-    y = ABS2(work->rel.z);
+    isPositive = work->rel.z >= 0;
+    y = isPositive ? work->rel.z : -work->rel.z;
     if (x < y) {
         x = y;
     }
@@ -21520,9 +21520,6 @@ s32 func_80065708(void *arg0, Speaker *target) {
     gte_sqr12_b();
     return isInCone(readMac1(), readMac2(), readMac3());
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/main", func_80065708);
-#endif
 
 #define PLAYER ((PlayerX *) D_8009C064)
 
