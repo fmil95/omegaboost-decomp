@@ -17272,7 +17272,60 @@ s32 func_8007A938(s16 arg0) {
     return D_8002135C[arg0 / 2];
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007A9B0);
+/* the square root, with a number of extra bits after the point */
+s32 func_8007A9B0(s32 value, s32 extra) {
+    s32 bits;
+    s32 root;
+    s32 test;
+    s32 rest;
+    s32 t;
+    s32 unused[2]; /* only takes up room on the stack */
+
+    if (value == 0) {
+        return 0;
+    }
+    bits = 0x10;
+    if (value >= 0) {
+        bits = (((0x1F - countZeros(value)) & ~1) + 2) >> 1;
+    }
+    root = 0;
+    test = 0;
+    rest = 0;
+    value <<= 0x20 - bits - bits;
+    do {
+        bits--;
+        root <<= 1;
+        t = (u32) value >> 0x1E;
+        rest <<= 2;
+        rest |= t;
+        value <<= 2;
+        test <<= 1;
+        t = test + 1;
+        rest -= t;
+        if (rest < 0) {
+            rest += t;
+        } else {
+            root++;
+            test += 2;
+        }
+    } while (bits != 0);
+    bits = extra;
+    while (bits != 0) {
+        bits--;
+        rest <<= 2;
+        test <<= 1;
+        t = test + 1;
+        rest -= t;
+        root <<= 1;
+        if (rest < 0) {
+            rest += t;
+        } else {
+            root++;
+            test += 2;
+        }
+    }
+    return root;
+}
 
 void printf() {
 }

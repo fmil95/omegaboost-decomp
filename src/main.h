@@ -1997,7 +1997,7 @@ extern UnlockRule D_80097EF4[11];
 void func_8005C2F0();
 void func_8005D080();
 void func_8005C9AC();
-s32 func_8007A9B0(s32, s32);
+s32 func_8007A9B0(s32 value, s32 extra);
 void func_80031818(Controls *arg0);
 extern const Vec3 D_80012650;
 extern const Vec3 D_8001265C;
