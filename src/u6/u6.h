@@ -205,7 +205,6 @@ typedef struct U6Boss {
     /* 0x1E8 */ s32 salvo;
     /* 0x1EC */ U6Turret turret;
 } U6Boss; /* size 0x588 */
-void func_801236B8();
 extern Vec3 D_80120AC4;
 extern u8 D_801209B4[];
 extern u8 D_80120A14[];
@@ -224,5 +223,7 @@ extern u8 D_80016FD0[];
 void func_80125134(U6Boss *obj);
 extern SVECTOR D_80120AD0[];
 void func_8003B880();
+void func_801236B8(U6Boss *obj);
+void func_801236B8(U6Boss *obj);
 
 #endif /* U6_H */

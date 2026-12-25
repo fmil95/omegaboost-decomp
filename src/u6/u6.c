@@ -631,7 +631,276 @@ s32 func_80123150(void *arg0) {
     countSpawn();
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: one load is scheduled the other way around */
+static __inline__ void setGauge(s32 v) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = g->unk0 << 0xC;
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = g->unk0 << 0xC;
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void unlock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0) {
+            if (--lock->unk28 < 0) {
+                ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
+                lock->unk24 = 0;
+                lock->unk2C = 0;
+            }
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void linkGlow(Glow *glow) {
+    Obj20 *list = &D_800A7EF8;
+
+    glow->unk1 = 0;
+    if (!(glow->unk2 & 2)) {
+        glow->unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ s32 randomJolt(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x195 - 0xCA4587;
+}
+
+static __inline__ void linkBossGlow(U6Boss *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void placeTurret(U6Turret *turret, Vec3 *pos) {
+    turret->matrix.t[0] = pos->x;
+    turret->matrix.t[1] = pos->y;
+    turret->matrix.t[2] = pos->z;
+}
+
+static __inline__ void getTurretTurn(Vec3 *turn, U6Turret *turret, Vec3 *angle, s32 factor) {
+    turn->x = angle->x - turret->spin.pos.x;
+    turn->y = angle->y - turret->spin.pos.y;
+    turn->z = angle->z - turret->spin.pos.z;
+    turn->x = scaleFixed(turn->x, factor);
+    turn->y = scaleFixed(turn->y, factor);
+    turn->z = scaleFixed(turn->z, factor);
+}
+
+static __inline__ void updateTurret(U6Boss *obj) {
+    U6Turret *turret = &obj->turret;
+    Vec3 kick;
+    Vec3 turn;
+    s32 damage;
+    s32 i;
+
+    if (obj->turret.visible) {
+        damage = 0;
+        i = 0;
+        switch (obj->turret.glows[i].unk1) {
+        case 1:
+            break;
+        case 2:
+            func_800735E0(turret->owner, &turret->points[0], D_80017058);
+            playSoundCycleB(&turret->points[0], 1, 4);
+            damage += (turret->glows + i)->unk6;
+            break;
+        }
+        for (i = 0; i < 10; i++) {
+            switch (turret->locks[i].unk1) {
+            case 7:
+            case 8:
+                playSoundCycleB(&turret->points[i + 2], 2, 3);
+                func_80064F04(turret->owner, &turret->points[i + 2], D_8001567C, 0x1A);
+                damage += turret->locks[i].damage;
+                kick.x = randomJolt();
+                kick.y = randomJolt();
+                kick.z = randomJolt();
+                turret->spin.accel.x += kick.x;
+                turret->spin.accel.y += kick.y;
+                turret->spin.accel.z += kick.z;
+                func_8005C0A4(turret->owner, &turret->points[i + 2], D_80120998);
+                break;
+            }
+        }
+        if (damage > 0) {
+            func_8012690C(damage);
+        }
+    }
+    getTurretTurn(&turn, turret, turret->angle, 0x51);
+    turret->spin.accel.x += turn.x;
+    turret->spin.accel.y += turn.y;
+    turret->spin.accel.z += turn.z;
+    turret->spin.speed.x += turret->spin.accel.x;
+    turret->spin.speed.y += turret->spin.accel.y;
+    turret->spin.speed.z += turret->spin.accel.z;
+    kick.x = scaleFixed(turret->spin.speed.x, 0x333);
+    kick.y = scaleFixed(turret->spin.speed.y, 0x333);
+    kick.z = scaleFixed(turret->spin.speed.z, 0x333);
+    turret->spin.speed.x -= kick.x;
+    turret->spin.speed.y -= kick.y;
+    turret->spin.speed.z -= kick.z;
+    turret->spin.pos.x += turret->spin.speed.x;
+    turret->spin.pos.y += turret->spin.speed.y;
+    turret->spin.pos.z += turret->spin.speed.z;
+    turret->spin.accel.x = 0;
+    turret->spin.accel.y = 0;
+    turret->spin.accel.z = 0;
+    func_80078014(&turret->matrix, &turret->spin.pos);
+    placeTurret(turret, turret->pos);
+    placeLocks(turret->points, turret->locks, D_801209B4, D_80120A14, 12, 10, &turret->matrix);
+    if (turret->visible) {
+        for (i = 0; i < 2; i++) {
+            linkGlow(&turret->glows[i]);
+        }
+        for (i = 0; i < 10; i++) {
+            linkLock(&turret->locks[i]);
+        }
+    }
+}
+
+static __inline__ void hideTurret(U6Turret *turret) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        unlock(&turret->locks[i]);
+    }
+    turret->visible = 0;
+}
+
+void func_801236B8(U6Boss *obj) {
+    Vec3 kick;
+    Vec3 *vertex;
+    s32 i;
+
+    if (obj->health > 0) {
+        switch (obj->glow.unk1) {
+        case 1:
+            break;
+        case 2:
+            func_800735E0(obj, &obj->motion.pos, D_80017058);
+            playSoundCycleB(&obj->motion.pos, 1, 4);
+            obj->health -= obj->glow.unk6;
+            setGauge(obj->health);
+            break;
+        }
+        for (i = 0; i < 4; i++) {
+            switch (obj->locks[i].unk1) {
+            case 7:
+            case 8:
+                playSoundCycleB(obj->locks[i].pos, 2, 3);
+                func_80064F04(obj, obj->locks[i].pos, D_8001567C, 0x1A);
+                obj->health -= obj->locks[i].damage;
+                setGauge(obj->health);
+                kick.x = randomJolt();
+                kick.y = randomJolt();
+                kick.z = randomJolt();
+                obj->spin.accel.x += kick.x;
+                obj->spin.accel.y += kick.y;
+                obj->spin.accel.z += kick.z;
+                func_8005C0A4(obj, obj->locks[i].pos, D_80120998);
+                break;
+            }
+        }
+    }
+    if (obj->mode != 3 && obj->health <= 0) {
+        obj->mode = 3;
+        obj->step = 0;
+        if (D_8009C054 != NULL) {
+            D_8009C054->unk20 = 2;
+            D_8009C054->unk0 = 0;
+        }
+        countKill();
+        D_8009C048.unk0 += 0xEA60;
+        for (i = 0; i < 4; i++) {
+            unlock(&obj->locks[i]);
+        }
+        hideTurret(&obj->turret);
+    }
+    switch (obj->mode) {
+    case 0:
+        func_80124510((U6Hunter *) obj);
+        break;
+    case 1:
+        func_80124AF4((U6Hunter *) obj);
+        break;
+    case 2:
+        func_80125134(obj);
+        break;
+    case 3:
+        func_80125908(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeBoss(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    gte_SetRotMatrix(&obj->matrix);
+    gte_SetTransMatrix(&obj->matrix);
+    vertex = &obj->anim.frame[4];
+    transformPoint(&obj->points[0], vertex);
+    vertex = &obj->anim.frame[5];
+    transformPoint(&obj->points[1], vertex);
+    vertex = &obj->anim.frame[6];
+    transformPoint(&obj->points[2], vertex);
+    vertex = &obj->anim.frame[7];
+    transformPoint(&obj->points[3], vertex);
+    if (obj->health > 0) {
+        linkBossGlow(obj);
+        for (i = 0; i < 4; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+    updateTurret(obj);
+}
+#else
 INCLUDE_ASM("asm/u6/nonmatchings/u6", func_801236B8);
+#endif
 
 static __inline__ s32 isHunterNear(U6Hunter *obj, s32 range) {
     s32 d;
