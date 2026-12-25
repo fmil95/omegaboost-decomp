@@ -2974,5 +2974,11 @@ extern char D_8009BF78[];
 extern char D_8009BF7C[];
 extern char D_8009BF80[];
 extern char *D_80097F20[];
+extern char *D_80096C38[];
+extern char D_8009BBD0[];
+extern char D_8009BBD8[];
+extern char D_8009BBE0[];
+extern char D_8009BBE8[];
+extern const char D_80013120[];
 
 #endif /* MAIN_H */
