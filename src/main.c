@@ -1619,12 +1619,37 @@ void func_800406D8(Obj_800406D8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80040790);
-
 static __inline__ void scaleVec(Vec3 *v, Vec3 *in, s32 factor) {
     v->x = (in->x >> 12) * factor;
     v->y = (in->y >> 12) * factor;
     v->z = (in->z >> 12) * factor;
+}
+
+void func_80040790(Pulled *arg0, Vec3 *target, s32 pull, s32 friction) {
+    Vec3 force;
+
+    force.x = target->x - arg0->pos.x;
+    force.y = target->y - arg0->pos.y;
+    force.z = target->z - arg0->pos.z;
+    scaleVec(&force, &force, pull);
+    arg0->accel.x += force.x;
+    arg0->accel.y += force.y;
+    arg0->accel.z += force.z;
+    arg0->speed.x += arg0->accel.x;
+    arg0->speed.y += arg0->accel.y;
+    arg0->speed.z += arg0->accel.z;
+    force.x = (arg0->speed.x >> 12) * friction;
+    force.y = (arg0->speed.y >> 12) * friction;
+    force.z = (arg0->speed.z >> 12) * friction;
+    arg0->speed.x -= force.x;
+    arg0->speed.y -= force.y;
+    arg0->speed.z -= force.z;
+    arg0->pos.x += arg0->speed.x;
+    arg0->pos.y += arg0->speed.y;
+    arg0->pos.z += arg0->speed.z;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
 }
 
 void func_80040914(Pulled *arg0, s32 pull, s32 friction) {
@@ -1904,7 +1929,44 @@ void func_80047784(Obj_80047714 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800477AC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80047990);
+static __inline__ s32 packPos(s32 x, u16 y) {
+    return (y << 16) | (x & 0xFFFF);
+}
+
+void func_80047990(Obj_80047990 *arg0) {
+    switch (arg0->state) {
+    case 0:
+        arg0->state = 1;
+        arg0->timer = arg0->delay;
+    case 1:
+        if (--arg0->timer < 0) {
+            arg0->state++;
+            arg0->timer = arg0->hold;
+            if (arg0->parent == func_8007A2A4()) {
+                s32 x = arg0->x + arg0->width;
+                s32 index = arg0->index + 1;
+                s32 y = arg0->y;
+                s32 unk4 = arg0->unk4;
+
+                func_800477AC(func_8007A2A4(), unk4, (y << 16) | (x & 0xFFFF), index);
+            } else {
+                func_800477AC(arg0, arg0->unk4, packPos(arg0->x + arg0->width, arg0->y), arg0->index + 1);
+            }
+        }
+        break;
+    case 2:
+        if (--arg0->timer <= 0) {
+            arg0->state++;
+            arg0->timer = arg0->delay;
+        }
+        break;
+    case 3:
+        if (--arg0->timer <= 0) {
+            TASK(arg0)->update = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80047B10);
 
@@ -2615,7 +2677,42 @@ void func_800579BC(void *arg0, void *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80057AF8);
+static __inline__ void setDrawMask(ScreenFade *fade, s32 code) {
+    MaskPacket *mask = (MaskPacket *) D_8009C08C;
+    u8 *ot;
+
+    D_8009C08C = (u8 *) (mask + 1);
+    mask->code = code;
+    mask->unk8 = 0;
+    ot = D_8009C058 + (fade->depth * 4 + 0x70);
+    addPrimFast(ot, mask, 2);
+}
+
+void func_80057AF8(ScreenFade *arg0) {
+    s32 *depth;
+
+    setDrawMask(arg0, 0xE6000000);
+    if (arg0->paused == 0) {
+        arg0->update(arg0);
+    }
+    depth = &arg0->fade;
+    if (*depth < 0x1000) {
+        ModeTile *tile = (ModeTile *) D_8009C08C;
+        u8 *ot;
+
+        gte_lddp(*depth);
+        gte_ldrgb(&arg0->color);
+        gte_dpcs();
+        tile->tpage = arg0->tpage;
+        *(s32 *) &tile->w = 0xE00140;
+        *(s32 *) &tile->x0 = 0;
+        gte_strgb(&tile->r0);
+        ot = D_8009C058 + (arg0->depth * 4 + 0x70);
+        addPrimFast(ot, tile, 4);
+        D_8009C08C = (u8 *) (tile + 1);
+    }
+    setDrawMask(arg0, 0xE6000002);
+}
 
 void func_80057C74(Obj_80057CC8 *arg0) {
     if (arg0->unk10 != 0) {

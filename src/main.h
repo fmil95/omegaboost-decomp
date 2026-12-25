@@ -1612,4 +1612,37 @@ typedef struct {
 void func_80050BC4(Cloud *arg0);
 void func_80050D44();
 
+/* sets the drawing mask, linked in front of or behind what it is for */
+typedef struct {
+    /* 0x0 */ u32 tag;
+    /* 0x4 */ s32 code;
+    /* 0x8 */ s32 unk8;
+} MaskPacket; /* size 0xC */
+typedef struct {
+    /* 0x0 */ Vec3 *target;
+    /* 0x4 */ Vec3 *pos;
+    /* 0x8 */ SVec4 speed;
+} Kick; /* size 0x10 */
+typedef struct {
+    /* 0x00 */ s32 index;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u8 pad8[2];
+    /* 0x0A */ u8 width;
+    /* 0x0B */ u8 padB;
+    /* 0x0C */ s16 x;
+    /* 0x0E */ s16 y;
+    /* 0x10 */ u8 pad10[4];
+    /* 0x14 */ s32 hold;
+    /* 0x18 */ s32 delay;
+    /* 0x1C */ s32 state;
+    /* 0x20 */ s32 timer;
+    /* 0x24 */ void *parent;
+} Obj_80047990;
+typedef struct {
+    /* 0x000 */ Vec3 pos;
+    /* 0x00C */ CloudPoint points[64];
+} DustCloud; /* size 0x40C */
+void func_800555C0();
+void func_80063EF4();
+
 #endif /* MAIN_H */
