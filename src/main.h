@@ -676,7 +676,25 @@ typedef struct {
     /* 0x08 */ s32 unk8;
     /* 0x0C */ u32 angle;
     /* 0x10 */ s32 light;
-    /* 0x14 */ u8 pad14[0x4C];
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ s32 unk44;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ s32 unk5C;
     /* 0x60 */ s32 leaving;
 } Obj_800A79A8;
 
@@ -2414,5 +2432,8 @@ typedef struct {
     /* 0x78 */ s32 unk78;
 } AimState;
 void func_800785F0(Vec3 *result, Vec3 *in, Vec3 *angle);
+extern s32 D_8009C050;
+extern StageSelection D_8009C7D0;
+void func_8002EFA0(void);
 
 #endif /* MAIN_H */

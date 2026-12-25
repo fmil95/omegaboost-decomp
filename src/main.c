@@ -1231,7 +1231,205 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8002DC48);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002E6BC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002EFA0);
+static __inline__ void clearName(BestScore *best) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        best->name[i] = 0;
+    }
+    best->rank = -1;
+    best->level = -1;
+    best->score = -1;
+}
+
+static __inline__ void clearResults(Obj_800A7AA8 *results) {
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        results->stages[i].unk0 = -1;
+        results->stages[i].unk4 = -0x1000;
+        results->stages[i].unk8 = -1;
+        results->stages[i].unkC = -1;
+        results->stages[i].unk10 = -0x1000;
+        results->stages[i].unk14 = -0x1000;
+        results->stages[i].accuracy = 0;
+        results->stages[i].unk1C = 6;
+        results->stages[i].unk20 = -1;
+    }
+    results->unk148 = 0;
+    results->unk14C = 5;
+    clearName(&results->best);
+    results->unk160 = 0;
+    for (i = 0; i < 5; i++) {
+        results->unk164[i] = -1;
+    }
+}
+
+static __inline__ void resetSettings(void) {
+    D_800A7E90.unk4 = 0;
+    D_800A7E90.unkC[0] = 1;
+    D_800A7E90.unk8 = 1;
+    D_800A7E90.unkC[1] = 1;
+    D_800A7E90.unkC[2] = 0;
+    D_800A7E90.unkC[3] = 0;
+    D_800A7E90.unk20 = 0;
+}
+
+static __inline__ void resetStage(void) {
+    D_800A7D90.unk0 = 1;
+    D_800A7D90.unk4[0] = 3;
+    D_800A7D90.unk4[1] = 0;
+    D_800A7D90.unk4[2] = 0;
+    D_800A7D90.unk4[3] = 0;
+    D_800A7D90.unk4[5] = 0;
+    D_800A7D90.unk4[4] = 0;
+    D_800A7D90.unk4[6] = 1;
+    D_800A7D90.unk4[7] = 1;
+    D_800A7D90.stage = 6;
+}
+
+static __inline__ void resetPause(void) {
+    D_800A79A8.state = 0;
+    D_800A79A8.unk4 = 0;
+    D_800A79A8.unk8 = 0;
+    D_800A79A8.angle = 0;
+    D_800A79A8.light = 0;
+    D_800A79A8.unk14 = 0;
+    D_800A79A8.unk18 = 0;
+    D_800A79A8.unk1C = 0;
+    D_800A79A8.unk20 = 0;
+    D_800A79A8.unk24 = 0;
+    D_800A79A8.unk28 = 0;
+    D_800A79A8.unk2C = 0;
+    D_800A79A8.unk30 = 0;
+    D_800A79A8.unk34 = 0;
+    D_800A79A8.unk38 = 0;
+    D_800A79A8.unk3C = 0;
+    D_800A79A8.unk40 = 0;
+    D_800A79A8.unk44 = 0;
+    D_800A79A8.unk48 = 0;
+    D_800A79A8.unk4C = 0;
+    D_800A79A8.unk50 = 0;
+    D_800A79A8.unk54 = 0;
+    D_800A79A8.unk58 = 0;
+    D_800A79A8.unk5C = 0;
+    D_800A79A8.leaving = 0;
+}
+
+static __inline__ void resetSelection(StageSelection *selection) {
+    s32 i;
+
+    selection->unk0 = 0x29;
+    selection->unk4 = 0;
+    selection->config.unk0 = 0;
+    selection->config.unk4 = 0;
+    selection->config.unk8 = 0xC0;
+    selection->config.unkC = 0x30;
+    selection->config.unk10 = 4;
+    selection->config.unk14 = 8;
+    selection->config.unk18 = 1;
+    selection->config.unk1C = 2;
+    for (i = 0; i < 8; i++) {
+        selection->unk28[i] = 0x2E;
+    }
+    selection->unk30 = 0;
+    selection->unk34 = 0x4B0;
+    selection->unk38 = 0;
+    selection->unk3C = 0;
+}
+
+static __inline__ void resetProgress(void) {
+    s32 i;
+
+    D_800A7E20.stageFlags[0] = 1;
+    for (i = 1; i < 0x14; i++) {
+        D_800A7E20.stageFlags[i] = 0;
+    }
+    D_800A7E20.rankFlags[0] = 1;
+    for (i = 1; i < 0x14; i++) {
+        D_800A7E20.rankFlags[i] = 0;
+    }
+    D_800A7E20.unk28 = 0;
+    D_800A7E20.unk2C = 0;
+    D_800A7E20.unk30 = 0;
+    D_800A7E20.unk34 = 0;
+    D_800A7E20.unk38 = 0xC0;
+    D_800A7E20.unk3C = 0x30;
+    D_800A7E20.unk40 = 4;
+    D_800A7E20.unk44 = 8;
+    D_800A7E20.unk48 = 1;
+    D_800A7E20.unk4C = 2;
+    D_800A7E20.musicVolume = 0x40;
+    D_800A7E20.soundVolume = 0x40;
+    D_800A7E20.unk58 = 0;
+    D_800A7E20.unk5A = 0xA;
+    D_800A7E20.unk5C = 0;
+    D_800A7E20.unk60 = 0;
+    D_800A7E20.unk64 = 0;
+    D_800A7E20.unk68 = 0;
+}
+
+static __inline__ void resetC5B0(void) {
+    D_8009C5B0.unk0 = 0;
+    D_8009C5B0.unk4 = 0xE;
+    D_8009C5B0.unk8 = 0;
+    D_8009C5B0.unkC = 0;
+    D_8009C5B0.unk10 = 0;
+    D_8009C5B0.unk14 = 0;
+    D_8009C5B0.unk18 = 0;
+    D_8009C5B0.unk1C = 0;
+}
+
+static __inline__ void resetTask(void) {
+    D_800A7940.func = NULL;
+    D_800A7940.unk4 = 0;
+    D_800A7940.unk6 = 0;
+    D_800A7940.unk8 = 0;
+    D_800A7940.unkA = 0;
+    D_800A7940.unkC = 0;
+    D_800A7940.unk10 = 7;
+    D_800A7940.unk14 = 7;
+    D_800A7940.unk18 = 0;
+    D_800A7940.unk1C = 0;
+}
+
+/* sets up the libraries and everything that lives as long as the program */
+void func_8002EFA0(void) {
+    ResetCallback();
+    SetDispMask(0);
+    VSync(0);
+    ResetGraph(0);
+    func_80027F94();
+    D_8009C018 = 0;
+    InitGeom();
+    func_80074B08();
+    DsInit();
+    MemCardInit(0);
+    MemCardStart();
+    PadInitDirect((u8 *) &D_800A7DD8[0], (u8 *) &D_800A7DD8[1]);
+    PadStartCom();
+    *(const s16 **) 0x1F80039C = D_80018338;
+    resetSettings();
+    resetStage();
+    resetPause();
+    resetSelection(&D_800A7C30);
+    resetSelection(&D_8009C7D0);
+    resetProgress();
+    clearResults(&D_800A7AA8);
+    func_80035AA4();
+    func_80076F88();
+    resetC5B0();
+    D_8009C024 = *(u32 *) 0x1F800000;
+    func_8003D0F4();
+    func_8003D158();
+    D_8009C050 = 0;
+    func_80071EC0();
+    resetTask();
+    D_8009C048.unk0 = 0;
+    D_8009C048.unk4 = 0;
+    func_80056250(2);
+    func_80056138(0);
+}
 
 static __inline__ void setMode(s32 mode) {
     s32 last = D_8009C5B0.unk0;

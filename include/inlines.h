@@ -164,6 +164,7 @@ typedef struct {
     s32 unk8;
     s32 unkC[4];
     s32 unk1C;
+    s32 unk20;
 } Settings;
 extern Settings D_800A7E90;
 /* GTE register moves missing from inline_c.h */
