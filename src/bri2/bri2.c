@@ -671,7 +671,7 @@ Bri2Obj_801231A4 *func_80122F70(void *arg0, s32 unused) {
     obj->target.pos.x = D_8012041C.x;
     obj->target.pos.y = D_8012041C.y;
     obj->target.pos.z = D_8012041C.z;
-    obj->state = 0;
+    obj->turn = 0;
     obj->camera.accel.x = 0;
     obj->camera.accel.y = 0;
     obj->camera.accel.z = 0;
@@ -681,16 +681,16 @@ Bri2Obj_801231A4 *func_80122F70(void *arg0, s32 unused) {
     obj->camera.pos.x = D_80120524.x;
     obj->camera.pos.y = D_80120524.y;
     obj->camera.pos.z = D_80120524.z;
-    obj->unk10.x = 0;
-    obj->unk10.y = 0;
-    obj->unk10.z = 0;
-    obj->unk1C = 0;
-    obj->unk24 = 0;
-    obj->unk2C = 0;
-    obj->unk30 = 0;
-    obj->unk20 = 0;
-    obj->unk698 = 0;
-    obj->unk694 = 0;
+    obj->title = 0;
+    obj->subtitle = 0;
+    obj->zoom = 0;
+    obj->label = 0;
+    obj->crosshair = 0;
+    obj->warning = 0;
+    obj->panel = 0;
+    obj->fade = 0;
+    obj->state = 0;
+    obj->timer = 0;
     obj->models[0] = D_8009C03C + 0x10;
     obj->models[1] = D_8009C03C + 0x1464;
     obj->models[2] = D_8009C03C + 0x29C0;
@@ -698,7 +698,316 @@ Bri2Obj_801231A4 *func_80122F70(void *arg0, s32 unused) {
     return obj;
 }
 
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_801231A4);
+static __inline__ void pushBody(Bri2Obj_801231A4 *obj, Vec3 *push) {
+    obj->body.accel.x += push->x;
+    obj->body.accel.y += push->y;
+    obj->body.accel.z += push->z;
+}
+
+static __inline__ void turnTarget(Bri2Obj_801231A4 *obj, s32 x, s32 y, s32 z, s32 factor) {
+    Vec3 turn;
+
+    turn.x = x - obj->target.pos.x;
+    turn.y = y - obj->target.pos.y;
+    turn.z = z - obj->target.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    obj->target.accel.x += turn.x;
+    obj->target.accel.y += turn.y;
+    obj->target.accel.z += turn.z;
+}
+
+static __inline__ void steerTarget(Bri2Obj_801231A4 *obj, s32 x, s32 y, s32 z) {
+    turnTarget(obj, x, y, z, 0x28);
+    updateSpin(&obj->target, 0x199);
+}
+
+static __inline__ void nextState(Bri2Obj_801231A4 *obj, s32 time) {
+    obj->state++;
+    obj->timer = time;
+}
+
+static __inline__ void placeBody(Bri2Obj_801231A4 *obj, Vec3 *pos) {
+    obj->body.accel.x = 0;
+    obj->body.accel.y = 0;
+    obj->body.accel.z = 0;
+    obj->body.speed.x = 0;
+    obj->body.speed.y = 0;
+    obj->body.speed.z = 0;
+    obj->body.pos.x = pos->x;
+    obj->body.pos.y = pos->y;
+    obj->body.pos.z = pos->z;
+}
+
+static __inline__ void placeTarget(Bri2Obj_801231A4 *obj, Vec3 *pos) {
+    obj->target.accel.x = 0;
+    obj->target.accel.y = 0;
+    obj->target.accel.z = 0;
+    obj->target.speed.x = 0;
+    obj->target.speed.y = 0;
+    obj->target.speed.z = 0;
+    obj->target.pos.x = pos->x;
+    obj->target.pos.y = pos->y;
+    obj->target.pos.z = pos->z;
+}
+
+static __inline__ void setSpeed(Motion *motion, Vec3 *speed) {
+    motion->speed.x = speed->x;
+    motion->speed.y = speed->y;
+    motion->speed.z = speed->z;
+}
+
+static __inline__ void launchBody(Bri2Obj_801231A4 *obj) {
+    Vec3 push;
+
+    func_8007897C(&push, 0x3200000, obj->target.pos.x, obj->target.pos.y);
+    pushBody(obj, &push);
+    updateMotion(&obj->body, 0x199);
+}
+
+/* the camera looks at the first part from a distance */
+static __inline__ void placeCamera(Bri2Obj_801231A4 *obj, Vec3 *back) {
+    obj->body.accel.x = 0;
+    obj->body.accel.y = 0;
+    obj->body.accel.z = 0;
+    obj->body.speed.x = 0;
+    obj->body.speed.y = 0;
+    obj->body.speed.z = 0;
+    obj->body.pos.x = obj->parts[0].motion.pos.x + back->x;
+    obj->body.pos.y = obj->parts[0].motion.pos.y + back->y;
+    obj->body.pos.z = obj->parts[0].motion.pos.z + back->z;
+    func_80078A9C(&obj->target.pos, &obj->body.pos, &obj->parts[0].motion.pos);
+}
+
+static __inline__ void holdCamera(Bri2Obj_801231A4 *obj) {
+    SVec4 angle;
+    Vec3 back;
+
+    func_8007897C(&back, 0x2300, obj->camera.pos.x, obj->camera.pos.y);
+    placeCamera(obj, &back);
+}
+
+static __inline__ void swingCamera(Bri2Obj_801231A4 *obj, s32 factor) {
+    Vec3 back;
+
+    updateSpin(&obj->camera, factor);
+    func_8007897C(&back, 0x2300, obj->camera.pos.x, obj->camera.pos.y);
+    placeCamera(obj, &back);
+}
+
+static __inline__ Vec3 *accelerate(Motion *motion) {
+    Vec3 *speed = &motion->speed;
+
+    motion->speed.x += motion->accel.x;
+    motion->speed.y += motion->accel.y;
+    motion->speed.z += motion->accel.z;
+    return speed;
+}
+
+static __inline__ void movePart(Motion *motion, s32 factor) {
+    Vec3 drag;
+
+    scaleFar(&drag, accelerate(motion), factor);
+    motion->speed.x -= drag.x;
+    motion->speed.y -= drag.y;
+    motion->speed.z -= drag.z;
+    motion->pos.x += motion->speed.x >> 12;
+    motion->pos.y += motion->speed.y >> 12;
+    motion->pos.z += motion->speed.z >> 12;
+    motion->accel.x = 0;
+    motion->accel.y = 0;
+    motion->accel.z = 0;
+}
+
+static __inline__ void moveParts(Bri2Obj_801231A4 *obj) {
+    s32 i;
+
+    for (i = 0; i < 20; i++) {
+        movePart(&obj->parts[i].motion, 0x199);
+    }
+}
+
+static __inline__ void resetAngle(Motion *angle) {
+    angle->accel.x = 0;
+    angle->accel.y = 0;
+    angle->accel.z = 0;
+    angle->speed.x = 0;
+    angle->speed.y = 0;
+    angle->speed.z = 0;
+    angle->pos.x = 0;
+    angle->pos.y = 0;
+    angle->pos.z = 0;
+}
+
+static __inline__ void resetParts(Bri2Obj_801231A4 *obj) {
+    s32 i;
+
+    for (i = 0; i < 20; i++) {
+        setSpeed(&obj->parts[i].motion, &D_80120574);
+        resetAngle(&obj->parts[i].angle);
+    }
+}
+
+#define setPartSpeed(obj, v) \
+    { \
+        s32 j; \
+    \
+        for (j = 0; j < 20; j++) { \
+            setSpeed(&(obj)->parts[j].motion, &v); \
+        } \
+    }
+
+RODATA("asm/bri2/data", rodata_2C8);
+
+void func_801231A4(Bri2Obj_801231A4 *obj) {
+    s32 i;
+
+    obj->turn += 0x2468AC;
+    obj->joints[1].pos.y = obj->turn;
+    switch (obj->state) {
+    case 0:
+        if (--obj->timer <= 0) {
+            obj->state++;
+            obj->title = func_80126738(obj, 0);
+            obj->subtitle = func_80126A2C(obj, 0);
+            obj->timer = 60;
+            launchBody(obj);
+            playSound(1, 7);
+            obj->panel = func_80129580(obj, &D_80120530, (s32) &obj->body.pos, 0);
+            obj->fade = func_80129600(obj, 0);
+        }
+        break;
+    case 1:
+        updateMotion(&obj->body, 0x199);
+        if (--obj->timer <= 0) {
+            nextState(obj, 12);
+            playSound(1, 2);
+        }
+        break;
+    case 2:
+        if (--obj->timer <= 0) {
+            nextState(obj, 60);
+            playSound(1, 3);
+        }
+        break;
+    case 3: {
+        Vec3 aim;
+
+        func_80078A9C(&aim, &obj->body.pos, &D_80120538);
+        steerTarget(obj, aim.x, aim.y, aim.z);
+        if (--obj->timer <= 0) {
+            nextState(obj, 60);
+            playSound(1, 3);
+        }
+        break;
+    }
+    case 4: {
+        Vec3 aim;
+
+        func_80078A9C(&aim, &obj->body.pos, &D_80120544);
+        steerTarget(obj, aim.x, aim.y, aim.z);
+        if (--obj->timer <= 0) {
+            nextState(obj, 60);
+            playSound(1, 3);
+        }
+        break;
+    }
+    case 5: {
+        Vec3 aim;
+
+        func_80078A9C(&aim, &obj->body.pos, &D_80120550);
+        steerTarget(obj, aim.x, aim.y, aim.z);
+        if (--obj->timer <= 0) {
+            nextState(obj, 120);
+            obj->crosshair = func_80125C54(obj, 0, 0, 0);
+            obj->label = func_801263F0(obj, 0xC8, 0x12C, 0x3C);
+            playSound(0, 3);
+        }
+        break;
+    }
+    case 6:
+        if (--obj->timer <= 0) {
+            obj->timer = 30;
+            obj->state++;
+            killPart(obj->crosshair);
+            killPart(obj->label);
+            obj->zoom = func_80128670(obj, 0xC8, 0x12C, 0);
+        }
+        break;
+    case 7:
+        if (--obj->timer <= 0) {
+            obj->timer = 600;
+            obj->state++;
+            killPart(obj->zoom);
+            placeBody(obj, &D_8012055C);
+            placeTarget(obj, &D_80120568);
+            obj->label = func_801263F0(obj, 0x64, 0x64, 0x1A4);
+            obj->zoom = func_80128670(obj, 0x64, 0x64, 0x23A);
+            obj->warning = func_80128DD8(obj, 0);
+        }
+        break;
+    case 8:
+        if (--obj->timer == 60) {
+            killPart(obj->warning);
+        }
+        if (obj->timer == 150) {
+            playSound(0, 5);
+        }
+        if (obj->timer <= 0) {
+            nextState(obj, 12);
+        }
+        break;
+    case 9:
+        if (--obj->timer <= 0) {
+            obj->timer = 60;
+            obj->state++;
+            killPart(obj->label);
+            killPart(obj->zoom);
+            resetParts(obj);
+            holdCamera(obj);
+        }
+        break;
+    case 10: {
+        SVec4 angle;
+        Vec3 back;
+
+        setPartSpeed(obj, D_80120580)
+        moveParts(obj);
+        func_8007897C(&back, 0x2300, obj->camera.pos.x, obj->camera.pos.y);
+        placeCamera(obj, &back);
+        if (--obj->timer <= 0) {
+            nextState(obj, 120);
+            obj->unk28 = func_80128F40(obj, 0);
+            playSound(1, 3);
+        }
+        break;
+    }
+    case 11:
+        setPartSpeed(obj, D_8012058C)
+        moveParts(obj);
+        obj->camera.accel.x += 0x143A27;
+        swingCamera(obj, 0x333);
+        if (--obj->timer <= 0) {
+            nextState(obj, 60000);
+            playSound(0, 6);
+        }
+        break;
+    case 12:
+        setPartSpeed(obj, D_80120598)
+        moveParts(obj);
+        swingCamera(obj, 4);
+        break;
+    }
+    D_800A7D18.unk0 = obj->body.pos.x;
+    D_800A7D18.unk4 = obj->body.pos.y;
+    D_800A7D18.unk8 = obj->body.pos.z;
+    D_800A7D18.unkC = obj->target.pos.x;
+    D_800A7D18.unk10 = obj->target.pos.y;
+    D_800A7D18.unk14 = obj->target.pos.z;
+}
+
+RODATA("asm/bri2/data", rodata_5D8);
 
 static __inline__ void pushPart(Bri2Part *part) {
     pushTranslateFar(&part->pos);
@@ -1101,7 +1410,7 @@ void func_80125B20(Crosshair *arg0) {
     }
 }
 
-void func_80125C54(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void *func_80125C54(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     Crosshair *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Crosshair), func_801258CC, func_80125B20, 0);
@@ -1115,6 +1424,7 @@ void func_80125C54(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_v0->unk1C = arg2;
     temp_v0->state = 0;
     temp_v0->timer = arg3;
+    return temp_v0;
 }
 
 static __inline__ s32 nextPulse(void) {
@@ -1235,8 +1545,6 @@ void *func_801263F0(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return obj;
 }
 
-RODATA("asm/bri2/data", rodata_2C8);
-
 void func_8012648C(Obj18_3 *arg0) {
     switch (arg0->unk8) {
     case 0:
@@ -1295,7 +1603,7 @@ void func_801265DC(Obj18_3 *arg0) {
     }
 }
 
-void func_80126738(void *arg0, s32 arg1) {
+void *func_80126738(void *arg0, s32 arg1) {
     Obj18_3 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj18_3), func_8012648C, func_801265DC, 0);
@@ -1304,6 +1612,7 @@ void func_80126738(void *arg0, s32 arg1) {
     temp_v0->unk8 = 0;
     temp_v0->unkC = arg1;
     temp_v0->unk10 = arg1;
+    return temp_v0;
 }
 
 RODATA("asm/bri2/data", rodata_800);
@@ -1363,7 +1672,7 @@ void func_801268D8(Obj18_4 *arg0) {
     }
 }
 
-void func_80126A2C(void *arg0, s32 arg1) {
+void *func_80126A2C(void *arg0, s32 arg1) {
     Obj18_4 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj18_4), func_80126790, func_801268D8, 0);
@@ -1372,6 +1681,7 @@ void func_80126A2C(void *arg0, s32 arg1) {
     temp_v0->unk8 = 0;
     temp_v0->unkC = arg1;
     temp_v0->unk10 = arg1;
+    return temp_v0;
 }
 
 void func_80126A84(Bri2Body_80126A84 *arg0) {
@@ -2169,7 +2479,7 @@ void func_80128534(Bri2Zoom *arg0) {
     }
 }
 
-void func_80128670(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void *func_80128670(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     Bri2Zoom *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri2Zoom), func_80128264, func_80128534, 0);
@@ -2185,6 +2495,7 @@ void func_80128670(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_v0->y[3] = arg2;
     temp_v0->state = 0;
     temp_v0->timer = arg3;
+    return temp_v0;
 }
 
 RODATA("asm/bri2/data", rodata_D7C);
@@ -2368,7 +2679,7 @@ void func_801289C4(Bri2TextPage *obj) {
 
 RODATA("asm/bri2/data", rodata_1138);
 
-void func_80128DD8(void *arg0, s32 arg1) {
+void *func_80128DD8(void *arg0, s32 arg1) {
     Obj28_4 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj28_4), func_801286F4, func_801289C4, 0);
@@ -2381,6 +2692,7 @@ void func_80128DD8(void *arg0, s32 arg1) {
     temp_v0->unk0 = 0;
     temp_v0->unk20 = 0;
     temp_v0->unk24 = 0;
+    return temp_v0;
 }
 
 void func_80128E3C(s32 *arg0) {
@@ -2407,12 +2719,13 @@ void func_80128E3C(s32 *arg0) {
     }
 }
 
-void func_80128F40(void *arg0, s32 arg1) {
+void *func_80128F40(void *arg0, s32 arg1) {
     Bri2Obj_80128F84 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri2Obj_80128F84), func_80128F84, func_80128E3C, 0);
     temp_v0->unk0 = 0;
     temp_v0->unk4 = arg1;
+    return temp_v0;
 }
 
 void func_80128F84(Bri2Obj_80128F84 *arg0) {
@@ -2558,7 +2871,7 @@ void func_80129110(ResultPanel *obj) {
     }
 }
 
-void func_80129580(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3) {
+void *func_80129580(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3) {
     ResultPanel *panel;
 
     panel = func_8007A198(arg0, sizeof(ResultPanel), func_80129040, func_80129110, 0);
@@ -2568,9 +2881,10 @@ void func_80129580(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3) {
     panel->y = arg1->unk2;
     panel->stage = arg1->unk4;
     panel->times = (s32 *) arg2;
+    return panel;
 }
 
-void func_80129600(void *arg0, s32 arg1) {
+void *func_80129600(void *arg0, s32 arg1) {
     Obj10_4 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj10_4), func_80129654, func_80129690, 0);
@@ -2578,6 +2892,7 @@ void func_80129600(void *arg0, s32 arg1) {
     temp_v0->unk4 = 0x14;
     temp_v0->unk8 = 0;
     temp_v0->unkC = arg1;
+    return temp_v0;
 }
 
 void func_80129654(Obj10_4 *arg0) {
