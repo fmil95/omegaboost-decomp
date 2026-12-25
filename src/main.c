@@ -2662,7 +2662,70 @@ void func_8003C584(u8 c) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003C710);
+#define startDivide(a, b) __asm__ volatile( \
+    "div $0,%0,%1\n\t" \
+    ".set noat; bnez %1,1f; nop; break 7; 1: " \
+    "addiu $1,$0,-1; bne %1,$1,2f; lui $1,0x8000; bne %0,$1,2f; nop; break 6; 2: " \
+    "mflo $0; .set at" \
+    : : "r"(a), "r"(b) : "$1")
+
+#define readQuotient(q) __asm__ volatile("mflo %0" : "=r"(q))
+
+#define readRemainder(r) __asm__ volatile("mfhi %0" : "=r"(r))
+
+void func_8003C710(s32 value, s32 isSigned, NumberFormat format) {
+    char digits[0x10];
+    char *p;
+    s32 sign = ' ';
+    s32 count = 0;
+    s32 fill;
+    s32 c;
+
+    if (isSigned != 0 && value < 0) {
+        value = ~value + 1;
+        sign = '-';
+    }
+    fill = ' ';
+    if (format.zeros != 0) {
+        fill = '0';
+    }
+    digits[15] = 0;
+    p = &digits[14];
+    if (value != 0) {
+        do {
+            s32 digit;
+
+            startDivide(value, 10);
+            count++;
+            readQuotient(value);
+            readRemainder(digit);
+            *p-- = digit + '0';
+        } while (value != 0);
+        if (sign == '-') {
+            D_8009C490.draw('-');
+        }
+        format.width -= count;
+        if (format.width > 0) {
+            while (--format.width != -1) {
+                D_8009C490.draw(fill & 0xFF);
+            }
+        }
+        p++;
+        while ((c = *p) != 0) {
+            D_8009C490.draw(c);
+            p++;
+        }
+    } else {
+        format.width--;
+        format.width -= count;
+        if (format.width > 0) {
+            while (--format.width != -1) {
+                D_8009C490.draw(fill & 0xFF);
+            }
+        }
+        D_8009C490.draw('0');
+    }
+}
 
 void func_8003C91C(u32 value, s32 lower, NumberFormat format) {
     char digits[0xF];
@@ -10089,7 +10152,47 @@ s32 func_8007A7A8(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8007A7D8);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007A858);
+/* the angle of a vector: its octant, and the angle inside of it from a table */
+s32 func_8007A858(s32 x, s32 y) {
+    s32 absX, absY;
+    s32 low, high;
+    s32 octant;
+    s32 ratio;
+
+    if ((y | x) == 0) {
+        return 0;
+    }
+    absY = ABS(y);
+    absX = ABS(x);
+    high = absX;
+    if (absY >= absX) {
+        high = absY;
+        low = absX << 12;
+    } else {
+        low = absY << 12;
+    }
+    startDivide(low, high);
+    octant = 0;
+    if (x < 0) {
+        octant = 4;
+    }
+    if (y < 0) {
+        octant |= 2;
+    }
+    if (absY < absX) {
+        octant |= 1;
+    }
+    {
+        const s32 *angles;
+        s32 offset = D_80098A74[octant];
+        s32 flip = D_80098A54[octant];
+
+        angles = D_8001D358;
+        readQuotient(ratio);
+        ratio = angles[ratio] ^ flip;
+        return ratio + offset;
+    }
+}
 
 s32 func_8007A938(s16 arg0) {
     if (arg0 < -0xFFF) {

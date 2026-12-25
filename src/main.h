@@ -2310,5 +2310,9 @@ typedef struct {
     /* 0x8 */ s32 unk8;
 } HeldButtons;
 extern HeldButtons D_800A79A0;
+void func_8003C710(s32 value, s32 isSigned, NumberFormat format);
+extern const s32 D_8001D358[];
+extern s32 D_80098A54[];
+extern s32 D_80098A74[];
 
 #endif /* MAIN_H */
