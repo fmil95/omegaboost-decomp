@@ -1607,7 +1607,6 @@ void func_800410C8(CockpitPart *arg0, Vec3 *angle);
 void func_80045078(CockpitPart *arg0);
 void func_80055BBC();
 void func_80055D74();
-void func_80039228();
 void func_8003AEF0();
 void func_80039128(s32 arg0);
 void func_80055434(void *arg0, Vec3 *pos, Vec3 *target);
@@ -3243,5 +3242,30 @@ typedef struct {
     /* 0x1C */ s32 uv2;
 } PieceFT3; /* size 0x20 */
 extern char *D_80096BAC[];
+/* something the player can aim at */
+typedef struct Target {
+    /* 0x0 */ Vec3 *pos;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s16 active;
+    /* 0xA */ s16 hidden;
+    /* 0xC */ struct Target *next;
+} Target;
+/* what the player aims at, and the marker that shows it */
+typedef struct {
+    /* 0x00 */ Vec3 angle;
+    /* 0x0C */ Motion turn;
+    /* 0x30 */ s32 time;
+    /* 0x34 */ Target *first;
+    /* 0x38 */ Target *target;
+    /* 0x3C */ Target *next;
+    /* 0x40 */ u8 pad40[0x2C];
+    /* 0x6C */ Vec3 pos;
+    /* 0x78 */ s32 height;
+    /* 0x7C */ s32 found;
+    /* 0x80 */ Motion arrow;
+    /* 0xA4 */ s32 unkA4;
+    /* 0xA8 */ Vec3 zoom; /* force, speed and position */
+} Aim; /* size 0xB4 */
+void func_80039228(Aim *arg0);
 
 #endif /* MAIN_H */

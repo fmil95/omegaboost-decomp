@@ -5698,7 +5698,287 @@ void func_80039128(s32 arg0) {
     game->unkB4 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80039228);
+/* turns the matrix in the scratchpad around y or x */
+static __inline__ void turnWorkY(s32 angle) {
+    u32 i = (u32) angle >> 19;
+    s16 s = lookUpSine(i);
+    s16 c = lookUpSine(i + 0x800);
+    SVec4 axis;
+    SVec4 out;
+
+    gte_SetRotMatrix(WORK_ROTATION);
+    axis.x = c;
+    axis.y = 0;
+    axis.z = -s;
+    gte_ldv0(&axis);
+    gte_rtv0();
+    axis.x = s;
+    axis.z = c;
+    gte_stsv(&out);
+    WORK_SHORTS->m[0][0] = out.x;
+    WORK_SHORTS->m[1][0] = out.y;
+    WORK_SHORTS->m[2][0] = out.z;
+    gte_ldv0(&axis);
+    gte_rtv0();
+    gte_stsv(&out);
+    WORK_SHORTS->m[0][2] = out.x;
+    WORK_SHORTS->m[1][2] = out.y;
+    WORK_SHORTS->m[2][2] = out.z;
+}
+
+static __inline__ void turnWorkX(s32 angle) {
+    u32 i = (u32) angle >> 19;
+    s16 s = lookUpSine(i);
+    s16 c = lookUpSine(i + 0x800);
+    SVec4 axis;
+    SVec4 out;
+
+    gte_SetRotMatrix(WORK_ROTATION);
+    axis.x = 0;
+    axis.y = c;
+    axis.z = s;
+    gte_ldv0(&axis);
+    gte_rtv0();
+    axis.y = -s;
+    axis.z = c;
+    gte_stsv(&out);
+    WORK_SHORTS->m[0][1] = out.x;
+    WORK_SHORTS->m[1][1] = out.y;
+    WORK_SHORTS->m[2][1] = out.z;
+    gte_ldv0(&axis);
+    gte_rtv0();
+    gte_stsv(&out);
+    WORK_SHORTS->m[0][2] = out.x;
+    WORK_SHORTS->m[1][2] = out.y;
+    WORK_SHORTS->m[2][2] = out.z;
+}
+
+/* what the player aims at, seen from the player */
+#define AIM_DIR (*(Vec3 *) 0x1F800360)
+
+#define AIM_X (((Vec3 *) 0x1F800360)->x)
+
+#define AIM_Y (((Vec3 *) 0x1F800364)->x)
+
+#define AIM_Z (((Vec3 *) 0x1F800368)->x)
+
+/* the transpose of a rotation is its inverse */
+static __inline__ void invertAim(void) {
+    s32 a, b, c, d;
+
+    d = WORK_ROTATION->m[3];
+    a = WORK_ROTATION->m[0];
+    b = WORK_ROTATION->m[1];
+    WORK_ROTATION->m[1] = (u16) d | (a & 0xFFFF0000);
+    WORK_ROTATION->m[0] = (u16) a | (b & 0xFFFF0000);
+    c = WORK_ROTATION->m[2];
+    WORK_ROTATION->m[3] = (u16) b | (c & 0xFFFF0000);
+    WORK_ROTATION->m[2] = (u16) c | (d & 0xFFFF0000);
+}
+
+static __inline__ s32 getWorkRoll(void) {
+    return func_8007A858(-WORK_SHORTS->m[1][0], WORK_SHORTS->m[1][1]);
+}
+
+/* the roll that is left once a view is turned back by its other two angles */
+#define getRoll(roll, view, angles) \
+    { \
+        func_80078014(WORK_ROTATION, view); \
+        invertAim(); \
+        turnWorkY((angles).y); \
+        turnWorkX((angles).x); \
+        roll = getWorkRoll(); \
+    }
+
+/* pulls the view toward the angles */
+static __inline__ void pullAim(Aim *aim, s32 factor) {
+    Vec3 pull;
+
+    pull.x = aim->angle.x - aim->turn.pos.x;
+    pull.y = aim->angle.y - aim->turn.pos.y;
+    pull.z = aim->angle.z - aim->turn.pos.z;
+    pull.x = scaleFixed(pull.x, factor);
+    pull.y = scaleFixed(pull.y, factor);
+    pull.z = scaleFixed(pull.z, factor);
+    aim->turn.accel.x += pull.x;
+    aim->turn.accel.y += pull.y;
+    aim->turn.accel.z += pull.z;
+}
+
+static __inline__ void moveAim(Aim *aim) {
+    updateSpin(&aim->turn, 0x666);
+}
+
+static __inline__ void moveArrow(Aim *aim) {
+    updateSpin(&aim->arrow, 0x666);
+}
+
+/* angles are too large to be multiplied, so they lose their low bits first */
+static __inline__ s32 getArrowPull(s32 pos, s32 goal, s32 factor) {
+    goal -= pos;
+    goal = (goal >> 12) * factor;
+    return goal;
+}
+
+static __inline__ s32 isBefore(Vec3 *spring, s32 min) {
+    return spring->z < min;
+}
+
+static __inline__ s32 pullTo(s32 pos, s32 goal, s32 factor) {
+    s32 pull = goal - pos;
+
+    pull *= factor;
+    return pull;
+}
+
+/* the direction from the player to the target */
+#define aimAt(target) \
+    { \
+        Vec3 *to = (target)->pos; \
+    \
+        AIM_X = to->x - D_8009C064->unk34; \
+        AIM_Y = to->y - D_8009C064->unk38; \
+        AIM_Z = to->z - D_8009C064->unk3C; \
+    }
+
+/* aims at the closest target */
+static __inline__ void findTarget(Aim *aim) {
+    Target *node = aim->first;
+    Target *nearest;
+    s32 best;
+
+    if (node == NULL) {
+        aim->next = NULL;
+        return;
+    }
+    if (node->next == NULL) {
+        aim->next = node;
+        return;
+    }
+    best = 0x10000000;
+    nearest = NULL;
+    do {
+        if (node->active != 0) {
+            s32 distance = func_80039008(node->pos);
+
+            if (node->hidden != 0) {
+                distance <<= 5;
+            }
+            if (distance < best) {
+                nearest = node;
+                best = distance;
+            }
+        }
+        node = node->next;
+    } while (node != NULL);
+    if (nearest == NULL) {
+        nearest = aim->first;
+    }
+    aim->next = nearest;
+}
+
+/* moves a position from the view into the world */
+static __inline__ void addView(Vec3 *pos) {
+    pos->x += D_800A7D18.unk0;
+    pos->y += D_800A7D18.unk4;
+    pos->z += D_800A7D18.unk8;
+}
+
+/* a point in the direction of the target */
+static __inline__ void pointTo(Vec3 *pos, Target *target) {
+    Vec3 dir;
+
+    aimAt(target);
+    func_80078CBC(&dir, &AIM_DIR);
+    func_8007897C(pos, 0x1000, dir.x, dir.y);
+}
+
+void func_80039228(Aim *arg0) {
+    Vec3 old;
+    Vec3 *angles;
+
+    findTarget(arg0);
+    old.x = arg0->angle.x;
+    old.y = arg0->angle.y;
+    old.z = arg0->angle.z;
+    angles = &old;
+    if (D_8009C064->unk168 != 0) {
+        if (arg0->target != NULL) {
+            func_80078A9C(&arg0->angle, (Vec3 *) &D_8009C064->unk34, arg0->target->pos);
+            if (arg0->time < 0x18) {
+                getRoll(arg0->angle.z, angles, arg0->angle);
+            }
+        }
+        arg0->zoom.x += pullTo(arg0->zoom.z, 0xA000, 0x333);
+        arg0->time++;
+    } else {
+        arg0->zoom.x += pullTo(arg0->zoom.z, 0x18000, 0x51);
+    }
+    if (arg0->time < 0x18) {
+        pullAim(arg0, 0xA3);
+        moveAim(arg0);
+        pullAim(arg0, 0xA3);
+        moveAim(arg0);
+    } else {
+        old.x = arg0->turn.pos.x;
+        old.y = arg0->turn.pos.y;
+        old.z = arg0->turn.pos.z;
+        func_800796BC(&arg0->turn.pos, &arg0->angle, 0x170);
+        getRoll(arg0->turn.pos.z, &old, arg0->turn.pos);
+    }
+    arg0->pos.x = D_8009C064->unk34;
+    arg0->pos.y = D_8009C064->unk38;
+    arg0->pos.z = D_8009C064->unk3C + arg0->height;
+    if (D_800A7E90.unkC[1] != 0 && D_800A7D90.unk0 != 0) {
+        if (arg0->next != NULL) {
+            Vec3 dir;
+
+            aimAt(arg0->next);
+            func_80078CBC(&dir, &AIM_DIR);
+            arg0->arrow.accel.x += getArrowPull(arg0->arrow.pos.x, dir.x, 0x199);
+            arg0->arrow.accel.y += getArrowPull(arg0->arrow.pos.y, dir.y, 0x199);
+            if (arg0->target != arg0->next) {
+                arg0->arrow.accel.z += 0x329161F;
+            }
+        } else {
+            arg0->arrow.accel.x += getArrowPull(arg0->arrow.pos.x, D_8009C064->unk60, 0x199);
+            arg0->arrow.accel.y += getArrowPull(arg0->arrow.pos.y, D_8009C064->unk64, 0x199);
+        }
+        moveArrow(arg0);
+    }
+    {
+        s32 speed = arg0->zoom.y + arg0->zoom.x;
+
+        speed -= scaleFixed(speed, 0x199);
+        arg0->zoom.x = 0;
+        arg0->zoom.z += speed >> 12;
+        arg0->zoom.y = speed;
+    }
+    if (arg0->zoom.z > 0x18000) {
+        arg0->zoom.z = 0x18000;
+        arg0->zoom.y = 0;
+        arg0->zoom.x = 0;
+    }
+    if (isBefore(&arg0->zoom, 0x10000)) {
+        arg0->zoom.z = 0x10000;
+        arg0->zoom.y = 0;
+        arg0->zoom.x = 0;
+    }
+    if (arg0->next != NULL && arg0->target != arg0->next) {
+        if (arg0->found == 0) {
+            if (D_8009C034->unk68 == 0 && D_8009C054 == NULL && D_800A7E90.unk4 == 0) {
+                Vec3 pos;
+
+                pointTo(&pos, arg0->next);
+                addView(&pos);
+                playSoundAtB(&pos, 4, 5);
+            }
+            arg0->found = 1;
+        }
+    } else {
+        arg0->found = 0;
+    }
+}
 
 s32 func_8003A0E0(Vec3 *arg0) {
     Vec3 *rel = (Vec3 *) 0x1F800000;
@@ -18851,60 +19131,6 @@ static __inline__ s32 getShift(s32 x, s32 y, s32 z) {
         return 0x13 - zeros;
     }
     return 0;
-}
-
-static __inline__ void turnWorkY(s32 angle) {
-    u32 i = (u32) angle >> 19;
-    s16 s = lookUpSine(i);
-    s16 c = lookUpSine(i + 0x800);
-    SVec4 axis;
-    SVec4 out;
-
-    gte_SetRotMatrix(WORK_ROTATION);
-    axis.x = c;
-    axis.y = 0;
-    axis.z = -s;
-    gte_ldv0(&axis);
-    gte_rtv0();
-    axis.x = s;
-    axis.z = c;
-    gte_stsv(&out);
-    WORK_SHORTS->m[0][0] = out.x;
-    WORK_SHORTS->m[1][0] = out.y;
-    WORK_SHORTS->m[2][0] = out.z;
-    gte_ldv0(&axis);
-    gte_rtv0();
-    gte_stsv(&out);
-    WORK_SHORTS->m[0][2] = out.x;
-    WORK_SHORTS->m[1][2] = out.y;
-    WORK_SHORTS->m[2][2] = out.z;
-}
-
-static __inline__ void turnWorkX(s32 angle) {
-    u32 i = (u32) angle >> 19;
-    s16 s = lookUpSine(i);
-    s16 c = lookUpSine(i + 0x800);
-    SVec4 axis;
-    SVec4 out;
-
-    gte_SetRotMatrix(WORK_ROTATION);
-    axis.x = 0;
-    axis.y = c;
-    axis.z = s;
-    gte_ldv0(&axis);
-    gte_rtv0();
-    axis.y = -s;
-    axis.z = c;
-    gte_stsv(&out);
-    WORK_SHORTS->m[0][1] = out.x;
-    WORK_SHORTS->m[1][1] = out.y;
-    WORK_SHORTS->m[2][1] = out.z;
-    gte_ldv0(&axis);
-    gte_rtv0();
-    gte_stsv(&out);
-    WORK_SHORTS->m[0][2] = out.x;
-    WORK_SHORTS->m[1][2] = out.y;
-    WORK_SHORTS->m[2][2] = out.z;
 }
 
 #define WORK_CELL0 (*(s32 *) 0x1F800320)
