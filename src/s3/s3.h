@@ -795,5 +795,7 @@ extern u8 D_80121DF0[];
 void func_8006730C();
 void func_80065954();
 void func_80079BD0();
+void func_8012C73C(S3Carrier *obj);
+extern u8 D_80121C0C[];
 
 #endif /* S3_H */

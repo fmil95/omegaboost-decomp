@@ -2296,7 +2296,230 @@ void func_8012B9D0(void *arg0) {
     countSpawn();
 }
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012C73C);
+static __inline__ s16 playCarrierSound(s32 kind, s32 id) {
+    if (D_800A7C20.disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(D_800A7C20.bankB, kind, id);
+}
+
+static __inline__ void loseHealth(S3Carrier *obj, s32 damage) {
+    obj->health -= damage;
+    setGauge(obj->health);
+}
+
+#define hitBeam(obj, n, hits, point) \
+    { \
+        s32 damage = hits; \
+        Vec3 *pos = point; \
+    \
+        if ((obj)->beams[n].broken == 0 && (obj)->beams[n].step >= 2) { \
+            (obj)->beams[n].health -= damage; \
+            if ((obj)->beams[n].health <= 0) { \
+                (obj)->beams[n].model = D_801377C8[(obj)->beams[n].index][9] + (s32) D_8009C03C; \
+                (obj)->beams[n].broken = 1; \
+                playCarrierSound(2, 3); \
+                func_8005E340((obj)->beams[n].owner, pos, D_80121C0C); \
+            } \
+        } \
+    }
+
+#define hitCore(obj, n, hits, point) \
+    { \
+        s32 damage = hits; \
+        Vec3 *pos = point; \
+    \
+        if ((obj)->cores[n].broken == 0) { \
+            (obj)->cores[n].health -= damage; \
+            if ((obj)->cores[n].health <= 0) { \
+                (obj)->cores[n].model = D_80137868[(obj)->cores[n].index][1] + (s32) D_8009C03C; \
+                (obj)->cores[n].broken = 1; \
+                playCarrierSound(2, 3); \
+                func_8005E340((obj)->cores[n].owner, pos, D_80121C0C); \
+                func_8005C0A4((obj)->cores[n].owner, pos, D_80121C24); \
+            } \
+        } \
+    }
+
+#define unlockPart(obj, n) \
+    { \
+        Obj20 *list = &D_800A7EF8; \
+        s32 left = (obj)->locks[n].unk24 - (obj)->locks[n].unk30; \
+    \
+        (obj)->locks[n].unk1 = 0; \
+        ((Obj18 *) list->unk4)->unk14 -= left; \
+        (obj)->locks[n].unk28 = 0; \
+        (obj)->locks[n].unk24 = 0; \
+        (obj)->locks[n].unk2C = 0; \
+        (obj)->locks[n].unk30 = 0; \
+        (obj)->locks[n].unk2 |= 2; \
+    }
+
+#define breakEngine(obj, n) \
+    { \
+        S3Engine *engine = &(obj)->engines[n]; \
+        s32 j; \
+    \
+        (obj)->engines[n].broken = 1; \
+        (obj)->engines[n].state = 0; \
+        for (j = 0; j < 2; j++) { \
+            unlock(&engine->locks[j]); \
+        } \
+    }
+
+#define breakArm(obj, n) \
+    { \
+        S3Arm *arm = &(obj)->arms[n]; \
+        s32 j; \
+    \
+        if ((obj)->arms[n].state == 1) { \
+            (obj)->arms[n].state = 0; \
+            (obj)->arms[n].timer = 0; \
+        } \
+        (obj)->arms[n].broken = 1; \
+        for (j = 0; j < 6; j++) { \
+            unlock(&arm->locks[j]); \
+        } \
+    }
+
+#define stopCore(obj, n) \
+    { \
+        if ((obj)->cores[n].state == 1) { \
+            (obj)->cores[n].state = 0; \
+            (obj)->cores[n].timer = 0; \
+        } \
+    }
+
+static __inline__ s32 randomShake(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x29 - 0x143A27;
+}
+
+/* also true for a part which was broken before */
+static __inline__ s32 isBroken(s32 health) {
+    return health <= 0;
+}
+
+void func_8012C73C(S3Carrier *obj) {
+    s32 i;
+
+    for (i = 0; i < 30; i++) {
+        if (obj->glows[i].unk1 == 2) {
+            func_800735E0(obj, obj->glows[i].unk8, D_80017058);
+            playSoundCycleB(&obj->hull[i], 1, 4);
+            loseHealth(obj, obj->glows[i].unk6 / 2);
+            if (i == 0) {
+                if (obj->cores[0].health > 0) {
+                    hitCore(obj, 0, obj->glows[0].unk6, &obj->points[11])
+                    if (isBroken(obj->cores[0].health)) {
+                        unlockPart(obj, 11)
+                        unlockPart(obj, 37)
+                        unlockPart(obj, 38)
+                        loseHealth(obj, 1000);
+                    }
+                }
+            } else if (i == 1) {
+                if (obj->cores[1].health > 0) {
+                    hitCore(obj, 1, obj->glows[1].unk6, &obj->points[4])
+                    if (isBroken(obj->cores[1].health)) {
+                        unlockPart(obj, 4)
+                        loseHealth(obj, 1000);
+                    }
+                }
+            } else if (i == 2) {
+                if (obj->cores[2].health > 0) {
+                    hitCore(obj, 2, obj->glows[2].unk6, &obj->points[5])
+                    if (isBroken(obj->cores[2].health)) {
+                        unlockPart(obj, 5)
+                        loseHealth(obj, 1000);
+                    }
+                }
+            }
+        }
+    }
+    if (obj->health <= 0) {
+        for (i = 0; i < 39; i++) {
+            rewardLock(&obj->locks[i], obj->locks[i].unk30);
+        }
+    }
+    for (i = 0; i < 39; i++) {
+        if (obj->locks[i].unk1 != 0) {
+            func_80064F04(obj, &obj->points[i], D_80015A24, 0x34);
+            playSoundCycleB(&obj->points[i], 2, 3);
+            obj->spin.accel.z += randomShake();
+            loseHealth(obj, obj->locks[i].damage);
+            if (i == 0) {
+                hitBeam(obj, 0, obj->locks[0].damage, &obj->points[0])
+                if (isBroken(obj->beams[0].health)) {
+                    unlockPart(obj, 0)
+                    loseHealth(obj, 500);
+                    obj->spin.accel.z += 0x1948B0F;
+                }
+            } else if (i == 1) {
+                hitBeam(obj, 1, obj->locks[1].damage, &obj->points[1])
+                if (isBroken(obj->beams[1].health)) {
+                    unlockPart(obj, 1)
+                    loseHealth(obj, 500);
+                    obj->spin.accel.z += 0xCA4587;
+                }
+            } else if (i == 2) {
+                hitBeam(obj, 2, obj->locks[2].damage, &obj->points[2])
+                if (isBroken(obj->beams[2].health)) {
+                    unlockPart(obj, 2)
+                    loseHealth(obj, 500);
+                    obj->spin.accel.z += -0xCA4587;
+                }
+            } else if (i == 3) {
+                hitBeam(obj, 3, obj->locks[3].damage, &obj->points[3])
+                if (isBroken(obj->beams[3].health)) {
+                    unlockPart(obj, 3)
+                    loseHealth(obj, 500);
+                    obj->spin.accel.z += -0x1948B0F;
+                }
+            } else if (i == 11 || i == 37 || i == 38) {
+                hitCore(obj, 0, obj->locks[i].damage, &obj->points[11])
+                if (isBroken(obj->cores[0].health)) {
+                    unlockPart(obj, 11)
+                    unlockPart(obj, 37)
+                    unlockPart(obj, 38)
+                    loseHealth(obj, 1000);
+                }
+            } else if (i == 4) {
+                hitCore(obj, 1, obj->locks[4].damage, &obj->points[4])
+                if (isBroken(obj->cores[1].health)) {
+                    unlockPart(obj, 4)
+                    loseHealth(obj, 1000);
+                }
+            } else if (i == 5) {
+                hitCore(obj, 2, obj->locks[5].damage, &obj->points[5])
+                if (isBroken(obj->cores[2].health)) {
+                    unlockPart(obj, 5)
+                    loseHealth(obj, 1000);
+                }
+            }
+        }
+    }
+    if (obj->health <= 0) {
+        obj->unk1194 = 1;
+        obj->mode = 4;
+        obj->step = 0;
+        for (i = 0; i < 39; i++) {
+            unlock(&obj->locks[i]);
+        }
+        breakEngine(obj, 0)
+        breakEngine(obj, 1)
+        breakArm(obj, 0)
+        breakArm(obj, 1)
+        stopCore(obj, 1)
+        stopCore(obj, 2)
+        if (D_8009C054 != NULL) {
+            D_8009C054->unk20 = 2;
+            D_8009C054->unk0 = 0;
+        }
+        D_8009C064->unk1A0 = 1;
+        D_800A7940.unkC++;
+        D_8009C048.unk0 += 0x88B8;
+    }
+}
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012DCEC);
 
