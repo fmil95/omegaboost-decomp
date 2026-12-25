@@ -687,7 +687,15 @@ u8 func_80086F0C(u8 arg0, u8 tone, u8 note) {
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_80086F68);
+/* the pitch for a note, with the fine tuning in 1/16 of a semitone and a bend of up to range semitones */
+u16 func_80086F68(u8 center, u8 note, s8 fine, u8 bend, u8 range) {
+    s32 base = 13 * 16; /* the table goes one octave and one semitone below */
+
+    if (note >= center) {
+        return D_800991A4[(note - center) % 12 * 16 + ((range * (bend - 0x40) >> 2) + base) + fine] << ((note - center) / 12);
+    }
+    return D_800991A4[(12 - (center - note) % 12) * 16 + ((range * (bend - 0x40) >> 2) + base) + fine] >> ((center - note) / 12 + 1);
+}
 
 u16 func_80087088(u8 id, u8 volume, u8 side) {
     Song *song = D_80112948;
