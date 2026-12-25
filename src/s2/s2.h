@@ -280,7 +280,7 @@ typedef struct {
     /* 0x0064 */ Vec3 unk64[2];
     /* 0x007C */ Vec3 vents[5];
     /* 0x00B8 */ Vec3 engines[18];
-    /* 0x0190 */ u8 pad190[0x30];
+    /* 0x0190 */ Vec3 mounts[4]; /* of the turrets */
     /* 0x01C0 */ Vec3 front; /* the boss fires when the player is close to one of these */
     /* 0x01CC */ Vec3 back;
     /* 0x01D8 */ Vec3 hatch;
@@ -519,7 +519,6 @@ extern SVECTOR D_801214B0;
 extern SVECTOR D_801214B8;
 extern SVECTOR D_801214C0;
 void func_80127010(S2Boss *obj);
-void func_80125370(S2Boss *obj);
 extern Vec3 D_8012148C;
 extern Vec3 D_80121498;
 extern s32 D_80121268[];
@@ -613,5 +612,9 @@ void func_801249D4(void *arg0);
 void func_80123898(S2Drone *obj);
 void func_8012E118(S2WormBody *obj, Vec3 *pos, Vec3 *angle);
 extern u8 D_80122EAC[];
+void func_80125370(S2Boss *obj);
+void func_80079E34();
+extern u8 D_80121454[];
+extern SVec4 D_8012146C[][2]; /* muzzles of the turrets, two for each kind */
 
 #endif /* S2_H */

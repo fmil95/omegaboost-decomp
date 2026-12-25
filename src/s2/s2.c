@@ -544,7 +544,608 @@ void func_801249D4(void *arg0) {
     obj->voiceTimer = 0x96;
 }
 
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_80125370);
+static __inline__ s16 playSoundDirA(s32 kind, s16 id, s32 pitch, s32 yaw) {
+    if (D_800A7C20.disabled != 0) {
+        return -1;
+    }
+    return func_8008B978(D_800A7C20.bank, kind, id, (s16) pitch, (s16) yaw, 0x1000);
+}
+
+static __inline__ s16 playSoundNearA(void *pos, s32 kind, s16 id) {
+    u32 dir;
+
+    func_80028400(pos, &dir);
+    return playSoundDirA(kind, id, dir & 0xFFFF, dir >> 0x10);
+}
+
+static __inline__ void setGauge(s32 v) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void unlock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void stopVoice(s16 voice) {
+    if ((u16) voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+static __inline__ s32 randomShiver(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x195 + 0xFF35BA79;
+}
+
+static __inline__ void unlockGun(S2Gun *gun) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = gun->lock.unk24 - gun->lock.unk30;
+
+    gun->lock.unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    gun->lock.unk28 = 0;
+    gun->lock.unk24 = 0;
+    gun->lock.unk2C = 0;
+    gun->lock.unk30 = 0;
+    gun->lock.unk2 |= 2;
+}
+
+static __inline__ void unlockTurret(S2Turret *turret) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = turret->lock.unk24 - turret->lock.unk30;
+
+    turret->lock.unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    turret->lock.unk28 = 0;
+    turret->lock.unk24 = 0;
+    turret->lock.unk2C = 0;
+    turret->lock.unk30 = 0;
+    turret->lock.unk2 |= 2;
+}
+
+static __inline__ void hitGun(S2Gun *gun) {
+    if (gun->health > 0) {
+        Glow *glow = &gun->glow;
+
+        switch (gun->glow.unk1) {
+        case 1:
+            break;
+        case 2:
+            func_800735E0(D_80132CF8, gun->glow.unk8, D_80017058);
+            playSoundCycleB((void *) glow->unk8, 1, 4);
+            gun->health -= gun->glow.unk6;
+            break;
+        }
+        switch (gun->lock.unk1) {
+        case 7:
+        case 8:
+            playSoundCycleB(&gun->motion.pos, 2, 3);
+            func_80064F04(D_80132CF8, &gun->motion.pos, D_80015A24, 0x34);
+            gun->health -= gun->lock.damage;
+            break;
+        }
+        if (gun->health <= 0) {
+            D_80132CF8->health -= gun->maxHealth;
+            setGauge(D_80132CF8->health);
+            unlockGun(gun);
+        }
+    }
+}
+
+static __inline__ void spinFree(S2Gun *gun) {
+    gun->spin.speed.x += gun->spin.accel.x;
+    gun->spin.speed.y += gun->spin.accel.y;
+    gun->spin.speed.z += gun->spin.accel.z;
+    gun->spin.pos.x += gun->spin.speed.x;
+    gun->spin.pos.y += gun->spin.speed.y;
+    gun->spin.pos.z += gun->spin.speed.z;
+    gun->spin.accel.x = 0;
+    gun->spin.accel.y = 0;
+    gun->spin.accel.z = 0;
+}
+
+/* smoke around a gun that falls off */
+static __inline__ void smokeGun(S2Gun *gun) {
+    Vec3 spot;
+
+    spot.x = (nextRandom() >> 0x14) - 0x800;
+    spot.y = (nextRandom() >> 0x14) - 0x800;
+    spot.z = (nextRandom() >> 0x14) - 0x800;
+    spot.x += gun->motion.pos.x;
+    spot.y += gun->motion.pos.y;
+    spot.z += gun->motion.pos.z;
+    func_80064F04(D_80132CF8, &spot, D_80015A24, 0x34);
+    if (((nextRandom() >> 0x10) & 3) == 0) {
+        playSoundCycleB(&spot, 2, 3);
+    }
+}
+
+static __inline__ void moveGun(S2Gun *gun, Vec3 *point, S2Boss *obj) {
+    if (gun->isActive) {
+        if (gun->health > 0) {
+            gun->motion.accel.x = 0;
+            gun->motion.accel.y = 0;
+            gun->motion.accel.z = 0;
+            gun->motion.speed.x = 0;
+            gun->motion.speed.y = 0;
+            gun->motion.speed.z = 0;
+            gun->motion.pos.x = point->x;
+            gun->motion.pos.y = point->y;
+            gun->motion.pos.z = point->z;
+            gun->spin.accel.x = 0;
+            gun->spin.accel.y = 0;
+            gun->spin.accel.z = 0;
+            gun->spin.speed.x = 0;
+            gun->spin.speed.y = 0;
+            gun->spin.speed.z = 0;
+            gun->spin.pos.x = obj->spin.pos.x;
+            gun->spin.pos.y = obj->spin.pos.y;
+            gun->spin.pos.z = obj->spin.pos.z;
+        } else {
+            switch (gun->unkB4) {
+            case 0:
+                gun->unkB4 = 1;
+                gun->unkB8 = ((s32) ((nextRandom() >> 0x10) * 0x2D) >> 0xF) + 0x5A;
+                gun->spin.accel.x += randomShiver();
+                gun->spin.accel.y += randomShiver();
+                playSoundNearA(&gun->motion.pos, 1, 1);
+            case 1:
+                gun->motion.accel.x += -0xE38E;
+                gun->motion.accel.y += -0xE38E;
+                gun->motion.accel.z += 0xE38E;
+                updateMotion(&gun->motion, 0x199);
+                spinFree(gun);
+                if (((nextRandom() >> 0x10) & 3) == 0) {
+                    smokeGun(gun);
+                }
+                if (--gun->unkB8 < 0) {
+                    playSoundCycleB(&gun->motion.pos, 2, 3);
+                    func_8005E340(D_80132CF8, &gun->motion.pos, D_80121454);
+                    func_800733D0(D_80132CF8, &gun->motion.pos, D_80016FD0);
+                    gun->isActive = 0;
+                }
+                break;
+            }
+        }
+    }
+}
+
+static __inline__ void placeBoss(S2Boss *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+/* the inverse of the rotation of the boss */
+static __inline__ void getInverse(Matrix *out, S2Boss *obj) {
+    out->m[0] = (u16) obj->matrix.m[0] | (obj->matrix.m[1] & 0xFFFF0000);
+    out->m[1] = (u16) obj->matrix.m[3] | (obj->matrix.m[0] & 0xFFFF0000);
+    out->m[2] = (u16) obj->matrix.m[2] | (obj->matrix.m[3] & 0xFFFF0000);
+    out->m[3] = (u16) obj->matrix.m[1] | (obj->matrix.m[2] & 0xFFFF0000);
+    out->m[4] = obj->matrix.m[4];
+}
+
+static __inline__ s32 isPointNear(Vec3 *pos, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = player->unk34 - pos->x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = player->unk38 - pos->y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = player->unk3C - pos->z;
+    return abs(d) <= range;
+}
+
+static __inline__ void turnTurret(S2Turret *turret, Vec3 *angle, s32 factor) {
+    Vec3 turn;
+
+    turn.x = angle->x - turret->spin.pos.x;
+    turn.y = angle->y - turret->spin.pos.y;
+    turn.z = angle->z - turret->spin.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    turret->spin.accel.x += turn.x;
+    turret->spin.accel.y += turn.y;
+    turret->spin.accel.z += turn.z;
+}
+
+static __inline__ void hitTurret(S2Turret *turret) {
+    if (turret->health > 0) {
+        if (turret->glow.unk1 == 2) {
+            func_800735E0(turret->lock.owner, turret->glow.unk8, D_80017058);
+            playSoundCycleB(&turret->pos, 1, 4);
+            turret->health -= turret->glow.unk6;
+        }
+        if (turret->lock.unk1 != 0) {
+            func_80064F04(turret->lock.owner, &turret->pos, D_80015A24, 0x34);
+            playSoundCycleB(&turret->pos, 2, 3);
+            turret->health -= turret->lock.damage;
+        }
+        if (turret->health <= 0) {
+            unlockTurret(turret);
+            func_80064F04(turret->lock.owner, &turret->pos, D_8001567C, 0x1A);
+            turret->isActive = 0;
+        }
+    }
+}
+
+static __inline__ void transformPoint(Vec3 *out, void *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+static __inline__ void shootTurret(S2Turret *turret, Vec3 *pos) {
+    applyMatrix(pos, &D_8012146C[turret->unkBC][0], &turret->matrix);
+    func_80131734(turret->lock.owner, pos, (s32) &turret->matrix);
+    transformPoint(pos, &D_8012146C[turret->unkBC][1]);
+    func_80131734(turret->lock.owner, pos, (s32) &turret->matrix);
+}
+
+static __inline__ void nextState(S2Turret *turret) {
+    turret->unkB4++;
+    turret->unkB8 = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0xF;
+}
+
+static __inline__ s32 isTurretNear(S2Turret *turret, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = player->unk34 - turret->pos.x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = player->unk38 - turret->pos.y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = player->unk3C - turret->pos.z;
+    return abs(d) <= range;
+}
+
+static __inline__ void linkGunGlow(S2Gun *gun) {
+    Glow *glow = &gun->glow;
+
+    gun->glow.unk1 = 0;
+    if (!(gun->glow.unk2 & 2)) {
+        gun->glow.unkC = D_800A7EF8.unkC;
+        D_800A7EF8.unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkGunLock(S2Gun *gun) {
+    Lock *lock = &gun->lock;
+
+    gun->lock.unk1 = 0;
+    if (!(gun->lock.unk2 & 2)) {
+        gun->lock.unkC = D_800A7EF8.unk1C;
+        D_800A7EF8.unk1C = (s32) lock;
+        if (gun->lock.unk24 > 0 && gun->lock.unk30 <= 0 && --gun->lock.unk28 < 0) {
+            ((Obj18 *) D_800A7EF8.unk4)->unk14 -= gun->lock.unk24;
+            gun->lock.unk24 = 0;
+            gun->lock.unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void linkTurretGlow(S2Turret *turret) {
+    Glow *glow = &turret->glow;
+
+    turret->glow.unk1 = 0;
+    if (!(turret->glow.unk2 & 2)) {
+        turret->glow.unkC = D_800A7EF8.unkC;
+        D_800A7EF8.unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkTurretLock(S2Turret *turret) {
+    Lock *lock = &turret->lock;
+
+    turret->lock.unk1 = 0;
+    if (!(turret->lock.unk2 & 2)) {
+        turret->lock.unkC = D_800A7EF8.unk1C;
+        D_800A7EF8.unk1C = (s32) lock;
+        if (turret->lock.unk24 > 0 && turret->lock.unk30 <= 0 && --turret->lock.unk28 < 0) {
+            ((Obj18 *) D_800A7EF8.unk4)->unk14 -= turret->lock.unk24;
+            turret->lock.unk24 = 0;
+            turret->lock.unk2C = 0;
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+static __inline__ void placeTurret(S2Turret *turret, s32 x, s32 y, s32 z) {
+    turret->matrix.t[0] = x;
+    turret->matrix.t[1] = y;
+    turret->matrix.t[2] = z;
+}
+
+static __inline__ s32 isEngineOn(s32 gun) {
+    if (gun < 0) {
+        return 1;
+    }
+    return D_80132CF8->guns[gun].health > 0;
+}
+
+static __inline__ void breakGun(S2Gun *gun) {
+    gun->health = 0;
+    unlockGun(gun);
+}
+
+static __inline__ void unlockTurretAt(S2Boss *obj, s32 i) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = obj->turrets[i].lock.unk24 - obj->turrets[i].lock.unk30;
+
+    obj->turrets[i].isActive = 0;
+    obj->turrets[i].lock.unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    obj->turrets[i].lock.unk28 = 0;
+    obj->turrets[i].lock.unk24 = 0;
+    obj->turrets[i].lock.unk2C = 0;
+    obj->turrets[i].lock.unk30 = 0;
+    obj->turrets[i].lock.unk2 |= 2;
+}
+
+static __inline__ void linkGun(S2Gun *gun) {
+    if (gun->health > 0) {
+        linkGunGlow(gun);
+        linkGunLock(gun);
+    }
+}
+
+static __inline__ void setTurretMatrix(S2Turret *turret, Matrix *m) {
+    s32 a = m->m[0];
+    s32 b = m->m[1];
+    s32 c = m->m[2];
+    s32 d = m->m[3];
+
+    turret->matrix.m[0] = a;
+    turret->matrix.m[1] = b;
+    turret->matrix.m[2] = c;
+    turret->matrix.m[3] = d;
+    a = m->m[4];
+    b = m->t[0];
+    c = m->t[1];
+    d = m->t[2];
+    turret->matrix.m[4] = a;
+    turret->matrix.t[0] = b;
+    turret->matrix.t[1] = c;
+    turret->matrix.t[2] = d;
+}
+
+static __inline__ void updateTurret(S2Turret *turret, S2Boss *obj, Vec3 *mount, Matrix *m) {
+    Matrix matrix;
+    Matrix *inverse = &matrix;
+    Vec3 point;
+    Vec3 d;
+    s32 inRange;
+
+    getInverse(inverse, obj);
+    turret->pos.x = mount->x;
+    turret->pos.y = mount->y;
+    turret->pos.z = mount->z;
+    if (isPointNear(mount, D_8009C064, 0x8000)) {
+        d.x = D_8009C064->unk34 - turret->pos.x;
+        d.y = D_8009C064->unk38 - turret->pos.y;
+        d.z = D_8009C064->unk3C - turret->pos.z;
+        func_80079E34(&d, &d, inverse);
+        func_80078CBC(&point, &d);
+        turnTurret(turret, &point, 0x28);
+    }
+    updateSpin(&turret->spin, 0x199);
+    hitTurret(turret);
+    /* the turret keeps to its half, and cannot shoot from the ends of it */
+    if (turret->unkBC == 0) {
+        inRange = 1;
+        if (turret->spin.pos.x > 0) {
+            turret->spin.pos.x = 0;
+            inRange = 0;
+        } else if (turret->spin.pos.x < -0x20000000) {
+            turret->spin.pos.x = -0x20000000;
+            inRange = 0;
+        }
+    } else {
+        inRange = 1;
+        if (turret->spin.pos.x < 0) {
+            turret->spin.pos.x = 0;
+            inRange = 0;
+        } else if (turret->spin.pos.x > 0x20000000) {
+            turret->spin.pos.x = 0x20000000;
+            inRange = 0;
+        }
+    }
+    if (turret->spin.pos.y >= -0x15555554 && turret->spin.pos.y <= 0x15555554) {
+        inRange = 0;
+    }
+    if (turret->isActive) {
+        switch (turret->unkB4) {
+        case 0:
+            if (isTurretNear(turret, D_8009C064, 0x8000) && inRange) {
+                nextState(turret);
+            }
+            break;
+        case 1:
+            if ((turret->unkB8 & 7) == 0) {
+                shootTurret(turret, &point);
+                playSoundAtB(&turret->pos, 2, 0);
+            }
+            if (--turret->unkB8 < 0) {
+                nextState(turret);
+            }
+            break;
+        case 2:
+            if (--turret->unkB8 < 0) {
+                turret->unkB4 = 0;
+                turret->unkB8 = 0;
+            }
+            break;
+        }
+    }
+    setTurretMatrix(turret, m);
+    func_80078014(WORK_ROTATION, &turret->spin.pos);
+    func_80077CE0(&turret->matrix, WORK_ROTATION);
+    placeTurret(turret, turret->pos.x, turret->pos.y, turret->pos.z);
+    if (turret->isActive) {
+        linkTurretGlow(turret);
+        linkTurretLock(turret);
+    }
+}
+
+/* the size of the flame springs around rest */
+static __inline__ void moveEngine(S2Engine *engine, s32 rest, s32 max) {
+    s32 pull = rest - engine->size;
+
+    pull = pull * engine->unk14;
+    engine->unk4 += pull;
+    engine->unk8 += engine->unk4;
+    engine->size += engine->unk8 >> 12;
+    engine->unk4 = 0;
+    if (engine->size > max) {
+        engine->size = max;
+        engine->unk8 = 0;
+        engine->unk4 = 0;
+    }
+    if (engine->size < 0) {
+        engine->size = 0;
+        engine->unk8 = 0;
+        engine->unk4 = 0;
+    }
+}
+
+static __inline__ void updateEngine(S2Engine *engine) {
+    if (isEngineOn(engine->gun)) {
+        moveEngine(engine, 0x800, 0x1000);
+    }
+}
+
+void func_80125370(S2Boss *obj) {
+    s32 i;
+
+    for (i = 0; i < 20; i++) {
+        hitGun(&obj->guns[i]);
+        moveGun(&obj->guns[i], &obj->gunPoints[i], obj);
+    }
+    if (obj->unk1694 == 0) {
+        for (i = 0; i < 3; i++) {
+            if (obj->glows[i].unk1 == 2) {
+                func_800735E0(obj, obj->glows[i].unk8, D_80017058);
+                playSoundCycleB(&(&obj->core)[i], 1, 4);
+                obj->health -= obj->glows[i].unk6;
+                setGauge(obj->health);
+            }
+        }
+        if (obj->health <= 0) {
+            for (i = 0; i < 5; i++) {
+                rewardHits(&obj->locks[i], obj->locks[i].unk30);
+            }
+        }
+        for (i = 0; i < 5; i++) {
+            if (obj->locks[i].unk1 != 0) {
+                func_80064F04(obj, &obj->vents[i], D_80015A24, 0x34);
+                playSoundCycleB(&(&obj->core)[i], 2, 3);
+                obj->health -= obj->locks[i].damage;
+                setGauge(obj->health);
+            }
+        }
+        if (obj->health <= 0) {
+            obj->unk1694 = 1;
+            obj->mode = 1;
+            obj->step = 0;
+            for (i = 0; i < 5; i++) {
+                unlock(&obj->locks[i]);
+            }
+            for (i = 0; i < 20; i++) {
+                breakGun(&obj->guns[i]);
+            }
+            for (i = 0; i < 4; i++) {
+                unlockTurretAt(obj, i);
+            }
+            if (D_8009C054 != NULL) {
+                D_8009C054->unk20 = 2;
+                D_8009C054->unk0 = 0;
+            }
+            D_800A7940.unkC++;
+            D_8009C048.unk0 += 0x1770;
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        func_80127010(obj);
+        break;
+    case 1:
+        func_801278D4(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    if (obj->voiceTimer > 0) {
+        if (--obj->voiceTimer <= 0) {
+            stopVoice(obj->voice);
+        }
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeBoss(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(&obj->core, obj->locks, D_80121274, D_8012139C, 37, 5, &obj->matrix);
+    for (i = 0; i < 4; i++) {
+        updateTurret(&obj->turrets[i], obj, &obj->mounts[i], &obj->matrix);
+    }
+    useMatrix(&obj->matrix);
+    func_80079BD0(obj->gunPoints, D_801211A0, 20);
+    for (i = 0; i < 20; i++) {
+        linkGun(&obj->guns[i]);
+    }
+    for (i = 0; i < 18; i++) {
+        updateEngine(&obj->flames[i]);
+    }
+    if (obj->unk1694 == 0) {
+        s32 j;
+
+        for (j = 0; j < 3; j++) {
+            linkGlow(&obj->glows[j]);
+        }
+        for (j = 0; j < 5; j++) {
+            linkLock(&obj->locks[j]);
+        }
+    }
+}
 
 /* whether the player is close to one of the zones */
 static __inline__ s32 isNearFront(S2Boss *obj, s32 range) {
@@ -937,12 +1538,6 @@ static __inline__ void initMainLock(S2Tank *obj, Vec3 *pos, s32 kind) {
     obj->locks[4].unk3C = 1;
 }
 
-static __inline__ void transformPoint(Vec3 *out, void *in) {
-    gte_ldv0(in);
-    gte_rtv0tr();
-    gte_stlvnl(out);
-}
-
 static __inline__ void placeTank(S2Tank *obj, s32 x, s32 y, s32 z) {
     obj->matrix.t[0] = x;
     obj->matrix.t[1] = y;
@@ -1206,43 +1801,6 @@ static __inline__ void hurtPlayer(s32 time) {
 
 static __inline__ s16 sineAt(u32 index) {
     return (*(s16 **) 0x1F80039C)[index];
-}
-
-static __inline__ void setGauge(s32 v) {
-    Obj24_2 *g = D_8009C054;
-
-    if (g != NULL) {
-        if (g->unk0 < v) {
-            if (g->unk8 == 0) {
-                g->unk8 = 1;
-                g->unkC = 0;
-                g->unk10 = 0;
-                g->unk14 = (s32) (g->unk0 << 0xC);
-            }
-        } else if (g->unk8 == 1) {
-            g->unk8 = 0;
-            g->unkC = 0;
-            g->unk10 = 0;
-            g->unk14 = (s32) (g->unk0 << 0xC);
-        }
-        g->unk0 = v;
-        if (g->unk18 <= 0) {
-            g->unk18 = 7;
-        }
-    }
-}
-
-static __inline__ void unlock(Lock *lock) {
-    Obj20 *list = &D_800A7EF8;
-    s32 left = lock->unk24 - lock->unk30;
-
-    lock->unk1 = 0;
-    ((Obj18 *) list->unk4)->unk14 -= left;
-    lock->unk28 = 0;
-    lock->unk24 = 0;
-    lock->unk2C = 0;
-    lock->unk30 = 0;
-    lock->unk2 |= 2;
 }
 
 static __inline__ void linkTankGlow(S2Tank *obj) {
