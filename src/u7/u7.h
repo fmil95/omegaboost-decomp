@@ -673,7 +673,6 @@ s32 func_8007A938(s32 arg0);
 void func_801254A4(U7Pilot *obj);
 void func_80123BEC(U7Pilot *obj);
 void func_801220F8();
-void func_8012401C();
 void func_8012A338();
 extern SVECTOR D_80121700;
 extern u8 D_80121708[];
@@ -751,5 +750,10 @@ typedef struct {
 } PoseScratch;
 #define POSE_SCRATCH ((PoseScratch *) 0x1F800000)
 void func_8012B6F0(U7PilotBody *body);
+void func_8012401C(U7Pilot *obj);
+extern SVECTOR D_801217AC;
+extern SVECTOR D_801217B4;
+extern u8 D_801217A0[];
+extern u8 D_80011FE8[];
 
 #endif /* U7_H */

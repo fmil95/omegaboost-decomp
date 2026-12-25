@@ -874,7 +874,423 @@ void func_80123BEC(U7Pilot *obj) {
     func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x2000);
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_8012401C);
+static __inline__ s16 sineOf(u32 index) {
+    return (*(s16 **) 0x1F80039C)[index];
+}
+
+/* throws a spark from one point away from another */
+static __inline__ void throwSpark(void *owner, Vec3 *from, Vec3 *center, void *effect) {
+    Vec3 dir;
+
+    dir.x = center->x - from->x;
+    dir.y = center->y - from->y;
+    dir.z = center->z - from->z;
+    func_80050244(owner, from, &dir, effect);
+}
+
+static __inline__ void setStick(U7Pilot *obj, s32 x, s32 y) {
+    obj->stickX = x;
+    obj->stickY = y;
+}
+
+static __inline__ void hitGauge(s32 damage) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk8 == 1) {
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk8 = 0;
+            g->unk14 = g->unk0 << 12;
+        }
+        g->unk0 -= damage;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void unlock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void linkPilotGlow(U7Pilot *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0) {
+            if (--lock->unk28 < 0) {
+                ((Obj18 *) list->unk4)->unk14 -= lock->unk24;
+                lock->unk24 = 0;
+                lock->unk2C = 0;
+            }
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+/* takes health from the pilot, and shakes it more the bigger the damage is */
+static __inline__ void hurtPilot(s32 damage) {
+    U7Boss *boss;
+
+    if (damage > 0) {
+        boss = func_80123B80();
+        boss->unk340 -= damage;
+        if (boss->unk340 < 0) {
+            boss->unk340 = 0;
+        }
+        hitGauge(damage);
+        if (damage < 6) {
+            func_80129A70();
+        } else if (damage < 0x19) {
+            func_80129C3C();
+        } else {
+            func_80129E08();
+        }
+    }
+}
+
+/* the more damage, the more often it gives off sparks */
+static __inline__ s32 hasSparks(void) {
+    s32 result = 0;
+
+    if (func_80123B80()->unk340 <= 0x2D0) {
+        if (func_80123B80()->unk340 > 0x168) {
+            result = isZero((nextRandom() >> 0x10) & 0xF);
+        } else if (((nextRandom() >> 0x10) & 3) == 0) {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+static __inline__ s32 randomSide(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ void linkPilotLocks(U7Pilot *obj) {
+    s32 i;
+
+    for (i = 0; i < 6; i++) {
+        linkLock(&obj->locks[i]);
+    }
+}
+
+void func_8012401C(U7Pilot *obj) {
+    s32 i;
+
+    obj->force.x = 0;
+    obj->force.y = 0;
+    obj->force.z = 0;
+    obj->steer.x = 0;
+    obj->steer.y = 0;
+    obj->steer.z = 0;
+    if (obj->muted == 0) {
+        if (func_80122200(0x1000)) {
+            if (func_80122200(0x8000)) {
+                setStick(obj, -0xB50, -0xB50);
+            } else if (func_80122200(0x2000)) {
+                setStick(obj, 0xB50, -0xB50);
+            } else {
+                setStick(obj, 0, -0x1000);
+            }
+        } else if (func_80122200(0x4000)) {
+            if (func_80122200(0x8000)) {
+                setStick(obj, -0xB50, 0xB50);
+            } else if (func_80122200(0x2000)) {
+                setStick(obj, 0xB50, 0xB50);
+            } else {
+                setStick(obj, 0, 0x1000);
+            }
+        } else if (func_80122200(0x8000)) {
+            setStick(obj, -0x1000, 0);
+        } else if (func_80122200(0x2000)) {
+            setStick(obj, 0x1000, 0);
+        } else {
+            obj->stickX = obj->stickY = 0;
+        }
+        obj->wasThrust = obj->thrust;
+        if (obj->hurtTime > 0) {
+            obj->thrust = 0;
+        } else if (D_800A7960.holdToThrust != 0) {
+            obj->thrust = func_80122200(D_800A7960.thrustButton);
+        } else {
+            obj->thrust = func_80122200(D_800A7960.thrustButton) == 0;
+        }
+        if (obj->thrust != 0 && obj->wasThrust == 0) {
+            obj->boostStarted = 1;
+        } else {
+            obj->boostStarted = 0;
+        }
+        if (obj->thrust == 0 && obj->wasThrust != 0) {
+            obj->dashStarted = 1;
+        } else {
+            obj->dashStarted = 0;
+        }
+        obj->wasLocked = obj->isLocked;
+        obj->isLocked = func_80122200(D_800A7960.lockButton);
+        if (obj->isLocked != 0 && obj->wasLocked == 0) {
+            obj->lockStarted = 1;
+        } else {
+            obj->lockStarted = 0;
+        }
+        if (func_80122210(D_800A7960.boostButton) && obj->boostTime <= 0) {
+            func_80125838((U7Boost *) obj);
+        }
+        if (obj->isLocked != 0) {
+            obj->tapStep = 0;
+            obj->dodgePitch = 0;
+            obj->dodgeYaw = 0;
+        }
+        switch (obj->tapStep) {
+        case 0:
+            if (obj->stickX > 0xCCC) {
+                obj->tapButton = 0x2000;
+                obj->tapTime = 0;
+                obj->tapStep++;
+            } else if (obj->stickX < -0xCCC) {
+                obj->tapButton = 0x8000;
+                obj->tapTime = 0;
+                obj->tapStep++;
+            } else if (obj->stickY > 0xCCC) {
+                obj->tapButton = 0x4000;
+                obj->tapTime = 0;
+                obj->tapStep++;
+            } else if (obj->stickY < -0xCCC) {
+                obj->tapButton = 0x1000;
+                obj->tapTime = 0;
+                obj->tapStep++;
+            }
+            break;
+        case 1:
+            if (++obj->tapTime >= 4) {
+                obj->tapStep = 0x64;
+            } else if (obj->tapButton == 0x2000) {
+                if (obj->stickX < 0x800) {
+                    obj->tapTime = 0;
+                    obj->tapStep++;
+                }
+            } else if (obj->tapButton == 0x8000) {
+                if (obj->stickX > -0x800) {
+                    obj->tapTime = 0;
+                    obj->tapStep++;
+                }
+            } else if (obj->tapButton == 0x4000) {
+                if (obj->stickY < 0x800) {
+                    obj->tapTime = 0;
+                    obj->tapStep++;
+                }
+            } else if (obj->tapButton == 0x1000) {
+                if (obj->stickY > -0x800) {
+                    obj->tapTime = 0;
+                    obj->tapStep++;
+                }
+            }
+            break;
+        case 2:
+            if (++obj->tapTime >= 3) {
+                obj->tapStep = 0;
+            } else if (obj->tapButton == 0x2000) {
+                if (obj->stickX > 0xCCC) {
+                    obj->tapStep = 0x65;
+                    obj->dodgeYaw = -9;
+                }
+            } else if (obj->tapButton == 0x8000) {
+                if (obj->stickX < -0xCCC) {
+                    obj->tapStep = 0x65;
+                    obj->dodgeYaw = 9;
+                }
+            } else if (obj->tapButton == 0x4000) {
+                if (obj->stickY > 0xCCC) {
+                    obj->tapStep = 0x65;
+                    obj->dodgePitch = -9;
+                }
+            } else if (obj->tapButton == 0x1000) {
+                if (obj->stickY < -0xCCC) {
+                    obj->tapStep = 0x65;
+                    obj->dodgePitch = 9;
+                }
+            }
+            break;
+        case 0x64:
+            if (obj->tapButton == 0x2000) {
+                if (obj->stickX < 0x800) {
+                    obj->tapStep = 0;
+                }
+            } else if (obj->tapButton == 0x8000) {
+                if (obj->stickX > -0x800) {
+                    obj->tapStep = 0;
+                }
+            } else if (obj->tapButton == 0x4000) {
+                if (obj->stickY < 0x800) {
+                    obj->tapStep = 0;
+                }
+            } else if (obj->tapButton == 0x1000) {
+                if (obj->stickY > -0x800) {
+                    obj->tapStep = 0;
+                }
+            }
+            break;
+        case 0x65:
+            if (obj->dodgeYaw == 0 && obj->dodgePitch == 0) {
+                obj->tapStep = 0;
+            }
+            break;
+        }
+        if (obj->dodgeYaw > 0) {
+            obj->dodgeYaw--;
+        } else if (obj->dodgeYaw < 0) {
+            obj->dodgeYaw++;
+        }
+        if (obj->dodgePitch > 0) {
+            obj->dodgePitch--;
+        } else if (obj->dodgePitch < 0) {
+            obj->dodgePitch++;
+        }
+    } else {
+        *(s32 *) &obj->stickX = 0;
+        obj->lockStarted = 0;
+        obj->boostStarted = 0;
+        obj->dashStarted = 0;
+    }
+    if (obj->cooldown > 0) {
+        obj->cooldown--;
+    }
+    switch (obj->mode) {
+    case 0:
+        if (obj->glow.unk1 == 2) {
+            hurtPilot(obj->glow.unk6);
+        }
+        for (i = 0; i < 6; i++) {
+            if (obj->locks[i].unk1 != 0) {
+                hurtPilot(obj->locks[i].damage);
+                playSoundCycleB(obj->locks[i].pos, 2, 3);
+                func_80064F04(obj, obj->locks[i].pos, D_8001567C, 0x1A);
+            }
+        }
+        if (func_80123B80()->unk340 <= 0) {
+            D_8009C048.unk0 += 0x2710;
+            countKill();
+            func_8012D490(&func_80123B80()->unk8D0);
+            obj->mode = 2;
+            obj->muted = 1;
+            resetGun(func_80123B80(), 1);
+            if (D_8009C054 != NULL) {
+                D_8009C054->unk20 = 2;
+                D_8009C054->unk0 = 0;
+            }
+            for (i = 0; i < 6; i++) {
+                unlock(&obj->locks[i]);
+            }
+            break;
+        }
+        if (obj->lockStarted != 0) {
+            obj->unk154 = 1;
+            func_80126FA8((U7Obj_80126FA8 *) obj);
+        }
+        if (obj->boostTime > 0) {
+            func_80125AD4(obj);
+        } else if (obj->isLocked != 0) {
+            func_80126958(obj);
+        } else {
+            if (obj->dodgeYaw > 0) {
+                obj->turning.accel.y += 0x3F35BA7;
+            } else if (obj->dodgeYaw < 0) {
+                obj->turning.accel.y -= 0x3F35BA7;
+            }
+            if (obj->dodgePitch > 0) {
+                obj->turning.accel.x += 0x3F35BA7;
+            } else if (obj->dodgePitch < 0) {
+                obj->turning.accel.x -= 0x3F35BA7;
+            }
+            func_80126308(obj);
+        }
+        if (D_8009C064->unk72C != 0) {
+            obj->mode = 1;
+            obj->muted = 1;
+            resetGun(func_80123B80(), 1);
+            obj->hurtTime = 0;
+            obj->dodgePitch = 0;
+            obj->dodgeYaw = 0;
+            func_801271E0((U7Obj_801271E0 *) obj);
+            func_8012C620((U7Beams *) func_80123B80()->unk7FC);
+        }
+        linkPilotGlow(obj);
+        linkPilotLocks(obj);
+        break;
+    case 1:
+        if (func_80123B80()->unk8CC == 0) {
+            Vec3 *aim = &obj->aim;
+            s32 roll = obj->aim.z;
+
+            func_80078CBC(aim, &obj->motion.speed);
+            obj->aim.z += 0xFA4FA4F;
+            obj->aim.z += roll;
+            func_80078014(&obj->view, aim);
+        } else {
+            func_80127234((U7Obj_80127234 *) obj);
+            func_80126308(obj);
+        }
+        func_8012C8BC((U7Beams *) func_80123B80()->unk7FC);
+        linkPilotLocks(obj);
+        break;
+    case 2:
+        func_80127234((U7Obj_80127234 *) obj);
+        func_80126308(obj);
+        if (func_8012D13C(&func_80123B80()->unk8D0)) {
+            if (isLinked(obj->node)) {
+                func_8003B7D8(obj->node);
+            }
+            TASK(func_80123B80())->update = 0;
+            return;
+        }
+        break;
+    }
+    if (hasSparks()) {
+        SVECTOR offset;
+        Vec3 nozzles[2];
+        Vec3 center;
+        u32 index = nextRandom() >> 0x13;
+
+        offset.vx = sineOf(index + 0x800) >> 4;
+        offset.vy = 0x140;
+        offset.vz = sineOf(index) >> 4;
+        applyMatrix(&center, &offset, func_80123B80()->matrix);
+        transformPoint(&nozzles[0], &D_801217AC);
+        transformPoint(&nozzles[1], &D_801217B4);
+        throwSpark(func_80123B80(), &nozzles[0], &center, D_801217A0);
+        throwSpark(func_80123B80(), &nozzles[1], &center, D_801217A0);
+    }
+    if (func_80123B80()->unk13C != 0 && randomSide()) {
+        func_80026EC8(func_80123B80(), D_80011FE8, &func_80123B80()->unk34);
+    }
+}
 
 static __inline__ s32 pull(s32 v, s32 factor) {
     v = -v;
@@ -1091,10 +1507,6 @@ void func_801254A4(U7Pilot *obj) {
     rotateBy(&obj->view, &obj->lean.pos);
     invertView(obj);
     getAngles(obj);
-}
-
-static __inline__ s32 randomSide(void) {
-    return ((nextRandom() >> 0x10) ^ 1) & 1;
 }
 
 static __inline__ void resetMarks(U7Marks *marks, U7Gun *gun) {
