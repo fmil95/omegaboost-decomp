@@ -1994,9 +1994,9 @@ extern s32 D_80097E98[6];
 extern UnlockRule D_80097EB0[6];
 extern s32 D_80097EC8[11];
 extern UnlockRule D_80097EF4[11];
-void func_8005C2F0();
-void func_8005D080();
-void func_8005C9AC();
+void func_8005C2F0(SparkGroup *arg0);
+void func_8005D080(SparkGroup *arg0);
+void func_8005C9AC(SparkGroup *arg0);
 s32 func_8007A9B0(s32 value, s32 extra);
 void func_80031818(Controls *arg0);
 extern const Vec3 D_80012650;
@@ -3189,5 +3189,74 @@ typedef struct {
     /* 0x20 */ s32 color3;
     /* 0x24 */ s32 xy3;
 } ModeQuad; /* size 0x28 */
+/* the scratchpad while pieces are drawn */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x24];
+    /* 0x24 */ Matrix matrix;
+    /* 0x44 */ s32 shift;
+    /* 0x48 */ DVECTOR shape[3];
+    /* 0x54 */ s32 depth;
+    /* 0x58 */ s16 width;
+    /* 0x5A */ s16 height;
+    /* 0x5C */ s32 color;
+    /* 0x60 */ Spark *spark;
+    /* 0x64 */ DVECTOR xy[3];
+} PieceScratch;
+/* a triangle, its corners written as words */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 xy1;
+    /* 0x10 */ s32 xy2;
+} PieceF3; /* size 0x14 */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x24];
+    /* 0x24 */ Matrix matrix;
+    /* 0x44 */ s32 shift;
+    /* 0x48 */ DVECTOR shape[3];
+    /* 0x54 */ s32 depth;
+    /* 0x58 */ s16 width;
+    /* 0x5A */ s16 height;
+    /* 0x5C */ s32 color;
+    /* 0x60 */ Spark *spark;
+    /* 0x64 */ s32 kind;
+    /* 0x68 */ DVECTOR xy[3];
+} KindScratch;
+/* a triangle with its own drawing mode */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 mode;
+    /* 0x08 */ s32 color;
+    /* 0x0C */ s32 xy0;
+    /* 0x10 */ s32 xy1;
+    /* 0x14 */ s32 xy2;
+} PieceModeF3; /* size 0x18 */
+extern const s32 D_8001521C[6];
+typedef struct {
+    /* 0x00 */ u8 pad0[0x24];
+    /* 0x24 */ Matrix matrix;
+    /* 0x44 */ s32 shift;
+    /* 0x48 */ DVECTOR shape[3];
+    /* 0x54 */ s32 depth;
+    /* 0x58 */ s16 width;
+    /* 0x5A */ s16 height;
+    /* 0x5C */ s32 color;
+    /* 0x60 */ Spark *spark;
+    /* 0x64 */ s32 uv[2][3];
+    /* 0x7C */ s32 backColor;
+    /* 0x80 */ DVECTOR xy[3];
+} TexturedScratch;
+/* a triangle with a texture */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 uv0;
+    /* 0x10 */ s32 xy1;
+    /* 0x14 */ s32 uv1;
+    /* 0x18 */ s32 xy2;
+    /* 0x1C */ s32 uv2;
+} PieceFT3; /* size 0x20 */
 
 #endif /* MAIN_H */

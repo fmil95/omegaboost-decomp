@@ -12986,11 +12986,378 @@ void func_8005C0A4(void *arg0, Vec3 *pos, SparkConfig *config) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005C2F0);
+static __inline__ void copyFar(Matrix *out, Matrix *m, s32 x, s32 y, s32 z, s32 shift) {
+    s32 word0, word1, word2, word3, word4;
+    s32 tx, ty, tz;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005C9AC);
+    gte_ldVXY0((y << 0x10) | (x & 0xFFFF));
+    gte_ldVZ0(z);
+    gte_SetRotMatrix(m);
+    gte_rtv0();
+    word0 = m->m[0];
+    word1 = m->m[1];
+    word2 = m->m[2];
+    word3 = m->m[3];
+    out->m[1] = word1;
+    out->m[2] = word2;
+    out->m[3] = word3;
+    word4 = m->m[4];
+    out->m[0] = word0;
+    out->m[4] = word4;
+    tx = readMac1() << shift;
+    ty = readMac2() << shift;
+    tz = readMac3() << shift;
+    out->t[0] = tx;
+    out->t[1] = ty;
+    out->t[2] = tz;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005D080);
+/* the matrix of something that may be far away */
+static __inline__ void placeFar(Matrix *out, Spark *next) {
+    Matrix *m = D_8009C010;
+    s32 x = next[-1].x - m->t[0];
+    s32 y = next[-1].y - m->t[1];
+    s32 z = next[-1].z - m->t[2];
+    s32 a, b;
+    s32 shift;
+
+    a = x;
+    if (x < 0) {
+        a = -x;
+    }
+    b = y;
+    if (y < 0) {
+        b = -y;
+    }
+    a |= b;
+    b = z;
+    if (z < 0) {
+        b = -z;
+    }
+    a |= b;
+    shift = getFarShift(countZeros(a));
+    x >>= shift;
+    y >>= shift;
+    z >>= shift;
+    copyFar(out, D_8009C010, x, y, z, shift);
+}
+
+/* whether a point seen from the camera is outside of the screen */
+static __inline__ s32 isPointOutOfView(PieceScratch *s) {
+    Vec3 *pos = (Vec3 *) s->matrix.t;
+    s32 a, b, c;
+    s32 x, y, z;
+    s32 shift;
+    s32 flip;
+
+    if (s->matrix.t[2] < D_8009C084 >> 1) {
+        return 1;
+    }
+    gte_ldcontrol(D_8009C084, 8);
+    gte_ldcontrol(0xA0, 9);
+    gte_ldcontrol(D_8009C084 | 0x700000, 10);
+    a = pos->x;
+    b = pos->y;
+    c = pos->z;
+    if (a < 0) {
+        a = -a;
+    }
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    b = c;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    b = countZeros(a);
+    shift = getFarShift(b);
+    x = pos->x;
+    y = pos->y;
+    z = pos->z;
+    x >>= shift;
+    y >>= shift;
+    z >>= shift;
+    gte_ldVXY0((y << 0x10) | (x & 0xFFFF));
+    gte_ldVZ0(z);
+    gte_llv0();
+    flip = (-y << 0x10) | (-x & 0xFFFF);
+    if (readMac2() < 0) {
+        return 1;
+    }
+    if (readMac1() < 0) {
+        return 1;
+    }
+    gte_ldVXY0(flip);
+    gte_llv0();
+    if (readMac2() < 0) {
+        return 1;
+    }
+    return (u32) readMac1() >> 31;
+}
+
+#define PIECE_WIDTH (((SVec4 *) 0x1F800058)->x)
+
+#define PIECE_HEIGHT (((SVec4 *) 0x1F80005A)->x)
+
+#define PIECE_COLOR (((Vec3 *) 0x1F80005C)->x)
+
+#define PIECE_SPARK (*(Spark **) 0x1F800060)
+
+#define PIECE_KIND (((Vec3 *) 0x1F800064)->x)
+
+#define PIECE_UV(n) (((Vec3 *) (0x1F800064 + (n) * 4))->x)
+
+#define PIECE_BACK_COLOR (((Vec3 *) 0x1F80007C)->x)
+
+#define PIECE_SHAPE(n) (((Vec3 *) (0x1F800048 + (n) * 4))->x)
+
+/* a triangle around the middle of the piece */
+static __inline__ void setPieceShape(s32 size) {
+    s32 half;
+
+    PIECE_SHAPE(0) = -size << 16;
+    half = size / 2;
+    PIECE_SHAPE(1) = (half << 16) + (-half & 0xFFFF);
+    PIECE_SHAPE(2) = (half << 16) + (half & 0xFFFF);
+}
+
+#define skipOutside3S(first, second, third, limit) \
+    { \
+        s32 min; \
+        s32 max; \
+        s32 less; \
+        s32 greater; \
+        s32 size; \
+    \
+        min = first; \
+        max = min; \
+        less = second < min; \
+        greater = max < second; \
+        if (less) { \
+            min = second; \
+        } \
+        less = third < min; \
+        if (greater) { \
+            max = second; \
+        } \
+        greater = max < third; \
+        if (less) { \
+            min = third; \
+        } \
+        size = limit; \
+        if (greater) { \
+            max = third; \
+        } \
+        if (max <= 0 || min >= size) { \
+            continue; \
+        } \
+    }
+
+/* draws the pieces of an explosion */
+void func_8005C2F0(SparkGroup *arg0) {
+    PieceScratch *s = (PieceScratch *) 0x1F800000;
+    PieceF3 *prim;
+    s32 i;
+
+    prim = (PieceF3 *) D_8009C08C;
+    setPieceShape(arg0->unk284);
+    PIECE_WIDTH = 0x140;
+    PIECE_HEIGHT = 0xE0;
+    {
+        s32 *color = &arg0->unk280;
+
+        PIECE_COLOR = *color;
+        PIECE_SPARK = (Spark *) color;
+    }
+    for (i = 15; i >= 0; i--) {
+        Spark *spark = s->spark;
+        s32 a, b, c;
+        s32 z;
+
+        s->spark = spark - 1;
+
+        placeFar(&s->matrix, spark);
+        if (isPointOutOfView(s)) {
+            continue;
+        }
+        func_80078014(0x1F800320, &s->spark->unk14);
+        func_80077CE0(&s->matrix, 0x1F800320);
+        s->shift = loadShiftedMatrix(&s->matrix);
+        s->depth = s->matrix.t[2];
+        gte_ldvxy0(&s->shape[0]);
+        gte_ldVZ0(0);
+        gte_ldvxy1(&s->shape[1]);
+        gte_ldVZ1(0);
+        gte_ldvxy2(&s->shape[2]);
+        gte_ldVZ2(0);
+        gte_rtpt();
+        prim->color = s->color;
+        z = s->depth;
+        toLineDepth(z);
+        s->depth = z;
+        gte_stsxy3c(s->xy);
+        skipOutside3S(s->xy[0].vx, s->xy[1].vx, s->xy[2].vx, s->width);
+        skipOutside3S(s->xy[0].vy, s->xy[1].vy, s->xy[2].vy, s->height);
+        {
+            u8 *ot;
+
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            ot = D_8009C058 + (s->depth * 4 + 0x90);
+            addPrimFast(ot, prim, 4);
+            prim++;
+        }
+    }
+    D_8009C08C = (u8 *) prim;
+}
+
+/* prepares the scratchpad */
+static __inline__ s32 setPieces(SparkGroup *group) {
+    s32 color;
+
+    setPieceShape(group->unk284);
+    PIECE_WIDTH = 0x140;
+    PIECE_HEIGHT = 0xE0;
+    color = group->unk280;
+    PIECE_SPARK = (Spark *) &group->unk280;
+    PIECE_COLOR = color;
+    return color;
+}
+
+/* draws the pieces of an explosion, with a drawing mode */
+void func_8005C9AC(SparkGroup *arg0) {
+    KindScratch *s = (KindScratch *) 0x1F800000;
+    PieceModeF3 *prim;
+    s32 i;
+
+    setPieces(arg0);
+    PIECE_KIND = arg0->kind;
+    prim = (PieceModeF3 *) D_8009C08C;
+    for (i = 15; i >= 0; i--) {
+        Spark *spark = s->spark;
+        s32 a, b, c;
+        s32 z;
+
+        s->spark = spark - 1;
+
+        placeFar(&s->matrix, spark);
+        if (isPointOutOfView((PieceScratch *) s)) {
+            continue;
+        }
+        func_80078014(0x1F800320, &s->spark->unk14);
+        func_80077CE0(&s->matrix, 0x1F800320);
+        s->shift = loadShiftedMatrix(&s->matrix);
+        s->depth = s->matrix.t[2];
+        gte_ldvxy0(&s->shape[0]);
+        gte_ldVZ0(0);
+        gte_ldvxy1(&s->shape[1]);
+        gte_ldVZ1(0);
+        gte_ldvxy2(&s->shape[2]);
+        gte_ldVZ2(0);
+        gte_rtpt();
+        prim->color = s->color;
+        prim->mode = s->kind;
+        z = s->depth;
+        toLineDepth(z);
+        s->depth = z;
+        gte_stsxy3c(s->xy);
+        skipOutside3S(s->xy[0].vx, s->xy[1].vx, s->xy[2].vx, s->width);
+        skipOutside3S(s->xy[0].vy, s->xy[1].vy, s->xy[2].vy, s->height);
+        {
+            u8 *ot;
+
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            ot = D_8009C058 + (s->depth * 4 + 0x90);
+            addPrimFast(ot, prim, 5);
+            prim++;
+        }
+    }
+    D_8009C08C = (u8 *) prim;
+}
+
+/* draws the pieces of an explosion, with a texture */
+void func_8005D080(SparkGroup *arg0) {
+    TexturedScratch *s = (TexturedScratch *) 0x1F800000;
+    PieceFT3 *prim;
+    s32 i;
+
+    PIECE_BACK_COLOR = func_80079AF4(setPieces(arg0), 0, 0xC00);
+    prim = (PieceFT3 *) D_8009C08C;
+    PIECE_UV(0) = D_8001521C[0];
+    PIECE_UV(1) = D_8001521C[1];
+    PIECE_UV(2) = D_8001521C[2];
+    PIECE_UV(3) = D_8001521C[3];
+    PIECE_UV(4) = D_8001521C[4];
+    PIECE_UV(5) = D_8001521C[5];
+    for (i = 15; i >= 0; i--) {
+        Spark *spark = s->spark;
+        s32 a, b, c;
+        s32 z;
+
+        s->spark = spark - 1;
+
+        placeFar(&s->matrix, spark);
+        if (isPointOutOfView((PieceScratch *) s)) {
+            continue;
+        }
+        func_80078014(0x1F800320, &s->spark->unk14);
+        func_80077CE0(&s->matrix, 0x1F800320);
+        s->shift = loadShiftedMatrix(&s->matrix);
+        s->depth = s->matrix.t[2];
+        gte_ldvxy0(&s->shape[0]);
+        gte_ldVZ0(0);
+        gte_ldvxy1(&s->shape[1]);
+        gte_ldVZ1(0);
+        gte_ldvxy2(&s->shape[2]);
+        gte_ldVZ2(0);
+        gte_rtpt();
+        prim->color = s->color;
+        z = s->depth;
+        toLineDepth(z);
+        s->depth = z;
+        gte_stsxy3c(s->xy);
+        skipOutside3S(s->xy[0].vx, s->xy[1].vx, s->xy[2].vx, s->width);
+        skipOutside3S(s->xy[0].vy, s->xy[1].vy, s->xy[2].vy, s->height);
+        {
+            u8 *ot;
+            s32 side;
+            s32 uv0, uv1, uv2;
+
+            gte_nclip_b();
+            uv0 = (*(s->uv + (i & 1)))[0];
+            uv1 = (*(s->uv + (i & 1)))[1];
+            uv2 = (*(s->uv + (i & 1)))[2];
+            prim->uv0 = uv0;
+            prim->uv1 = uv1;
+            prim->uv2 = uv2;
+            gte_read(side, 24);
+            if (side < 0) {
+                prim->color = s->backColor;
+            }
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            ot = D_8009C058 + (s->depth * 4 + 0x90);
+            addPrimFast(ot, prim, 7);
+            prim++;
+        }
+    }
+    D_8009C08C = (u8 *) prim;
+}
 
 void func_8005D7F4(SparkGroup *arg0) {
     s32 i;
