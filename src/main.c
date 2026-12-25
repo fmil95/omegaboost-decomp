@@ -4509,7 +4509,164 @@ void func_80034CB8(void) {
     func_80074B90(0x60000000);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80034CD8);
+/* a spring is kept in a Vec3: x is the force, y the speed and z the position */
+#define springSet(spring, value) \
+    { \
+        s32 v = value; \
+        (spring).x = 0; \
+        (spring).y = 0; \
+        (spring).z = v; \
+    }
+
+#define springStep(spring, factor) \
+    { \
+        s32 speed; \
+        s32 slowed; \
+    \
+        speed = (spring).y + (spring).x; \
+        slowed = speed - scaleFixed(speed, factor); \
+        (spring).x = 0; \
+        (spring).y = slowed; \
+        (spring).z += slowed >> 12; \
+    }
+
+static __inline__ void setSpring(Vec3 *spring, s32 value) {
+    spring->x = 0;
+    spring->y = 0;
+    spring->z = value;
+}
+
+#define springFloor(spring, min) \
+    if (isBelow((spring).z, min)) { \
+        (spring).z = min; \
+        (spring).y = 0; \
+        (spring).x = 0; \
+    }
+
+#define springCeil(spring, max) \
+    if (isAbove((spring).z, max)) { \
+        (spring).z = max; \
+        (spring).y = 0; \
+        (spring).x = 0; \
+    }
+
+static __inline__ s32 isBelow(s32 value, s32 min) {
+    return value < min;
+}
+
+static __inline__ s32 isAbove(s32 value, s32 max) {
+    return value > max;
+}
+
+static __inline__ void finishName(MapCursor *arg0, u8 *name) {
+    arg0->unk1E8 = 0;
+    func_80035B28(name);
+    setMode(6);
+    func_80057378(7);
+}
+
+static __inline__ void fadePoint(Vec3 *point) {
+    s32 speed;
+    s32 slowed;
+
+    springPull(*point, 0x14);
+    speed = point->y + point->x;
+    slowed = speed - scaleFixed(speed, 0x28);
+    point->x = 0;
+    point->z += slowed >> 12;
+    point->y = slowed;
+    springFloor(*point, 0);
+    springCeil(*point, 0x1000);
+}
+
+/* the player writes a name of three letters */
+void func_80034CD8(MapCursor *arg0) {
+    s32 moved = 0;
+    s32 nearest;
+    s32 i;
+
+    if (arg0->unk1E8 == 0) {
+        return;
+    }
+    nearest = func_80035A24(arg0);
+    setSpring(&arg0->points[nearest], 0x1000);
+    if (arg0->length != 3) {
+        if (isPadHeld(0x1000)) {
+            arg0->y.x -= 0x1638E38;
+            moved = 1;
+        }
+        if (isPadHeld(0x4000)) {
+            arg0->y.x += 0x1638E38;
+            moved = 1;
+        }
+        if (isPadHeld(0x8000)) {
+            arg0->x.x -= 0x1638E38;
+            moved = 1;
+        }
+        if (isPadHeld(0x2000)) {
+            arg0->x.x += 0x1638E38;
+            moved = 1;
+        }
+    }
+    if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x60) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x60)) {
+        if (arg0->length < 3) {
+            func_8008B910(D_800A7C20.banks[0], 8, 0);
+            arg0->name[arg0->length] = D_800127C4[nearest].unk0;
+        }
+        arg0->length++;
+        if (arg0->length >= 4) {
+            func_8008B910(D_800A7C20.banks[0], 1, 3);
+            finishName(arg0, arg0->name);
+        }
+    }
+    if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x800) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x800)) {
+        u8 *name = arg0->name;
+
+        if ((*(s32 *) name & 0xFFFFFF) == 0x202020) {
+            arg0->name[0] = 'A';
+            arg0->name[1] = 'B';
+            arg0->name[2] = 'C';
+        }
+        func_8008B910(D_800A7C20.banks[0], 1, 3);
+        finishName(arg0, name);
+    }
+    if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x90) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x90)) {
+        arg0->length--;
+        if (arg0->length < 0) {
+            arg0->length = 0;
+        } else {
+            func_8008B910(D_800A7C20.banks[0], 1, 1);
+            arg0->name[arg0->length] = ' ';
+        }
+    }
+    if (moved) {
+        arg0->unk1EC = 4;
+    } else if (arg0->unk1EC > 0) {
+        arg0->unk1EC--;
+    }
+    if (arg0->unk1EC <= 0) {
+        if (arg0->stop == NULL) {
+            const MapPoint *points = D_800127C4;
+
+            arg0->stop = &points[nearest];
+        }
+        springSet(arg0->x, arg0->stop->x << 12);
+        springSet(arg0->y, arg0->stop->y << 12);
+    } else {
+        springStep(arg0->x, 0x147);
+        arg0->stop = NULL;
+        springStep(arg0->y, 0x147);
+    }
+    springFloor(arg0->x, 0x48000);
+    springCeil(arg0->x, 0x10C000);
+    springFloor(arg0->y, 0x58000);
+    springCeil(arg0->y, 0xA4000);
+    for (i = 0; i < 37; i++) {
+        fadePoint(&arg0->points[i]);
+    }
+    arg0->unk24 += 0x8888888;
+    arg0->unk28 += 0x4444444;
+}
 
 static __inline__ s32 getGlowColor(s32 from, s32 to, u32 angle) {
     return func_80079AF4(from, to, (getSine(angle) + 0x1000) / 2);
@@ -4591,8 +4748,8 @@ void func_80035404(MapCursor *arg0) {
     }
     func_8003D410();
     if (arg0->length != 3) {
-        drawMarker(&D_80012980, (arg0->x >> 12) - 11, (arg0->y >> 12) - 8, 0x11, 0x10);
-        drawOutline((arg0->x >> 12) - 12, (arg0->y >> 12) - 9, 0x12, 0x11, 0x4C808080, 2);
+        drawMarker(&D_80012980, (arg0->x.z >> 12) - 11, (arg0->y.z >> 12) - 8, 0x11, 0x10);
+        drawOutline((arg0->x.z >> 12) - 12, (arg0->y.z >> 12) - 9, 0x12, 0x11, 0x4C808080, 2);
     }
     color = getGlowColor(0x4C80FF80, 0x4CFF8080, arg0->unk24);
     if (arg0->length != 3) {
@@ -4617,17 +4774,17 @@ void func_80035994(MapCursor *arg0) {
     arg0->name[2] = 0x20;
     x = D_800127C4[0].x;
     y = D_800127C4[0].y;
-    arg0->unk0 = 0;
-    arg0->unk4 = 0;
-    arg0->unkC = 0;
-    arg0->unk10 = 0;
-    arg0->unk18 = 0;
+    arg0->x.x = 0;
+    arg0->x.y = 0;
+    arg0->y.x = 0;
+    arg0->y.y = 0;
+    arg0->stop = NULL;
     arg0->name[3] = 0;
     arg0->length = 0;
     arg0->unk24 = 0;
     arg0->unk28 = 0;
-    arg0->x = x << 12;
-    arg0->y = y << 12;
+    arg0->x.z = x << 12;
+    arg0->y.z = y << 12;
     for (i = 0; i < 37; i++) {
         clearVector(&arg0->points[i]);
     }
@@ -4639,8 +4796,8 @@ s32 func_80035A24(MapCursor *arg0) {
     s32 best = 0x19000;
     s32 found = 0;
     s32 i;
-    s32 x = arg0->x >> 12;
-    s32 y = arg0->y >> 12;
+    s32 x = arg0->x.z >> 12;
+    s32 y = arg0->y.z >> 12;
 
     for (i = 0; i < 37; i++) {
         s32 dx = D_800127C4[i].x - x;

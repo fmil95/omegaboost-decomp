@@ -593,15 +593,17 @@ typedef struct {
     /* 0x0C */ Vec3 pos;
 } Obj_80049340;
 
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 x;
+    /* 0x8 */ s32 y;
+} MapPoint; /* size 0xC */
+
 /* the cursor of the stage map */
 typedef struct {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ s32 unk4;
-    /* 0x008 */ s32 x;
-    /* 0x00C */ s32 unkC;
-    /* 0x010 */ s32 unk10;
-    /* 0x014 */ s32 y;
-    /* 0x018 */ s32 unk18;
+    /* 0x000 */ Vec3 x; /* springs: force, speed and place */
+    /* 0x00C */ Vec3 y;
+    /* 0x018 */ const MapPoint *stop; /* the character that it rests on */
     /* 0x01C */ u8 name[4];
     /* 0x020 */ s32 length;
     /* 0x024 */ s32 unk24;
@@ -610,12 +612,6 @@ typedef struct {
     /* 0x1E8 */ s32 unk1E8;
     /* 0x1EC */ s32 unk1EC;
 } MapCursor;
-
-typedef struct {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ s32 x;
-    /* 0x8 */ s32 y;
-} MapPoint; /* size 0xC */
 
 typedef struct {
     /* 0x0 */ s32 unk0;
@@ -1458,7 +1454,7 @@ void func_8002538C(Obj_8009C148 *arg0);
 void func_80035404(MapCursor *arg0);
 void func_80026328(void);
 s32 func_800251C4(Obj_8009C148 *arg0);
-void func_80034CD8(void *arg0);
+void func_80034CD8(MapCursor *arg0);
 void func_800262C4(void);
 void func_8003B880(Obj_8003B880 *arg0);
 void func_8005E598(FrameAnim *arg0);
