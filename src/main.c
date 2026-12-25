@@ -17554,7 +17554,48 @@ s32 func_8007C044(u8 *arg0, s32 arg1) {
     return size;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007C0D0);
+/* unpacks data that is copied from what was written in the last 0x1000 bytes; returns its size */
+s32 func_8007C0D0(u8 *arg0, u8 *dest) {
+    u8 window[0x1000];
+    s32 bit = 0;
+    s32 flags = 0;
+    s32 size = 0;
+    s32 pos = 1;
+    u8 *src = arg0;
+    u8 value;
+    s32 i;
+
+    while (1) {
+        if (bit == 0) {
+            flags = *src++;
+        }
+        if ((flags >> bit) & 1) {
+            s32 length = (src[1] & 0xF) + 2;
+            s32 offset = (src[0] << 4) + (src[1] >> 4);
+
+            if (offset == 0) {
+                break;
+            }
+            for (i = 0; i < length; i++) {
+                u8 *p = &window[pos];
+
+                pos = (pos + 1) & 0xFFF;
+                value = window[(offset + i) & 0xFFF];
+                *p = (dest + size)[i] = value;
+            }
+            size += length;
+            src += 2;
+        } else {
+            u8 *p = &window[pos];
+
+            pos = (pos + 1) & 0xFFF;
+            value = *src++;
+            *p = dest[size++] = value;
+        }
+        bit = (bit + 1) % 8;
+    }
+    return size;
+}
 
 int func_8007C1C0(char *name, u_long *addr, int mode) {
     return DsReadFile(name, addr, mode);
