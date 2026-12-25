@@ -1343,7 +1343,7 @@ void func_8007BD14(Obj_8007B7B4 *arg0);
 void func_8007B7B4(Obj_8007B7B4 *arg0);
 void func_8007BC70(void *arg0);
 s32 func_800259DC(void);
-void func_8003BC7C(void);
+void func_8003BC7C(u8 c);
 void func_8003D0F4(void);
 void func_8005E2D8(void *arg0, void *pos, AnimFrame *frames, s32 count);
 void func_80060F54(Obj_80060F54_2 *arg0);
@@ -1520,5 +1520,28 @@ void func_8002ABF8();
 void func_8007C370();
 void func_8002E6BC(void);
 void func_8002F604(void);
+
+/* a point in the world on its way to the screen, and the marker drawn there: in the scratchpad */
+typedef struct {
+    /* 0x00 */ SVec4 v;
+    /* 0x08 */ Vec3 rel;
+    /* 0x14 */ s32 xy;
+    /* 0x18 */ TextPos corner;
+    /* 0x1C */ s32 color;
+} ScreenWork;
+#define SCREEN_WORK ((ScreenWork *) 0x1F800000)
+#define SCREEN_REL ((Vec3 *) 0x1F800008)
+#define SCREEN_REL_Y (((Vec3 *) 0x1F80000C)->x)
+#define SCREEN_REL_Z (((Vec3 *) 0x1F800010)->x)
+
+typedef struct {
+    /* 0x00 */ Vec3 points[4];
+    /* 0x30 */ TextPos unk30[4];
+    /* 0x40 */ TextPos unk40[4];
+} Obj_8003443C; /* size 0x50 */
+
+s32 func_80057538(u16 *uv, s32 c);
+void func_8003459C();
+void func_80034970();
 
 #endif /* MAIN_H */

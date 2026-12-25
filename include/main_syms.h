@@ -177,7 +177,7 @@ void func_8007897C(Vec3 *out, s32 length, u32 rx, u32 ry);
 void func_80078A9C(void *arg0, void *arg1, void *arg2);
 void func_80078CBC(void *arg0, void *arg1);
 void func_800795A8();
-s32 func_800799AC(void *arg0, s32 arg1);
+s32 func_800799AC(Vec3 *pos, s32 *out);
 s32 func_80079AF4(s32 arg0, u32 arg1, s32 arg2);
 void func_80079F48(void *arg0, void *arg1, void *arg2);
 void func_80079F98(void *arg0, void *in, void *angle);

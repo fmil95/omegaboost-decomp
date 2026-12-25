@@ -4052,7 +4052,32 @@ void func_800795A8(Vec3 *angle, SVec4 *dir) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800796BC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800799AC);
+s32 func_800799AC(Vec3 *pos, s32 *out) {
+    Vec3 *rel = SCREEN_REL;
+    ScreenWork *work;
+    s32 shift;
+    s32 flag;
+    s32 zero;
+
+    rel->x = pos->x - D_8009C010->t[0];
+    SCREEN_REL_Y = pos->y - D_8009C010->t[1];
+    SCREEN_REL_Z = pos->z - D_8009C010->t[2];
+    work = SCREEN_WORK;
+    shift = getVectorShift(rel);
+    work->v.x = work->rel.x >> shift;
+    work->v.y = work->rel.y >> shift;
+    work->v.z = work->rel.z >> shift;
+    gte_SetRotMatrix(D_8009C010);
+    gte_ldcontrol(0, 5);
+    gte_ldcontrol(0, 6);
+    gte_ldcontrol(0, 7);
+    gte_ldv0(&work->v);
+    gte_rtps();
+    gte_stsxy(out);
+    gte_readcontrol(flag, 31);
+    flag &= 0x20000;
+    return flag == 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80079AF4);
 

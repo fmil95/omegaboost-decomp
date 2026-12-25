@@ -305,7 +305,8 @@ typedef struct {
 } Obj18; /* size 0x78? */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x14];
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
 } Obj18_2; /* size 0x18? */
 
