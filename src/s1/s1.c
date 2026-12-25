@@ -2454,7 +2454,236 @@ void func_8012A3D0(S1Mothership *obj) {
 
 RODATA("asm/s1/data", rodata_1C28);
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the drag of the movement is scheduled differently */
+/* the hatch is open from the fourth frame on */
+static __inline__ s32 isHatchOpen(S1Mothership *obj) {
+    return obj->frame >= 4;
+}
+
+static __inline__ void setMothershipModel(S1Mothership *obj) {
+    obj->model = D_8012D20C[obj->frame] + (s32) D_8009C03C;
+    obj->unk118 = 1;
+}
+
+static __inline__ s32 isMothershipNear(S1Mothership *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ void hitMothership(S1Mothership *obj) {
+    func_80064F04(obj, &obj->points[2], D_80015A24, 0x34);
+    playSoundCycleB(&obj->points[2], 2, 3);
+    obj->health -= obj->lock.damage;
+    setGauge(obj->health);
+}
+
+static __inline__ void moveArm(Motion *arm) {
+    updateSpin(arm, 0x28);
+}
+
+static __inline__ void setAngle(Vec3 *angle, Matrix *m) {
+    func_80078014(m, angle);
+}
+
+static __inline__ void addLockBonus(Lock *lock) {
+    s32 *score = (s32 *) &D_8009C048;
+    s32 hp = lock->unk30;
+
+    score[1] = 1;
+    D_8009C048.unk0 += hp * 0x280;
+}
+
+static __inline__ void pullToPlayer(S1Mothership *obj, s32 factor) {
+    Vec3 pull;
+
+    pull.x = D_8009C064->unk34 - obj->motion.pos.x;
+    pull.y = D_8009C064->unk38 - obj->motion.pos.y;
+    pull.z = D_8009C064->unk3C - obj->motion.pos.z;
+    pull.x *= factor;
+    pull.y *= factor;
+    pull.z *= factor;
+    obj->motion.accel.x += pull.x;
+    obj->motion.accel.y += pull.y;
+    obj->motion.accel.z += pull.z;
+}
+
+static __inline__ void linkCore(S1Mothership *obj) {
+    Glow *glow = &obj->glows[0];
+
+    obj->glows[0].unk1 = 0;
+    if (!(obj->glows[0].unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glows[0].unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkHatch(S1Mothership *obj) {
+    Glow *glow = &obj->glows[1];
+
+    obj->glows[1].unk1 = 0;
+    if (!(obj->glows[1].unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glows[1].unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkMainLock(S1Mothership *obj) {
+    Lock *lock = &obj->lock;
+
+    obj->lock.unk1 = 0;
+    if (!(obj->lock.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->lock.unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0) {
+            if (--obj->lock.unk28 < 0) {
+                ((Obj18 *) list->unk4)->unk14 -= obj->lock.unk24;
+                obj->lock.unk24 = 0;
+                obj->lock.unk2C = 0;
+            }
+        }
+        if (lock->unk2C > 0) {
+            lock->unk2C--;
+        }
+    }
+}
+
+void func_8012AB28(S1Mothership *obj) {
+    s32 i;
+    s32 j;
+    Glow *glow;
+
+    if (obj->health > 0) {
+        if (obj->glows[0].unk1 == 2) {
+            func_800735E0(obj, (void *) obj->glows[0].unk8, D_80121C28);
+        }
+        glow = &obj->glows[1];
+        if (obj->glows[1].unk1 == 2) {
+            if (isHatchOpen(obj)) {
+                func_800735E0(obj, (void *) obj->glows[1].unk8, D_80017058);
+                playGlowHit(glow);
+                obj->health -= obj->glows[1].unk6;
+                setGauge(obj->health);
+                if (obj->health <= 0) {
+                    Lock *bonus = &obj->lock;
+
+                    if (obj->lock.unk30 > 0) {
+                        addLockBonus(bonus);
+                    }
+                }
+            } else {
+                func_80049120(obj, &obj->matrix, obj->glows[1].unk8, 0x1E);
+                playSoundAt((void *) glow->unk8, 2, 1);
+            }
+        }
+        switch (obj->lock.unk1) {
+        case 7:
+            if (obj->lock.unk2 & 1) {
+                func_80049120(obj, &obj->matrix, &obj->points[2], 0x1E);
+                playSoundAt(&obj->points[2], 1, 0);
+            } else {
+                hitMothership(obj);
+            }
+            break;
+        case 8:
+            hitMothership(obj);
+            break;
+        }
+        if (obj->health <= 0) {
+            obj->unk344 = 1;
+            obj->unk348 = 0;
+        }
+    }
+    switch (obj->unk344) {
+    case 0:
+        func_80129C68(obj);
+        break;
+    case 1:
+        func_8012A3D0(obj);
+        if (obj->unk340 != 0) {
+            return;
+        }
+        break;
+    }
+    if (!isMothershipNear(obj, D_8009C064, 0x18000)) {
+        pullToPlayer(obj, 1);
+    }
+    updateMotion(&obj->motion, 0x199);
+    obj->recoil.x += pullBack(obj->recoil.z, 0x28);
+    obj->recoil.y += obj->recoil.x;
+    obj->recoil.y -= scaleFixed(obj->recoil.y, 0x199);
+    obj->recoil.z += obj->recoil.y >> 12;
+    obj->recoil.x = 0;
+    springKeep(obj->recoil, 0x800);
+    if (obj->unk120 != 0) {
+        if (--obj->unk118 < 0) {
+            if (++obj->frame >= 9) {
+                obj->frame = 8;
+            }
+            setMothershipModel(obj);
+        }
+    } else {
+        if (--obj->unk118 < 0) {
+            if (--obj->frame < 0) {
+                obj->frame = 0;
+            }
+            setMothershipModel(obj);
+        }
+    }
+    if (obj->health > 0) {
+        if (isHatchOpen(obj)) {
+            obj->glows[1].unk18 = 1;
+            obj->glows[1].unk2 &= ~1;
+            if (obj->lock.unk2 & 1) {
+                obj->lock.unk2 &= ~1;
+            }
+        } else {
+            obj->glows[1].unk18 = 0;
+            obj->glows[1].unk2 |= 1;
+            if (!(obj->lock.unk2 & 1)) {
+                obj->lock.unk2 |= 1;
+            }
+        }
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeMothership(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, &obj->lock, D_80121B6C, D_80121B84, 3, 1, &obj->matrix);
+    for (i = 0; i < 2; i++) {
+        moveArm(&obj->armSpins[i]);
+        setAngle(&obj->armSpins[i].pos, &obj->armMatrices[i]);
+        placeAtObj(&obj->armMatrices[i], obj);
+        transformPoints(obj->armPoints[i], D_80121A64[i], 16, &obj->armMatrices[i]);
+    }
+    if (obj->health > 0) {
+        linkCore(obj);
+        linkHatch(obj);
+        linkMainLock(obj);
+    }
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 16; j++) {
+            func_80128A68((S1Escort *) obj->pods[j][i]);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/s1/nonmatchings/s1", func_8012AB28);
+#endif
 
 void func_8012B920(S1Obj_8012B920 *arg0) {
     s32 i;
@@ -2483,12 +2712,6 @@ void func_8012B920(S1Obj_8012B920 *arg0) {
         }
     }
 }
-
-
-
-
-
-
 
 s32 func_8012BD5C(void) {
     return D_8012D234->unk338 > 0;

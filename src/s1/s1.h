@@ -592,7 +592,6 @@ typedef struct {
     /* 0x350 */ s32 unk350;
     /* 0x354 */ u8 pods[16][2][0xC0];
 } S1Mothership; /* size 0x1B54 */
-void func_8012AB28();
 extern Vec3 D_80121B8C;
 extern u8 D_80121B6C[];
 extern u8 D_80121B84[];
@@ -679,5 +678,8 @@ void func_80122CAC(S1Ring *obj);
 extern u8 D_801212F4[];
 extern u8 D_80121308[];
 void func_801242FC(S1Wing *obj);
+void func_8012AB28(S1Mothership *obj);
+extern u8 D_80121C28[];
+void func_8012AB28(S1Mothership *obj);
 
 #endif /* S1_H */
