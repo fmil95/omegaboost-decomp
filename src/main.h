@@ -856,24 +856,28 @@ typedef struct {
 } Obj_80061798;
 
 typedef struct {
-    /* 0x00 */ s32 *unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ void *unk8;
-    /* 0x0C */ u8 padC[0x8];
-} TailPart; /* size 0x14 */
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 vel;
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ Vec3 unk24;
+    /* 0x30 */ Vec3 unk30;
+    /* 0x3C */ Vec3 angle;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 unk4C;
+} Obj_80062780;
 
 typedef struct {
     /* 0x00 */ s32 unk0;
-    /* 0x04 */ u8 pad4[0x10];
-    /* 0x14 */ s32 *unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ void *unk1C;
-    /* 0x20 */ u8 pad20[0x8];
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ u8 padC[0x8];
+    /* 0x14 */ Trail trail;
     /* 0x28 */ s32 unk28;
-    /* 0x2C */ TailPart parts[5];
-    /* 0x90 */ u8 pad90[0x3C];
+    /* 0x2C */ Trail parts[5];
+    /* 0x90 */ Vec3 angles[5];
     /* 0xCC */ s32 unkCC;
     /* 0xD0 */ s32 unkD0;
+    /* 0xD4 */ Obj_80062780 unkD4;
 } Obj_80062EE4;
 
 typedef struct {
@@ -1126,17 +1130,6 @@ typedef struct {
     /* 0x34 */ s32 ry;
     /* 0x38 */ s32 rz;
 } Obj_80055AD8; /* size 0x3C */
-
-typedef struct {
-    /* 0x00 */ Vec3 accel;
-    /* 0x0C */ Vec3 vel;
-    /* 0x18 */ Vec3 pos;
-    /* 0x24 */ Vec3 unk24;
-    /* 0x30 */ Vec3 unk30;
-    /* 0x3C */ Vec3 angle;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-} Obj_80062780;
 
 typedef struct {
     /* 0x0 */ s32 state;
@@ -1496,7 +1489,6 @@ void func_80055F68(void);
 s32 func_80077528(void);
 void func_800771FC(void);
 void func_80047784(Obj_80047714 *arg0);
-void func_80047214(void *arg0);
 void func_80047714(void *arg0);
 void func_800548A0();
 void func_80054754(void *arg0, void *arg1, s32 *pos, s32 time);
@@ -1962,8 +1954,8 @@ typedef struct {
     /* 0x24 */ s32 time;
 } ShardCloud;
 void func_8005F2DC();
-void func_8005F60C();
-void func_8005FAF8();
+void func_8005F60C(ShardCloud *cloud);
+void func_8005FAF8(ShardCloud *cloud);
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -2457,5 +2449,19 @@ extern char D_8009BB94[];
 extern char D_8009BB98[];
 extern char D_8009BB9C[];
 void func_800369FC(ScoreScreen *arg0);
+typedef struct ShardPart {
+    /* 0x00 */ u8 pad0[0x38];
+    /* 0x38 */ struct ShardPart *next;
+} ShardPart;
+extern char *D_80097178[];
+typedef struct {
+    /* 0x0 */ s32 cursor;
+    /* 0x4 */ u32 angle;
+    /* 0x8 */ s32 light;
+    /* 0xC */ s32 timer;
+} FailMenu;
+void func_80047214(FailMenu *arg0);
+extern s32 D_800A7950;
+void func_80061850(Obj_80062EE4 *arg0);
 
 #endif /* MAIN_H */

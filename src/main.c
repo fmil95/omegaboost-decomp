@@ -3,6 +3,8 @@
 
 TrailStyle D_8009BDD4;
 TrailStyle D_8009BDCC;
+TrailStyle D_8009BDFC;
+TrailStyle D_8009BE04;
 s32 D_8009C098;
 s32 D_8009C090;
 s32 D_8009C0A0; /* the debug camera */
@@ -4547,7 +4549,73 @@ void func_80046EB8(ResultText *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80047214);
+void func_80047214(FailMenu *arg0) {
+    if (arg0->timer >= 0) {
+        return;
+    }
+    if (arg0->timer > -30) {
+        arg0->timer--;
+        return;
+    }
+    arg0->angle += 0x8888888;
+    arg0->light = (getSine(arg0->angle) + 0x1000) / 2;
+    if (isPadPressed(0x1000)) {
+        if (arg0->cursor > 0) {
+            playSoundB(8, 0);
+            arg0->cursor--;
+        }
+    }
+    if (isPadPressed(0x4000)) {
+        if (arg0->cursor < 2) {
+            playSoundB(8, 0);
+            arg0->cursor++;
+        }
+    }
+    if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x60) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x60) && !((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 2)) {
+        switch (arg0->cursor) {
+        case 0:
+            func_80057378(4);
+            playSoundB(8, 1);
+            TASK(arg0)->update = 0;
+            return;
+        case 1:
+            func_80056184();
+            D_8009C048.unk0 = 0;
+            D_800A7940.unk6 = 1;
+            break;
+        case 2:
+            func_80057378(5);
+            playSoundB(8, 1);
+            TASK(arg0)->update = 0;
+            return;
+        }
+    }
+    func_8003D3B8();
+    func_8003D22C(1, 0);
+    if (arg0->cursor == 0) {
+        func_8003D2EC(func_80079AF4(0xC0C0C0, 0xC0FFFF, arg0->light));
+    } else {
+        func_8003D2EC(0x404040);
+    }
+    func_8003D194(0x6A, 0x80);
+    func_8003CAE0(D_800970B4[D_800A7D90.stage]);
+    if (arg0->cursor == 1) {
+        func_8003D2EC(func_80079AF4(0xC0C0C0, 0xC0FFFF, arg0->light));
+    } else {
+        func_8003D2EC(0x404040);
+    }
+    func_8003D194(0x6A, 0x90);
+    func_8003CAE0(D_8009715C[D_800A7D90.stage]);
+    if (arg0->cursor == 2) {
+        func_8003D2EC(func_80079AF4(0xC0C0C0, 0xC0FFFF, arg0->light));
+    } else {
+        func_8003D2EC(0x404040);
+    }
+    func_8003D194(0x8E, 0xA0);
+    func_8003CAE0(D_80097178[D_800A7D90.stage]);
+    func_8003D410();
+    func_80037178(2, 0x90, 0xB0, 1);
+}
 
 void func_80047714(void *arg0) {
     Obj_80047714 *obj = func_8007A198(arg0, 0x10, func_80047784, func_80047214, 0);
@@ -6902,9 +6970,58 @@ void func_8005EFC0(void *arg0, ShardModel *model, Vec3 *pos, Vec3 *angle, s32 ti
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8005F2DC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005F60C);
+static __inline__ void rotatePacked(s32 angles) {
+    Matrix *m = D_8009C010;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005FAF8);
+    func_80078220((Matrix *) 0x1F800320, angles);
+    func_80077CE0(m, 0x1F800320);
+}
+
+void func_8005F60C(ShardCloud *cloud) {
+    ShardPart *part = (ShardPart *) cloud->parts;
+    s32 i = 0;
+
+    pushTranslateFar(&cloud->pos);
+    if (!isOutOfView(0x1000)) {
+        rotateMatrix(&cloud->angle);
+        while (part != NULL) {
+            Shard *shard = (Shard *) (i * sizeof(Shard) + (s32) cloud->shards);
+
+            if (shard->active != 0) {
+                pushTranslate(shard);
+                rotatePacked(shard->angle);
+                func_80068FEC(part);
+                popMatrix();
+            }
+            part = part->next;
+            i++;
+        }
+    }
+    popMatrix();
+}
+
+void func_8005FAF8(ShardCloud *cloud) {
+    ShardPart *part = (ShardPart *) cloud->parts;
+    s32 i = 0;
+
+    pushTranslateFar(&cloud->pos);
+    if (!isOutOfView(0x1000)) {
+        rotateMatrix(&cloud->angle);
+        while (part != NULL) {
+            Shard *shard = (Shard *) (i * sizeof(Shard) + (s32) cloud->shards);
+
+            if (shard->active != 0) {
+                pushTranslate(shard);
+                rotatePacked(shard->angle);
+                func_8006ACD4(part, 1);
+                popMatrix();
+            }
+            part = part->next;
+            i++;
+        }
+    }
+    popMatrix();
+}
 
 void func_8005FFE8(Obj_8005FFE8 *arg0) {
     func_8007A6BC(arg0->unk20);
@@ -7067,7 +7184,119 @@ void func_80061798(Obj_80061798 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80061850);
+#define startTrailAt(trail_, length, trailStyle) \
+    { \
+        Trail *trail; \
+        Vec3 *at; \
+        s32 i; \
+    \
+        (trail_).style = (s32 *) &trailStyle; \
+        (trail_).count = length; \
+        (trail_).index = 0; \
+        (trail_).shift = trailStyle.shift; \
+        (trail_).age = 0; \
+        trail = &(trail_); \
+        at = (Vec3 *) &D_8009C064->unk34; \
+        (trail_).points = func_8007A53C((length << (trail_).shift) * sizeof(Vec3)); \
+        i = 0; \
+        if (i < (trail_).count << (trail_).shift) { \
+            do { \
+                copyVec(&trail->points[i], at); \
+                i++; \
+            } while (i < trail->count << trail->shift); \
+        } \
+    }
+
+static __inline__ void initTrail(Trail *trail, TrailStyle *style, s32 count) {
+    Vec3 *at;
+    s32 i;
+
+    trail->style = (s32 *) style;
+    trail->count = count;
+    trail->index = 0;
+    trail->shift = style->shift;
+    trail->age = 0;
+    at = (Vec3 *) &D_8009C064->unk34;
+    trail->points = func_8007A53C((count << trail->shift) * sizeof(Vec3));
+    for (i = 0; i < trail->count << trail->shift; i++) {
+        copyVec(&trail->points[i], at);
+    }
+}
+
+static __inline__ void dropTargets(LockOn *lock) {
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        lock->targets[i] = 0;
+    }
+    lock->unk60 = 0;
+    lock->unk64 = 0;
+}
+
+static __inline__ void startMotor(s32 i, s32 time, s32 strength) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        D_8010A100.unk8[i] = time;
+        D_8010A100.active[i] = strength;
+    }
+}
+
+static __inline__ s32 isOpaque(RenderState *state) {
+    return ((u32) state->triColor >> 25 & 1) == 0;
+}
+
+static __inline__ void brightenRenderColor(void) {
+    RenderStack *stack = &D_800A7CD0;
+    RenderState *state = &stack->states[stack->top];
+
+    if (isOpaque(state)) {
+        state->triColor = 0x24FF1010;
+        state->quadColor = 0x2CFF1010;
+    } else {
+        state->triColor = 0x26FF1010;
+        state->quadColor = 0x2EFF1010;
+    }
+}
+
+void func_80061850(Obj_80062EE4 *arg0) {
+    s32 i;
+
+    arg0->unk4 = 0x3C;
+    arg0->unk8 = (D_800A7EB8.unkC - 0x2D0) / 192;
+    arg0->unk0 = 0;
+    startTrailAt(arg0->trail, 10, D_8009BDFC);
+    arg0->unkCC = 1;
+    arg0->unk28 = 0;
+    for (i = 0; i < 5; i++) {
+        initTrail(&arg0->parts[i], &D_8009BE04, 10);
+        arg0->angles[i].x = (nextRandom() >> 16) << 16;
+        arg0->angles[i].y = (nextRandom() >> 16) << 16;
+        arg0->angles[i].z = 0;
+    }
+    arg0->unkD0 = 1;
+    D_800A7EF8.unk20 = 1;
+    if (D_800A7E90.unk4 == 0) {
+        D_800A7E90.unk8 = 0;
+        D_800A7E90.unkC[1] = 0;
+    }
+    if (D_8009C034 != NULL) {
+        D_8009C034->unk68 = 1;
+    }
+    func_80062780(&arg0->unkD4);
+    dropTargets((LockOn *) D_800A7EF8.unk4);
+    D_8009C064->unk230 = 1;
+    D_8009C064->unk220 = 0;
+    D_8009C064->unk224 = 0;
+    D_8009C064->unk228 = 0;
+    playSoundB(1, 7);
+    playSoundB(4, 0xB);
+    startMotor(0, 10000, 1);
+    startMotor(1, 60, 0xC0);
+    pushRenderState();
+    brightenRenderColor();
+    if (D_800A7950 == 0) {
+        D_800A7AA8.unk160++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80061D00);
 
@@ -7078,8 +7307,8 @@ static __inline__ void stopMotor(s32 i) {
     }
 }
 
-static __inline__ void freePart(TailPart *part) {
-    func_8007A6BC(part->unk8);
+static __inline__ void freePart(Trail *part) {
+    func_8007A6BC(part->points);
 }
 
 void func_80062598(Obj_80062EE4 *arg0) {
@@ -7087,7 +7316,7 @@ void func_80062598(Obj_80062EE4 *arg0) {
 
     arg0->unkCC = 0;
     arg0->unkD0 = 0;
-    func_8007A6BC(arg0->unk1C);
+    func_8007A6BC(arg0->trail.points);
     for (i = 0; i < 5; i++) {
         freePart(&arg0->parts[i]);
     }
@@ -7153,15 +7382,15 @@ void func_80062780(Obj_80062780 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80062874);
 
-static __inline__ void drawPart(TailPart *part) {
-    func_8004B9D8(part, 0xC, *part->unk0);
+static __inline__ void drawPart(Trail *part) {
+    func_8004B9D8(part, 0xC, *part->style);
 }
 
 void func_80062EE4(Obj_80062EE4 *arg0) {
     s32 i;
 
     if (arg0->unk0 > 0) {
-        func_8004B9D8(&arg0->unk14, arg0->unk28, *arg0->unk14);
+        func_8004B9D8(&arg0->trail, arg0->unk28, *arg0->trail.style);
     } else {
         func_8005D88C((u8 *) D_8009C064 + 0x34, 0x3AFF8020, 0x3A000000, arg0->unk28);
     }
