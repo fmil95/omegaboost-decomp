@@ -1537,7 +1537,7 @@ void func_8002A388(void);
 void func_80056340(Obj_80057418 *arg0);
 void func_80056A30(Obj_80057418 *arg0);
 void func_80057418(Obj_80057418 *arg0);
-void func_80048A94(void *arg0);
+void func_80048A94(Obj_80049080 *arg0);
 void func_80055324(Obj_800553BC *arg0);
 void func_80057378(s32 arg0);
 void func_8007BEE8(ArchiveHeader *arg0, Archive *archive);
@@ -1589,7 +1589,7 @@ void func_80064FCC(void *arg0, Vec3 *pos, s32 arg2, s32 arg3);
 void func_800654B4(void);
 void func_800530A8(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void *func_80055AD8(void *arg0);
-void func_80026380();
+void func_80026380(Obj_80026FD0 *obj);
 void func_800265EC(Obj_80026FD0 *arg0);
 void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3);
 void func_8003443C(void *arg0);
@@ -1614,7 +1614,7 @@ void func_80043CA4(void);
 void func_80026EC8(void *arg0, Vec3 *pos, s32 arg2);
 void func_80074708(FrameBuffer *arg0, s32 w, s32 h);
 void func_80074600(FrameBuffer *arg0, s32 w, s32 h);
-void func_800477AC();
+void func_800477AC(void *parent, TypeStyle *style, s32 pos, u8 *text);
 void func_80076E80(void);
 void func_80062780(DashCamera *arg0);
 void func_800630B4(ShipCamera *camera);
@@ -3839,5 +3839,194 @@ typedef struct {
     /* 0x60 */ u8 pad60[8];
     /* 0x68 */ s32 depth;
 } PartScratch;
+typedef struct {
+    /* 0x00 */ s32 kind;
+    /* 0x04 */ s32 glow;
+} BossGauge;
+/* the scratchpad while the gauge of a boss is drawn */
+typedef struct {
+    /* 0x00 */ TextPos corner;
+    /* 0x04 */ s32 unk4[2];
+    /* 0x0C */ TextPos corners[3];
+} GaugeBarWork;
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 mode;
+    /* 0x08 */ s32 color;
+    /* 0x0C */ s32 corners[4];
+} GaugeBar; /* size 0x1C */
+void func_8002FC30(void);
+void func_8002FF94(void);
+/* the outline of a rectangle */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u32 color;
+    /* 0x08 */ s32 xy[5];
+    /* 0x1C */ s32 end;
+} FrameLine; /* size 0x20 */
+void func_80047990();
+/* a 16x16 sprite with a drawing mode in front */
+typedef struct {
+    /* 0x00 */ u_long tag;
+    /* 0x04 */ u_long tpage;
+    /* 0x08 */ u_long color;
+    /* 0x0C */ s32 xy;
+    /* 0x10 */ s32 uvClut;
+} ModeSprite16;
+void func_8004B8CC(void *arg0, s32 arg1);
+/* scratchpad: something that may be ahead of the player */
+typedef struct {
+    /* 0x00 */ SVec4 v;
+    /* 0x08 */ s32 shift;
+    /* 0x0C */ s32 range;
+    /* 0x10 */ Vec3 rel;
+} AheadWork;
+typedef union {
+    /* 0x0 */ s32 value;
+    struct {
+        /* 0x0 */ s16 fraction;
+        /* 0x2 */ s16 size;
+    } part;
+} FlarePulse;
+extern const s32 D_80016F24[];
+/* the scratchpad while a rotation is made from three angles */
+typedef struct {
+    /* 0x00 */ s32 sx;
+    /* 0x04 */ s32 sy;
+    /* 0x08 */ s32 sz;
+    /* 0x0C */ s32 cx;
+    /* 0x10 */ s32 cy;
+    /* 0x14 */ s32 cz;
+    /* 0x18 */ s32 sxsy;
+    /* 0x1C */ s32 sxcy;
+    /* 0x20 */ s32 product;
+} RotationWork;
+typedef struct {
+    /* 0x00 */ Vec3 from;
+    /* 0x0C */ Vec3 to;
+    /* 0x18 */ Vec3 dir;
+    /* 0x24 */ Vec3 angle;
+} TurnWork;
+extern SVec4 D_8009BFC4;
+/* a line around a rectangle, with a drawing mode command in front */
+typedef struct {
+    u_long tag;
+    u_long tpage;
+    u_char r0, g0, b0, code;
+    short x0, y0;
+    short x1, y1;
+    short x2, y2;
+    short x3, y3;
+    short x4, y4;
+    u_long pad;
+} ModeLineLoop; /* size 0x24 */
+void func_8007BBC8(GridCell *cell);
+typedef struct {
+    /* 0x0 */ u32 page;
+    /* 0x4 */ u32 texture;
+    /* 0x8 */ s16 width;
+    /* 0xA */ s16 height;
+} StripImage;
+typedef struct {
+    /* 0x0 */ u16 u;
+    /* 0x2 */ u16 clut;
+} StripTexture;
+typedef struct {
+    /* 0x00 */ TextPos pos;
+    /* 0x04 */ StripTexture texture;
+    /* 0x08 */ TextPos left;
+    /* 0x0C */ TextPos size;
+    /* 0x10 */ u32 page;
+    /* 0x14 */ CVECTOR color;
+    /* 0x18 */ s32 depth;
+    /* 0x1C */ s32 step;
+} StripWork;
+typedef struct {
+    /* 0x00 */ u_long tag;
+    /* 0x04 */ u32 page;
+    /* 0x08 */ u32 color;
+    /* 0x0C */ s32 pos;
+    /* 0x10 */ u32 texture;
+    /* 0x14 */ s32 size;
+} StripPrim;
+/* scratchpad while a gauge is drawn */
+typedef struct {
+    /* 0x00 */ s32 corners[4];
+    /* 0x10 */ DVECTOR now[2];
+    /* 0x18 */ DVECTOR last[2];
+    /* 0x20 */ s32 shown;
+    /* 0x24 */ s32 value;
+    /* 0x28 */ s32 max;
+    /* 0x2C */ s32 width;
+    /* 0x30 */ s32 color;
+    /* 0x34 */ s32 y;
+} GaugeWork;
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 points[4];
+    /* 0x18 */ s32 last;
+    /* 0x1C */ s32 end;
+} GaugeFrame; /* size 0x20 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 points[4];
+} GaugeBox; /* size 0x18 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 tpage;
+    /* 0x08 */ s32 color;
+    /* 0x0C */ s32 points[4];
+} GaugeRest; /* size 0x1C */
+typedef struct {
+    /* 0x00 */ DVECTOR pos;
+    /* 0x04 */ DVECTOR left;
+    /* 0x08 */ DVECTOR right;
+    /* 0x0C */ s16 size;
+    /* 0x0E */ s16 isCorner;
+    /* 0x10 */ s32 depth;
+} TrailNode; /* size 0x14 */
+typedef struct {
+    /* 0x000 */ TrailNode nodes[20];
+    /* 0x190 */ DVECTOR corners[2];
+    /* 0x198 */ DVECTOR last;
+    /* 0x19C */ u32 angle;
+    /* 0x1A0 */ s32 sine;
+    /* 0x1A4 */ s32 cosine;
+    /* 0x1A8 */ s32 x;
+    /* 0x1AC */ s32 y;
+    /* 0x1B0 */ s16 width;
+    /* 0x1B2 */ s16 height;
+    /* 0x1B4 */ s16 isInverted;
+    /* 0x1B6 */ s16 isOpen;
+    /* 0x1B8 */ s32 size;
+    /* 0x1BC */ POLY_G4 *prim;
+    /* 0x1C0 */ s32 side;
+    /* 0x1C4 */ s32 *colors;
+    /* 0x1C8 */ s32 edgeColor;
+    /* 0x1CC */ CVECTOR halfColor;
+    /* 0x1D0 */ u32 mode;
+    /* 0x1D4 */ s32 count;
+    /* 0x1D8 */ Vec3 *points;
+    /* 0x1DC */ s32 offset;
+    /* 0x1E0 */ u16 shift;
+    /* 0x1E2 */ s16 start;
+} TrailScratch;
+typedef struct {
+    /* 0x0 */ s32 *colors;
+    /* 0x4 */ u8 shift;
+    /* 0x5 */ u8 isInverted;
+    /* 0x6 */ u8 isOpen;
+} RibbonStyle;
+typedef struct {
+    /* 0x00 */ RibbonStyle *style;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ Vec3 *points;
+    /* 0x0C */ s32 offset;
+    /* 0x10 */ u16 shift;
+    /* 0x12 */ s16 start;
+} Ribbon;
+extern const char D_8009BCAC[];
 
 #endif /* MAIN_H */

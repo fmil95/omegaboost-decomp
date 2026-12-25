@@ -1,6 +1,10 @@
 #include "common.h"
 #include "main.h"
 
+s32 D_8009BCA8;
+s32 D_8009BECC;
+s32 D_8009BEC8;
+s32 D_8009BEC4;
 u8 D_8009BFD8;
 s32 D_8009BD0C;
 s32 D_8009BDF0;
@@ -766,7 +770,79 @@ void func_80026328(void) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers of the two turns differ */
+static __inline__ s32 randomTurn(void) {
+    return ((nextRandom() >> 16) << 14) - 0x20000000;
+}
+
+static __inline__ void addPair(Pair *in, Pair *out) {
+    s32 step = in->unk0;
+    s32 dy = step >> 0x10;
+    s32 dx = (s16) step;
+    s32 xy = out->unk0;
+    s32 y = xy >> 0x10;
+    s32 x;
+
+    y += dy;
+    y <<= 0x10;
+    do {
+        x = (s16) xy;
+        x += dx;
+    } while (0);
+    out->unk0 = y | (x & 0xFFFF);
+    out->unk4 = ((s16) out->unk4 + (s16) in->unk4) & 0xFFFF;
+}
+
+static __inline__ void copyPair(Pair *in, Pair *out) {
+    out->unk0 = in->unk0;
+    out->unk4 = in->unk4;
+}
+
+void func_80026380(Obj_80026FD0 *obj) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        s32 last;
+        Pair *item;
+
+        switch (obj->unk9C) {
+        case 0:
+            obj->unk9C = 1;
+        case 1:
+            last = obj->unk98;
+            obj->unk98++;
+            if (obj->unk98 >= 16) {
+                obj->unk98 = 0;
+            }
+            item = &obj->items[obj->unk98];
+            obj->unk4.x += randomTurn();
+            obj->unk4.y += randomTurn();
+            func_8007A030(item, (s16) obj->y, obj->unk4.x, obj->unk4.y);
+            addPair(&obj->items[last], &obj->items[obj->unk98]);
+            if (--obj->z < 0) {
+                obj->z = 0x10;
+                obj->unk9C++;
+            }
+            break;
+        case 2:
+            last = obj->unk98;
+            obj->unk98++;
+            if (obj->unk98 >= 16) {
+                obj->unk98 = 0;
+            }
+            copyPair(&obj->items[last], &obj->items[obj->unk98]);
+            if (--obj->z < 0) {
+                TASK(obj)->update = 0;
+                return;
+            }
+            break;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80026380);
+#endif
 
 #define gte_stsz3c(r0) __asm__ volatile("swc2 $17, 0(%0);swc2 $18, 4(%0);swc2 $19, 8(%0)" : : "r"(r0) : "memory")
 
@@ -1239,7 +1315,60 @@ void func_8002709C(Controls *arg0) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and three copies are missing */
+#define GAUGE_POS(address) (((TextPos *) (address))->x)
+
+#define GAUGE_CORNER(address) (*(s32 *) (address))
+
+static __inline__ void setGaugeBar(GaugeBar *bar, s32 a, s32 b, s32 c, s32 d) {
+    bar->corners[0] = a;
+    bar->corners[1] = b;
+    bar->corners[2] = c;
+    bar->corners[3] = d;
+}
+
+/* draws how much is left of a boss */
+void func_800279F8(void *arg0) {
+    BossGauge *gauge = arg0;
+    GaugeBarWork *work = (GaugeBarWork *) 0x1F800000;
+
+    if (D_800A7E90.unkC[0] != 0 && D_800A7D90.unk0 != 0) {
+        GaugeBar *bar;
+        s32 width;
+        s32 color;
+        u8 *ot;
+
+        if (gauge->kind == 0) {
+            width = D_800A7EB8.unk4 * 0x60 / D_800A7EB8.unk0;
+            *(s32 *) &work->corner = 0x110011;
+            GAUGE_CORNER(0x1F80000C) = 0x150016;
+            GAUGE_POS(0x1F800012) = 0x10;
+            GAUGE_POS(0x1F800016) = 0x15;
+            GAUGE_POS(0x1F800010) = width + 0xF;
+            GAUGE_POS(0x1F800014) = width + 0x14;
+        } else {
+            width = D_800A7EB8.unkC * 0x60 / D_800A7EB8.unk8;
+            *(s32 *) &work->corner = 0xC000C;
+            GAUGE_CORNER(0x1F80000C) = 0xE0011;
+            GAUGE_POS(0x1F800012) = 0xB;
+            GAUGE_POS(0x1F800016) = 0xE;
+            GAUGE_POS(0x1F800010) = width + 0xB;
+            GAUGE_POS(0x1F800014) = width + 0x10;
+        }
+        color = func_80079AF4(0x2A000000, 0x2AFFFFFF, gauge->glow);
+        bar = (GaugeBar *) D_8009C08C;
+        bar->color = color;
+        bar->mode = 0xE1000240;
+        setGaugeBar(bar, *(s32 *) &work->corner, *(s32 *) &work->corners[1], *(s32 *) &work->corners[0], *(s32 *) &work->corners[2]);
+        ot = D_8009C058;
+        addPrimFast(ot + 0x70, bar, 6);
+        D_8009C08C = (u8 *) (bar + 1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_800279F8);
+#endif
 
 void func_80027BF4(s32 arg0) {
     s32 *obj = func_8007A198(D_8009C064, 8, func_80027C44, func_800279F8, 0);
@@ -3562,7 +3691,35 @@ void func_8002F814(void) {
 
 RODATA("asm/data", rodata_2D14);
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and one copy is extra */
+static __inline__ void chooseStage(s32 mode) {
+    copyConfig(&D_800A7E50, &D_800A7C30.start.config);
+    copyConfig(&D_800A7C30.start.config, &D_800A7960);
+    D_800A7C30.unk0 = D_800A7D90.unk4[0];
+    D_800A7C30.unk4 = D_800A7D90.unk4[2];
+    func_80056250(mode);
+    func_80056138(D_800A7C30.unk4);
+}
+
+void func_8002FC30(void) {
+    func_8002AA88(D_800A7D90.unk4[0], func_80024720);
+    D_800A7940.unk10 = 1;
+    chooseStage(D_800A7D90.unk4[1]);
+    D_8009C048.unk0 = 0;
+    D_800A7EB8.unkC = D_800A7EB8.unk8;
+    func_8002B678();
+    if (D_800A7940.unk14 == 4) {
+        D_800A7940.unk10 = 2;
+        func_8002AD70(D_800A7C30.unk0);
+        func_8002D1E8();
+    }
+    setMenuState(3);
+    D_800A7940.unk10 = 7;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8002FC30);
+#endif
 
 static __inline__ s32 isShortStage(s32 id) {
     s32 result = 0;
@@ -3607,7 +3764,87 @@ void func_8002FE54(void) {
     D_8009C5D0.selection.unk0 = 0x29;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and one copy is extra */
+static __inline__ void openMenu(s32 menu) {
+    s32 last = D_8009C5B0.unk0;
+
+    D_8009C5B0.unk0 = menu;
+    D_8009C5B0.unk8 = -1;
+    D_8009C5B0.unkC = 0;
+    D_8009C5B0.unk4 = last;
+}
+
+static __inline__ void loadStageConfig(s32 stage, s32 mode) {
+    copyConfig(&D_800A7E50, &D_800A7C30.start.config);
+    copyConfig(&D_800A7C30.start.config, &D_800A7960);
+    D_800A7C30.unk0 = stage;
+    D_800A7C30.unk4 = D_800A7D90.unk4[2];
+    func_80056250(mode);
+}
+
+void func_8002FF94(void) {
+    PadState *pad;
+
+    func_800759C0();
+    D_800A7940.unk10 = 6;
+    pad = &D_8009C590[0];
+    for (;;) {
+        s32 stage = func_80074D84();
+
+        if ((pad->buttons[1] & 3) == 3) {
+            if (isShortStage(D_800A7C30.unk0)) {
+                func_8002AA88(D_800A7C30.unk0, func_80024720);
+                func_8002D1E8();
+            }
+            continue;
+        }
+        switch (stage) {
+        case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10:
+        case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20:
+        case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32:
+        case 33: case 34: case 36: case 37:
+            func_8002AA88(stage, func_80024C28);
+            loadStageConfig(stage, D_800A7D90.unk4[1]);
+            func_80056138(D_800A7C30.unk4);
+            D_8009C048.unk0 = 0;
+            func_8002B678();
+            break;
+        case 35:
+            func_8002AA88(stage, func_80024720);
+            func_8002B678();
+            break;
+        case 22:
+            func_8002AA88(0x16, func_80024720);
+            loadStageConfig(0x16, 0);
+            func_80056138(D_800A7C30.unk4);
+            D_8009C048.unk0 = 0;
+            func_8002C13C();
+            break;
+        case 39:
+            openMenu(3);
+            D_800A7940.unk10 = 7;
+            return;
+        case 40:
+            openMenu(1);
+            D_800A7940.unk10 = 7;
+            D_800A7D90.unk0 = 1;
+            D_800A7D90.unk4[0] = 3;
+            D_800A7D90.unk4[1] = 0;
+            D_800A7D90.unk4[2] = 0;
+            D_800A7D90.unk4[3] = 0;
+            D_800A7D90.unk4[5] = 0;
+            D_800A7D90.unk4[4] = 0;
+            D_800A7D90.unk4[6] = 1;
+            D_800A7D90.unk4[7] = 1;
+            D_800A7D90.stage = 6;
+            return;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8002FF94);
+#endif
 
 #define clearVec3(v) (v).x = 0; (v).y = 0; (v).z = 0
 
@@ -6031,9 +6268,85 @@ s32 func_80036ED0(void) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80036F18);
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the scratchpad is written through other registers */
+#define STRIP ((StripWork *) 0x1F800000)
 
+/* draws an image in columns of the width of the texture window */
+void func_80036F18(void *arg0, s32 pos, s32 depth, s32 color) {
+    StripImage *image = arg0;
+    s32 offset;
+    StripPrim *prim;
+    u8 *code;
+
+    *(s32 *) &STRIP->pos = pos;
+    *(s32 *) &STRIP->left = *(s32 *) &image->width;
+    *(u32 *) &STRIP->texture = image->texture;
+    STRIP->page = image->page;
+    *(u32 *) &STRIP->color = color;
+    code = &STRIP->color.cd;
+    if (*code != 0x64 && *code != 0x66) {
+        *code = 0x64;
+    }
+    STRIP->depth = depth;
+    if (((STRIP->page >> 7) & 3) == 0) {
+        STRIP->step = 0x40;
+    } else {
+        STRIP->step = 0x20;
+    }
+    offset = depth * 4 + 0x70;
+    prim = (StripPrim *) D_8009C08C;
+    STRIP->size.x = 0;
+    STRIP->size.y = image->height;
+    do {
+        if (STRIP->left.x > STRIP->step) {
+            STRIP->size.x = STRIP->step;
+        } else {
+            STRIP->size.x = STRIP->left.x;
+        }
+        prim->page = STRIP->page;
+        prim->color = *(u32 *) &STRIP->color;
+        prim->pos = *(s32 *) &STRIP->pos;
+        prim->texture = *(u32 *) &STRIP->texture;
+        prim->size = *(s32 *) &STRIP->size;
+        addPrimFast(D_8009C058 + offset, prim, 5);
+        prim++;
+        STRIP->pos.x += STRIP->step;
+        STRIP->texture.u += STRIP->step;
+        STRIP->left.x -= STRIP->step;
+    } while (STRIP->left.x > 0);
+    D_8009C08C = (u8 *) prim;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/main", func_80036F18);
+#endif
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the corners are made in another order */
+/* draws the outline of a rectangle; pos and size hold two halves each */
+void func_80037080(s32 pos, s32 size, u32 color, s32 depth) {
+    FrameLine *line;
+    s32 x = pos & 0xFFFF;
+    s32 y = pos & 0xFFFF0000;
+    s32 right = x + (size & 0xFFFF);
+    s32 bottom = y + (size & 0xFFFF0000);
+    u8 *ot;
+
+    line = (FrameLine *) D_8009C08C;
+    line->xy[1] = y | right;
+    line->xy[0] = pos;
+    line->xy[2] = bottom | right;
+    line->xy[3] = bottom | x;
+    line->xy[4] = pos;
+    line->color = color;
+    ot = D_8009C058;
+    line->end = 0x55555555;
+    addPrimFast(ot + depth * 4 + 0x70, line, 7);
+    D_8009C08C = (u8 *) (line + 1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80037080);
+#endif
 
 void func_80037114(void *arg0, s32 uv, s32 size, s32 pos) {
     Obj_80037114 *style = arg0;
@@ -10130,7 +10443,70 @@ void func_80047784(Obj_80047714 *arg0) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the values are copied in another order */
+/* types out a text, one character at a time or all at once */
+void func_800477AC(void *parent, TypeStyle *style, s32 pos, u8 *text) {
+    GlyphWord glyph;
+    TextPos at;
+    TypedChar *c = NULL;
+
+    if (D_800A7D90.unk0 == 0) {
+        return;
+    }
+    switch (style->font) {
+    case 5:
+        if (!func_80057690(&glyph.glyph, *text)) {
+            return;
+        }
+        break;
+    case 1:
+        if (!func_800577F8(&glyph.glyph, *text)) {
+            return;
+        }
+        break;
+    case 2:
+        if (!func_800578BC(&glyph.glyph, *text)) {
+            return;
+        }
+        break;
+    case 0:
+    case 3:
+    case 4:
+    case 6:
+        return;
+    }
+    if (style->mode == 1) {
+        c = func_8007A198(parent, sizeof(TypedChar), func_80047990, func_80047B10, 0);
+    } else if (style->mode == 2) {
+        if (*text == ' ') {
+            s32 x, y;
+
+            text++;
+            x = c->pos.x + glyph.glyph.w;
+            y = c->pos.y;
+            func_800477AC(func_8007A2A4(), style, (y << 16) | (x & 0xFFFF), text);
+            return;
+        }
+        c = func_8007A198(parent, sizeof(TypedChar), func_80048280, func_80048340, 0);
+        func_800477AC(parent, style, packPos(at.x + glyph.glyph.w, at.y), text + 1);
+    } else {
+        return;
+    }
+    c->text = text;
+    c->style = style;
+    *(s32 *) &c->pos = pos;
+    c->glyph.word = glyph.word;
+    c->color = style->color;
+    c->hold = style->hold;
+    c->delay = style->delay;
+    c->state = 0;
+    c->timer = 0;
+    c->parent = parent;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_800477AC);
+#endif
 
 void func_80047990(TypedChar *arg0) {
     switch (arg0->state) {
@@ -10343,7 +10719,154 @@ void func_80048340(TypedChar *arg0) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and some addresses are shared */
+#define GAUGE_WORK ((GaugeWork *) 0x1F800000)
+
+#define packXY(x, y) (((y) << 16) | ((x) & 0xFFFF))
+
+static __inline__ s32 getGaugeX(s32 value, s32 width, s32 max) {
+    s32 x = value * width / max;
+    s32 left = width / 2 - 0xF0;
+
+    return x - left;
+}
+
+static __inline__ void drawGaugeBox(s32 a, s32 b, s32 c, s32 d) {
+    GaugeFrame *frame = (GaugeFrame *) D_8009C08C;
+
+    frame->color = 0x4CC08080;
+    frame->points[0] = a;
+    frame->points[1] = b;
+    frame->points[2] = c;
+    frame->points[3] = d;
+    frame->last = a;
+    frame->end = 0x55555555;
+    addPrimFast(D_8009C058 + 0x74, frame, 7);
+    D_8009C08C = (u8 *) (frame + 1);
+}
+
+static __inline__ void setPoints(s32 *points, s32 a, s32 b, s32 c, s32 d) {
+    points[0] = a;
+    points[1] = b;
+    points[2] = c;
+    points[3] = d;
+}
+
+static __inline__ void setX(DVECTOR *mark, s32 x) {
+    mark[0].vx = x;
+    mark[1].vx = x - 5;
+}
+
+void func_80048A94(Obj_80049080 *arg0) {
+    GaugeWork *work = GAUGE_WORK;
+    GaugeBox *bar;
+    GaugeRest *rest;
+    s32 color;
+    s32 moved;
+    s16 last;
+    s16 now;
+
+    if (D_800A7E90.unk4 != 0 || D_800A7D90.unk0 == 0 || D_800A7E90.unk1C != 0) {
+        return;
+    }
+    switch (arg0->unk20) {
+    case 0:
+        if (arg0->unk1C < 0x80) {
+            arg0->unk1C += 2;
+            if (arg0->unk1C >= 0x80) {
+                arg0->unk1C = 0x80;
+            }
+        }
+        break;
+    case 1:
+        break;
+    case 2:
+        arg0->unk1C -= 4;
+        if (arg0->unk1C <= 0) {
+            TASK(arg0)->update = 0;
+            D_8009C054 = NULL;
+            return;
+        }
+        break;
+    }
+    arg0->unk24 += 0x15555555;
+    work->color = func_80079AF4(0x2800FFFF, 0x2880FFFF, (getSine(arg0->unk24) + 0x1000) / 2);
+    work->y = arg0->unk28;
+    work->width = arg0->unk1C;
+    work->shown = arg0->unk14 >> 12;
+    work->value = arg0->unk0;
+    work->max = arg0->unk4;
+    last = getGaugeX(work->shown, work->width, work->max);
+    now = getGaugeX(work->value, work->width, work->max);
+    work->corners[0] = packXY(0xF0 - work->width / 2, work->y);
+    work->now[0].vy = work->y;
+    work->now[1].vy = work->y + 5;
+    work->last[0].vy = work->y;
+    work->last[1].vy = work->y + 5;
+    setX(work->last, last);
+    setX(work->now, now);
+    work->corners[1] = packXY(work->width / 2 + 0xF0, work->y);
+    work->corners[2] = packXY(work->width / 2 + 0xEB, work->y + 5);
+    work->corners[3] = packXY(0xEB - work->width / 2, work->y + 5);
+
+    drawGaugeBox(work->corners[0], work->corners[1], work->corners[2], work->corners[3]);
+    if (arg0->unk8 == 0) {
+        color = 0x280000FF;
+        moved = arg0->unk0 < work->shown;
+    } else {
+        color = 0x28FF0000;
+        moved = work->shown < arg0->unk0;
+    }
+    if (moved) {
+        bar = (GaugeBox *) D_8009C08C;
+        bar->color = color;
+        bar->points[0] = *(s32 *) &work->now[0];
+        bar->points[1] = *(s32 *) &work->last[0];
+        bar->points[2] = *(s32 *) &work->now[1];
+        bar->points[3] = *(s32 *) &work->last[1];
+        addPrimFast(D_8009C058 + 0x74, bar, 5);
+        D_8009C08C = (u8 *) (bar + 1);
+        if (arg0->unk18 <= 0) {
+            s32 speed;
+
+            arg0->unkC += ((arg0->unk0 << 12) - arg0->unk14) * 0x28;
+            speed = arg0->unk10 + arg0->unkC;
+            arg0->unkC = 0;
+            speed -= scaleFixed(speed, 0x199);
+            arg0->unk10 = speed;
+            arg0->unk14 += speed >> 12;
+        }
+    } else {
+        arg0->unkC = 0;
+        arg0->unk10 = 0;
+        arg0->unk14 = arg0->unk0 << 12;
+    }
+    if (arg0->unk18 > 0) {
+        arg0->unk18--;
+    }
+    startDivide(arg0->unk0 * work->width, arg0->unk4);
+    bar = (GaugeBox *) D_8009C08C;
+    bar->color = work->color;
+    bar->points[0] = work->corners[0];
+    bar->points[1] = *(s32 *) &work->now[0];
+    bar->points[2] = work->corners[3];
+    bar->points[3] = *(s32 *) &work->now[1];
+    addPrimFast(D_8009C058 + 0x74, bar, 5);
+    D_8009C08C = (u8 *) (bar + 1);
+    rest = (GaugeRest *) D_8009C08C;
+    rest->tpage = 0xE1000200;
+    rest->color = 0x2A0000FF;
+    rest->points[0] = *(s32 *) &work->last[0];
+    rest->points[1] = work->corners[1];
+    rest->points[2] = *(s32 *) &work->last[1];
+    rest->points[3] = work->corners[2];
+    addPrimFast(D_8009C058 + 0x74, rest, 6);
+    D_8009C08C = (u8 *) (rest + 1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80048A94);
+#endif
 
 void *func_80049080(s32 arg0, s32 arg1, s32 arg2) {
     Obj_80049080 *obj = func_8007A198(arg0, 0x2C, func_80049118, func_80048A94, 0);
@@ -11222,9 +11745,461 @@ visible:
     addPrimPair(ot, line, 4, mode, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004B8CC);
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers and the order of the constants differ */
+static __inline__ void centerSprite(u16 *x, u16 *y) {
+    *x -= 8;
+    *y -= 8;
+}
 
+/* draws the marker of a target, in one of 16 colours */
+void func_8004B8CC(void *arg0, s32 arg1) {
+    s32 *uvClut = (s32 *) 0x1F800018;
+    s32 *xy = (s32 *) 0x1F800014;
+    s32 pos;
+    ModeSprite16 *prim;
+    u8 *ot;
+
+    *uvClut = ((arg1 * 4 + 0x2E0) & 0x3F) << 2 | 0x3DB4F000;
+    if (func_800799AC(arg0, 0x1F800014) == 0) {
+        return;
+    }
+    pos = *xy;
+    if ((u32) (pos >> 16) <= 0xE0 && (s16) pos >= 0 && (s16) pos <= 0x140) {
+        centerSprite((u16 *) xy, (u16 *) 0x1F800016);
+        prim = (ModeSprite16 *) D_8009C08C;
+        prim->tpage = 0xE100023B;
+        prim->color = 0x7C40C0C0;
+        prim->xy = *xy;
+        prim->uvClut = *uvClut;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x78, prim, 4);
+        D_8009C08C = (u8 *) (prim + 1);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/main", func_8004B8CC);
+#endif
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and some copies are missing */
+#define TRAIL_SCRATCH ((TrailScratch *) 0x1F800000)
+
+#define XY_WORD(p) (*(s32 *) &(p))
+
+#define COLOR_WORD(p) (*(s32 *) &(p))
+
+/* gives a translation to the GTE, shifted right so that it fits */
+#define loadTransFar(m, shift) \
+    { \
+        s32 z = (m)->t[2]; \
+        s32 zeros; \
+    \
+        gte_ldlzc(z); \
+        gte_nop(); \
+        gte_nop(); \
+        gte_readClean(zeros, 31); \
+        shift = 0; \
+        if (zeros < 0x13) { \
+            shift = 0x13 - zeros; \
+        } \
+        gte_ldcontrol((m)->t[0] >> shift, 5); \
+        gte_ldcontrol((m)->t[1] >> shift, 6); \
+        gte_ldcontrol(z >> shift, 7); \
+    }
+
+/* projects the origin of the matrix; the depth cue gives the size of the ribbon there */
+static __inline__ void projectOrigin(s32 scale) {
+    gte_ldcontrol(scale, 27);
+    gte_ldVXY0(0);
+    gte_ldVZ0(0);
+    gte_rtps();
+}
+
+/* fine steps up close, coarse ones far away */
+static __inline__ s32 getRibbonDepth(s32 z) {
+    if (z < 0) {
+        z = 0;
+    }
+    if (z < 0x4000) {
+        z = z >> 5;
+    } else {
+        z = ((z - 0x4000) >> 8) + 0x200;
+    }
+    z++;
+    if (z >= 0x400) {
+        z = 0x3FF;
+    }
+    return z;
+}
+
+/* the offset of the border of the ribbon from its center */
+#define scaleSide(s, size) \
+    { \
+        gte_lddpm(size); \
+        gte_lwIR1(&(s)->sine); \
+        gte_lwIR2(&(s)->cosine); \
+        gte_gpf12(); \
+    }
+
+#define storeSide(s) \
+    { \
+        gte_stlvnl0(&(s)->x); \
+        gte_stlvnl1(&(s)->y); \
+    }
+
+#define setSides(s, i) \
+    { \
+        (s)->nodes[i].left.vx = (s)->nodes[i].pos.vx - (s)->x; \
+        (s)->nodes[i].left.vy = (s)->nodes[i].pos.vy + (s)->y; \
+        (s)->nodes[i].right.vx = (s)->nodes[i].pos.vx + (s)->x; \
+        (s)->nodes[i].right.vy = (s)->nodes[i].pos.vy - (s)->y; \
+    }
+
+static __inline__ void getSineCosine(s32 *sine, s32 *cosine, u32 angle) {
+    s32 index = angle >> 0x13;
+    s32 a = D_80018338[index];
+    s32 b = D_80018338[index + 0x800];
+
+    *sine = a;
+    *cosine = b;
+}
+
+#define setRibbonAngle(s, angle) getSineCosine(&(s)->sine, &(s)->cosine, angle)
+
+/* turns around a node and places a corner there */
+#define turnCorner(s, step, i, corner) \
+    { \
+        (s)->angle += (step); \
+        setRibbonAngle(s, (s)->angle); \
+        scaleSide(s, &(s)->nodes[i].size); \
+        storeSide(s); \
+        (s)->corners[corner].vx = (s)->nodes[i].pos.vx - (s)->x; \
+        (s)->corners[corner].vy = (s)->nodes[i].pos.vy + (s)->y; \
+    }
+
+/* whether a stretch of the ribbon lies outside of the screen along an axis */
+#define skipRibbon(s, i, axis, size, skip) \
+    { \
+        s32 min, max; \
+        s32 v1, v2, v3; \
+        s32 less, more; \
+        s32 limit; \
+    \
+        min = max = (s)->nodes[i].left.axis; \
+        less = (s)->nodes[i].right.axis < min; \
+        v1 = (s)->nodes[i].right.axis; \
+        more = max < v1; \
+        if (less) { \
+            min = v1; \
+        } \
+        less = (s)->nodes[(i) + 1].left.axis < min; \
+        if (more) { \
+            max = v1; \
+        } \
+        v2 = (s)->nodes[(i) + 1].left.axis; \
+        more = max < v2; \
+        if (less) { \
+            min = v2; \
+        } \
+        less = (s)->nodes[(i) + 1].right.axis < min; \
+        if (more) { \
+            max = v2; \
+        } \
+        v3 = (s)->nodes[(i) + 1].right.axis; \
+        more = max < v3; \
+        if (less) { \
+            min = v3; \
+        } \
+        limit = size; \
+        if (more) { \
+            max = v3; \
+        } \
+        if (max <= 0 || min >= limit) { \
+            skip; \
+        } \
+    }
+
+#define setQuadPoints(prim, a, b, c, d) \
+    { \
+        s32 _a = XY_WORD(a); \
+        s32 _b = XY_WORD(b); \
+        s32 _c = XY_WORD(c); \
+        s32 _d = XY_WORD(d); \
+        XY_WORD((prim)->x0) = _a; \
+        XY_WORD((prim)->x1) = _b; \
+        XY_WORD((prim)->x2) = _c; \
+        XY_WORD((prim)->x3) = _d; \
+    }
+
+#define setQuadColors(prim, a, b, c, d) \
+    { \
+        COLOR_WORD((prim)->r0) = (a); \
+        COLOR_WORD((prim)->r1) = (b); \
+        COLOR_WORD((prim)->r2) = (c); \
+        COLOR_WORD((prim)->r3) = (d); \
+    }
+
+static __inline__ void linkRibbon(void *prim, s32 z, s32 words) {
+    u8 *ot = D_8009C058;
+    s32 offset = z * 4 + 0x90;
+
+    ot += offset;
+    addPrimFast(ot, prim, words);
+}
+
+#define linkQuad(prim, z) linkRibbon(prim, z, 8)
+
+#define linkDrawMode(s, prim, z) \
+    { \
+        ((DR_MODE *) (prim))->code[0] = (s)->mode; \
+        linkRibbon(prim, z, 1); \
+        (s)->prim = (POLY_G4 *) ((DR_TPAGE *) (prim) + 1); \
+    }
+
+/* one of the two halves of a stretch of the ribbon */
+#define addHalf(s, prim, i, side) \
+    { \
+        s32 color = (s)->colors[i]; \
+        s32 next = (s)->colors[(i) + 1]; \
+        s32 edge = (s)->edgeColor; \
+        if ((s)->isInverted != 0) { \
+            setQuadColors(prim, edge, color, edge, next); \
+        } else { \
+            setQuadColors(prim, (color & 0xFFFFFF) | 0x3A000000, edge, next, edge); \
+        } \
+        setQuadPoints(prim, (s)->nodes[i].pos, (s)->nodes[i].side, (s)->nodes[(i) + 1].pos, (s)->nodes[(i) + 1].side); \
+        linkQuad(prim, (s)->nodes[i].depth); \
+        prim++; \
+    }
+
+static __inline__ void setupRibbon(Ribbon *strip, s32 size, s32 *colors) {
+    TRAIL_SCRATCH->size = size;
+    TRAIL_SCRATCH->isInverted = strip->style->isInverted;
+    TRAIL_SCRATCH->isOpen = strip->style->isOpen;
+    TRAIL_SCRATCH->start = strip->start;
+    TRAIL_SCRATCH->count = strip->count;
+    TRAIL_SCRATCH->offset = strip->offset;
+    TRAIL_SCRATCH->shift = strip->shift;
+    TRAIL_SCRATCH->edgeColor = D_8009BCA8;
+    TRAIL_SCRATCH->width = 320;
+    TRAIL_SCRATCH->height = 224;
+    TRAIL_SCRATCH->colors = colors;
+    TRAIL_SCRATCH->mode = 0xE1000220;
+    TRAIL_SCRATCH->sine = 0;
+    TRAIL_SCRATCH->cosine = 0x1000;
+    TRAIL_SCRATCH->points = strip->points;
+}
+
+#define gte_readClean(r0, reg) __asm__ volatile("mfc2 %0, $" #reg : "=r"(r0) : "r"(0))
+
+static __inline__ s32 getRelShift(s32 x, s32 y, s32 z) {
+    s32 bits, n;
+
+    bits = x;
+    if (bits < 0) {
+        bits = -bits;
+    }
+    n = y;
+    if (n < 0) {
+        n = -n;
+    }
+    bits |= n;
+    n = z;
+    if (n < 0) {
+        n = -n;
+    }
+    bits |= n;
+    gte_ldlzc(bits);
+    gte_nop();
+    gte_nop();
+    gte_readClean(n, 31);
+    bits = 0;
+    if (n < 0x13) {
+        bits = 0x13 - n;
+    }
+    return bits;
+}
+
+static __inline__ void pushNode(Vec3 *pos) {
+    Matrix *m = D_8009C010;
+
+    REL_X = pos->x - m->t[0];
+    REL_Y = pos->y - m->t[1];
+    REL_Z = pos->z - m->t[2];
+    pushShifted(getRelShift(REL_X, REL_Y, REL_Z));
+}
+
+/* projects a point of the trail */
+static __inline__ void placeNode(TrailScratch *s, s32 i) {
+    s32 index = s->offset + (i << s->shift);
+    s32 total = s->count << s->shift;
+    Vec3 *points = s->points;
+    Vec3 *point;
+    Matrix *m;
+
+    if (index >= total) {
+        index -= total;
+    }
+    point = &points[index];
+    pushNode(point);
+    m = D_8009C010;
+    if (m->t[2] < 0) {
+        s->nodes[i].size = 0;
+        popMatrix();
+    } else {
+        s32 shift;
+
+        s->nodes[i].depth = m->t[2];
+        loadTransFar(m, shift);
+        popMatrix();
+        projectOrigin(s->size >> shift);
+        s->nodes[i].depth = getRibbonDepth(s->nodes[i].depth - (s->size << 4));
+        gte_stsxy(&s->nodes[i].pos);
+        gte_stdp(&s->nodes[i].size);
+        s->nodes[i].isCorner = 0;
+    }
+}
+
+/* draws a glowing ribbon through the points of a trail */
+void func_8004B9D8(void *arg0, s32 size, s32 arg2) {
+    Ribbon *strip = arg0;
+    s32 *colors = (s32 *) arg2;
+    TrailScratch *s;
+    POLY_G4 *prim;
+    s32 i;
+
+    setupRibbon(strip, size, colors);
+    s = TRAIL_SCRATCH;
+    for (i = TRAIL_SCRATCH->start; i < TRAIL_SCRATCH->count; i++) {
+        placeNode(s, i);
+    }
+    for (i = s->start; i < s->count - 1; i++) {
+        if (s->nodes[i].size > 0) {
+            s16 *node = &s->nodes[i].size;
+
+            if (s->nodes[i + 1].size > 0) {
+                s32 dx = s->nodes[i + 1].pos.vx - s->nodes[i].pos.vx;
+                s32 dy = s->nodes[i + 1].pos.vy - s->nodes[i].pos.vy;
+                u32 angle = func_8007A858(dy, dx);
+
+                setRibbonAngle(s, angle);
+                if (i == 0) {
+                    s->angle = angle;
+                }
+                scaleSide(s, node);
+                if (dx < 0) {
+                    dx = -dx;
+                }
+                if (dy < 0) {
+                    dy = -dy;
+                }
+                if (dx >= 0x400 || dy >= 0x200) {
+                    s->nodes[i].size = 0;
+                }
+                if (dx + dy < s->nodes[i].size / 2) {
+                    s->nodes[i].isCorner = 1;
+                }
+                storeSide(s);
+                setSides(s, i);
+                if (i == 0) {
+                    s->corners[0].vx = s->nodes[0].left.vx - s->y;
+                    s->corners[0].vy = s->nodes[0].left.vy - s->x;
+                    s->corners[1].vx = s->nodes[0].right.vx - s->y;
+                    s->corners[1].vy = s->nodes[0].right.vy - s->x;
+                }
+            } else {
+                scaleSide(s, node);
+                storeSide(s);
+                setSides(s, i);
+            }
+        }
+    }
+    if (s->nodes[i].size > 0) {
+        scaleSide(s, &s->nodes[i].size);
+        storeSide(s);
+        setSides(s, i);
+    }
+    s->prim = (POLY_G4 *) D_8009C08C;
+    if (s->isOpen == 0 && s->start == 0 && s->nodes[0].size > 0 && s->nodes[0].isCorner == 0 && s->nodes[1].size > 0 && s->nodes[1].isCorner == 0) {
+        skipRibbon(s, 0, vx, s->width, goto drawn);
+        skipRibbon(s, 0, vy, s->height, goto drawn);
+        prim = s->prim;
+        XY_WORD(s->last) = XY_WORD(s->nodes[0].left);
+        for (s->side = 3; s->side >= 0; s->side--) {
+            s32 color, edge;
+
+            turnCorner(s, 0x10000000, 0, 0);
+            if (s->side != 0) {
+                turnCorner(s, 0x10000000, 0, 1);
+            } else {
+                XY_WORD(s->corners[1]) = XY_WORD(s->nodes[0].right);
+            }
+            setQuadPoints(prim, s->last, s->corners[0], s->nodes[0].pos, s->corners[1]);
+            XY_WORD(s->last) = XY_WORD(s->corners[1]);
+            if (s->isInverted != 0) {
+                edge = (s->colors[0] & 0xFFFFFF) | 0x3A000000;
+                color = s->edgeColor;
+            } else {
+                color = s->colors[0];
+                edge = s->edgeColor;
+            }
+            setQuadColors(prim, edge, edge, color, edge);
+            linkQuad(prim, s->nodes[0].depth);
+            prim++;
+        }
+        linkDrawMode(s, prim, s->nodes[0].depth);
+    }
+drawn:
+    if ((u16) s->start >= 20) {
+        printf(D_8009BCAC, s->start, s->count);
+    }
+    for (i = s->start; i < s->count - 1; i++) {
+        if (s->nodes[i].size > 0 && s->nodes[i + 1].size > 0) {
+            skipRibbon(s, i, vx, s->width, continue);
+            skipRibbon(s, i, vy, s->height, continue);
+            if (s->nodes[i].isCorner != 0) {
+                prim = s->prim;
+                COLOR_WORD(s->halfColor) = s->colors[i];
+                s->halfColor.cd = 0x3A;
+                s->halfColor.r >>= 1;
+                s->halfColor.g >>= 1;
+                s->halfColor.b >>= 1;
+                s->last.vx = s->nodes[i].pos.vx;
+                s->last.vy = s->nodes[i].pos.vy + s->nodes[i].size;
+                s->angle = 0;
+                for (s->side = 3; s->side >= 0; s->side--) {
+                    s32 color, edge;
+
+                    turnCorner(s, 0xE0000000, i, 0);
+                    turnCorner(s, 0xE0000000, i, 1);
+                    setQuadPoints(prim, s->last, s->corners[0], s->nodes[i].pos, s->corners[1]);
+                    XY_WORD(s->last) = XY_WORD(s->corners[1]);
+                    if (s->isInverted != 0) {
+                        edge = COLOR_WORD(s->halfColor);
+                        color = s->edgeColor;
+                    } else {
+                        color = COLOR_WORD(s->halfColor);
+                        edge = s->edgeColor;
+                    }
+                    setQuadColors(prim, edge, edge, color, edge);
+                    linkQuad(prim, s->nodes[i].depth);
+                    prim++;
+                }
+                linkDrawMode(s, prim, s->nodes[i].depth);
+            } else {
+                prim = s->prim;
+                addHalf(s, prim, i, left);
+                addHalf(s, prim, i, right);
+                linkDrawMode(s, prim, s->nodes[i].depth);
+            }
+        }
+    }
+    D_8009C08C = (u8 *) s->prim;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8004B9D8);
+#endif
 
 static __inline__ void setPart(Obj_8004D030 *part, Vec3 *at, Vec3 *angle) {
     part->accel.x = 0;
@@ -18320,7 +19295,117 @@ void func_8006557C(void) {
     D_800A7EF8.unk28 = (s32) nearest;
 }
 
+/* a multiplication that runs beside a GTE command */
+#define gte_sqr0_b() GTE_CMD_B(0x4AA00428)
+
+/* squares of the IR vector and of a length at once */
+static __inline__ s32 squareLength(s32 *length) {
+    s32 square;
+
+    startMul(*length, *length);
+    gte_sqr0_b();
+    readMul(square);
+    return square;
+}
+
+static __inline__ s32 getRangeShift(s32 range) {
+    gte_ldlzc(range);
+    return getFarShift(readZeros());
+}
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers of the product differ */
+#define AHEAD_WORK ((AheadWork *) 0x1F800000)
+
+#define gte_sqr12_b() GTE_CMD_B(0x4AA80428)
+
+static __inline__ Vec3 *getPlayerPos(void) {
+    Vec3 *pos = NULL;
+
+    if (D_8009C034 != NULL) {
+        pos = &D_8009C034->place;
+    }
+    return pos;
+}
+
+static __inline__ Matrix *getPlayerMatrix(void) {
+    Matrix *matrix = NULL;
+
+    if (D_8009C034 != NULL) {
+        matrix = &D_8009C034->mtx;
+    }
+    return matrix;
+}
+
+static __inline__ s32 isInCone(s32 x, s32 y, s32 z) {
+    return (x + y) * 0xF84 < z * 0x7B;
+}
+
+/* is the target in front of the player, and near enough? */
+s32 func_80065708(void *arg0, Speaker *target) {
+    AheadWork *work = AHEAD_WORK;
+    Vec3 *pos;
+    Vec3 *at;
+    s32 *length;
+    s32 x;
+    s32 y;
+    s32 z;
+
+    ((Vec3 *) 0x1F80000C)->x = target->radius;
+    if (target->unk18 >= -0x423) {
+        return 0;
+    }
+    pos = getPlayerPos();
+    at = target->pos;
+    work->rel.x = at->x - pos->x;
+    x = ABS2(work->rel.x);
+    work->rel.y = at->y - pos->y;
+    y = ABS2(work->rel.y);
+    work->rel.z = at->z - pos->z;
+    if (x < y) {
+        x = y;
+    }
+    y = ABS2(work->rel.z);
+    if (x < y) {
+        x = y;
+    }
+    if (work->range > 0 && work->range < x) {
+        return 0;
+    }
+    work->shift = getRangeShift(work->range);
+    y = work->rel.x >> work->shift;
+    gte_ldir1(y);
+    work->v.x = y;
+    y = work->rel.y >> work->shift;
+    gte_ldir2(y);
+    work->v.y = y;
+    y = work->rel.z >> work->shift;
+    gte_ldir3(y);
+    work->v.z = y;
+    length = &work->range;
+    if (work->range > 0) {
+        work->range >>= work->shift;
+        z = squareLength(length);
+        work->range = z;
+        y = readMac1();
+        y += readMac2();
+        y += readMac3();
+        if (z < y) {
+            return 0;
+        }
+    }
+    gte_SetRotMatrix(getPlayerMatrix());
+    gte_ldv0(&work->v);
+    gte_rtv0();
+    if (readMac3() < 0) {
+        return 0;
+    }
+    gte_sqr12_b();
+    return isInCone(readMac1(), readMac2(), readMac3());
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80065708);
+#endif
 
 #define PLAYER ((PlayerX *) D_8009C064)
 
@@ -18433,26 +19518,6 @@ void func_80065CE0(void) {
 #define SPHERE_RANGE (((Vec3 *) 0x1F800010)->x)
 
 #define TOUCH_WORK ((TouchWork *) 0x1F800000)
-
-/* a multiplication that runs beside a GTE command */
-#define gte_sqr0_b() GTE_CMD_B(0x4AA00428)
-
-#define gte_sqr12_b() GTE_CMD_B(0x4AA80428)
-
-/* squares of the IR vector and of a length at once */
-static __inline__ s32 squareLength(s32 *length) {
-    s32 square;
-
-    startMul(*length, *length);
-    gte_sqr0_b();
-    readMul(square);
-    return square;
-}
-
-static __inline__ s32 getRangeShift(s32 range) {
-    gte_ldlzc(range);
-    return getFarShift(readZeros());
-}
 
 /* do two spheres touch? */
 s32 func_80065D18(Speaker *a, Speaker *b) {
@@ -21619,7 +22684,115 @@ void func_80072438(Vec3 *arg0) {
     D_8009C090 = arg0->z;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and one copy is extra */
+#define gte_ldVXY1(r0) __asm__ volatile("mtc2 %0, $2" : : "r"(r0))
+
+#define gte_ldVXY2(r0) __asm__ volatile("mtc2 %0, $4" : : "r"(r0))
+
+static __inline__ s32 isPointOnScreen(s32 xy) {
+    return (u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140;
+}
+
+static __inline__ void setFourColors(POLY_G4 *prim, s32 c0, s32 c1, s32 c2, s32 c3) {
+    *(s32 *) &prim->r0 = c0;
+    *(s32 *) &prim->r1 = c1;
+    *(s32 *) &prim->r2 = c2;
+    *(s32 *) &prim->r3 = c3;
+}
+
+static __inline__ s32 toFlareDepth(s32 z) {
+    toLineDepth(z);
+    return z;
+}
+
+/* the star of light around a flare */
+void func_80072520(FlarePulse *pulse) {
+    DVECTOR center;
+    DVECTOR point;
+    s32 turn[2];
+    s32 z;
+    s32 shift;
+    s32 depth;
+    s32 size;
+    s32 offsetX;
+    s32 offsetY;
+    s32 i;
+    u8 *ot;
+    s32 offset;
+    s32 xy;
+    DR_TPAGE *mode;
+
+    pulse->value += 0x4444444;
+    shift = loadShiftedMatrix(D_8009C010);
+    gte_ldVXY0(0);
+    gte_ldVZ0(0);
+    gte_rtps();
+    getSinCos(turn, D_8009C090);
+    turn[0] <<= 16;
+    turn[1] &= 0xFFFF;
+    gte_read(*(s32 *) &center, 14);
+    gte_stsz(&z);
+    gte_ldcontrol(turn[0] | turn[1], 0);
+    gte_ldcontrol(-turn[0], 1);
+    gte_ldcontrol(turn[1], 2);
+    gte_ldcontrol(0, 3);
+    gte_ldcontrol(0, 4);
+    gte_ldcontrol(0, 5);
+    gte_ldcontrol(0, 6);
+    size = pulse->part.size;
+    if (size < 0) {
+        size = -size;
+    }
+    if (size > 0x1000) {
+        size = 0x1000;
+    }
+    gte_ldcontrol(size, 26);
+    gte_ldcontrol(0x1000, 7);
+    depth = toFlareDepth(z << shift);
+    gte_readcontrol(offsetX, 24);
+    gte_readcontrol(offsetY, 25);
+    gte_ldcontrol(0, 24);
+    gte_ldcontrol(0, 25);
+    offset = depth * 4 + 0x90;
+    for (i = 0; i < 12; i += 3) {
+        POLY_G4 *prim = (POLY_G4 *) D_8009C08C;
+
+        gte_ldVXY0(D_80016F24[i]);
+        gte_ldVXY1(D_80016F24[i + 1]);
+        gte_ldVXY2((D_80016F24 + 2)[i]);
+        gte_rtpt();
+        setFourColors(prim, D_8009BEC4, D_8009BEC8, D_8009BEC8, D_8009BECC);
+        gte_read(*(s32 *) &point, 12);
+        prim->x0 = point.vx + center.vx;
+        prim->y0 = point.vy + center.vy;
+        gte_read(*(s32 *) &point, 13);
+        prim->x1 = point.vx + center.vx;
+        prim->y1 = point.vy + center.vy;
+        gte_read(*(s32 *) &point, 14);
+        prim->x2 = point.vx + center.vx;
+        prim->y2 = point.vy + center.vy;
+        prim->x3 = center.vx;
+        prim->y3 = center.vy;
+        if (!(xy = *(s32 *) &prim->x0, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)) && !(xy = *(s32 *) &prim->x1, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)) && !(xy = *(s32 *) &prim->x2, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)) && !(xy = *(s32 *) &prim->x3, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140))) {
+            break;
+        }
+        D_8009C08C += sizeof(POLY_G4);
+        ot = D_8009C058 + offset;
+        addPrimFast(ot, prim, 8);
+    }
+    mode = (DR_TPAGE *) D_8009C08C;
+    mode->code[0] = 0xE1000220;
+    D_8009C08C = (u8 *) (mode + 1);
+    ot = D_8009C058 + (depth * 4 + 0x90);
+    addPrimFast(ot, mode, 1);
+    gte_ldcontrol(offsetY, 25);
+    gte_ldcontrol(offsetX, 24);
+    gte_ldcontrol(D_8009C084, 26);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80072520);
+#endif
 
 void func_800729F8(void *arg0) {
     s32 *obj = func_8007A198(arg0, 0xC, func_80072438, 0, 0);
@@ -23708,7 +24881,64 @@ void func_80077E68(MATRIX *by) {
     gte_SetRotMatrix(&TURN_MATRIX(0));
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the sines are copied through other registers */
+#define ROTATION_WORK ((RotationWork *) 0x1F800378)
+
+/* sets a rotation from three angles */
+void func_80078014(MATRIX *m, Vec3 *angles) {
+    RotationWork *work = ROTATION_WORK;
+    u32 x = (u32) angles->x >> 19;
+    u32 y = (u32) angles->y >> 19;
+    u32 z = (u32) angles->z >> 19;
+    s32 cell;
+
+    work->sx = D_80018338[x];
+    work->cx = D_80018338[x + 0x800];
+    work->sy = D_80018338[y];
+    work->cy = D_80018338[y + 0x800];
+    work->sz = D_80018338[z];
+    work->cz = D_80018338[z + 0x800];
+    gte_ldir0(work->sx);
+    gte_ldir1(work->sy);
+    gte_ldir2(work->cy);
+    gte_gpf12();
+    m->m[1][2] = -work->sx;
+    gte_read(work->sxsy, 9);
+    gte_read(work->sxcy, 10);
+    startMul(work->cx, work->sy);
+    gte_ldrot(work->cy, 0);
+    gte_ldrot(work->sxsy, 1);
+    gte_ldrot(work->cx << 16, 2);
+    gte_ldrot(-work->sy, 3);
+    gte_ldrot(work->sxcy, 4);
+    gte_ldvxy0r(work->cz);
+    gte_ldvz0r(work->sz);
+    gte_rtv0();
+    readMul(work->product);
+    m->m[0][2] = work->product >> 12;
+    startMul(work->cx, work->cy);
+    gte_read(cell, 9);
+    m->m[0][0] = cell;
+    gte_read(cell, 10);
+    m->m[1][0] = cell;
+    gte_read(cell, 11);
+    m->m[2][0] = cell;
+    gte_ldvxy1r(-work->sz);
+    gte_ldvz1r(work->cz);
+    gte_rtv1();
+    readMul(work->product);
+    m->m[2][2] = work->product >> 12;
+    gte_read(cell, 9);
+    m->m[0][1] = cell;
+    gte_read(cell, 10);
+    m->m[1][1] = cell;
+    gte_read(cell, 11);
+    m->m[2][1] = cell;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80078014);
+#endif
 
 static __inline__ s32 readIr1(void) {
     s32 r;
@@ -24177,7 +25407,95 @@ void func_800795A8(Vec3 *angle, SVec4 *dir) {
     angle->x = -func_8007A858(v.y, v.z);
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers of the angles differ */
+/* scratchpad: a word at an address */
+#define TURN_WORD(address) (((Vec3 *) (address))->x)
+
+#define TURN_FROM ((Vec3 *) 0x1F800000)
+
+#define TURN_FROM_X TURN_WORD(0x1F800000)
+
+#define TURN_FROM_Y TURN_WORD(0x1F800004)
+
+#define TURN_FROM_Z TURN_WORD(0x1F800008)
+
+#define TURN_TO ((Vec3 *) 0x1F80000C)
+
+#define TURN_TO_X TURN_WORD(0x1F80000C)
+
+#define TURN_TO_Y TURN_WORD(0x1F800010)
+
+#define TURN_TO_Z TURN_WORD(0x1F800014)
+
+#define TURN_DIR ((Vec3 *) 0x1F800018)
+
+#define TURN_DIR_X TURN_WORD(0x1F800018)
+
+#define TURN_DIR_Y TURN_WORD(0x1F80001C)
+
+#define TURN_DIR_Z TURN_WORD(0x1F800020)
+
+#define TURN_ANGLE ((Vec3 *) 0x1F800024)
+
+#define TURN_ANGLE_X TURN_WORD(0x1F800024)
+
+#define TURN_ANGLE_Y TURN_WORD(0x1F800028)
+
+#define TURN_ANGLE_Z TURN_WORD(0x1F80002C)
+
+static __inline__ void getDirection(Vec3 *out, Vec3 *angle) {
+    func_80078014(WORK_ROTATION, angle);
+    gte_SetRotMatrix(WORK_ROTATION);
+    gte_ldv0(&D_8009BFC4);
+    gte_rtv0();
+    gte_stlvnl(out);
+}
+
+static __inline__ s32 turnBetween(s32 to, s32 from, s32 rate) {
+    s32 turn = to - from;
+
+    if (ABS(turn) > 0x80000) {
+        return (turn >> 12) * rate + from;
+    }
+    return (turn * rate >> 12) + from;
+}
+
+/* turn an angle part of the way to another one */
+void func_800796BC(Vec3 *angle, Vec3 *target, s32 rate) {
+    if (rate == 0x1000) {
+        angle->x = target->x;
+        angle->y = target->y;
+        angle->z = target->z;
+    } else {
+        TurnWork *work = (TurnWork *) 0x1F800000;
+        Vec3 *to;
+
+        getDirection(&work->from, angle);
+        to = &work->to;
+        getDirection(to, target);
+        TURN_DIR_X = to->x - work->from.x;
+        TURN_DIR_Y = TURN_TO_Y - TURN_FROM_Y;
+        TURN_DIR_Z = TURN_TO_Z - TURN_FROM_Z;
+        TURN_DIR_X = TURN_DIR_X * rate >> 12;
+        TURN_DIR_Y = TURN_DIR_Y * rate >> 12;
+        TURN_DIR_Z = TURN_DIR_Z * rate >> 12;
+        TURN_DIR_X += work->from.x;
+        TURN_DIR_Y += TURN_FROM_Y;
+        TURN_DIR_Z += TURN_FROM_Z;
+        func_80078CBC(&work->angle, &work->dir);
+        if (TURN_ANGLE_X == 0x40000000 || TURN_ANGLE_X == 0xC0000000) {
+            TURN_ANGLE_Y = turnBetween(target->y, angle->y, rate);
+        }
+        TURN_ANGLE_Z = turnBetween(target->z, angle->z, rate);
+        angle->x = work->angle.x;
+        angle->y = work->angle.y;
+        angle->z = work->angle.z;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_800796BC);
+#endif
 
 s32 func_800799AC(Vec3 *pos, s32 *out) {
     Vec3 *rel = SCREEN_REL;
@@ -25031,7 +26349,42 @@ void func_8007B868(Obj_8007B7B4 *arg0) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers of the corners differ */
+void func_8007BBC8(GridCell *cell) {
+    ModeLineLoop *line = (ModeLineLoop *) D_8009C08C;
+    s32 a, b, c, d;
+    s32 left, top, x, y;
+    u8 *ot;
+
+    *(s32 *) &line->r0 = 0x4C004000;
+    line->tpage = 0xE1000220;
+    line->pad = 0x55555555;
+    y = cell->y;
+    x = cell->x;
+    top = (y * 8) << 16;
+    left = x * 8;
+    a = top | left;
+    c = left;
+    c |= 7;
+    b = top | c;
+    d = y * 8;
+    d |= 7;
+    d <<= 16;
+    c = d | c;
+    d = d | left;
+    *(s32 *) &line->x0 = a;
+    *(s32 *) &line->x1 = b;
+    *(s32 *) &line->x2 = c;
+    *(s32 *) &line->x3 = d;
+    *(s32 *) &line->x4 = a;
+    ot = D_8009C058;
+    addPrimFast(ot + 0x74, line, 8);
+    D_8009C08C = (u8 *) (line + 1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8007BBC8);
+#endif
 
 void func_8007BC70(void *arg0) {
     Obj_8007B7B4 *obj = func_8007A198(arg0, 0x100, func_8007BCD0, func_8007BD14, 0);
