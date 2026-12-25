@@ -178,7 +178,25 @@ s32 func_800251C4(Obj_8009C148 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002538C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80025900);
+static __inline__ char *getLabel(s32 i, s32 stage) {
+    return (char *) D_80097DB8[i][stage];
+}
+
+/* the length of the title of a stage */
+s32 func_80025900(void) {
+    Obj_800A7AA8 *now = &D_800A7AA8;
+    Obj_800A7AA8 *results = now;
+    s32 length;
+
+    if (now->unk160 > 0) {
+        length = strlen(getLabel(now->unk148, D_800A7D90.stage)) + strlen(D_80097C68[D_800A7D90.stage]) + 1;
+    } else {
+        s32 stage = D_800A7D90.stage;
+
+        length = strlen(getLabel(results->unk148, D_800A7D90.stage));
+    }
+    return length;
+}
 
 s32 func_800259CC(void) {
     return D_800A7BF0.unk4 > 0;
@@ -500,9 +518,52 @@ void func_80028030(void) {
     func_80089E1C();
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800280B4);
+static __inline__ s16 getBank(s32 i) {
+    SoundState *snd = &D_800A7C20;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80028180);
+    return snd->banks[i];
+}
+
+static __inline__ void setBank(s32 i, s16 bank) {
+    SoundState *snd = &D_800A7C20;
+
+    snd->banks[i] = bank;
+}
+
+s32 func_800280B4(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s16 opened;
+
+    if (getBank(arg0) != -1) {
+        func_8008A384(arg0);
+        setBank(arg0, -1);
+    }
+    opened = func_8008A19C(arg3, arg2, arg1);
+    if (opened == -1) {
+        return 0;
+    }
+    setBank(arg0, opened);
+    while (func_8008A360() != 0) {
+    }
+    D_800A7C20.unk0 = func_8008A508(opened, arg4);
+    return 1;
+}
+
+s32 func_80028180(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s16 opened;
+
+    if (getBank(arg0) != -1) {
+        func_8008A384(arg0);
+        setBank(arg0, -1);
+    }
+    opened = func_8008A19C(arg3, arg2, arg1);
+    if (opened == -1) {
+        return 0;
+    }
+    setBank(arg0, opened);
+    while (func_8008A360() != 0) {
+    }
+    return 1;
+}
 
 static __inline__ s32 readZeros(void) {
     s32 zeros;
@@ -2116,7 +2177,25 @@ void func_80037114(void *arg0, s32 uv, s32 size, s32 pos) {
     D_8009C08C = (u8 *) (sprite + 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80037178);
+static __inline__ Obj_80012AE4 *getItem(Obj_80012AE4 *items, s32 i) {
+    return &items[i];
+}
+
+void func_80037178(s32 i, s32 x, s32 y, s32 depth) {
+    s32 stage = D_800A7D90.stage;
+    Obj_80012AE4 *item;
+
+    if (stage == 0 || (stage == 1 || stage == 6)) {
+        item = getItem(D_80012AE4[0], i);
+    } else {
+        stage--;
+        if ((u32) stage >= 6) {
+            return;
+        }
+        item = &D_80012AE4[stage][i];
+    }
+    func_80036F18(item, (y << 16) | (x & 0xFFFF), depth, 0x66808080);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003721C);
 
@@ -3720,7 +3799,74 @@ void func_80045D80(Obj7F4 *arg0) {
     func_8003D158();
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80045ECC);
+static __inline__ void askPause(void) {
+    MainTask *task = &D_800A7940;
+
+    if (task->unk10 == 0 && task->unk1C == 0) {
+        if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x800) {
+            if (!((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x800)) {
+                task->unk1C = 1;
+            }
+        }
+    }
+}
+
+static __inline__ s32 isPauseHit(void) {
+    return ((D_8009C590[0].buttons[0] << 8) & 0x800) && !((D_8009C5A0[0].buttons[0] << 8) & 0x800);
+}
+
+void func_80045ECC(EndCamera *arg0) {
+    switch (arg0->unk3C) {
+    case 0:
+        arg0->timer = 0xF;
+        arg0->unk3C++;
+        /* fallthrough */
+    case 1:
+        if (--arg0->timer < 0) {
+            arg0->timer = 0x1E;
+            arg0->unk3C++;
+        }
+        break;
+    case 2:
+        if (--arg0->timer < 0) {
+            D_800A7E90.unkC[0] = 1;
+            playSoundB(4, 8);
+            func_800462C8(arg0);
+            arg0->timer = 0x1E0;
+            arg0->unk3C++;
+        }
+        break;
+    case 3:
+        if (--arg0->timer == 0) {
+            arg0->unk3C++;
+            func_80076CD4();
+            switch ((u32) D_800A7940.unk10) {
+            case 1:
+                func_80047714(D_8009C064);
+                TASK(arg0)->update = 0;
+                return;
+            case 2:
+            case 5:
+                D_800A7940.unk6 = 1;
+                return;
+            case 0:
+            default:
+                func_80057378(0);
+                break;
+            }
+        }
+        break;
+    case 4:
+        break;
+    }
+    askPause();
+    arg0->unk30 += (-0x1800 - arg0->unk38) * 8;
+    arg0->unk34 += arg0->unk30;
+    arg0->unk38 += arg0->unk34 >> 12;
+    arg0->unk30 = 0;
+}
+
+RODATA("asm/data", rodata_40D8);
 
 void func_800460DC(EndCamera *arg0) {
     if (D_800A7E90.unk4 == 0) {
@@ -4947,9 +5093,43 @@ void func_80055F98(Obj_800A7EB8 *arg0) {
     arg0->unk3C = arg0->unk28 == 0xD;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80056088);
+void func_80056088(void) {
+    Obj_800A7EB8 *now = &D_800A7EB8;
+    Obj_800A7EB8 *music = now;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80056138);
+    if (D_800A7C30.unk4 != 0) {
+        s32 value = now->unk4 + now->unk0 / 8;
+
+        value += (now->unk0 - value) * 0x400 >> 12;
+        now->unk4 = value;
+        if (now->unk0 < value) {
+            now->unk4 = now->unk0;
+        }
+    } else {
+        s32 value = music->unk4 + music->unk0 / 8;
+
+        value += (music->unk0 - value) * 0x800 >> 12;
+        music->unk4 = value;
+        if (music->unk0 < value) {
+            music->unk4 = music->unk0;
+        }
+    }
+}
+
+void func_80056138(s32 arg0) {
+    Obj_800A7EB8 *now = &D_800A7EB8;
+    Obj_800A7EB8 *music = now;
+    s32 value = D_8009BD40[arg0];
+
+    now->unk0 = value;
+    now->unk4 = value;
+    now->unk8 = 0x1000;
+    if (now->unk30 != 0) {
+        now->unkC = 0x1000;
+    } else {
+        music->unkC = 0;
+    }
+}
 
 void func_80056184(void) {
     StageSelection *stage = &D_800A7C30;
@@ -4981,7 +5161,15 @@ void func_80056250(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8005627C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800562F4);
+void func_800562F4(void) {
+    Obj_800A7EB8 *now = &D_800A7EB8;
+    Obj_800A7EB8 *music = now;
+
+    if (++now->unk28 >= 0xE) {
+        now->unk28 = 0xD;
+    }
+    func_80055F98(music);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80056340);
 
@@ -5007,7 +5195,81 @@ void func_80056ED8(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80056FCC);
+static __inline__ s16 playSystemSound(s32 a, s32 b) {
+   if (D_800A7C20.disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(D_800A7C20.banks[0], a, b);
+}
+
+static __inline__ void stopVoice(u16 voice) {
+    if (voice < 0x18) {
+        func_8008BA70(voice);
+    }
+}
+
+void func_80056FCC(StageMusic *arg0) {
+    switch (arg0->state) {
+    case 0:
+        arg0->state = 1;
+        arg0->timer = 0x78;
+        switch (D_800A7C30.unk0) {
+        case 3:
+            func_80076ABC(D_80014668, 0, 0x781E, 1);
+            break;
+        case 4:
+            func_80076ABC(D_80014668, 1, 0x6F54, 1);
+            break;
+        case 5:
+            func_80076ABC(D_80014668, 2, 0x7788, 1);
+            break;
+        case 6:
+            func_80076ABC(D_80014668, 3, 0x6BD0, 1);
+            break;
+        case 7:
+            func_80076ABC(D_80014668, 4, 0x3390, 1);
+            break;
+        case 8:
+            func_80076ABC(D_80014668, 5, 0x35E8, 1);
+            break;
+        case 9:
+            func_80076ABC(D_80014668, 1, 0x6F54, 1);
+            break;
+        case 11:
+            func_80076ABC(D_80014668, 6, 0x7BC1, 1);
+            break;
+        }
+        arg0->voice = (s16) playSystemSound(2, 7);
+    case 1:
+        if (arg0->timer == 0x4B) {
+            playSystemSound(4, 2);
+        }
+        if (--arg0->timer < 0) {
+            stopVoice(arg0->voice);
+            switch ((u32) D_800A7C30.unk0) {
+            case 0:
+            case 1:
+            case 2:
+                break;
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+                func_80076BBC();
+                break;
+            }
+            ((Task *) arg0 - 1)->update = NULL;
+        }
+        break;
+    }
+}
+
+RODATA("asm/data", rodata_4EAC);
 
 void func_800571B8(void *arg0) {
     Obj_8010A100 *pads;
@@ -6379,7 +6641,35 @@ void func_80063D24(DelayedCall *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80063D70);
+static __inline__ void placeRandom(CloudPoint *point) {
+    point->x = ((nextRandom() >> 16) * 0x3000) >> 16;
+    point->y = ((nextRandom() >> 16) * 0x3000) >> 16;
+    point->z = ((nextRandom() >> 16) * 0x3000) >> 16;
+    point->unk8 = 0;
+    point->unkC = 1;
+}
+
+static __inline__ void moveAlong(Vec3 *pos, s32 length, Vec3 *angle) {
+    func_8007897C(pos, length, angle->x, angle->y);
+}
+
+static __inline__ void moveBefore(Vec3 *pos, s32 length, Vec3 *angle) {
+    func_8007897C(pos, length, angle->x, angle->y);
+    pos->x += angle[-1].x;
+    pos->y += angle[-1].y;
+    pos->z += angle[-1].z;
+}
+
+void func_80063D70(void *arg0) {
+    DustCloud *cloud = func_8007A198(arg0, sizeof(DustCloud), func_80064764, func_80063EF4, 0);
+    s32 i;
+
+    for (i = 0; i < 64; i++) {
+        placeRandom(&cloud->points[i]);
+    }
+    D_8009C01C = 0;
+    moveBefore(&cloud->pos, 0x2000, (Vec3 *) &D_800A7D18.unkC);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80063EF4);
 
@@ -8484,7 +8774,42 @@ void func_80076894(s32 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800768F0);
+static __inline__ void setMusicVolume(s32 volume) {
+    DslATV mix;
+
+    mix.val0 = volume;
+    mix.val1 = 0;
+    mix.val2 = volume;
+    mix.val3 = 0;
+    DsMix(&mix);
+}
+
+void func_800768F0(void) {
+    CdMusic *cd = &D_8010F1B8;
+    s32 i;
+
+    DsReset();
+    cd->unk0 = 0;
+    cd->file.pos.minute = 0;
+    cd->file.pos.second = 0;
+    cd->file.pos.sector = 0;
+    cd->file.pos.track = 0;
+    cd->file.size = 0;
+    for (i = 0; i < 16; i++) {
+        cd->file.name[i] = 0;
+    }
+    cd->unk1C[0] = 0;
+    cd->unk1C[1] = 0;
+    cd->unk1E = 0;
+    cd->mode = 0xC8;
+    cd->unk24 = 0;
+    cd->unk28 = 0;
+    cd->unk2C = 0;
+    cd->unk30 = 0;
+    cd->unk40 = 0;
+    DsCommand(9, 0, 0, -1);
+    setMusicVolume(D_800A7E70.unk0);
+}
 
 void func_800769A4(void) {
     D_8010F1B8.unk0 = 0;
@@ -8851,7 +9176,29 @@ s32 func_800772F4(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80077528);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80077908);
+/* writes how many frames the buttons stayed as they are, in as few bytes as it takes */
+u8 *func_80077908(u8 *arg0) {
+    s32 count = D_800A79A0.count;
+
+    *arg0++ = 0;
+    if (count < 0x80) {
+        *arg0++ = count;
+    } else if (count < 0x4000) {
+        *arg0++ = (count | 0x8000) >> 8;
+        *arg0++ = count;
+    } else if (count <= 0x1FFFFF) {
+        *arg0++ = (count >> 16) | 0xC0;
+        *arg0++ = count >> 8;
+        *arg0++ = count;
+    } else {
+        *arg0++ = ((u32) count >> 24) | 0xE0;
+        *arg0++ = count >> 16;
+        *arg0++ = count >> 8;
+        *arg0++ = count;
+    }
+    D_800A79A0.count = 0;
+    return arg0;
+}
 
 void func_80077994(s32 arg0) {
     D_800A7980.size = 0x57F4;
@@ -9629,11 +9976,89 @@ void func_8007A518(void *start, s32 end) {
     D_8010F220.free = block;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007A53C);
+static __inline__ void *allocate(s32 size) {
+    HeapBlock *now = (HeapBlock *) &D_8010F220;
+    HeapBlock *last;
+    HeapBlock *block;
+    HeapBlock *rest;
+    u32 have;
+    u8 *end;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007A5F0);
+    if (size != 0) {
+        size += 0x17;
+        size &= ~0xF;
+        block = now->next;
+        last = now;
+        while (block != NULL) {
+            have = block->size;
+            if (have >= (u32) size) {
+                if (have == size) {
+                    last->next = block->next;
+                } else {
+                    rest = (HeapBlock *) ((u8 *) block + size);
+                    last->next = rest;
+                    rest->next = block->next;
+                    rest->size = have - size;
+                    block->size = size;
+                }
+                block->next = NULL;
+                end = (u8 *) block + block->size;
+                if ((u8 *) D_8010F220.free < end) {
+                    D_8010F220.free = (HeapBlock *) end;
+                }
+                return block + 1;
+            }
+            last = block;
+            block = block->next;
+        }
+    }
+    return NULL;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007A6BC);
+void *func_8007A53C(s32 size) {
+    return allocate(size);
+}
+
+void *func_8007A5F0(s32 size) {
+    u8 *result = allocate(size);
+    u8 *p = result;
+
+    while (size != 0) {
+        *p++ = 0;
+        size--;
+    }
+    return result;
+}
+
+void func_8007A6BC(void *arg0) {
+    HeapBlock *heap = (HeapBlock *) &D_8010F220;
+    HeapBlock *block;
+    HeapBlock *last;
+    HeapBlock *next;
+
+    if (arg0 != NULL) {
+        last = heap;
+        block = (HeapBlock *) arg0 - 1;
+        for (next = D_8010F220.first; next != NULL; next = last->next) {
+            if (block < next) {
+                break;
+            }
+            last = next;
+        }
+        if ((HeapBlock *) ((u8 *) block + block->size) == next) {
+            block->next = next->next;
+            block->size += next->size;
+        } else {
+            block->next = next;
+        }
+        if ((HeapBlock *) ((u8 *) last + last->size) == block) {
+            last->next = block->next;
+            last->size += block->size;
+        } else {
+            last->next = block;
+        }
+    }
+}
 
 s32 func_8007A77C(void) {
     HeapBlock *block = D_8010F220.first;

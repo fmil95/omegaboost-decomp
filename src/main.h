@@ -1608,7 +1608,6 @@ void func_80026EC8(void *arg0, Vec3 *pos, s32 arg2);
 void func_80074708(FrameBuffer *arg0, s32 w, s32 h);
 void func_80074600(FrameBuffer *arg0, s32 w, s32 h);
 void func_800477AC();
-void func_80056FCC();
 void func_80076E80(void);
 void func_80062780(Obj_80062780 *arg0);
 void func_800630B4();
@@ -1777,7 +1776,7 @@ typedef struct {
     /* 0x44 */ s32 unk44;
 } EndCamera; /* size 0x48 */
 extern const char D_800136B8[];
-void func_80045ECC();
+void func_80045ECC(EndCamera *arg0);
 void func_800460DC();
 extern char *D_80098A00[];
 extern s32 D_8009BB68[];
@@ -2279,5 +2278,37 @@ typedef struct {
     /* 0x70 */ s32 unk70;
     /* 0x74 */ void *unk74;
 } View;
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+} Obj_80012AE4; /* size 0xC */
+extern const Obj_80012AE4 D_80012AE4[6][6];
+s16 func_8008A508(s16 arg0, s32 arg1);
+s16 func_8008A19C(s32 arg0, s32 arg1, s32 arg2);
+s16 func_8008A360();
+s32 func_800280B4(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 func_80028180(s16 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_800562F4(void);
+extern s32 D_8009BD40[];
+void func_80056138(s32 arg0);
+void func_80056088(void);
+s32 func_80025900(void);
+void func_800462C8(EndCamera *camera);
+typedef struct {
+    /* 0x0 */ s32 state;
+    /* 0x4 */ s32 timer;
+    /* 0x8 */ s32 voice;
+} StageMusic;
+extern const char D_80014668[];
+void func_80056FCC(StageMusic *arg0);
+void func_800768F0(void);
+void *func_8007A5F0(s32 size);
+typedef struct {
+    /* 0x0 */ s32 count;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+} HeldButtons;
+extern HeldButtons D_800A79A0;
 
 #endif /* MAIN_H */
