@@ -3418,7 +3418,48 @@ void func_800654B4(void) {
     D_800A7EF8.unk28 = (s32) node;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8006557C);
+void func_8006557C(void) {
+    Speaker *nearest = NULL;
+    Speaker *node;
+    s32 best = 0x10000000;
+    Obj7F4 *player;
+
+    D_800A7EF8.unk24 = 0;
+    if (D_800A7EF8.unk1C == 0) {
+        D_800A7EF8.unk28 = 0;
+        return;
+    }
+    node = (Speaker *) D_800A7EF8.unk1C;
+    player = D_8009C064;
+    for (; node != NULL; node = node->next) {
+        if (node->weight > 0) {
+            Vec3 *pos = node->pos;
+            Vec3 rel;
+            s32 shift;
+            s32 sum;
+
+            rel.x = pos->x - player->unk34;
+            rel.y = pos->y - player->unk38;
+            rel.z = pos->z - player->unk3C;
+            shift = getVectorShift(&rel);
+            gte_ldir1(rel.x >> shift);
+            gte_ldir2(rel.y >> shift);
+            gte_ldir3(rel.z >> shift);
+            gte_sqr12();
+            shift <<= 1;
+            sum = readMac1();
+            sum += readMac2();
+            sum += readMac3();
+            sum <<= shift;
+            if (sum < best) {
+                nearest = node;
+                best = sum;
+            }
+        }
+    }
+    nearest->weight--;
+    D_800A7EF8.unk28 = (s32) nearest;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80065708);
 

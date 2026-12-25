@@ -972,7 +972,8 @@ typedef struct {
 typedef struct Speaker {
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ struct Speaker *next;
-    /* 0x10 */ u8 pad10[0x2C];
+    /* 0x10 */ Vec3 *pos;
+    /* 0x14 */ u8 pad14[0x28];
     /* 0x3C */ s32 weight;
 } Speaker;
 
