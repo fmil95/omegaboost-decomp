@@ -2624,8 +2624,6 @@ void func_8012CA3C(ObjE4 *arg0) {
     }
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: one instruction is in another place */
 static __inline__ void placeWorm(S2WormHead *obj, s32 x, s32 y, s32 z) {
     obj->matrix.t[0] = x;
     obj->matrix.t[1] = y;
@@ -2672,7 +2670,8 @@ static __inline__ void hurtWorm(S2WormHead *obj, Glow *glow) {
     obj->health -= glow->unk6;
 }
 
-static __inline__ s32 getGlowHit(Glow *glow, s32 state, void *pos) {
+/* whether something hit a glow (2) or not (1) */
+static __inline__ s32 getGlowHit(Glow *glow, s32 state) {
     return state;
 }
 
@@ -2758,7 +2757,7 @@ void func_8012CE1C(S2WormHead *obj) {
     }
     if (obj->health > 0) {
         for (i = 0; i < 4; i++) {
-            switch (getGlowHit(&obj->glows[i], (u8) obj->glows[i].unk1, obj->glows[i].unk8)) {
+            switch (getGlowHit(&obj->glows[i], *&obj->glows[i].unk1)) {
             case 1:
                 break;
             case 2:
@@ -2821,12 +2820,7 @@ void func_8012CE1C(S2WormHead *obj) {
     }
     obj->phase += 0x55555555;
 }
-#else
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012CE1C);
-#endif
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: the state of a glow is read through another register */
 static __inline__ void placeWormBody(S2WormBody *obj, s32 x, s32 y, s32 z) {
     obj->matrix.t[0] = x;
     obj->matrix.t[1] = y;
@@ -2971,15 +2965,12 @@ void func_8012E118(S2WormBody *obj, Vec3 *pos, Vec3 *angle) {
     }
     if (obj->health > 0) {
         for (i = 0; i < 2; i++) {
-            s32 state = obj->glows[i].unk1;
-            Glow *glow = &obj->glows[i];
-
-            switch (state) {
+            switch (getGlowHit(&obj->glows[i], *&obj->glows[i].unk1)) {
             case 1:
                 break;
             case 2:
                 func_800735E0(obj->owner, obj->glows[i].unk8, D_80017058);
-                playGlowSound(glow);
+                playGlowSound(&obj->glows[i]);
                 hurtWormBody(obj, &obj->glows[i]);
                 if (obj->health <= 0) {
                     for (i = 0; i < 4; i++) {
@@ -3038,9 +3029,6 @@ void func_8012E118(S2WormBody *obj, Vec3 *pos, Vec3 *angle) {
     }
     obj->phase += 0x55555555;
 }
-#else
-INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012E118);
-#endif
 
 static __inline__ void resetLock(S2Obj_8012F4BC_3 *obj) {
     s32 damage = obj->unkB8 - obj->unkC4;
