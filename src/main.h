@@ -556,12 +556,8 @@ typedef struct {
 
 /* the camera of the replays: how it moves, and where it is */
 typedef struct {
-    /* 0x00 */ Vec3 accel;
-    /* 0x0C */ Vec3 vel;
-    /* 0x18 */ Vec3 pos;
-    /* 0x24 */ Vec3 turnAccel;
-    /* 0x30 */ Vec3 turnVel;
-    /* 0x3C */ Vec3 angle;
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion turn;
 } CameraMotion; /* size 0x48 */
 
 typedef struct {
@@ -1547,7 +1543,7 @@ s32 func_800714DC(Obj_800714DC *arg0);
 void func_80028234(void *arg0, s16 *arg1);
 void func_800492AC(Obj_800492AC *arg0);
 void func_8005E650(Obj_8005E650 *arg0);
-void func_80072A88(void *arg0);
+void func_80072A88(Obj_80073478 *arg0);
 void func_80073478(void *arg0, void *pos, Obj_80073478_2 *arg2);
 void func_8007350C(void *arg0, void *pos, Obj_80073478_2 *arg2, s32 size);
 void func_800286EC(Obj_800A79A8 *arg0);
@@ -2119,7 +2115,7 @@ extern char D_8009BD24[];
 extern char D_8009BD28[];
 /* the camera at the end of a stage */
 typedef struct {
-    /* 0x00 */ CameraMotion motion;
+    /* 0x00 */ CameraMotion place;
     /* 0x48 */ s32 duration;
     /* 0x4C */ s32 timer;
     /* 0x50 */ s32 unk50;
@@ -3150,5 +3146,35 @@ extern char *D_80097140[];
 extern char *D_80097194[];
 extern char *D_80097920[];
 void func_80046754(ResultText *arg0);
+/* the scratchpad while a ring of light is drawn */
+typedef struct {
+    /* 0x00 */ DVECTOR outer;
+    /* 0x04 */ DVECTOR inner;
+    /* 0x08 */ DVECTOR firstOuter;
+    /* 0x0C */ DVECTOR firstInner;
+    /* 0x10 */ DVECTOR corners[4];
+    /* 0x20 */ s32 depth;
+    /* 0x24 */ s32 sine;
+    /* 0x28 */ s32 cosine;
+    /* 0x2C */ u32 angle;
+    /* 0x30 */ s32 size;
+    /* 0x34 */ s32 width;
+    /* 0x38 */ s32 color;
+    /* 0x3C */ s32 timer;
+} RingScratch;
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion turn;
+    /* 0x48 */ Trail trail;
+} Chaser;
+void func_8007B184(Chaser *arg0);
+extern const Vec3 D_80016DB8;
+extern const Vec3 D_80016DC4;
+extern const Vec3 D_80016DD0;
+extern const Vec3 D_80016DDC;
+extern const Vec3 D_80016DE8;
+extern const Vec3 D_80016DF4;
+extern const char D_80016E00[];
+void func_80071694(void);
 
 #endif /* MAIN_H */

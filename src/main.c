@@ -10,6 +10,7 @@ TrailStyle D_8009BDD4;
 TrailStyle D_8009BDCC;
 TrailStyle D_8009BDFC;
 s32 D_8009BEE4;
+s32 D_8009BED8; /* the colour in the middle of a ring of light */
 TrailStyle D_8009BE04;
 s32 D_8009C008; /* the debug pause is on */
 s32 D_8009C00C; /* when the measured part of a frame began */
@@ -10420,34 +10421,34 @@ void func_80054A34(void) {
 RODATA("asm/data", rodata_4AAC);
 
 static __inline__ void resetTurn(CameraMotion *camera) {
-    camera->turnAccel.x = 0;
-    camera->turnAccel.y = 0;
-    camera->turnAccel.z = 0;
-    camera->turnVel.x = 0;
-    camera->turnVel.y = 0;
-    camera->turnVel.z = 0;
-    camera->angle.x = 0;
-    camera->angle.y = 0;
-    camera->angle.z = 0;
+    camera->turn.accel.x = 0;
+    camera->turn.accel.y = 0;
+    camera->turn.accel.z = 0;
+    camera->turn.speed.x = 0;
+    camera->turn.speed.y = 0;
+    camera->turn.speed.z = 0;
+    camera->turn.pos.x = 0;
+    camera->turn.pos.y = 0;
+    camera->turn.pos.z = 0;
 }
 
 static __inline__ void resetMove(CameraMotion *camera) {
-    camera->accel.x = 0;
-    camera->accel.y = 0;
-    camera->accel.z = 0;
-    camera->vel.x = 0;
-    camera->vel.y = 0;
-    camera->vel.z = 0;
-    camera->pos.x = 0;
-    camera->pos.y = 0;
-    camera->pos.z = 0;
+    camera->motion.accel.x = 0;
+    camera->motion.accel.y = 0;
+    camera->motion.accel.z = 0;
+    camera->motion.speed.x = 0;
+    camera->motion.speed.y = 0;
+    camera->motion.speed.z = 0;
+    camera->motion.pos.x = 0;
+    camera->motion.pos.y = 0;
+    camera->motion.pos.z = 0;
 }
 
 static __inline__ void placeBehindPlayer(CameraMotion *camera, s32 distance) {
-    func_8007897C(&camera->pos, distance, camera->angle.x, camera->angle.y);
-    camera->pos.x += D_8009C064->unk34;
-    camera->pos.y += D_8009C064->unk38;
-    camera->pos.z += D_8009C064->unk3C;
+    func_8007897C(&camera->motion.pos, distance, camera->turn.pos.x, camera->turn.pos.y);
+    camera->motion.pos.x += D_8009C064->unk34;
+    camera->motion.pos.y += D_8009C064->unk38;
+    camera->motion.pos.z += D_8009C064->unk3C;
 }
 
 static __inline__ s32 getKind(s32 id) {
@@ -10466,19 +10467,19 @@ FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode) {
         break;
     case 1:
         camera = func_8007A198(arg0, sizeof(FinalCamera), func_80055324, 0, 0);
-        resetTurn(&camera->motion);
-        camera->motion.angle.x = 0x3C71C71C;
-        resetMove(&camera->motion);
-        placeBehindPlayer(&camera->motion, 0x9000);
+        resetTurn(&camera->place);
+        camera->place.turn.pos.x = 0x3C71C71C;
+        resetMove(&camera->place);
+        placeBehindPlayer(&camera->place, 0x9000);
         if (D_800A7E90.unk4 != 0) {
             D_800A7DC0.unk0 = mode;
         }
         break;
     default:
         camera = func_8007A198(arg0, sizeof(FinalCamera), func_80054E6C, 0, 0);
-        resetTurn(&camera->motion);
-        resetMove(&camera->motion);
-        placeBehindPlayer(&camera->motion, -0x800);
+        resetTurn(&camera->place);
+        resetMove(&camera->place);
+        placeBehindPlayer(&camera->place, -0x800);
         break;
     }
     camera->duration = time;
@@ -10510,24 +10511,24 @@ void func_80054E6C(FinalCamera *arg0) {
     Vec3 v;
 
     if (--arg0->timer >= 0x1F) {
-        arg0->motion.turnAccel.y += 0x50E89C;
-        arg0->motion.turnVel.x += arg0->motion.turnAccel.x;
-        arg0->motion.turnVel.y += arg0->motion.turnAccel.y;
-        arg0->motion.turnVel.z += arg0->motion.turnAccel.z;
-        v.x = scaleFixed(arg0->motion.turnVel.x, 0x199);
-        v.y = scaleFixed(arg0->motion.turnVel.y, 0x199);
-        v.z = scaleFixed(arg0->motion.turnVel.z, 0x199);
-        arg0->motion.turnVel.x -= v.x;
-        arg0->motion.turnVel.y -= v.y;
-        arg0->motion.turnVel.z -= v.z;
-        arg0->motion.angle.x += arg0->motion.turnVel.x;
-        arg0->motion.angle.y += arg0->motion.turnVel.y;
-        arg0->motion.angle.z += arg0->motion.turnVel.z;
-        arg0->motion.turnAccel.x = 0;
-        arg0->motion.turnAccel.y = 0;
-        arg0->motion.turnAccel.z = 0;
-        arg0->motion.angle.x = 0xAAAAAAA;
-        placeBehindPlayer(&arg0->motion, -0x800);
+        arg0->place.turn.accel.y += 0x50E89C;
+        arg0->place.turn.speed.x += arg0->place.turn.accel.x;
+        arg0->place.turn.speed.y += arg0->place.turn.accel.y;
+        arg0->place.turn.speed.z += arg0->place.turn.accel.z;
+        v.x = scaleFixed(arg0->place.turn.speed.x, 0x199);
+        v.y = scaleFixed(arg0->place.turn.speed.y, 0x199);
+        v.z = scaleFixed(arg0->place.turn.speed.z, 0x199);
+        arg0->place.turn.speed.x -= v.x;
+        arg0->place.turn.speed.y -= v.y;
+        arg0->place.turn.speed.z -= v.z;
+        arg0->place.turn.pos.x += arg0->place.turn.speed.x;
+        arg0->place.turn.pos.y += arg0->place.turn.speed.y;
+        arg0->place.turn.pos.z += arg0->place.turn.speed.z;
+        arg0->place.turn.accel.x = 0;
+        arg0->place.turn.accel.y = 0;
+        arg0->place.turn.accel.z = 0;
+        arg0->place.turn.pos.x = 0xAAAAAAA;
+        placeBehindPlayer(&arg0->place, -0x800);
     } else {
         s32 pull = (0x1E - arg0->timer) * 0x44;
         Vec3 *to = NULL;
@@ -10535,65 +10536,65 @@ void func_80054E6C(FinalCamera *arg0) {
         if (D_8009C034 != NULL) {
             to = &D_8009C034->place;
         }
-        v.x = to->x - arg0->motion.pos.x;
-        v.y = to->y - arg0->motion.pos.y;
-        v.z = to->z - arg0->motion.pos.z;
+        v.x = to->x - arg0->place.motion.pos.x;
+        v.y = to->y - arg0->place.motion.pos.y;
+        v.z = to->z - arg0->place.motion.pos.z;
         v.x *= pull;
         v.y *= pull;
         v.z *= pull;
-        arg0->motion.vel.x = v.x;
-        arg0->motion.vel.y = v.y;
-        arg0->motion.vel.z = v.z;
-        arg0->motion.accel.x = 0;
-        arg0->motion.accel.y = 0;
-        arg0->motion.accel.z = 0;
+        arg0->place.motion.speed.x = v.x;
+        arg0->place.motion.speed.y = v.y;
+        arg0->place.motion.speed.z = v.z;
+        arg0->place.motion.accel.x = 0;
+        arg0->place.motion.accel.y = 0;
+        arg0->place.motion.accel.z = 0;
         to = NULL;
         if (D_8009C034 != NULL) {
             to = &D_8009C034->angle;
         }
-        v.x = to->x - arg0->motion.angle.x;
-        v.y = to->y - arg0->motion.angle.y;
-        v.z = to->z - arg0->motion.angle.z;
+        v.x = to->x - arg0->place.turn.pos.x;
+        v.y = to->y - arg0->place.turn.pos.y;
+        v.z = to->z - arg0->place.turn.pos.z;
         v.x = scaleFixed(v.x, pull);
         v.y = scaleFixed(v.y, pull);
         v.z = scaleFixed(v.z, pull);
-        arg0->motion.turnVel.x = v.x;
-        arg0->motion.turnVel.y = v.y;
-        arg0->motion.turnVel.z = v.z;
-        arg0->motion.turnAccel.x = 0;
-        arg0->motion.turnAccel.y = 0;
-        arg0->motion.turnAccel.z = 0;
-        arg0->motion.vel.x += arg0->motion.accel.x;
-        arg0->motion.vel.y += arg0->motion.accel.y;
-        arg0->motion.vel.z += arg0->motion.accel.z;
-        arg0->motion.pos.x += arg0->motion.vel.x >> 12;
-        arg0->motion.pos.y += arg0->motion.vel.y >> 12;
-        arg0->motion.pos.z += arg0->motion.vel.z >> 12;
-        arg0->motion.turnVel.x += arg0->motion.turnAccel.x;
-        arg0->motion.turnVel.y += arg0->motion.turnAccel.y;
-        arg0->motion.turnVel.z += arg0->motion.turnAccel.z;
-        arg0->motion.angle.x += arg0->motion.turnVel.x;
-        arg0->motion.angle.y += arg0->motion.turnVel.y;
-        arg0->motion.angle.z += arg0->motion.turnVel.z;
-        arg0->motion.accel.x = 0;
-        arg0->motion.accel.y = 0;
-        arg0->motion.accel.z = 0;
-        arg0->motion.turnAccel.x = 0;
-        arg0->motion.turnAccel.y = 0;
-        arg0->motion.turnAccel.z = 0;
+        arg0->place.turn.speed.x = v.x;
+        arg0->place.turn.speed.y = v.y;
+        arg0->place.turn.speed.z = v.z;
+        arg0->place.turn.accel.x = 0;
+        arg0->place.turn.accel.y = 0;
+        arg0->place.turn.accel.z = 0;
+        arg0->place.motion.speed.x += arg0->place.motion.accel.x;
+        arg0->place.motion.speed.y += arg0->place.motion.accel.y;
+        arg0->place.motion.speed.z += arg0->place.motion.accel.z;
+        arg0->place.motion.pos.x += arg0->place.motion.speed.x >> 12;
+        arg0->place.motion.pos.y += arg0->place.motion.speed.y >> 12;
+        arg0->place.motion.pos.z += arg0->place.motion.speed.z >> 12;
+        arg0->place.turn.speed.x += arg0->place.turn.accel.x;
+        arg0->place.turn.speed.y += arg0->place.turn.accel.y;
+        arg0->place.turn.speed.z += arg0->place.turn.accel.z;
+        arg0->place.turn.pos.x += arg0->place.turn.speed.x;
+        arg0->place.turn.pos.y += arg0->place.turn.speed.y;
+        arg0->place.turn.pos.z += arg0->place.turn.speed.z;
+        arg0->place.motion.accel.x = 0;
+        arg0->place.motion.accel.y = 0;
+        arg0->place.motion.accel.z = 0;
+        arg0->place.turn.accel.x = 0;
+        arg0->place.turn.accel.y = 0;
+        arg0->place.turn.accel.z = 0;
     }
-    v.x = arg0->motion.pos.x;
-    v.y = arg0->motion.pos.y;
-    v.z = arg0->motion.pos.z;
+    v.x = arg0->place.motion.pos.x;
+    v.y = arg0->place.motion.pos.y;
+    v.z = arg0->place.motion.pos.z;
     if (arg0->timer < 0x1F) {
         v.z += D_8009C030->unk4C;
     }
     D_800A7D18.unk0 = v.x;
     D_800A7D18.unk4 = v.y;
     D_800A7D18.unk8 = v.z;
-    D_800A7D18.unkC = arg0->motion.angle.x;
-    D_800A7D18.unk10 = arg0->motion.angle.y;
-    D_800A7D18.unk14 = arg0->motion.angle.z;
+    D_800A7D18.unkC = arg0->place.turn.pos.x;
+    D_800A7D18.unk10 = arg0->place.turn.pos.y;
+    D_800A7D18.unk14 = arg0->place.turn.pos.z;
     if (arg0->timer <= 0) {
         TASK(arg0)->update = 0;
         if (D_8009C034 != NULL && D_800A7E90.unk4 == 0) {
@@ -15582,27 +15583,130 @@ void func_80071624(void *arg0, void *arg1) {
     script->endTimer = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80071694);
+#define isDown(mask) ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & (mask))
+
+#define pushDebugCamera(step) \
+    func_80079C58(&push, &step, &turn->pos); \
+    (turn - 1)->accel.x += push.x; \
+    (turn - 1)->accel.y += push.y; \
+    (turn - 1)->accel.z += push.z;
+
+/* the player of the replays moves the camera with the pad */
+void func_80071694(void) {
+    Motion *motion;
+
+    if (isDown(4)) {
+        Vec3 push;
+
+        if (isDown(0x1000)) {
+            Vec3 step = D_80016DB8;
+            Motion *turn = &D_8010A130.turn;
+
+            pushDebugCamera(step);
+        }
+        if (isDown(0x4000)) {
+            Vec3 step = D_80016DC4;
+            Motion *turn = &D_8010A130.turn;
+
+            pushDebugCamera(step);
+        }
+        if (isDown(0x8000)) {
+            Vec3 step = D_80016DD0;
+            Motion *turn = &D_8010A130.turn;
+
+            pushDebugCamera(step);
+        }
+        if (isDown(0x2000)) {
+            Vec3 step = D_80016DDC;
+            Motion *turn = &D_8010A130.turn;
+
+            pushDebugCamera(step);
+        }
+        if (isDown(8)) {
+            Vec3 step = D_80016DE8;
+            Motion *turn = &D_8010A130.turn;
+
+            pushDebugCamera(step);
+        }
+        if (isDown(2)) {
+            Vec3 step = D_80016DF4;
+            Motion *turn = &D_8010A130.turn;
+
+            pushDebugCamera(step);
+        }
+    } else if (isDown(1)) {
+        if (isDown(0x8000)) {
+            D_8009C084 += 5;
+        } else if (isDown(0x2000)) {
+            D_8009C084 -= 5;
+            if (D_8009C084 < 0) {
+                D_8009C084 = 0;
+            }
+        }
+        func_8003CAE0(D_80016E00, D_8009C084);
+    } else if (isDown(0x1000)) {
+        Motion *turn = &D_8010A130.turn;
+
+        turn->accel.x += 0xCA4587;
+    } else if (isDown(0x4000)) {
+        Motion *turn = &D_8010A130.turn;
+
+        turn->accel.x -= 0xCA4587;
+    } else if (isDown(0x8000)) {
+        Motion *turn = &D_8010A130.turn;
+
+        turn->accel.y += 0xCA4587;
+    } else if (isDown(0x2000)) {
+        Motion *turn = &D_8010A130.turn;
+
+        turn->accel.y -= 0xCA4587;
+    } else if (isDown(0xA) == 0xA) {
+        Motion *turn = &D_8010A130.turn;
+        turn->accel.z += getSpring(turn->pos.z, 0xCC);
+        turn->accel.x += getSpring(turn->pos.x, 0xCC);
+    } else if (isDown(8)) {
+        Motion *turn = &D_8010A130.turn;
+
+        turn->accel.z += 0xCA4587;
+    } else if (isDown(2)) {
+        Motion *turn = &D_8010A130.turn;
+
+        turn->accel.z -= 0xCA4587;
+    }
+    motion = &D_8010A130.motion;
+    updateMotion(motion, 0x333);
+    updateSpin(&D_8010A130.turn, 0x333);
+    {
+        Motion *turn = &D_8010A130.turn;
+
+    D_800A7D18.unk0 = (turn - 1)->pos.x;
+    D_800A7D18.unk4 = (turn - 1)->pos.y;
+    D_800A7D18.unk8 = (turn - 1)->pos.z;
+    D_800A7D18.unkC = turn->pos.x;
+    D_800A7D18.unk10 = turn->pos.y;
+    D_800A7D18.unk14 = turn->pos.z;
+    }
+}
 
 static __inline__ void setCamera(CameraMotion *camera, s32 x, s32 y, s32 z, s32 rx, s32 ry, s32 rz) {
-    camera->accel.x = 0;
-    camera->accel.y = 0;
-    camera->accel.z = 0;
-    camera->vel.x = 0;
-    camera->vel.y = 0;
-    camera->vel.z = 0;
-    camera->turnAccel.x = 0;
-    camera->turnAccel.y = 0;
-    camera->turnAccel.z = 0;
-    camera->turnVel.x = 0;
-    camera->turnVel.y = 0;
-    camera->turnVel.z = 0;
-    camera->pos.x = x;
-    camera->pos.y = y;
-    camera->pos.z = z;
-    camera->angle.x = rx;
-    camera->angle.y = ry;
-    camera->angle.z = rz;
+    camera->motion.accel.x = 0;
+    camera->motion.accel.y = 0;
+    camera->motion.accel.z = 0;
+    camera->motion.speed.x = 0;
+    camera->motion.speed.y = 0;
+    camera->motion.speed.z = 0;
+    camera->turn.accel.x = 0;
+    camera->turn.accel.y = 0;
+    camera->turn.accel.z = 0;
+    camera->turn.speed.x = 0;
+    camera->turn.speed.y = 0;
+    camera->turn.speed.z = 0;
+    camera->motion.pos.x = x;
+    camera->motion.pos.y = y;
+    camera->motion.pos.z = z;
+    camera->turn.pos.x = rx;
+    camera->turn.pos.y = ry;
+    camera->turn.pos.z = rz;
 }
 
 void func_80071E4C(void) {
@@ -15853,7 +15957,240 @@ void func_80072A3C(s32 *arg0) {
     *arg0 = nextRandom() >> 16 << 16;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80072A88);
+#define gte_mflo(r0) __asm__ volatile("mflo %0" : "=r"(r0))
+
+#define gte_mult(a, b) __asm__ volatile("mult %0, %1" : : "r"(a), "r"(b)) /* runs beside the GTE */
+
+#define RING_MATRIX ((Matrix *) 0x1F800320)
+
+/* position of the ring, seen from the camera */
+#define RING_REL_X (((Vec3 *) 0x1F800360)->x)
+
+#define RING_REL_Y (((Vec3 *) 0x1F800364)->x)
+
+#define RING_REL_Z (((Vec3 *) 0x1F800368)->x)
+
+#define gte_ldVZ1(r0) __asm__ volatile("mtc2 %0, $3" : : "r"(r0))
+
+#define gte_ldVZ2(r0) __asm__ volatile("mtc2 %0, $5" : : "r"(r0))
+
+static __inline__ void placeRing(Matrix *m, s32 shift) {
+    ((SVECTOR *) 0x1F80036C)->vx = RING_REL_X >> shift;
+    ((SVECTOR *) 0x1F80036C)->vy = RING_REL_Y >> shift;
+    ((SVECTOR *) 0x1F80036C)->vz = RING_REL_Z >> shift;
+    gte_SetRotMatrix(D_8009C010);
+    gte_ldv0(0x1F80036C);
+    gte_rtv0();
+    m->m[0] = 0x1000;
+    ((Vec3 *) 0x1F800324)->x = 0;
+    ((Vec3 *) 0x1F800328)->x = 0x1000;
+    ((Vec3 *) 0x1F80032C)->x = 0;
+    ((Vec3 *) 0x1F800330)->x = 0x1000;
+    gte_stlvnl(m->t);
+    m->t[0] <<= shift;
+    m->t[1] <<= shift;
+    m->t[2] <<= shift;
+}
+
+/* makes the matrix of something flat that faces the camera */
+static __inline__ void faceCamera(Vec3 *pos) {
+    Matrix *m = D_8009C010;
+    s32 a, b;
+
+    RING_REL_X = pos->x - m->t[0];
+    RING_REL_Y = pos->y - m->t[1];
+    RING_REL_Z = pos->z - m->t[2];
+    a = RING_REL_X;
+    if (a < 0) {
+        a = -a;
+    }
+    b = RING_REL_Y;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    b = RING_REL_Z;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    placeRing(RING_MATRIX, getFarShift(countZeros(a)));
+}
+
+/* a point of the ring at a distance from its centre */
+#define getRingPoint(point, radius) \
+    { \
+        s32 part; \
+    \
+        gte_lddp(radius); \
+        gte_ldIR1m(&s->sine); \
+        gte_ldIR2m(&s->cosine); \
+        gte_gpf12(); \
+        gte_read(part, 9); \
+        (point).vx = part; \
+        gte_read(part, 10); \
+        (point).vy = part; \
+    }
+
+/* the points that the ring starts with */
+static __inline__ void startRing(RingScratch *s, s32 *sine, s32 *cosine, s32 outer, s32 inner) {
+    gte_mult(inner, *cosine);
+    gte_ldVXY0((outer << 16) | (outer & 0xFFFF));
+    gte_ldVZ0(inner);
+    gte_ldcontrol(*sine, 0);
+    gte_ldcontrol(0, 1);
+    gte_ldcontrol(*cosine, 2);
+    gte_ldcontrol(0, 3);
+    gte_ldcontrol(*sine, 4);
+    gte_rtv0();
+}
+
+static __inline__ void keepFirstPoints(RingScratch *s) {
+    s32 part;
+
+    gte_read(part, 9);
+    s->firstOuter.vx = part;
+    gte_read(part, 9);
+    s->outer.vx = part;
+    gte_read(part, 10);
+    s->firstOuter.vy = part;
+    gte_read(part, 10);
+    s->outer.vy = part;
+    gte_read(part, 11);
+    s->firstInner.vx = part;
+    gte_read(part, 11);
+    s->inner.vx = part;
+}
+
+static __inline__ void setRing(RingScratch *s, s32 size, s32 width, s32 color, s32 timer) {
+    s32 sine = D_80018338[0];
+    s32 cosine = D_80018338[0x800];
+
+    s->size = size;
+    s->width = width;
+    s->color = color;
+    s->timer = timer;
+    s->sine = sine;
+    s->cosine = cosine;
+    s->angle = 0;
+}
+
+static __inline__ void getRingAngle(s32 *sine, s32 *cosine, u32 angle) {
+    u32 i = angle >> 19;
+
+    *sine = D_80018338[i];
+    *cosine = D_80018338[i + 0x800];
+}
+
+/* draws a ring of light that grows */
+void func_80072A88(Obj_80073478 *arg0) {
+    RingScratch *s = (RingScratch *) 0x1F800000;
+    POLY_G4 *prim;
+    DR_MODE *mode;
+    s32 i;
+    s32 z;
+    s32 far;
+    s32 isNear;
+    s32 a, b, c, d;
+
+    if (arg0->pos != NULL) {
+        faceCamera(arg0->pos);
+    } else {
+        faceCamera(&arg0->origin);
+    }
+    z = RING_MATRIX->t[2];
+    if (z < D_8009C084) {
+        return;
+    }
+    far = z;
+    isNear = z < 0x4000;
+    z >>= 5;
+    if (!isNear) {
+        z = ((far - 0x4000) >> 8) + 0x200;
+    }
+    z++;
+    if (z >= 0x400) {
+        z = 0x3FF;
+    }
+    s->depth = z;
+    setRing(s, arg0->size, arg0->unk18, arg0->unk1C, arg0->timer);
+    startRing(s, &s->sine, &s->cosine, s->size, s->size - s->width);
+    gte_mflo(a);
+    a = (u32) a >> 12;
+    s->firstInner.vy = s->inner.vy = a;
+    keepFirstPoints(s);
+    loadShiftedMatrix(RING_MATRIX);
+    prim = (POLY_G4 *) D_8009C08C;
+    for (i = 31; i >= 0; i--) {
+        s32 *size;
+
+        s->angle += 0x7D27D27;
+        gte_ldvxy0(&s->outer);
+        gte_ldVZ0(0);
+        gte_ldvxy1(&s->inner);
+        gte_ldVZ1(0);
+        getRingAngle(&s->sine, &s->cosine, s->angle);
+        if (i == 0) {
+            gte_ldvxy2(&s->firstOuter);
+            gte_ldVZ2(0);
+        } else {
+            size = &s->size;
+            getRingPoint(s->outer, *size);
+            gte_ldvxy2(&s->outer);
+            gte_ldVZ2(0);
+        }
+        if (s->timer > 0) {
+            a = s->color;
+        } else {
+            gte_ldrgb(&s->color);
+            gte_lddp(-s->timer << 8);
+            gte_dpcs();
+            gte_read(a, 22);
+        }
+        gte_rtpt_b();
+        *(s32 *) &prim->r0 = a;
+        *(s32 *) &prim->r2 = a;
+        gte_stsxy3c(s->corners);
+        if (i == 0) {
+            gte_ldvxy0(&s->firstInner);
+            gte_ldVZ0(0);
+        } else {
+            getRingPoint(s->inner, s->size - s->width);
+            gte_ldvxy0(&s->inner);
+            gte_ldVZ0(0);
+        }
+        b = D_8009BED8;
+        gte_nop();
+        gte_rtps_b();
+        *(s32 *) &prim->r1 = b;
+        *(s32 *) &prim->r3 = b;
+        gte_stsxy(&s->corners[3]);
+        rejectOffScreen(s->corners, 0x140, 0xE0, continue)
+        {
+            u8 *ot;
+
+            a = *(s32 *) &s->corners[0];
+            b = *(s32 *) &s->corners[1];
+            c = *(s32 *) &s->corners[2];
+            d = *(s32 *) &s->corners[3];
+            *(s32 *) &prim->x0 = a;
+            *(s32 *) &prim->x1 = b;
+            *(s32 *) &prim->x2 = c;
+            *(s32 *) &prim->x3 = d;
+            ot = D_8009C058 + (s->depth * 4 + 0x90);
+            addPrimFast(ot, prim, 8);
+            prim++;
+        }
+    }
+    mode = (DR_MODE *) prim;
+    D_8009C08C = (u8 *) mode + 8;
+    mode->code[0] = 0xE1000220;
+    {
+        u8 *ot = D_8009C058 + (s->depth * 4 + 0x90);
+
+        addPrimFast(ot, mode, 1);
+    }
+}
 
 void func_800733D0(void *arg0, Vec3 *pos, Obj_80073478_2 *arg2) {
     Obj_80073478 *obj = func_8007A104(arg0, 0x24, func_800735A0, func_80072A88, 0);
@@ -17415,10 +17752,6 @@ void func_80077B04(Placed *arg0, Vec3 *angle, s32 factor) {
 
 #define gte_stir3(p) __asm__ volatile("swc2 $11, 0(%0)" : : "r"(p))
 
-#define gte_mult(a, b) __asm__ volatile("mult %0, %1" : : "r"(a), "r"(b)) /* runs beside the GTE */
-
-#define gte_mflo(r0) __asm__ volatile("mflo %0" : "=r"(r0))
-
 #define gte_rtv1() GTE_CMD(0x4A48E012) /* rotation matrix * V1 */
 
 /* R11 and R12, R13 and R21, R22 and R23, R31 and R32, R33 */
@@ -18711,7 +19044,51 @@ void func_8007ABA4(DebugShip *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8007AF5C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007B184);
+static __inline__ s32 isRare(void) {
+    return ((randomNumber() >> 16) & 0xF) == 0;
+}
+
+/* flies after the debug camera */
+void func_8007B184(Chaser *arg0) {
+    Vec3 aim;
+    s32 factor;
+    Vec3 turn;
+
+    func_80078A9C(&aim, &arg0->motion.pos, &((DebugCamera *) D_8009C0A0)->unk18);
+    if (((DebugCamera *) D_8009C0A0)->unk48.z != 0) {
+        aim.x += 0x80000000;
+        aim.y += 0x80000000;
+    }
+    factor = 0x7A;
+    turn.x = aim.x - arg0->turn.pos.x;
+    turn.y = aim.y - arg0->turn.pos.y;
+    turn.z = aim.z - arg0->turn.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    arg0->turn.accel.x += turn.x;
+    arg0->turn.accel.y += turn.y;
+    arg0->turn.accel.z += turn.z;
+    func_8007897C(&turn, 0x38E38, arg0->turn.pos.x, arg0->turn.pos.y);
+    arg0->motion.accel.x += turn.x;
+    arg0->motion.accel.y += turn.y;
+    arg0->motion.accel.z += turn.z;
+    if (isRare()) {
+        arg0->motion.accel.x += 0x8E38E;
+    }
+    if (isRare()) {
+        arg0->motion.accel.x += -0x8E38E;
+    }
+    if (isRare()) {
+        arg0->motion.accel.y += 0x8E38E;
+    }
+    if (isRare()) {
+        arg0->motion.accel.y += -0x8E38E;
+    }
+    updateMotion(&arg0->motion, 0x199);
+    updateSpin(&arg0->turn, 0x199);
+    addTrailPoint(arg0->trail, arg0->motion.pos);
+}
 
 void func_8007B724(Obj_8007B724 *arg0) {
     Vec3 *view = (Vec3 *) D_800A7D24;
