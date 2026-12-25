@@ -2332,7 +2332,7 @@ void func_80030558(Pilot *obj) {
                 } else {
                     func_80043698();
                 }
-                D_8009C034->unk24.x += randomTilt();
+                D_8009C034->turn.accel.x += randomTilt();
                 if (damage >= 0x15 && obj->cooldown <= 0) {
                     playSoundB(4, 6);
                     obj->cooldown = 0x1E;
@@ -5319,7 +5319,22 @@ void func_80041D34(CockpitPart *arg0) {
     arg0[26].unk4 += 0x1900000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80041EDC);
+void func_80041EDC(CockpitPart *arg0) {
+    arg0[0].unk4 += 0x1948B0F;
+    if (D_8009C064->unk168 == 0) {
+        arg0[5].unk4 += getStep(0xD5555556, arg0[6].unk4, 0xCC);
+        arg0[7].unk4 += getStep(0xD5555556, arg0[8].unk4, 0xCC);
+        arg0[9].unk4 += getStep(0xD5555556, arg0[10].unk4, 0xCC);
+    } else {
+        arg0[5].unk4 += getStep(0xD5555556, arg0[6].unk4, 0xCC);
+        arg0[7].unk4 += getStep(0xD5555556, arg0[8].unk4, 0xCC);
+        arg0[9].unk4 += getStep(0xD5555556, arg0[10].unk4, 0xCC);
+    }
+    arg0[23].unk4 += 0x1E573AC;
+    arg0[24].unk4 += 0x1E573AC;
+    arg0[25].unk4 += 0xFDA80000;
+    arg0[26].unk4 += 0xFDA80000;
+}
 
 void func_80041FA8(CockpitPart *arg0) {
     arg0[0].unk8 += 0x329161F;
@@ -5696,9 +5711,9 @@ void func_80043698(void) {
     PUSH_Y = -PUSH_Y;
     PUSH_Z = -PUSH_Z;
     if (D_8009C034 != NULL) {
-        D_8009C034->accel.x += push->x;
-        D_8009C034->accel.y += PUSH_Y;
-        D_8009C034->accel.z += PUSH_Z;
+        D_8009C034->motion.accel.x += push->x;
+        D_8009C034->motion.accel.y += PUSH_Y;
+        D_8009C034->motion.accel.z += PUSH_Z;
     }
     {
         Vec3 *shake = (Vec3 *) 0x1F800028;
@@ -7879,7 +7894,7 @@ void func_80054E6C(FinalCamera *arg0) {
         Vec3 *to = NULL;
 
         if (D_8009C034 != NULL) {
-            to = (Vec3 *) &D_8009C034->unk48;
+            to = &D_8009C034->place;
         }
         v.x = to->x - arg0->motion.pos.x;
         v.y = to->y - arg0->motion.pos.y;
@@ -7895,7 +7910,7 @@ void func_80054E6C(FinalCamera *arg0) {
         arg0->motion.accel.z = 0;
         to = NULL;
         if (D_8009C034 != NULL) {
-            to = (Vec3 *) &D_8009C034->unk54;
+            to = &D_8009C034->angle;
         }
         v.x = to->x - arg0->motion.angle.x;
         v.y = to->y - arg0->motion.angle.y;
@@ -8043,7 +8058,62 @@ void func_80055698(s32 *arg0) {
     func_80076CD4();
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80055774);
+static __inline__ s32 isEven(u16 v) {
+    return (v & 1) == 0;
+}
+
+/* the ship falls apart: explosions around it, and then a big one */
+s32 func_80055774(s32 *timer) {
+    Vec3 pos;
+
+    if (D_800A7958 != 0) {
+        if (--*timer < 0) {
+            if (D_800A7E90.unk4 == 0) {
+                func_800572C8(D_8009C064);
+            }
+            return 1;
+        }
+    } else {
+        s32 time = *timer;
+
+        *timer = time - 1;
+        if (time >= 0x20 && time < 0x79) {
+            if (((nextRandom() >> 0x10) & 3) == 0) {
+                Vec3 *at = (Vec3 *) &D_8009C064->unk34;
+
+                pos.x = (nextRandom() >> 0x16) - 0x200;
+                pos.y = (nextRandom() >> 0x16) - 0x200;
+                pos.z = (nextRandom() >> 0x16) - 0x200;
+                pos.x += D_8009C064->unk34;
+                pos.y += D_8009C064->unk38;
+                pos.z += D_8009C064->unk3C;
+                if (isEven(nextRandom() >> 0x10)) {
+                    playSoundAtB(at, 1, 0xB);
+                } else {
+                    playSoundAtB(at, 1, 0xC);
+                }
+                func_80064FCC((s32) D_8009C064, &pos, (s32) D_80016174, 0x1A);
+                func_80042FB0();
+            }
+        }
+        if (D_800A7E90.unk4 == 0 && *timer == 6) {
+            func_800572C8(D_8009C064);
+        }
+        if (*timer == 3) {
+            func_8005E3F4(D_8009C064, &D_8009C064->unk34, D_800143B4);
+            func_8005E3F4(D_8009C064, &D_8009C064->unk34, D_800143CC);
+            func_8005C0A4(D_8009C064, &D_8009C064->unk34, D_800143E4);
+            func_80043CA4();
+            playSoundB(2, 6);
+        }
+        if (*timer < 0) {
+            return 1;
+        }
+    }
+    func_80078A9C(&pos, &D_8009C064->unk27C, (Vec3 *) &D_8009C064->unk34);
+    func_80026FD0(D_8009C064, (Vec3 *) D_800143F8, (s32) &D_8009C064->unk27C, &pos);
+    return 0;
+}
 
 void *func_80055AD8(void *arg0) {
     Obj_80055AD8 *obj = func_8007A198(arg0, 0x3C, func_80055BBC, func_80055D74, func_80055F68);
@@ -9902,7 +9972,7 @@ void func_80061D00(Obj_80062EE4 *obj) {
             obj->unkD0 = 0;
             obj->unk28 = 0x30;
             obj->unk0++;
-            func_80062F9C((Obj_80062F9C *) &obj->unkD4);
+            func_80062F9C(&obj->unkD4);
         }
         break;
     case 1:
@@ -10009,35 +10079,102 @@ static __inline__ void placeAt(Vec3 *pos, s32 dist, Vec3 *angle) {
     func_8007897C(pos, dist, angle->x, angle->y);
 }
 
-void func_80062780(Obj_80062780 *arg0) {
-    arg0->unk24.x = 0;
-    arg0->unk24.y = 0;
-    arg0->unk24.z = 0;
-    arg0->unk30.x = 0;
-    arg0->unk30.y = 0;
-    arg0->unk30.z = 0;
-    arg0->angle.x = 0;
-    arg0->angle.y = 0;
-    arg0->angle.z = 0;
-    arg0->accel.x = 0;
-    arg0->accel.y = 0;
-    arg0->accel.z = 0;
-    arg0->vel.x = 0;
-    arg0->vel.y = 0;
-    arg0->vel.z = 0;
-    arg0->pos.x = 0;
-    arg0->pos.y = 0;
-    arg0->pos.z = 0;
-    arg0->angle.y = (randomNumber() >> 16) << 16;
-    placeAt(&arg0->pos, 0x800, &arg0->angle);
-    arg0->pos.x += D_8009C064->unk34;
-    arg0->pos.y += D_8009C064->unk38;
-    arg0->pos.z += D_8009C064->unk3C;
-    arg0->unk4C = 0;
-    arg0->unk48 = 0;
+void func_80062780(DashCamera *arg0) {
+    arg0->turn.accel.x = 0;
+    arg0->turn.accel.y = 0;
+    arg0->turn.accel.z = 0;
+    arg0->turn.speed.x = 0;
+    arg0->turn.speed.y = 0;
+    arg0->turn.speed.z = 0;
+    arg0->turn.pos.x = 0;
+    arg0->turn.pos.y = 0;
+    arg0->turn.pos.z = 0;
+    arg0->motion.accel.x = 0;
+    arg0->motion.accel.y = 0;
+    arg0->motion.accel.z = 0;
+    arg0->motion.speed.x = 0;
+    arg0->motion.speed.y = 0;
+    arg0->motion.speed.z = 0;
+    arg0->motion.pos.x = 0;
+    arg0->motion.pos.y = 0;
+    arg0->motion.pos.z = 0;
+    arg0->turn.pos.y = (randomNumber() >> 16) << 16;
+    placeAt(&arg0->motion.pos, 0x800, &arg0->turn.pos);
+    arg0->motion.pos.x += D_8009C064->unk34;
+    arg0->motion.pos.y += D_8009C064->unk38;
+    arg0->motion.pos.z += D_8009C064->unk3C;
+    arg0->time = 0;
+    arg0->step = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80062874);
+static __inline__ u32 scaleRandom(u32 value, u32 count) {
+    return (value * count) >> 16;
+}
+
+static __inline__ s32 getDistance(DashCamera *a, Obj7F4 *b) {
+    s32 x = abs(a->motion.pos.x - b->unk34);
+    s32 y = abs(a->motion.pos.y - b->unk38);
+    s32 z = abs(a->motion.pos.z - b->unk3C);
+
+    return x + y + z;
+}
+
+void func_80062874(DashCamera *camera) {
+    switch (camera->step) {
+    case 0:
+        func_8007897C(&camera->motion.pos, -0x1000, camera->turn.pos.x, camera->turn.pos.y);
+        camera->motion.pos.x += D_8009C064->unk34;
+        camera->motion.pos.y += D_8009C064->unk38;
+        camera->motion.pos.z += D_8009C064->unk3C;
+        camera->turn.pos.y += 0x4444444;
+        break;
+    case 1:
+        func_80078A9C(&camera->turn.pos, &camera->motion.pos, (Vec3 *) &D_8009C064->unk34);
+        if (--camera->time < 0) {
+            camera->motion.pos.x = (randomNumber() >> 0x13) - 0x1000;
+            camera->motion.pos.y = (randomNumber() >> 0x13) - 0x1000;
+            camera->motion.pos.z = (randomNumber() >> 0x13) - 0x1000;
+            camera->motion.pos.x += D_8009C064->unk34;
+            camera->motion.pos.y += D_8009C064->unk38;
+            camera->motion.pos.z += D_8009C064->unk3C;
+            camera->time = scaleRandom(randomNumber() >> 16, 30) + 60;
+        }
+        break;
+    case 2: {
+        Vec3 aim;
+
+        func_80078A9C(&aim, &camera->motion.pos, (Vec3 *) &D_8009C064->unk34);
+        camera->turn.accel.x += getStep(aim.x, camera->turn.pos.x, 0xA3);
+        camera->turn.accel.y += getStep(aim.y, camera->turn.pos.y, 0xA3);
+        if (getDistance(camera, D_8009C064) > 0x1800) {
+            Vec3 pull;
+
+            pull.x = D_8009C064->unk34 - camera->motion.pos.x;
+            pull.y = D_8009C064->unk38 - camera->motion.pos.y;
+            pull.z = D_8009C064->unk3C - camera->motion.pos.z;
+            pull.x <<= 4;
+            pull.y <<= 4;
+            pull.z <<= 4;
+            camera->motion.accel.x += pull.x;
+            camera->motion.accel.y += pull.y;
+            camera->motion.accel.z += pull.z;
+        }
+        updateMotion(&camera->motion, 0x199);
+        camera->motion.pos.z += D_8009C030->unk4C >> 1;
+        updateSpin(&camera->turn, 0x333);
+        if (D_8009C030->unk40 != 0 && camera->motion.pos.y < 0) {
+            camera->motion.pos.y = 0;
+        }
+        break;
+    }
+    }
+    D_800A7D18.unk0 = camera->motion.pos.x;
+    D_800A7D18.unk4 = camera->motion.pos.y;
+    D_800A7D18.unk8 = camera->motion.pos.z;
+    D_800A7D18.unkC = camera->turn.pos.x;
+    D_800A7D18.unk10 = camera->turn.pos.y;
+    D_800A7D18.unk14 = camera->turn.pos.z;
+}
 
 static __inline__ void drawPart(Trail *part) {
     func_8004B9D8(part, 0xC, *part->style);
@@ -10058,12 +10195,12 @@ void func_80062EE4(Obj_80062EE4 *arg0) {
     }
 }
 
-void func_80062F9C(Obj_80062F9C *arg0) {
-    arg0->unk48 = 2;
+void func_80062F9C(DashCamera *arg0) {
+    arg0->step = 2;
 }
 
 /* the transpose of a rotation is its inverse */
-static __inline__ void transposeInPlace(Obj_8009C034 *obj) {
+static __inline__ void transposeInPlace(ShipCamera *obj) {
     s32 b = obj->mtx.m[1];
     s32 d = obj->mtx.m[3];
 
@@ -10074,41 +10211,171 @@ static __inline__ void transposeInPlace(Obj_8009C034 *obj) {
 }
 
 void func_80062FA8(void *arg0) {
-    Obj_8009C034 *obj = func_8007A198(arg0, 0x8C, func_800630B4, 0, 0);
+    ShipCamera *obj = func_8007A198(arg0, 0x8C, func_800630B4, 0, 0);
 
     D_8009C034 = obj;
-    obj->accel.x = 0;
-    obj->accel.y = 0;
-    obj->accel.z = 0;
-    obj->vel.x = 0;
-    obj->vel.y = 0;
-    obj->vel.z = 0;
-    obj->pos.x = 0;
-    obj->pos.y = 0;
-    obj->pos.z = 0;
-    obj->unk24.x = 0;
-    obj->unk24.y = 0;
-    obj->unk24.z = 0;
-    obj->unk30.x = 0;
-    obj->unk30.y = 0;
-    obj->unk30.z = 0;
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = 0;
+    obj->motion.pos.y = 0;
+    obj->motion.pos.z = 0;
+    obj->turn.accel.x = 0;
+    obj->turn.accel.y = 0;
+    obj->turn.accel.z = 0;
+    obj->turn.speed.x = 0;
+    obj->turn.speed.y = 0;
+    obj->turn.speed.z = 0;
+    obj->turn.pos.x = 0;
+    obj->turn.pos.y = 0;
+    obj->turn.pos.z = 0;
+    obj->place.x = 0;
+    obj->place.y = 0;
+    obj->place.z = 0;
     obj->angle.x = 0;
     obj->angle.y = 0;
     obj->angle.z = 0;
-    obj->unk48.x = 0;
-    obj->unk48.y = 0;
-    obj->unk48.z = 0;
-    obj->unk54.x = 0;
-    obj->unk54.y = 0;
-    obj->unk54.z = 0;
     obj->unk64 = 0;
     obj->unk60 = 0;
     obj->unk68 = 0;
-    func_80078014(&obj->mtx, &obj->angle);
+    func_80078014(&obj->mtx, &obj->turn.pos);
     transposeInPlace(obj);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800630B4);
+static __inline__ s32 times(s32 v, s32 factor) {
+    return v * factor;
+}
+
+static __inline__ void addForceTo(Vec3 *accel, Vec3 *force) {
+    accel->x += force->x;
+    accel->y += force->y;
+    accel->z += force->z;
+}
+
+void func_800630B4(ShipCamera *camera) {
+    Vec3 steer;
+
+    func_8007897C(&camera->place, -0x1400, D_8009C064->unk60, D_8009C064->unk64);
+    camera->place.x += D_8009C064->unk34;
+    camera->place.y += D_8009C064->unk38;
+    camera->place.z += D_8009C064->unk3C;
+    if (D_8009C064->unk168 == 0) {
+        Vec3 push;
+
+        func_80079C58(&push, (Vec3 *) &D_800155B8, (Vec3 *) &D_8009C064->unk60);
+        camera->motion.accel.x += push.x;
+        camera->motion.accel.y += push.y;
+        camera->motion.accel.z += push.z;
+    }
+    {
+        Vec3 pull;
+        s32 factor = 0x66;
+
+        pull.x = -camera->motion.pos.x;
+        pull.y = -camera->motion.pos.y;
+        pull.z = -camera->motion.pos.z;
+        pull.x = times(pull.x, factor);
+        pull.y = times(pull.y, factor);
+        pull.z = times(pull.z, factor);
+        camera->motion.accel.x += pull.x;
+        camera->motion.accel.y += pull.y;
+        camera->motion.accel.z += pull.z;
+    }
+    {
+        Vec3 pull;
+        s32 factor = 0xCC;
+
+        pull.x = -camera->turn.pos.x;
+        pull.y = -camera->turn.pos.y;
+        pull.z = -camera->turn.pos.z;
+        pull.x = scaleFixed(pull.x, factor);
+        pull.y = scaleFixed(pull.y, factor);
+        pull.z = scaleFixed(pull.z, factor);
+        camera->turn.accel.x += pull.x;
+        camera->turn.accel.y += pull.y;
+        camera->turn.accel.z += pull.z;
+    }
+    steer.x = 0;
+    steer.y = 0;
+    steer.z = 0;
+    steer.x -= ((Pilot *) D_8009C064)->steer.x;
+    steer.y -= ((Pilot *) D_8009C064)->steer.y;
+    steer.z -= ((Pilot *) D_8009C064)->steer.z;
+    steer.x -= ((Pilot *) D_8009C064)->force.x;
+    steer.y -= ((Pilot *) D_8009C064)->force.y;
+    steer.z -= ((Pilot *) D_8009C064)->force.z;
+    steer.x -= ((Pilot *) D_8009C064)->unkD4.x;
+    steer.y -= ((Pilot *) D_8009C064)->unkD4.y;
+    steer.z -= ((Pilot *) D_8009C064)->unkD4.z;
+    camera->motion.accel.x += steer.x;
+    camera->motion.accel.y += steer.y;
+    camera->motion.accel.z += steer.z;
+    updateMotion(&camera->motion, 0x333);
+    updateSpin(&camera->turn, 0x333);
+    camera->place.x += camera->motion.pos.x;
+    camera->place.y += camera->motion.pos.y;
+    camera->place.z += camera->motion.pos.z;
+    camera->angle.x = D_8009C064->unk60 + camera->turn.pos.x;
+    camera->angle.y = D_8009C064->unk64 + camera->turn.pos.y;
+    camera->angle.z = D_8009C064->unk68 + camera->turn.pos.z;
+    {
+        Vec3 aim;
+
+        func_80078A9C(&aim, &camera->place, (Vec3 *) ((u8 *) D_8009C064 + 0x238));
+        func_80078014(&camera->mtx, &aim);
+    }
+    transposeInPlace(camera);
+    if (camera->unk68 == 0) {
+        if (D_800A7E90.unkC[3] != 0) {
+            Player *player = (Player *) D_8009C064;
+
+            D_800A7D18.unk0 = player->nozzles[3].unk3C.x;
+            D_800A7D18.unk4 = player->nozzles[3].unk3C.y;
+            D_800A7D18.unk8 = player->nozzles[3].unk3C.z;
+            if (D_8009C064->unk13C != 0) {
+                D_800A7D18.unkC = D_8009C064->unk8C;
+                D_800A7D18.unk10 = D_8009C064->unk90;
+                D_800A7D18.unk14 = D_8009C064->unk94;
+            } else {
+                D_800A7D18.unkC = D_8009C064->unk60;
+                D_800A7D18.unk10 = D_8009C064->unk64;
+                D_800A7D18.unk14 = D_8009C064->unk68;
+            }
+        } else {
+            if (PAD_BUTTONS(D_8009C590[0]) & D_800A7960.unk1C) {
+                Vec3 pos;
+                Vec3 angle;
+
+                func_8007897C(&pos, 0x1400, D_8009C064->unk60, D_8009C064->unk64);
+                pos.x += D_8009C064->unk34;
+                pos.y += D_8009C064->unk38;
+                pos.z += D_8009C064->unk3C;
+                D_800A7D18.unk0 = pos.x;
+                D_800A7D18.unk4 = pos.y;
+                D_800A7D18.unk8 = pos.z;
+                angle.x = -camera->angle.x;
+                angle.y = camera->angle.y + 0x80000000;
+                angle.z = -camera->angle.z;
+                D_800A7D18.unkC = angle.x;
+                D_800A7D18.unk10 = angle.y;
+                D_800A7D18.unk14 = angle.z;
+            } else {
+                D_800A7D18.unk0 = camera->place.x;
+                D_800A7D18.unk4 = camera->place.y;
+                D_800A7D18.unk8 = camera->place.z;
+                D_800A7D18.unkC = camera->angle.x;
+                D_800A7D18.unk10 = camera->angle.y;
+                D_800A7D18.unk14 = camera->angle.z;
+            }
+            if (((PAD_BUTTONS(D_8009C590[0]) & D_800A7960.unk1C) && !(PAD_BUTTONS(D_8009C5A0[0]) & D_800A7960.unk1C)) || (!(PAD_BUTTONS(D_8009C590[0]) & D_800A7960.unk1C) && (PAD_BUTTONS(D_8009C5A0[0]) & D_800A7960.unk1C))) {
+                D_8009C01C = 1;
+            }
+        }
+    }
+}
 
 void func_8006398C(s32 count, s32 extra, s32 stages) {
     Obj5C *save = &D_800A7E20;
@@ -14313,10 +14580,6 @@ void func_8007B764(Obj_8007B790 *arg0) {
 
 void func_8007B790(Obj_8007B790 *arg0) {
     func_8007A6BC(arg0->unk50);
-}
-
-static __inline__ u32 scaleRandom(u32 value, u32 count) {
-    return (value * count) >> 16;
 }
 
 void func_8007B7B4(Obj_8007B7B4 *arg0) {

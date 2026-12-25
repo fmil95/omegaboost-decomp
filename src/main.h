@@ -107,11 +107,6 @@ typedef struct {
 } Obj_8005FFE8;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x48];
-    /* 0x48 */ s32 unk48;
-} Obj_80062F9C;
-
-typedef struct {
     /* 0x0 */ u8 pad0[0x8];
     /* 0x8 */ u16 count;
 } AnimHeader;
@@ -505,20 +500,17 @@ typedef struct {
     /* 0x64 */ s32 unk64;
 } Obj_8004EE5C;
 
+/* the camera behind the ship */
 typedef struct {
-    /* 0x00 */ Vec3 accel;
-    /* 0x0C */ Vec3 vel;
-    /* 0x18 */ Vec3 pos;
-    /* 0x24 */ Vec3 unk24;
-    /* 0x30 */ Vec3 unk30;
-    /* 0x3C */ Vec3 angle;
-    /* 0x48 */ Vec3 unk48;
-    /* 0x54 */ Vec3 unk54;
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion turn;
+    /* 0x48 */ Vec3 place;
+    /* 0x54 */ Vec3 angle;
     /* 0x60 */ s32 unk60;
     /* 0x64 */ s32 unk64;
-    /* 0x68 */ s32 unk68;
+    /* 0x68 */ s32 unk68; /* another camera is used */
     /* 0x6C */ Matrix mtx;
-} Obj_8009C034; /* size 0x8C */
+} ShipCamera; /* size 0x8C */
 
 typedef struct {
     /* 0x0 */ s32 unk0;
@@ -869,16 +861,13 @@ typedef struct {
     /* 0x94 */ s32 unk94;
 } Obj_80061798;
 
+/* the camera of the lightning dash */
 typedef struct {
-    /* 0x00 */ Vec3 accel;
-    /* 0x0C */ Vec3 vel;
-    /* 0x18 */ Vec3 pos;
-    /* 0x24 */ Vec3 unk24;
-    /* 0x30 */ Vec3 unk30;
-    /* 0x3C */ Vec3 angle;
-    /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-} Obj_80062780;
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion turn;
+    /* 0x48 */ u32 step;
+    /* 0x4C */ s32 time;
+} DashCamera; /* size 0x50 */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -892,7 +881,7 @@ typedef struct {
     /* 0x90 */ Vec3 angles[5];
     /* 0xCC */ s32 unkCC;
     /* 0xD0 */ s32 unkD0;
-    /* 0xD4 */ Obj_80062780 unkD4;
+    /* 0xD4 */ DashCamera unkD4;
 } Obj_80062EE4;
 
 typedef struct {
@@ -1311,7 +1300,7 @@ void func_800766EC(s32 arg0);
 
 extern PadRecord D_800A7980;
 extern u8 D_800A2140[];
-extern Obj_8009C034 *D_8009C034;
+extern ShipCamera *D_8009C034;
 extern Obj_8010A100 D_8010A048;
 extern const char D_800138B4[];
 extern s32 *D_80097DB8[];
@@ -1392,7 +1381,7 @@ void func_80058534(Obj_80058534 *arg0);
 void func_8005C090(Obj_8005C090 *arg0, s32 arg1, s32 arg2);
 void func_8005E488(Obj_80054878 *arg0);
 void func_8005FFE8(Obj_8005FFE8 *arg0);
-void func_80062F9C(Obj_80062F9C *arg0);
+void func_80062F9C(DashCamera *arg0);
 void func_80063D04(s32 *timer);
 void func_800647B8(s32 *arg0);
 void func_80065208(Obj_80065208 *arg0);
@@ -1633,8 +1622,9 @@ void func_80074708(FrameBuffer *arg0, s32 w, s32 h);
 void func_80074600(FrameBuffer *arg0, s32 w, s32 h);
 void func_800477AC();
 void func_80076E80(void);
-void func_80062780(Obj_80062780 *arg0);
-void func_800630B4();
+void func_80062780(DashCamera *arg0);
+void func_800630B4(ShipCamera *camera);
+void func_80079C58(Vec3 *out, Vec3 *in, Vec3 *angle);
 void func_80062FA8(void *arg0);
 void func_8003D53C();
 void func_80040474(void *arg0);
@@ -2221,7 +2211,8 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ Vec3 pos;
-    /* 0x18 */ u8 pad18[0x30];
+    /* 0x18 */ u8 pad18[0x24];
+    /* 0x3C */ Vec3 unk3C;
 } Nozzle; /* size 0x48 */
 typedef struct {
     /* 0x000 */ Controls controls;
@@ -2702,5 +2693,15 @@ extern SVECTOR D_80012648;
 extern u8 D_80012634[];
 extern const u8 D_80011FE8[];
 void func_80030558(Pilot *obj);
+void func_80041EDC(CockpitPart *arg0);
+extern s32 D_800A7958;
+extern const s32 D_800143B4[];
+extern const s32 D_800143CC[];
+extern const s32 D_800143E4[];
+extern const s32 D_800143F8[];
+extern const s32 D_80016174[];
+s32 func_80055774(s32 *timer);
+void func_80062874(DashCamera *camera);
+extern const Vec3 D_800155B8;
 
 #endif /* MAIN_H */
