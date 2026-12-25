@@ -390,8 +390,8 @@ static __inline__ s16 playMonoB(s32 kind, s16 id) {
 static __inline__ void addFlag(s32 flag) {
     Obj14 *p = &D_800A7DC0;
 
-    p->unk10 = 0;
-    p->unk4 |= flag;
+    p->target = 0;
+    p->flags |= flag;
 }
 
 static __inline__ void useMatrix(Matrix *m) {

@@ -97,10 +97,10 @@ void func_80128FA0(void *arg0) {
     obj->blue.accel = 0;
     obj->blue.speed = 0;
     ptr = &D_800A7DC0;
-    ptr->unk10 = 0;
-    ptr->unk4 |= 1;
-    ptr->unk10 = 0;
-    ptr->unk4 |= 2;
+    ptr->target = 0;
+    ptr->flags |= 1;
+    ptr->target = 0;
+    ptr->flags |= 2;
     func_80049080((s32) obj, obj->health, 0);
     playSoundB(4, 4);
     countSpawn();

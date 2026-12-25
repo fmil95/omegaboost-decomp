@@ -1112,8 +1112,8 @@ static __inline__ void removeWormNodes(U4Worm *obj) {
         removeLink(&obj->links[i]);
     }
     view = &D_800A7DC0;
-    view->unk10 = 0;
-    view->unk4 &= ~2;
+    view->target = 0;
+    view->flags &= ~2;
 }
 
 void func_80124C78(U4Worm *obj) {

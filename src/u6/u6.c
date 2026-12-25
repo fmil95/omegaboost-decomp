@@ -698,8 +698,8 @@ static __inline__ void transformPoint(Vec3 *out, void *in) {
 static __inline__ void addFlagP(s32 flag, void *pos) {
     Obj14 *p = &D_800A7DC0;
 
-    p->unk10 = (s32) pos;
-    p->unk4 |= flag;
+    p->target = pos;
+    p->flags |= flag;
 }
 
 

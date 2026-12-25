@@ -2654,7 +2654,104 @@ void func_8003D42C(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003D53C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004014C);
+static __inline__ u32 randomView(void) {
+    return D_8009C024 = D_8009C024 * 0x5D588B65 + 1;
+}
+
+static __inline__ Vec3 *getViewTarget(void) {
+    if (D_800A7DC0.target != NULL) {
+        return D_800A7DC0.target;
+    }
+    if (D_8009C030->unk3C != NULL) {
+        return *D_8009C030->unk3C;
+    }
+    return NULL;
+}
+
+static __inline__ s32 flipViewCoin(void) {
+    s32 coin = (randomView() >> 16) & 1;
+
+    return !coin;
+}
+
+#define ABS2(x) (((x) >= 0) ? (x) : -(x))
+
+static __inline__ s32 isNearPlayer(Vec3 *pos, s32 range) {
+    Obj7F4 *player = D_8009C064;
+    s32 distance = pos->x - player->unk34;
+
+    if (ABS2(distance) > range) {
+        return 0;
+    }
+    distance = pos->y - player->unk38;
+    if (ABS2(distance) > range) {
+        return 0;
+    }
+    distance = pos->z - player->unk3C;
+    return ABS2(distance) <= range;
+}
+
+static __inline__ CameraCue *takeCue(CameraCues *list) {
+    if (list->index < 8) {
+        CameraCue *cue = &list->cues[list->index];
+
+        if (D_800A7E90.unk0 == cue->time) {
+            list->index++;
+            return cue;
+        }
+    } else {
+        return NULL;
+    }
+    return NULL;
+}
+
+void func_8004014C(CameraBrain *arg0) {
+    if (D_8009C064->unk72C != 0 && D_8009C064->unk730 == 0) {
+        if (arg0->mode != 8) {
+            arg0->mode = 8;
+            arg0->step = 0;
+        }
+    } else if (D_800A7DC0.unk8 != NULL) {
+        if (arg0->mode != 0xA) {
+            arg0->mode = 0xA;
+            arg0->step = 0;
+            arg0->cue = NULL;
+            arg0->timer = 0;
+        }
+    } else if (arg0->cue == NULL) {
+        CameraCue *cue;
+
+        if (--arg0->timer < 0) {
+            Vec3 *target = getViewTarget();
+
+            if (((D_800A7DC0.flags >> 1) & 1) && arg0->mode != 7 && target != NULL && ((randomView() >> 16) & 3) == 0) {
+                arg0->mode = 7;
+            } else if ((D_800A7DC0.flags & 1) && arg0->mode != 6 && target != NULL &&
+                       isNearPlayer(target, 0x8000) && flipViewCoin()) {
+                arg0->mode = 6;
+            } else {
+                s32 mode = randomView() >> 30;
+
+                if (mode >= arg0->mode) {
+                    mode++;
+                }
+                if (D_8009C030->unk4C == 0 && mode == 1) {
+                    mode = 2;
+                }
+                arg0->mode = mode;
+            }
+            arg0->step = 0;
+        }
+        cue = takeCue(&D_800A7A20);
+        if (cue != NULL && arg0->mode != 6 && arg0->mode != 7) {
+            arg0->mode = 0xB;
+            arg0->step = 0;
+            arg0->cue = cue;
+        } else {
+            arg0->cue = NULL;
+        }
+    }
+}
 
 static __inline__ s32 takePause(ReplayFlags *flags) {
     if (flags->unk4 != 0) {
@@ -3387,7 +3484,70 @@ INCLUDE_ASM("asm/nonmatchings/main", func_800462C8);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80046754);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80046EB8);
+void func_80046EB8(ResultText *arg0) {
+    char **name;
+
+    if (D_800A7D90.unk0 == 0) {
+        return;
+    }
+    if (arg0->showScore != 0) {
+        func_8003D3B8();
+        func_8003D22C(1, 0);
+        func_8003D2EC(0xE0E0E0);
+        func_8003D194(0xB8, 0x48);
+        func_8003CAE0(D_800138A4, arg0->unk4, arg0->unk8, arg0->unkC);
+        func_8003D22C(0, 0);
+        func_8003D1C4(0, 7);
+        func_8003D2EC(0xC0C0C0);
+        func_8003CAE0(D_8009BC50, arg0->scoreRate * 100 >> 12);
+        func_8003D410();
+    }
+    if (arg0->showAccuracy != 0) {
+        func_8003D3B8();
+        func_8003D22C(1, 0);
+        func_8003D2EC(0xC0C0C0);
+        func_8003D194(0xB8, 0x60);
+        func_8003CAE0(D_8009BC58, arg0->accuracy >> 12);
+        func_8003D22C(0, 0);
+        func_8003D3B8();
+        func_8003D2EC(0xC0C0C0);
+        func_8003CAE0(D_8009BC60, D_800A7940.unkC, D_800A7940.unkA);
+        func_8003D410();
+        func_8003D1C4(0, 8);
+        func_8003D2EC(0xC0C0C0);
+        func_8003CAE0(D_8009BC50, arg0->accuracyRate * 100 >> 12);
+        func_8003D410();
+    }
+    if (arg0->showTime != 0) {
+        func_8003D3B8();
+        func_8003D22C(1, 0);
+        func_8003D2EC(0xE0E0E0);
+        func_8003D194(0xB8, 0x78);
+        name = &D_800971B0[D_800A7D90.stage];
+        func_8003CAE0(D_8009BC68, *name, (u8) func_80025B9C(arg0->time));
+        func_8003D22C(0, 0);
+        func_8003D1C4(0, 7);
+        func_8003D2EC(0xC0C0C0);
+        func_8003CAE0(D_8009BC50, arg0->timeRate * 100 >> 12);
+        func_8003D410();
+    }
+    if (arg0->showTotal != 0) {
+        func_8003D3B8();
+        func_8003D22C(1, 0);
+        func_8003D2EC(0xE0E0E0);
+        func_8003D194(0xB8, 0x90);
+        func_8003CAE0(D_8009BC70, arg0->total);
+        func_8003D410();
+    }
+    if (D_800A7940.unk1C != 0) {
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        func_8003D2EC(0x48C9);
+        func_8003D194(0xA0 - strlen(D_80097D48[D_800A7D90.stage]) * 4, 0xA8);
+        func_8003CED8(D_80097D48[D_800A7D90.stage]);
+        func_8003D410();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80047214);
 
@@ -4310,7 +4470,19 @@ void func_80055F68(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80055F98);
+void func_80055F98(Obj_800A7EB8 *arg0) {
+    arg0->unk2C = arg0->unk28 == 9;
+    arg0->unk30 = arg0->unk28 == 0xA;
+    arg0->unk34 = arg0->unk28 == 0xB;
+    arg0->unk38 = arg0->unk28 == 0xC;
+    arg0->unk10 = D_80014404[arg0->unk28].unk0;
+    arg0->unk14 = D_80014404[arg0->unk28].unk4;
+    arg0->unk18 = D_80014404[arg0->unk28].unk8;
+    arg0->unk1C = D_80014404[arg0->unk28].unk10;
+    arg0->unk20 = D_80014404[arg0->unk28].unkC;
+    arg0->unk24 = D_80014404[arg0->unk28].unk14;
+    arg0->unk3C = arg0->unk28 == 0xD;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80056088);
 
@@ -4389,10 +4561,10 @@ void func_800571B8(void *arg0) {
     pads[0].active[2] = 0;
     pads[1].active[2] = 0;
     D_800A7DC0.unk0 = 0;
-    D_800A7DC0.unk4 = 0;
+    D_800A7DC0.flags = 0;
     D_800A7DC0.unk8 = NULL;
     D_800A7DC0.unkC = 0;
-    D_800A7DC0.unk10 = 0;
+    D_800A7DC0.target = 0;
     D_8009C054 = NULL;
     D_800A7940.func(arg0);
     mode = D_800A7C30.unk0;
@@ -6172,7 +6344,13 @@ void func_80067064(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80067244);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8006730C);
+/* start an animation at its first frame */
+void func_8006730C(ModelAnim *anim, AnimModel *model) {
+    anim->model = model;
+    anim->start = model->vertices;
+    anim->frame = model->vertices;
+    anim->end = &model->vertices[model->stride * model->frames];
+}
 
 void func_80067358(void *arg0, s32 start, s32 frames) {
     AnimRange *range = arg0;
@@ -7990,7 +8168,24 @@ void func_80078A9C(Vec3 *out, Vec3 *from, Vec3 *to) {
     out->x = -func_8007A858(readMac2(), readMac3());
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80078CBC);
+static __inline__ void rotateDirection(Vec3 *v) {
+    s32 shift;
+
+    gte_SetRotMatrix(WORK_ROTATION);
+    shift = getShift(v->x, v->y, v->z);
+    gte_ldVXY0(((v->y >> shift) << 16) | ((v->x >> shift) & 0xFFFF));
+    gte_ldVZ0(v->z >> shift);
+    gte_rtv0();
+}
+
+/* the angles of a direction */
+void func_80078CBC(Vec3 *out, Vec3 *dir) {
+    out->y = func_8007A858(dir->x, dir->z);
+    setRotationY(-out->y);
+    rotateDirection(dir);
+    out->z = 0;
+    out->x = -func_8007A858(readMac2(), readMac3());
+}
 
 static __inline__ void setRotationX(s32 angle) {
     u32 i = (u32) angle >> 19;
@@ -8529,7 +8724,48 @@ void func_8007B7B4(Obj_8007B7B4 *arg0) {
     star->speed = (randomNumber() >> 28) + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007B868);
+void func_8007B868(Obj_8007B7B4 *arg0) {
+    if (--arg0->timer < 0) {
+        if (++arg0->direction >= 4) {
+            arg0->direction = 0;
+        }
+        arg0->timer = (randomNumber() >> 28) + 1;
+    }
+    if (isPadHeld(0x1000)) {
+        arg0->direction = 3;
+    }
+    if (isPadHeld(0x4000)) {
+        arg0->direction = 1;
+    }
+    if (isPadHeld(0x8000)) {
+        arg0->direction = 2;
+    }
+    if (isPadHeld(0x2000)) {
+        arg0->direction = 0;
+    }
+    switch (arg0->direction) {
+    case 0:
+        if (++arg0->x >= 0x28) {
+            arg0->x = 0;
+        }
+        break;
+    case 1:
+        if (++arg0->y >= 0x1C) {
+            arg0->y = 0;
+        }
+        break;
+    case 2:
+        if (--arg0->x < 0) {
+            arg0->x = 0x27;
+        }
+        break;
+    case 3:
+        if (--arg0->y < 0) {
+            arg0->y = 0x1B;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8007BBC8);
 
@@ -8692,7 +8928,7 @@ s32 func_8007C1E8(void) {
 
 void func_8007C1F0(SavedReplay *arg0) {
     arg0->selection = D_800A7C30;
-    arg0->unk240 = D_800A7A20;
+    arg0->cues = D_800A7A20;
     arg0->replay = *(ReplayData *) D_800A2140;
     arg0->record = D_800A7980;
     func_8007C6C4(arg0);
@@ -8700,7 +8936,7 @@ void func_8007C1F0(SavedReplay *arg0) {
 
 void func_8007C370(SavedReplay *arg0) {
     D_800A7C30 = arg0->selection;
-    D_800A7A20 = arg0->unk240;
+    D_800A7A20 = arg0->cues;
     *(ReplayData *) D_800A2140 = arg0->replay;
     D_800A7980 = arg0->record;
 }

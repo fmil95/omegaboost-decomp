@@ -290,8 +290,10 @@ typedef struct {
 } Controls;
 
 typedef struct {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ s32 unk4;
+    /* 0x0 */ s16 x;
+    /* 0x2 */ s16 y;
+    /* 0x4 */ s16 direction;
+    /* 0x6 */ s16 timer;
 } Obj_8007B7B4; /* size 0x8 */
 
 typedef struct {
@@ -1223,9 +1225,15 @@ typedef struct {
     /* 0x2 */ u8 w;
     /* 0x3 */ u8 h;
 } Glyph;
+/* changes of the camera at set times of a stage */
 typedef struct {
-    s32 words[0x21];
-} Obj_800A7A20;
+    /* 0x0 */ s32 time;
+    /* 0x4 */ s32 unk4[3];
+} CameraCue; /* size 0x10 */
+typedef struct {
+    /* 0x00 */ s32 index;
+    /* 0x04 */ CameraCue cues[8];
+} CameraCues;
 typedef struct {
     u8 data[0x5800];
 } ReplayData;
@@ -1233,12 +1241,12 @@ typedef struct {
 typedef struct {
     /* 0x0000 */ u8 pad0[0x200];
     /* 0x0200 */ StageSelection selection;
-    /* 0x0240 */ Obj_800A7A20 unk240;
+    /* 0x0240 */ CameraCues cues;
     /* 0x02C4 */ ReplayData replay;
     /* 0x5AC4 */ PadRecord record;
 } SavedReplay;
 
-extern Obj_800A7A20 D_800A7A20;
+extern CameraCues D_800A7A20;
 extern SavedReplay D_8009C5D0;
 void func_8007C6C4();
 s32 func_800577F8(Glyph *glyph, u8 c);
@@ -2090,5 +2098,52 @@ typedef struct {
     /* 0x48 */ Vec3 pos;
 } IntroCamera;
 void func_80035C9C(IntroCamera *arg0);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x68];
+    /* 0x68 */ s32 timer;
+    /* 0x6C */ s32 mode;
+    /* 0x70 */ s32 step;
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ CameraCue *cue;
+} CameraBrain;
+void func_8004014C(CameraBrain *arg0);
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 accuracy;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 time;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 showScore;
+    /* 0x28 */ s32 showAccuracy;
+    /* 0x2C */ s32 showTime;
+    /* 0x30 */ s32 showTotal;
+    /* 0x34 */ s32 total;
+    /* 0x38 */ s32 scoreRate;
+    /* 0x3C */ s32 accuracyRate;
+    /* 0x40 */ s32 timeRate;
+} ResultText;
+extern const char D_800138A4[];
+extern char D_8009BC50[];
+extern char D_8009BC58[];
+extern char D_8009BC60[];
+extern char D_8009BC68[];
+extern char D_8009BC70[];
+extern char *D_800971B0[];
+extern char *D_80097D48[];
+void func_80046EB8(ResultText *arg0);
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+} LevelStats; /* size 0x1C */
+extern const LevelStats D_80014404[];
 
 #endif /* MAIN_H */

@@ -3145,8 +3145,8 @@ void func_8012D2D8(s32 arg0) {
         var_v0 -= 1;
     } while (var_v0 >= 0);
     ptr = &D_800A7DC0;
-    ptr->unk10 = 0;
-    ptr->unk4 = (s32) (ptr->unk4 & ~2);
+    ptr->target = 0;
+    ptr->flags = (s32) (ptr->flags & ~2);
 }
 
 void func_8012D324(void *arg0, Vec3 *arg1, Vec3 *arg2) {

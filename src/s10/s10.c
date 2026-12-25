@@ -1865,10 +1865,10 @@ void func_80128774(void *arg0, Vec3 *arg1) {
     obj->c.speed = 0;
     obj->c.value = 0x333;
     p = &D_800A7DC0;
-    p->unk10 = 0;
-    p->unk4 |= 1;
-    p->unk10 = 0;
-    p->unk4 |= 2;
+    p->target = 0;
+    p->flags |= 1;
+    p->target = 0;
+    p->flags |= 2;
 }
 
 

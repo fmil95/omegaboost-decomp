@@ -4463,8 +4463,8 @@ void func_80131FA4(S6Wreck *obj) {
             hidePod(obj->pods[5]);
             func_80049080(obj, obj->health, 0);
             playSoundB(4, 4);
-            D_800A7DC0.unk10 = 0;
-            D_800A7DC0.unk4 |= 2;
+            D_800A7DC0.target = 0;
+            D_800A7DC0.flags |= 2;
         }
         break;
     case 6:
@@ -4778,8 +4778,8 @@ void func_8013386C(void *arg0) {
         func_8003B7D8(arg0 + 0x724);
     }
     ptr = &D_800A7DC0;
-    ptr->unk10 = 0;
-    ptr->unk4 |= 2;
+    ptr->target = 0;
+    ptr->flags |= 2;
 }
 
 void func_801338E4(S6Wreck *arg0) {

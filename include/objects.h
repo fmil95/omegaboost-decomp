@@ -247,11 +247,11 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
+    /* 0x04 */ u32 flags;
     /* 0x08 */ void *unk8;
     /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-} Obj14; /* size 0x14? */
+    /* 0x10 */ Vec3 *target;
+} Obj14;
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -800,6 +800,7 @@ typedef struct {
     u8 pad0[0x8];
     u16 stride; /* vertices per frame */
     u16 frames;
+    Vec3 *vertices;
 } AnimModel;
 typedef struct {
     /* 0x0 */ AnimModel *model;
