@@ -139,7 +139,7 @@ void func_80122244(void *arg0, s32 arg1, s32 delay) {
     id = nextPort();
     obj->port = id;
     placeAtPort(obj, &func_80123B80()->ports[id]);
-    def = (U7TrailDef *) D_80012F44 + ((U7Level *) &D_800A7EE0)->index;
+    def = (U7TrailDef *) D_80012F44 + D_800A7EE0.index;
     obj->trail.style = (s32 *) def;
     obj->trail.count = 0x10;
     obj->trail.index = 0;
@@ -415,7 +415,7 @@ void func_80122BFC(U7Bullet *obj) {
 /* Equivalent, but not matching: sw ra is scheduled earlier */
 void func_80122D78(U7Bullet *obj) {
     s32 *table = (s32 *) D_80012FB4;
-    s32 color = table[D_800A7EE0];
+    s32 color = table[D_800A7EE0.index];
 
     func_800493BC(&obj->motion.pos, &obj->last, 0x180, color);
 }
@@ -3249,7 +3249,7 @@ void func_8012C580(U7Obj_8012C580 *arg0) {
 }
 
 void func_8012C5B0(U7Obj_8012C5B0 *arg0) {
-    s32 *ptr = &D_800A7EE0;
+    s32 *ptr = &D_800A7EE0.index;
     s32 temp_s0;
 
     if ((arg0->unk84 != 0) && (arg0->unk80 == 0)) {

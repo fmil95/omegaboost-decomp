@@ -403,9 +403,6 @@ typedef struct {
     /* 0x5 */ u8 unk5[3];
 } S10TrailDef;
 typedef struct {
-    /* 0x0 */ s32 index;
-} S10Level;
-typedef struct {
     /* 0x00 */ Vec3 accel;
     /* 0x0C */ Vec3 vel;
     /* 0x18 */ Vec3 pos;

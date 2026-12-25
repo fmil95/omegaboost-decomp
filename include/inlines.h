@@ -20,9 +20,12 @@ typedef struct ListNode {
     struct ListNode *next;
 } ListNode;
 typedef struct {
-    u8 pad0[0x34];
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    u8 padC[0x28];
     ListNode *unk34;
-    u8 pad38[4];
+    void *unk38;
     void **unk3C; /* what the player aims at: starts with a pointer to its position */
     s32 unk40;
     s32 unk44;

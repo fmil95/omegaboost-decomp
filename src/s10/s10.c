@@ -5229,7 +5229,7 @@ void func_80135914(S10Obj_8012774C *arg0) {
 void func_80135AFC(S10Bullet *arg0) {
     Vec3 end;
     s32 *table = (s32 *) D_80012FB4;
-    s32 damage = table[D_800A7EE0];
+    s32 damage = table[D_800A7EE0.index];
 
     end.x = arg0->pos.x + arg0->dir.x;
     end.y = arg0->pos.y + arg0->dir.y;
@@ -5559,7 +5559,7 @@ void func_80136C98(void *arg0, Vec3 *owner) {
     obj->glow.pos = start;
     obj->glow.size = 0x400;
     obj->glow.unk18 = 1;
-    def = (S10TrailDef *) D_80012F44 + ((S10Level *) &D_800A7EE0)->index;
+    def = (S10TrailDef *) D_80012F44 + D_800A7EE0.index;
     obj->trail.style = (s32 *) def;
     obj->trail.count = 0x10;
     obj->trail.index = 0;
