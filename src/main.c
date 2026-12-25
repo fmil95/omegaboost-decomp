@@ -423,7 +423,32 @@ void func_80025F90(PathCamera *arg0) {
     func_80077CE0(matrix, WORK_ROTATION);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80026184);
+/* copies four words at a time */
+#define copyFourWords(dst, src, a, b, c, d) \
+    { \
+        a = ((s32 *) (src))[0]; \
+        b = ((s32 *) (src))[1]; \
+        c = ((s32 *) (src))[2]; \
+        d = ((s32 *) (src))[3]; \
+        ((s32 *) (dst))[0] = a; \
+        ((s32 *) (dst))[1] = b; \
+        ((s32 *) (dst))[2] = c; \
+        ((s32 *) (dst))[3] = d; \
+    }
+
+/* the camera follows a path: it looks from there, except in the attract mode */
+void func_80026184(PathCamera *arg0) {
+    s32 a, b, c, d;
+
+    if (D_800A7E90.unk4 == 0 || arg0->inReplay != 0) {
+        D_800A7D18.unk0 = arg0->pos.x;
+        D_800A7D18.unk4 = arg0->pos.y;
+        D_800A7D18.unk8 = arg0->pos.z;
+        copyFourWords(&D_800A7D18.unk3C, &arg0->matrix, a, b, c, d);
+        copyFourWords(&D_800A7D18.unk4C, &arg0->matrix.m[4], a, b, c, d);
+        D_800A7D18.unk38 = 1;
+    }
+}
 
 void func_8002621C(Obj_8004EE5C *arg0) {
     D_8009C064->unk784 = -1;
@@ -13389,7 +13414,10 @@ void func_80065240(Obj_80065208 *arg0) {
     func_8004A26C(arg0->frames + arg0->frame * 36, arg0, arg0->unk18);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", main);
+int main(void) {
+    func_8002F42C();
+    return 0;
+}
 
 static __inline__ s32 canLock(LockOn *lock) {
     return lock->unk64 != 0 && lock->unk14 < lock->unk10 && lock->unk1C == 0;

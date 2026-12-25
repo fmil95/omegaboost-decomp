@@ -1890,7 +1890,8 @@ typedef struct {
     /* 0x00 */ CameraStep *path;
     /* 0x04 */ s32 frame;
     /* 0x08 */ s32 count;
-    /* 0x0C */ u8 padC[0x8];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 inReplay;
     /* 0x14 */ s32 attached;
     /* 0x18 */ Vec3 *origin;
     /* 0x1C */ Vec3 *originAngle;
@@ -1898,7 +1899,8 @@ typedef struct {
     /* 0x2C */ Vec3 angle;
     /* 0x38 */ Matrix matrix;
     /* 0x58 */ Vec3 pos;
-} PathCamera;
+    /* 0x64 */ s32 distance;
+} PathCamera; /* size 0x68 */
 
 extern char *D_80096EBC[];
 extern char *D_80096ED8[];
@@ -2967,5 +2969,6 @@ typedef struct {
     /* 0x10 */ TextPos corners[4];
 } BarWork;
 void func_80061598(ShotGauge *arg0);
+void func_80026184(PathCamera *arg0);
 
 #endif /* MAIN_H */
