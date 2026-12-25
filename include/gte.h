@@ -18,6 +18,7 @@
 #define gte_dpcs_b() GTE_CMD_B(0x4A780010)
 #define gte_gpf12() GTE_CMD(0x4B98003D) /* IR0 * IR vector */
 #define gte_gpf12_b() GTE_CMD_B(0x4B98003D)
+#define gte_nclip() GTE_CMD(0x4B400006) /* which side of a triangle is seen */
 #define gte_nclip_b() GTE_CMD_B(0x4B400006)
 #define gte_rtps() GTE_CMD(0x4A180001) /* perspective transform V0 */
 #define gte_rtps_b() GTE_CMD_B(0x4A180001)

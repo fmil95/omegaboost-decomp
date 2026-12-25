@@ -8307,11 +8307,475 @@ void func_8004D0F0(Obj_8004D030 *arg0, void *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004D4C8);
+#define MESH_POINTS (((MeshScratch *) 0x1F800000)->points)
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004DBF8);
+#define MESH_NORMALS (((MeshScratch *) 0x1F800000)->normals)
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004E270);
+#define MESH_OUT (((MeshScratch *) 0x1F800000)->out)
+
+#define MESH_FIRST (((Vec3 *) 0x1F800030)->x)
+
+#define MESH_END (((Vec3 *) 0x1F800034)->x)
+
+#define MESH_U (((Vec3 *) 0x1F80003C)->x)
+
+#define MESH_V (((Vec3 *) 0x1F800040)->x)
+
+#define gte_ldv3(r0) __asm__ volatile("lwc2 $0, 0(%0);lwc2 $1, 4(%0);lwc2 $2, 8(%0);lwc2 $3, 12(%0);lwc2 $4, 16(%0);lwc2 $5, 20(%0)" : : "r"(r0))
+
+#define gte_stsxy3(r0, r1, r2) __asm__ volatile("swc2 $12, 0(%0);swc2 $13, 0(%1);swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
+
+#define GTE_DEPTH_OVERFLOW 0x20000 /* flag: the depth did not fit (behind the camera or too far) */
+
+#define gte_readflag(r0) __asm__ volatile("cfc2 %0, $31" : "=r"(r0) : "r"(0) : "memory")
+
+/* texture coordinates of a point in a sphere map, from its normal */
+#define setSphereUv(out, uv, normal) \
+    { \
+        s32 x; \
+        s32 y; \
+        s32 shift; \
+    \
+        gte_ldv0(normal); \
+        gte_rtv0(); \
+        gte_read(x, 9); \
+        shift = s->shift; \
+        uv = (x << shift) + s->u; \
+        gte_read(y, 10); \
+        uv |= (y << (shift + 8)) + s->v; \
+        out = uv; \
+    }
+
+/* the points of a part of a mesh, seen from the camera */
+void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPoint *out) {
+    MeshScratch *s;
+    s32 i;
+    s32 z0;
+    s32 z1;
+    s32 z2;
+
+    MESH_POINTS = points;
+    MESH_NORMALS = normals;
+    MESH_OUT = out;
+    MESH_FIRST = part->unk58;
+    MESH_END = part->unk5C;
+    MESH_U = (u16) D_8009C040 + 0x40;
+    MESH_V = ((u16) D_8009C042 + 0x40) << 8;
+    s = (MeshScratch *) 0x1F800000;
+    pushTranslateFar(&part->pos);
+    rotateMatrix(&part->angle);
+    s->shift = loadShiftedMatrix(D_8009C010);
+    popMatrix();
+    for (i = s->first; s->end >= i + 3; i += 3) {
+        s32 flags;
+        s32 uv;
+
+        gte_ldv3(&s->points[i]);
+        gte_rtpt();
+        gte_stsxy3(&s->out[i], &s->out[i + 1], &s->out[i + 2]);
+        gte_readflag(flags);
+        if (flags & GTE_DEPTH_OVERFLOW) {
+            z0 = z1 = z2 = -1;
+        } else {
+            s32 depth0;
+            s32 depth1;
+            s32 depth2;
+            s32 shift;
+
+            gte_read(depth0, 17);
+            shift = s->shift;
+            z0 = depth0 << shift;
+            gte_read(depth1, 18);
+            z1 = depth1 << shift;
+            gte_read(depth2, 19);
+            z2 = depth2 << shift;
+        }
+        s->out[i].z = z0;
+        s->out[i + 1].z = z1;
+        s->out[i + 2].z = z2;
+        setSphereUv(s->out[i].uv, uv, &s->normals[i]);
+        setSphereUv(s->out[i + 1].uv, uv, &s->normals[i + 1]);
+        setSphereUv(s->out[i + 2].uv, uv, &s->normals[i + 2]);
+    }
+    for (; i < s->end; i++) {
+        s32 flags;
+        s32 uv;
+
+        gte_ldv0(&s->points[i]);
+        gte_rtps();
+        gte_stsxy(&s->out[i]);
+        gte_readflag(flags);
+        if (flags & GTE_DEPTH_OVERFLOW) {
+            z2 = -1;
+        } else {
+            s32 z;
+
+            gte_read(z, 19);
+            z2 = z << s->shift;
+        }
+        s->out[i].z = z2;
+        setSphereUv(s->out[i].uv, uv, &s->normals[i]);
+    }
+}
+
+#define subVec(out, a, b) \
+    out.x = a.x - b.x; \
+    out.y = a.y - b.y; \
+    out.z = a.z - b.z
+
+/* pulls a part toward pos */
+#define pullPart(accel, pos, from, strength) \
+    { \
+        Vec3 force; \
+        s32 factor = strength; \
+    \
+        subVec(force, pos, from); \
+        force.x *= factor; \
+        force.y *= factor; \
+        force.z *= factor; \
+        accel.x += force.x; \
+        accel.y += force.y; \
+        accel.z += force.z; \
+    }
+
+/* turns a part toward angle */
+#define turnPart(accel, angle, from, strength) \
+    { \
+        Vec3 force; \
+        s32 factor = strength; \
+    \
+        subVec(force, angle, from); \
+        force.x = (force.x >> 12) * factor; \
+        force.y = (force.y >> 12) * factor; \
+        force.z = (force.z >> 12) * factor; \
+        accel.x += force.x; \
+        accel.y += force.y; \
+        accel.z += force.z; \
+    }
+
+/* pulls and turns two parts of a model that hang together */
+void func_8004DBF8(Joint *joint, Obj_8004D030 *parts) {
+    JointScratch *s = (JointScratch *) 0x1F800000;
+    Obj_8004D030 *child = &parts[joint->child];
+    Obj_8004D030 *parent = &parts[joint->parent];
+
+    if (joint->type == 1) {
+        func_80078014(&s->matrix, &parent->angle);
+        gte_SetRotMatrix(&s->matrix);
+        rotateFar(&joint->parentOffset, &s->offset);
+        subVec(s->pos, parent->pos, s->offset);
+        pullPart(child->accel, s->pos, child->pos, joint->pull);
+        subVec(s->angle, parent->angle, joint->angle);
+        turnPart(child->spinAccel, s->angle, child->angle, joint->turn);
+    }
+    func_80078014(&s->matrix, &child->angle);
+    gte_SetRotMatrix(&s->matrix);
+    rotateFar(&joint->childOffset, &s->offset);
+    subVec(s->pos, child->pos, s->offset);
+    if (joint->pull == 0x1000) {
+        parent->pos.x = s->pos.x;
+        parent->pos.y = s->pos.y;
+        parent->pos.z = s->pos.z;
+    } else {
+        pullPart(parent->accel, s->pos, parent->pos, joint->pull);
+    }
+    s->angle.x = -joint->angle.x;
+    s->angle.y = -joint->angle.y;
+    s->angle.z = -joint->angle.z;
+    subVec(s->angle, child->angle, s->angle);
+    turnPart(parent->spinAccel, s->angle, parent->angle, joint->turn);
+}
+
+/* cells of the FaceScratch */
+#define FACE_COLOR (((Vec3 *) 0x1F800038)->x)
+
+#define FACE_TPAGE (((Vec3 *) 0x1F80003C)->x)
+
+#define FACE_CLUT (((Vec3 *) 0x1F800040)->x)
+
+#define FACE_TRIANGLES (((Vec3 *) 0x1F800044)->x)
+
+#define FACE_QUADS (((Vec3 *) 0x1F800048)->x)
+
+#define FACE_WIDTH (((Vec3 *) 0x1F80004C)->x)
+
+#define FACE_HEIGHT (((Vec3 *) 0x1F800050)->x)
+
+#define FACE_NEXT (((Vec3 *) 0x1F800054)->x)
+
+#define FACE_CODE (((CVECTOR *) 0x1F80003B)->r)
+
+/* skips a face that is out of the screen, or too large for the GPU, in one direction */
+#define skipOutside3(first, second, third, limit, maxSize) \
+    { \
+        s32 min; \
+        s32 max; \
+        s32 less; \
+        s32 greater; \
+        s32 size; \
+        s32 length; \
+    \
+        min = first; \
+        max = min; \
+        less = second < min; \
+        greater = max < second; \
+        if (less) { \
+            min = second; \
+        } \
+        less = third < min; \
+        if (greater) { \
+            max = second; \
+        } \
+        greater = max < third; \
+        if (less) { \
+            min = third; \
+        } \
+        if (greater) { \
+            max = third; \
+        } \
+        size = limit; \
+        length = max - min; \
+        if (max <= 0 || min >= size || length >= maxSize) { \
+            continue; \
+        } \
+    }
+
+#define skipOutside4(first, second, third, fourth, limit, maxSize) \
+    { \
+        s32 min; \
+        s32 max; \
+        s32 less; \
+        s32 greater; \
+        s32 size; \
+        s32 length; \
+    \
+        min = first; \
+        max = min; \
+        less = second < min; \
+        greater = max < second; \
+        if (less) { \
+            min = second; \
+        } \
+        less = third < min; \
+        if (greater) { \
+            max = second; \
+        } \
+        greater = max < third; \
+        if (less) { \
+            min = third; \
+        } \
+        less = fourth < min; \
+        if (greater) { \
+            max = third; \
+        } \
+        greater = max < fourth; \
+        if (less) { \
+            min = fourth; \
+        } \
+        if (greater) { \
+            max = fourth; \
+        } \
+        size = limit; \
+        length = max - min; \
+        if (max <= 0 || min >= size || length >= maxSize) { \
+            continue; \
+        } \
+    }
+
+#define gte_ldsxy0m(r0) __asm__ volatile("lwc2 $12, 0(%0)" : : "r"(r0))
+
+#define gte_ldsxy1m(r0) __asm__ volatile("lwc2 $13, 0(%0)" : : "r"(r0))
+
+#define gte_ldsxy2m(r0) __asm__ volatile("lwc2 $14, 0(%0)" : : "r"(r0))
+
+/* draws the faces of a model, with a sphere map as texture */
+void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color) {
+    FaceScratch *s;
+    s32 i;
+    POLY_FT3 *triangle;
+    POLY_FT4 *quad;
+
+    triangle = (POLY_FT3 *) D_8009C08C;
+    s = (FaceScratch *) 0x1F800000;
+    s->points = points;
+    FACE_CLUT = D_8009C060;
+    FACE_TPAGE = D_8009C06C;
+    FACE_TRIANGLES = model->triangleCount;
+    FACE_COLOR = color;
+    FACE_QUADS = model->quadCount;
+    FACE_WIDTH = 320;
+    FACE_HEIGHT = 224;
+    FACE_NEXT = model->unk14 - sizeof(MeshFace);
+    FACE_CODE = 0x24;
+    for (i = FACE_TRIANGLES - 1; i >= 0; i--) {
+        s32 a;
+        s32 b;
+        s32 c;
+        u32 d;
+        u32 e;
+        s32 z;
+        s32 sum;
+        MeshFace *face;
+        ScreenXY *p0;
+        ScreenXY *p1;
+        ScreenXY *p2;
+        s32 side;
+        u8 *ot;
+
+        face = s->face;
+        s->face = face + 1;
+        d = face[1].points01;
+        e = face[1].points23 & 0xFFFF;
+        a = s->points[d & 0xFFFF].xy.word;
+        b = s->points[d >> 16].xy.word;
+        c = s->points[e].xy.word;
+        s->xy[0].word = a;
+        s->xy[1].word = b;
+        s->xy[2].word = c;
+        a = s->points[d & 0xFFFF].z;
+        b = s->points[d >> 16].z;
+        c = s->points[e].z;
+        s->z[0] = a;
+        s->z[1] = b;
+        s->z[2] = c;
+        a = s->points[d & 0xFFFF].uv;
+        b = s->points[d >> 16].uv;
+        c = s->points[e].uv;
+        d = s->clut;
+        s->uv[0] = d | (a & 0xFFFF);
+        s->uv[1] = s->tpage | (b & 0xFFFF);
+        s->uv[2] = c;
+        p0 = &s->xy[0];
+        p1 = &s->xy[1];
+        p2 = &s->xy[2];
+        skipOutside3(s->xy[0].pos.vx, s->xy[1].pos.vx, s->xy[2].pos.vx, s->width, 0x400);
+        skipOutside3(s->xy[0].pos.vy, s->xy[1].pos.vy, s->xy[2].pos.vy, s->height, 0x200);
+        gte_ldsxy0m(p0);
+        gte_ldsxy1m(p1);
+        gte_ldsxy2m(p2);
+        sum = s->z[0] + s->z[1] + s->z[2];
+        gte_nclip_b();
+        s->depth = sum * 0x555 >> 12;
+        gte_read(side, 24);
+        if (side < 0) {
+            continue;
+        }
+        a = *(s32 *) &s->color;
+        b = s->xy[0].word;
+        c = s->xy[1].word;
+        d = s->xy[2].word;
+        *(s32 *) &triangle->r0 = a;
+        *(s32 *) &triangle->x0 = b;
+        *(s32 *) &triangle->x1 = c;
+        *(s32 *) &triangle->x2 = d;
+        a = s->uv[0];
+        b = s->uv[1];
+        c = s->uv[2];
+        *(s32 *) &triangle->u0 = a;
+        *(s32 *) &triangle->u1 = b;
+        *(s32 *) &triangle->u2 = c;
+        z = s->depth;
+        toLineDepth(z);
+        ot = D_8009C058 + (z * 4 + 0x90);
+        addPrimFast(ot, triangle, 7);
+        triangle++;
+    }
+    quad = (POLY_FT4 *) triangle;
+    s->color.cd = 0x2C;
+    for (i = s->quadCount - 1; i >= 0; i--) {
+        s32 a;
+        s32 b;
+        s32 c;
+        s32 d;
+        u32 e;
+        u32 f;
+        s32 z;
+        MeshFace *face;
+        ScreenXY *last;
+        s32 side;
+        s32 value;
+        u8 *ot;
+
+        face = s->face;
+        s->face = face + 1;
+        e = face[1].points01;
+        f = face[1].points23;
+        a = s->points[e & 0xFFFF].xy.word;
+        b = s->points[e >> 16].xy.word;
+        c = s->points[f & 0xFFFF].xy.word;
+        d = s->points[f >> 16].xy.word;
+        s->xy[0].word = a;
+        s->xy[1].word = b;
+        s->xy[2].word = c;
+        s->xy[3].word = d;
+        a = s->points[e & 0xFFFF].z;
+        b = s->points[e >> 16].z;
+        c = s->points[f & 0xFFFF].z;
+        d = s->points[f >> 16].z;
+        s->z[0] = a;
+        s->z[1] = b;
+        s->z[2] = c;
+        s->z[3] = d;
+        a = s->points[e & 0xFFFF].uv;
+        b = s->points[e >> 16].uv;
+        c = s->clut;
+        d = s->tpage;
+        s->uv[0] = c | (a & 0xFFFF);
+        s->uv[1] = d | (b & 0xFFFF);
+        c = s->points[f & 0xFFFF].uv;
+        d = s->points[f >> 16].uv;
+        s->uv[2] = c;
+        s->uv[3] = d;
+        skipOutside4(s->xy[0].pos.vx, s->xy[1].pos.vx, s->xy[2].pos.vx, s->xy[3].pos.vx, s->width, 0x400);
+        skipOutside4(s->xy[0].pos.vy, s->xy[1].pos.vy, s->xy[2].pos.vy, s->xy[3].pos.vy, s->height, 0x200);
+        last = &s->xy[3];
+        gte_ldsxy0m(&s->xy[0]);
+        gte_ldsxy1m(&s->xy[1]);
+        gte_ldsxy2m(&s->xy[2]);
+        gte_nclip();
+        s->depth = (s->z[0] + s->z[1] + s->z[2] + s->z[3]) >> 2;
+        gte_read(side, 24);
+        gte_ldsxy0m(last);
+        gte_nclip();
+        a = *(s32 *) &s->color;
+        *(s32 *) &quad->r0 = a;
+        gte_read(value, 24);
+        side &= -value;
+        gte_ldsxy2m(&s->xy[0]);
+        a = s->xy[0].word;
+        b = s->xy[1].word;
+        c = s->xy[2].word;
+        d = s->xy[3].word;
+        *(s32 *) &quad->x0 = a;
+        *(s32 *) &quad->x1 = b;
+        *(s32 *) &quad->x2 = c;
+        *(s32 *) &quad->x3 = d;
+        gte_nclip();
+        gte_read(value, 24);
+        side &= -value;
+        gte_ldsxy1m(&s->xy[2]);
+        gte_nclip();
+        a = s->uv[0];
+        b = s->uv[1];
+        c = s->uv[2];
+        d = s->uv[3];
+        *(s32 *) &quad->u0 = a;
+        *(s32 *) &quad->u1 = b;
+        *(s32 *) &quad->u2 = c;
+        *(s32 *) &quad->u3 = d;
+        gte_read(value, 24);
+        side &= value;
+        if (side < 0) {
+            continue;
+        }
+        z = s->depth;
+        toLineDepth(z);
+        ot = D_8009C058 + (z * 4 + 0x90);
+        addPrimFast(ot, quad, 9);
+        quad++;
+    }
+    D_8009C08C = (u8 *) quad;
+}
 
 void *func_8004EA58(void *arg0, void *target, void *arg2) {
     OrbitConfig *config = arg2;

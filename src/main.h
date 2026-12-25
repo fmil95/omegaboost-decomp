@@ -1041,7 +1041,8 @@ typedef struct {
     /* 0x00 */ u16 vectorCount;
     /* 0x02 */ u16 partCount;
     /* 0x04 */ u16 unk4;
-    /* 0x06 */ u8 pad6[0x4];
+    /* 0x06 */ u16 triangleCount;
+    /* 0x08 */ u16 quadCount;
     /* 0x0A */ u16 meshCount;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
@@ -1583,7 +1584,6 @@ void func_80065094(void *arg0, Vec3 *pos, s32 arg2, s32 arg3);
 void func_80048280(Obj_80048280 *arg0);
 void func_800531D4(void *arg0);
 void func_80042940(CockpitPart *arg0);
-void func_8004DBF8(void *arg0, Obj_8004D030 *arg1);
 void func_8004D0F0(Obj_8004D030 *arg0, void *arg1);
 void func_8004CE7C(Obj_8004CE7C *arg0, void *arg1);
 void func_80064FCC(void *arg0, Vec3 *pos, s32 arg2, s32 arg3);
@@ -1609,8 +1609,6 @@ void func_800410C8(CockpitPart *arg0, Vec3 *angle);
 void func_80045078(CockpitPart *arg0);
 void func_80055BBC();
 void func_80055D74();
-void func_8004D4C8();
-void func_8004E270();
 void func_80039228();
 void func_8003AEF0();
 void func_80039128(s32 arg0);
@@ -2844,5 +2842,70 @@ typedef struct {
 } LaserScratch;
 extern const s32 D_80013B28[4];
 extern const s32 D_80013B38[4];
+/* the position of a point on the screen */
+typedef union {
+    DVECTOR pos;
+    s32 word;
+} ScreenXY;
+
+typedef struct {
+    /* 0x0 */ ScreenXY xy;
+    /* 0x4 */ s32 z; /* -1 when it is behind the camera */
+    /* 0x8 */ s32 uv; /* where its normal points, in a sphere map */
+} MeshPoint; /* size 0xC */
+/* work variables of the points of a mesh, on the scratchpad */
+typedef struct {
+    /* 0x00 */ u8 unk0[0x24];
+    /* 0x24 */ SVECTOR *points;
+    /* 0x28 */ SVECTOR *normals;
+    /* 0x2C */ MeshPoint *out;
+    /* 0x30 */ s32 first;
+    /* 0x34 */ s32 end;
+    /* 0x38 */ s32 shift;
+    /* 0x3C */ s32 u;
+    /* 0x40 */ s32 v;
+} MeshScratch;
+void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPoint *out);
+/* a spring between two parts of a model */
+typedef struct {
+    /* 0x00 */ u16 child;
+    /* 0x02 */ u16 parent;
+    /* 0x04 */ s32 type;
+    /* 0x08 */ Vec3 parentOffset;
+    /* 0x14 */ Vec3 childOffset;
+    /* 0x20 */ Vec3 angle;
+    /* 0x2C */ u8 pad2C[0xC];
+    /* 0x38 */ s32 pull;
+    /* 0x3C */ s32 turn;
+    /* 0x40 */ u8 pad40[0x4];
+} Joint; /* size 0x44 */
+typedef struct {
+    /* 0x00 */ ShortMatrix matrix;
+    /* 0x20 */ Vec3 offset;
+    /* 0x2C */ Vec3 pos;
+    /* 0x38 */ Vec3 angle;
+} JointScratch;
+void func_8004DBF8(Joint *joint, Obj_8004D030 *parts);
+typedef struct {
+    u32 points01;
+    u32 points23;
+} MeshFace;
+/* work variables of the faces of a model, on the scratchpad */
+typedef struct {
+    /* 0x00 */ MeshPoint *points;
+    /* 0x04 */ ScreenXY xy[4];
+    /* 0x14 */ s32 z[4];
+    /* 0x24 */ s32 uv[4];
+    /* 0x34 */ s32 depth;
+    /* 0x38 */ CVECTOR color;
+    /* 0x3C */ s32 tpage;
+    /* 0x40 */ s32 clut;
+    /* 0x44 */ s32 triangleCount;
+    /* 0x48 */ s32 quadCount;
+    /* 0x4C */ s32 width;
+    /* 0x50 */ s32 height;
+    /* 0x54 */ MeshFace *face;
+} FaceScratch;
+void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color);
 
 #endif /* MAIN_H */
