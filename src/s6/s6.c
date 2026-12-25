@@ -3370,11 +3370,6 @@ s32 func_8012D940(void *arg0, Vec3 *pos, Vec3 *angle) {
     return (s32) obj;
 }
 
-typedef struct {
-    u8 pad0[0x39C];
-    s16 *sines;
-} SineScratch;
-
 static __inline__ void setBossGauge(Obj24_2 *g, s32 v) {
     if (g != NULL) {
         if (g->unk0 < v) {

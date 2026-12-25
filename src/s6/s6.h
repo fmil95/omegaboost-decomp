@@ -1146,6 +1146,12 @@ typedef struct {
     /* 0x3C */ s32 depth;
     /* 0x40 */ s32 nextDepth;
 } TrailScratch;
+
+/* scratchpad: the sine table */
+typedef struct {
+    u8 pad0[0x39C];
+    s16 *sines;
+} SineScratch;
 #define TRAIL_PLAIN_COLOR (*(s32 *) 0x1F800004)
 #define TRAIL_MODE (*(s32 *) 0x1F80002C)
 #define TRAIL_IS_PLAIN (*(s32 *) 0x1F800038)
