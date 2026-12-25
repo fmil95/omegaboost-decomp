@@ -2935,5 +2935,12 @@ typedef struct {
     /* 0x0C */ s32 unkC;
     /* 0x10 */ ModelFile model;
 } ModelGroup;
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 tpage;
+    /* 0x08 */ s32 color;
+    /* 0x0C */ s32 pos;
+    /* 0x10 */ s32 uv;
+} MarkerPacket; /* size 0x14 */
 
 #endif /* MAIN_H */

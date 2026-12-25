@@ -13477,7 +13477,48 @@ void func_80065954(LockPoint *out, SVec4 *in, s32 count, Matrix *matrix) {
     gte_stmac3(&out[i - 1].depth);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80065B0C);
+static __inline__ void setMarker(MarkerPacket *marker, s32 tpage, s32 color, s32 pos, s32 uv) {
+    marker->tpage = tpage;
+    marker->color = color;
+    marker->pos = pos;
+    marker->uv = uv;
+}
+
+/* finds where a target is on the screen and marks it there, in another color while the lock is complete */
+void func_80065B0C(Vec3 *target, ScreenXY *out) {
+    s32 *xy = (s32 *) 0x1F800014;
+    ScreenWork *work = (ScreenWork *) 0x1F800000;
+    MarkerPacket *marker;
+    u8 *ot;
+    s32 pos;
+
+    if (func_800799AC(target, (s32 *) 0x1F800014) == 0) {
+        out->word = *xy;
+        return;
+    }
+    pos = *xy;
+    if ((u32) (pos >> 16) > 0xE0 || (s16) pos < 0 || (s16) pos > 0x140) {
+        out->word = work->xy;
+        return;
+    }
+    if (D_800A7EE0.unk1C != NULL) {
+        if (D_800A7EE0.unk1C->unk10 == D_800A7EE0.unk1C->unk14) {
+            *(s32 *) 0x1F80001C = 0x7CFFFF80;
+        } else {
+            *(s32 *) 0x1F80001C = 0x7C808000;
+        }
+    } else {
+        *(s32 *) 0x1F80001C = 0x7CC0C000;
+    }
+    work->corner.x = ((TextPos *) &work->xy)->x - 8;
+    work->corner.y = ((TextPos *) &work->xy)->y - 8;
+    marker = (MarkerPacket *) D_8009C08C;
+    setMarker(marker, 0xE100023B, work->color, *(s32 *) &work->corner, 0x3DB5F070);
+    out->word = work->xy;
+    ot = D_8009C058;
+    addPrimFast(ot + 0x78, marker, 4);
+    D_8009C08C = (u8 *) (marker + 1);
+}
 
 void func_80065C68(Obj_80065C68 *arg0) {
     if (arg0 != NULL) {

@@ -141,7 +141,7 @@ static __inline__ void playSoundCycle(void *pos, s32 arg1, s32 base) {
 }
 /* render state: a stack of what the model code uses to build primitives */
 extern s32 D_8009C084;
-s32 func_80065B0C();
+void func_80065B0C();
 typedef struct {
     s32 unk0;
     s32 unk4[8];
