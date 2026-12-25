@@ -8,6 +8,7 @@
  */
 #include <sys/types.h>
 #include <strings.h>
+#include <stdarg.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include <libetc.h>

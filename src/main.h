@@ -7,6 +7,9 @@
 #include "main_syms.h"
 #include "stars.h"
 
+/* the four bytes or two halves at x as one word */
+#define WORD(x) (*(s32 *) &(x))
+
 /* types */
 
 /* the table of the best scores */
@@ -1447,7 +1450,6 @@ s32 func_8007BDB4(char *name);
 s32 func_8007BE00(char *name);
 void func_800279F8(void *arg0);
 void func_80027BF4(s32 arg0);
-void func_8003802C(void *arg0);
 void func_800381D8(void *arg0, s32 arg1);
 void func_80045D30(void);
 void func_8007A254(void);
@@ -1467,7 +1469,7 @@ void func_8005751C(Obj_800574C0 *arg0);
 void func_800574C0(Obj_800574C0 *arg0);
 u_long *func_80076780(u_long *arg0);
 void func_80076894(s32 *arg0);
-s32 func_8003A2CC(ListNode *node, Vec3 *out);
+void func_8003A2CC(ListNode *node, Vec3 *out);
 void func_8003B964(Vec3 *out);
 void func_80054928(Obj_80054928 *arg0);
 void func_8005E5F0(Obj_8005E5F0 *arg0);
@@ -1546,7 +1548,7 @@ void func_8008ABBC(s16 arg0, s16 arg1);
 void func_8008BBF4(s16 arg0);
 void func_8008A778(s16 arg0);
 void func_80027F94(void);
-void func_80053ABC(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size);
 void func_8005D7F4(SparkGroup *arg0);
 void func_80038F68(void);
 void func_80071EC0();
@@ -1605,8 +1607,7 @@ void func_800412B8(CockpitPart *arg0);
 void func_800410C8(CockpitPart *arg0, Vec3 *angle);
 void func_80045078(CockpitPart *arg0);
 void func_80055BBC();
-void func_80055D74();
-void func_8003AEF0();
+void func_8003AEF0(GameState *arg0);
 void func_80039128(s32 arg0);
 void func_80055434(void *arg0, Vec3 *pos, Vec3 *target);
 void func_80043CA4(void);
@@ -1631,7 +1632,7 @@ void func_80079E34(Vec3 *out, Vec3 *in, Matrix *mtx);
 s32 func_80039008(Vec3 *pos);
 void func_80042284(Obj_80042284 *arg0);
 void func_80057AF8(ScreenFade *arg0);
-void func_800743D0();
+void func_800743D0(Burst *burst);
 void func_80073DEC(Burst *burst);
 void func_80076F88(void);
 void func_80064A84(FlyingTarget *arg0);
@@ -1666,8 +1667,8 @@ typedef struct {
 } Obj_8003443C; /* size 0x50 */
 
 s32 func_80057538(u16 *uv, u8 c);
-void func_8003459C();
-void func_80034970();
+void func_8003459C(Obj_8003443C *arg0);
+void func_80034970(Obj_8003443C *arg0);
 
 /* a cloud of points that are thrown back to the middle when they come too close to it */
 typedef struct {
@@ -1717,7 +1718,6 @@ typedef struct {
     /* 0x000 */ Vec3 pos;
     /* 0x00C */ Star points[64];
 } DustCloud; /* size 0x40C */
-void func_800555C0();
 void func_80063EF4(DustCloud *cloud);
 
 /* the camera that follows the player, on a spring */
@@ -1791,8 +1791,8 @@ typedef struct {
     /* 0x04 */ s32 unk4;
     /* 0x08 */ PartPose *poses;
 } PosedObj;
-void func_800674D0();
-void func_8006D0BC();
+void func_800674D0(void *arg0, u16 width, u16 height);
+void func_8006D0BC(void *arg0, s32 arg1);
 void func_8003721C();
 void func_80066538(void *arg0);
 void func_800668F4(void *arg0);
@@ -1935,7 +1935,7 @@ typedef struct {
     /* 0x20 */ Shard *shards;
     /* 0x24 */ s32 time;
 } ShardCloud;
-void func_8005F2DC();
+void func_8005F2DC(ShardCloud *arg0);
 void func_8005F60C(ShardCloud *cloud);
 void func_8005FAF8(ShardCloud *cloud);
 
@@ -3337,5 +3337,507 @@ extern const char D_800123B4[];
 extern const char D_800123C4[];
 extern const char D_800123D0[];
 void func_8002F814(void);
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u32 mode;
+    /* 0x08 */ s32 color0;
+    /* 0x0C */ s32 xy0;
+    /* 0x10 */ s32 color1;
+    /* 0x14 */ s32 xy1;
+    /* 0x18 */ s32 color2;
+    /* 0x1C */ s32 xy2;
+    /* 0x20 */ s32 color3;
+    /* 0x24 */ s32 xy3;
+} FadeBand; /* size 0x28 */
+typedef struct {
+    /* 0x0 */ CameraStep *path;
+    /* 0x4 */ s16 count;
+    /* 0x6 */ s16 unk6;
+    /* 0x8 */ s16 inReplay;
+    /* 0xA */ s16 attached;
+} CameraPath;
+void func_80025F90(PathCamera *arg0);
+void func_80025BC8(void *arg0, Vec3 *origin, Vec3 *angle, CameraPath *path);
+/* the corners of the two boxes and the colours they are drawn with: in the scratchpad */
+typedef struct {
+    /* 0x00 */ TextPos points[8];
+    /* 0x20 */ s32 color;
+    /* 0x24 */ s32 edgeColor;
+    /* 0x28 */ s32 tpage;
+} BoxWork;
+typedef struct {
+    u_long tag;
+    u_long tpage;
+    u_char r0, g0, b0, code;
+    short x0, y0;
+    u_char r1, g1, b1, pad1;
+    short x1, y1;
+    u_char r2, g2, b2, pad2;
+    short x2, y2;
+    u_char r3, g3, b3, pad3;
+    short x3, y3;
+} BoxQuad; /* size 0x28 */
+extern const u8 D_80012738[4][4];
+void func_80035B28(u8 *name);
+typedef struct {
+    /* 0x0 */ TextPos *pos;
+    /* 0x4 */ s32 size;
+    /* 0x8 */ s32 angle;
+} LockFlash;
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 tpage;
+    /* 0x08 */ s32 color0;
+    /* 0x0C */ s32 xy0;
+    /* 0x10 */ s32 color1;
+    /* 0x14 */ s32 xy1;
+    /* 0x18 */ s32 color2;
+    /* 0x1C */ s32 xy2;
+    /* 0x20 */ s32 color3;
+    /* 0x24 */ s32 xy3;
+    /* 0x28 */ s32 color4;
+    /* 0x2C */ s32 xy4;
+    /* 0x30 */ s32 end;
+} FlashPacket; /* size 0x34 */
+void func_8003802C(LockFlash *arg0);
+typedef struct {
+    /* 0x00 */ Vec3 rel;
+    /* 0x0C */ Vec3 push;
+    /* 0x18 */ s32 radius;
+    /* 0x1C */ Vec3 angle;
+    /* 0x28 */ SVECTOR dir;
+} PullWork; /* in the scratchpad */
+extern const u8 D_80015208[];
+void func_80050A54(void *arg0, void *arg1, CloudConfig *config);
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color0;
+    /* 0x08 */ DVECTOR xy0;
+    /* 0x0C */ s32 color1;
+    /* 0x10 */ DVECTOR xy1;
+    /* 0x14 */ s32 color2;
+    /* 0x18 */ DVECTOR xy2;
+    /* 0x1C */ s32 color3;
+    /* 0x20 */ DVECTOR xy3;
+} GlowQuad; /* size 0x24 */
+/* the scratchpad while a glowing ball is drawn */
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ MATRIX matrix;
+    /* 0x2C */ SVECTOR corners[4];
+    /* 0x4C */ DVECTOR xy[4];
+    /* 0x5C */ s32 color;
+    /* 0x60 */ s32 edgeColor;
+    /* 0x64 */ s32 size;
+    /* 0x68 */ s32 shift;
+    /* 0x6C */ s32 depth;
+} BallScratch;
+typedef struct {
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 speed;
+    /* 0x18 */ Vec3 pos;
+} U7Kick;
+typedef struct {
+    /* 0x0 */ SVec4 *angles;
+    /* 0x4 */ U7Kick *kick;
+    /* 0x8 */ SVec4 step;
+} U7Drift; /* size 0x10 */
+void func_800555C0(U7Drift *obj);
+typedef struct {
+    /* 0x00 */ Vec3 x; /* a spring */
+    /* 0x0C */ Vec3 y;
+    /* 0x18 */ s32 targetX;
+    /* 0x1C */ s32 targetY;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 mode;
+    /* 0x28 */ s32 state;
+    /* 0x2C */ s32 timer;
+    /* 0x30 */ s32 angle;
+} TitleLetter; /* size 0x34 */
+typedef struct {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ TitleLetter letters[10];
+    /* 0x20C */ Vec3 unk20C;
+    /* 0x218 */ s32 unk218;
+    /* 0x21C */ s32 angle;
+    /* 0x220 */ IntroCamera camera;
+} TitleScreen;
+void func_80036350(TitleScreen *arg0);
+TitleScreen *func_80036054(void *arg0, s32 arg1);
+typedef union {
+    /* 0x00 */ SVECTOR points[5];
+    /* 0x00 */ s32 words[10];
+} ArrowShape; /* size 0x28 */
+/* the scratchpad while the arrow of the radar is drawn */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x24];
+    /* 0x24 */ ArrowShape shape;
+    /* 0x4C */ s32 winding;
+    /* 0x50 */ s32 tipColor;
+    /* 0x54 */ s32 sideColor;
+    /* 0x58 */ s32 baseColor;
+    /* 0x5C */ s32 lightColor;
+    /* 0x60 */ s32 light;
+} ArrowScratch;
+/* the scratchpad while the brackets around the radar are drawn */
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ s32 shadeColor;
+    /* 0x08 */ DVECTOR xy[4];
+    /* 0x18 */ u16 x;
+    /* 0x1A */ u16 y;
+    /* 0x1C */ s32 offset;
+} BracketScratch;
+typedef struct {
+    /* 0x00 */ DVECTOR xy[4];
+} BracketShape; /* size 0x10 */
+/* a triangle, a quad with words as members */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color0;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 color1;
+    /* 0x10 */ s32 xy1;
+    /* 0x14 */ s32 color2;
+    /* 0x18 */ s32 xy2;
+} ArrowG3; /* size 0x1C */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy[4];
+} BracketF4; /* size 0x18 */
+extern const BracketShape D_800131A8[2][3];
+extern const BracketShape D_80013208[2][3];
+extern const ArrowShape D_80013268;
+extern const u8 D_80013290[4][4];
+extern s16 D_800A7948;
+void func_80055D74(FollowCamera *arg0);
+/* the scratchpad while a disc of light is drawn */
+typedef struct {
+    /* 0x00 */ DVECTOR points[4]; /* two on the rim, the centre and one more on the rim */
+    /* 0x10 */ s32 depth;
+    /* 0x14 */ u32 angle;
+    /* 0x18 */ s32 sine;
+    /* 0x1C */ s32 cosine;
+    /* 0x20 */ u32 color;
+    /* 0x24 */ u32 rimColor;
+    /* 0x28 */ s32 radius;
+    /* 0x2C */ s16 width;
+    /* 0x2E */ s16 height;
+} DiscScratch;
+typedef struct {
+    /* 0x0 */ u_long tag;
+    /* 0x4 */ u32 mode;
+} ModeCommand;
+typedef union {
+    NumberFormat format;
+    s32 word;
+} FormatWord;
+extern const char D_80013340[];
+/* the sounds of a stage: the header of the bank, its samples, and the songs */
+typedef struct {
+    /* 0x0 */ char *header;
+    /* 0x4 */ char *body;
+    /* 0x8 */ char *songs;
+} SoundFiles;
+extern SoundFiles *D_800984E0[];
+extern u8 D_8010A1B8[0x1000];
+extern u8 D_8010B1B8[];
+extern s32 D_8009C098;
+s16 func_8008AE1C(s16 bank, s16 volume);
+typedef struct {
+    /* 0x00 */ s32 *style;
+    /* 0x04 */ s32 count;
+    /* 0x08 */ Vec3 *points;
+    /* 0x0C */ s32 index;
+    /* 0x10 */ u16 shift;
+    /* 0x12 */ s16 age;
+} ButterflyTrail;
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion turn;
+    /* 0x48 */ ButterflyTrail trail;
+} TestTarget; /* size 0x5C */
+extern s32 D_8009BFD4[];
+/* a part of a model: its points, and the numbers of its faces of each kind */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ SVECTOR *points;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ SVECTOR *normals;
+    /* 0x10 */ s32 flatCounts; /* triangles and quads, 16 bits each */
+    /* 0x14 */ s32 flatUvCounts;
+    /* 0x18 */ s32 reflectCounts; /* faces with a reflection */
+    /* 0x1C */ s32 reflectUvCounts;
+    /* 0x20 */ s32 unk20[2];
+    /* 0x28 */ s32 shadedCounts;
+    /* 0x2C */ s32 shadedUvCounts;
+    /* 0x30 */ void *faces;
+} MeshPart;
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ u32 corners;
+} MeshF3; /* size 0x8 */
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ u32 corners;
+    /* 0x08 */ u8 unk8[3];
+    /* 0x0B */ u8 flags;
+} MeshF4; /* size 0xC */
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ u32 corners;
+    /* 0x08 */ s32 uv[3];
+} MeshFT3; /* size 0x14 */
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ u32 corners;
+    /* 0x08 */ s32 uv[4];
+} MeshFT4; /* size 0x18 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 xy1;
+    /* 0x10 */ s32 xy2;
+} MeshF3Packet; /* size 0x14 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 xy1;
+    /* 0x10 */ s32 xy2;
+    /* 0x14 */ s32 xy3;
+} MeshF4Packet; /* size 0x18 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 uv0;
+    /* 0x10 */ s32 xy1;
+    /* 0x14 */ s32 uv1;
+    /* 0x18 */ s32 xy2;
+    /* 0x1C */ s32 uv2;
+} MeshFT3Packet; /* size 0x20 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 uv0;
+    /* 0x10 */ s32 xy1;
+    /* 0x14 */ s32 uv1;
+    /* 0x18 */ s32 xy2;
+    /* 0x1C */ s32 uv2;
+    /* 0x20 */ s32 xy3;
+    /* 0x24 */ s32 uv3;
+} MeshFT4Packet; /* size 0x28 */
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ u32 corners;
+    /* 0x08 */ u32 normals;
+} MeshRF3; /* size 0xC */
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ u32 corners;
+    /* 0x08 */ u32 normals;
+    /* 0x0C */ u8 unkC[3];
+    /* 0x0F */ u8 flags;
+} MeshRF4; /* size 0x10 */
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ u32 corners;
+    /* 0x08 */ u32 normals;
+    /* 0x0C */ s32 uv[3];
+} MeshRFT3; /* size 0x18 */
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ u32 corners;
+    /* 0x08 */ u32 normals;
+    /* 0x0C */ s32 uv[4];
+} MeshRFT4; /* size 0x1C */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 xy1;
+    /* 0x10 */ s32 xy2;
+    /* 0x14 */ u32 mirrorTag;
+    /* 0x18 */ s32 mirrorColor;
+    /* 0x1C */ s32 mirrorXy0;
+    /* 0x20 */ s32 mirrorUv0;
+    /* 0x24 */ s32 mirrorXy1;
+    /* 0x28 */ s32 mirrorUv1;
+    /* 0x2C */ s32 mirrorXy2;
+    /* 0x30 */ s32 mirrorUv2;
+} MeshRF3Packet; /* size 0x34 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 xy1;
+    /* 0x10 */ s32 xy2;
+    /* 0x14 */ s32 xy3;
+    /* 0x18 */ u32 mirrorTag;
+    /* 0x1C */ s32 mirrorColor;
+    /* 0x20 */ s32 mirrorXy0;
+    /* 0x24 */ s32 mirrorUv0;
+    /* 0x28 */ s32 mirrorXy1;
+    /* 0x2C */ s32 mirrorUv1;
+    /* 0x30 */ s32 mirrorXy2;
+    /* 0x34 */ s32 mirrorUv2;
+    /* 0x38 */ s32 mirrorXy3;
+    /* 0x3C */ s32 mirrorUv3;
+} MeshRF4Packet; /* size 0x40 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 uv0;
+    /* 0x10 */ s32 xy1;
+    /* 0x14 */ s32 uv1;
+    /* 0x18 */ s32 xy2;
+    /* 0x1C */ s32 uv2;
+    /* 0x20 */ u32 mirrorTag;
+    /* 0x24 */ s32 mirrorColor;
+    /* 0x28 */ s32 mirrorXy0;
+    /* 0x2C */ s32 mirrorUv0;
+    /* 0x30 */ s32 mirrorXy1;
+    /* 0x34 */ s32 mirrorUv1;
+    /* 0x38 */ s32 mirrorXy2;
+    /* 0x3C */ s32 mirrorUv2;
+} MeshRFT3Packet; /* size 0x40 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 uv0;
+    /* 0x10 */ s32 xy1;
+    /* 0x14 */ s32 uv1;
+    /* 0x18 */ s32 xy2;
+    /* 0x1C */ s32 uv2;
+    /* 0x20 */ s32 xy3;
+    /* 0x24 */ s32 uv3;
+    /* 0x28 */ u32 mirrorTag;
+    /* 0x2C */ s32 mirrorColor;
+    /* 0x30 */ s32 mirrorXy0;
+    /* 0x34 */ s32 mirrorUv0;
+    /* 0x38 */ s32 mirrorXy1;
+    /* 0x3C */ s32 mirrorUv1;
+    /* 0x40 */ s32 mirrorXy2;
+    /* 0x44 */ s32 mirrorUv2;
+    /* 0x48 */ s32 mirrorXy3;
+    /* 0x4C */ s32 mirrorUv3;
+} MeshRFT4Packet; /* size 0x50 */
+/* the scratchpad while the faces of a part are drawn */
+typedef struct {
+    /* 0x00 */ SVECTOR *points;
+    /* 0x04 */ SVECTOR *normals;
+    /* 0x08 */ s32 counts;
+    /* 0x0C */ s32 uvCounts;
+    /* 0x10 */ u16 shift;
+    /* 0x12 */ u16 fogShift;
+    /* 0x14 */ s32 triangleColor; /* of the reflection */
+    /* 0x18 */ s32 quadColor;
+    /* 0x1C */ s32 clut;
+    /* 0x20 */ s32 tpage;
+    /* 0x24 */ u16 u;
+    /* 0x26 */ u16 v;
+    /* 0x28 */ u16 width;
+    /* 0x2A */ u16 height;
+    /* 0x2C */ void *face;
+    /* 0x30 */ s32 count;
+    /* 0x34 */ void *prim;
+    /* 0x38 */ DVECTOR xy[4];
+    /* 0x48 */ SVECTOR fourth;
+    /* 0x50 */ u8 pad50[0xC];
+    /* 0x5C */ s32 color;
+    /* 0x60 */ u8 pad60[8];
+    /* 0x68 */ s32 depth;
+} MirrorScratch;
+extern Matrix D_800A7D30;
+typedef struct {
+    /* 0x00 */ s32 color[3];
+    /* 0x0C */ u32 corners;
+} MeshG3; /* size 0x10 */
+typedef struct {
+    /* 0x00 */ s32 color[4];
+    /* 0x10 */ u32 corners;
+} MeshG4; /* size 0x14 */
+typedef struct {
+    /* 0x00 */ s32 color[3];
+    /* 0x0C */ u32 corners;
+    /* 0x10 */ s32 uv[3];
+} MeshGT3; /* size 0x1C */
+typedef struct {
+    /* 0x00 */ s32 color[4];
+    /* 0x10 */ u32 corners;
+    /* 0x14 */ s32 uv[4];
+} MeshGT4; /* size 0x24 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color0;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 color1;
+    /* 0x10 */ s32 xy1;
+    /* 0x14 */ s32 color2;
+    /* 0x18 */ s32 xy2;
+} MeshG3Packet; /* size 0x1C */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color0;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 color1;
+    /* 0x10 */ s32 xy1;
+    /* 0x14 */ s32 color2;
+    /* 0x18 */ s32 xy2;
+    /* 0x1C */ s32 color3;
+    /* 0x20 */ s32 xy3;
+} MeshG4Packet; /* size 0x24 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color0;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 uv0;
+    /* 0x10 */ s32 color1;
+    /* 0x14 */ s32 xy1;
+    /* 0x18 */ s32 uv1;
+    /* 0x1C */ s32 color2;
+    /* 0x20 */ s32 xy2;
+    /* 0x24 */ s32 uv2;
+} MeshGT3Packet; /* size 0x28 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color0;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 uv0;
+    /* 0x10 */ s32 color1;
+    /* 0x14 */ s32 xy1;
+    /* 0x18 */ s32 uv1;
+    /* 0x1C */ s32 color2;
+    /* 0x20 */ s32 xy2;
+    /* 0x24 */ s32 uv2;
+    /* 0x28 */ s32 color3;
+    /* 0x2C */ s32 xy3;
+    /* 0x30 */ s32 uv3;
+} MeshGT4Packet; /* size 0x34 */
+/* the scratchpad while the faces of a part are drawn */
+typedef struct {
+    /* 0x00 */ SVECTOR *points;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 counts;
+    /* 0x0C */ s32 uvCounts;
+    /* 0x10 */ u16 shift;
+    /* 0x12 */ u16 fogShift;
+    /* 0x14 */ u8 pad14[0x14];
+    /* 0x28 */ u16 width;
+    /* 0x2A */ u16 height;
+    /* 0x2C */ u8 pad2C[0xC];
+    /* 0x38 */ DVECTOR xy[4];
+    /* 0x48 */ SVECTOR fourth;
+    /* 0x50 */ u8 pad50[0xC];
+    /* 0x5C */ s32 color;
+    /* 0x60 */ u8 pad60[8];
+    /* 0x68 */ s32 depth;
+} PartScratch;
 
 #endif /* MAIN_H */

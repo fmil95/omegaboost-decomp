@@ -16,8 +16,10 @@
 #define gte_avsz4_b() GTE_CMD_B(0x4B68002E)
 #define gte_dpcs() GTE_CMD(0x4A780010) /* depth cue colour */
 #define gte_dpcs_b() GTE_CMD_B(0x4A780010)
+#define gte_dpct() GTE_CMD(0x4AF8002A) /* depth cue the three colours of the fifo */
 #define gte_gpf12() GTE_CMD(0x4B98003D) /* IR0 * IR vector */
 #define gte_gpf12_b() GTE_CMD_B(0x4B98003D)
+#define gte_llv0() GTE_CMD(0x4A4A6012) /* light matrix * V0 */
 #define gte_nclip() GTE_CMD(0x4B400006) /* which side of a triangle is seen */
 #define gte_nclip_b() GTE_CMD_B(0x4B400006)
 #define gte_rtps() GTE_CMD(0x4A180001) /* perspective transform V0 */
@@ -40,6 +42,12 @@
     __asm__ volatile( \
         "lw $12, 0(%0);lw $13, 4(%0);ctc2 $12, $0;ctc2 $13, $1;lw $12, 8(%0);" \
         "lw $13, 12(%0);lw $14, 16(%0);ctc2 $12, $2;ctc2 $13, $3;ctc2 $14, $4" \
+        : : "r"(r0) : "$12", "$13", "$14")
+
+#define gte_SetLightMatrix(r0) \
+    __asm__ volatile( \
+        "lw $12, 0(%0);lw $13, 4(%0);ctc2 $12, $8;ctc2 $13, $9;lw $12, 8(%0);" \
+        "lw $13, 12(%0);lw $14, 16(%0);ctc2 $12, $10;ctc2 $13, $11;ctc2 $14, $12" \
         : : "r"(r0) : "$12", "$13", "$14")
 
 #define gte_SetTransMatrix(r0) \
@@ -77,6 +85,17 @@
     __asm__ volatile( \
         "lwc2 $6, 0(%0)" \
         : : "r"(r0))
+
+/* loads the colours of the fifo */
+#define gte_ldrgb20(r0) __asm__ volatile("lwc2 $20, 0(%0)" : : "r"(r0))
+#define gte_ldrgb21(r0) __asm__ volatile("lwc2 $21, 0(%0)" : : "r"(r0))
+#define gte_ldrgb22(r0) __asm__ volatile("lwc2 $22, 0(%0)" : : "r"(r0))
+#define gte_ldrgb3(r0, r1, r2) \
+    { \
+        gte_ldrgb20(r0); \
+        gte_ldrgb21(r1); \
+        gte_ldrgb22(r2); \
+    }
 
 #define gte_ldrgbc(r0) \
     __asm__ volatile( \
@@ -152,6 +171,14 @@
     __asm__ volatile( \
         "swc2 $22, 0(%0)" \
         : : "r"(r0) : "memory")
+
+/* stores the last three colours */
+#define gte_strgb3(r0, r1, r2) \
+    { \
+        __asm__ volatile("swc2 $20, 0(%0)" : : "r"(r0) : "memory"); \
+        __asm__ volatile("swc2 $21, 0(%0)" : : "r"(r1) : "memory"); \
+        __asm__ volatile("swc2 $22, 0(%0)" : : "r"(r2) : "memory"); \
+    }
 
 #define gte_stsv(r0) \
     __asm__ volatile( \

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "main.h"
 
+u8 D_8009BFD8;
 s32 D_8009BD0C;
 s32 D_8009BDF0;
 s32 D_8009BDEC;
@@ -564,7 +565,93 @@ s32 func_80025B9C(u32 arg0) {
     return ret;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and three instructions are missing */
+static __inline__ void setView(Vec3 *pos, Matrix *matrix) {
+    D_800A7D18.unk0 = pos->x;
+    D_800A7D18.unk4 = pos->y;
+    D_800A7D18.unk8 = pos->z;
+    *(Matrix *) &D_800A7D18.unk3C = *matrix;
+    D_800A7D18.unk38 = 1;
+}
+
+void func_80025BC8(void *arg0, Vec3 *origin, Vec3 *angle, CameraPath *path) {
+    PathCamera *camera;
+    Vec3 turn;
+    Vec3 dir;
+
+    if (((Controls *) D_8009C064)->unk128 == 5) {
+        return;
+    }
+    camera = func_8007A198(arg0, sizeof(PathCamera), func_80025F90, func_80026184, func_8002621C);
+    camera->path = path->path;
+    camera->frame = 0;
+    camera->count = path->count;
+    camera->unkC = path->unk6;
+    camera->inReplay = path->inReplay;
+    camera->attached = path->attached;
+    camera->origin = origin;
+    camera->originAngle = angle;
+    camera->offset.x = origin->x;
+    camera->offset.y = origin->y;
+    camera->offset.z = origin->z;
+    camera->angle.x = angle->x;
+    camera->angle.y = angle->y;
+    camera->angle.z = angle->z;
+    if (camera->attached != 0) {
+        Vec3 *from;
+
+        func_80079DA8(&camera->pos, &camera->path[camera->frame], camera->originAngle);
+        from = camera->origin;
+        camera->pos.x += from->x;
+        camera->pos.y += from->y;
+        camera->pos.z += from->z;
+        camera->pos.z += D_8009C030->unk4C;
+    } else {
+        func_80079DA8(&camera->pos, &camera->path[camera->frame], &camera->angle);
+        camera->pos.x += camera->offset.x;
+        camera->pos.y += camera->offset.y;
+        camera->pos.z += camera->offset.z;
+        camera->pos.z += D_8009C030->unk4C;
+    }
+    func_80078014(&camera->matrix, camera->attached != 0 ? camera->originAngle : &camera->angle);
+    dir.x = camera->path[camera->frame].target.x - camera->path[camera->frame].pos.x;
+    dir.y = camera->path[camera->frame].target.y - camera->path[camera->frame].pos.y;
+    dir.z = camera->path[camera->frame].target.z - camera->path[camera->frame].pos.z;
+    func_80078CBC(&turn, &dir);
+    turn.z = -(camera->path[camera->frame].pos.w << 16);
+    func_80078014(WORK_ROTATION, &turn);
+    func_80077CE0(&camera->matrix, WORK_ROTATION);
+    if (D_800A7E90.unk4 == 0 || camera->inReplay != 0) {
+        D_800A7D18.unk0 = camera->pos.x;
+        D_800A7D18.unk4 = camera->pos.y;
+        D_800A7D18.unk8 = camera->pos.z;
+        D_800A7D18.unk3C = ((Vec4 *) &camera->matrix)[0];
+        D_800A7D18.unk38 = 1;
+        D_800A7D18.unk4C = ((Vec4 *) &camera->matrix)[1];
+    }
+    if (camera->unkC != 0) {
+        func_800341C0((Controls *) D_8009C064, path->count);
+    }
+    if (D_800A7E90.unk4 == 0) {
+        if (D_8009C034 != NULL) {
+            D_8009C034->unk68 = 1;
+        }
+        D_800A7E90.unkC[0] = 0;
+        D_800A7E90.unk8 = 0;
+        D_800A7E90.unkC[1] = 0;
+    } else if (camera->inReplay != 0) {
+        s32 last;
+
+        D_800A7DC0.unk0 = 1;
+        last = D_8009C084;
+        D_8009C084 = 0x100;
+        camera->distance = last;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80025BC8);
+#endif
 
 void func_80025F90(PathCamera *arg0) {
     Vec3 angle;
@@ -1168,7 +1255,37 @@ void func_80027C44(s32* arg0) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the primitive's words are loaded in another order */
+static __inline__ void setFadeColor(FadeBand *band) {
+    band->color0 = band->color1 = 0x3A800000;
+    band->color2 = band->color3 = 0x3A000000;
+    band->mode = 0xE1000220;
+}
+
+static __inline__ void setFadeArea(FadeBand *band, s32 y, s32 height) {
+    band->xy0 = y << 16;
+    band->xy1 = (y << 16) | 0x140;
+    band->xy2 = (y + height) << 16;
+    band->xy3 = ((y + height) << 16) | 0x140;
+}
+
+void func_80027C64(s32 *arg0) {
+    FadeBand *band = (FadeBand *) D_8009C08C;
+
+    setFadeColor(band);
+    setFadeArea(band, *arg0, 0x20);
+    addPrimFast(D_8009C058 + 0x74, band, 9);
+    band++;
+    setFadeColor(band);
+    setFadeArea(band, *arg0, -0x10);
+    addPrimFast(D_8009C058 + 0x74, band, 9);
+    band++;
+    D_8009C08C = (u8 *) band;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80027C64);
+#endif
 
 static __inline__ void addLine(void *group, s32 y) {
     SweepLine *line = func_8007A198(group, 4, func_80027F0C, func_80027C64, 0);
@@ -4964,9 +5081,173 @@ void func_8003443C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003459C);
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: only registers differ */
+/* where the frame of the menu goes to */
+static __inline__ s32 getFrameX(void) {
+    if (isPadHeld(0x8000)) {
+        return 0;
+    }
+    if (isPadHeld(0x2000)) {
+        return 0x140000;
+    }
+    return 0xA0000;
+}
 
+static __inline__ s32 getFrameY(void) {
+    if (isPadHeld(0x1000)) {
+        return 0;
+    }
+    if (isPadHeld(0x4000)) {
+        return 0xE0000;
+    }
+    return 0x70000;
+}
+
+static __inline__ void pullSpringTo(Vec3 *spring, s32 target, s32 strength) {
+    spring->x += (target - spring->z) * strength;
+}
+
+static __inline__ s32 pullOver(s32 target, s32 pos, s32 strength) {
+    s32 pull = target - pos;
+
+    pull *= strength;
+    return pull;
+}
+
+void func_8003459C(Obj_8003443C *arg0) {
+    s32 x = getFrameX();
+    s32 y = getFrameY();
+    s32 i;
+    s32 pullX, pullY, pullW, pullH;
+    s32 dragX, dragY, dragW, dragH;
+
+    pullX = pullOver(x, arg0->points[0].z, 0x28);
+    pullY = pullOver(y, arg0->points[1].z, 0x28);
+    pullW = pullBack(arg0->points[2].z, 0x28);
+    pullH = pullBack(arg0->points[3].z, 0x28);
+    arg0->points[0].x += pullX;
+    arg0->points[1].x += pullY;
+    arg0->points[2].x += pullW;
+    arg0->points[3].x += pullH;
+    if (arg0->points[2].z <= 0 || arg0->points[3].z <= 0) {
+        TASK(arg0)->update = 0;
+        return;
+    }
+    for (i = 3; i > 0; i--) {
+        *(s32 *) &arg0->unk30[i] = *(s32 *) &arg0->unk30[i - 1];
+        *(s32 *) &arg0->unk40[i] = *(s32 *) &arg0->unk40[i - 1];
+    }
+    arg0->unk30[0].x = arg0->points[0].z >> 12;
+    arg0->unk30[0].y = arg0->points[1].z >> 12;
+    arg0->unk40[0].x = arg0->points[2].z >> 12;
+    arg0->unk40[0].y = arg0->points[3].z >> 12;
+    {
+    s32 speedX = arg0->points[0].y + arg0->points[0].x;
+    s32 speedY = arg0->points[1].y + arg0->points[1].x;
+    s32 speedW = arg0->points[2].y + arg0->points[2].x;
+    s32 speedH = arg0->points[3].y + arg0->points[3].x;
+    dragX = scaleFixed(speedX, 0x199);
+    dragY = scaleFixed(speedY, 0x199);
+    dragW = scaleFixed(speedW, 0x199);
+    dragH = scaleFixed(speedH, 0x199);
+    arg0->points[0].x = 0;
+    arg0->points[1].x = 0;
+    arg0->points[2].x = 0;
+    arg0->points[3].x = 0;
+    speedX -= dragX;
+    arg0->points[0].y = speedX;
+    speedY -= dragY;
+    arg0->points[1].y = speedY;
+    speedW -= dragW;
+    arg0->points[2].y = speedW;
+    speedH -= dragH;
+    arg0->points[3].y = speedH;
+    arg0->points[0].z += speedX >> 12;
+    arg0->points[1].z += speedY >> 12;
+    arg0->points[2].z += speedW >> 12;
+    arg0->points[3].z += speedH >> 12;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/main", func_8003459C);
+#endif
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: two stores to the scratchpad are in another order */
+#define BOX_WORK ((BoxWork *) 0x1F800000)
+
+#define BOX_X(i) (((TextPos *) (0x1F800000 + (i) * 4))->x)
+
+#define BOX_Y(i) (((TextPos *) (0x1F800002 + (i) * 4))->x)
+
+#define BOX_COLOR (((WordPair *) 0x1F800020)->a)
+
+#define BOX_EDGE (((WordPair *) 0x1F800024)->a)
+
+#define BOX_TPAGE (((WordPair *) 0x1F800028)->a)
+
+static __inline__ s32 getCorner(BoxWork *work, s32 i) {
+    return ((s32 *) work)[i];
+}
+
+void func_80034970(Obj_8003443C *arg0) {
+    BoxQuad *quad;
+    BoxWork *work;
+    s32 i;
+
+    work = BOX_WORK;
+    BOX_X(0) = arg0->points[0].z >> 12;
+    BOX_Y(0) = arg0->points[1].z >> 12;
+    BOX_X(1) = (arg0->points[0].z >> 12) + (arg0->points[2].z >> 12);
+    BOX_Y(1) = arg0->points[1].z >> 12;
+    BOX_X(2) = arg0->points[0].z >> 12;
+    BOX_Y(2) = (arg0->points[1].z >> 12) + (arg0->points[3].z >> 12);
+    BOX_X(3) = (arg0->points[0].z >> 12) + (arg0->points[2].z >> 12);
+    BOX_Y(3) = (arg0->points[1].z >> 12) + (arg0->points[3].z >> 12);
+    BOX_X(4) = arg0->unk30[3].x;
+    BOX_Y(4) = arg0->unk30[3].y;
+    BOX_X(5) = arg0->unk30[3].x + arg0->unk40[3].x;
+    BOX_Y(5) = arg0->unk30[3].y;
+    BOX_X(6) = arg0->unk30[3].x;
+    BOX_Y(6) = arg0->unk30[3].y + arg0->unk40[3].y;
+    BOX_X(7) = arg0->unk30[3].x + arg0->unk40[3].x;
+    BOX_Y(7) = arg0->unk30[3].y + arg0->unk40[3].y;
+    BOX_COLOR = 0x3A002073;
+    BOX_EDGE = 0x3A000000;
+    BOX_TPAGE = 0xE1000220;
+    quad = (BoxQuad *) D_8009C08C;
+    for (i = 3; i >= 0; i--) {
+        s32 a = getCorner(work, D_80012738[i][0]);
+        s32 b = getCorner(work, D_80012738[i][1]);
+        s32 c = getCorner(work, D_80012738[i][2]);
+        s32 d = getCorner(work, D_80012738[i][3]);
+        s32 color;
+        s32 edge;
+        s32 tpage;
+        u8 *ot;
+
+        *(s32 *) &quad->x0 = a;
+        *(s32 *) &quad->x1 = b;
+        *(s32 *) &quad->x2 = c;
+        *(s32 *) &quad->x3 = d;
+        color = work->color;
+        tpage = work->tpage;
+        edge = work->edgeColor;
+        *(s32 *) &quad->r0 = color;
+        *(s32 *) &quad->r1 = color;
+        *(s32 *) &quad->r2 = edge;
+        *(s32 *) &quad->r3 = edge;
+        ot = D_8009C058;
+        quad->tpage = tpage;
+        addPrimFast(ot + 0x78, quad, 9);
+        quad++;
+    }
+    D_8009C08C = (u8 *) quad;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80034970);
+#endif
 
 void func_80034BA4(void *arg0) {
     s32 *task = func_8007A198(arg0, 8, func_80034BE0, func_80034CB8, 0);
@@ -5326,7 +5607,80 @@ void func_80035AA4(void) {
     scores->last = -1;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: only registers and the place of one address differ */
+/* where a score belongs in the table, or -1 */
+static __inline__ s32 findRank(s32 score) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        if (score >= D_8010A058.entries[i].result.score) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static __inline__ s32 getAverageAccuracy(void) {
+    s32 total = 0;
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        total += D_800A7AA8.stages[i].accuracy;
+    }
+    return total / 9;
+}
+
+static __inline__ void moveScores(s32 rank) {
+    HighScores *scores = &D_8010A058;
+    s32 i;
+    s32 j;
+
+    for (i = 9; i > rank; i--) {
+        HighScore *from;
+        HighScore *to;
+
+        for (j = 0; j < 4; j++) {
+            scores->entries[i].name[j] = scores->entries[i - 1].name[j];
+        }
+        from = &scores->entries[i - 1];
+        to = &scores->entries[i];
+        to->result.unk0 = from->result.unk0;
+        to->result.unk4 = from->result.unk4;
+        to->result.score = from->result.score;
+    }
+}
+
+static __inline__ void setHighScore(s32 rank, u8 *name, s32 level, s32 accuracy, s32 score) {
+    HighScores *scores = &D_8010A058;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        scores->entries[rank].name[i] = name[i];
+    }
+    scores->entries[rank].result.unk0 = level;
+    scores->entries[rank].result.unk4 = accuracy;
+    scores->entries[rank].result.score = score;
+    scores->last = rank;
+}
+
+/* puts the score of the game that ended in the table */
+void func_80035B28(u8 *name) {
+    s32 rank = findRank(D_800A7BF0.unk14);
+
+    if (rank >= 0) {
+        s32 level;
+        s32 accuracy;
+
+        moveScores(rank);
+        level = D_800A7AA8.best.rank;
+        accuracy = getAverageAccuracy();
+        setHighScore(rank, name, level, accuracy, D_800A7BF0.unk14);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80035B28);
+#endif
 
 void func_80035C9C(IntroCamera *arg0) {
     arg0->motion.accel.x += 0xB60;
@@ -5345,9 +5699,160 @@ void func_80035C9C(IntroCamera *arg0) {
     D_800A7D18.unk14 = arg0->turn.pos.z;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80036054);
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and five copies are missing */
+static __inline__ s32 randomHeight(void) {
+    return (nextRandom() >> 16) * 0xD - 0x64000;
+}
 
+static __inline__ void initSpring(Vec3 *spring, s32 value) {
+    spring->x = 0;
+    spring->y = 0;
+    spring->z = value;
+}
+
+static __inline__ void setLetter(TitleLetter *letter, s32 i) {
+    u32 angle;
+
+    if (i & 1) {
+        initSpring(&letter->x, -0x140000);
+    } else {
+        initSpring(&letter->x, 0x140000);
+    }
+    letter->y.x = 0;
+    letter->y.y = 0;
+    letter->y.z = (i << 16) + randomHeight() + 0x30000;
+    angle = nextRandom();
+    letter->x.y = getCosine(angle) * 0x1E000;
+    letter->y.y = getSine(angle) * 0x1E000;
+    letter->targetX = 0;
+    letter->targetY = (i << 16) + 0x30000;
+    letter->unk20 = i;
+    letter->mode = 0;
+    letter->state = 0;
+    letter->timer = 0;
+    letter->angle = nextRandom();
+}
+
+TitleScreen *func_80036054(void *arg0, s32 arg1) {
+    TitleScreen *title;
+    s32 i;
+
+    title = func_8007A198(arg0, sizeof(TitleScreen), func_80036350, func_800369FC, NULL);
+    D_8009C084 = 0x100;
+    title->unk0 = 0xE0;
+    for (i = 0; i < 10; i++) {
+        setLetter(&title->letters[i], i);
+    }
+    clearVec3(title->unk20C);
+    title->unk218 = arg1;
+    title->angle = 0;
+    clearVec3(title->camera.motion.accel);
+    clearVec3(title->camera.motion.speed);
+    clearVec3(title->camera.motion.pos);
+    clearVec3(title->camera.turn.accel);
+    clearVec3(title->camera.turn.speed);
+    clearVec3(title->camera.turn.pos);
+    func_8007897C(&title->camera.pos, -0x2000, title->camera.turn.pos.x, title->camera.turn.pos.y);
+    title->camera.pos.x += title->camera.motion.pos.x;
+    title->camera.pos.y += title->camera.motion.pos.y;
+    title->camera.pos.z += title->camera.motion.pos.z;
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    func_80063D70(title);
+    return title;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/main", func_80036054);
+#endif
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and three extra copies are made */
+static __inline__ void moveFree(Vec3 *spring) {
+    spring->y += spring->x;
+    spring->x = 0;
+    spring->z += spring->y >> 12;
+}
+
+static __inline__ void updateLetter(TitleLetter *letter) {
+    switch (letter->mode) {
+    case 0:
+        break;
+    case 1:
+        pullSpringTo(&letter->x, letter->targetX, 0x28);
+        pullSpringTo(&letter->y, letter->targetY, 0x28);
+        springMove(letter->x, 0x147);
+        springMove(letter->y, 0x147);
+        break;
+    case 2:
+        switch (letter->state) {
+        case 0:
+            letter->state = 1;
+            letter->timer = 0x1E;
+        case 1:
+            pullSpringTo(&letter->x, letter->targetX, 0xA3);
+            pullSpringTo(&letter->y, letter->targetY, 0xA3);
+            springMove(letter->x, 0x333);
+            springMove(letter->y, 0x333);
+            if (--letter->timer < 0) {
+                letter->state++;
+            }
+            break;
+        case 2:
+            letter->x.x = 0;
+            letter->x.y = 0;
+            letter->x.z = letter->targetX;
+            letter->y.x = 0;
+            letter->y.y = 0;
+            letter->y.z = letter->targetY;
+            break;
+        }
+        break;
+    case 3:
+        switch (letter->state) {
+        case 0: {
+            u32 angle = nextRandom();
+
+            letter->x.x += getCosine(angle) << 15;
+            letter->y.x += getSine(angle) << 15;
+            letter->state++;
+        }
+        case 1:
+            moveFree(&letter->x);
+            moveFree(&letter->y);
+            break;
+        }
+        break;
+    }
+    letter->angle += 0xCCCCCCC - (nextRandom() >> 16) * 0x444;
+}
+
+void func_80036350(TitleScreen *arg0) {
+    s32 i;
+
+    func_80036724(arg0);
+    for (i = 0; i < 10; i++) {
+        updateLetter(&arg0->letters[i]);
+    }
+    arg0->angle += 0xCCCCCCC;
+    func_80035C9C(&arg0->camera);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80036350);
+#endif
 
 static __inline__ void setLine(ScoreLine *line, s32 state) {
     line->state = state;
@@ -5566,7 +6071,61 @@ void func_80037178(s32 i, s32 x, s32 y, s32 depth) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003721C);
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers and the order of the loads differ */
+#define FLASH_XY ((TextPos *) 0x1F800000)
+
+void func_8003802C(LockFlash *arg0) {
+    FlashPacket *packet;
+    u8 *ot;
+    s32 sc[2];
+    s32 x;
+    s32 y;
+    s32 a;
+    s32 b;
+
+    arg0->angle += 0x8000000;
+    arg0->size -= 8;
+    if (arg0->size < 0) {
+        TASK(arg0)->update = 0;
+        return;
+    }
+    *(s32 *) 0x1F800010 = 0x5EC0A0A0;
+    *(s32 *) 0x1F800014 = 0x5E200000;
+    sc[0] = D_80018338[(u32) arg0->angle >> 19];
+    sc[1] = D_80018338[((u32) arg0->angle >> 19) + 0x800];
+    a = (sc[0] + sc[1]) * arg0->size >> 12;
+    b = (sc[0] - sc[1]) * arg0->size >> 12;
+    x = arg0->pos->x;
+    y = arg0->pos->y;
+    FLASH_XY[0].x = x - a;
+    FLASH_XY[0].y = y + b;
+    FLASH_XY[1].x = x - b;
+    FLASH_XY[1].y = y - a;
+    FLASH_XY[2].x = x + a;
+    FLASH_XY[2].y = y - b;
+    FLASH_XY[3].x = x + b;
+    FLASH_XY[3].y = y + a;
+    packet = (FlashPacket *) D_8009C08C;
+    packet->color0 = *(s32 *) 0x1F800010;
+    packet->color1 = *(s32 *) 0x1F800014;
+    packet->xy0 = *(s32 *) &FLASH_XY[0];
+    packet->xy1 = *(s32 *) &FLASH_XY[1];
+    packet->color2 = *(s32 *) 0x1F800010;
+    packet->color3 = *(s32 *) 0x1F800014;
+    packet->xy3 = *(s32 *) &FLASH_XY[3];
+    packet->xy2 = *(s32 *) &FLASH_XY[2];
+    packet->color4 = *(s32 *) 0x1F800010;
+    packet->xy4 = *(s32 *) &FLASH_XY[0];
+    packet->end = 0x55555555;
+    packet->tpage = 0xE1000220;
+    ot = D_8009C058;
+    addPrimFast(ot + 0x78, packet, 12);
+    D_8009C08C = (u8 *) (packet + 1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8003802C);
+#endif
 
 void func_800381D8(void *arg0, s32 arg1) {
     s32 *obj = func_8007A198(arg0, 0xC, func_80038228, func_8003802C, 0);
@@ -6302,9 +6861,222 @@ s32 func_8003A0E0(Vec3 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003A2CC);
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and ten copies are missing */
+void func_8003A2CC(ListNode *node, Vec3 *out) {
+    Pull *pull = (Pull *) node;
+    s32 radius = pull->radius;
+    PullWork *work = (PullWork *) 0x1F800000;
+    Vec3 *pos = pull->pos;
+    Obj7F4 *player = D_8009C064;
+    s32 shift;
+    s32 sum;
+    s32 extent;
+    s32 least;
+    s32 dx;
+    s32 dy;
+    s32 y;
+    s32 z;
+    s32 closer;
 
+    work->radius = radius;
+    dx = pos->x - player->unk34;
+    extent = dx;
+    if (extent < 0) {
+        extent = -extent;
+    }
+    least = extent;
+    work->rel.x = dx;
+    dy = pos->y - player->unk38;
+    y = dy;
+    if (y < 0) {
+        y = -y;
+    }
+    closer = y < extent;
+    work->rel.y = dy;
+    z = pos->z - player->unk3C;
+    work->rel.z = z;
+    if (z < 0) {
+        z = -z;
+    }
+    if (closer) {
+        least = y;
+    }
+    if (extent < y) {
+        extent = y;
+    }
+    if (z < least) {
+        least = z;
+    }
+    if (extent < z) {
+        extent = z;
+    }
+    if (radius >= extent) {
+        gte_ldlzc(extent);
+        shift = getFarShift(readZeros());
+        work->rel.x >>= shift;
+        gte_ldIR1(work->rel.x);
+        work->rel.y >>= shift;
+        gte_ldIR2(work->rel.y);
+        work->rel.z >>= shift;
+        gte_ldIR3(work->rel.z);
+        gte_sqr0();
+        radius = work->radius >> shift;
+        radius *= radius;
+        work->radius = radius;
+        sum = readMac1();
+        sum += readMac2();
+        sum += readMac3();
+        if (sum < radius) {
+            sum -= radius;
+            sum <<= shift;
+            work->dir.vx = work->rel.x;
+            work->dir.vy = work->rel.y;
+            work->dir.vz = work->rel.z;
+            sum >>= 8;
+            func_800795A8(&work->angle, &work->dir);
+            func_8007897C(&work->push, sum, work->angle.x, work->angle.y);
+            out->x += work->push.x;
+            out->y += work->push.y;
+            out->z += work->push.z;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/main", func_8003A2CC);
+#endif
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers of one block differ, a copy is missing */
+/* how far a point is out of a circle, squared */
+#define getDepthOutside(depth, x, y, radius) \
+    { \
+        gte_lwIR1(x); \
+        gte_lwIR2(y); \
+        gte_ldir3(radius); \
+        gte_sqr12(); \
+        depth = readMac1() + readMac2(); \
+        depth -= readMac3(); \
+    }
+
+static __inline__ void addPush(Obj7F4 *player, s32 x, s32 y) {
+    player->unk104 += x;
+    player->unk108 += y;
+}
+
+static __inline__ void shakeView(void) {
+    u32 i = nextRandom() >> 19;
+    s32 x = lookUpSine(i + 0x800) * 0x7E6B;
+    s32 y = lookUpSine(i) * 0x7E6B;
+
+    addPush(D_8009C064, x, y);
+}
+
+static __inline__ void hurtByWall(void) {
+    if (D_8009C064->unk18C <= 0) {
+        playSoundB(4, 0xC);
+        D_8009C064->unk18C = 0x1E;
+    }
+    D_8009C064->unk13C = 0x3C;
+}
+
+/* how much the player's ship is pushed: by the wind of the stage and by its walls */
+void func_8003A504(Vec3 *out) {
+    GameState *game = D_8009C030;
+    Vec3 *pos;
+    Vec3 spark;
+    s32 depth;
+    s32 angle;
+    Obj7F4 *player;
+
+    out->y = 0;
+    out->x = 0;
+    out->z = 0;
+    out->y += game->unk44;
+    player = D_8009C064;
+    pos = (Vec3 *) &player->unk34;
+    if (game->unk40 != 0) {
+        s32 height = 0x1000 - player->unk38;
+
+        if (height > 0) {
+            out->y += height << 5;
+        }
+        height = 0x8000 - player->unk38;
+        if (height < 0) {
+            out->y += height * 4;
+        }
+    }
+    if (D_8009C030->unk48 != NULL) {
+        s32 radius = func_800714DC((Obj_800714DC *) D_8009C030->unk48);
+
+        if (radius > 0) {
+            radius -= 0x400;
+            getDepthOutside(depth, &pos->x, &pos->y, radius);
+            if (depth > 0) {
+                s32 sine;
+                s32 cosine;
+
+                angle = func_8007A858(pos->y, pos->x);
+                sinCos(&sine, &cosine, angle);
+                out->y += (-depth * sine) >> 3;
+                out->x += (-depth * cosine) >> 3;
+                if (((nextRandom() >> 16) & 3) == 0) {
+                    spark.x = ((cosine * 0x400) >> 12) + pos->x;
+                    spark.y = ((sine * 0x400) >> 12) + pos->y;
+                    spark.z = pos->z;
+                    func_80073B30(game, &spark, angle + 0x40000000, D_80017058);
+                    if (getStageKind(D_800A7C30.unk0) == 4) {
+                        playSoundAt(&D_8009C064->unk34, 3, 2);
+                    }
+                }
+                if (depth > 0x1000) {
+                    shakeView();
+                    hurtByWall();
+                    func_8005C0A4(game, (Vec3 *) &D_8009C064->unk34, (SparkConfig *) D_80015208);
+                    if (getStageKind(D_800A7C30.unk0) == 4) {
+                        playSoundAt(&D_8009C064->unk34, 3, 1);
+                    } else {
+                        playSoundAtB(&D_8009C064->unk34, 1, 0xD);
+                    }
+                }
+            }
+        }
+    }
+    if (D_8009C030->unk50 != 0) {
+        s32 radius = 0x7400;
+
+        getDepthOutside(depth, &pos->x, &pos->z, radius);
+        if (depth > 0) {
+            s32 sine;
+            s32 cosine;
+
+            angle = func_8007A858(pos->z, pos->x);
+            sinCos(&sine, &cosine, angle);
+            out->z += (-depth * sine) >> 3;
+            out->x += (-depth * cosine) >> 3;
+            if (((nextRandom() >> 16) & 3) == 0) {
+                spark.x = ((cosine * 0x400) >> 12) + pos->x;
+                spark.y = pos->y;
+                spark.z = ((sine * 0x400) >> 12) + pos->z;
+                func_80073B30(game, &spark, angle + 0x40000000, D_80017058);
+            }
+        }
+        {
+            s32 height = D_8009C030->unk54 - pos->y;
+
+            if (height > 0) {
+                out->y += height << 6;
+            }
+            height = D_8009C030->unk58 - pos->y;
+            if (height < 0) {
+                out->y += height << 6;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8003A504);
+#endif
 
 /* takes the node of the view itself out of the list */
 static __inline__ void unlinkAim(AimState *game, ListNode *node) {
@@ -6405,7 +7177,220 @@ void func_8003AE00(void) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and three copies are missing */
+#define ARROW_SIDE_COLOR (((Vec3 *) 0x1F800054)->x)
+
+#define ARROW_BASE_COLOR (((Vec3 *) 0x1F800058)->x)
+
+#define ARROW_LIGHT_COLOR (((Vec3 *) 0x1F80005C)->x)
+
+#define ARROW_LIGHT (((Vec3 *) 0x1F800060)->x)
+
+#define BRACKET_COLOR (((Vec3 *) 0x1F800000)->x)
+
+#define BRACKET_SHADE (((Vec3 *) 0x1F800004)->x)
+
+#define BRACKET_X (((SVec4 *) 0x1F800018)->x)
+
+#define BRACKET_Y (((SVec4 *) 0x1F80001A)->x)
+
+#define BRACKET_OFFSET (((Vec3 *) 0x1F80001C)->x)
+
+/* adds a primitive to the front of the ordering table */
+#define addPrimTop(prim, words) \
+    { \
+        u8 *ot = D_8009C058; \
+        addPrimFast(ot + 0x74, prim, words); \
+    }
+
+/* keeps the matrix, a copy of it is the new one */
+static __inline__ void pushMatrix(void) {
+    Matrix *m = D_8009C010;
+    s32 a, b, c, d;
+
+    a = m->m[1];
+    b = m->m[2];
+    c = m->m[3];
+    m[1].m[1] = a;
+    m[1].m[2] = b;
+    m[1].m[3] = c;
+    a = m->t[0];
+    b = m->t[1];
+    c = m->t[2];
+    d = m->m[0];
+    m[1].m[0] = d;
+    d = m->m[4];
+    m[1].m[4] = d;
+    m[1].t[0] = a;
+    m[1].t[1] = b;
+    m[1].t[2] = c;
+    setMatrixDepth(D_8009C02C + 1);
+}
+
+#define drawBrackets(prim, shapes) \
+    { \
+        s32 i, j; \
+    \
+        b->x = b->offset + 0x20; \
+        for (i = 1; i >= 0; i--) { \
+            for (j = 2; j >= 0; j--) { \
+                const BracketShape *shape = &shapes[i][j]; \
+                s32 w0, w1, w2, w3; \
+    \
+                b->xy[0].vx = shape->xy[0].vx + b->x; \
+                b->xy[1].vx = shape->xy[1].vx + b->x; \
+                b->xy[2].vx = shape->xy[2].vx + b->x; \
+                b->xy[3].vx = shape->xy[3].vx + b->x; \
+                b->xy[0].vy = shape->xy[0].vy + b->y; \
+                b->xy[1].vy = shape->xy[1].vy + b->y; \
+                b->xy[2].vy = shape->xy[2].vy + b->y; \
+                b->xy[3].vy = shape->xy[3].vy + b->y; \
+                w0 = WORD(b->xy[0]); \
+                w1 = WORD(b->xy[1]); \
+                w2 = WORD(b->xy[2]); \
+                w3 = WORD(b->xy[3]); \
+                prim->xy[0] = w0; \
+                prim->xy[1] = w1; \
+                prim->xy[2] = w2; \
+                prim->xy[3] = w3; \
+                prim->color = b->color; \
+                addPrimTop(prim, 5); \
+                prim++; \
+            } \
+            b->x = -b->offset + 0x20; \
+        } \
+    }
+
+/* draws the arrow that shows where the target is */
+void func_8003AEF0(GameState *arg0) {
+    ArrowScratch *s;
+    s32 i;
+
+    if (D_800A7E90.unkC[1] == 0 || D_800A7D90.unk0 == 0 || D_800A7E90.unk1C != 0) {
+        return;
+    }
+    s = (ArrowScratch *) 0x1F800000;
+    if (arg0->unk3C != NULL && arg0->unk38 != arg0->unk3C) {
+        arg0->unkA4 += 0x19999999;
+        ARROW_LIGHT = (getSine(arg0->unkA4) + 0x1000) / 2;
+        ARROW_SIDE_COLOR = func_80079AF4(0x30C0FF00, 0x30FFC000, ARROW_LIGHT);
+        ARROW_BASE_COLOR = func_80079AF4(0x28206000, 0x28602000, ARROW_LIGHT);
+        ARROW_LIGHT_COLOR = func_80079AF4(0x28FFC000, 0x28C0FF00, ARROW_LIGHT);
+    } else {
+        arg0->unkA4 += 0xCCCCCCC;
+        s->light = (getSine(arg0->unkA4) + 0x1000) / 2;
+        s->sideColor = func_80079AF4(0x3080C000, 0x30C08000, s->light);
+        s->baseColor = func_80079AF4(0x28206000, 0x28602000, s->light);
+        s->lightColor = func_80079AF4(0x28602000, 0x28206000, s->light);
+    }
+    s->tipColor = 0x30A0A0A0;
+    gte_ldcontrol(0x200000, 24);
+    gte_ldcontrol(0xC00000, 25);
+    gte_ldcontrol(0, 5);
+    gte_ldcontrol(0, 6);
+    gte_ldcontrol(0xA00, 7);
+    {
+        s32 a, b, c, d;
+
+        a = D_80013268.words[0];
+        b = D_80013268.words[1];
+        c = D_80013268.words[2];
+        d = D_80013268.words[3];
+        s->shape.words[0] = a;
+        s->shape.words[1] = b;
+        s->shape.words[2] = c;
+        s->shape.words[3] = d;
+        a = D_80013268.words[4];
+        b = D_80013268.words[5];
+        c = D_80013268.words[6];
+        d = D_80013268.words[7];
+        s->shape.words[4] = a;
+        s->shape.words[5] = b;
+        s->shape.words[6] = c;
+        s->shape.words[7] = d;
+        a = D_80013268.words[8];
+        b = D_80013268.words[9];
+        s->shape.words[8] = a;
+        s->shape.words[9] = b;
+    }
+    pushMatrix();
+    rotateMatrix(&arg0->unk98);
+    gte_SetRotMatrix(D_8009C010);
+    popMatrix();
+    {
+        ArrowG3 *prim;
+        BracketF4 *base;
+        DR_MODE *mode;
+
+        gte_ldv0(&s->shape.points[0]);
+        prim = (ArrowG3 *) D_8009C08C;
+        for (i = 3; i >= 0; i--) {
+            gte_ldv1(&s->shape.points[D_80013290[i][1]]);
+            gte_ldv2(&s->shape.points[D_80013290[i][2]]);
+            gte_rtpt();
+            prim->color0 = s->tipColor;
+            prim->color1 = s->sideColor;
+            gte_stsxy0(&prim->xy0);
+            gte_stsxy1(&prim->xy1);
+            gte_stsxy(&prim->xy2);
+            gte_nclip_b();
+            prim->color2 = s->baseColor;
+            gte_stopz(&s->winding);
+            if (s->winding > 0) {
+                addPrimTop(prim, 6);
+                prim++;
+            }
+        }
+        base = (BracketF4 *) prim;
+        gte_ldv0(&s->shape.points[1]);
+        gte_ldv1(&s->shape.points[2]);
+        gte_ldv2(&s->shape.points[3]);
+        gte_rtpt();
+        base->color = s->baseColor;
+        gte_stsxy3c(&base->xy[0]);
+        gte_nclip_b();
+        gte_stopz(&s->winding);
+        if (s->winding > 0) {
+            gte_ldv0(&s->shape.points[4]);
+            gte_rtps();
+            gte_stsxy(&base->xy[3]);
+            addPrimTop(base, 5);
+            base++;
+        }
+        mode = (DR_MODE *) base;
+        mode->code[0] = 0xE1000200;
+        addPrimTop(mode, 1);
+        D_8009C08C = (u8 *) mode + 8;
+    }
+    gte_ldcontrol(0xA00000, 24);
+    gte_ldcontrol(0x700000, 25);
+    {
+        BracketScratch *b;
+        BracketF4 *prim;
+        s32 color;
+
+        if (D_8009C064->unk13C != 0 || (arg0->unk3C != NULL && arg0->unk38 != arg0->unk3C)) {
+            color = 0x282020A0;
+        } else {
+            color = func_80079AF4(0x2880C000, 0x28C08000, s->light);
+        }
+        b = (BracketScratch *) 0x1F800000;
+        BRACKET_COLOR = color;
+        BRACKET_OFFSET = arg0->unkB0 >> 12;
+        BRACKET_SHADE = func_80079AF4(color, 0x28000000, 0x800);
+        BRACKET_Y = 0xC0;
+        prim = (BracketF4 *) D_8009C08C;
+        drawBrackets(prim, D_800131A8)
+        b->color = b->shadeColor;
+        b->offset = D_8009C064->unk168 == 0 ? 0x13 : 0x10;
+        drawBrackets(prim, D_80013208)
+        D_8009C08C = (u8 *) prim;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8003AEF0);
+#endif
 
 void func_8003B7A8(void *arg0, Vec3 *pos, s32 radius) {
     Pull *pull = arg0;
@@ -6845,7 +7830,126 @@ void func_8003C91C(u32 value, s32 lower, NumberFormat format) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the digits are at another place of the stack */
+static __inline__ u8 nextChar(u8 **p) {
+    return *(*p)++;
+}
+
+static __inline__ void linkMode(void) {
+    ModeCommand *p = (ModeCommand *) D_8009C08C;
+
+    p->mode = D_8009C490.states[D_8009C490.depth].mode;
+    addPrimFast(D_8009C058 + 0x74, p, 1);
+    p++;
+    D_8009C08C = (u8 *) p;
+}
+
+s32 func_8003CAE0(u8 *format, ...) {
+    u8 digits[8];
+    FormatWord number;
+    va_list args;
+    s32 c;
+    u8 next;
+    s32 count;
+
+    switch (D_8009C490.states[D_8009C490.depth].unk8) {
+    case 0:
+        D_8009C490.draw = func_8003BC7C;
+        break;
+    case 1:
+        D_8009C490.draw = func_8003BDCC;
+        break;
+    case 2:
+        D_8009C490.draw = func_8003BF58;
+        break;
+    case 3:
+        D_8009C490.draw = func_8003C0E4;
+        break;
+    case 4:
+        D_8009C490.draw = func_8003C3F8;
+        break;
+    case 5:
+        D_8009C490.draw = func_8003C584;
+        break;
+    case 6:
+        break;
+    }
+    va_start(args, format);
+    while ((c = nextChar(&format)) & 0xFF) {
+        u8 letter = c;
+
+        count = 0;
+        number.word = 0;
+        if (letter == '%') {
+            next = nextChar(&format);
+            if (next == letter) {
+                D_8009C490.draw('%');
+            } else {
+                if (next == '0') {
+                    number.format.zeros = 1;
+                } else {
+                    format--;
+                }
+                c = nextChar(&format);
+                while ((u8) (c - '0') < 10) {
+                    digits[count++] = c;
+                    c = nextChar(&format);
+                }
+                switch (count) {
+                case 0:
+                    number.format.width = 0;
+                    break;
+                case 1:
+                    number.format.width = digits[0] - '0';
+                    break;
+                case 2:
+                    number.format.width = (digits[0] - '0') * 10 + (digits[1] - '0');
+                    break;
+                default:
+                    printf(D_80013340);
+                    break;
+                }
+                switch (c) {
+                case 'c':
+                    D_8009C490.draw(va_arg(args, s32) & 0x7F);
+                    break;
+                case 'd':
+                    func_8003C710(va_arg(args, s32), 1, number.format);
+                    break;
+                case 'u':
+                    func_8003C710(va_arg(args, s32), 0, number.format);
+                    break;
+                case 'x':
+                    func_8003C91C(va_arg(args, s32), 0, number.format);
+                    break;
+                case 'X':
+                    func_8003C91C(va_arg(args, s32), 1, number.format);
+                    break;
+                case 's': {
+                    u8 *text = va_arg(args, u8 *);
+                    u8 letter;
+
+                    while ((letter = *text++) != 0) {
+                        D_8009C490.draw(letter);
+                    }
+                    break;
+                }
+                default:
+                    printf(D_80013340);
+                    break;
+                }
+            }
+        } else {
+            D_8009C490.draw(letter);
+        }
+    }
+    linkMode();
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8003CAE0);
+#endif
 
 void func_8003CED8(s32 arg0) {
     u8 *text = (u8 *) arg0;
@@ -9316,9 +10420,6 @@ void func_80049340(Obj_80049340 *arg0) {
     func_8005D88C(&arg0->pos, color, func_80079AF4(0x3A000000, color, 0x400), 0x400);
 }
 
-/* the four bytes or two halves at x as one word */
-#define WORD(x) (*(s32 *) &(x))
-
 /* a multiplication that runs while the GTE works on something else */
 #define startMul(a, b) __asm__ volatile("mult %0, %1" : : "r"(a), "r"(b))
 #define readMul(r) __asm__ volatile("mflo %0" : "=r"(r))
@@ -10925,7 +12026,42 @@ void func_8004EE5C(Obj_8004EE5C *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8004EEC0);
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the position is copied in another order, registers differ */
+static __inline__ s32 centerRandom(u32 value, s32 size) {
+    s32 range = size * 2;
+
+    return ((s32) (value * range) >> 16) - size;
+}
+
+void func_80050244(void *arg0, Vec3 *pos, Vec3 *dir, BoltConfig *config) {
+    Bolt *bolt = func_8007A198(arg0, sizeof(Bolt), func_80050A4C, func_80050918, 0);
+    s32 x, y, z;
+    s32 i;
+
+    bolt->pos.x = pos->x;
+    bolt->pos.y = pos->y;
+    bolt->pos.z = pos->z;
+    x = dir->x >> 3;
+    y = dir->y >> 3;
+    z = dir->z >> 3;
+    *(s32 *) &bolt->points[0].x = 0;
+    *(s32 *) &bolt->points[0].z = 0;
+    for (i = 1; i < 8; i++) {
+        bolt->points[i].x = x * i + centerRandom(nextRandom() >> 16, config->spread);
+        bolt->points[i].y = y * i + centerRandom(nextRandom() >> 16, config->spread);
+        bolt->points[i].z = z * i + centerRandom(nextRandom() >> 16, config->spread);
+    }
+    *(s32 *) &bolt->end.x = dir->y << 16 | (dir->x & 0xFFFF);
+    bolt->end.z = dir->z;
+    bolt->color = config->color;
+    bolt->fade = 0;
+    bolt->fadeSpeed = config->fadeSpeed;
+    bolt->moved = 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80050244);
+#endif
 
 static __inline__ s32 toShapeDepth(s32 z) {
     s32 depth;
@@ -11048,8 +12184,6 @@ void func_80050918(Obj_80050918 *arg0) {
 void func_80050A4C(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80050A54);
-
 static __inline__ s32 randomBelow(s32 range) {
     return (s32) ((nextRandom() >> 16) * range) >> 16;
 }
@@ -11057,6 +12191,41 @@ static __inline__ s32 randomBelow(s32 range) {
 static __inline__ s32 randomAround(s32 size) {
     return randomBelow(size * 2) - size;
 }
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the size is in another register */
+static __inline__ void placePoint(CloudPoint *point, s32 x, s32 y, s32 z) {
+    point->x = x;
+    point->y = y;
+    point->z = z;
+}
+
+void func_80050A54(void *arg0, void *arg1, CloudConfig *config) {
+    Cloud *cloud = func_8007A198(arg0, sizeof(Cloud), func_80050BC4, func_80050D44, 0);
+    s32 i;
+
+    cloud->unk404 = config->unk0;
+    cloud->time = config->time;
+    cloud->shift = config->shift;
+    cloud->size = config->size;
+    for (i = 63; i >= 0; i--) {
+        s32 size = cloud->size;
+        s32 x = randomAround(size);
+        s32 y = randomAround(size);
+        s32 z = randomAround(size);
+
+        cloud->points[i].x = x;
+        cloud->points[i].y = y;
+        cloud->points[i].z = z;
+        cloud->points[i].unk8 = 0;
+        cloud->points[i].unkC = 1;
+    }
+    cloud->unk400 = arg1;
+    cloud->unk414 = 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/main", func_80050A54);
+#endif
 
 void func_80050BC4(Cloud *arg0) {
     s32 i;
@@ -11476,7 +12645,368 @@ void func_80053A88(Obj_80053A88 *arg0) {
     }
 }
 
+static __inline__ void copyFar(Matrix *out, Matrix *m, s32 x, s32 y, s32 z, s32 shift) {
+    s32 word0, word1, word2, word3, word4;
+    s32 tx, ty, tz;
+
+    gte_ldVXY0((y << 0x10) | (x & 0xFFFF));
+    gte_ldVZ0(z);
+    gte_SetRotMatrix(m);
+    gte_rtv0();
+    word0 = m->m[0];
+    word1 = m->m[1];
+    word2 = m->m[2];
+    word3 = m->m[3];
+    out->m[1] = word1;
+    out->m[2] = word2;
+    out->m[3] = word3;
+    word4 = m->m[4];
+    out->m[0] = word0;
+    out->m[4] = word4;
+    tx = readMac1() << shift;
+    ty = readMac2() << shift;
+    tz = readMac3() << shift;
+    out->t[0] = tx;
+    out->t[1] = ty;
+    out->t[2] = tz;
+}
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: two address calculations are swapped */
+#define BALL_X (((Vec3 *) 0x1F800000)->x)
+
+#define BALL_Y (((Vec3 *) 0x1F800004)->x)
+
+#define BALL_Z (((Vec3 *) 0x1F800008)->x)
+
+#define BALL_COLOR (((Vec3 *) 0x1F80005C)->x)
+
+#define BALL_EDGE_COLOR (((Vec3 *) 0x1F800060)->x)
+
+#define BALL_SIZE (((Vec3 *) 0x1F800064)->x)
+
+/* the matrix of a point that may be far away */
+static __inline__ void placeModel(Matrix *out, s32 x, s32 y, s32 z) {
+    Matrix *m = D_8009C010;
+    s32 a, b;
+    s32 shift;
+
+    x -= m->t[0];
+    y -= m->t[1];
+    z -= m->t[2];
+    a = x;
+    if (x < 0) {
+        a = -x;
+    }
+    b = y;
+    if (y < 0) {
+        b = -y;
+    }
+    a |= b;
+    b = z;
+    if (z < 0) {
+        b = -z;
+    }
+    a |= b;
+    shift = getFarShift(countZeros(a));
+    x >>= shift;
+    y >>= shift;
+    z >>= shift;
+    copyFar(out, D_8009C010, x, y, z, shift);
+}
+
+static __inline__ s32 getLongShift(s32 x, s32 y, s32 z) {
+    s32 a, b;
+
+    a = x;
+    if (x < 0) {
+        a = -x;
+    }
+    b = y;
+    if (y < 0) {
+        b = -y;
+    }
+    a |= b;
+    b = z;
+    if (z < 0) {
+        b = -z;
+    }
+    a |= b;
+    return getFarShift(countZeros(a));
+}
+
+/* whether a ball seen from the camera is outside of the screen, wherever it is */
+static __inline__ s32 isBallOutOfView(BallScratch *s, s32 radius) {
+    Vec3 *pos = (Vec3 *) s->matrix.t;
+    s32 x, y, z;
+    s32 shift;
+
+    z = s->matrix.t[2] + radius;
+    if (D_8009C084 >> 1 >= z) {
+        return 1;
+    }
+    x = s->matrix.t[0] - radius;
+    y = s->matrix.t[1] - radius;
+    shift = getLongShift(x, y, z);
+    x >>= shift;
+    y >>= shift;
+    z >>= shift;
+    if (x * -D_8009C084 + z * 0xA0 < 0) {
+        return 1;
+    }
+    if (y * -D_8009C084 + z * 0x70 < 0) {
+        return 1;
+    }
+    x = pos->x + radius;
+    y = pos->y + radius;
+    z = pos->z + radius;
+    shift = getLongShift(x, y, z);
+    x >>= shift;
+    y >>= shift;
+    z >>= shift;
+    if (x * D_8009C084 + z * 0xA0 < 0) {
+        return 1;
+    }
+    return y * D_8009C084 + z * 0x70 < 0;
+}
+
+/* turns a matrix around the y axis */
+#define turnMatrixY(matrix, angle) \
+    { \
+        MATRIX *mtx = &(matrix); \
+        u32 index = (u32) (angle) >> 0x13; \
+        s16 sine = lookUpSine(index); \
+        s16 cosine = lookUpSine(index + 0x800); \
+    \
+        gte_SetRotMatrix(mtx); \
+        axis.x = cosine; \
+        axis.y = 0; \
+        axis.z = -sine; \
+        gte_ldv0(&axis); \
+        gte_rtv0(); \
+        axis.x = sine; \
+        axis.z = cosine; \
+        gte_stsv(&out); \
+        (matrix).m[0][0] = out.x; \
+        (matrix).m[1][0] = out.y; \
+        (matrix).m[2][0] = out.z; \
+        gte_ldv0(&axis); \
+        gte_rtv0(); \
+        gte_stsv(&out); \
+        (matrix).m[0][2] = out.x; \
+        (matrix).m[1][2] = out.y; \
+        (matrix).m[2][2] = out.z; \
+    }
+
+/* turns a matrix around the x axis */
+#define turnMatrixX(matrix, angle) \
+    { \
+        SVec4 *column = &out; \
+        MATRIX *mtx = &(matrix); \
+        u32 index = (u32) (angle) >> 0x13; \
+        s16 sine = lookUpSine(index); \
+        s16 cosine = lookUpSine(index + 0x800); \
+    \
+        gte_SetRotMatrix(mtx); \
+        axis.x = 0; \
+        axis.y = cosine; \
+        axis.z = sine; \
+        gte_ldv0(&axis); \
+        gte_rtv0(); \
+        axis.y = -sine; \
+        axis.z = cosine; \
+        gte_stsv(column); \
+        (matrix).m[0][1] = out.x; \
+        (matrix).m[1][1] = out.y; \
+        (matrix).m[2][1] = out.z; \
+        gte_ldv0(&axis); \
+        gte_rtv0(); \
+        gte_stsv(column); \
+        (matrix).m[0][2] = out.x; \
+        (matrix).m[1][2] = out.y; \
+        (matrix).m[2][2] = out.z; \
+    }
+
+#define isViewFlipped() (VIEW_ANGLES->x < -0x40000000 || VIEW_ANGLES->x > 0x40000000)
+
+#define rejectBox(p, axis, size, reject) \
+    { \
+        s32 min, max; \
+        s32 less, more; \
+        s32 v1, v2, v3; \
+        s32 limit; \
+ \
+        min = max = (p)[0].axis; \
+        less = (p)[1].axis < min; \
+        v1 = (p)[1].axis; \
+        more = max < v1; \
+        if (less) { \
+            min = v1; \
+        } \
+        less = (p)[2].axis < min; \
+        if (more) { \
+            max = v1; \
+        } \
+        v2 = (p)[2].axis; \
+        more = max < v2; \
+        if (less) { \
+            min = v2; \
+        } \
+        less = (p)[3].axis < min; \
+        if (more) { \
+            max = v2; \
+        } \
+        v3 = (p)[3].axis; \
+        more = max < v3; \
+        if (less) { \
+            min = v3; \
+        } \
+        limit = (size); \
+        if (more) { \
+            max = v3; \
+        } \
+        if (max <= 0 || min >= limit) { \
+            reject; \
+        } \
+    }
+
+/* a glowing ball: half a disc that lies flat and half a disc that stands */
+void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size) {
+    Vec3 *pos = arg0;
+    BallScratch *s = (BallScratch *) 0x1F800000;
+    GlowQuad *prim;
+    s32 i;
+    s32 j;
+    u8 *ot;
+    SVec4 axis;
+    SVec4 out;
+    s32 a, b;
+
+    a = pos->x;
+    b = pos->z;
+    BALL_X = a;
+    BALL_Y = 0;
+    BALL_Z = b;
+    BALL_SIZE = size;
+    BALL_COLOR = color;
+    BALL_EDGE_COLOR = edgeColor;
+    placeModel((Matrix *) &s->matrix, BALL_X, BALL_Y, BALL_Z);
+    if (isBallOutOfView(s, s->size)) {
+        return;
+    }
+    turnMatrixY(s->matrix, VIEW_ANGLES->y);
+    s->shift = loadShiftedMatrix((Matrix *) &s->matrix);
+    s->depth = s->matrix.t[2];
+    s->depth -= s->size;
+    if (s->depth <= 0) {
+        s->depth = 0;
+    }
+    {
+        s32 z = s->depth;
+
+        toLineDepth(z);
+        s->depth = z;
+    }
+    prim = (GlowQuad *) D_8009C08C;
+    for (i = 1; i >= 0; i--) {
+        if (i == 1) {
+            s->corners[0].vx = 0;
+            s->corners[0].vy = 0;
+            s->corners[0].vz = -s->size;
+            s->corners[1].vx = s->size * 0xB50 >> 12;
+            s->corners[1].vy = 0;
+            s->corners[1].vz = -(s->size * 0xB50) >> 12;
+            s->corners[2].vx = 0;
+            s->corners[2].vy = 0;
+            s->corners[2].vz = 0;
+            s->corners[3].vx = s->size;
+            s->corners[3].vy = 0;
+            s->corners[3].vz = 0;
+            if (isViewFlipped()) {
+                s->corners[0].vz = -s->corners[0].vz;
+                s->corners[1].vz = -s->corners[1].vz;
+            }
+        } else {
+            turnMatrixX(s->matrix, VIEW_ANGLES->x);
+            loadShiftedMatrix((Matrix *) &s->matrix);
+            s->corners[0].vx = 0;
+            s->corners[0].vy = s->size;
+            s->corners[0].vz = 0;
+            s->corners[1].vx = -(s->size * 0xB50) >> 12;
+            s->corners[1].vy = s->size * 0xB50 >> 12;
+            s->corners[1].vz = 0;
+            if (isViewFlipped()) {
+                s->corners[0].vy = -s->corners[0].vy;
+                s->corners[1].vy = -s->corners[1].vy;
+            }
+        }
+        for (j = 1; j >= 0; j--) {
+            s32 flag;
+
+            if (j == 0) {
+                s->corners[1].vx = -s->corners[1].vx;
+                s->corners[3].vx = -s->corners[3].vx;
+            }
+            gte_ldv0(&s->corners[0]);
+            gte_ldv1(&s->corners[1]);
+            gte_ldv2(&s->corners[2]);
+            a = s->edgeColor;
+            gte_nop();
+            gte_rtpt_b();
+            prim->color0 = a;
+            prim->color1 = a;
+            prim->color3 = a;
+            gte_readflag(flag);
+            if (flag & GTE_DEPTH_OVERFLOW) {
+                continue;
+            }
+            gte_stsxy3c(s->xy);
+            gte_ldv0(&s->corners[3]);
+            a = s->color;
+            gte_nop();
+            gte_rtps_b();
+            prim->color2 = a;
+            gte_readflag(flag);
+            if (flag & GTE_DEPTH_OVERFLOW) {
+                continue;
+            }
+            gte_stsxy(&s->xy[3]);
+            rejectBox(s->xy, vx, 0x140, goto hidden);
+            rejectBox(s->xy, vy, 0xE0, goto hidden);
+            goto visible;
+        hidden:
+            WORD(s->xy[0]) = WORD(s->xy[3]);
+            continue;
+        visible:
+            {
+                s32 c, d;
+
+                a = WORD(s->xy[0]);
+                b = WORD(s->xy[1]);
+                c = WORD(s->xy[2]);
+                d = WORD(s->xy[3]);
+                WORD(prim->xy0) = a;
+                WORD(prim->xy1) = b;
+                WORD(prim->xy2) = c;
+                WORD(prim->xy3) = d;
+            }
+            ot = D_8009C058 + (s->depth * 4 + 0x90);
+            addPrimFast(ot, prim, 8);
+            prim++;
+        }
+    }
+    {
+        DR_TPAGE *mode = (DR_TPAGE *) prim;
+
+        D_8009C08C = (u8 *) (mode + 1);
+        mode->code[0] = 0xE1000220;
+        ot = D_8009C058 + (s->depth * 4 + 0x90);
+        addPrimFast(ot, mode, 1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80053ABC);
+#endif
 
 void func_800546C4(void *arg0, Vec3 *pos, s32 *arg2, s32 time) {
     Obj_80054754 *obj = func_8007A104(arg0, 0x1C, func_80054878, func_800548A0, 0);
@@ -11861,7 +13391,40 @@ void func_80055434(void *arg0, Vec3 *pos, Vec3 *target) {
     func_8007A030(&kick->speed, 0x19, angle.x, angle.y);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800555C0);
+static __inline__ void addKickStep(SVec4 *a, SVec4 *b) {
+    s32 step = *(s32 *) &b->x;
+    s32 dy = step >> 0x10;
+    s32 dx = (s16) step;
+    s32 xy = *(s32 *) &a->x;
+    s32 y = xy >> 0x10;
+    s32 x;
+
+    y += dy;
+    y <<= 0x10;
+    do {
+        x = (s16) xy;
+        x += dx;
+    } while (0);
+    *(s32 *) &a->x = y | (x & 0xFFFF);
+    *(s32 *) &a->z = (a->z + b->z) & 0xFFFF;
+}
+
+void func_800555C0(U7Drift *obj) {
+    U7Kick *kick = obj->kick;
+
+    if (kick != 0) {
+        kick->speed.x += kick->accel.x;
+        kick->speed.y += kick->accel.y;
+        kick->speed.z += kick->accel.z;
+        kick->pos.x += kick->speed.x;
+        kick->pos.y += kick->speed.y;
+        kick->pos.z += kick->speed.z;
+        kick->accel.x = 0;
+        kick->accel.y = 0;
+        kick->accel.z = 0;
+    }
+    addKickStep(obj->angles, &obj->step);
+}
 
 static __inline__ void forgetTargets(LockOn *lock) {
     s32 i;
@@ -12007,7 +13570,62 @@ void func_80055BBC(FollowCamera *arg0) {
     D_800A7D18.unk14 = arg0->angle.z;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: one load is two instructions too late */
+static __inline__ s32 pullZoom(s32 pos, s32 goal) {
+    goal -= pos;
+    goal *= 4;
+    return goal;
+}
+
+void func_80055D74(FollowCamera *arg0) {
+    Vec3 drag;
+    s32 friction;
+    s32 pull;
+
+    if (D_800A7948 == 0) {
+        return;
+    }
+    friction = 0x199;
+    arg0->accel.y += 0x143A27;
+    arg0->speed.x += arg0->accel.x;
+    arg0->speed.y += arg0->accel.y;
+    arg0->speed.z += arg0->accel.z;
+    drag.x = (arg0->speed.x >> 12) * friction;
+    drag.y = (arg0->speed.y >> 12) * friction;
+    drag.z = (arg0->speed.z >> 12) * friction;
+    arg0->speed.x -= drag.x;
+    arg0->speed.y -= drag.y;
+    arg0->speed.z -= drag.z;
+    arg0->angle.x += arg0->speed.x;
+    arg0->angle.y += arg0->speed.y;
+    arg0->angle.z += arg0->speed.z;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+    func_8007897C(&arg0->pos, arg0->distance, arg0->angle.x, arg0->angle.y);
+    do {
+    pull = -0xC00;
+    } while (0);
+    arg0->pos.x += D_8009C064->unk34;
+    pull -= arg0->distance;
+    pull *= 4;
+    arg0->pos.y += D_8009C064->unk38;
+    arg0->pos.z += D_8009C064->unk3C;
+    arg0->zoomAccel += pull;
+    arg0->zoomSpeed += arg0->zoomAccel;
+    arg0->distance += arg0->zoomSpeed >> 12;
+    arg0->zoomAccel = 0;
+    D_800A7D18.unk0 = arg0->pos.x;
+    D_800A7D18.unk4 = arg0->pos.y;
+    D_800A7D18.unk8 = arg0->pos.z;
+    D_800A7D18.unkC = arg0->angle.x;
+    D_800A7D18.unk10 = arg0->angle.y;
+    D_800A7D18.unk14 = arg0->angle.z;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80055D74);
+#endif
 
 void func_80055F68(void) {
     if (D_8009C034 != NULL && D_800A7E90.unk4 == 0) {
@@ -13899,32 +15517,6 @@ void func_8005C0A4(void *arg0, Vec3 *pos, SparkConfig *config) {
     }
 }
 
-static __inline__ void copyFar(Matrix *out, Matrix *m, s32 x, s32 y, s32 z, s32 shift) {
-    s32 word0, word1, word2, word3, word4;
-    s32 tx, ty, tz;
-
-    gte_ldVXY0((y << 0x10) | (x & 0xFFFF));
-    gte_ldVZ0(z);
-    gte_SetRotMatrix(m);
-    gte_rtv0();
-    word0 = m->m[0];
-    word1 = m->m[1];
-    word2 = m->m[2];
-    word3 = m->m[3];
-    out->m[1] = word1;
-    out->m[2] = word2;
-    out->m[3] = word3;
-    word4 = m->m[4];
-    out->m[0] = word0;
-    out->m[4] = word4;
-    tx = readMac1() << shift;
-    ty = readMac2() << shift;
-    tz = readMac3() << shift;
-    out->t[0] = tx;
-    out->t[1] = ty;
-    out->t[2] = tz;
-}
-
 /* the matrix of something that may be far away */
 static __inline__ void placeFar(Matrix *out, Spark *next) {
     Matrix *m = D_8009C010;
@@ -14291,7 +15883,306 @@ void func_8005D7F4(SparkGroup *arg0) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and a few copies are extra */
+#define DISC_SCRATCH ((DiscScratch *) 0x1F800000)
+
+#define DISC_REL_X (((Vec3 *) 0x1F800360)->x)
+
+#define DISC_REL_Y (((Vec3 *) 0x1F800364)->x)
+
+#define DISC_REL_Z (((Vec3 *) 0x1F800368)->x)
+
+static __inline__ void placeDisc(Matrix *m, s32 shift) {
+    ((SVECTOR *) 0x1F80036C)->vx = DISC_REL_X >> shift;
+    ((SVECTOR *) 0x1F80036C)->vy = DISC_REL_Y >> shift;
+    ((SVECTOR *) 0x1F80036C)->vz = DISC_REL_Z >> shift;
+    gte_SetRotMatrix(D_8009C010);
+    gte_ldv0(0x1F80036C);
+    gte_rtv0();
+    m->m[0] = 0x1000;
+    ((Vec3 *) 0x1F800324)->x = 0x0;
+    ((Vec3 *) 0x1F800328)->x = 0x1000;
+    ((Vec3 *) 0x1F80032C)->x = 0x0;
+    ((Vec3 *) 0x1F800330)->x = 0x1000;
+    gte_stlvnl(m->t);
+}
+
+#define DISC_MATRIX ((Matrix *) 0x1F800320)
+
+static __inline__ void shiftBy(s32 *v, s32 shift) {
+    *v <<= shift;
+}
+
+static __inline__ s32 isTooClose(s32 z) {
+    if ((D_8009C084 >> 1) >= z) {
+        return 1;
+    }
+    return 0;
+}
+
+static __inline__ s32 getPosShift(s32 x, s32 y, s32 z) {
+    s32 a, b;
+
+    a = x;
+    if (a < 0) {
+        a = -a;
+    }
+    b = y;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    b = z;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    return getFarShift(countZeros(a));
+}
+
+/* whether a sphere is outside of what the camera sees */
+static __inline__ s32 isSphereHidden(Vec3 *pos, s32 radius) {
+    s32 x, y, z;
+    s32 shift;
+
+    z = pos->z + radius;
+    if (isTooClose(z)) {
+        return 1;
+    }
+    x = pos->x - radius;
+    y = pos->y - radius;
+    shift = getPosShift(x, y, z);
+    x >>= shift;
+    z >>= shift;
+    if (x * -D_8009C084 + z * 0xA0 < 0) {
+        return 1;
+    }
+    y >>= shift;
+    if (y * -D_8009C084 + z * 0x70 < 0) {
+        return 1;
+    }
+    x = pos->x + radius;
+    y = pos->y + radius;
+    z = pos->z + radius;
+    shift = getPosShift(x, y, z);
+    x >>= shift;
+    z >>= shift;
+    if (x * D_8009C084 + z * 0xA0 < 0) {
+        return 1;
+    }
+    y >>= shift;
+    return y * D_8009C084 + z * 0x70 < 0;
+}
+
+/* gives a matrix to the GTE, shifted right so that the translation fits; returns the shift */
+static __inline__ s32 loadDiscMatrix(Matrix *m) {
+    s32 shift = getFarShift(countZeros(m->t[2]));
+
+    gte_ldcontrol(((((s16 *) m)[1] >> shift) << 0x10) | ((((s16 *) m)[0] >> shift) & 0xFFFF), 0);
+    gte_ldcontrol(((((s16 *) m)[3] >> shift) << 0x10) | ((((s16 *) m)[2] >> shift) & 0xFFFF), 1);
+    gte_ldcontrol(((((s16 *) m)[5] >> shift) << 0x10) | ((((s16 *) m)[4] >> shift) & 0xFFFF), 2);
+    gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
+    gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
+    gte_ldcontrol(m->t[0] >> shift, 5);
+    gte_ldcontrol(m->t[1] >> shift, 6);
+    gte_ldcontrol(m->t[2] >> shift, 7);
+    return shift;
+}
+
+#define toDiscDepth(z) \
+    if ((z) < 0x4000) { \
+        depth = (z) >> 5; \
+    } else { \
+        depth = (((z) - 0x4000) >> 8) + 0x200; \
+    } \
+    depth++; \
+    if (depth >= 0x400) { \
+        depth = 0x3FF; \
+    } \
+    (z) = depth;
+
+/* how far a position has to be shifted right to fit in 16 bits */
+#define gte_ldmem(reg, p) __asm__ volatile("lwc2 $" #reg ", 0(%0)" : : "r"(p))
+
+/* next point of the rim: the angle goes on by a sixteenth of a turn */
+#define nextRimPoint(s, point) \
+    { \
+        u32 index; \
+        s32 sine, cosine; \
+ \
+        (s)->angle += 0xF0000000; \
+        index = (s)->angle >> 19; \
+        sine = D_80018338[index]; \
+        cosine = D_80018338[index + 0x800]; \
+        (s)->sine = sine; \
+        (s)->cosine = cosine; \
+        gte_ldmem(9, &(s)->sine); \
+        gte_ldmem(10, &(s)->cosine); \
+        gte_gpf12(); \
+    }
+
+/* the same test, which also rejects boxes that are too big for the GPU */
+#define rejectOutsideSpan(p, axis, size, span, reject) \
+    { \
+        s32 min, max; \
+        s32 v1, v2, v3; \
+        s32 less, more; \
+        s32 limit; \
+        s32 length; \
+ \
+        min = max = (p)[0].axis; \
+        less = (p)[1].axis < min; \
+        v1 = (p)[1].axis; \
+        more = max < v1; \
+        if (less) { \
+            min = v1; \
+        } \
+        less = (p)[2].axis < min; \
+        if (more) { \
+            max = v1; \
+        } \
+        v2 = (p)[2].axis; \
+        more = max < v2; \
+        if (less) { \
+            min = v2; \
+        } \
+        less = (p)[3].axis < min; \
+        if (more) { \
+            max = v2; \
+        } \
+        v3 = (p)[3].axis; \
+        more = max < v3; \
+        if (less) { \
+            min = v3; \
+        } \
+        limit = (span); \
+        if (more) { \
+            max = v3; \
+        } \
+        length = max - min; \
+        if (max <= 0 || min >= (size) || length > limit) { \
+            reject; \
+        } \
+    }
+
+void func_8005D88C(Vec3 *pos, u32 color, u32 rimColor, s32 radius) {
+    DiscScratch *s = DISC_SCRATCH;
+    Matrix *m;
+    POLY_G4 *prim;
+    DR_MODE *mode;
+    s32 x, y, z;
+    s32 shift;
+    s32 size;
+    s32 depth;
+    s32 i;
+
+    DISC_SCRATCH->radius = radius;
+    DISC_SCRATCH->width = 0x140;
+    DISC_SCRATCH->height = 0xE0;
+    m = D_8009C010;
+    DISC_SCRATCH->color = color;
+    DISC_SCRATCH->rimColor = rimColor;
+    DISC_REL_X = pos->x - m->t[0];
+    DISC_REL_Y = pos->y - m->t[1];
+    DISC_REL_Z = pos->z - m->t[2];
+    x = DISC_REL_X;
+    if (x < 0) {
+        x = -x;
+    }
+    y = DISC_REL_Y;
+    if (y < 0) {
+        y = -y;
+    }
+    x |= y;
+    y = DISC_REL_Z;
+    if (y < 0) {
+        y = -y;
+    }
+    x |= y;
+    gte_ldlzc(x);
+    gte_nop();
+    gte_nop();
+    gte_read(z, 31);
+    shift = getFarShift(z);
+    placeDisc(DISC_MATRIX, shift);
+    shiftBy(&DISC_MATRIX->t[0], shift);
+    shiftBy(&DISC_MATRIX->t[1], shift);
+    shiftBy(&DISC_MATRIX->t[2], shift);
+    if (isSphereHidden((Vec3 *) DISC_MATRIX->t, s->radius)) {
+        return;
+    }
+    shift = loadDiscMatrix(DISC_MATRIX);
+    gte_ldVXY0(0);
+    gte_ldVZ0(0);
+    gte_ldcontrol(s->radius >> (shift + 4), 27);
+    z = DISC_MATRIX->t[2];
+    s->depth = z;
+    s->depth = z - s->radius;
+    gte_rtps();
+    if (s->depth < 0) {
+        s->depth = 0;
+    }
+    toDiscDepth(s->depth);
+    s->angle = 0;
+    gte_stsxy(&s->points[2]);
+    gte_read(size, 8);
+    s->points[0].vx = s->points[2].vx;
+    s->points[0].vy = s->points[2].vy + size;
+    prim = (POLY_G4 *) D_8009C08C;
+    for (i = 8; i > 0; i--) {
+        s32 part;
+        u32 c;
+
+        nextRimPoint(s, 1);
+        c = s->color;
+        *(u32 *) &prim->r2 = c;
+        gte_read(part, 25);
+        s->points[1].vx = s->points[2].vx + part;
+        gte_read(part, 26);
+        s->points[1].vy = s->points[2].vy + part;
+        nextRimPoint(s, 3);
+        c = s->rimColor;
+        *(u32 *) &prim->r1 = c;
+        *(u32 *) &prim->r3 = c;
+        *(u32 *) &prim->r0 = c;
+        gte_read(part, 25);
+        s->points[3].vx = s->points[2].vx + part;
+        gte_read(part, 26);
+        s->points[3].vy = s->points[2].vy + part;
+        rejectOutsideSpan(s->points, vx, s->width, 0x400, *(s32 *) &s->points[0] = *(s32 *) &s->points[3]; continue);
+        rejectOutsideSpan(s->points, vy, s->height, 0x200, *(s32 *) &s->points[0] = *(s32 *) &s->points[3]; continue);
+        {
+            s32 a = *(s32 *) &s->points[0];
+            s32 b = *(s32 *) &s->points[1];
+            s32 c = *(s32 *) &s->points[2];
+            s32 d = *(s32 *) &s->points[3];
+            u8 *ot;
+
+            *(s32 *) &prim->x0 = a;
+            *(s32 *) &prim->x1 = b;
+            *(s32 *) &prim->x2 = c;
+            *(s32 *) &prim->x3 = d;
+            ot = D_8009C058;
+            ot += s->depth * 4 + 0x90;
+            addPrimFast(ot, prim, 8);
+            prim++;
+        }
+        *(s32 *) &s->points[0] = *(s32 *) &s->points[3];
+    }
+    mode = (DR_MODE *) prim;
+    mode->code[0] = 0xE1000220;
+    {
+        u8 *ot = D_8009C058;
+
+        ot += s->depth * 4 + 0x90;
+        addPrimFast(ot, mode, 1);
+    }
+    D_8009C08C = (u8 *) mode + 8;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8005D88C);
+#endif
 
 void func_8005E150(void *arg0, Vec3 *pos, s32 *arg2, s32 time) {
     Obj_80054754 *obj = func_8007A104(arg0, 0x1C, func_8005E488, func_8005E4B0, 0);
@@ -14579,7 +16470,81 @@ void func_8005EFC0(void *arg0, ShardModel *model, Vec3 *pos, Vec3 *angle, s32 ti
     cloud->time = time;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the coordinates are loaded in another order */
+static __inline__ void addPacked(SVec4 *a, SVec4 *b) {
+    s32 xy = *(s32 *) &a->x;
+    s32 step = *(s32 *) &b->x;
+    s32 y = (xy >> 0x10) + (step >> 0x10);
+    s32 x = (s16) xy + (s16) step;
+
+    *(s32 *) &a->x = (y << 0x10) | (x & 0xFFFF);
+    *(s32 *) &a->z = (a->z + b->z) & 0xFFFF;
+}
+
+static __inline__ void turnShard(Shard *shard) {
+    u32 angle = shard->angle;
+    s32 x = (angle & 0x3FF) + shard->spinX;
+    s32 y = ((angle << 0xC) >> 0x16) + shard->spinY;
+
+    shard->angle = (angle & 0x3FF00000) | ((y & 0x3FF) << 0xA) | (x & 0x3FF);
+}
+
+#define SHARD_MATRIX ((Matrix *) 0x1F800000)
+
+#define SHARD_X (((Vec3 *) 0x1F800014)->x)
+
+#define SHARD_Y (((Vec3 *) 0x1F800018)->x)
+
+#define SHARD_Z (((Vec3 *) 0x1F80001C)->x)
+
+#define SHARD_POINT ((Vec3 *) 0x1F800000)
+
+void func_8005F2DC(ShardCloud *arg0) {
+    s32 i;
+
+    for (i = 0; i < arg0->count; i++) {
+        Shard *shard = (Shard *) (i * sizeof(Shard) + (s32) arg0->shards);
+        Vec3 *pos = &arg0->pos;
+        Matrix *matrix = SHARD_MATRIX;
+
+        if (shard->active != 0) {
+            addPacked(&shard->pos, &shard->speed);
+            turnShard(shard);
+            if (shard->delay > 0 && --shard->delay <= 0) {
+                func_80078014(SHARD_MATRIX, &arg0->angle);
+                SHARD_X = arg0->pos.x;
+                SHARD_Y = arg0->pos.y;
+                SHARD_Z = arg0->pos.z;
+                gte_SetRotMatrix(matrix);
+                gte_SetTransMatrix(matrix);
+                gte_ldv0(&shard->pos);
+                gte_rtv0tr();
+                gte_stlvnl(SHARD_POINT);
+                func_80064F04(arg0, SHARD_POINT, D_8001567C, 0x1A);
+                if ((shard->pos.x & 3) == 0) {
+                    playSoundCycleB(pos, 2, 3);
+                }
+                shard->active = 0;
+            }
+            if (D_8009C030->unk40 != 0) {
+                shard->speed.y -= 5;
+                if (shard->pos.y + pos->y < 0) {
+                    shard->active = 0;
+                }
+            }
+            if (D_8009C030->unk48 != 0) {
+                shard->pos.z += D_8009C030->unk4C / 2;
+            }
+        }
+    }
+    if (--arg0->time <= 0) {
+        TASK(arg0)->update = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8005F2DC);
+#endif
 
 static __inline__ void rotatePacked(s32 angles) {
     Matrix *m = D_8009C010;
@@ -16969,13 +18934,2166 @@ s32 func_80067430(VertexList *arg0) {
     return max;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and five copies are missing */
+#define PART ((PartScratch *) 0x1F800000)
+
+#define PART_POINTS (((PartScratch *) 0x1F800000)->points)
+
+#define PART_COUNTS (((Vec3 *) 0x1F800008)->x)
+
+#define MESH_UV_COUNTS (((Vec3 *) 0x1F80000C)->x)
+
+#define PART_SHIFT (*(u16 *) 0x1F800010)
+
+#define PART_WIDTH (*(u16 *) 0x1F800028)
+
+#define PART_HEIGHT (*(u16 *) 0x1F80002A)
+
+#define PART_FOURTH ((SVECTOR *) 0x1F800048)
+
+#define copyWords3(out0, out1, out2, in0, in1, in2) \
+    { \
+        s32 _a = in0; \
+        s32 _b = in1; \
+        s32 _c = in2; \
+    \
+        out0 = _a; \
+        out1 = _b; \
+        out2 = _c; \
+    }
+
+#define copyQuadWords(out0, out1, out2, out3, in0, in1, in2, in3) \
+    { \
+        s32 _a = in0; \
+        s32 _b = in1; \
+        s32 _c = in2; \
+        s32 _d = in3; \
+    \
+        out0 = _a; \
+        out1 = _b; \
+        out2 = _c; \
+        out3 = _d; \
+    }
+
+#define skipIf(next, cond) \
+    do { \
+        if (cond) { \
+            goto next; \
+        } \
+    } while (0)
+
+#define skipFaceOff3(next, axis, size) \
+    { \
+        s32 min, max; \
+        s32 less, more; \
+        s32 v1, v2; \
+        s32 limit; \
+    \
+        min = s->xy[0].axis; \
+        max = min; \
+        less = s->xy[1].axis < min; \
+        v1 = s->xy[1].axis; \
+        more = max < v1; \
+        if (less) { \
+            min = v1; \
+        } \
+        less = s->xy[2].axis < min; \
+        if (more) { \
+            max = v1; \
+        } \
+        v2 = s->xy[2].axis; \
+        more = max < v2; \
+        if (less) { \
+            min = v2; \
+        } \
+        if (more) { \
+            max = v2; \
+        } \
+        limit = size; \
+        if (max <= 0 || min >= limit) { \
+            goto next; \
+        } \
+    }
+
+#define skipFaceOff4(next, axis, size) \
+    { \
+        s32 min, max; \
+        s32 less, more; \
+        s32 v1, v2, v3; \
+        s32 limit; \
+    \
+        min = s->xy[0].axis; \
+        max = min; \
+        less = s->xy[1].axis < min; \
+        v1 = s->xy[1].axis; \
+        more = max < v1; \
+        if (less) { \
+            min = v1; \
+        } \
+        less = s->xy[2].axis < min; \
+        if (more) { \
+            max = v1; \
+        } \
+        v2 = s->xy[2].axis; \
+        more = max < v2; \
+        if (less) { \
+            min = v2; \
+        } \
+        less = s->xy[3].axis < min; \
+        if (more) { \
+            max = v2; \
+        } \
+        v3 = s->xy[3].axis; \
+        more = max < v3; \
+        if (less) { \
+            min = v3; \
+        } \
+        if (more) { \
+            max = v3; \
+        } \
+        limit = size; \
+        if (max <= 0 || min >= limit) { \
+            goto next; \
+        } \
+    }
+
+static __inline__ s32 toMeshDepth(s32 z) {
+    s32 depth;
+
+    if (z < 0x4000) {
+        depth = z >> 5;
+    } else {
+        depth = ((z - 0x4000) >> 8) + 0x200;
+    }
+    depth++;
+    if (depth >= 0x400) {
+        depth = 0x3FF;
+    }
+    return depth;
+}
+
+#define addDepths(z1, z2, high1, high2) \
+    { \
+        s32 less, more; \
+    \
+        high1 = z1; \
+        high2 = z2; \
+        less = z1 < near; \
+        more = far < z1; \
+        if (less) { \
+            near = z1; \
+        } \
+        less = z2 < near; \
+        if (more) { \
+            far = high1; \
+        } \
+        more = far < z2; \
+        if (less) { \
+            near = z2; \
+        } \
+        if (more) { \
+            far = high2; \
+        } \
+    }
+
+/* gives the first three corners of a face to the GTE */
+#define loadCorners(points, corners) \
+    { \
+        gte_ldv0(&(points)[(corners) & 0xFF]); \
+        gte_ldv1(&(points)[((corners) >> 8) & 0xFF]); \
+        gte_ldv2(&(points)[((corners) >> 16) & 0xFF]); \
+    }
+
+/* as loadCorners, and keeps the fourth corner in the scratchpad */
+#define loadCorners4(s, points, corners) \
+    { \
+        s32 *fourth = (s32 *) ((((corners) >> 24) << 3) + (s32) (points)); \
+        s32 low = fourth[0]; \
+        s32 high = fourth[1]; \
+    \
+        loadCorners(points, corners); \
+        ((s32 *) &(s)->fourth)[0] = low; \
+        ((s32 *) &(s)->fourth)[1] = high; \
+    }
+
+/* the depths of a triangle; leaves out one that is too close, seen from behind or outside of the screen */
+#define testTriangle(next) \
+    { \
+        gte_readflag(flag); \
+        gte_read(far, 17); \
+        gte_read(high1, 18); \
+        z1 = high1; \
+        gte_read(high2, 19); \
+        z2 = high2; \
+        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        gte_nclip_b(); \
+        near = far; \
+        addDepths(z1, z2, high1, high2); \
+        gte_read(side, 24); \
+        if (side <= 0) { \
+            goto next; \
+        } \
+        gte_stsxy3c(s->xy); \
+        skipFaceOff3(next, vx, s->width); \
+        skipFaceOff3(next, vy, s->height); \
+    }
+
+/* the same for a quad, whose first three corners are known */
+#define testQuad(next) \
+    { \
+        gte_stsxy3c(s->xy); \
+        gte_read(side, 24); \
+        gte_readflag(flag); \
+        gte_read(z0, 17); \
+        gte_read(high1, 18); \
+        z1 = high1; \
+        gte_read(high2, 19); \
+        z2 = high2; \
+        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        gte_rtps_b(); \
+        far = z0; \
+        near = far; \
+        addDepths(z1, z2, high1, high2); \
+        gte_readflag(flag2); \
+        flag |= flag2; \
+        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        gte_stsxy(&s->xy[3]); \
+        gte_read(z3, 19); \
+        gte_nclip_b(); \
+        if (far < z3) { \
+            far = z3; \
+        } \
+        if (z3 < near) { \
+            near = z3; \
+        } \
+        gte_read(side2, 24); \
+        side -= side2; \
+        if (side <= 0) { \
+            goto next; \
+        } \
+        skipFaceOff4(next, vx, s->width); \
+        skipFaceOff4(next, vy, s->height); \
+    }
+
+#define addFace(prim, z, words) \
+    { \
+        u8 *ot; \
+    \
+        ot = D_8009C058 + (toMeshDepth(z) * 4 + 0x90); \
+        addPrimFast(ot, prim, words); \
+        prim++; \
+    }
+
+/* draws the faces of a part of a model */
+void func_800674D0(void *arg0, u16 width, u16 height) {
+    MeshPart *part = arg0;
+    void *faces;
+    s32 counts;
+    s32 uvCounts;
+
+    PART_WIDTH = width;
+    PART_HEIGHT = height;
+    PART_POINTS = part->points;
+    PART_SHIFT = loadShiftedMatrix(D_8009C010);
+    faces = part->faces;
+    counts = part->flatCounts;
+    uvCounts = part->flatUvCounts;
+    if (counts != 0 || uvCounts != 0) {
+        MeshF3 *face = faces;
+        s32 *all = &PART_COUNTS;
+        MeshF3Packet *prim;
+        s32 count;
+        PartScratch *s;
+
+        *all = counts;
+        MESH_UV_COUNTS = uvCounts;
+        prim = (MeshF3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = PART;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+
+            loadCorners(points, corners);
+            gte_rtpt_b();
+            count--;
+            prim->color = face->color;
+            testTriangle(next1);
+            far += near;
+            far /= 2;
+            far <<= s->shift;
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            addFace(prim, far, 4);
+        next1:;
+        }
+        faces = face;
+    {
+        MeshF4Packet *packet = (MeshF4Packet *) prim;
+        {
+        MeshF4 *face = faces;
+        MeshF4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000A;
+        PartScratch *s = PART;
+
+        D_8009C08C = (u8 *) prim;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *last = PART_FOURTH;
+            SVECTOR *points = s->points;
+            s32 flag, side;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+            s32 flag2, side2, z3;
+
+            loadCorners4(s, points, corners);
+            gte_rtpt_b();
+            count--;
+            prim->color = face->color;
+            gte_nclip_b();
+            gte_ldv0(last);
+            testQuad(next2);
+            far += near;
+            far /= 2;
+            far <<= s->shift;
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            d = WORD(s->xy[3]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            prim->xy3 = d;
+            addFace(prim, far, 5);
+        next2:;
+        }
+        faces = face;
+    {
+        MeshFT3Packet *packet = (MeshFT3Packet *) prim;
+        {
+        MeshFT3 *face = faces;
+        MeshFT3Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000C;
+        PartScratch *s = PART;
+
+        D_8009C08C = (u8 *) prim;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+
+            loadCorners(points, corners);
+            gte_rtpt_b();
+            count--;
+            copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+            testTriangle(next3);
+            far += near;
+            far /= 2;
+            far <<= s->shift;
+            s->depth = far;
+            {
+                s32 color = face->color;
+
+            copyWords3(prim->xy0, prim->xy1, prim->xy2, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]));
+                s->color = color;
+                prim->color = color;
+            }
+            addFace(prim, s->depth, 7);
+        next3:;
+        }
+        faces = face;
+    {
+        MeshFT4Packet *packet = (MeshFT4Packet *) prim;
+        {
+        MeshFT4 *face = faces;
+        MeshFT4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000E;
+        PartScratch *s = PART;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = PART_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                gte_nclip_b();
+                d = face->uv[3];
+                gte_ldv0(last);
+                prim->uv3 = d;
+                testQuad(next4);
+                far += near;
+                far /= 2;
+                far <<= s->shift;
+                s->depth = far;
+                {
+                    s32 color = face->color;
+
+                    s->color = color;
+                    prim->color = color;
+                }
+                copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                addFace(prim, s->depth, 9);
+            next4:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+    counts = part->shadedCounts;
+    uvCounts = part->shadedUvCounts;
+    if (counts != 0 || uvCounts != 0) {
+        MeshG3 *face = faces;
+        s32 *all = &PART_COUNTS;
+        MeshG3Packet *prim;
+        s32 count;
+        PartScratch *s;
+
+        *all = counts;
+        MESH_UV_COUNTS = uvCounts;
+        prim = (MeshG3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = PART;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+
+            loadCorners(points, corners);
+            gte_rtpt_b();
+            count--;
+            prim->color0 = face->color[0];
+            testTriangle(next5);
+            far += near;
+            far /= 2;
+            far <<= s->shift;
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            a = face->color[0];
+            b = face->color[1];
+            c = face->color[2];
+            prim->color0 = a;
+            prim->color1 = b;
+            prim->color2 = c;
+            addFace(prim, far, 6);
+        next5:;
+        }
+        faces = face;
+    {
+        MeshG4Packet *packet = (MeshG4Packet *) prim;
+        {
+        MeshG4 *face = faces;
+        MeshG4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000A;
+        PartScratch *s = PART;
+
+        D_8009C08C = (u8 *) prim;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *last = PART_FOURTH;
+            SVECTOR *points = s->points;
+            s32 flag, side;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+            s32 flag2, side2, z3;
+
+            loadCorners4(s, points, corners);
+            gte_rtpt_b();
+            count--;
+            gte_nclip_b();
+            gte_ldv0(last);
+            testQuad(next6);
+            far += near;
+            far /= 2;
+            far <<= s->shift;
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            d = WORD(s->xy[3]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            prim->xy3 = d;
+            a = face->color[0];
+            b = face->color[1];
+            c = face->color[2];
+            d = face->color[3];
+            prim->color0 = a;
+            prim->color1 = b;
+            prim->color2 = c;
+            prim->color3 = d;
+            addFace(prim, far, 8);
+        next6:;
+        }
+        faces = face;
+    {
+        MeshGT3Packet *packet = (MeshGT3Packet *) prim;
+        {
+        MeshGT3 *face = faces;
+        MeshGT3Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000C;
+        PartScratch *s = PART;
+
+        D_8009C08C = (u8 *) prim;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+
+            loadCorners(points, corners);
+            gte_rtpt_b();
+            count--;
+            copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+            testTriangle(next7);
+            far += near;
+            far /= 2;
+            far <<= s->shift;
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            a = face->color[0];
+            b = face->color[1];
+            c = face->color[2];
+            prim->color0 = a;
+            prim->color1 = b;
+            prim->color2 = c;
+            addFace(prim, far, 9);
+        next7:;
+        }
+        faces = face;
+    {
+        MeshGT4Packet *packet = (MeshGT4Packet *) prim;
+        {
+        MeshGT4 *face = faces;
+        MeshGT4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000E;
+        PartScratch *s = PART;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = PART_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                gte_nclip_b();
+                d = face->uv[3];
+                gte_ldv0(last);
+                prim->uv3 = d;
+                testQuad(next8);
+                far += near;
+                far /= 2;
+                far <<= s->shift;
+                copyQuadWords(prim->color0, prim->color1, prim->color2, prim->color3, face->color[0], face->color[1], face->color[2], face->color[3]);
+                copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                addFace(prim, far, 12);
+            next8:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+    }
+    }
+    }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_800674D0);
+#endif
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and one copy is missing */
+#define MESH_FOG_SHIFT (*(u16 *) 0x1F800012)
+
+/* draws the faces of a part of a model, fading them out into the distance */
+void func_80068FEC(void *arg0) {
+    MeshPart *part = arg0;
+    void *faces;
+    s32 shift;
+
+    PART_POINTS = part->points;
+    shift = loadShiftedMatrix(D_8009C010);
+    PART_WIDTH = 320;
+    PART_SHIFT = shift;
+    PART_HEIGHT = 224;
+    MESH_FOG_SHIFT = D_8009C068;
+    faces = part->faces;
+    if (part->flatCounts != 0) {
+        MeshF3 *face = faces;
+        s32 *all = &PART_COUNTS;
+        MeshF3Packet *prim;
+        s32 count;
+        PartScratch *s;
+
+        *all = part->flatCounts;
+        prim = (MeshF3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = PART;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side;
+            s32 far, near, fog, a, b, c, d, z0, z1, z2, high1, high2;
+
+            loadCorners(points, corners);
+            gte_rtpt_b();
+            count--;
+            prim->color = face->color;
+            testTriangle(next1);
+            far += near;
+            far /= 2;
+            far <<= s->shift;
+            fog = far >> s->fogShift;
+            if (fog >= 0x1000) {
+                goto next1;
+            }
+            gte_lddp(fog);
+            gte_ldrgb(&face->color);
+            gte_dpcs();
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            gte_strgb(&prim->color);
+            addFace(prim, far, 4);
+        next1:;
+        }
+        faces = face;
+    {
+        MeshF4Packet *packet = (MeshF4Packet *) prim;
+        {
+        MeshF4 *face = faces;
+        MeshF4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000A;
+        PartScratch *s = PART;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = PART_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 far, near, fog, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                prim->color = face->color;
+                gte_nclip_b();
+                gte_ldv0(last);
+                testQuad(next2);
+                far += near;
+                far /= 2;
+                far <<= s->shift;
+                fog = far >> s->fogShift;
+                if (fog >= 0x1000) {
+                    goto next2;
+                }
+                gte_lddp(fog);
+                gte_ldrgb(&face->color);
+                gte_dpcs();
+                a = WORD(s->xy[0]);
+                b = WORD(s->xy[1]);
+                c = WORD(s->xy[2]);
+                d = WORD(s->xy[3]);
+                prim->xy0 = a;
+                prim->xy1 = b;
+                prim->xy2 = c;
+                prim->xy3 = d;
+                gte_strgb(&prim->color);
+                addFace(prim, far, 5);
+            next2:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+    if (part->flatUvCounts != 0) {
+        MeshFT3 *face = faces;
+        s32 *all = &MESH_UV_COUNTS;
+        MeshFT3Packet *prim;
+        s32 count;
+        PartScratch *s;
+
+        *all = part->flatUvCounts;
+        prim = (MeshFT3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = PART;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side;
+            s32 far, near, fog, a, b, c, d, z0, z1, z2, high1, high2;
+
+            loadCorners(points, corners);
+            gte_rtpt_b();
+            count--;
+            copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+            testTriangle(next3);
+            far += near;
+            far /= 2;
+            far <<= s->shift;
+            s->depth = far;
+            fog = far >> s->fogShift;
+            if (fog >= 0x1000) {
+                goto next3;
+            }
+            gte_lddp(fog);
+            gte_ldrgb(&face->color);
+            gte_dpcs();
+            prim->color = face->color;
+            copyWords3(prim->xy0, prim->xy1, prim->xy2, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]));
+            gte_strgb(&s->color);
+            prim->color = s->color;
+            addFace(prim, s->depth, 7);
+        next3:;
+        }
+        faces = face;
+    {
+        MeshFT4Packet *packet = (MeshFT4Packet *) prim;
+        {
+        MeshFT4 *face = faces;
+        MeshFT4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000E;
+        PartScratch *s = PART;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = PART_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 far, near, fog, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                gte_nclip_b();
+                d = face->uv[3];
+                gte_ldv0(last);
+                prim->uv3 = d;
+                testQuad(next4);
+                far += near;
+                far /= 2;
+                far <<= s->shift;
+                s->depth = far;
+                fog = far >> s->fogShift;
+                if (fog >= 0x1000) {
+                    goto next4;
+                }
+                gte_lddp(fog);
+                gte_ldrgb(&face->color);
+                gte_dpcs();
+                gte_strgb(&s->color);
+                prim->color = s->color;
+                copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                addFace(prim, s->depth, 9);
+            next4:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+    if (part->shadedCounts != 0) {
+        MeshG3 *face = faces;
+        s32 *all = &PART_COUNTS;
+        MeshG3Packet *prim;
+        s32 count;
+        PartScratch *s;
+
+        *all = part->shadedCounts;
+        prim = (MeshG3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = PART;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side;
+            s32 far, near, fog, a, b, c, d, z0, z1, z2, high1, high2;
+
+            loadCorners(points, corners);
+            gte_rtpt_b();
+            count--;
+            prim->color0 = face->color[0];
+            testTriangle(next5);
+            far += near;
+            far /= 2;
+            far <<= s->shift;
+            fog = far >> s->fogShift;
+            if (fog >= 0x1000) {
+                goto next5;
+            }
+            gte_lddp(fog);
+            gte_ldrgb(&face->color[0]);
+            gte_ldrgb3(&face->color[0], &face->color[1], &face->color[2]);
+            gte_dpct();
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            gte_strgb3(&prim->color0, &prim->color1, &prim->color2);
+            addFace(prim, far, 6);
+        next5:;
+        }
+        faces = face;
+    {
+        MeshG4Packet *packet = (MeshG4Packet *) prim;
+        {
+        MeshG4 *face = faces;
+        MeshG4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000A;
+        PartScratch *s = PART;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = PART_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 far, near, fog, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                gte_nclip_b();
+                gte_ldv0(last);
+                testQuad(next6);
+                far += near;
+                far /= 2;
+                far <<= s->shift;
+                fog = far >> s->fogShift;
+                if (fog >= 0x1000) {
+                    goto next6;
+                }
+                gte_lddp(fog);
+                gte_ldrgb(&face->color[0]);
+                gte_dpcs();
+                gte_ldrgb3(&face->color[1], &face->color[2], &face->color[3]);
+                gte_strgb(&prim->color0);
+                gte_dpct();
+                a = WORD(s->xy[0]);
+                b = WORD(s->xy[1]);
+                c = WORD(s->xy[2]);
+                d = WORD(s->xy[3]);
+                prim->xy0 = a;
+                prim->xy1 = b;
+                prim->xy2 = c;
+                prim->xy3 = d;
+                gte_strgb3(&prim->color1, &prim->color2, &prim->color3);
+                addFace(prim, far, 8);
+            next6:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+    if (part->shadedUvCounts != 0) {
+        MeshGT3 *face = faces;
+        s32 *all = &MESH_UV_COUNTS;
+        MeshGT3Packet *prim;
+        s32 count;
+        PartScratch *s;
+
+        *all = part->shadedUvCounts;
+        prim = (MeshGT3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = PART;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side;
+            s32 far, near, fog, a, b, c, d, z0, z1, z2, high1, high2;
+
+            loadCorners(points, corners);
+            gte_rtpt_b();
+            count--;
+            copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+            testTriangle(next7);
+            far += near;
+            far /= 2;
+            far <<= s->shift;
+            fog = far >> s->fogShift;
+            if (fog >= 0x1000) {
+                goto next7;
+            }
+            gte_lddp(fog);
+            gte_ldrgb(&face->color[0]);
+            gte_ldrgb3(&face->color[0], &face->color[1], &face->color[2]);
+            gte_dpct();
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            gte_strgb3(&prim->color0, &prim->color1, &prim->color2);
+            addFace(prim, far, 9);
+        next7:;
+        }
+        faces = face;
+    {
+        MeshGT4Packet *packet = (MeshGT4Packet *) prim;
+        {
+        MeshGT4 *face = faces;
+        MeshGT4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000E;
+        PartScratch *s = PART;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = PART_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 far, near, fog, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                gte_nclip_b();
+                d = face->uv[3];
+                gte_ldv0(last);
+                prim->uv3 = d;
+                testQuad(next8);
+                far += near;
+                far /= 2;
+                far <<= s->shift;
+                fog = far >> s->fogShift;
+                if (fog >= 0x1000) {
+                    goto next8;
+                }
+                gte_lddp(fog);
+                gte_ldrgb(&face->color[0]);
+                gte_dpcs();
+                gte_ldrgb20(&face->color[1]);
+                gte_ldrgb21(&face->color[2]);
+                gte_strgb(&prim->color0);
+                gte_ldrgb22(&face->color[3]);
+                gte_dpct();
+                gte_strgb3(&prim->color1, &prim->color2, &prim->color3);
+                a = WORD(s->xy[0]);
+                b = WORD(s->xy[1]);
+                c = WORD(s->xy[2]);
+                d = WORD(s->xy[3]);
+                prim->xy0 = a;
+                prim->xy1 = b;
+                prim->xy2 = c;
+                prim->xy3 = d;
+                addFace(prim, far, 12);
+            next8:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80068FEC);
+#endif
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and the faces are read in another order */
+#define MIRROR ((MirrorScratch *) 0x1F800000)
+
+#define MIRROR_POINTS (((MirrorScratch *) 0x1F800000)->points)
+
+#define MIRROR_COUNTS (((Vec3 *) 0x1F800008)->x)
+
+#define MIRROR_SHIFT (*(u16 *) 0x1F800010)
+
+#define MIRROR_WIDTH (*(u16 *) 0x1F800028)
+
+#define MIRROR_HEIGHT (*(u16 *) 0x1F80002A)
+
+#define MIRROR_FOURTH ((SVECTOR *) 0x1F800048)
+
+static __inline__ s32 toMirrorDepth(s32 z) {
+    s32 depth;
+
+    if (z < 0x4000) {
+        depth = z >> 5;
+    } else {
+        depth = ((z - 0x4000) >> 8) + 0x200;
+    }
+    depth++;
+    if (depth >= 0x400) {
+        depth = 0x3FF;
+    }
+    return depth;
+}
+
+/* the depths of a triangle; leaves out one that is too close, seen from behind or outside of the screen */
+#define testFace3(next, flags) \
+    { \
+        gte_readflag(flag); \
+        gte_read(far, 17); \
+        gte_read(high1, 18); \
+        z1 = high1; \
+        gte_read(high2, 19); \
+        z2 = high2; \
+        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        gte_nclip_b(); \
+        near = far; \
+        addDepths(z1, z2, high1, high2); \
+        gte_read(side, 24); \
+        if (side <= 0 && !(flags & FACE_TWO_SIDED)) { \
+            goto next; \
+        } \
+        gte_stsxy3c(s->xy); \
+        skipFaceOff3(next, vx, s->width); \
+        skipFaceOff3(next, vy, s->height); \
+    }
+
+/* the same for a quad, whose first three corners are known */
+#define testFace4(next, flags) \
+    { \
+        gte_stsxy3c(s->xy); \
+        gte_read(side, 24); \
+        gte_readflag(flag); \
+        gte_read(z0, 17); \
+        gte_read(high1, 18); \
+        z1 = high1; \
+        gte_read(high2, 19); \
+        z2 = high2; \
+        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        gte_rtps_b(); \
+        far = z0; \
+        near = far; \
+        addDepths(z1, z2, high1, high2); \
+        gte_readflag(flag2); \
+        flag |= flag2; \
+        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        gte_stsxy(&s->xy[3]); \
+        gte_read(z3, 19); \
+        gte_nclip_b(); \
+        if (far < z3) { \
+            far = z3; \
+        } \
+        if (z3 < near) { \
+            near = z3; \
+        } \
+        gte_read(side2, 24); \
+        side -= side2; \
+        if (side <= 0 && !(flags & FACE_TWO_SIDED)) { \
+            goto next; \
+        } \
+        skipFaceOff4(next, vx, s->width); \
+        skipFaceOff4(next, vy, s->height); \
+    }
+
+#define MIRROR_NORMALS (((MirrorScratch *) 0x1F800000)->normals)
+
+#define MIRROR_LIGHT ((Matrix *) 0x1F800024)
+
+/* flags of a face */
+#define FACE_TWO_SIDED 2
+
+#define FACE_NEAR 1 /* sorted by its furthest corner */
+
+/* the texture coordinates of what a corner reflects, from its normal */
+#define getMirror(uv, normal) \
+    { \
+        s32 _u, _v; \
+    \
+        gte_ldv0(&s->normals[(normal)]); \
+        gte_llv0(); \
+    }
+
+#define readMirror(uv) \
+    { \
+        s32 _u, _v; \
+    \
+        gte_read(_u, 9); \
+        _u += s->u; \
+        gte_read(_v, 10); \
+        uv = _u | ((_v << 8) + s->v); \
+    }
+
+/* as addPrimFast, for a face and its reflection */
+#define addTwoPrims(ot, first, second, words) \
+    { \
+        u32 _first, _second, _old; \
+    \
+        ((u8 *) (first))[3] = (words); \
+        ((u8 *) (second))[3] = (words); \
+        _first = (u32) (first) << 8; \
+        LWL(_old, ((u8 *) (ot))[2]); \
+        SWL(_first, ((u8 *) (ot))[2]); \
+        _second = (u32) (second) << 8; \
+        SWL(_second, ((u8 *) (first))[2]); \
+        SWL(_old, ((u8 *) (second))[2]); \
+    }
+
+#define addMirrorFace(prim, z, words) \
+    { \
+        u8 *ot; \
+    \
+        ot = D_8009C058 + (toMirrorDepth(z) * 4 + 0x90); \
+        addPrimFast(ot, prim, words); \
+        prim++; \
+    }
+
+/* draws the faces of a part of a model, some with a reflection over them */
+void func_8006ACD4(void *arg0, s32 arg1) {
+    MeshPart *part = arg0;
+    void *faces;
+    s32 shift;
+    Matrix *light;
+    RenderState *state;
+
+    if (arg1 != 0) {
+        *MIRROR_LIGHT = D_800A7D30;
+        func_80077CE0(MIRROR_LIGHT, D_8009C010);
+        light = MIRROR_LIGHT;
+    } else {
+        light = D_8009C010;
+    }
+    gte_SetLightMatrix(light);
+    MIRROR_POINTS = part->points;
+    MIRROR_NORMALS = part->normals;
+    shift = loadShiftedMatrix(D_8009C010);
+    MIRROR_WIDTH = 320;
+    MIRROR_SHIFT = shift;
+    MIRROR_HEIGHT = 224;
+    faces = part->faces;
+    if (part->flatCounts != 0) {
+        MeshF3 *face = faces;
+        s32 *all = &MIRROR_COUNTS;
+        MeshF3Packet *prim;
+        s32 count;
+        MirrorScratch *s;
+
+        *all = part->flatCounts;
+        prim = (MeshF3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = MIRROR;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side, flags;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+
+            loadCorners(points, corners);
+            flags = corners >> 24;
+            gte_rtpt_b();
+            count--;
+            prim->color = face->color;
+            testFace3(next1, flags);
+            if (!(flags & FACE_NEAR)) {
+                far += near;
+                far /= 2;
+            }
+            far <<= s->shift;
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            addMirrorFace(prim, far, 4);
+        next1:;
+        }
+        faces = face;
+    {
+        MeshF4Packet *packet = (MeshF4Packet *) prim;
+        {
+        MeshF4 *face = faces;
+        MeshF4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000A;
+        MirrorScratch *s = MIRROR;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = MIRROR_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side, flags;
+                s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                flags = face->flags;
+                prim->color = face->color;
+                gte_nclip_b();
+                gte_ldv0(last);
+                testFace4(next2, flags);
+                if (!(flags & FACE_NEAR)) {
+                    far += near;
+                    far /= 2;
+                }
+                far <<= s->shift;
+                a = WORD(s->xy[0]);
+                b = WORD(s->xy[1]);
+                c = WORD(s->xy[2]);
+                d = WORD(s->xy[3]);
+                prim->xy0 = a;
+                prim->xy1 = b;
+                prim->xy2 = c;
+                prim->xy3 = d;
+                addMirrorFace(prim, far, 5);
+            next2:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+    if (part->flatUvCounts != 0) {
+        MeshFT3 *face = faces;
+        s32 *all = &MESH_UV_COUNTS;
+        MeshFT3Packet *prim;
+        s32 count;
+        MirrorScratch *s;
+
+        *all = part->flatUvCounts;
+        prim = (MeshFT3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = MIRROR;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side, flags;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+
+            loadCorners(points, corners);
+            flags = corners >> 24;
+            gte_rtpt_b();
+            count--;
+            copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+            testFace3(next3, flags);
+            if (!(flags & FACE_NEAR)) {
+                far += near;
+                far /= 2;
+            }
+            far <<= s->shift;
+            s->depth = far;
+            copyWords3(prim->xy0, prim->xy1, prim->xy2, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]));
+            s->color = face->color;
+            prim->color = s->color;
+            addMirrorFace(prim, s->depth, 7);
+        next3:;
+        }
+        faces = face;
+    {
+        MeshFT4Packet *packet = (MeshFT4Packet *) prim;
+        {
+        MeshFT4 *face = faces;
+        MeshFT4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000E;
+        MirrorScratch *s = MIRROR;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = MIRROR_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side, flags;
+                s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                flags = (u32) face->uv[2] >> 24;
+                gte_nclip_b();
+                d = face->uv[3];
+                gte_ldv0(last);
+                prim->uv3 = d;
+                testFace4(next4, flags);
+                if (!(flags & FACE_NEAR)) {
+                    far += near;
+                    far /= 2;
+                }
+                far <<= s->shift;
+                s->depth = far;
+                s->color = face->color;
+                prim->color = s->color;
+                copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                addMirrorFace(prim, s->depth, 9);
+            next4:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+    state = &D_800A7CD0.states[D_800A7CD0.top];
+    ((MirrorScratch *) 0x1F800000)->triangleColor = state->triColor;
+    ((MirrorScratch *) 0x1F800000)->quadColor = state->quadColor;
+    ((MirrorScratch *) 0x1F800000)->clut = (u16) state->unk2 << 16;
+    ((MirrorScratch *) 0x1F800000)->tpage = (u16) state->mode << 16;
+    ((MirrorScratch *) 0x1F800000)->u = state->unk4;
+    ((MirrorScratch *) 0x1F800000)->v = state->unk6;
+    if (part->reflectCounts != 0) {
+        MeshRF3 *face = faces;
+        s32 *all = &MIRROR_COUNTS;
+        MeshRF3Packet *prim;
+        s32 count;
+        MirrorScratch *s;
+
+        *all = part->reflectCounts;
+        prim = (MeshRF3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = MIRROR;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side, flags;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+            u32 normals;
+            s32 depth, uv;
+            u8 *ot;
+
+            loadCorners(points, corners);
+            flags = corners >> 24;
+            gte_rtpt_b();
+            count--;
+            prim->color = face->color;
+            testFace3(next5, flags);
+            if (!(flags & FACE_NEAR)) {
+                far += near;
+                far /= 2;
+            }
+            far <<= s->shift;
+            depth = toMirrorDepth(far);
+            s->face = face;
+            s->count = count;
+            s->prim = prim;
+            normals = face->normals;
+            gte_ldv0(&MIRROR_NORMALS[normals & 0xFF]);
+            gte_llv0();
+            prim->mirrorColor = s->triangleColor;
+            prim->mirrorXy0 = WORD(s->xy[0]);
+            readMirror(uv);
+            prim->mirrorUv0 = s->clut | uv;
+            gte_ldv0(&MIRROR_NORMALS[(normals >> 8) & 0xFF]);
+            gte_llv0();
+            prim->mirrorXy1 = WORD(s->xy[1]);
+            prim->mirrorXy2 = WORD(s->xy[2]);
+            readMirror(uv);
+            prim->mirrorUv1 = s->tpage | uv;
+            gte_ldv0(&MIRROR_NORMALS[(normals >> 16) & 0xFF]);
+            gte_llv0();
+            readMirror(uv);
+            prim->mirrorUv2 = uv;
+            prim = s->prim;
+            count = s->count;
+            face = s->face;
+            s = MIRROR;
+            gte_stsxy3(&prim->xy0, &prim->xy1, &prim->xy2);
+            ot = D_8009C058 + (depth * 4 + 0x90);
+            addPrimFast(ot, &prim->mirrorTag, 7);
+            addPrimFast(D_8009C058 + (depth * 4 + 0x90), prim, 4);
+            prim++;
+        next5:;
+        }
+        faces = face;
+    {
+        MeshRF4Packet *packet = (MeshRF4Packet *) prim;
+        {
+        MeshRF4 *face = faces;
+        MeshRF4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000A;
+        MirrorScratch *s = MIRROR;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = MIRROR_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side, flags;
+                s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+                u32 normals;
+                s32 depth, uv;
+                u8 *ot;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                flags = face->flags;
+                prim->color = face->color;
+                gte_nclip_b();
+                gte_ldv0(last);
+                testFace4(next6, flags);
+                if (!(flags & FACE_NEAR)) {
+                    far += near;
+                    far /= 2;
+                }
+                far <<= s->shift;
+                depth = toMirrorDepth(far);
+                s->face = face;
+                s->count = count;
+                s->prim = prim;
+                normals = face->normals;
+                gte_ldv0(&MIRROR_NORMALS[normals & 0xFF]);
+                gte_llv0();
+                prim->mirrorColor = s->quadColor;
+                prim->mirrorXy0 = WORD(s->xy[0]);
+                readMirror(uv);
+                prim->mirrorUv0 = s->clut | uv;
+                gte_ldv0(&MIRROR_NORMALS[(normals >> 8) & 0xFF]);
+                gte_llv0();
+                prim->mirrorXy1 = WORD(s->xy[1]);
+                prim->mirrorXy2 = WORD(s->xy[2]);
+                readMirror(uv);
+                prim->mirrorUv1 = s->tpage | uv;
+                gte_ldv0(&MIRROR_NORMALS[(normals >> 16) & 0xFF]);
+                gte_llv0();
+                prim->mirrorXy3 = WORD(s->xy[3]);
+                readMirror(uv);
+                prim->mirrorUv2 = uv;
+                gte_ldv0(&MIRROR_NORMALS[normals >> 24]);
+                gte_llv0();
+                readMirror(uv);
+                prim->mirrorUv3 = uv;
+                prim = s->prim;
+                count = s->count;
+                face = s->face;
+                s = MIRROR;
+                a = WORD(s->xy[0]);
+                b = WORD(s->xy[1]);
+                c = WORD(s->xy[2]);
+                d = WORD(s->xy[3]);
+                prim->xy0 = a;
+                prim->xy1 = b;
+                prim->xy2 = c;
+                prim->xy3 = d;
+                ot = D_8009C058 + (depth * 4 + 0x90);
+                addPrimFast(ot, &prim->mirrorTag, 9);
+                addPrimFast(D_8009C058 + (depth * 4 + 0x90), prim, 5);
+                prim++;
+            next6:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+    if (part->reflectUvCounts != 0) {
+        MeshRFT3 *face = faces;
+        s32 *all = &MESH_UV_COUNTS;
+        MeshRFT3Packet *prim;
+        s32 count;
+        MirrorScratch *s;
+
+        *all = part->reflectUvCounts;
+        prim = (MeshRFT3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = MIRROR;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side, flags;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+            u32 normals;
+            s32 depth, uv;
+            u8 *ot;
+
+            loadCorners(points, corners);
+            flags = corners >> 24;
+            gte_rtpt_b();
+            count--;
+            prim->color = face->color;
+            copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+            testFace3(next7, flags);
+            if (!(flags & FACE_NEAR)) {
+                far += near;
+                far /= 2;
+            }
+            far <<= s->shift;
+            depth = toMirrorDepth(far);
+            s->face = face;
+            s->count = count;
+            s->prim = prim;
+            normals = face->normals;
+            gte_ldv0(&MIRROR_NORMALS[normals & 0xFF]);
+            gte_llv0();
+            prim->mirrorColor = s->triangleColor;
+            prim->mirrorXy0 = WORD(s->xy[0]);
+            readMirror(uv);
+            prim->mirrorUv0 = s->clut | uv;
+            gte_ldv0(&MIRROR_NORMALS[(normals >> 8) & 0xFF]);
+            gte_llv0();
+            prim->mirrorXy1 = WORD(s->xy[1]);
+            prim->mirrorXy2 = WORD(s->xy[2]);
+            readMirror(uv);
+            prim->mirrorUv1 = s->tpage | uv;
+            gte_ldv0(&MIRROR_NORMALS[(normals >> 16) & 0xFF]);
+            gte_llv0();
+            readMirror(uv);
+            prim->mirrorUv2 = uv;
+            prim = s->prim;
+            count = s->count;
+            face = s->face;
+            s = MIRROR;
+            gte_stsxy3(&prim->xy0, &prim->xy1, &prim->xy2);
+            ot = D_8009C058 + (depth * 4 + 0x90);
+            addTwoPrims(ot, prim, &prim->mirrorTag, 7);
+            prim++;
+        next7:;
+        }
+        faces = face;
+    {
+        MeshRFT4Packet *packet = (MeshRFT4Packet *) prim;
+        {
+        MeshRFT4 *face = faces;
+        MeshRFT4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000E;
+        MirrorScratch *s = MIRROR;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = MIRROR_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side, flags;
+                s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+                u32 normals;
+                s32 depth, uv;
+                u8 *ot;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                prim->color = face->color;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                flags = (u32) face->uv[2] >> 24;
+                gte_nclip_b();
+                d = face->uv[3];
+                gte_ldv0(last);
+                prim->uv3 = d;
+                testFace4(next8, flags);
+                if (!(flags & FACE_NEAR)) {
+                    far += near;
+                    far /= 2;
+                }
+                far <<= s->shift;
+                depth = toMirrorDepth(far);
+                s->face = face;
+                s->count = count;
+                s->prim = prim;
+                normals = face->normals;
+                gte_ldv0(&MIRROR_NORMALS[normals & 0xFF]);
+                gte_llv0();
+                prim->mirrorColor = s->quadColor;
+                prim->mirrorXy0 = WORD(s->xy[0]);
+                readMirror(uv);
+                prim->mirrorUv0 = s->clut | uv;
+                gte_ldv0(&MIRROR_NORMALS[(normals >> 8) & 0xFF]);
+                gte_llv0();
+                prim->mirrorXy1 = WORD(s->xy[1]);
+                prim->mirrorXy2 = WORD(s->xy[2]);
+                readMirror(uv);
+                prim->mirrorUv1 = s->tpage | uv;
+                gte_ldv0(&MIRROR_NORMALS[(normals >> 16) & 0xFF]);
+                gte_llv0();
+                prim->mirrorXy3 = WORD(s->xy[3]);
+                readMirror(uv);
+                prim->mirrorUv2 = uv;
+                gte_ldv0(&MIRROR_NORMALS[normals >> 24]);
+                gte_llv0();
+                readMirror(uv);
+                prim->mirrorUv3 = uv;
+                prim = s->prim;
+                count = s->count;
+                face = s->face;
+                s = MIRROR;
+                a = WORD(s->xy[0]);
+                b = WORD(s->xy[1]);
+                c = WORD(s->xy[2]);
+                d = WORD(s->xy[3]);
+                prim->xy0 = a;
+                prim->xy1 = b;
+                prim->xy2 = c;
+                prim->xy3 = d;
+                ot = D_8009C058 + (depth * 4 + 0x90);
+                addTwoPrims(ot, prim, &prim->mirrorTag, 9);
+                prim++;
+            next8:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8006ACD4);
+#endif
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and the faces are read in another order */
+/* as func_8006ACD4, but draws only the reflections of the faces that have one */
+void func_8006D0BC(void *arg0, s32 arg1) {
+    MeshPart *part = arg0;
+    void *faces;
+    s32 shift;
+    Matrix *light;
+    RenderState *state;
+
+    if (arg1 != 0) {
+        *MIRROR_LIGHT = D_800A7D30;
+        func_80077CE0(MIRROR_LIGHT, D_8009C010);
+        light = MIRROR_LIGHT;
+    } else {
+        light = D_8009C010;
+    }
+    gte_SetLightMatrix(light);
+    MIRROR_POINTS = part->points;
+    MIRROR_NORMALS = part->normals;
+    shift = loadShiftedMatrix(D_8009C010);
+    MIRROR_WIDTH = 320;
+    MIRROR_SHIFT = shift;
+    MIRROR_HEIGHT = 224;
+    faces = part->faces;
+    if (part->flatCounts != 0) {
+        MeshF3 *face = faces;
+        s32 *all = &MIRROR_COUNTS;
+        MeshF3Packet *prim;
+        s32 count;
+        MirrorScratch *s;
+
+        *all = part->flatCounts;
+        prim = (MeshF3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = MIRROR;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side, flags;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+
+            loadCorners(points, corners);
+            flags = corners >> 24;
+            gte_rtpt_b();
+            count--;
+            prim->color = face->color;
+            testFace3(next1, flags);
+            if (!(flags & FACE_NEAR)) {
+                far += near;
+                far /= 2;
+            }
+            far <<= s->shift;
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            addMirrorFace(prim, far, 4);
+        next1:;
+        }
+        faces = face;
+    {
+        MeshF4Packet *packet = (MeshF4Packet *) prim;
+        {
+        MeshF4 *face = faces;
+        MeshF4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000A;
+        MirrorScratch *s = MIRROR;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = MIRROR_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side, flags;
+                s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                flags = face->flags;
+                prim->color = face->color;
+                gte_nclip_b();
+                gte_ldv0(last);
+                testFace4(next2, flags);
+                if (!(flags & FACE_NEAR)) {
+                    far += near;
+                    far /= 2;
+                }
+                far <<= s->shift;
+                a = WORD(s->xy[0]);
+                b = WORD(s->xy[1]);
+                c = WORD(s->xy[2]);
+                d = WORD(s->xy[3]);
+                prim->xy0 = a;
+                prim->xy1 = b;
+                prim->xy2 = c;
+                prim->xy3 = d;
+                addMirrorFace(prim, far, 5);
+            next2:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+    if (part->flatUvCounts != 0) {
+        MeshFT3 *face = faces;
+        s32 *all = &MESH_UV_COUNTS;
+        MeshFT3Packet *prim;
+        s32 count;
+        MirrorScratch *s;
+
+        *all = part->flatUvCounts;
+        prim = (MeshFT3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = MIRROR;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side, flags;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+
+            loadCorners(points, corners);
+            flags = corners >> 24;
+            gte_rtpt_b();
+            count--;
+            copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+            testFace3(next3, flags);
+            if (!(flags & FACE_NEAR)) {
+                far += near;
+                far /= 2;
+            }
+            far <<= s->shift;
+            s->depth = far;
+            copyWords3(prim->xy0, prim->xy1, prim->xy2, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]));
+            s->color = face->color;
+            prim->color = s->color;
+            addMirrorFace(prim, s->depth, 7);
+        next3:;
+        }
+        faces = face;
+    {
+        MeshFT4Packet *packet = (MeshFT4Packet *) prim;
+        {
+        MeshFT4 *face = faces;
+        MeshFT4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000E;
+        MirrorScratch *s = MIRROR;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = MIRROR_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side, flags;
+                s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                flags = (u32) face->uv[2] >> 24;
+                gte_nclip_b();
+                d = face->uv[3];
+                gte_ldv0(last);
+                prim->uv3 = d;
+                testFace4(next4, flags);
+                if (!(flags & FACE_NEAR)) {
+                    far += near;
+                    far /= 2;
+                }
+                far <<= s->shift;
+                s->depth = far;
+                s->color = face->color;
+                prim->color = s->color;
+                copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                addMirrorFace(prim, s->depth, 9);
+            next4:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+    state = &D_800A7CD0.states[D_800A7CD0.top];
+    ((MirrorScratch *) 0x1F800000)->triangleColor = state->triColor;
+    ((MirrorScratch *) 0x1F800000)->quadColor = state->quadColor;
+    ((MirrorScratch *) 0x1F800000)->clut = (u16) state->unk2 << 16;
+    ((MirrorScratch *) 0x1F800000)->tpage = (u16) state->mode << 16;
+    ((MirrorScratch *) 0x1F800000)->u = state->unk4;
+    ((MirrorScratch *) 0x1F800000)->v = state->unk6;
+    if (part->reflectCounts != 0) {
+        MeshRF3 *face = faces;
+        s32 *all = &MIRROR_COUNTS;
+        MeshRF3Packet *prim;
+        s32 count;
+        MirrorScratch *s;
+
+        *all = part->reflectCounts;
+        prim = (MeshRF3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = MIRROR;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side, flags;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+            u32 normals;
+            s32 depth, uv;
+            u8 *ot;
+
+            loadCorners(points, corners);
+            flags = corners >> 24;
+            gte_rtpt_b();
+            count--;
+            prim->color = face->color;
+            testFace3(next5, flags);
+            if (!(flags & FACE_NEAR)) {
+                far += near;
+                far /= 2;
+            }
+            far <<= s->shift;
+            depth = toMirrorDepth(far);
+            s->face = face;
+            s->count = count;
+            s->prim = prim;
+            normals = face->normals;
+            gte_ldv0(&MIRROR_NORMALS[normals & 0xFF]);
+            gte_llv0();
+            prim->mirrorColor = s->triangleColor;
+            prim->mirrorXy0 = WORD(s->xy[0]);
+            readMirror(uv);
+            prim->mirrorUv0 = s->clut | uv;
+            gte_ldv0(&MIRROR_NORMALS[(normals >> 8) & 0xFF]);
+            gte_llv0();
+            prim->mirrorXy1 = WORD(s->xy[1]);
+            prim->mirrorXy2 = WORD(s->xy[2]);
+            readMirror(uv);
+            prim->mirrorUv1 = s->tpage | uv;
+            gte_ldv0(&MIRROR_NORMALS[(normals >> 16) & 0xFF]);
+            gte_llv0();
+            readMirror(uv);
+            prim->mirrorUv2 = uv;
+            prim = s->prim;
+            count = s->count;
+            face = s->face;
+            s = MIRROR;
+            gte_stsxy3(&prim->xy0, &prim->xy1, &prim->xy2);
+            ot = D_8009C058 + (depth * 4 + 0x90);
+            addPrimFast(ot, &prim->mirrorTag, 7);
+            prim++;
+        next5:;
+        }
+        faces = face;
+    {
+        MeshRF4Packet *packet = (MeshRF4Packet *) prim;
+        {
+        MeshRF4 *face = faces;
+        MeshRF4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000A;
+        MirrorScratch *s = MIRROR;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = MIRROR_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side, flags;
+                s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+                u32 normals;
+                s32 depth, uv;
+                u8 *ot;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                flags = face->flags;
+                prim->color = face->color;
+                gte_nclip_b();
+                gte_ldv0(last);
+                testFace4(next6, flags);
+                if (!(flags & FACE_NEAR)) {
+                    far += near;
+                    far /= 2;
+                }
+                far <<= s->shift;
+                depth = toMirrorDepth(far);
+                s->face = face;
+                s->count = count;
+                s->prim = prim;
+                normals = face->normals;
+                gte_ldv0(&MIRROR_NORMALS[normals & 0xFF]);
+                gte_llv0();
+                prim->mirrorColor = s->quadColor;
+                prim->mirrorXy0 = WORD(s->xy[0]);
+                readMirror(uv);
+                prim->mirrorUv0 = s->clut | uv;
+                gte_ldv0(&MIRROR_NORMALS[(normals >> 8) & 0xFF]);
+                gte_llv0();
+                prim->mirrorXy1 = WORD(s->xy[1]);
+                prim->mirrorXy2 = WORD(s->xy[2]);
+                readMirror(uv);
+                prim->mirrorUv1 = s->tpage | uv;
+                gte_ldv0(&MIRROR_NORMALS[(normals >> 16) & 0xFF]);
+                gte_llv0();
+                prim->mirrorXy3 = WORD(s->xy[3]);
+                readMirror(uv);
+                prim->mirrorUv2 = uv;
+                gte_ldv0(&MIRROR_NORMALS[normals >> 24]);
+                gte_llv0();
+                readMirror(uv);
+                prim->mirrorUv3 = uv;
+                prim = s->prim;
+                count = s->count;
+                face = s->face;
+                s = MIRROR;
+                a = WORD(s->xy[0]);
+                b = WORD(s->xy[1]);
+                c = WORD(s->xy[2]);
+                d = WORD(s->xy[3]);
+                prim->xy0 = a;
+                prim->xy1 = b;
+                prim->xy2 = c;
+                prim->xy3 = d;
+                ot = D_8009C058 + (depth * 4 + 0x90);
+                addPrimFast(ot, &prim->mirrorTag, 9);
+                prim++;
+            next6:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+    if (part->reflectUvCounts != 0) {
+        MeshRFT3 *face = faces;
+        s32 *all = &MESH_UV_COUNTS;
+        MeshRFT3Packet *prim;
+        s32 count;
+        MirrorScratch *s;
+
+        *all = part->reflectUvCounts;
+        prim = (MeshRFT3Packet *) D_8009C08C;
+        count = *(u16 *) all;
+        s = MIRROR;
+        for (; count != 0; face++) {
+            u32 corners = face->corners;
+            SVECTOR *points = s->points;
+            s32 flag, side, flags;
+            s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+            u32 normals;
+            s32 depth, uv;
+            u8 *ot;
+
+            loadCorners(points, corners);
+            flags = corners >> 24;
+            gte_rtpt_b();
+            count--;
+            prim->color = face->color;
+            copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+            testFace3(next7, flags);
+            if (!(flags & FACE_NEAR)) {
+                far += near;
+                far /= 2;
+            }
+            far <<= s->shift;
+            depth = toMirrorDepth(far);
+            s->face = face;
+            s->count = count;
+            s->prim = prim;
+            normals = face->normals;
+            gte_ldv0(&MIRROR_NORMALS[normals & 0xFF]);
+            gte_llv0();
+            prim->mirrorColor = s->triangleColor;
+            prim->mirrorXy0 = WORD(s->xy[0]);
+            readMirror(uv);
+            prim->mirrorUv0 = s->clut | uv;
+            gte_ldv0(&MIRROR_NORMALS[(normals >> 8) & 0xFF]);
+            gte_llv0();
+            prim->mirrorXy1 = WORD(s->xy[1]);
+            prim->mirrorXy2 = WORD(s->xy[2]);
+            readMirror(uv);
+            prim->mirrorUv1 = s->tpage | uv;
+            gte_ldv0(&MIRROR_NORMALS[(normals >> 16) & 0xFF]);
+            gte_llv0();
+            readMirror(uv);
+            prim->mirrorUv2 = uv;
+            prim = s->prim;
+            count = s->count;
+            face = s->face;
+            s = MIRROR;
+            gte_stsxy3(&prim->xy0, &prim->xy1, &prim->xy2);
+            ot = D_8009C058 + (depth * 4 + 0x90);
+            addPrimFast(ot, &prim->mirrorTag, 7);
+            prim++;
+        next7:;
+        }
+        faces = face;
+    {
+        MeshRFT4Packet *packet = (MeshRFT4Packet *) prim;
+        {
+        MeshRFT4 *face = faces;
+        MeshRFT4Packet *prim = packet;
+        s32 count = *(u16 *) 0x1F80000E;
+        MirrorScratch *s = MIRROR;
+
+        D_8009C08C = (u8 *) prim;
+        if (count != 0) {
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = MIRROR_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side, flags;
+                s32 far, near, a, b, c, d, z0, z1, z2, high1, high2;
+                s32 flag2, side2, z3;
+                u32 normals;
+                s32 depth, uv;
+                u8 *ot;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                prim->color = face->color;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                flags = (u32) face->uv[2] >> 24;
+                gte_nclip_b();
+                d = face->uv[3];
+                gte_ldv0(last);
+                prim->uv3 = d;
+                testFace4(next8, flags);
+                if (!(flags & FACE_NEAR)) {
+                    far += near;
+                    far /= 2;
+                }
+                far <<= s->shift;
+                depth = toMirrorDepth(far);
+                s->face = face;
+                s->count = count;
+                s->prim = prim;
+                normals = face->normals;
+                gte_ldv0(&MIRROR_NORMALS[normals & 0xFF]);
+                gte_llv0();
+                prim->mirrorColor = s->quadColor;
+                prim->mirrorXy0 = WORD(s->xy[0]);
+                readMirror(uv);
+                prim->mirrorUv0 = s->clut | uv;
+                gte_ldv0(&MIRROR_NORMALS[(normals >> 8) & 0xFF]);
+                gte_llv0();
+                prim->mirrorXy1 = WORD(s->xy[1]);
+                prim->mirrorXy2 = WORD(s->xy[2]);
+                readMirror(uv);
+                prim->mirrorUv1 = s->tpage | uv;
+                gte_ldv0(&MIRROR_NORMALS[(normals >> 16) & 0xFF]);
+                gte_llv0();
+                prim->mirrorXy3 = WORD(s->xy[3]);
+                readMirror(uv);
+                prim->mirrorUv2 = uv;
+                gte_ldv0(&MIRROR_NORMALS[normals >> 24]);
+                gte_llv0();
+                readMirror(uv);
+                prim->mirrorUv3 = uv;
+                prim = s->prim;
+                count = s->count;
+                face = s->face;
+                s = MIRROR;
+                a = WORD(s->xy[0]);
+                b = WORD(s->xy[1]);
+                c = WORD(s->xy[2]);
+                d = WORD(s->xy[3]);
+                prim->xy0 = a;
+                prim->xy1 = b;
+                prim->xy2 = c;
+                prim->xy3 = d;
+                ot = D_8009C058 + (depth * 4 + 0x90);
+                addPrimFast(ot, &prim->mirrorTag, 9);
+                prim++;
+            next8:;
+            }
+            D_8009C08C = (u8 *) prim;
+        }
+        faces = face;
+    }
+    }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8006D0BC);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8006F448);
 
@@ -18003,7 +22121,42 @@ void func_80073DEC(Burst *burst) {
     burst->unk154 = 0;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the loop counter is counted down two loads too late */
+static __inline__ void addSparkStep(SVec4 *a, SVec4 *b) {
+    s32 xy = *(s32 *) &a->x;
+    s32 step = *(s32 *) &b->x;
+    s32 y = xy >> 0x10;
+    s32 dy = step >> 0x10;
+    s32 x;
+
+    y += dy;
+    y <<= 0x10;
+    do {
+        x = (s16) xy;
+        x += (s16) step;
+    } while (0);
+    *(s32 *) &a->x = y | (x & 0xFFFF);
+    *(s32 *) &a->z = (a->z + b->z) & 0xFFFF;
+}
+
+void func_800743D0(Burst *burst) {
+    s32 i;
+
+    for (i = 15; i >= 0; i--) {
+        SVec4 *pos = (SVec4 *) burst->sparks[i].pos;
+        SVec4 *speed = (SVec4 *) burst->sparks[i].speed;
+
+        addSparkStep(pos, speed);
+    }
+    burst->time--;
+    if (burst->time < -0xF) {
+        TASK(burst)->update = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_800743D0);
+#endif
 
 void func_8007445C(Obj_8007445C *arg0) {
     if (--arg0->timer < -0xF) {
@@ -18505,7 +22658,144 @@ void func_80075C6C(void) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and six copies are missing */
+static __inline__ void closeBankB(void) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->banks[0] != -1) {
+        func_8008A384(0);
+        snd->banks[0] = -1;
+    }
+}
+
+static __inline__ void closeBank(void) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->banks[1] != -1) {
+        func_8008A384(1);
+        snd->banks[1] = -1;
+    }
+}
+
+static __inline__ void setVolumeOf(s32 i, s16 volume) {
+    if (volume >= 0x80) {
+        volume = 0x7F;
+    }
+    func_8008AE1C(D_800A7C20.banks[i], volume);
+}
+
+static __inline__ s32 getBankAddress(s32 index) {
+    s32 address = 0x51010;
+
+    if (index == 0) {
+        address = 0x1010;
+    }
+    return address;
+}
+
+static __inline__ u8 *getBankHeader(s32 index) {
+    s32 offset = 0;
+
+    if (index != 0) {
+        offset = D_8009C098;
+    }
+    return offset + D_8010B1B8;
+}
+
+void func_80075E24(void) {
+    DslFILE file;
+    s32 left;
+    s32 bank;
+
+    if (D_800984E0[D_8010A188.index] == NULL) {
+        goto done;
+    }
+    switch (D_8010A188.state) {
+    case 0:
+        func_8008A8E0(0, 0);
+        func_8008A970(0);
+        func_8008AA18(0);
+        if (D_8010A188.index == 0) {
+            closeBankB();
+            DsReadFile(D_800984E0[D_8010A188.index]->header, (u_long *) D_8010B1B8, 0);
+            printf(D_8001812C, D_800984E0[D_8010A188.index]->header);
+        } else {
+            closeBank();
+            DsReadFile(D_800984E0[D_8010A188.index]->header, (u_long *) (D_8009C098 + D_8010B1B8), 0);
+            printf(D_8001812C, D_800984E0[D_8010A188.index]->header);
+        }
+        D_8010A188.name = D_800984E0[D_8010A188.index]->header;
+        D_8010A188.state++;
+        D_8010A188.time = 0;
+        break;
+    case 1:
+        left = DsReadSync(D_8010A188.result);
+        if (left == 0) {
+            printf(D_80018140, D_800984E0[D_8010A188.index]->header);
+            if (D_8010A188.index == 0) {
+                char *name = D_800984E0[0]->header;
+
+                if (DsSearchFile(&file, name) == 0) {
+                    printf(D_80017294, name, file.size);
+                }
+                D_8009C098 = (file.size + 0x40) & ~0x3F;
+            }
+            D_8010A188.state++;
+            D_8010A188.time = 0;
+        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+            D_8010A188.state--;
+        }
+        break;
+    case 2:
+        DsReadFile(D_800984E0[D_8010A188.index]->body, (u_long *) D_8010A188.end, 0);
+        printf(D_8001812C, D_800984E0[D_8010A188.index]->body);
+        D_8010A188.name = D_800984E0[D_8010A188.index]->body;
+        D_8010A188.state++;
+        D_8010A188.time = 0;
+        break;
+    case 3:
+        left = DsReadSync(D_8010A188.result);
+        if (left == 0) {
+            printf(D_80018140, D_800984E0[D_8010A188.index]->body);
+            D_8010A188.time = 0;
+            D_8010A188.state++;
+        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+            D_8010A188.state--;
+        }
+        break;
+    case 4:
+        if (D_800984E0[D_8010A188.index]->songs != NULL) {
+            DsReadFile(D_800984E0[D_8010A188.index]->songs, (u_long *) D_8010A1B8, 0);
+            D_8010A188.name = D_800984E0[D_8010A188.index]->songs;
+        }
+        D_8010A188.state++;
+        D_8010A188.time = 0;
+        break;
+    case 5:
+        left = DsReadSync(D_8010A188.result);
+        if (left == 0) {
+            bank = D_8010A188.index != 0;
+            if (D_800984E0[D_8010A188.index]->songs != NULL) {
+                func_800280B4(bank, getBankAddress(D_8010A188.index), getBankHeader(D_8010A188.index), D_8010A188.end, D_8010A1B8);
+            } else {
+                func_80028180(bank, getBankAddress(D_8010A188.index), getBankHeader(D_8010A188.index), D_8010A188.end);
+            }
+            setVolumeOf(bank, D_800A7E20.soundVolume);
+            goto done;
+        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+            D_8010A188.state--;
+        }
+        break;
+    }
+    return;
+done:
+    D_8010A188.state = 0;
+    D_8010A188.step++;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_80075E24);
+#endif
 
 void func_80076324(void) {
     if (D_80098584[D_800A7D90.stage][D_8010A188.index] == NULL) {
@@ -20559,7 +24849,72 @@ void func_8007ABA4(DebugShip *arg0) {
     updateSpin(&arg0->turn, 0x199);
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers and the size of the stack differ */
+static __inline__ s32 randomOffset(void) {
+    return (randomNumber() >> 19) - 0x1000;
+}
+
+static __inline__ void clearMotion(Motion *motion) {
+    motion->accel.x = 0;
+    motion->accel.y = 0;
+    motion->accel.z = 0;
+    motion->speed.x = 0;
+    motion->speed.y = 0;
+    motion->speed.z = 0;
+}
+
+void func_8007AF5C(DebugCamera *arg0) {
+    TestTarget *target = func_8007A198(arg0, sizeof(TestTarget), func_8007B184, func_8007B764, func_8007B790);
+    ButterflyTrail *trail;
+    Vec3 *at;
+    Vec3 pos;
+    Vec3 turn;
+    s32 i;
+    s32 j;
+
+    pos.x = ((DebugCamera *) D_8009C0A0)->unk18.x;
+    pos.y = ((DebugCamera *) D_8009C0A0)->unk18.y;
+    pos.z = ((DebugCamera *) D_8009C0A0)->unk18.z;
+    pos.x += randomOffset();
+    pos.y += randomOffset();
+    clearMotion(&target->motion);
+    target->motion.pos.x = pos.x;
+    target->motion.pos.y = pos.y;
+    target->motion.pos.z = pos.z;
+    target->turn.accel.x = 0;
+    target->turn.accel.y = 0;
+    target->turn.accel.z = 0;
+    target->turn.speed.x = 0;
+    target->turn.speed.y = 0;
+    target->turn.speed.z = 0;
+    turn.x = (randomNumber() >> 16) << 16;
+    turn.y = (randomNumber() >> 16) << 16;
+    target->turn.pos.x = turn.x;
+    target->turn.pos.y = turn.y;
+    target->turn.pos.z = 0;
+    target->trail.style = D_8009BFD4;
+    target->trail.count = 10;
+    target->trail.index = 0;
+    target->trail.shift = D_8009BFD8;
+    target->trail.age = 0;
+    trail = &target->trail;
+    at = &target->motion.pos;
+    target->trail.points = func_8007A53C((10 << target->trail.shift) * sizeof(Vec3));
+    i = 0;
+    if (i < target->trail.count << target->trail.shift) {
+        do {
+            copyVec(&trail->points[i], at);
+            i++;
+        } while (i < trail->count << trail->shift);
+    }
+    for (j = 0; j < 10; j++) {
+        func_8007B184(target);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8007AF5C);
+#endif
 
 static __inline__ s32 isRare(void) {
     return ((randomNumber() >> 16) & 0xF) == 0;

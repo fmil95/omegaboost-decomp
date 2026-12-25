@@ -602,7 +602,47 @@ SoundBankHeader *func_800862E4(u8 id) {
     return bank;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ */
+#define EFFECT_TONES(data) ((ToneTable *) ((EffectsHeader *) (data))->tones)
+
+/* finds the tone and the track that a song or an effect uses now */
+u8 func_80086374(u8 id) {
+    Song *song = D_80112948;
+    SoundDriver *driver = &D_80114448;
+    u8 found;
+    u8 track;
+
+    song += id;
+    if (song->unk27 != 0) {
+        found = 1;
+        D_8009C0D4 = (Obj_8009C0D4 *) ((u8 *) driver->bank + D_8009C0CC->unk20 +
+                                       (EFFECT_TONES(D_8009C0B4)->offsets[(D_8009C0B0 + song->pos)[3]] + 0x190));
+        D_8009C0DC = (u8 *) driver->bank + D_8009C0CC->unk20;
+        D_8009C0E0 = (SongTrack *) ((u8 *) driver->bank + D_8009C0CC->unk20 + (id * 0x10 + 0x10));
+        D_8009C0D8 = (ToneRange *) (EFFECT_TONES(D_8009C0B4)->offsets[(D_8009C0B0 + song->pos)[3]] +
+                                    ((u8 *) driver->bank + D_8009C0CC->unk20) + 0x198);
+    } else {
+        track = song->unk0 & 0xF;
+        if (song->unk0 >= 0xA0 ||
+            (((ToneTable *) D_8009C0B4)->offsets[((SongHeader *) D_8009C0B0)->tracks[track].unk2] != 0xFFFF &&
+             ((ToneTable *) D_8009C0B4)->count >= ((SongHeader *) D_8009C0B0)->tracks[track].unk2)) {
+            found = 1;
+            D_8009C0D4 = (Obj_8009C0D4 *) ((u8 *) driver->bank + D_8009C0CC->entries[0].unk0 +
+                                           ((ToneTable *) D_8009C0B4)->offsets[((SongHeader *) D_8009C0B0)->tracks[track].unk2]);
+            D_8009C0DC = song->data;
+            D_8009C0E0 = (SongTrack *) (song->data + (track * 0x10 + 0x10));
+            D_8009C0D8 = (ToneRange *) ((u8 *) driver->bank + D_8009C0CC->entries[0].unk0 +
+                                        ((ToneTable *) D_8009C0B4)->offsets[((SongHeader *) D_8009C0B0)->tracks[track].unk2] + 8);
+        } else {
+            found = 0;
+        }
+    }
+    return found;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/sound", func_80086374);
+#endif
 
 /* chooses a voice for a new note: a free one, or else the longest used one that is no longer active */
 u8 func_80086510(void) {
@@ -646,7 +686,102 @@ end:
     return driver->unkC;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and three copies are missing */
+#define nextVoice(driver) \
+    ((driver)->unkC = (driver)->unkC < 0x17 ? (driver)->unkC + 1 : 0)
+
+/* chooses a voice for a note: a free one, or else the one that has been in use the longest */
+u8 func_800866F4(u8 id, u8 priority, s16 tone) {
+    SoundDriver *driver = &D_80114448;
+    u8 result = 0;
+    u8 age = 0x18;
+    u8 i, j;
+    Voice *voice;
+
+    if (id != 0) {
+        for (i = 0; i < 0x18; i++) {
+            voice = &D_801118F8[i];
+            if (voice->active == 1 && voice->unk20 == id) {
+                for (j = 0; j < 0x18; j++) {
+                    if (D_801118F8[j].unkA > voice->unkA && voice->unkA != 0x40) {
+                        D_801118F8[j].unkA--;
+                    }
+                }
+                id = i;
+                goto freed;
+            }
+        }
+    }
+    if (driver->unkE >= driver->unk3) {
+        i = 0;
+        do {
+            for (j = 0; j < 0x18; j++) {
+                voice = &D_801118F8[j];
+                if (voice->active == 1 && voice->unkA >= i && voice->unkA < age) {
+                    age = voice->unkA;
+                    result = j;
+                }
+            }
+            i++;
+            if (priority >= D_801118F8[result].priority) {
+                for (j = 0; j < 0x18; j++) {
+                    if (D_801118F8[j].unkA > age && D_801118F8[j].unkA != 0xFFFF) {
+                        D_801118F8[j].unkA--;
+                    }
+                }
+                id = result;
+                goto freed;
+            }
+            age = 0x18;
+        } while (i < 0x18);
+        id = 0xFF;
+        goto done;
+    }
+    i = 0;
+    do {
+        nextVoice(driver);
+        i++;
+        if (D_801118F8[driver->unkC].used == 0) {
+            driver->unkE++;
+            id = driver->unkC;
+            goto done;
+        }
+    } while (i < 0x18);
+    for (i = 0; i < 0x18; i++) {
+        voice = &D_801118F8[i];
+        if (voice->stopping == 1 && voice->active != 1) {
+            for (j = i; j < 0x18; j++) {
+                if (D_801118F8[j].stopping == 1 && D_801118F8[j].active != 1 && D_801118F8[j].unkA < age) {
+                    age = D_801118F8[j].unkA;
+                    id = j;
+                }
+            }
+            goto found;
+        }
+    }
+    for (i = 0; i < 0x18; i++) {
+        voice = &D_801118F8[i];
+        if (voice->active != 1 && voice->unkA < age) {
+            age = voice->unkA;
+            id = i;
+        }
+    }
+found:
+    for (j = 0; j < 0x18; j++) {
+        if (D_801118F8[j].unkA > age && D_801118F8[j].unkA != 0xFFFF) {
+            D_801118F8[j].unkA--;
+        }
+    }
+    driver->unkE++;
+freed:
+    driver->unk0--;
+done:
+    return id;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/sound", func_800866F4);
+#endif
 
 s32 func_80086B68(u8 id) {
     Song *song = D_80112948;
@@ -1636,7 +1771,44 @@ s16 func_80089AF4(s32 pitch, s32 bend) {
     return result;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the first value isn't kept in a register of its own */
+s16 func_80089B44(u8 toRam, u32 ram, u32 size, u32 spu) {
+    SoundDriver *driver = &D_80114448;
+    u32 value = 0;
+    u32 mode;
+    u32 delay;
+    u32 direction;
+    s16 blocks;
+
+    if (toRam) {
+        mode = 0x70;
+        delay = 0x22000000;
+        direction = value;
+    } else {
+        mode = 0x60;
+        delay = 0x20000000;
+        direction = 1;
+    }
+    D_8009C000->transferStart = spu >> 3;
+    value = D_8009C000->control & 0xFFCF;
+    driver->unk1C = 1;
+    value = mode | value;
+    func_800862B8(1);
+    D_8009C000->control = value;
+    func_800862B8(1);
+    *D_8009BFFC = (*D_8009BFFC & 0xF0FFFFFF) | delay;
+    func_800862B8(1);
+    *D_8009BFEC = ram;
+    blocks = ((size & 0x3F) != 0) + (size >> 6);
+    *D_8009BFF0 = (blocks << 16) | 0x10;
+    value = direction | 0x1000200;
+    *D_8009BFF4 = value;
+    return blocks;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/sound", func_80089B44);
+#endif
 
 void func_80089C58(void) {
     s32 mask = SetIntrMask(0);
