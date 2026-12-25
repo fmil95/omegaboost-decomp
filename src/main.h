@@ -554,18 +554,6 @@ typedef struct {
     /* 0x8 */ s32 y;
 } MapPoint; /* size 0xC */
 
-/* which button does what, and the frames before the first repeat */
-typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-} PadConfig;
-
 typedef struct {
     /* 0x0 */ s32 unk0;
     /* 0x4 */ AnimFrame *frames;
@@ -1132,6 +1120,24 @@ typedef struct {
     /* 0x154 */ s32 unk154;
 } Burst; /* size 0x158 */
 
+/* something that flies along a line and can be hit */
+typedef struct {
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 speed;
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ Vec3 lastPos;
+    /* 0x30 */ Glow glow;
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ s32 time;
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ s32 unk58;
+} FlyingTarget; /* size 0x5C */
+
+typedef struct {
+    /* 0x000 */ u8 pad0[0x200];
+    /* 0x200 */ s32 unk200;
+} MenuObj;
+
 /* globals */
 
 extern Obj_800A7BF0 D_800A7BF0;
@@ -1170,6 +1176,7 @@ extern CameraMotion D_8010A130;
 extern s32 D_8002135C[];
 extern MapPoint D_800127C4[37];
 extern PadConfig D_800A7960;
+extern PadConfig D_800A7E50;
 extern RECT D_800170E0[2];
 extern char D_800181A0[];
 extern Obj_800A79A8 D_800A79A8;
@@ -1189,6 +1196,12 @@ extern char *D_80097904[];
 extern char D_80014654[];
 extern u_char D_80098A4C[];
 extern s32 D_8009C038;
+extern s32 D_80400010;
+extern s32 D_8009C070;
+extern s32 D_80400000;
+extern Matrix D_800A7C70[3];
+extern MenuObj D_8009C5D0;
+extern void *D_80012310[];
 /* functions */
 void func_80024CDC(void);
 void func_80027C44(s32* arg0);
@@ -1495,5 +1508,17 @@ void func_80057AF8(ScreenFade *arg0);
 void func_800743D0();
 void func_80073DEC();
 void func_80076F88(void);
+void func_80064A84();
+void func_80064EBC();
+void func_800647E4(Vec3 *pos, Vec3 *speed);
+void func_80064934(Vec3 *pos, Vec3 *speed);
+void func_800766A8(void);
+void func_8002A67C(void);
+void func_8002A944(void);
+void func_8007C1F0();
+void func_8002ABF8();
+void func_8007C370();
+void func_8002E6BC(void);
+void func_8002F604(void);
 
 #endif /* MAIN_H */

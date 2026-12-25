@@ -401,7 +401,46 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8002A420);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002A67C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002A944);
+static __inline__ void setIdentity(Matrix *m) {
+    m->m[0] = 0x1000;
+    m->m[1] = 0;
+    m->m[2] = 0x1000;
+    m->m[3] = 0;
+    m->m[4] = 0x1000;
+    m->t[0] = 0;
+    m->t[1] = 0;
+    m->t[2] = 0;
+}
+
+static __inline__ void setDisplayDelay(s32 frames) {
+    D_8009C5B0.unk1C = frames;
+}
+
+void func_8002A944(void) {
+    s32 i;
+
+    setDisplayDelay(1);
+    SetDispMask(0);
+    func_80074484(1);
+    func_800749D8();
+    func_8007A518((void *) 0x801D7F00, 0x801F7F00);
+    func_8007A22C();
+    D_8009C020 = 1000;
+    D_80400010 = 1000;
+    D_8009C05C = 0;
+    D_8009C070 = 0;
+    D_80400000 = 0x11111111;
+    *(s16 **) 0x1F80039C = D_80018338;
+    for (i = 0; i < 3; i++) {
+        setIdentity((Matrix *) 0x1F8003A0 + i);
+    }
+    for (i = 0; i < 3; i++) {
+        setIdentity(&D_800A7C70[i]);
+    }
+    setMatrixDepth(0);
+    func_800766A8();
+    func_8002A67C();
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002AA88);
 
@@ -427,7 +466,41 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8002EFA0);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002F42C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002F604);
+static __inline__ void loadStage(s32 state, s32 stage, void (*func)()) {
+    D_800A7940.unk10 = state;
+    func_8002AA88(stage, func);
+}
+
+void func_8002F604(void) {
+    s32 i;
+    s32 last;
+
+    func_8007C1F0(&D_8009C5D0);
+    for (i = 0; i < 4; i++) {
+        void *buffer = func_8007A53C(0x5B6C);
+
+        func_8002ABF8(D_80012310[D_800A7D90.unk4[4]], 0, buffer);
+        func_8007C370(buffer);
+        func_8007A6BC(buffer);
+        D_800A7D90.unk4[4]++;
+        if ((u32) D_800A7D90.unk4[4] >= 7) {
+            D_800A7D90.unk4[4] = 0;
+        }
+        loadStage(4, D_800A7C30.unk0, func_80024720);
+        func_8002E6BC();
+        if (D_800A7940.unk14 == 5) {
+            break;
+        }
+    }
+    func_8007C370(&D_8009C5D0);
+    D_8009C5D0.unk200 = 0x29;
+    last = D_8009C5B0.unk0;
+    D_8009C5B0.unk0 = 3;
+    D_8009C5B0.unk8 = -1;
+    D_8009C5B0.unkC = 0;
+    D_8009C5B0.unk4 = last;
+    D_800A7940.unk10 = 7;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002F748);
 
@@ -467,7 +540,35 @@ void func_8002FD8C(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002FE54);
+static __inline__ void copyConfig(PadConfig *in, PadConfig *out) {
+    out->unk0 = in->unk0;
+    out->unk4 = in->unk4;
+    out->unk8 = in->unk8;
+    out->unkC = in->unkC;
+    out->unk10 = in->unk10;
+    out->unk14 = in->unk14;
+    out->unk18 = in->unk18;
+    out->unk1C = in->unk1C;
+}
+static __inline__ void selectFirst(s32 mode) {
+    copyConfig(&D_800A7E50, &D_800A7C30.config);
+    copyConfig(&D_800A7C30.config, &D_800A7960);
+    D_800A7C30.unk0 = 0x16;
+    D_800A7C30.unk4 = D_800A7D90.unk4[2];
+    func_80056250(mode);
+}
+void func_8002FE54(void) {
+    func_8007C1F0(&D_8009C5D0);
+    loadStage(3, 0x16, func_80027E68);
+    selectFirst(0);
+    func_80056138(0);
+    D_8009C048.unk0 = 0;
+    func_8002C13C();
+    setMenuState(1);
+    D_800A7940.unk10 = 7;
+    func_8007C370(&D_8009C5D0);
+    D_8009C5D0.unk200 = 0x29;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002FF94);
 
@@ -2715,9 +2816,76 @@ void func_800647B8(s32 *arg0) {
     func_8006F448(*arg0, 0, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800647E4);
+static __inline__ void initTarget(FlyingTarget *obj, s32 type, s32 size, s32 radius, s32 strength) {
+    obj->glow.type = type;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = strength;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = &obj->pos;
+    obj->glow.size = size;
+    obj->glow.unk18 = radius;
+    obj->unk4C = 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80064934);
+void func_800647E4(Vec3 *pos, Vec3 *speed) {
+    FlyingTarget *obj = func_8007A198(D_8009C064, sizeof(FlyingTarget), func_80064A84, func_80064EBC, 0);
+    Vec3 v;
+
+    initTarget(obj, 1, 0x300, 0xC00, D_800A7EB8.unk20);
+    obj->accel.x = 0;
+    obj->accel.y = 0;
+    obj->accel.z = 0;
+    obj->speed.x = 0;
+    obj->speed.y = 0;
+    obj->speed.z = 0;
+    obj->pos.x = pos->x;
+    obj->pos.y = pos->y;
+    obj->pos.z = pos->z;
+    obj->lastPos.x = pos->x;
+    obj->lastPos.y = pos->y;
+    obj->lastPos.z = pos->z;
+    v.x = speed->x << 12;
+    v.y = speed->y << 12;
+    v.z = speed->z << 12;
+    obj->speed.x = v.x;
+    obj->speed.y = v.y;
+    obj->speed.z = v.z;
+    obj->time = 0x18;
+    obj->unk54 = 0;
+    obj->unk58 = 1;
+}
+
+void func_80064934(Vec3 *pos, Vec3 *speed) {
+    FlyingTarget *obj = func_8007A198(D_8009C064, sizeof(FlyingTarget), func_80064A84, func_80064EBC, 0);
+    Vec3 v;
+
+    initTarget(obj, 1, 0x300, 0x1800, D_800A7EB8.unk20);
+    obj->accel.x = 0;
+    obj->accel.y = 0;
+    obj->accel.z = 0;
+    obj->speed.x = 0;
+    obj->speed.y = 0;
+    obj->speed.z = 0;
+    obj->pos.x = pos->x;
+    obj->pos.y = pos->y;
+    obj->pos.z = pos->z;
+    obj->lastPos.x = pos->x;
+    obj->lastPos.y = pos->y;
+    obj->lastPos.z = pos->z;
+    v.x = speed->x << 12;
+    v.y = speed->y << 12;
+    v.z = speed->z << 12;
+    obj->speed.x = v.x;
+    obj->speed.y = v.y;
+    obj->speed.z = v.z;
+    obj->time = 0x18;
+    obj->unk54 = 0;
+    obj->unk58 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80064A84);
 
@@ -3918,7 +4086,25 @@ void func_80079BD0(Vec3 *out, SVec4 *in, s32 count) {
     gte_stlvnl(&out[i - 1]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80079C58);
+/* rotates a vector that may be too long for the GTE by a set of angles */
+void func_80079C58(Vec3 *out, Vec3 *in, Vec3 *angle) {
+    Matrix *m = (Matrix *) 0x1F800320;
+    SVec4 v;
+    s32 shift;
+
+    func_80078014(m, angle);
+    gte_SetRotMatrix(m);
+    shift = getVectorShift(in);
+    v.x = in->x >> shift;
+    v.y = in->y >> shift;
+    v.z = in->z >> shift;
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stlvnl(out);
+    out->x <<= shift;
+    out->y <<= shift;
+    out->z <<= shift;
+}
 
 void func_80079DA8(Vec3 *out, SVec4 *in, Vec3 *angle) {
     Matrix *m = (Matrix *) 0x1F800320;
