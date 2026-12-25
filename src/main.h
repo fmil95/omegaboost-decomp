@@ -2755,5 +2755,94 @@ typedef struct {
 } CapsuleScratch;
 void func_8005A5A4(Vec3 *pos, SVECTOR *offset, s32 radius, s32 color);
 void func_8005AFD8(Vec3 *pos, SVECTOR *offset, s32 radius, s32 color);
+/* work variables of the beams with round ends, on the scratchpad */
+typedef struct {
+    /* 0x00 */ s32 shift;
+    /* 0x04 */ s32 startRadius;
+    /* 0x08 */ s32 endRadius;
+    /* 0x0C */ s32 angle;
+    /* 0x10 */ DVECTOR start;
+    /* 0x14 */ DVECTOR end;
+    /* 0x18 */ DVECTOR center;
+    /* 0x1C */ DVECTOR points[12]; /* ten around the ends, then the ends */
+    /* 0x4C */ DVECTOR corners[4];
+    /* 0x5C */ s32 colors[3];
+    /* 0x68 */ s32 startColor;
+    /* 0x6C */ s32 endColor;
+    /* 0x70 */ s32 z;
+    /* 0x74 */ s32 depth;
+    /* 0x78 */ SVECTOR *offset;
+    /* 0x7C */ u32 radii;
+    /* 0x80 */ s32 dx;
+    /* 0x84 */ s32 dy;
+    /* 0x88 */ s32 radius;
+    /* 0x8C */ s32 sine;
+    /* 0x90 */ s32 cosine;
+    /* 0x94 */ DVECTOR size;
+} BeamScratch;
+extern const u32 D_80014FA8[]; /* quads: the numbers of the four points, then of the colours */
+/* work variables of the beams with round ends, on the scratchpad */
+typedef struct {
+    /* 0x00 */ s32 shift;
+    /* 0x04 */ s32 startRadius;
+    /* 0x08 */ s32 endRadius;
+    /* 0x0C */ s32 angle;
+    /* 0x10 */ DVECTOR start;
+    /* 0x14 */ DVECTOR end;
+    /* 0x18 */ DVECTOR center;
+    /* 0x1C */ DVECTOR points[15]; /* ten around the ends, then the ends */
+    /* 0x58 */ DVECTOR corners[4];
+    /* 0x68 */ s32 colors[3];
+    /* 0x74 */ s32 startColor;
+    /* 0x78 */ s32 endColor;
+    /* 0x7C */ s32 z;
+    /* 0x80 */ s32 depth;
+    /* 0x84 */ SVECTOR *offset;
+    /* 0x88 */ u32 radii;
+    /* 0x8C */ s32 dx;
+    /* 0x90 */ s32 dy;
+    /* 0x94 */ s32 radius;
+    /* 0x98 */ s32 sine;
+    /* 0x9C */ s32 cosine;
+    /* 0xA0 */ DVECTOR size;
+} WideBeamScratch;
+extern const u32 D_80014FD8[];
+/* work variables of the ribbons, on the scratchpad */
+typedef struct {
+    /* 0x00 */ DVECTOR points[9]; /* the four corners, the middles of the sides and the centre */
+    /* 0x24 */ DVECTOR start;
+    /* 0x28 */ DVECTOR end;
+    /* 0x2C */ s32 startRadius;
+    /* 0x30 */ s32 endRadius;
+    /* 0x34 */ s32 leftSine;
+    /* 0x38 */ s32 leftCosine;
+    /* 0x3C */ s32 rightSine;
+    /* 0x40 */ s32 rightCosine;
+    /* 0x44 */ DVECTOR corners[4];
+    /* 0x54 */ s32 shift;
+    /* 0x58 */ s32 z;
+} RibbonScratch;
+extern const u32 D_80014F0C[]; /* quads: the numbers of the four points, then of the colours */
+/* work variables of the lasers, on the scratchpad */
+typedef struct {
+    /* 0x00 */ s32 startRadius;
+    /* 0x04 */ s32 endRadius;
+    /* 0x08 */ s32 z;
+    /* 0x0C */ s32 depth;
+    /* 0x10 */ DVECTOR start;
+    /* 0x14 */ DVECTOR end;
+    /* 0x18 */ DVECTOR corners[4];
+    /* 0x28 */ s32 leftSine;
+    /* 0x2C */ s32 leftCosine;
+    /* 0x30 */ s32 rightSine;
+    /* 0x34 */ s32 rightCosine;
+    /* 0x38 */ s32 shift;
+    /* 0x3C */ s32 radius;
+    /* 0x40 */ SVECTOR offset;
+    /* 0x48 */ const s32 *texture;
+    /* 0x4C */ s32 color;
+} LaserScratch;
+extern const s32 D_80013B28[4];
+extern const s32 D_80013B38[4];
 
 #endif /* MAIN_H */
