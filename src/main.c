@@ -4,6 +4,7 @@
 TrailStyle D_8009BDD4;
 TrailStyle D_8009BDCC;
 TrailStyle D_8009BDFC;
+s32 D_8009BEE4;
 TrailStyle D_8009BE04;
 s32 D_8009C098;
 s32 D_8009C090;
@@ -9434,7 +9435,78 @@ void func_80073CB0(void *arg0, Vec3 *pos, void *arg2) {
     burst->unk154 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80073DEC);
+#define SPARK_WORK ((SparkWork *) 0x1F800000)
+
+#define SPARK_CODE (((Vec3 *) 0x1F800004)->x)
+
+#define SPARK_COLOR (((Vec3 *) 0x1F800008)->x)
+
+#define SPARK_SHIFT (((Vec3 *) 0x1F80000C)->x)
+
+#define SPARK_RESTART (((Vec3 *) 0x1F800010)->x)
+
+void func_80073DEC(Burst *burst) {
+    SparkWork *work;
+    BurstSpark *spark;
+    StreakPacket *line;
+    s32 i;
+
+    pushTranslateFar(&burst->pos);
+    if (isOutOfView(0x400)) {
+        burst->unk154 = 1;
+        popMatrix();
+        return;
+    }
+    SPARK_SHIFT = loadShiftedMatrix(D_8009C010);
+    popMatrix();
+    if (burst->time < 0) {
+        gte_ldrgb(&burst->unk14C);
+        gte_lddp(-burst->time << 8);
+        gte_dpcs();
+        SPARK_RESTART = burst->unk154;
+        gte_strgb(&SPARK_COLOR);
+    } else {
+        s32 color = burst->unk14C;
+        s32 restart = burst->unk154;
+
+        SPARK_COLOR = color;
+        SPARK_RESTART = restart;
+    }
+    spark = burst->sparks;
+    work = SPARK_WORK;
+    work->tpage = 0xE1000220;
+    SPARK_CODE = D_8009BEE4;
+    line = (StreakPacket *) D_8009C08C;
+    for (i = 16; i > 0; i--) {
+        s32 color;
+        s32 z;
+        u8 *ot;
+
+        gte_ldv0(spark->pos);
+        color = work->color;
+        gte_nop();
+        gte_rtps_b();
+        line->code = work->code;
+        line->color = color;
+        gte_stsxy(&line->from);
+        if (work->restart != 0) {
+            gte_stsxy(&line->to);
+        } else {
+            line->to = spark->screen;
+        }
+        gte_stsxy(&spark->screen);
+        line->tpage = work->tpage;
+        gte_read(z, 19);
+        z = toBurstDepth(z << work->shift);
+        ot = D_8009C058;
+        ot += z * 4 + 0x90;
+        addPrimFast(ot, line, 5);
+        line++;
+        spark++;
+    }
+    D_8009C08C = (u8 *) line;
+    burst->unk154 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800743D0);
 

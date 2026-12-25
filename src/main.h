@@ -1216,7 +1216,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 pos[2];
     /* 0x08 */ s32 speed[2];
-    /* 0x10 */ s32 unk10;
+    /* 0x10 */ s32 screen;
 } BurstSpark; /* size 0x14 */
 
 typedef struct {
@@ -1648,7 +1648,7 @@ s32 func_80039008(Vec3 *pos);
 void func_80042284(Obj_80042284 *arg0);
 void func_80057AF8(ScreenFade *arg0);
 void func_800743D0();
-void func_80073DEC(void *arg0);
+void func_80073DEC(Burst *burst);
 void func_80076F88(void);
 void func_80064A84(FlyingTarget *arg0);
 void func_80064EBC();
@@ -2507,5 +2507,13 @@ extern char *D_8009793C[];
 extern char D_8009BB80[];
 extern char D_8009BB88[];
 extern const Pair97E20 D_80012980;
+/* scratchpad while the sparks of a burst are drawn */
+typedef struct {
+    /* 0x00 */ s32 tpage;
+    /* 0x04 */ s32 code;
+    /* 0x08 */ s32 color;
+    /* 0x0C */ s32 shift;
+    /* 0x10 */ s32 restart;
+} SparkWork;
 
 #endif /* MAIN_H */
