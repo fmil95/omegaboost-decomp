@@ -244,7 +244,7 @@ void func_80121564(Obj8_2 *arg0, Vec3 *arg1) {
     temp_v0->unkB8 = 0;
     func_80078A9C(&temp_v0->unkB0, arg1, &D_8009C064->unk34);
     sp18_p = &sp18;
-    func_8003B7A8((u8 *) temp_v0 + 0xBC, (s32) temp_s0, 0x1000);
+    func_8003B7A8((u8 *) temp_v0 + 0xBC, temp_s0, 0x1000);
     func_8007897C(sp18_p, -0x480, temp_v0->unkB0, temp_v0->unkB4);
     sp18.x += temp_v0->unk8C;
     sp18.y += temp_v0->unk90;

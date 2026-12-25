@@ -414,7 +414,7 @@ s32 func_80122290(void *arg0) {
     }
     initMainLock(obj, &obj->motion.pos, 4);
     obj->locks[4].unk38 = 4;
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x800);
     obj->health = 0x5DC0;
     obj->unk234 = 0;
     obj->visible = 1;

@@ -767,7 +767,7 @@ void func_80122564(void *arg0) {
     temp_v0->lock.unk30 = 0;
     temp_v0->lock.unk38 = 1;
     temp_v0->lock.unk3C = 1;
-    func_8003B7A8(&temp_v0->node, (s32) temp_a1, 0x1000);
+    func_8003B7A8(&temp_v0->node, temp_a1, 0x1000);
     temp_v0->health = 0x3E8;
     temp_v0->unkC8 = 0;
     temp_v0->unkCC = 0;
@@ -1490,7 +1490,7 @@ void func_80124E0C(TuObj_80122264 *arg0, Vec3 *arg1) {
     temp_v0->lock.unk30 = 0;
     temp_v0->lock.unk38 = 1;
     temp_v0->lock.unk3C = 1;
-    func_8003B7A8(&temp_v0->node, (s32) temp_a1, 0x1000);
+    func_8003B7A8(&temp_v0->node, temp_a1, 0x1000);
     temp_v0->health = 0x19;
     temp_v0->unkCC = 0;
     temp_v0->unkD0 = 0;

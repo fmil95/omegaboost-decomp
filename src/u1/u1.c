@@ -92,7 +92,7 @@ void func_80120AD0(Obj8_2 *arg0, Vec3 *arg1) {
     obj->spin.pos.y = 0;
     obj->spin.pos.z = 0;
     obj->spin.pos.y = 0x80000000;
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x800);
     initGlow(obj, 0x200, 0);
     initLock(obj, 0xA000);
     func_80072A3C(&obj->shadow);

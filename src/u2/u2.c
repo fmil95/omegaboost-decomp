@@ -387,7 +387,7 @@ void func_80122678(void *arg0, Vec3 *pos, s32 kind) {
     initMainLock(obj, &obj->motion.pos, 4);
     obj->locks[4].unk38 = 4;
     func_80072A3C(&obj->unk22C);
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x800);
     obj->health = 0x1F40;
     obj->visible = 1;
     obj->kind = kind;
@@ -869,7 +869,7 @@ void func_80123F7C(U2Tank *obj) {
     }
     if (obj->unk250 != 0) {
         obj->unk250 = 0;
-        func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+        func_8003B7A8(obj->node, &obj->motion.pos, 0x800);
     }
     if (getCommand(obj) & 0x800000) {
         func_800733D0(obj, &obj->anchor, D_80121780);
@@ -1021,7 +1021,7 @@ void func_80124D28(U2Tank *obj) {
     }
     if (obj->unk250 != 0) {
         obj->unk250 = 0;
-        func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+        func_8003B7A8(obj->node, &obj->motion.pos, 0x800);
     }
     if (getCommand(obj) & 0x800000) {
         func_800733D0(obj, &obj->anchor, D_801217A4);
@@ -1159,7 +1159,7 @@ void func_80125ADC(U2Tank *obj) {
     }
     if (obj->unk250 != 0) {
         obj->unk250 = 0;
-        func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+        func_8003B7A8(obj->node, &obj->motion.pos, 0x800);
     }
     if (getCommand(obj) & 0x800000) {
         func_800733D0(obj, &obj->anchor, D_801217C8);

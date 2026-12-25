@@ -88,7 +88,7 @@ void func_80120E3C(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     obj->lock.unk30 = 0;
     obj->lock.unk38 = 1;
     obj->lock.unk3C = 1;
-    func_8003B7A8(obj->node, (s32) temp_a1, 0x1000);
+    func_8003B7A8(obj->node, temp_a1, 0x1000);
     func_80072A3C(&obj->flare);
     obj->health = 0x19;
     obj->unkD8 = 0;
@@ -740,7 +740,7 @@ s32 func_80123150(void *arg0) {
         initLock(obj, &obj->locks[i], &obj->points[i], 0x10000, 1);
         setLockKind(&obj->locks[i], 3);
     }
-    func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x3000);
+    func_8003B7A8(&obj->node, &obj->motion.pos, 0x3000);
     gte_SetRotMatrix(&obj->matrix);
     gte_SetTransMatrix(&obj->matrix);
     vertex = &obj->anim.frame[4];

@@ -766,7 +766,7 @@ void func_801256EC(void *arg0, Vec3 *pos) {
     for (j = 0; j < 5; j++) {
         setLockKind(&obj->locks[j], 3);
     }
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x800);
     gte_SetRotMatrix(&obj->matrix);
     gte_SetTransMatrix(&obj->matrix);
     vertex = &obj->anim.frame[0];

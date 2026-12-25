@@ -1854,7 +1854,17 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8003AE00);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003AEF0);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003B7A8);
+void func_8003B7A8(void *arg0, Vec3 *pos, s32 radius) {
+    Pull *pull = arg0;
+    ListNode *first = D_8009C030->unk34;
+
+    pull->pos = pos;
+    pull->radius = radius;
+    pull->unk8 = 1;
+    pull->unkA = 0;
+    pull->next = first;
+    D_8009C030->unk34 = (ListNode *) pull;
+}
 
 static __inline__ void unlinkNode(ListNode *arg0) {
     ListNode *first = D_8009C030->unk34;
@@ -2295,7 +2305,41 @@ s32 func_8003D200(void) {
     return D_8009C490.states[D_8009C490.depth].pos;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003D22C);
+void func_8003D22C(u32 font, s32 blend) {
+    TextState *state = &D_8009C490.states[D_8009C490.depth];
+
+    state->unk8 = font;
+    if (font < 6) {
+        if (font == 0) {
+            ((u8 *) &state->color)[3] = 0x74;
+            if (blend) {
+                ((u8 *) &state->color)[3] = 0x76;
+            }
+        } else {
+            ((u8 *) &state->color)[3] = 0x64;
+            if (blend) {
+                ((u8 *) &state->color)[3] = 0x66;
+            }
+        }
+    }
+    switch (state->unk8) {
+    case 2:
+    case 4:
+        state->mode = 0xE100022F;
+        break;
+    case 5:
+        state->mode = 0xE100022D;
+        break;
+    case 0:
+    case 1:
+    case 3:
+    case 6:
+        state->mode = 0xE100023F;
+        break;
+    }
+}
+
+RODATA("asm/data", rodata_3C18);
 
 void func_8003D2EC(s32 color) {
     D_8009C490.states[D_8009C490.depth].color = (color & 0xFFFFFF) | (D_8009C490.states[D_8009C490.depth].color & 0xFF000000);
@@ -3925,13 +3969,201 @@ void func_8005751C(Obj_800574C0 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80057538);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80057690);
+s32 func_80057690(Glyph *glyph, u8 c) {
+    s32 index;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005776C);
+    switch (c) {
+    case ' ':
+        c = 0x40;
+        break;
+    case '<':
+        c = 0x5B;
+        break;
+    case '>':
+        c = 0x5C;
+        break;
+    case '%':
+        c = 0x5D;
+        break;
+    case '\'':
+        c = 0x5E;
+        break;
+    case '"':
+        c = 0x5F;
+        break;
+    case '/':
+        c = 0x3A;
+        break;
+    case '-':
+        c = 0x3B;
+        break;
+    case '.':
+        c = 0x3C;
+        break;
+    case '@':
+        c = 0x3D;
+        break;
+    case ':':
+        c = 0x3E;
+        break;
+    }
+    if ((u8) (c - '0') >= 0x55) {
+        return 0;
+    }
+    if ((u8) (c - 'a') < 26) {
+        c -= 0x20;
+    }
+    index = (u8) (c - '0');
+    *(s32 *) glyph = D_800146AC[index];
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800577F8);
+RODATA("asm/data", rodata_5350);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800578BC);
+s32 func_8005776C(Glyph *glyph, u8 c) {
+    u8 index;
+
+    switch (c) {
+    case ':':
+        c = 0x3A;
+        break;
+    case ' ':
+        c = 0x3B;
+        break;
+    case '"':
+        c = 0x3C;
+        break;
+    case '\'':
+        c = 0x3D;
+        break;
+    case '.':
+        c = 0x3E;
+        break;
+    }
+    index = c - '0';
+    if (index >= 0xF) {
+        return 0;
+    }
+    *(s32 *) glyph = D_8001476C[index];
+    return 1;
+}
+
+RODATA("asm/data", rodata_53C0);
+
+s32 func_800577F8(Glyph *glyph, u8 c) {
+    u8 index;
+
+    switch (c) {
+    case ' ':
+        c = 0x40;
+        break;
+    case ':':
+        c = 0x3A;
+        break;
+    case '"':
+        c = 0x3B;
+        break;
+    case '\'':
+        c = 0x3C;
+        break;
+    case '(':
+        c = 0x3D;
+        break;
+    case ')':
+        c = 0x3E;
+        break;
+    case '?':
+        c = 0x3F;
+        break;
+    case '%':
+        c = 0x5B;
+        break;
+    case '-':
+        c = 0x5C;
+        break;
+    case '/':
+        c = 0x5D;
+        break;
+    case ',':
+        c = 0x5E;
+        break;
+    case '.':
+        c = 0x5F;
+        break;
+    }
+    index = c - '0';
+    if (index >= 0x30) {
+        return 0;
+    }
+    *(s32 *) glyph = D_800147A8[index];
+    return 1;
+}
+
+s32 func_800578BC(Glyph *glyph, u8 c) {
+    s32 index;
+
+    switch (c) {
+    case ' ':
+        c = 0x40;
+        break;
+    case 'r':
+        c = 0x5D;
+        break;
+    case 't':
+        c = 0x5E;
+        break;
+    case ':':
+        c = 0x3A;
+        break;
+    case '&':
+        c = 0x3B;
+        break;
+    case '\'':
+        c = 0x3C;
+        break;
+    case '(':
+    case '[':
+        c = 0x3D;
+        break;
+    case ')':
+    case ']':
+        c = 0x3E;
+        break;
+    case '?':
+        c = 0x3F;
+        break;
+    case '/':
+    case 's':
+        c = 0x5B;
+        break;
+    case '.':
+    case 'n':
+        c = 0x5C;
+        break;
+        c = 0x40;
+        break;
+    }
+    if ((u8) (c - '0') >= 0x4B) {
+        return 0;
+    }
+    if ((u8) (c - 'a') < 26) {
+        switch (c) {
+        case 'n':
+        case 'r':
+        case 's':
+        case 't':
+            break;
+        default:
+            c = 0x40;
+            break;
+        }
+    }
+    index = (u8) (c - '0');
+    *(s32 *) glyph = D_800148FC[index];
+    return 1;
+}
+
+RODATA("asm/data", rodata_5598);
 
 void func_800579BC(void *arg0, void *arg1) {
     FadeConfig *config = arg1;
@@ -6087,7 +6319,32 @@ void func_80076750(s32 arg0, s32 arg1) {
     D_8010A188.unk28 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80076780);
+u_long *func_80076780(u_long *arg0) {
+    TimFile tim;
+
+    tim.id = arg0[0];
+    tim.mode = arg0[1];
+    tim.clutSize = arg0[2];
+    if (tim.clutSize > 4) {
+        tim.clutRect = (RECT *) &arg0[3];
+        tim.clut = &arg0[5];
+        LoadImage(tim.clutRect, tim.clut);
+    } else {
+        tim.clutRect = 0;
+        tim.clut = 0;
+    }
+    tim.imageSize = arg0[tim.clutSize / 4 + 2];
+    if (tim.imageSize > 4) {
+        tim.imageRect = (RECT *) &arg0[tim.clutSize / 4 + 3];
+        tim.image = &arg0[tim.clutSize / 4 + 5];
+        LoadImage(tim.imageRect, tim.image);
+    } else {
+        tim.imageRect = 0;
+        tim.image = 0;
+    }
+    DrawSync(0);
+    return &arg0[tim.clutSize / 4 + 2 + tim.imageSize / 4];
+}
 
 void func_80076894(s32 *arg0) {
     s32 *p = arg0 + 1;
@@ -6370,7 +6627,28 @@ void func_800771FC(void) {
     func_80077528();
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80077228);
+static __inline__ void copyBytes(u8 *in, u8 *out) {
+    out[0] = in[0];
+    out[1] = in[1];
+    out[2] = in[2];
+    out[3] = in[3];
+    out[4] = in[4];
+    out[5] = in[5];
+    out[6] = in[6];
+    out[7] = in[7];
+}
+
+s32 func_80077228(void) {
+    s32 result;
+
+    copyBytes(D_8010A048.active, (u8 *) &D_8010A120[0]);
+    result = func_800772F4();
+    if (result == 0) {
+        func_80077994(1);
+        D_800A7940.unk6 = 1;
+    }
+    return result;
+}
 
 void func_800772BC(void) {
     Obj_8010A100 *pads = &D_8010A100;
@@ -6468,13 +6746,212 @@ void func_80077B04(Placed *arg0, Vec3 *angle, s32 factor) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80077CE0);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80077E68);
+#define gte_ldvxy0r(xy) __asm__ volatile("mtc2 %0, $0" : : "r"(xy))
+
+#define gte_ldvz0r(z) __asm__ volatile("mtc2 %0, $1" : : "r"(z))
+
+#define gte_ldvxy1r(xy) __asm__ volatile("mtc2 %0, $2" : : "r"(xy))
+
+#define gte_ldvz1r(z) __asm__ volatile("mtc2 %0, $3" : : "r"(z))
+
+#define gte_ldir0(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
+
+#define gte_stir1(p) __asm__ volatile("swc2 $9, 0(%0)" : : "r"(p))
+
+#define gte_stir2(p) __asm__ volatile("swc2 $10, 0(%0)" : : "r"(p))
+
+#define gte_stir3(p) __asm__ volatile("swc2 $11, 0(%0)" : : "r"(p))
+
+#define gte_mult(a, b) __asm__ volatile("mult %0, %1" : : "r"(a), "r"(b)) /* runs beside the GTE */
+
+#define gte_mflo(r0) __asm__ volatile("mflo %0" : "=r"(r0))
+
+#define gte_rtv1() GTE_CMD(0x4A48E012) /* rotation matrix * V1 */
+
+/* R11 and R12, R13 and R21, R22 and R23, R31 and R32, R33 */
+#define gte_ldrot(r0, reg) __asm__ volatile("ctc2 %0, $" #reg : : "r"(r0))
+
+#define TURN_COLUMNS ((Columns *) 0x1F800020)
+
+#define TURN_CELL(i, j) (*(s32 *) (0x1F800020 + (i) * 12 + (j) * 4))
+
+#define TURN_MATRIX(i) (*(s32 *) (0x1F800000 + (i) * 4))
+
+static __inline__ s32 packPair(s16 low, s16 high) {
+    return (high << 16) | (u16) low;
+}
+
+/* turns the rotation that the GTE has */
+void func_80077E68(MATRIX *by) {
+    s32 z;
+    s32 xy;
+
+    gte_ldvxy0r(packPair(by->m[0][0], by->m[1][0]));
+    gte_ldvz0r(by->m[2][0]);
+    gte_rtv0();
+    z = by->m[2][1];
+    xy = packPair(by->m[0][1], by->m[1][1]);
+    gte_stir1(&TURN_CELL(0, 0));
+    gte_stir2(&TURN_CELL(0, 1));
+    gte_stir3(&TURN_CELL(0, 2));
+    gte_ldvxy0r(xy);
+    gte_ldvz0r(z);
+    gte_rtv0();
+    z = by->m[2][2];
+    xy = packPair(by->m[0][2], by->m[1][2]);
+    gte_stir1(&TURN_CELL(1, 0));
+    gte_stir2(&TURN_CELL(1, 1));
+    gte_stir3(&TURN_CELL(1, 2));
+    gte_ldvxy0r(xy);
+    gte_ldvz0r(z);
+    gte_rtv0();
+    TURN_MATRIX(0) = (TURN_CELL(1, 0) << 16) | (u16) TURN_CELL(0, 0);
+    TURN_MATRIX(3) = (TURN_CELL(1, 2) << 16) | (u16) TURN_CELL(0, 2);
+    gte_stir1(&TURN_CELL(2, 0));
+    gte_stir2(&TURN_CELL(2, 1));
+    gte_stir3(&TURN_CELL(2, 2));
+    TURN_MATRIX(1) = (TURN_CELL(0, 1) << 16) | (u16) TURN_CELL(2, 0);
+    TURN_MATRIX(2) = (TURN_CELL(2, 1) << 16) | (u16) TURN_CELL(1, 1);
+    TURN_MATRIX(4) = TURN_CELL(2, 2);
+    gte_SetRotMatrix(&TURN_MATRIX(0));
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80078014);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80078220);
+static __inline__ s32 readIr1(void) {
+    s32 r;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800783CC);
+    gte_read(r, 9);
+    return r;
+}
+
+static __inline__ s32 readIr2(void) {
+    s32 r;
+
+    gte_read(r, 10);
+    return r;
+}
+
+static __inline__ s32 readIr3(void) {
+    s32 r;
+
+    gte_read(r, 11);
+    return r;
+}
+
+/* sets a rotation from three angles of 10 bits each */
+void func_80078220(MATRIX *m, u32 angles) {
+    AngleSines v;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 cx;
+    s32 cz;
+    s32 product;
+    s32 ysxs;
+    s32 ysxc;
+
+    x = angles & 0x3FF;
+    angles >>= 10;
+    y = angles & 0x3FF;
+    angles >>= 10;
+    v.sx = D_80018338[x * 8];
+    cx = D_80018338[x * 8 + 0x800];
+    v.cx = cx;
+    v.sy = D_80018338[y * 8];
+    v.cy = D_80018338[y * 8 + 0x800];
+    z = angles & 0x3FF;
+    v.sz = D_80018338[z * 8];
+    cz = D_80018338[z * 8 + 0x800];
+    v.cz = cz;
+    gte_ldir0(v.sy);
+    gte_ldir1(v.sx);
+    gte_ldir2(v.cx);
+    gte_gpf12();
+    m->m[2][0] = -v.sy;
+    ysxs = readIr1();
+    ysxc = readIr2();
+    gte_mult(v.cy, v.sx);
+    gte_ldrot(v.cy, 0);
+    gte_ldrot(ysxs << 16, 1);
+    gte_ldrot(-cx << 16, 2);
+    gte_ldrot(ysxc, 3);
+    gte_ldrot(v.sx, 4);
+    gte_ldvxy0r(v.cz);
+    gte_ldvz0r(v.sz);
+    gte_rtv0();
+    gte_mflo(product);
+    m->m[2][1] = product >> 12;
+    gte_mult(v.cx, v.cy);
+    m->m[0][0] = readIr1();
+    m->m[0][1] = readIr2();
+    m->m[0][2] = readIr3();
+    gte_ldvxy0r(v.sz);
+    gte_ldvz0r(-cz);
+    gte_rtv0();
+    gte_mflo(product);
+    m->m[2][2] = product >> 12;
+    m->m[1][0] = readIr1();
+    m->m[1][1] = readIr2();
+    m->m[1][2] = readIr3();
+}
+
+/* sets a rotation from three angles of 10 bits each */
+void func_800783CC(MATRIX *m, u32 angles, s32 turn) {
+    AngleSines v;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 cx;
+    s32 cz;
+    s32 product;
+    s32 ysxs;
+    s32 ysxc;
+
+    x = (angles & 0x3FF) + (turn >> 22);
+    angles >>= 10;
+    y = angles & 0x3FF;
+    angles >>= 10;
+    v.sx = D_80018338[x * 8];
+    cx = D_80018338[x * 8 + 0x800];
+    v.cx = cx;
+    v.sy = D_80018338[y * 8];
+    v.cy = D_80018338[y * 8 + 0x800];
+    z = angles & 0x3FF;
+    v.sz = D_80018338[z * 8];
+    cz = D_80018338[z * 8 + 0x800];
+    v.cz = cz;
+    gte_ldir0(v.sy);
+    gte_ldir1(v.sx);
+    gte_ldir2(v.cx);
+    gte_gpf12();
+    m->m[2][0] = -v.sy;
+    ysxs = readIr1();
+    ysxc = readIr2();
+    gte_mult(v.cy, v.sx);
+    gte_ldrot(v.cy, 0);
+    gte_ldrot(ysxs << 16, 1);
+    gte_ldrot(-cx << 16, 2);
+    gte_ldrot(ysxc, 3);
+    gte_ldrot(v.sx, 4);
+    gte_ldvxy0r(v.cz);
+    gte_ldvz0r(v.sz);
+    gte_rtv0();
+    gte_mflo(product);
+    m->m[2][1] = product >> 12;
+    gte_mult(v.cx, v.cy);
+    m->m[0][0] = readIr1();
+    m->m[0][1] = readIr2();
+    m->m[0][2] = readIr3();
+    gte_ldvxy0r(v.sz);
+    gte_ldvz0r(-cz);
+    gte_rtv0();
+    gte_mflo(product);
+    m->m[2][2] = product >> 12;
+    m->m[1][0] = readIr1();
+    m->m[1][1] = readIr2();
+    m->m[1][2] = readIr3();
+}
 
 void func_80078580(Obj_80078580 *arg0, s32 *angle) {
     angle[0] = -func_8007A938(arg0->unkA);

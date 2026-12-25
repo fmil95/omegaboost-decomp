@@ -871,7 +871,7 @@ void func_80123BEC(U7Pilot *obj) {
     obj->locks[3].unk38 = 2;
     obj->locks[4].unk38 = 2;
     obj->locks[5].unk38 = 2;
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x2000);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x2000);
 }
 
 static __inline__ s16 sineOf(u32 index) {

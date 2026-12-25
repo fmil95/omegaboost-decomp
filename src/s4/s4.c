@@ -705,7 +705,7 @@ void func_80124C20(void *arg0, Vec3 *arg1) {
     obj->unk9C = 1;
     obj->unkA0 = 1;
     func_8006730C(obj->unkA4, D_8009C03C + 0x4450);
-    func_8003B7A8(obj->unkB4, (s32) &obj->pos, 0x1000);
+    func_8003B7A8(obj->unkB4, &obj->pos, 0x1000);
     obj->unkC4 = 0;
     obj->unkC8 = 0;
     obj->unkCC = 0;
@@ -1559,7 +1559,7 @@ void func_801275E4(S4Core *obj, Vec3 *pos, Vec3 *angle, s32 owner) {
         setupLock(&obj->locks[i], &obj->points[i + 1], 0xA000, 4, owner);
         setLockKind(&obj->locks[i], 4);
     }
-    func_8003B7A8(obj->node, (s32) obj->target, 0x1800);
+    func_8003B7A8(obj->node, obj->target, 0x1800);
     func_801270A0(&obj->trail, &obj->points[5]);
     obj->health = 0x5DC;
     obj->owner = owner;
@@ -2447,7 +2447,7 @@ void func_8012A344(void *arg0) {
     center = &obj->motion.pos; turn = &obj->spin.pos;
     initWormGlow(obj, center, 0x600, 0xA);
     initWormLock(obj, center, 0xA000, 4, obj);
-    func_8003B7A8(obj->node, (s32) center, 0x1800);
+    func_8003B7A8(obj->node, center, 0x1800);
     obj->unkC4 = 0;
     obj->step = 0;
     obj->timer = 0;
@@ -3183,7 +3183,7 @@ void func_8012D324(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->unk6C = 0;
     temp_v0->unk70 = 0;
     temp_v0->unk74 = 0;
-    func_8003B7A8((u8 *) temp_v0 + 0x78, (s32) (&temp_v0->unk28), 0x800);
+    func_8003B7A8((u8 *) temp_v0 + 0x78, (&temp_v0->unk28), 0x800);
     temp_v0->unk88 = 1;
     temp_a0 = &temp_v0->unkE4;
     temp_v0->unk89 = 0;
@@ -4317,7 +4317,7 @@ s32 func_801320EC(void *arg0) {
     D_8013BE30 = obj;
     zeroMotion(obj->spin)
     zeroVec(obj->sway)
-    func_8003B7A8(&obj->node, (s32) &obj->lockPoints[3], 0x4800);
+    func_8003B7A8(&obj->node, &obj->lockPoints[3], 0x4800);
     startArm(obj->arms[0], D_8009C03C + 0xEE14, obj->motion.pos, 7, obj)
     startArm(obj->arms[1], D_8009C03C + 0xF000, obj->motion.pos, 8, obj)
     head = &obj->head;
@@ -4359,9 +4359,9 @@ s32 func_801320EC(void *arg0) {
     placeWork(obj->motion.pos, obj->neck.spin.pos)
     from = &obj->motion.pos;
     applyMatrix(&obj->nodePos2, &D_801225A0, WORK_MATRIX);
-    func_8003B7A8(&obj->node2, (s32) &obj->nodePos2, 0x2000);
+    func_8003B7A8(&obj->node2, &obj->nodePos2, 0x2000);
     obj->node2.unk8 = 0;
-    func_8003B7A8(&obj->node3, (s32) &obj->nodePos3, 0);
+    func_8003B7A8(&obj->node3, &obj->nodePos3, 0);
     obj->node3.unk8 = 0;
     obj->nodePos3.x = obj->motion.pos.x;
     obj->nodePos3.y = obj->motion.pos.y;
@@ -5549,7 +5549,7 @@ static __inline__ void updateLaunched(S4Boss *obj, S4Head *head, Vec3 *push) {
     switch (obj->head.step) {
     case 0:
         obj->head.step = 1;
-        func_8003B7A8(&obj->head.node, (s32) &obj->head.frame.motion.pos, 0x3000);
+        func_8003B7A8(&obj->head.node, &obj->head.frame.motion.pos, 0x3000);
         obj->head.timer = 0x3C;
     case 1:
         if (--head->timer < 0) {

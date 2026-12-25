@@ -75,7 +75,7 @@ void func_80128FA0(void *arg0) {
         lockPart(part);
         part++;
     }
-    func_8003B7A8(obj->node, (s32) &obj->groups[0].parts[obj->groups[0].index].move.pos, 0x4000);
+    func_8003B7A8(obj->node, &obj->groups[0].parts[obj->groups[0].index].move.pos, 0x4000);
     obj->health = 0x4E20;
     obj->unk6C = 1;
     obj->unk4C = 0;

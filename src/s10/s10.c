@@ -1854,7 +1854,7 @@ void func_80128774(void *arg0, Vec3 *arg1) {
     obj->matrix.t[0] = obj->motion.pos.x;
     obj->matrix.t[1] = obj->motion.pos.y;
     obj->matrix.t[2] = obj->motion.pos.z;
-    func_8003B7A8(obj->node, (s32) (&obj->motion.pos.x), 0x3000);
+    func_8003B7A8(obj->node, (&obj->motion.pos.x), 0x3000);
     obj->a.accel = 0;
     obj->a.speed = 0;
     obj->a.value = 0xCCC;
@@ -2162,7 +2162,7 @@ static __inline__ void initHullPart(S10HullPart *part, s32 index, Vec3 *from, Ve
     initPartLock(part, part->points, 0x5C00, 0x10, D_801397B8);
     setLockKind(&part->lock, 4);
     initPartGlow(part, part->points, 0xA00, 0);
-    func_8003B7A8(part->node, (s32) part->points, 0x1800);
+    func_8003B7A8(part->node, part->points, 0x1800);
     switch (kind) {
     case 0:
         setPartModel(part, D_8009C03C + 0x23CA8, 1);
@@ -2231,7 +2231,7 @@ void func_80129014(void *arg0) {
         setLockKind(&obj->locks[j], 4);
         unlockTarget(&obj->locks[j]);
     }
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x2000);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x2000);
     obj->unk404 = 0;
     obj->unk40C = 0;
     func_8003ACC8();
@@ -4034,7 +4034,7 @@ s32 func_80130598(void *arg0) {
     initBossGlow(obj, &obj->motion.pos, 0x600);
     initBossLock(obj, &obj->motion.pos, 0x20000, 0x10);
     obj->lock.unk38 = 0x10;
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x2000);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x2000);
     obj->health = 0x3A98;
     obj->isActive = 1;
     obj->hasRing = 1;
@@ -4535,7 +4535,7 @@ void func_80132A3C(S10Ringed *obj) {
                 obj->spin.speed.z = 0;
                 obj->isActive = 1;
                 obj->lock.unk2 &= ~2;
-                func_8003B7A8(obj->node, (s32) pos, 0x2000);
+                func_8003B7A8(obj->node, pos, 0x2000);
                 func_80050A54(obj, pos, D_8012371C);
                 playSound(3, 0);
                 setTarget(pos);
@@ -5811,7 +5811,7 @@ void func_801373CC(void *arg0) {
         setupLock(&obj->locks[i], &obj->points[i], 0xB400, 1, obj);
     }
     placeLocks(obj->points, obj->locks, D_80123C08, D_80123C78, 14, &obj->matrix);
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x3000);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x3000);
     obj->color[0].accel = 0;
     obj->color[0].speed = 0;
     obj->color[0].value = 0x800;

@@ -455,7 +455,7 @@ static __inline__ void initLink(U4Link *link, Vec3 *pos, Vec3 *rot, void *model,
     initLinkGlow(link, 0x400, 0);
     initLinkBody(link, &link->tip, 0x400, 0x3E8);
     link->unk74 = 0;
-    func_8003B7A8(&link->node, (s32) &link->tip, 0x1000);
+    func_8003B7A8(&link->node, &link->tip, 0x1000);
     link->node.unk8 = 0;
     link->parentPos = pos;
     link->parentRot = rot;
@@ -501,7 +501,7 @@ void func_801229CC(void *arg0) {
     initWormGlow(obj, center, 0x600, 0);
     initWormBody(obj, center, 0x600, 0x3E8);
     obj->unk90 = 0;
-    func_8003B7A8(&obj->node, (s32) center, 0x1800);
+    func_8003B7A8(&obj->node, center, 0x1800);
     obj->unkA4 = 1;
     obj->step = 0;
     obj->timer = 0;

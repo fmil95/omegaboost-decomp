@@ -1630,7 +1630,7 @@ s32 func_80128A2C(void *arg0) {
     initMainLock(obj, &obj->motion.pos, 4);
     obj->locks[4].unk38 = 4;
     func_80072A3C(&obj->unk22C);
-    func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x2000);
+    func_8003B7A8(&obj->node, &obj->motion.pos, 0x2000);
     obj->health = 0xFA0;
     obj->unk244 = 0;
     obj->unk248 = 0;
@@ -2086,7 +2086,7 @@ void func_8012A380(S2Tank *obj) {
     }
     if (obj->unk24C != 0) {
         obj->unk24C = 0;
-        func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x800);
+        func_8003B7A8(&obj->node, &obj->motion.pos, 0x800);
     }
     if (getCommand() & 0x800000) {
         func_800733D0(obj, &obj->anchor, D_80122C38);
@@ -2378,7 +2378,7 @@ void func_8012BC44(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->unkB0 = 0;
     temp_v0->unkB8 = 1;
     temp_v0->unkBC = 1;
-    func_8003B7A8((u8 *) temp_v0 + 0xC0, (s32) temp_a1, 0x1000);
+    func_8003B7A8((u8 *) temp_v0 + 0xC0, temp_a1, 0x1000);
     func_80072A3C((u8 *) temp_v0 + 0xD0);
     temp_v0->unkD4 = 0x19;
     temp_v0->unkD8 = 0;
@@ -3172,7 +3172,7 @@ static __inline__ void initWormHead(S2WormHead *head, Vec3 *offset, Vec3 *angle,
     head->matrix.t[1] = head->motion.pos.y;
     head->matrix.t[2] = head->motion.pos.z;
     placeLocks(head->points, head->locks, D_80122DA4, D_80122E0C, 13, 8, &head->matrix);
-    func_8003B7A8(head->node, (s32) pos, 0x4000);
+    func_8003B7A8(head->node, pos, 0x4000);
     func_80072A3C(&head->anim);
     head->isFar = 0;
     head->health = 0x3C;

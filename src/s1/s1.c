@@ -951,7 +951,7 @@ void func_80124F5C(void *arg0) {
     }
     initCore(obj, &obj->points[10]);
     obj->locks[0].unk38 = 0x20;
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x8000);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x8000);
     obj->health = 0x5DC;
     obj->visible = 1;
     obj->leaveTime = 0x1E;
@@ -1402,7 +1402,7 @@ void func_80126D1C(void *arg0, Vec3 *arg1) {
     temp_v0->unkA8 = 0;
     temp_v0->unkB0 = 1;
     temp_v0->unkB4 = 1;
-    func_8003B7A8((u8 *) temp_v0 + 0xB8, (s32) temp_a1, 0x1000);
+    func_8003B7A8((u8 *) temp_v0 + 0xB8, temp_a1, 0x1000);
     temp_v0->unkC8 = 0x19;
     temp_v0->unkCC = 0;
     temp_v0->unkD0 = 0;
@@ -2182,7 +2182,7 @@ void func_801297A0(void *arg0) {
     obj->glows[0].unk18 = 0;
     initMainLock(obj, &obj->points[2]);
     obj->lock.unk38 = 8;
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x4800);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x4800);
     obj->frame = 0;
     obj->unk118 = 0;
     obj->model = D_8012D20C[obj->frame] + (s32) D_8009C03C;

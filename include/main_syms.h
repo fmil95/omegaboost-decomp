@@ -108,7 +108,7 @@ void func_80037178(s32 i, s32 x, s32 y, s32 depth);
 void func_8003AB8C(void);
 void func_8003ACC8(void);
 void func_8003AE00(void);
-void func_8003B7A8(void *arg0, s32 arg1, s32 arg2);
+void func_8003B7A8(void *arg0, Vec3 *pos, s32 radius);
 void func_8003B7D8(void *arg0);
 s32 func_8003B8D8(Vec3 *arg0);
 void func_8003CAE0();

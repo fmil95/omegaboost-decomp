@@ -84,7 +84,7 @@ static __inline__ void applyMatrix(void *out, void *in, void *m) {
 }
 
 /* Sine table: 0x2000 entries per turn, so the cosine is 0x800 entries ahead. */
-extern s16 D_80018338[];
+extern const s16 D_80018338[];
 
 /* dst[0] = sin(angle), dst[1] = cos(angle) */
 static __inline__ void getSinCos(s32 *dst, s32 angle) {

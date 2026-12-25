@@ -753,7 +753,7 @@ void func_801268BC(S9Finale *obj) {
             obj->step++;
             setKeyOff(obj->voice, 0x800);
             func_8004EA58(obj, obj, D_8012058C);
-            func_8003B7A8(obj->node, (s32) &obj->target, 0xC000);
+            func_8003B7A8(obj->node, &obj->target, 0xC000);
             vibrate(1, 0x80, 0xB4);
         }
         break;
@@ -1880,7 +1880,7 @@ void func_80129948(S9Pod *obj) {
     case 0:
         obj->step = 1;
         resetNodes(&obj->trail);
-        func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x1000);
+        func_8003B7A8(&obj->node, &obj->motion.pos, 0x1000);
         obj->node.unk8 = 0;
         func_800733D0(obj->model, obj->part, (s32) D_8012137C);
         obj->motion.accel.y += 0x238E38;
@@ -2087,7 +2087,7 @@ void func_8012A800(S9Lead *obj) {
     case 0:
         obj->step = 1;
         resetNodes(&obj->trail);
-        func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x1000);
+        func_8003B7A8(&obj->node, &obj->motion.pos, 0x1000);
         obj->node.unk8 = 0;
         obj->timer = 0x1E;
         func_800733D0(obj->model, obj->part, (s32) D_8012137C);
@@ -2291,7 +2291,7 @@ void func_8012B6F0(S9Arm *obj) {
     case 0:
         obj->step = 1;
         resetNodes(&obj->trail);
-        func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x1000);
+        func_8003B7A8(&obj->node, &obj->motion.pos, 0x1000);
         obj->node.unk8 = 0;
         func_800733D0(obj->model, obj->part, (s32) D_8012137C);
         obj->motion.accel.y += -0x238E38;
@@ -2494,7 +2494,7 @@ void func_8012C5E0(S9Leech *obj) {
         case 0:
             obj->step = 1;
             resetNodes(&obj->trail);
-            func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x1000);
+            func_8003B7A8(obj->node, &obj->motion.pos, 0x1000);
             obj->unkB4 = 0;
             func_800733D0(obj->owner, obj->muzzle, (s32) D_8012137C);
             obj->timer = 0x1E;

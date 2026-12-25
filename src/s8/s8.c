@@ -43,7 +43,7 @@ void func_80123188(void *arg0) {
     temp_v0->pos.x = D_8009C064->unk34;
     temp_v0->pos.y = 0;
     temp_v0->pos.z = (s32) (D_8009C064->unk3C + 0x4000);
-    func_8003B7A8(temp_v0->glow, (s32) temp_v0, 0x3000);
+    func_8003B7A8(temp_v0->glow, temp_v0, 0x3000);
     temp_v0->heightAccel = 0;
     temp_v0->heightSpeed = 0;
     temp_v0->height = 0;
@@ -992,7 +992,7 @@ void func_80125804(void *arg0, Vec3 *pos, Vec3 *angle, s32 arg3) {
         setLockKind(&obj->locks[i], 4);
     }
     obj->unk1E0 = 0;
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x1000);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x1000);
     obj->unk1D4 = arg3;
     obj->health = 0x5DC;
     obj->unk1DC = 1;
@@ -2009,7 +2009,7 @@ void func_80128B14(void *arg0) {
     pos = &obj->motion.pos;
     setTranslation(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
     placeLocks(obj->points, obj->locks, D_80120D58, D_80120DC8, 14, 9, &obj->matrix);
-    func_8003B7A8(obj->node, (s32) pos, 0x2000);
+    func_8003B7A8(obj->node, pos, 0x2000);
     obj->health = 0xFA0;
     obj->unk380 = 0;
     obj->step = 0;
@@ -2565,7 +2565,7 @@ void func_8012ACB0(void *arg0, Vec3 *pos) {
     ptr = &obj->motion.pos;
     initTankLock(obj, ptr, 0xB400, 4);
     setLockKind(&obj->locks[4], 4);
-    func_8003B7A8(obj->node, (s32) ptr, 0x800);
+    func_8003B7A8(obj->node, ptr, 0x800);
     {
         Trail *trail = &obj->trails[0];
         Vec3 *start = &obj->motion.pos;
@@ -3662,7 +3662,7 @@ void func_8012F91C(void *arg0, Vec3 *arg1) {
     obj->matrix.t[0] = 0;
     obj->matrix.t[1] = 0;
     obj->matrix.t[2] = 0;
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x800);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x800);
     obj->pitch.pos = 0x2AAAAAAA;
     obj->pitch.accel = 0;
     obj->pitch.vel = 0;
@@ -4816,7 +4816,7 @@ S8Turret *func_801336EC(void *arg0, Vec3 *pos, void *owner) {
         obj->motion.pos.x += D_8009C064->unk34;
         obj->motion.pos.y = 0x800;
         obj->motion.pos.z += D_8009C064->unk3C;
-        func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x1000);
+        func_8003B7A8(obj->node, &obj->motion.pos, 0x1000);
     }
     scale = 0x1000;
     placeScaled(WORK_MATRIX, scale, obj);
@@ -5215,7 +5215,7 @@ void func_80135450(S8Drone *obj) {
 void func_801358F4(S8Obj_801358F4 *arg0) {
     arg0->unk10C = 1;
     arg0->unk110 = 0;
-    func_8003B7A8((u8 *) arg0 + 0x6C, (s32) ((u8 *) arg0 + 0x94), 0x1000);
+    func_8003B7A8((u8 *) arg0 + 0x6C, ((u8 *) arg0 + 0x94), 0x1000);
 }
 
 void func_8013592C(s32 arg0) {

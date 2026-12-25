@@ -122,7 +122,7 @@ void *func_80122818(void *arg0, s32 arg1, Vec3 *arg2) {
     temp_v0->unk24 = (s32) (arg2->x + D_8009C064->unk34);
     temp_v0->unk28 = (s32) (arg2->y + D_8009C064->unk38);
     temp_v0->unk2C = (s32) (arg2->z + D_8009C064->unk3C);
-    func_8003B7A8((u8 *) temp_v0 + 0x30, (s32) (&temp_v0->unk18), 0x1000);
+    func_8003B7A8((u8 *) temp_v0 + 0x30, (&temp_v0->unk18), 0x1000);
     temp_v0->unk40 = arg1;
     temp_v0->unk44 = 0;
     return temp_v0;
@@ -1536,7 +1536,7 @@ void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index) {
     for (i = 0; i < 3; i++) {
         setupLock(&obj->locks[i], &obj->points[i], 0xAA00, 3, obj);
     }
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x2000);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x2000);
     obj->unk1F0 = 0;
     obj->unk1F4 = 0;
     obj->unk1F8 = 0;
@@ -3283,7 +3283,7 @@ s32 func_8012D940(void *arg0, Vec3 *pos, Vec3 *angle) {
     gte_stlvnl2(&obj->pods[4].lock.unk18);
     rotateOffset(&D_801212C0[5]);
     gte_stlvnl2(&obj->pods[5].lock.unk18);
-    func_8003B7A8(&obj->node, (s32) center, 0x5000);
+    func_8003B7A8(&obj->node, center, 0x5000);
     obj->node.unk8 = 0;
     func_8007897C(&obj->nozzle, -0x4200, obj->spin.pos.x, obj->spin.pos.y);
     obj->nozzle.x += obj->motion.pos.x;
@@ -4587,7 +4587,7 @@ void func_8013271C(S6Wreck *obj) {
             obj->spin.pos.x = angle.x;
             obj->spin.pos.y = angle.y;
             obj->spin.pos.z = angle.z;
-            func_8003B7A8(&obj->node, (s32) &obj->motion.pos, 0x5000);
+            func_8003B7A8(&obj->node, &obj->motion.pos, 0x5000);
         }
         break;
     case 5:
@@ -5467,7 +5467,7 @@ static __inline__ void initTrail(S6Snake *obj, Vec3 *pos) {
     obj->trail.unk30 = 1;
     obj->trail.unk14 = 0;
     obj->trail.unk10 = 1;
-    func_8003B7A8(&obj->trail, (s32) pos, 0x1800);
+    func_8003B7A8(&obj->trail, pos, 0x1800);
 }
 
 static __inline__ void initSnakeGlow(S6Snake *obj, Vec3 *pos) {

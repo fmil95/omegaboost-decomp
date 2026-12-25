@@ -1216,10 +1216,10 @@ typedef struct {
 extern Obj_800A7A20 D_800A7A20;
 extern SavedReplay D_8009C5D0;
 void func_8007C6C4();
-s32 func_800577F8(Glyph *glyph, s32 c);
-s32 func_800578BC(Glyph *glyph, s32 c);
-s32 func_8005776C(Glyph *glyph, s32 c);
-s32 func_80057690(Glyph *glyph, s32 c);
+s32 func_800577F8(Glyph *glyph, u8 c);
+s32 func_800578BC(Glyph *glyph, u8 c);
+s32 func_8005776C(Glyph *glyph, u8 c);
+s32 func_80057690(Glyph *glyph, u8 c);
 void func_800766EC(s32 arg0);
 
 extern PadRecord D_800A7980;
@@ -1740,7 +1740,6 @@ typedef struct {
     /* 0x04 */ s32 unk4;
     /* 0x08 */ PartPose *poses;
 } PosedObj;
-void func_80078220();
 void func_800674D0();
 void func_8006D0BC();
 void func_8003721C();
@@ -1963,5 +1962,44 @@ extern char D_8009BC2C[];
 extern char D_8009BC30[];
 extern char D_8009BC34[];
 void func_80076ABC(char *name, s32 channel, s32 length, s32 arg3);
+typedef struct Pull {
+    /* 0x0 */ Vec3 *pos;
+    /* 0x4 */ s32 radius;
+    /* 0x8 */ s16 unk8;
+    /* 0xA */ s16 unkA;
+    /* 0xC */ ListNode *next;
+} Pull; /* something that pulls at the player from as far as its radius */
+extern s32 D_8001476C[];
+extern s32 D_800147A8[];
+s32 func_800772F4(void);
+s32 func_80077228(void);
+typedef struct {
+    Vec3 columns[3];
+} Columns;
+void func_80077E68(MATRIX *by);
+/* the sine and the cosine of the angle around each axis */
+typedef struct {
+    /* 0x00 */ s32 sx;
+    /* 0x04 */ s32 cx;
+    /* 0x08 */ s32 sy;
+    /* 0x0C */ s32 cy;
+    /* 0x10 */ s32 sz;
+    /* 0x14 */ s32 cz;
+} AngleSines;
+void func_80078220(MATRIX *m, u32 angles);
+void func_800783CC(MATRIX *m, u32 angles, s32 turn);
+extern s32 D_800146AC[];
+extern s32 D_800148FC[];
+/* the parts of a TIM file */
+typedef struct {
+    /* 0x00 */ s32 id;
+    /* 0x04 */ s32 mode;
+    /* 0x08 */ s32 clutSize;
+    /* 0x0C */ RECT *clutRect;
+    /* 0x10 */ u_long *clut;
+    /* 0x14 */ s32 imageSize;
+    /* 0x18 */ RECT *imageRect;
+    /* 0x1C */ u_long *image;
+} TimFile;
 
 #endif /* MAIN_H */

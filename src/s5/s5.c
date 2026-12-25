@@ -3531,7 +3531,7 @@ void func_8012C088(void *arg0) {
     for (i = 0; i < 4; i++) {
         initHiveLock(&obj->locks[i], &obj->points[i], 0xA000, 4, obj);
     }
-    func_8003B7A8(obj->node, (s32) &obj->motion.pos, 0x3000);
+    func_8003B7A8(obj->node, &obj->motion.pos, 0x3000);
     for (j = 0; j < 6; j++) {
         initPod(&obj->pods[j]);
     }
