@@ -671,11 +671,11 @@ INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_80121F54);
 #endif
 
 static __inline__ void initSpring(Bri1Obj_80122A44 *obj, s32 pos, s32 arg1) {
-    obj->unk1C8 = 0;
+    obj->turn = 0;
     obj->unk1CC = 0;
-    obj->unk1D0 = pos;
-    obj->unk1D4 = arg1;
-    obj->shape = 0;
+    obj->yaw = pos;
+    obj->timer = arg1;
+    obj->state = 0;
 }
 
 Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1) {
@@ -782,12 +782,12 @@ Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1) {
     obj->target.pos.y = D_80120320.y;
     obj->target.pos.z = D_80120320.z;
     initSpring(obj, 0x471C71C7, arg1);
-    obj->unk1B0.x = 0;
-    obj->unk1B0.y = 0;
-    obj->unk1B0.z = 0;
-    obj->state = 0;
-    obj->timer = 0;
-    obj->unk1C0 = 0;
+    obj->box = 0;
+    obj->title = 0;
+    obj->caption = 0;
+    obj->logo = 0;
+    obj->fade = 0;
+    obj->panel = 0;
     obj->models[0] = D_8009C03C + 0x10;
     obj->models[3] = D_8009C03C + 0x1464;
     obj->models[4] = D_8009C03C + 0x2104;
@@ -796,10 +796,174 @@ Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1) {
     return obj;
 }
 
-INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_80122A44);
+static __inline__ void pushBody(Bri1Obj_80122A44 *obj, Vec3 *push) {
+    obj->body.accel.x += push->x;
+    obj->body.accel.y += push->y;
+    obj->body.accel.z += push->z;
+}
+
+static __inline__ void turnTarget(Bri1Obj_80122A44 *obj, Vec3 *angle, s32 factor) {
+    Vec3 turn;
+
+    turn.x = angle->x - obj->target.pos.x;
+    turn.y = angle->y - obj->target.pos.y;
+    turn.z = angle->z - obj->target.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    obj->target.accel.x += turn.x;
+    obj->target.accel.y += turn.y;
+    obj->target.accel.z += turn.z;
+}
+
+static __inline__ void nextState(Bri1Obj_80122A44 *obj, s32 time) {
+    obj->state++;
+    obj->timer = time;
+}
+
+/* a point around the ship */
+static __inline__ void getGoal(Bri1Obj_80122A44 *obj, Vec3 *goal) {
+    func_8007897C(goal, 0x2D00, obj->joints[4].pos.x, obj->joints[4].pos.y);
+}
+
+void func_80122A44(Bri1Obj_80122A44 *obj) {
+    obj->turn += 0x2468AC;
+    obj->unk1CC += 0x16C16C1;
+    obj->yaw += 0xB60B60;
+    obj->joints[1].pos.y = obj->turn;
+    obj->joints[4].pos.y = obj->yaw;
+    func_8007897C(&obj->joints[2].pos, 0x3200, obj->joints[4].pos.x, obj->joints[4].pos.y);
+    {
+        Vec3 center = {0, 0, 0};
+
+        func_80078A9C(&obj->joints[3].pos, &center, &obj->joints[2].pos);
+    }
+    switch (obj->state) {
+    case 0:
+        if (--obj->timer <= 0) {
+            nextState(obj, 300);
+            obj->title = func_801271D0(obj, 0);
+            playSound(1, 3);
+            obj->panel = func_80127B60(obj, &D_8012032C, (s32) &obj->body.pos, 0);
+            obj->fade = func_80127BE0(obj, 0);
+        }
+        break;
+    case 1:
+        if (--obj->timer <= 0) {
+            nextState(obj, 300);
+            func_80124E00(obj, 0x140, 0xF0, 0x78);
+            func_80125574(obj, 0x140, 0xF0, 0xB4);
+            func_80126058(obj, 0x190, 0x64, 0x15E, 0xDC, 0xB4, (s32) &obj->joints[2].pos);
+            killPart(obj->title);
+            playSound(1, 3);
+            playSound(0, 0);
+        }
+        break;
+    case 2: {
+        Vec3 aim;
+        Vec3 push;
+        Vec3 goal;
+
+        getGoal(obj, &goal);
+        func_80078A9C(&aim, &obj->body.pos, &goal);
+        func_8007897C(&push, 0x18765, aim.x, aim.y);
+        pushBody(obj, &push);
+        turnTarget(obj, &aim, 0x333);
+        updateSpin(&obj->target, 0x999);
+        updateMotion(&obj->body, 0x199);
+        func_80078A9C(&obj->target.pos, &obj->body.pos, &obj->joints[2].pos);
+        if (--obj->timer <= 0) {
+            nextState(obj, 300);
+            playSound(1, 3);
+            playSound(0, 3);
+        }
+        break;
+    }
+    case 3: {
+        Vec3 aim;
+
+        func_80078A9C(&aim, &obj->body.pos, &obj->joints[0].pos);
+        turnTarget(obj, &aim, 0x28);
+        updateSpin(&obj->target, 0x666);
+        updateMotion(&obj->body, 0x199);
+        if (--obj->timer <= 0) {
+            nextState(obj, 0x4E);
+            playSound(1, 8);
+            playSound(1, 9);
+            playSound(0, 1);
+        }
+        break;
+    }
+    case 4:
+        if (--obj->timer <= 0) {
+            nextState(obj, 0x3C);
+            playSound(1, 0xB);
+            playSound(1, 0xE);
+        }
+        break;
+    case 5: {
+        Vec3 angle = D_80120334;
+        Vec3 goal = D_80120340;
+        Vec3 aim;
+        Vec3 push;
+
+        func_80078A9C(&aim, &obj->body.pos, &goal);
+        func_8007897C(&push, 0x55555, aim.x, aim.y);
+        pushBody(obj, &push);
+        turnTarget(obj, &angle, 0x28);
+        updateSpin(&obj->target, 0x333);
+        updateMotion(&obj->body, 0x4CC);
+        if (--obj->timer <= 0) {
+            nextState(obj, 0xB4);
+            obj->box = func_80126C64(obj, 0x64, 0x32, 0);
+            obj->caption = func_80127398((Obj28_4 *) obj, 0);
+        }
+        break;
+    }
+    case 6:
+        if (--obj->timer <= 0) {
+            nextState(obj, 30);
+            obj->step.x = 0;
+            obj->step.y = (obj->body.pos.y - 2000) / 30;
+            obj->step.z = 0;
+            killPart(obj->box);
+            killPart(obj->caption);
+            playSound(0, 2);
+            playSound(1, 0xE);
+        }
+        break;
+    case 7:
+        obj->body.pos.x -= obj->step.x;
+        obj->body.pos.y -= obj->step.y;
+        obj->body.pos.z -= obj->step.z;
+        if (--obj->timer <= 0) {
+            nextState(obj, 300);
+            playSound(1, 0xF);
+            obj->logo = func_80127590((Obj28_4 *) obj, 0);
+        }
+        break;
+    case 8:
+        if (--obj->timer == 0xB4) {
+            playSound(0, 4);
+        }
+        if (obj->timer <= 0) {
+            obj->state++;
+            killPart(obj->logo);
+        }
+        break;
+    case 9:
+        break;
+    }
+    D_800A7D18.unk0 = obj->body.pos.x;
+    D_800A7D18.unk4 = obj->body.pos.y;
+    D_800A7D18.unk8 = obj->body.pos.z;
+    D_800A7D18.unkC = obj->target.pos.x;
+    D_800A7D18.unk10 = obj->target.pos.y;
+    D_800A7D18.unk14 = obj->target.pos.z;
+}
 
 void func_80123BFC(Bri1Obj_80122A44 *obj) {
-    switch (obj->shape) {
+    switch (obj->state) {
     case 0:
         break;
     case 1:
@@ -829,7 +993,7 @@ void func_80123BFC(Bri1Obj_80122A44 *obj) {
         popMatrix();
         pushTranslateFar(&obj->joints[0].pos);
         rotateMatrix(&obj->joints[1].pos);
-        func_800674D0(obj->models[1], 0x280, obj->unk1D4 * 0x1E0 / 0x4E);
+        func_800674D0(obj->models[1], 0x280, obj->timer * 0x1E0 / 0x4E);
         popMatrix();
         break;
     case 5:
@@ -1792,7 +1956,7 @@ void func_80126E30(Bri1TextPage *obj) {
     }
 }
 
-void func_801271D0(void *arg0, s32 arg1) {
+void *func_801271D0(void *arg0, s32 arg1) {
     Bri1Obj_80126CFC *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri1Obj_80126CFC), func_80126CFC, func_80126E30, 0);
@@ -1804,6 +1968,7 @@ void func_801271D0(void *arg0, s32 arg1) {
     temp_v0->unk2 = 0;
     temp_v0->unk4 = 0;
     temp_v0->unk6 = 0;
+    return temp_v0;
 }
 
 void func_80127230(Callout *arg0) {
@@ -1848,7 +2013,7 @@ void func_80127230(Callout *arg0) {
     }
 }
 
-void func_80127398(Obj28_4 *arg0, s32 arg1) {
+void *func_80127398(Obj28_4 *arg0, s32 arg1) {
     CalloutTimer *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(CalloutTimer), func_801273EC, func_80127230, 0);
@@ -1858,6 +2023,7 @@ void func_80127398(Obj28_4 *arg0, s32 arg1) {
     temp_v0->y1 = 0;
     temp_v0->x0 = 0;
     temp_v0->y0 = 0;
+    return temp_v0;
 }
 
 void func_801273EC(Obj10_4 *arg0) {
@@ -1914,7 +2080,7 @@ void func_80127428(Callout *arg0) {
     }
 }
 
-void func_80127590(Obj28_4 *arg0, s32 arg1) {
+void *func_80127590(Obj28_4 *arg0, s32 arg1) {
     CalloutTimer *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(CalloutTimer), func_801275E4, func_80127428, 0);
@@ -1924,6 +2090,7 @@ void func_80127590(Obj28_4 *arg0, s32 arg1) {
     temp_v0->y1 = 0;
     temp_v0->x0 = 0;
     temp_v0->y0 = 0;
+    return temp_v0;
 }
 
 void func_801275E4(Obj10_4 *arg0) {
@@ -2056,7 +2223,7 @@ void func_801276F0(ResultPanel *obj) {
     }
 }
 
-void func_80127B60(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3) {
+void *func_80127B60(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3) {
     ResultPanel *panel;
 
     panel = func_8007A198(arg0, sizeof(ResultPanel), func_80127620, func_801276F0, 0);
@@ -2066,9 +2233,10 @@ void func_80127B60(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3) {
     panel->y = arg1->unk2;
     panel->stage = arg1->unk4;
     panel->times = (s32 *) arg2;
+    return panel;
 }
 
-void func_80127BE0(void *arg0, s32 arg1) {
+void *func_80127BE0(void *arg0, s32 arg1) {
     Obj10_4 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj10_4), func_80127C34, func_80127C70, 0);
@@ -2076,6 +2244,7 @@ void func_80127BE0(void *arg0, s32 arg1) {
     temp_v0->unk4 = 0x14;
     temp_v0->unk8 = 0;
     temp_v0->unkC = arg1;
+    return temp_v0;
 }
 
 void func_80127C34(Obj10_4 *arg0) {

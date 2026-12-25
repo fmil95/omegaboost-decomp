@@ -135,37 +135,39 @@ void func_8012687C(ObjC_10 *arg0);
 void func_801268EC(Bri1Alarm *arg0);
 void *func_80126C64(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80126CFC(Bri1Obj_80126CFC_2 *arg0);
-void func_801271D0(void *arg0, s32 arg1);
+void *func_801271D0(void *arg0, s32 arg1);
 void func_80127230(Callout *arg0);
-void func_80127398(Obj28_4 *arg0, s32 arg1);
+void *func_80127398(Obj28_4 *arg0, s32 arg1);
 void func_801273EC(Obj10_4 *arg0);
 void func_80127428(Callout *arg0);
-void func_80127590(Obj28_4 *arg0, s32 arg1);
+void *func_80127590(Obj28_4 *arg0, s32 arg1);
 void func_801275E4(Obj10_4 *arg0);
 void func_80127620(ResultPanel *arg0);
-void func_80127B60(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3);
-void func_80127BE0(void *arg0, s32 arg1);
+void *func_80127B60(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3);
+void *func_80127BE0(void *arg0, s32 arg1);
 void func_80127C34(Obj10_4 *arg0);
 void func_80127C70(Obj10_4 *arg0);
 typedef struct {
     /* 0x000 */ s32 models[5];
-    /* 0x014 */ u8 pad14[0x10];
+    /* 0x014 */ s32 unk14;
+    /* 0x018 */ Vec3 step; /* of the last move */
     /* 0x024 */ Motion body;
     /* 0x048 */ Motion target;
     /* 0x06C */ Motion joints[9];
-    /* 0x1B0 */ Vec3 unk1B0;
-    /* 0x1BC */ s32 state;
-    /* 0x1C0 */ s32 unk1C0;
-    /* 0x1C4 */ s32 timer;
-    /* 0x1C8 */ s32 unk1C8;
+    /* 0x1B0 */ void *box;
+    /* 0x1B4 */ void *title;
+    /* 0x1B8 */ void *caption;
+    /* 0x1BC */ void *logo;
+    /* 0x1C0 */ void *panel;
+    /* 0x1C4 */ void *fade;
+    /* 0x1C8 */ s32 turn;
     /* 0x1CC */ s32 unk1CC;
-    /* 0x1D0 */ s32 unk1D0;
-    /* 0x1D4 */ s32 unk1D4;
-    /* 0x1D8 */ s32 shape;
+    /* 0x1D0 */ s32 yaw;
+    /* 0x1D4 */ s32 timer;
+    /* 0x1D8 */ s32 state;
 } Bri1Obj_80122A44; /* size 0x1DC */
 extern Vec3 D_80120314;
 extern Vec3 D_80120320;
-void func_80122A44();
 Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1);
 /* corners and colours of a row of triangles, kept in the scratchpad */
 typedef struct {
@@ -304,5 +306,9 @@ typedef struct {
     s16 x2, y2;
 } TriF3; /* size 0x14 */
 void func_801251A0(OpeningFrame *arg0);
+void func_80122A44(Bri1Obj_80122A44 *obj);
+extern Obj8_6 D_8012032C;
+extern Vec3 D_80120334;
+extern Vec3 D_80120340;
 
 #endif /* BRI1_H */
