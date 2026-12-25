@@ -3399,7 +3399,633 @@ static __inline__ void getBossPoint(Vec3 *out, SVec4 *offset, S4Boss *obj, Vec3 
         (spring).z += speed; \
     }
 
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_80132E30);
+static __inline__ void setGauge(s32 v) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = g->unk0 << 12;
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = g->unk0 << 12;
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void hitGauge(s32 damage) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk8 == 1) {
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk8 = 0;
+            g->unk14 = g->unk0 << 12;
+        }
+        g->unk0 -= damage;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ s32 randomBossJolt(void) {
+    return (nextRandom() >> 0x10) * 0xA1 - 0x50E89C;
+}
+
+static __inline__ s32 randomKick(void) {
+    return (nextRandom() >> 0x10) * 0x329 - 0x1948B0F;
+}
+
+static __inline__ void hideLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18_2 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+#define hideArmLock(obj, n) \
+    { \
+        Obj20 *list = &D_800A7EF8; \
+        s32 left = obj->arms[n].lock.unk24 - obj->arms[n].lock.unk30; \
+    \
+        obj->arms[n].lock.unk1 = 0; \
+        ((Obj18_2 *) list->unk4)->unk14 -= left; \
+        obj->arms[n].lock.unk28 = 0; \
+        obj->arms[n].lock.unk24 = 0; \
+        obj->arms[n].lock.unk2C = 0; \
+        obj->arms[n].lock.unk30 = 0; \
+        obj->arms[n].lock.unk2 |= 2; \
+    }
+
+#define linkArmLock(obj, n) \
+    { \
+        Lock *lock = &obj->arms[n].lock; \
+        s32 time; \
+    \
+        obj->arms[n].lock.unk1 = 0; \
+        if (!(obj->arms[n].lock.unk2 & 2)) { \
+            Obj20 *list = &D_800A7EF8; \
+    \
+            obj->arms[n].lock.unkC = list->unk1C; \
+            list->unk1C = (s32) lock; \
+            if (obj->arms[n].lock.unk24 > 0 && obj->arms[n].lock.unk30 <= 0 && --obj->arms[n].lock.unk28 < 0) { \
+                ((Obj18_2 *) list->unk4)->unk14 -= obj->arms[n].lock.unk24; \
+                obj->arms[n].lock.unk24 = 0; \
+                obj->arms[n].lock.unk2C = 0; \
+            } \
+            time = lock->unk2C; \
+            if (time > 0) { \
+                lock->unk2C = time - 1; \
+            } \
+        } \
+    }
+
+static __inline__ void linkLock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 time;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0 && --lock->unk28 < 0) {
+            ((Obj18_2 *) list->unk4)->unk14 -= lock->unk24;
+            lock->unk24 = 0;
+            lock->unk2C = 0;
+        }
+        time = lock->unk2C;
+        if (time > 0) {
+            lock->unk2C = time - 1;
+        }
+    }
+}
+
+static __inline__ void linkCoreLock(Lock *lock) {
+    s32 time;
+
+    lock->unk1 = 0;
+    if (!(lock->unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        lock->unkC = list->unk1C;
+        list->unk1C = (s32) lock;
+        if (lock->unk24 > 0 && lock->unk30 <= 0 && --lock->unk28 < 0) {
+            ((Obj18_2 *) list->unk4)->unk14 -= lock->unk24;
+            lock->unk24 = 0;
+            lock->unk2C = 0;
+        }
+        time = lock->unk2C;
+        if (time > 0) {
+            lock->unk2C = time - 1;
+        }
+    }
+}
+
+/* damage that the head took, also shown on the gauge */
+static __inline__ s32 hitHead(S4Boss *obj, S4Head *head) {
+    s32 total = 0;
+    s32 i;
+
+    for (i = 0; i < 1; i++) {
+        if (head->glows[i].unk1 == 2) {
+            s32 damage;
+
+            func_800735E0(obj, (void *) head->glows[i].unk8, D_80017058);
+            playSoundCycleB(&head->points[i], 1, 4);
+            damage = head->glows[i].unk6;
+            total += damage / 4;
+            hitGauge(damage / 4);
+        }
+    }
+    for (i = 0; i < 1; i++) {
+        if (head->locks[i].unk1 != 0) {
+            s32 damage;
+
+            func_80064F04(obj, &head->lockPoints[i], D_80015A24, 0x34);
+            playSoundCycleB(&head->lockPoints[i], 2, 3);
+            damage = head->locks[i].damage;
+            total += damage;
+            hitGauge(damage);
+        }
+    }
+    return total;
+}
+
+#define hitArm(obj, n, total) \
+    total = 0; \
+    if (obj->arms[n].lock.unk1 != 0) { \
+        s32 damage; \
+    \
+        arm = &obj->arms[n]; \
+        func_80064F04(obj, &arm->muzzle, D_80015A24, 0x34); \
+        playSoundCycleB(&arm->muzzle, 2, 3); \
+        damage = arm->lock.damage; \
+        total += damage / 4; \
+        hitGauge(damage / 4); \
+    } \
+    obj->health -= total;
+
+static __inline__ s32 hitTail(S4Boss *obj, S4Tail *tail) {
+    s32 total = 0;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (tail->glows[i].unk1 == 2) {
+            s32 damage;
+
+            func_800735E0(obj, (void *) tail->glows[i].unk8, D_80017058);
+            playSoundCycleB(&tail->points[i], 1, 4);
+            damage = tail->glows[i].unk6;
+            total += damage / 4;
+            hitGauge(damage / 4);
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (tail->locks[i].unk1 != 0) {
+            s32 damage;
+
+            func_80064F04(obj, &tail->lockPoints[i], D_80015A24, 0x34);
+            playSoundCycleB(&tail->lockPoints[i], 2, 3);
+            damage = tail->locks[i].damage;
+            total += damage;
+            hitGauge(damage);
+        }
+    }
+    return total;
+}
+
+static __inline__ void hideHeadLocks(S4Head *head) {
+    s32 i;
+
+    for (i = 0; i < 1; i++) {
+        hideLock(&head->locks[i]);
+    }
+}
+
+static __inline__ void releaseHead(S4Head *head) {
+    if (isLinked(&head->node)) {
+        func_8003B7D8(&head->node);
+    }
+}
+
+static __inline__ void hideTailLocks(S4Tail *tail) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        hideLock(&tail->locks[i]);
+    }
+}
+
+/* the transpose of a rotation is its inverse */
+static __inline__ void transpose(Matrix *out, S4Boss *obj) {
+    out->m[0] = (u16) obj->matrix.m[0] | (obj->matrix.m[1] & 0xFFFF0000);
+    out->m[1] = (u16) obj->matrix.m[3] | (obj->matrix.m[0] & 0xFFFF0000);
+    out->m[2] = (u16) obj->matrix.m[2] | (obj->matrix.m[3] & 0xFFFF0000);
+    out->m[3] = (u16) obj->matrix.m[1] | (obj->matrix.m[2] & 0xFFFF0000);
+    out->m[4] = obj->matrix.m[4];
+}
+
+static __inline__ s32 isCoreNear(Vec3 *pos, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = player->unk34 - pos->x;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = player->unk38 - pos->y;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = player->unk3C - pos->z;
+    return abs(d) <= range;
+}
+
+static __inline__ void setCoreMatrix(S4BossCore *core, Matrix *m) {
+    s32 a = m->m[0];
+    s32 b = m->m[1];
+    s32 c = m->m[2];
+    s32 d = m->m[3];
+
+    core->matrix.m[0] = a;
+    core->matrix.m[1] = b;
+    core->matrix.m[2] = c;
+    core->matrix.m[3] = d;
+    a = m->m[4];
+    b = m->t[0];
+    c = m->t[1];
+    d = m->t[2];
+    core->matrix.m[4] = a;
+    core->matrix.t[0] = b;
+    core->matrix.t[1] = c;
+    core->matrix.t[2] = d;
+}
+
+static __inline__ void turnCore(S4BossCore *core, Vec3 *angle, s32 factor) {
+    Vec3 turn;
+
+    turn.x = angle->x - core->spin.pos.x;
+    turn.y = angle->y - core->spin.pos.y;
+    turn.z = angle->z - core->spin.pos.z;
+    scaleVec(&turn, factor);
+    core->spin.accel.x += turn.x;
+    core->spin.accel.y += turn.y;
+    core->spin.accel.z += turn.z;
+}
+
+static __inline__ s32 randomWait(void) {
+    return (s32) ((nextRandom() >> 0x10) * 0xF) >> 16;
+}
+
+/* the core looks at the player and shoots when they are in front of it, else it launches missiles */
+static __inline__ void updateCore(S4Boss *obj, S4BossCore *core, Lock *lock, Vec3 *pos, Vec3 *rot, Matrix *m) {
+    Matrix inverse;
+    Vec3 angle;
+    Vec3 d;
+
+    transpose(&inverse, obj);
+    if (obj->core.health <= 0) {
+        return;
+    }
+    if (obj->locks[30].unk1 != 0) {
+        func_80064F04(obj->locks[30].owner, &core->pos, D_80015A24, 0x34);
+        playSoundCycleB(&core->pos, 2, 3);
+        core->health -= lock->damage;
+    }
+    if (core->health <= 0) {
+        s32 left = lock->unk24 - lock->unk30;
+
+        lock->unk1 = 0;
+        D_800A7EFC->unk14 -= left;
+        lock->unk28 = 0;
+        lock->unk24 = 0;
+        lock->unk2C = 0;
+        lock->unk30 = 0;
+        lock->unk2 |= 2;
+        func_80064F04(lock->owner, &core->pos, D_8001567C, 0x1A);
+    }
+    linkCoreLock(lock);
+    core->pos.x = pos->x;
+    core->pos.y = pos->y;
+    core->pos.z = pos->z;
+    if (core->alive != 0 && core->isAwake != 0 && isCoreNear(pos, D_8009C064, 0x6000)) {
+        d.x = D_8009C064->unk34 - core->pos.x;
+        d.y = D_8009C064->unk38 - core->pos.y;
+        d.z = D_8009C064->unk3C - core->pos.z;
+        func_80079E34(&d, &d, &inverse);
+        func_80078CBC(&angle, &d);
+        switch (core->mode) {
+        case 0:
+            turnCore(core, &angle, 0xA3);
+            switch (core->step) {
+            case 0:
+                core->step = 1;
+                core->timer = 0xF;
+                core->isLit = 1;
+            case 1:
+                if (--core->timer < 0) {
+                    core->timer = 0;
+                    core->step++;
+                    core->shootTime = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 15) + 0xF;
+                }
+                break;
+            case 2:
+                if (--core->timer < 0) {
+                    Vec3 spot;
+                    Vec3 dir;
+
+                    if (D_800A7C34 != 0) {
+                        func_80079E34(&dir, &D_80122944, &core->matrix);
+                    } else {
+                        func_80079E34(&dir, &D_80122938, &core->matrix);
+                    }
+                    playSoundAtB(&core->pos, 2, 0);
+                    applyMatrix(&spot, &D_80122900, &core->matrix);
+                    func_8013A60C(lock->owner, &spot, &dir);
+                    applyMatrix(&spot, &D_80122908, &core->matrix);
+                    func_8013A60C(lock->owner, &spot, &dir);
+                    core->timer = 3;
+                }
+                if (--core->shootTime < 0) {
+                    core->step--;
+                    core->timer = randomWait() + 0xF;
+                }
+                break;
+            }
+            break;
+        case 1: {
+            s32 x = pull(core->spin.pos.x, 0x51);
+            s32 y = getTurn(0x80000000, core->spin.pos.y, 0x51);
+            s32 z = pull(core->spin.pos.z, 0x51);
+
+            core->spin.accel.x += x;
+            core->spin.accel.y += y;
+            core->spin.accel.z += z;
+            switch (core->step) {
+            case 0:
+                core->step = 1;
+                core->timer = 0x1E;
+                core->isLit = 0;
+            case 1:
+                if (--core->timer < 0) {
+                    core->step++;
+                    core->timer = randomWait() + 9;
+                }
+                break;
+            case 2:
+                if (--core->timer < 0) {
+                    if (core->canLaunch != 0) {
+                        func_80139EC0(lock->owner, &core->pos, (S4Obj_80139EC0 *) rot);
+                        func_800539C8((s32) lock->owner, &core->pos, D_80016FD0, (s32) rot);
+                        core->timer = 0;
+                        core->step--;
+                    }
+                }
+                break;
+            }
+            break;
+        }
+        }
+        if (angle.x > -0xE38E38E && angle.x < 0x38E38E38 && angle.y > -0x55555555 && angle.y < 0x55555555) {
+            if (core->mode == 1) {
+                core->mode = 0;
+                core->step = 0;
+                core->isLit = 0;
+            }
+        } else {
+            if (core->mode == 0) {
+                core->mode = 1;
+                core->step = 0;
+                core->isLit = 0;
+            }
+        }
+    }
+    updateSpin(&core->spin, 0x333)
+    core->spin.pos.z = rot->z;
+    setCoreMatrix(core, m);
+    func_80078014(WORK_ROTATION, &core->spin.pos);
+    func_80077CE0(&core->matrix, WORK_ROTATION);
+    core->matrix.t[0] = core->pos.x;
+    core->matrix.t[1] = core->pos.y;
+    core->matrix.t[2] = core->pos.z;
+}
+
+static __inline__ void linkHead(S4Head *head) {
+    s32 i;
+
+    for (i = 0; i < 1; i++) {
+        linkGlow(&head->glows[i]);
+    }
+    for (i = 0; i < 1; i++) {
+        linkLock(&head->locks[i]);
+    }
+}
+
+static __inline__ void linkTail(S4Tail *tail) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        linkGlow(&tail->glows[i]);
+    }
+    for (i = 0; i < 4; i++) {
+        linkLock(&tail->locks[i]);
+    }
+}
+
+static __inline__ void moveSway(S4Boss *obj, s32 factor) {
+    obj->sway.y += obj->sway.x;
+    obj->sway.y -= scaleFixed(obj->sway.y, factor);
+    obj->sway.z += obj->sway.y;
+    obj->sway.x = 0;
+}
+
+static __inline__ void hideBodyLocks(S4Boss *obj) {
+    s32 i;
+
+    for (i = 0; i < 31; i++) {
+        hideLock(&obj->locks[i]);
+    }
+}
+
+static __inline__ void linkBody(S4Boss *obj) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        linkGlow(&obj->glows[i]);
+    }
+    for (i = 0; i < 30; i++) {
+        linkLock(&obj->locks[i]);
+    }
+}
+
+/* gives the points of a lock that still holds shots */
+static __inline__ void scoreIfLocked(Lock *lock, s32 shots) {
+    if (shots > 0) {
+        addLockBonus(lock);
+    }
+}
+
+void func_80132E30(S4Boss *obj) {
+    Vec3 angle;
+    s32 i;
+    s32 total;
+    s32 total2;
+    S4Arm *arm;
+    S4Arm *arm2;
+    s32 lost;
+    Vec3 *rot;
+
+    if (obj->health > 0) {
+        for (i = 0; i < 2; i++) {
+            if (obj->glows[i].unk1 == 2) {
+                func_800735E0(obj, (void *) obj->glows[i].unk8, D_80017058);
+                playSoundCycleB(&obj->points[i], 1, 4);
+                obj->health -= obj->glows[i].unk6 / 4;
+                setGauge(obj->health);
+                obj->spin.accel.z += randomBossJolt();
+            }
+        }
+        if (obj->health <= 0) {
+            for (i = 0; i < 30; i++) {
+                scoreIfLocked(&obj->locks[i], obj->locks[i].unk30);
+            }
+        }
+        for (i = 0; i < 30; i++) {
+            if (obj->locks[i].unk1 != 0) {
+                func_80064F04(obj, &obj->lockPoints[i], D_80015A24, 0x34);
+                playSoundCycleB(&obj->lockPoints[i], 2, 3);
+                obj->health -= obj->locks[i].damage;
+                setGauge(obj->health);
+                obj->spin.accel.z += randomKick();
+            }
+        }
+        lost = hitHead(obj, &obj->head);
+        obj->health -= lost;
+        total = 0;
+        arm = &obj->arms[0];
+        if (obj->arms[0].lock.unk1 != 0) {
+            s32 damage;
+
+            func_80064F04(obj, &arm->muzzle, D_80015A24, 0x34);
+            playSoundCycleB(&arm->muzzle, 2, 3);
+            damage = arm->lock.damage;
+            total += damage / 4;
+            hitGauge(damage / 4);
+        }
+        obj->health -= total;
+        total2 = 0;
+        arm2 = &obj->arms[1];
+        if (obj->arms[1].lock.unk1 != 0) {
+            s32 damage;
+
+            func_80064F04(obj, &arm2->muzzle, D_80015A24, 0x34);
+            playSoundCycleB(&arm2->muzzle, 2, 3);
+            damage = arm2->lock.damage;
+            total2 += damage / 4;
+            hitGauge(damage / 4);
+        }
+        obj->health -= total2;
+        obj->health -= hitTail(obj, &obj->tail);
+        if (obj->health <= 0) {
+            hideBodyLocks(obj);
+            hideHeadLocks(&obj->head);
+            obj->head.mode = 2;
+            obj->head.step = 0;
+            releaseHead(&obj->head);
+            hideArmLock(obj, 0)
+            hideArmLock(obj, 1)
+            hideTailLocks(&obj->tail);
+            obj->core.alive = 0;
+            stopSound(&obj->voice.id);
+            D_8009C064->unk1A0 = 1;
+            countKill();
+            D_8009C048.unk0 += 0x9C40;
+            obj->mode = 4;
+            obj->step = 0;
+            if (D_8009C054 != NULL) {
+                D_8009C054->unk20 = 2;
+                D_8009C054->unk0 = 0;
+            }
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        func_8013543C(obj);
+        break;
+    case 1:
+        func_801350DC(obj);
+        break;
+    case 2:
+        func_80135E04(obj);
+        break;
+    case 3:
+        func_80136134(obj);
+        break;
+    case 4:
+        func_801362B0(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    angle.x = obj->arms[0].spin.pos.x;
+    angle.y = obj->arms[0].spin.pos.y;
+    angle.z = obj->arms[0].spin.pos.z;
+    rot = &obj->spin.pos;
+    angle.y = obj->spin.pos.y;
+    getBossPoint(&obj->home, &D_801225A8, obj, &angle);
+    obj->nodePos3.x = obj->motion.pos.x;
+    obj->nodePos3.y = obj->motion.pos.y;
+    obj->nodePos3.z = obj->motion.pos.z;
+    obj->nodePos3.y -= 0x4000;
+    func_80136ED8(obj);
+    obj->spin.accel.x += pull(obj->spin.pos.x, 0x28);
+    obj->spin.accel.z += pull(obj->spin.pos.z, 0x28);
+    moveSway(obj, 0x199);
+    updateSpin(&obj->spin, 0xCC)
+    if (obj->spin.pos.y - obj->neck.spin.pos.y > 0x20000000) {
+        obj->spin.pos.y = obj->neck.spin.pos.y + 0x20000000;
+    }
+    if (obj->spin.pos.y - obj->neck.spin.pos.y < -0x20000000) {
+        obj->spin.pos.y = obj->neck.spin.pos.y - 0x20000000;
+    }
+    func_80078014(&obj->matrix, rot);
+    obj->matrix.t[0] = obj->motion.pos.x;
+    obj->matrix.t[1] = obj->motion.pos.y;
+    obj->matrix.t[2] = obj->motion.pos.z;
+    placeLocks(obj->points, obj->locks, D_80122700, D_80122808, 0x21, 0x1F, &obj->matrix);
+    placeLocks(obj->head.points, obj->head.locks, D_80122648, D_80122660, 3, 1, &obj->head.frame.matrix);
+    placeLocks(&obj->arms[0].muzzle, &obj->arms[0].lock, D_801226D8, D_801226E0, 1, 1, &obj->arms[0].matrix);
+    placeLocks(&obj->arms[1].muzzle, &obj->arms[1].lock, D_801226E8, D_801226F0, 1, 1, &obj->arms[1].matrix);
+    placeLocks(obj->tail.points, obj->tail.locks, D_80122678, D_801226B8, 8, 4, &obj->tail.frame.matrix);
+    updateCore(obj, &obj->core, &obj->locks[30], &obj->lockPoints[30], rot, &obj->matrix);
+    if (obj->mode != 4) {
+        linkBody(obj);
+        linkHead(&obj->head);
+        linkArmLock(obj, 0)
+        linkArmLock(obj, 1)
+        linkTail(&obj->tail);
+    }
+}
+
+RODATA("asm/s4/data", rodata_2988);
 
 static __inline__ s32 isPlayerNear(S4Boss *obj, Obj7F4 *player, s32 range) {
     s32 d;

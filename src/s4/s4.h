@@ -572,7 +572,6 @@ void func_80131734(S4Obj_80131734 *arg0, Vec3 *arg1, s32 arg2, s32 arg3);
 void func_801318F8(S4Obj_801318F8 *arg0);
 void func_80131C2C(S4Obj_80131C2C *arg0, Vec3 *arg1, s32 arg2);
 void func_80131DD8(void *arg0);
-void func_80136134(S4Boss *arg0);
 void func_80139E88(s32 arg0);
 void func_80139EC0(void *arg0, Vec3 *arg1, S4Obj_80139EC0 *arg2);
 void func_8013A594(S4Obj_8013A0CC *arg0);
@@ -834,7 +833,6 @@ typedef struct {
 #define ARC_SCREEN ((s32 *) 0x1F800000)
 extern CVECTOR D_80122BD8;
 void func_8013AAAC(Arc *arc);
-void func_80135E04(S4Boss *obj);
 extern u8 D_801207A8[];
 extern u8 D_801207C0[];
 extern u8 D_801207CC[];
@@ -863,8 +861,6 @@ typedef struct {
 void func_801280AC(S4Grabber *obj);
 extern u8 D_80120C18[];
 void func_80127AE0(S4Grabber *obj);
-void func_801350DC(S4Boss *obj);
-void func_8013543C(S4Boss *obj);
 void func_800530A8();
 void func_80026EC8();
 extern u8 D_801225D0[];
@@ -873,7 +869,6 @@ extern u8 D_80122600[];
 extern u8 D_80122618[];
 extern u8 D_8012262C[];
 extern u8 D_801229BC[];
-void func_801362B0(S4Boss *obj);
 void func_8012CB90(S4Worm *obj);
 
 typedef struct {
@@ -971,7 +966,6 @@ extern s32 D_801226F8[];
 extern SVec4 D_801225A0;
 extern SVec4 D_801225A8;
 s32 func_801320EC(void *arg0);
-void func_80132E30(S4Boss *obj);
 void func_80138DD8(S4Boss *obj);
 extern SVec4 D_80122900;
 extern SVec4 D_80122908;
@@ -981,5 +975,24 @@ void func_800668F4();
 void func_80136ED8(S4Boss *obj);
 extern SVec4 D_801225C0;
 extern SVec4 D_801225C8;
+void func_80132E30(S4Boss *obj);
+void func_801350DC(S4Boss *obj);
+void func_8013543C(S4Boss *obj);
+void func_80135E04(S4Boss *obj);
+void func_80136134(S4Boss *obj);
+void func_801362B0(S4Boss *obj);
+extern u8 D_80122648[];
+extern u8 D_80122660[];
+extern u8 D_80122678[];
+extern u8 D_801226B8[];
+extern u8 D_801226D8[];
+extern u8 D_801226E0[];
+extern u8 D_801226E8[];
+extern u8 D_801226F0[];
+extern u8 D_80122700[];
+extern u8 D_80122808[];
+extern Vec3 D_80122938;
+extern Vec3 D_80122944;
+void func_80079E34();
 
 #endif /* S4_H */
