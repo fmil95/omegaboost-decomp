@@ -220,7 +220,6 @@ void func_801292CC(S2Body_801292CC *arg0);
 void func_8012BC44(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_8012BE8C(ObjE4 *arg0);
 void func_8012CA3C(ObjE4 *arg0);
-void func_8012E118(void *arg0, void *arg1, void *arg2);
 void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_801315F4(void *arg0, Vec3 *arg1, S2Obj_801315F4 *arg2);
 void func_80131734(void *arg0, Vec3 *arg1, s32 arg2);
@@ -612,5 +611,8 @@ extern u8 D_801214A4[];
     }
 void func_801249D4(void *arg0);
 void func_80123898(S2Drone *obj);
+void func_8012E118(S2WormBody *obj, Vec3 *pos, Vec3 *angle);
+extern u8 D_80122EAC[];
+void func_8012E118(S2WormBody *obj, Vec3 *pos, Vec3 *angle);
 
 #endif /* S2_H */

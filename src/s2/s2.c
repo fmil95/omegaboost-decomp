@@ -2267,7 +2267,222 @@ void func_8012CE1C(S2WormHead *obj) {
 INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012CE1C);
 #endif
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the state of a glow is read through another register */
+static __inline__ void placeWormBody(S2WormBody *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void removeWormBody(S2WormBody *obj) {
+    obj->isGone = 1;
+    if (isLinked(obj->node)) {
+        func_8003B7D8(obj->node);
+    }
+}
+
+static __inline__ void turnWormBody(S2WormBody *obj, s32 y, s32 x) {
+    obj->spin.accel.y += y;
+    obj->spin.accel.x += x;
+}
+
+static __inline__ void hurtWormBody(S2WormBody *obj, Glow *glow) {
+    obj->health -= glow->unk6;
+}
+
+static __inline__ void followHead(S2WormBody *obj, Vec3 *pos, Vec3 *angle) {
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = pos->x;
+    obj->motion.pos.y = pos->y;
+    obj->motion.pos.z = pos->z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = angle->x;
+    obj->spin.pos.y = angle->y;
+    obj->spin.pos.z = angle->z;
+}
+
+static __inline__ void flyWormBody(S2WormBody *obj) {
+    Vec3 push;
+
+    switch (obj->timer) {
+    case 0:
+        obj->timer = 1;
+        obj->unk210 = 0x3C;
+        func_8003B7A8(obj->node, &obj->motion.pos, 0x3000);
+    case 1:
+        func_8007897C(&push, 0x16C1, obj->spin.pos.x, obj->spin.pos.y);
+        addPoint(&obj->motion.accel, &push);
+        if (--obj->unk210 < 0) {
+            obj->unk210 = 0x96;
+            obj->hasFlame = 1;
+            obj->timer++;
+        }
+        break;
+    case 2:
+        if (obj->unk210 > 0) {
+            obj->unk210--;
+        }
+        obj->motion.accel.z += 0xFFFEEEEF;
+        obj->motion.accel.y += 0x246;
+        if (obj->motion.pos.z < D_8009C064->unk3C || obj->unk210 <= 0) {
+            obj->mode = 2;
+            obj->timer = 0;
+            obj->isHit = 1;
+            obj->hasFlame = 0;
+            if (isLinked(obj->node)) {
+                func_8003B7D8(obj->node);
+            }
+        }
+        updateMotion(&obj->motion, 0x199);
+        updateSpin(&obj->spin, 0x199);
+        break;
+    }
+}
+
+static __inline__ void dropWormBody(S2WormBody *obj) {
+    s32 i;
+
+    switch (obj->timer) {
+    case 0:
+        obj->timer = 1;
+        obj->unk210 = 0x12C;
+        playSoundAt(&obj->motion.pos, 0, 1);
+    case 1:
+        if (--obj->unk210 < 0) {
+            for (i = 0; i < 4; i++) {
+                unlock(&obj->locks[i]);
+            }
+            removeWormBody(obj);
+        }
+        break;
+    }
+    obj->motion.accel.z += 0x71C7;
+    turnWormBody(obj, 0x205D0, 0x102E8);
+    updateMotion(&obj->motion, 8);
+    updateSpin(&obj->spin, 4);
+}
+
+static __inline__ void burnWormBody(S2WormBody *obj) {
+    Vec3 spot;
+
+    switch (obj->timer) {
+    case 0:
+        obj->timer = 1;
+        obj->unk210 = 0x3C;
+    case 1:
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            spot.x = (nextRandom() >> 0x15) - 0x400;
+            spot.y = (nextRandom() >> 0x15) - 0x400;
+            spot.z = (nextRandom() >> 0x15) - 0x400;
+            spot.x += obj->motion.pos.x;
+            spot.y += obj->motion.pos.y;
+            spot.z += obj->motion.pos.z;
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            func_80064F04(obj->owner, &spot, D_80015A24, 0x34);
+        }
+        if (--obj->unk210 < 0) {
+            playSoundAtB(&obj->motion.pos, 1, 0xB);
+            func_8005E340(obj->owner, &obj->motion.pos, D_80122EAC);
+            func_800733D0(obj->owner, &obj->motion.pos, D_80016FD0);
+            removeWormBody(obj);
+        }
+        break;
+    }
+    obj->motion.accel.z += 0x71C7;
+    turnWormBody(obj, 0x205D0, 0x102E8);
+    updateMotion(&obj->motion, 0x28);
+    updateSpin(&obj->spin, 4);
+}
+
+void func_8012E118(S2WormBody *obj, Vec3 *pos, Vec3 *angle) {
+    s32 i;
+
+    if (obj->isGone != 0) {
+        return;
+    }
+    if (obj->health > 0) {
+        for (i = 0; i < 2; i++) {
+            s32 state = obj->glows[i].unk1;
+            Glow *glow = &obj->glows[i];
+
+            switch (state) {
+            case 1:
+                break;
+            case 2:
+                func_800735E0(obj->owner, obj->glows[i].unk8, D_80017058);
+                playGlowSound(glow);
+                hurtWormBody(obj, &obj->glows[i]);
+                if (obj->health <= 0) {
+                    for (i = 0; i < 4; i++) {
+                        addWormBonus(&obj->locks[i], obj->locks[i].unk30);
+                    }
+                }
+                break;
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            switch ((u8) obj->locks[i].unk1) {
+            case 7:
+            case 8:
+                playBoltSoundCycle(&obj->points[i + 2], 2, 3);
+                func_80064F04(obj->owner, &obj->points[i + 2], D_8001567C, 0x1A);
+                obj->health -= obj->locks[i].damage;
+                break;
+            }
+        }
+        if (obj->health <= 0) {
+            obj->isHit = 1;
+            obj->hasFlame = 0;
+            obj->mode = 3;
+            obj->timer = 0;
+            countKill();
+            D_8009C048.unk0 += 0x320;
+            for (i = 0; i < 4; i++) {
+                unlock(&obj->locks[i]);
+            }
+        }
+    }
+    switch (obj->mode) {
+    case 0:
+        followHead(obj, pos, angle);
+        break;
+    case 1:
+        flyWormBody(obj);
+        break;
+    case 2:
+        dropWormBody(obj);
+        break;
+    case 3:
+        burnWormBody(obj);
+        break;
+    }
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeWormBody(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, obj->locks, D_80122E74, NULL, 7, 4, &obj->matrix);
+    if (obj->health > 0) {
+        for (i = 0; i < 2; i++) {
+            linkGlow(&obj->glows[i]);
+        }
+        for (i = 0; i < 4; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+    obj->phase += 0x55555555;
+}
+#else
 INCLUDE_ASM("asm/s2/nonmatchings/s2", func_8012E118);
+#endif
 
 static __inline__ void resetLock(S2Obj_8012F4BC_3 *obj) {
     s32 damage = obj->unkB8 - obj->unkC4;
