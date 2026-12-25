@@ -12,3 +12,4 @@ main 0x4c44 0x4d98   # func_800578BC
 main 0x4258 0x42ac   # func_80054A34
 main 0x70f4 0x7108   # func_80074484
 main 0x8158 0x8170   # func_800759CC
+main 0x6e90 0x6ea8   # func_80071F70

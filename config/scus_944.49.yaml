@@ -75,6 +75,8 @@ segments:
       - [0x53C4, .rodata, main]
       - [0x5444, .rodata, main]
       - { start: 0x5598, type: rodata, name: rodata_5598, linker_entry: False }
+      - [0x7690, .rodata, main]
+      - { start: 0x76A8, type: rodata, name: rodata_76A8, linker_entry: False }
       - [0x78F4, .rodata, main]
       - { start: 0x7908, type: rodata, name: rodata_7908, linker_entry: False }
       - [0x8958, .rodata, main]
