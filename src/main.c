@@ -7857,7 +7857,174 @@ void func_800460DC(EndCamera *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800462C8);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80046754);
+static __inline__ s32 packPos(s32 x, u16 y) {
+    return (y << 16) | (x & 0xFFFF);
+}
+
+static __inline__ void showText(const TypeStyle *style, s32 x, s32 y, char *text) {
+    func_800477AC(func_8007A2A4(), style, (y << 16) | (x & 0xFFFF), text);
+}
+
+static __inline__ void winScore(s32 score) {
+    D_8009C048.unk4 = 1;
+    D_8009C048.unk0 += score;
+}
+
+static __inline__ s32 isRewarded(ResultText *arg0) {
+    return D_800A7940.unk10 == 0 && (u32) arg0->time < 3 && (u32) D_800A7EE0.index < 8;
+}
+
+static __inline__ void addTotal(ResultText *arg0, s32 score) {
+    arg0->total += score;
+}
+
+/* shows the results of a stage one after another */
+void func_80046754(ResultText *arg0) {
+    s32 last;
+
+    switch (arg0->state) {
+    case 0:
+        arg0->timer = 0x2D;
+        arg0->state++;
+        func_800477AC(arg0, &D_80013848, packPos(0xA0 - (u32) (strlen(D_80097108[D_800A7D90.stage]) * 13) / 2, 0x28), D_80097108[D_800A7D90.stage]);
+    case 1:
+        if (--arg0->timer < 0) {
+            func_800477AC(arg0, &D_8001385C, 0x480030, D_80096BE4[D_800A7D90.stage]);
+            arg0->timer = 0x1E;
+            arg0->state++;
+        }
+        break;
+    case 2:
+        if (--arg0->timer < 0) {
+            func_800477AC(arg0, &D_8001385C, 0x600030, D_80097124[D_800A7D90.stage]);
+            arg0->showScore = 1;
+            arg0->timer = 0x1E;
+            arg0->state++;
+        }
+        break;
+    case 3:
+        if (--arg0->timer < 0) {
+            arg0->showAccuracy = 1;
+            func_800477AC(arg0, &D_8001385C, 0x780030, D_80097140[D_800A7D90.stage]);
+            arg0->timer = 0x1E;
+            arg0->state++;
+        }
+        break;
+    case 4:
+        if (--arg0->timer < 0) {
+            arg0->showTime = 1;
+            arg0->timer = 0xF;
+            arg0->state++;
+        }
+        break;
+    case 5:
+        if (--arg0->timer < 0) {
+            if (isRewarded(arg0)) {
+                last = D_800A7EB8.unk24;
+                func_800562F4();
+                showText(&D_80013870, 0x61, 0x90, D_80097920[D_800A7D90.stage]);
+                if (last == 0 && D_800A7EB8.unk24 != 0) {
+                    playSoundB(4, 0xA);
+                } else {
+                    playSoundB(4, 0xD);
+                }
+            }
+            arg0->timer = 0x1E;
+            arg0->state++;
+        }
+        break;
+    case 6:
+        if (--arg0->timer < 0) {
+            if (isRewarded(arg0)) {
+                func_80073478(D_8009C064, &D_8009C064->unk34, &D_80013884);
+            }
+            arg0->timer = 0x1E;
+            arg0->state++;
+        }
+        break;
+    case 7:
+        if (--arg0->timer < 0) {
+            arg0->timer = 0xF;
+            arg0->state++;
+        }
+        break;
+    case 8:
+        if (--arg0->timer < 0) {
+            if (D_800A7940.unk10 == 0 && getStageKind(D_800A7C30.unk0) != 8) {
+                playSoundB(4, 9);
+            }
+            arg0->timer = 0xF;
+            arg0->state++;
+        }
+        break;
+    case 9:
+        if (--arg0->timer < 0) {
+            func_800477AC(arg0, &D_80013890, 0x900030, D_80097194[D_800A7D90.stage]);
+            arg0->timer = 0x2D;
+            arg0->state++;
+        }
+        break;
+    case 10:
+        if (--arg0->timer < 0) {
+            arg0->showTotal = 1;
+            winScore(arg0->total);
+            if (D_800A7D90.unk0 != 0) {
+                playSoundB(3, 2);
+            }
+            arg0->timer = 0x1E;
+            arg0->state++;
+        }
+        break;
+    case 11:
+        if (--arg0->timer < 0) {
+            func_80027BF4(0);
+            if (D_800A7C30.unk4 != 0) {
+                addTotal(arg0, D_800A7EB8.unk4 * 8);
+                winScore(D_800A7EB8.unk4 * 8);
+            } else {
+                addTotal(arg0, D_800A7EB8.unk4 * 4);
+                winScore(D_800A7EB8.unk4 * 4);
+            }
+            if (D_800A7D90.unk0 != 0) {
+                playSoundB(3, 2);
+            }
+            arg0->timer = 0x1E;
+            arg0->state++;
+        }
+        break;
+    case 12:
+        if (--arg0->timer < 0) {
+            if (D_800A7EB8.unk24 != 0) {
+                func_80027BF4(1);
+                if (D_800A7C30.unk4 != 0) {
+                    addTotal(arg0, D_800A7EB8.unkC * 2);
+                    winScore(D_800A7EB8.unkC * 2);
+                } else {
+                    addTotal(arg0, D_800A7EB8.unkC);
+                    winScore(D_800A7EB8.unkC);
+                }
+                if (D_800A7D90.unk0 != 0) {
+                    playSoundB(3, 2);
+                }
+            }
+            arg0->timer = 0x1E;
+            arg0->state++;
+        }
+        break;
+    case 13:
+        if (--arg0->timer < 0) {
+            if (D_800A7940.unk10 == 0) {
+                func_80056088();
+            }
+            arg0->state++;
+        }
+        break;
+    case 14:
+        break;
+    }
+}
+
+RODATA("asm/data", rodata_4118);
 
 void func_80046EB8(ResultText *arg0) {
     char **name;
@@ -8012,10 +8179,6 @@ void func_80047784(Obj_80047714 *arg0) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800477AC);
-
-static __inline__ s32 packPos(s32 x, u16 y) {
-    return (y << 16) | (x & 0xFFFF);
-}
 
 void func_80047990(TypedChar *arg0) {
     switch (arg0->state) {
@@ -10991,10 +11154,6 @@ void func_80056A30(Obj_80057418 *arg0) {
     func_80037178(2, 0x90, 0xB0, 1);
 }
 
-static __inline__ void showText(char *font, s32 x, s32 y, char *text) {
-    func_800477AC(func_8007A2A4(), font, (y << 16) | (x & 0xFFFF), text);
-}
-
 void func_80056ED8(void *arg0) {
     s32 *obj;
     s32 x;
@@ -11006,7 +11165,7 @@ void func_80056ED8(void *arg0) {
         obj[1] = 0;
         if (D_800A7E90.unk4 == 0) {
             x = 0xA0 - (u32) strlen(D_80097904[D_800A7D90.stage]) * 13 / 2;
-            showText(D_80014654, x, 0x4E, D_80097904[D_800A7D90.stage]);
+            showText(&D_80014654, x, 0x4E, D_80097904[D_800A7D90.stage]);
         }
     }
 }

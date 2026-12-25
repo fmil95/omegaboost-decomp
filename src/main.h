@@ -1348,7 +1348,7 @@ extern const char D_80014634[];
 extern const char D_80014644[];
 extern const char D_800143A4[];
 extern char *D_80097904[];
-extern const char D_80014654[];
+extern const TypeStyle D_80014654;
 extern u_char D_80098A4C[];
 extern s32 D_8009C038;
 extern s32 D_80400010;
@@ -2156,8 +2156,8 @@ typedef struct {
     /* 0x10 */ s32 accuracy;
     /* 0x14 */ s32 unk14;
     /* 0x18 */ s32 time;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
+    /* 0x1C */ s32 state;
+    /* 0x20 */ s32 timer;
     /* 0x24 */ s32 showScore;
     /* 0x28 */ s32 showAccuracy;
     /* 0x2C */ s32 showTime;
@@ -3139,5 +3139,16 @@ typedef struct {
     /* 0x18 */ s32 spriteColor;
 } CharScratch;
 void func_80048340(TypedChar *arg0);
+extern const TypeStyle D_80013848;
+extern const TypeStyle D_8001385C;
+extern const TypeStyle D_80013870;
+extern const Obj_80073478_2 D_80013884;
+extern const TypeStyle D_80013890;
+extern char *D_80097108[];
+extern char *D_80097124[];
+extern char *D_80097140[];
+extern char *D_80097194[];
+extern char *D_80097920[];
+void func_80046754(ResultText *arg0);
 
 #endif /* MAIN_H */

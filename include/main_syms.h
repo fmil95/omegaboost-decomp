@@ -21,7 +21,7 @@ extern const u8 D_80016FD0[];
 extern const u8 D_80017058[];
 extern u8 *D_80096A40[];
 extern u8 *D_80096BC8[];
-extern u8 *D_80096BE4[];
+extern char *D_80096BE4[];
 extern s32 D_80096C00[];
 extern char *D_8009731C[];
 extern char *D_80097338[];
