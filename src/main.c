@@ -10566,7 +10566,74 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8004EEC0);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80050244);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80050448);
+static __inline__ s32 toShapeDepth(s32 z) {
+    s32 depth;
+
+    if (z < 0x4000) {
+        depth = z >> 5;
+    } else {
+        depth = ((z - 0x4000) >> 8) + 0x200;
+    }
+    depth++;
+    if (depth >= 0x400) {
+        depth = 0x3FF;
+    }
+    return depth;
+}
+
+static __inline__ void loadMatrixShifted(Matrix *m, s32 shift) {
+    gte_ldcontrol(((((s16 *) m)[1] >> shift) << 0x10) | ((((s16 *) m)[0] >> shift) & 0xFFFF), 0);
+    gte_ldcontrol(((((s16 *) m)[3] >> shift) << 0x10) | ((((s16 *) m)[2] >> shift) & 0xFFFF), 1);
+    gte_ldcontrol(((((s16 *) m)[5] >> shift) << 0x10) | ((((s16 *) m)[4] >> shift) & 0xFFFF), 2);
+    gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
+    gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
+    gte_ldcontrol(m->t[0] >> shift, 5);
+    gte_ldcontrol(m->t[1] >> shift, 6);
+    gte_ldcontrol(m->t[2] >> shift, 7);
+}
+
+static __inline__ s32 loadShiftedMatrixAt(Matrix *m, s32 z) {
+    s32 shift = getShiftFor(z);
+
+    loadMatrixShifted(m, shift);
+    return shift;
+}
+
+s32 func_80050448(SpriteShape *shape) {
+    s32 z;
+
+    pushTranslateFar(&shape->pos);
+    z = D_8009C010->t[2];
+    if (z < D_8009C084 / 2) {
+        popMatrix();
+        return 0;
+    }
+    loadShiftedMatrixAt(D_8009C010, z);
+    popMatrix();
+    gte_ldv0(&shape->corners[0]);
+    gte_ldv1(&shape->corners[1]);
+    gte_ldv2(&shape->corners[2]);
+    gte_rtpt();
+    shape->depth = toShapeDepth(z);
+    gte_stsxy0(&shape->screen[0]);
+    gte_stsxy1(&shape->screen[1]);
+    gte_stsxy(&shape->screen[2]);
+    gte_ldv0(&shape->corners[3]);
+    gte_ldv1(&shape->corners[4]);
+    gte_ldv2(&shape->corners[5]);
+    gte_rtpt();
+    gte_stsxy0(&shape->screen[3]);
+    gte_stsxy1(&shape->screen[4]);
+    gte_stsxy(&shape->screen[5]);
+    gte_ldv0(&shape->corners[6]);
+    gte_ldv1(&shape->corners[7]);
+    gte_ldv2(&shape->corners[8]);
+    gte_rtpt();
+    gte_stsxy0(&shape->screen[6]);
+    gte_stsxy1(&shape->screen[7]);
+    gte_stsxy(&shape->screen[8]);
+    return 1;
+}
 
 #define SCREEN_XY ((s32 *) 0x1F800014)
 

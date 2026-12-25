@@ -2401,7 +2401,6 @@ typedef struct {
     /* 0x84 */ s32 fadeSpeed;
     /* 0x88 */ s32 moved;
 } Obj_80050918;
-s32 func_80050448(void *arg0);
 void func_80050918(Obj_80050918 *arg0);
 typedef struct {
     /* 0x00 */ u8 pad0[0x18];
@@ -3267,5 +3266,12 @@ typedef struct {
     /* 0xA8 */ Vec3 zoom; /* force, speed and position */
 } Aim; /* size 0xB4 */
 void func_80039228(Aim *arg0);
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ SVec4 corners[9];
+    /* 0x54 */ s32 screen[9];
+    /* 0x78 */ s32 depth;
+} SpriteShape;
+s32 func_80050448(SpriteShape *shape);
 
 #endif /* MAIN_H */
