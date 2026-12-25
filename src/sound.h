@@ -77,13 +77,19 @@ typedef struct {
     /* 0x9 */ u8 unk9;
     /* 0xA */ u8 unkA;
     /* 0xB */ u8 unkB;
-    /* 0xC */ u8 padC[2];
+    /* 0xC */ u8 unkC;
+    /* 0xD */ u8 padD;
     /* 0xE */ u8 unkE;
     /* 0xF */ u8 padF;
 } SongTrack; /* size 0x10 */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
+    /* 0x00 */ u8 volume;
+    /* 0x01 */ u8 pad1;
+    /* 0x02 */ u16 unk2;
+    /* 0x04 */ u16 unk4;
+    /* 0x06 */ u8 pad6[6];
+    /* 0x0C */ u32 magic; /* "SSsq" */
     /* 0x10 */ SongTrack tracks[16];
 } SongHeader;
 
@@ -113,7 +119,10 @@ typedef struct {
     /* 0x010 */ u8 *data;
     /* 0x014 */ u8 pad14[4];
     /* 0x018 */ s32 unk18;
-    /* 0x01C */ s32 unk1C;
+    /* 0x01C */ u8 pad1C;
+    /* 0x01D */ u8 unk1D;
+    /* 0x01E */ u8 pad1E;
+    /* 0x01F */ u8 unk1F;
     /* 0x020 */ u8 bank;
     /* 0x021 */ u8 pad21[3];
     /* 0x024 */ u8 unk24;
@@ -159,8 +168,12 @@ typedef struct {
     /* 0x101 */ u8 unk101;
     /* 0x102 */ u8 unk102;
     /* 0x103 */ u8 pad103;
-    /* 0x104 */ s16 unk104;
-    /* 0x106 */ u8 pad106[0xE];
+    /* 0x104 */ u16 unk104;
+    /* 0x106 */ u16 unk106;
+    /* 0x108 */ u8 unk108;
+    /* 0x109 */ u8 pad109[3];
+    /* 0x10C */ s32 unk10C;
+    /* 0x110 */ s32 unk110;
     /* 0x114 */ s32 unk114;
     /* 0x118 */ u8 unk118;
     /* 0x119 */ u8 unk119;
@@ -169,6 +182,12 @@ typedef struct {
     /* 0x11C */ u8 unk11C;
     /* 0x11D */ u8 pad11D[3];
 } Song; /* size 0x120 */
+
+/* the same with the fades of the tracks as one array, to clear them */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x3A];
+    /* 0x3A */ u8 fades[10][16];
+} SongFades;
 
 typedef struct {
     /* 0x00 */ u8 unk0;
@@ -226,14 +245,16 @@ typedef struct {
     /* 0x08 */ u16 stopping;
     /* 0x0A */ u16 unkA;
     /* 0x0C */ u16 unkC;
-    /* 0x0E */ u8 padE[6];
+    /* 0x0E */ u16 unkE;
+    /* 0x10 */ u8 pad10[4];
     /* 0x14 */ u16 unk14;
     /* 0x16 */ u16 unk16;
     /* 0x18 */ u16 unk18;
     /* 0x1A */ u16 active;
     /* 0x1C */ u8 pad1C[6];
     /* 0x22 */ u16 bank;
-    /* 0x24 */ u8 pad24[4];
+    /* 0x24 */ u16 unk24;
+    /* 0x26 */ u16 unk26;
     /* 0x28 */ u16 unk28;
     /* 0x2A */ u16 unk2A;
     /* 0x2C */ u16 unk2C;
@@ -243,16 +264,24 @@ typedef struct {
     /* 0x36 */ u16 fine;
     /* 0x38 */ u16 unk38;
     /* 0x3A */ u16 range;
-    /* 0x3C */ u8 pad3C[2];
+    /* 0x3C */ u16 unk3C;
     /* 0x3E */ u16 unk3E;
     /* 0x40 */ u16 center;
     /* 0x42 */ u8 pad42[2];
     /* 0x44 */ u16 unk44;
-    /* 0x46 */ u8 pad46[4];
+    /* 0x46 */ u16 unk46;
+    /* 0x48 */ u16 unk48;
     /* 0x4A */ u16 unk4A;
-    /* 0x4C */ u8 pad4C[2];
+    /* 0x4C */ u16 unk4C;
     /* 0x4E */ u16 unk4E;
-    /* 0x50 */ u8 pad50[0x10];
+    /* 0x50 */ u16 unk50;
+    /* 0x52 */ u16 unk52;
+    /* 0x54 */ u16 unk54;
+    /* 0x56 */ u16 unk56;
+    /* 0x58 */ u16 unk58;
+    /* 0x5A */ u16 unk5A;
+    /* 0x5C */ u16 unk5C;
+    /* 0x5E */ u16 unk5E;
     /* 0x60 */ u16 unk60;
     /* 0x62 */ u16 unk62;
     /* 0x64 */ u16 unk64;
@@ -335,7 +364,7 @@ s16 func_8008B70C(s16 id, s16 time, s16 volume);
 void func_8008B79C(s16 id, u16 arg1);
 s16 func_8008B7D8(s16 id);
 s16 func_8008B890(s16 id, s16 track, s16 arg2);
-s32 func_800872E4(u8 arg0, u8 arg1, u8 arg2);
+s16 func_800872E4(u8 bank, u8 group, u8 index);
 s16 func_8008B910(s32 arg0, s32 arg1, s32 arg2);
 void func_8008BD34(s16 id, s16 left, s16 right);
 void func_8008BDCC(s16 id, s32 arg1);
@@ -373,5 +402,15 @@ void func_80089E1C(void);
 s16 func_80089390(u8 id, u8 side);
 s16 func_8008A19C(u32 ram, SoundBankHeader *bank, u32 spu);
 void func_8008767C(u8 id);
+void func_80087850(u8 id);
+s16 func_80087088(u8 id, u8 volume, u8 side);
+void func_80087C2C(u8 id);
+void func_80087F60(u8 id);
+void func_8008B33C(s16 id, s16 mode);
+void func_80089494(u8 id);
+void func_80088E34(void);
+s16 func_8008A508(s16 bank, SongHeader *data);
+u8 *func_800871E8(u8 bank, u8 group, u8 index);
+void func_80088B5C(u8 id);
 
 #endif /* SOUND_H */

@@ -196,7 +196,7 @@ void func_8008A8E0(s16 arg0, s16 arg1);
 void func_8008A970(s16 delay);
 void func_8008AA18(s16 arg0);
 void func_8008B29C(s16 id);
-void func_8008B33C(s16 arg0, s16 arg1);
+void func_8008B33C(s16 id, s16 mode);
 void func_8008BA70(s16 arg0);
 
 #endif /* MAIN_SYMS_H */
