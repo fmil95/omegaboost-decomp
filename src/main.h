@@ -1173,7 +1173,13 @@ extern Obj_800A7BF0 D_800A7BF0;
 extern KeyState D_8009C540;
 extern TextStack D_8009C490;
 extern const u8 D_8001458C[];
-extern Obj_800A7BF0 D_8010A178;
+/* the stage select, which was made for testing */
+typedef struct {
+    /* 0x0 */ s32 cursor;
+    /* 0x4 */ s32 state;
+    /* 0x8 */ s32 timer;
+} StageSelect;
+extern StageSelect D_8010A178;
 extern LoadState D_8010A188;
 extern Task D_8010F200; /* the root of the tasks */
 extern Heap D_8010F220;
@@ -1681,7 +1687,7 @@ typedef struct {
 } FollowCamera;
 extern char *D_80097FC0[];
 extern char *D_80098064[][41];
-extern u8 D_80120000[];
+extern s32 D_80120000;
 extern u8 D_80120010[];
 extern const char D_8001812C[];
 extern const char D_80018140[];
@@ -2013,5 +2019,17 @@ void func_800759CC(void);
 void func_80074C30(void);
 extern const HighScores D_80012A08;
 void func_80035AA4(void);
+extern const char D_80017230[];
+s32 func_8007512C(void);
+void func_80075AB4(void);
+/* what the library writes for one controller */
+typedef struct {
+    /* 0x00 */ PadState state;
+    /* 0x08 */ u8 pad8[0x1A];
+} PadBuffer; /* size 0x22 */
+extern PadBuffer D_800A7DD8[2];
+s32 func_80074D84(void);
+void func_80071F70(void);
+void func_800758D8(void);
 
 #endif /* MAIN_H */

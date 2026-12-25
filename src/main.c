@@ -1,6 +1,7 @@
 #include "common.h"
 #include "main.h"
 
+s32 D_8009C098;
 s32 D_8009C090;
 s32 D_8009C0A0; /* the debug camera */
 
@@ -700,8 +701,6 @@ void func_8002A388(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002A420);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002A67C);
-
 static __inline__ void setIdentity(Matrix *m) {
     m->m[0] = 0x1000;
     m->m[1] = 0;
@@ -711,6 +710,101 @@ static __inline__ void setIdentity(Matrix *m) {
     m->t[0] = 0;
     m->t[1] = 0;
     m->t[2] = 0;
+}
+
+static __inline__ void initMatrices(void) {
+    s32 i;
+
+    *(const s16 **) 0x1F80039C = D_80018338;
+    for (i = 0; i < 3; i++) {
+        setIdentity((Matrix *) 0x1F8003A0 + i);
+    }
+    for (i = 0; i < 3; i++) {
+        setIdentity(&D_800A7C70[i]);
+    }
+    setMatrixDepth(0);
+}
+
+static __inline__ void startFrame(void) {
+    FrameBuffer *buffer;
+
+    SetGeomScreen(D_8009C084);
+    buffer = D_800A7F28;
+    if (D_8009C058 == (u8 *) buffer) {
+        buffer++;
+    }
+    D_8009C058 = (u8 *) buffer;
+    ClearOTagR(buffer->frontOt, 8);
+    ClearOTagR(buffer->ot, 0x400);
+    D_8009C08C = buffer->primitives;
+}
+
+/* 0x80 is the middle; drop the bits that are noise */
+static __inline__ s32 roundStick(u8 raw) {
+    return (raw + 0x80) & ~0xF;
+}
+
+static __inline__ void readPads(void) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        PadState *old = &D_8009C5A0[i];
+        PadState *pad = &D_8009C590[i];
+
+        old->status = pad->status;
+        old->type = pad->type;
+        old->buttons[0] = pad->buttons[0];
+        old->buttons[1] = pad->buttons[1];
+        old->rightX = pad->rightX;
+        old->rightY = pad->rightY;
+        old->x = pad->x;
+        old->y = pad->y;
+        if ((pad->status = D_800A7DD8[i].state.status) != 0) {
+            bzero(&pad->type, 3);
+        } else {
+            pad->type = D_800A7DD8[i].state.type;
+            pad->buttons[0] = ~D_800A7DD8[i].state.buttons[0];
+            pad->buttons[1] = ~D_800A7DD8[i].state.buttons[1];
+            pad->rightX = roundStick(D_800A7DD8[i].state.rightX);
+            pad->rightY = roundStick(D_800A7DD8[i].state.rightY);
+            pad->x = roundStick(D_800A7DD8[i].state.x);
+            pad->y = roundStick(D_800A7DD8[i].state.y);
+        }
+    }
+}
+
+static __inline__ void endFrame(void) {
+    FrameBuffer *buffer;
+
+    DrawSync(0);
+    VSync(0);
+    buffer = (FrameBuffer *) D_8009C058;
+    PutDispEnv(&buffer->disp);
+    PutDrawEnv(&buffer->draw);
+    addPrims(&buffer->frontOt[3], &buffer->ot[0x3FF], &buffer->ot[0]);
+    DrawOTag(&buffer->frontOt[7]);
+    D_8009C038 = 0;
+}
+
+void func_8002A67C(void) {
+    func_8008A8E0(0, 0);
+    func_8008A970(0);
+    func_8008AA18(0);
+    for (;;) {
+        startFrame();
+        func_800759CC();
+        if (func_80076728() != 0) {
+            if (TASK(func_8007A2A4())->children == NULL) {
+                break;
+            }
+        }
+        readPads();
+        func_8007A2B0();
+        func_80071F70();
+        func_8007A2E8();
+        func_8003D0F4();
+        endFrame();
+    }
 }
 
 static __inline__ void setDisplayDelay(s32 frames) {
@@ -6338,12 +6432,64 @@ void func_80074CFC(s16 x, s16 y, s16 w, s16 h) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80074D84);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007512C);
+s32 func_8007512C(void) {
+    StageSelect *menu = &D_8010A178;
+
+    switch (menu->state) {
+    case 0:
+        if (--menu->timer < 0) {
+            menu->state = 1;
+        }
+        break;
+    case 1:
+        if (isPadRepeated(0x1000, 0x1E, 4)) {
+            playSoundB(8, 0);
+            if (--D_8010A178.cursor < 0) {
+                D_8010A178.cursor = 0x27;
+            }
+        }
+        if (isPadRepeated(0x4000, 0x1E, 4)) {
+            playSoundB(8, 0);
+            if (++D_8010A178.cursor >= 0x28) {
+                D_8010A178.cursor = 0;
+            }
+        }
+        if (isPadPressed(0x8000)) {
+            playSoundB(8, 0);
+            D_8010A178.cursor -= 23;
+            if (D_8010A178.cursor < 0) {
+                D_8010A178.cursor += 23;
+            }
+        }
+        if (isPadPressed(0x2000)) {
+            playSoundB(8, 0);
+            D_8010A178.cursor += 23;
+            if (D_8010A178.cursor >= 0x28) {
+                D_8010A178.cursor -= 23;
+            }
+        }
+        if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x860) {
+            if (!((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x860)) {
+                playSoundB(8, 1);
+                D_8010A178.state++;
+                D_8010A178.timer = 0xF;
+                func_800579BC(func_8007A2A4(), D_80017230);
+            }
+        }
+        break;
+    case 2:
+        if (--menu->timer < 0) {
+            return D_8010A178.cursor + 1;
+        }
+        break;
+    }
+    return 0x29;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800758D8);
 
 void func_800759C0(void) {
-    D_8010A178.unk0 = 0;
+    D_8010A178.cursor = 0;
 }
 
 void func_800759CC(void) {
@@ -6378,7 +6524,54 @@ void func_800759CC(void) {
 
 RODATA("asm/data", rodata_8970);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80075AB4);
+static __inline__ void nextStep(void) {
+    D_8010A188.state = 0;
+    D_8010A188.step++;
+}
+
+void func_80075AB4(void) {
+    if (D_80097FC0[D_8010A188.index] == NULL) {
+        D_8009C03C = (s32) &D_80120000;
+        if (D_8010A188.index == 0) {
+            D_8010A188.end = &D_80120000;
+        } else {
+            D_8010A188.end = &D_80120000;
+        }
+        nextStep();
+        return;
+    }
+    switch (D_8010A188.state) {
+    case 0:
+        DsReadFile(D_80097FC0[D_8010A188.index], (u_long *) D_8010A188.buffer, 0);
+        printf(D_8001812C, D_80097FC0[D_8010A188.index]);
+        D_8010A188.name = D_80097FC0[D_8010A188.index];
+        D_8010A188.state++;
+        D_8010A188.time = 0;
+        break;
+    case 1: {
+        DslFILE file;
+        s32 end;
+        s32 left = DsReadSync(D_8010A188.result);
+
+        if (left == 0) {
+            char *name = D_80097FC0[D_8010A188.index];
+
+            if (DsSearchFile(&file, name) == 0) {
+                printf(D_80017294, name, file.size);
+            }
+            D_8010A188.state = 0;
+            end = (file.size + (s32) &D_80120000 + 0x10) & ~0xF;
+            D_8010A188.end = (void *) end;
+            D_8009C03C = end;
+            D_8010A188.step++;
+            printf(D_80018140, D_80097FC0[D_8010A188.index]);
+        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+            D_8010A188.state = 0;
+        }
+        break;
+    }
+    }
+}
 
 void func_80075C6C(void) {
     if (D_80098064[D_800A7D90.stage][D_8010A188.index] == NULL) {
@@ -6489,9 +6682,40 @@ void func_80076558(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800766A8);
+static __inline__ void restartLoad(s32 index, void *buffer) {
+    D_8010A188.index = index;
+    D_8010A188.step = 0;
+    D_8010A188.state = 0;
+    D_8010A188.buffer = NULL;
+    D_8010A188.end = buffer;
+    D_8010A188.time = 0;
+    D_8010A188.unk18 = 0;
+    D_8010A188.name = NULL;
+    D_8010A188.unk28 = 0;
+    D_8010A188.unk2C = index;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800766EC);
+void func_800766A8(void) {
+    restartLoad(0, &D_80120000);
+    D_8009C098 = 0;
+}
+
+static __inline__ void startLoad(s32 index, void *buffer) {
+    D_8010A188.index = index;
+    D_8010A188.step = 0;
+    D_8010A188.state = 0;
+    D_8010A188.buffer = buffer;
+    D_8010A188.end = NULL;
+    D_8010A188.time = 0;
+    D_8010A188.unk18 = 0;
+    D_8010A188.name = NULL;
+    D_8010A188.unk28 = 0;
+    D_8010A188.unk2C = index;
+}
+
+void func_800766EC(s32 arg0) {
+    startLoad(arg0, &D_80120000);
+}
 
 s32 func_80076728(void) {
     return D_8010A188.unk28;
