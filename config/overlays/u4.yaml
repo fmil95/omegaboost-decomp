@@ -35,7 +35,7 @@ options:
   undefined_funcs_auto_path: config/overlays/u4.undefined_funcs_auto.txt
   undefined_syms_auto_path: config/overlays/u4.undefined_syms_auto.txt
 
-  subalign: 2
+  subalign: 4
   migrate_rodata_to_functions: False
 
   string_encoding: ASCII
@@ -53,9 +53,8 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, rodata, rodata]
+      - [0x0, .rodata, data]
       - [0x820, .rodata, u4]
-      - { start: 0x838, type: rodata, name: rodata_838, linker_entry: False }
       - [0x1198, c, u4]
-      - [0x7020, data, data]
+      - [0x7020, .data, data]
   - [0x7028]

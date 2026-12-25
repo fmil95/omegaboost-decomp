@@ -1189,7 +1189,7 @@ void func_80124C78(U4Worm *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-RODATA("asm/u4/data", rodata_838);
+#include "rodata_838.inc.c"
 
 static __inline__ void drawLink(U4Link *link) {
     if (link->tip.y < 0) {

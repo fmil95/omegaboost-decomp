@@ -130,7 +130,7 @@ void func_80120F24(Bri1Obj_80120F24 *obj) {
     }
 }
 
-RODATA("asm/bri1/data", rodata_140);
+#include "rodata_140.inc.c"
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the store of D_8009C08C after the first rectangle comes later */
@@ -1011,7 +1011,7 @@ void func_80123BFC(Bri1Obj_80122A44 *obj) {
     }
 }
 
-RODATA("asm/bri1/data", rodata_39C);
+#include "rodata_39C.inc.c"
 
 void func_80124A70(Crosshair *obj) {
     switch (obj->state) {
@@ -1576,7 +1576,7 @@ void *func_801263D8(void *arg0, s32 arg1) {
     return temp_v0;
 }
 
-RODATA("asm/bri1/data", rodata_748);
+#include "rodata_748.inc.c"
 
 void func_80126468(Obj18_4 *arg0) {
     switch (arg0->unk8) {
@@ -1835,7 +1835,7 @@ void *func_80126C64(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return obj;
 }
 
-RODATA("asm/bri1/data", rodata_808);
+#include "rodata_808.inc.c"
 
 void func_80126CFC(Bri1Obj_80126CFC_2 *arg0) {
     switch (arg0->unk8) {
@@ -2271,4 +2271,4 @@ void func_80127C70(Obj10_4 *arg0) {
     }
 }
 
-RODATA("asm/bri1/data", rodata_9D4);
+#include "rodata_9D4.inc.c"

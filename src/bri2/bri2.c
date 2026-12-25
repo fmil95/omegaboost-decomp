@@ -149,7 +149,7 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
     }
 }
 
-RODATA("asm/bri2/data", rodata_148);
+#include "rodata_148.inc.c"
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the store of D_8009C08C after the first rectangle comes later */
@@ -858,7 +858,7 @@ static __inline__ void resetParts(Bri2Obj_801231A4 *obj) {
         } \
     }
 
-RODATA("asm/bri2/data", rodata_2C8);
+#include "rodata_2C8.inc.c"
 
 void func_801231A4(Bri2Obj_801231A4 *obj) {
     s32 i;
@@ -1007,7 +1007,7 @@ void func_801231A4(Bri2Obj_801231A4 *obj) {
     D_800A7D18.unk14 = obj->target.pos.z;
 }
 
-RODATA("asm/bri2/data", rodata_5D8);
+#include "rodata_5D8.inc.c"
 
 static __inline__ void pushPart(Bri2Part *part) {
     pushTranslateFar(&part->pos);
@@ -1615,7 +1615,7 @@ void *func_80126738(void *arg0, s32 arg1) {
     return temp_v0;
 }
 
-RODATA("asm/bri2/data", rodata_800);
+#include "rodata_800.inc.c"
 
 void func_80126790(Obj18_4 *arg0) {
     switch (arg0->unk8) {
@@ -2004,7 +2004,7 @@ void func_80127394(Obj10_4 *arg0) {
     }
 }
 
-RODATA("asm/bri2/data", rodata_8C0);
+#include "rodata_8C0.inc.c"
 
 void func_801273D0(Bri2Obj_801273D0 *arg0) {
     switch (arg0->unk10) {
@@ -2109,7 +2109,7 @@ void *func_801277A4(Bri2Obj_80122D90 *arg0, Bri2Obj_801277A4 *arg1, s32 arg2) {
     return temp_v0;
 }
 
-RODATA("asm/bri2/data", rodata_BC0);
+#include "rodata_BC0.inc.c"
 
 void func_8012783C(Bri2Obj_8012783C *arg0) {
     switch (arg0->unk0) {
@@ -2186,7 +2186,7 @@ void func_80127B34(void *arg0, s32 arg1) {
     temp_v0->unkC = 1;
 }
 
-RODATA("asm/bri2/data", rodata_C74);
+#include "rodata_C74.inc.c"
 
 void func_80127B90(Bri2Obj_80127B90 *arg0) {
     switch (arg0->unk8) {
@@ -2250,7 +2250,7 @@ void func_80127B90(Bri2Obj_80127B90 *arg0) {
     }
 }
 
-RODATA("asm/bri2/data", rodata_D34);
+#include "rodata_D34.inc.c"
 
 void func_80127D28(Bri2Obj_80127D28 *arg0) {
     func_8003D3B8();
@@ -2498,7 +2498,7 @@ void *func_80128670(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return temp_v0;
 }
 
-RODATA("asm/bri2/data", rodata_D7C);
+#include "rodata_D7C.inc.c"
 
 void func_801286F4(Obj28_4 *arg0) {
     switch (arg0->unk4) {
@@ -2588,7 +2588,7 @@ static __inline__ void setTextAt(s32 x, s32 y, s32 color) {
     func_8003D194(x, y);
 }
 
-RODATA("asm/bri2/data", rodata_F0C);
+#include "rodata_F0C.inc.c"
 
 void func_801289C4(Bri2TextPage *obj) {
     s32 i;
@@ -2677,7 +2677,7 @@ void func_801289C4(Bri2TextPage *obj) {
     }
 }
 
-RODATA("asm/bri2/data", rodata_1138);
+#include "rodata_1138.inc.c"
 
 void *func_80128DD8(void *arg0, s32 arg1) {
     Obj28_4 *temp_v0;

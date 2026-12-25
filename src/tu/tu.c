@@ -2060,7 +2060,7 @@ static __inline__ void setMode(s32 mode) {
     D_8009C5CC = mode;
 }
 
-RODATA("asm/tu/data", rodata_B74);
+#include "rodata_B74.inc.c"
 
 void func_80127388(s32 *arg0) {
     playSoundB(4, 0);
@@ -2147,4 +2147,4 @@ void func_80127604(void) {
     func_8006F448(D_8009C03C + 0x2BDC, 0, 0, 0);
 }
 
-RODATA("asm/tu/data", rodata_B8C);
+#include "rodata_B8C.inc.c"

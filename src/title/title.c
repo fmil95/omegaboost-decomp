@@ -205,7 +205,7 @@ void func_80122324(TitleRecordMenu *menu) {
     slideLines(menu);
 }
 
-RODATA("asm/title/data", rodata_12C);
+#include "rodata_12C.inc.c"
 
 static __inline__ void drawRecord(TitleRecordLine *line) {
     s32 color = 0x2073;
@@ -1531,7 +1531,7 @@ void func_80128064(TitleBody_8012745C *page) {
     }
 }
 
-RODATA("asm/title/data", rodata_BC4);
+#include "rodata_BC4.inc.c"
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the address of the table of labels is loaded twice in the original */
@@ -2441,7 +2441,7 @@ void func_8012BB78(TitleSettings *menu) {
     }
 }
 
-RODATA("asm/title/data", rodata_E34);
+#include "rodata_E34.inc.c"
 
 void func_8012CB0C(TitleSettings *menu) {
     s32 row;
@@ -2955,7 +2955,7 @@ void func_8012D9E8(TitleMainMenu *menu) {
     }
 }
 
-RODATA("asm/title/data", rodata_F18);
+#include "rodata_F18.inc.c"
 
 void func_8012E61C(TitleObj_8012E61C *arg0) {
     D_8009C024 = D_8009C024 * 0x5D588B65 + 1;
@@ -3089,7 +3089,7 @@ void func_8012E9BC(OptionsMenu *obj) {
     func_8012F340();
 }
 
-RODATA("asm/title/data", rodata_F40);
+#include "rodata_F40.inc.c"
 
 void func_8012EE4C(TitleObj_8012E61C *arg0) {
     arg0->unk30 = func_80079AF4(0x808080, 0x404040, ((*(s16 **) 0x1F80039C)[arg0->unk2C >> 0x13] + 0x1000) / 2);
@@ -3140,7 +3140,7 @@ void func_8012EFB4(void) {
     func_800579BC(D_80138800, D_80120FF0);
 }
 
-RODATA("asm/title/data", rodata_FE0);
+#include "rodata_FE0.inc.c"
 
 void func_8012EFE0(s32 arg0) {
     TitleObj_8012EFE0 *p = D_80138800;
@@ -3373,7 +3373,7 @@ void func_8012F578(void) {
     func_8003CAE0(D_801210F0, hour, min, sec);
 }
 
-RODATA("asm/title/data", rodata_1028);
+#include "rodata_1028.inc.c"
 
 void func_8012F6B0(s32 arg0) {
     switch (arg0) {
@@ -3398,7 +3398,7 @@ void func_8012F6B0(s32 arg0) {
     }
 }
 
-RODATA("asm/title/data", rodata_11D8);
+#include "rodata_11D8.inc.c"
 
 void func_8012F7B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *ot;
@@ -3682,7 +3682,7 @@ void func_8012FC28(void) {
     }
 }
 
-RODATA("asm/title/data", rodata_13A4);
+#include "rodata_13A4.inc.c"
 
 void func_801301D4(void) {
     func_8012FC28();
@@ -4173,7 +4173,7 @@ void func_80130964(void) {
     }
 }
 
-RODATA("asm/title/data", rodata_154C);
+#include "rodata_154C.inc.c"
 
 void func_80131010(void) {
     CardMenu *menu = &D_801392D0;
@@ -5010,7 +5010,7 @@ void func_80134028(SaveHeader *header, ReplayTitle *save) {
         "\x81\x79\x82\x75\x82\x68\x82\x64\x82\x76\x81\x7A", time, "\x82\x60\x82\x6F\x81\x40", points[2], points[1], points[0], "\x82\x6F\x82\x73\x82\x72");
 }
 
-RODATA("asm/title/data", rodata_1AF8);
+#include "rodata_1AF8.inc.c"
 
 void func_801345F0(void) {
     s32 used[15];
@@ -6447,4 +6447,4 @@ s32 func_801380A0(TitleObj_80137DF8 *arg0) {
     return func_80131B94((u8 *) arg0 + 0x1A4);
 }
 
-RODATA("asm/title/data", rodata_1F58);
+#include "rodata_1F58.inc.c"

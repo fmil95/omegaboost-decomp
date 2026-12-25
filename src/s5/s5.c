@@ -1480,7 +1480,7 @@ void func_80125140(S5Core *obj) {
     }
 }
 
-RODATA("asm/s5/data", rodata_ECC);
+#include "rodata_ECC.inc.c"
 
 void func_801261E8(S5Obj_801261E8 *arg0) {
     s32 temp_v1;
@@ -1608,7 +1608,7 @@ void func_801262B0(S5Gate *obj) {
     obj->gun.unk80 = 1;
 }
 
-RODATA("asm/s5/data", rodata_EE4);
+#include "rodata_EE4.inc.c"
 
 static __inline__ s32 addOff(s32 a, s32 b) {
     return a + b;
@@ -3902,7 +3902,7 @@ static __inline__ void moveBy(S5Hive *obj, s32 speed) {
     obj->motion.pos.z += speed;
 }
 
-RODATA("asm/s5/data", rodata_EFC);
+#include "rodata_EFC.inc.c"
 
 void func_8012C3E4(S5Hive *obj) {
     Glow *glow;
@@ -4015,7 +4015,7 @@ void func_8012C3E4(S5Hive *obj) {
     }
 }
 
-RODATA("asm/s5/data", rodata_1664);
+#include "rodata_1664.inc.c"
 
 /* how far a point is out of a circle around the z axis, in squared units */
 static __inline__ s32 getOverlap(Vec3 *pos, s32 radius) {
@@ -4185,7 +4185,7 @@ void func_8012E190(S5Hive *obj) {
     }
 }
 
-RODATA("asm/s5/data", rodata_168C);
+#include "rodata_168C.inc.c"
 
 void func_8012E948(S5Hive *obj) {
     s32 i;
@@ -4280,7 +4280,7 @@ void func_8012E948(S5Hive *obj) {
     }
 }
 
-RODATA("asm/s5/data", rodata_16B4);
+#include "rodata_16B4.inc.c"
 
 static __inline__ void bendPod(S5Pod *pod) {
     pod->motion.accel.x += -0x329161;
@@ -4430,7 +4430,7 @@ void func_8012F0D8(S5Hive *obj) {
     }
 }
 
-RODATA("asm/s5/data", rodata_16F0);
+#include "rodata_16F0.inc.c"
 
 static __inline__ s16 playMonoFromA(SoundState *snd, s32 id, s32 arg) {
     if (snd->disabled != 0) {
@@ -4565,7 +4565,7 @@ void func_8012FBAC(S5Hive *obj) {
     }
 }
 
-RODATA("asm/s5/data", rodata_1720);
+#include "rodata_1720.inc.c"
 
 static __inline__ s16 playMonoB(s32 kind, s16 id) {
     SoundState *snd = &D_800A7C20;
@@ -4726,7 +4726,7 @@ void func_8013042C(S5Hive *obj) {
     obj->motion.accel.y += getPull(0, obj->motion.pos.y, 0x14);
 }
 
-RODATA("asm/s5/data", rodata_1760);
+#include "rodata_1760.inc.c"
 
 static __inline__ void drawPodGun(S5PodGun *gun) {
     pushTranslate(&gun->pos);

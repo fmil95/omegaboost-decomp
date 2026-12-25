@@ -344,7 +344,7 @@ void func_80121350(U6Drone *obj) {
     }
 }
 
-RODATA("asm/u6/data", rodata_7B0);
+#include "rodata_7B0.inc.c"
 
 void func_801222CC(U6Drone *obj) {
     pushTranslateFar(&obj->motion.pos);
@@ -1389,7 +1389,7 @@ void func_80125908(U6Boss *obj) {
     updateSpin(&obj->spin, 0xCC);
 }
 
-RODATA("asm/u6/data", rodata_AF0);
+#include "rodata_AF0.inc.c"
 
 void func_80126218(U6Body_80126218 *arg0) {
     s32 i;

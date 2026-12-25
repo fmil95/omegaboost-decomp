@@ -35,7 +35,7 @@ options:
   undefined_funcs_auto_path: config/overlays/s6.undefined_funcs_auto.txt
   undefined_syms_auto_path: config/overlays/s6.undefined_syms_auto.txt
 
-  subalign: 2
+  subalign: 4
   migrate_rodata_to_functions: False
 
   string_encoding: ASCII
@@ -53,18 +53,12 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, rodata, rodata]
+      - [0x0, .rodata, data]
       - [0x1454, .rodata, s6]
-      - { start: 0x14AC, type: rodata, name: rodata_14AC, linker_entry: False }
       - [0x1514, .rodata, s6]
-      - { start: 0x1530, type: rodata, name: rodata_1530, linker_entry: False }
       - [0x1534, .rodata, s6]
-      - { start: 0x1550, type: rodata, name: rodata_1550, linker_entry: False }
       - [0x2280, .rodata, s6]
-      - { start: 0x2294, type: rodata, name: rodata_2294, linker_entry: False }
       - [0x2298, .rodata, s6]
-      - { start: 0x22AC, type: rodata, name: rodata_22AC, linker_entry: False }
       - [0x22B0, .rodata, s6]
-      - { start: 0x22C4, type: rodata, name: rodata_22C4, linker_entry: False }
       - [0x2378, c, s6]
   - [0x1ACFC]

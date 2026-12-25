@@ -160,6 +160,36 @@ functions as unmatched. `make check-nonmatching` checks that their C compiles. T
 tested by running both versions in an emulator with thousands of random inputs and comparing memory,
 calls and results. That is strong evidence, not a proof.
 
+## Data
+
+The game's `.rodata`, `.data`, `.sdata`, `.sbss` and `.bss` are defined in C, in address order:
+
+| File | Contents |
+| ---- | -------- |
+| `src/data.c` | main EXE: `.rodata` up to the first jump table, and `.data` |
+| `src/sdata.c` | main EXE: `.sdata` |
+| `src/sound_data.c`, `src/sound_sdata.c` | sound driver: `.data` and `.sdata` |
+| `src/bss.c` | main EXE: `.sbss` and `.bss` |
+| `src/overlay_slot.c` | the word at 0x80120000 in the EXE's file |
+| `src/<name>/data.c` | overlay: `.rodata` up to the first jump table, and `.data` |
+| `src/rodata_*.inc.c`, `src/<name>/rodata_*.inc.c` | `.rodata` between jump tables, included between the functions that own them |
+
+Types come from the headers, so many are only as good as what the matched code shows; untyped data is
+an array of `u8` or `s32`. Large arrays of plain numbers (models, animations and other tables) are
+not in the repository: `config/assets.txt` lists them and the build takes them from your own files in
+`disks/` (`tools/extract_assets.py`).
+
+What is not C: the PsyQ libraries' data and `.bss` (their addresses are in `config/main_externs.ld`,
+and `src/bss.c` only reserves the space), and the jump tables of functions that are still
+`INCLUDE_ASM`, which `JTBL()` pulls in as assembly.
+
+`make` also runs `tools/check_data.py`, which checks that each `D_XXXXXXXX` defined in C is at that
+address. The checksums alone would not show it, because the linker scripts assign many addresses.
+
+When a function with a jump table is matched, add the table to `jump_tables.txt` and re-run the
+generator as before, then split the `.inc.c` file around it: what comes before the table stays, what
+comes after goes into a new `rodata_<offset>.inc.c`, and its `JTBL()` line goes.
+
 ## Workflow
 
 Asm for functions still to do is in `asm/**/nonmatchings/`; matched ones stay in `asm/**/matchings/`.

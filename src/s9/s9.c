@@ -815,7 +815,7 @@ void func_801268BC(S9Finale *obj) {
     }
 }
 
-RODATA("asm/s9/data", rodata_5E8);
+#include "rodata_5E8.inc.c"
 
 void func_80126D98(void *arg0) {
     S9Finale *temp_v0;
@@ -4156,7 +4156,7 @@ void func_80132B78(S9Gunship *obj) {
     updateSpin(&obj->spin, 0xCC);
 }
 
-RODATA("asm/s9/data", rodata_15C4);
+#include "rodata_15C4.inc.c"
 
 static __inline__ void drawLock(Lock *lock) {
     if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && lock->unk24 > 0) {
@@ -4636,7 +4636,7 @@ void func_8013597C(S9SlotMark *obj) {
     }
 }
 
-RODATA("asm/s9/data", rodata_4420);
+#include "rodata_4420.inc.c"
 
 void func_801361B4(S9SlotMark *obj) {
     CVECTOR color;

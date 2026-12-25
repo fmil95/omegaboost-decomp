@@ -452,7 +452,7 @@ void func_801248B4(S10Puppet *obj) {
     func_8004CE7C(&obj->chain, 0);
 }
 
-RODATA("asm/s10/data", rodata_1138);
+#include "rodata_1138.inc.c"
 
 void func_801251E0(void) {
 }
@@ -1754,7 +1754,7 @@ void func_80127AF4(S10Gate *obj) {
     dampMotion(&obj->motion, dir, 0x199);
 }
 
-RODATA("asm/s10/data", rodata_179C);
+#include "rodata_179C.inc.c"
 
 static __inline__ void pushRenderTop(void) {
     RenderStack *stack = &D_800A7CD0;
@@ -2946,7 +2946,7 @@ static __inline__ s32 randomRest(void) {
     return ((s32) ((nextRandom() >> 0x10) * 15) >> 15) - 0x3C;
 }
 
-RODATA("asm/s10/data", rodata_241C);
+#include "rodata_241C.inc.c"
 
 static __inline__ void steadyShip(S10Warship *obj) {
     obj->motion.accel.x += pullBack(obj->motion.pos.x, 0x28);
@@ -3396,7 +3396,7 @@ void func_8012D338(S10Warship *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-RODATA("asm/s10/data", rodata_2444);
+#include "rodata_2444.inc.c"
 
 static __inline__ void showVentGlow(Glow *glow) {
     Obj20 *list = &D_800A7EF8;
@@ -3478,7 +3478,7 @@ void func_8012DDE4(S10Warship *obj) {
     }
 }
 
-RODATA("asm/s10/data", rodata_2464);
+#include "rodata_2464.inc.c"
 
 static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
     if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
@@ -3629,7 +3629,7 @@ void func_8012E878(S10Warship *obj) {
     moveShip(obj);
 }
 
-RODATA("asm/s10/data", rodata_24A0);
+#include "rodata_24A0.inc.c"
 
 static __inline__ void drawLock(Lock *lock) {
     if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && lock->unk24 > 0) {
@@ -4566,7 +4566,7 @@ void func_80132A3C(S10Ringed *obj) {
     updateSpin(&obj->spin, 0x333);
 }
 
-RODATA("asm/s10/data", rodata_3740);
+#include "rodata_3740.inc.c"
 
 static __inline__ void unlockRinged(S10Ringed *obj) {
     s32 left = obj->lock.unk24 - obj->lock.unk30;
@@ -6271,4 +6271,4 @@ void func_80139730(Obj4C_3 *arg0) {
     func_80139668(arg0);
 }
 
-RODATA("asm/s10/data", rodata_3884);
+#include "rodata_3884.inc.c"

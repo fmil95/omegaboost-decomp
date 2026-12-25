@@ -35,7 +35,7 @@ options:
   undefined_funcs_auto_path: config/overlays/bri1.undefined_funcs_auto.txt
   undefined_syms_auto_path: config/overlays/bri1.undefined_syms_auto.txt
 
-  subalign: 2
+  subalign: 4
   migrate_rodata_to_functions: False
 
   string_encoding: ASCII
@@ -53,18 +53,13 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, rodata, rodata]
+      - [0x0, .rodata, data]
       - [0x124, .rodata, bri1]
-      - { start: 0x140, type: rodata, name: rodata_140, linker_entry: False }
       - [0x350, .rodata, bri1]
       - [0x378, .rodata, bri1]
-      - { start: 0x39C, type: rodata, name: rodata_39C, linker_entry: False }
       - [0x734, .rodata, bri1]
-      - { start: 0x748, type: rodata, name: rodata_748, linker_entry: False }
       - [0x7F4, .rodata, bri1]
-      - { start: 0x808, type: rodata, name: rodata_808, linker_entry: False }
       - [0x9C0, .rodata, bri1]
-      - { start: 0x9D4, type: rodata, name: rodata_9D4, linker_entry: False }
       - [0xE4C, c, bri1]
-      - [0x7CE0, data, data]
+      - [0x7CE0, .data, data]
   - [0x7CE8]

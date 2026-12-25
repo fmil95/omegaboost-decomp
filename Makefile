@@ -1,6 +1,6 @@
 ### Omega Boost (USA) decompilation ###
 #
-#   make              build SCUS_944.49 and every overlay, then check all sha1s
+#   make              build SCUS_944.49 and every overlay, check all sha1s and where the variables are
 #   make main         build only SCUS_944.49
 #   make s1 title ... build individual overlays (lower-case name of the .BIN)
 #   make split        (re)run splat for the main EXE and every overlay
@@ -68,8 +68,8 @@ ovl_bin = $(shell echo $(1) | tr a-z A-Z).BIN
 MAIN_EXE    := $(BUILD_DIR)/SCUS_944.49
 MAIN_ELF    := $(BUILD_DIR)/scus_944.49.elf
 MAIN_LD     := $(BUILD_DIR)/scus_944.49.ld
-MAIN_C      := $(filter-out $(OVERLAYS:%=src/%/%),$(shell find src -name '*.c' 2>/dev/null))
-MAIN_S      := $(filter-out $(OVERLAYS:%=asm/%/%) asm/nonmatchings/% asm/matchings/%,$(shell find asm -name '*.s' -not -name 'rodata_*' 2>/dev/null))
+MAIN_C      := $(filter-out $(OVERLAYS:%=src/%/%) %.inc.c,$(shell find src -name '*.c' 2>/dev/null))
+MAIN_S      := $(filter-out $(OVERLAYS:%=asm/%/%) asm/nonmatchings/% asm/matchings/%,$(shell find asm -name '*.s' -not -name 'rodata_*' -not -name 'jtbl_*' -not -name '*.bss.s' 2>/dev/null))
 MAIN_BIN    := $(shell find assets -name '*.bin' 2>/dev/null)
 MAIN_O      := $(MAIN_C:%.c=$(BUILD_DIR)/%.c.o) $(MAIN_S:%.s=$(BUILD_DIR)/%.s.o) \
                $(MAIN_BIN:%.bin=$(BUILD_DIR)/%.bin.o)
@@ -81,22 +81,23 @@ all: check
 
 check: main overlays
 	@sha1sum -c config/scus_944.49.sha1 config/overlays.sha1
+	@python3 tools/check_data.py
 
 main: $(MAIN_EXE)
 
 $(MAIN_EXE): $(MAIN_ELF)
 	$(OBJCOPY) -O binary $< $@
 
-$(MAIN_ELF): $(MAIN_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt
-	$(LD) $(LD_FLAGS) -Map $(BUILD_DIR)/scus_944.49.map -T $(MAIN_LD) \
+$(MAIN_ELF): $(MAIN_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt config/main_externs.ld config/overlay_slot.ld
+	$(LD) $(LD_FLAGS) -Map $(BUILD_DIR)/scus_944.49.map -T config/overlay_slot.ld -T $(MAIN_LD) \
 	    -T config/undefined_syms_auto.txt -T config/undefined_funcs_auto.txt \
-	    -T config/symbol_addrs_ld.txt -o $@
+	    -T config/symbol_addrs_ld.txt -T config/main_externs.ld -o $@
 
 # ---- Overlays (all load at 0x80120000) ----
 # (rodata_<offset>.rodata.s pieces are included by the .c files, see config/jump_tables.txt and
 #  config/overlays/jump_tables.txt)
 define OVERLAY_template
-$(1)_C   := $$(shell find src/$(1) -name '*.c' 2>/dev/null)
+$(1)_C   := $$(shell find src/$(1) -name '*.c' -not -name '*.inc.c' 2>/dev/null)
 $(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/*matchings/*' -not -name 'rodata_*' 2>/dev/null)
 $(1)_O   := $$($(1)_C:%.c=$(BUILD_DIR)/%.c.o) $$($(1)_S:%.s=$(BUILD_DIR)/%.s.o)
 $(1)_BIN := $(BUILD_DIR)/$(call ovl_bin,$(1))
@@ -117,6 +118,9 @@ $(BUILD_DIR)/$(1).elf: $$($(1)_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt conf
 endef
 $(foreach o,$(OVERLAYS),$(eval $(call OVERLAY_template,$(o))))
 
+# The main EXE's variables: without small data, so that each file is one section in the order it is written
+$(addprefix $(BUILD_DIR)/src/,data.c.o sdata.c.o sound_data.c.o sound_sdata.c.o bss.c.o overlay_slot.c.o): GVALUE := 0
+
 # The CD check at the end of LOGO.BIN was built with an older compiler than the rest of the game
 $(BUILD_DIR)/src/logo/cdcheck.c.o: GCC_VERSION := 2.7.2
 
@@ -124,12 +128,15 @@ $(BUILD_DIR)/src/logo/cdcheck.c.o: GCC_VERSION := 2.7.2
 # splat writes the linker scripts and shared include/ files, so all splits run
 # sequentially behind one stamp (safe under make -j).
 $(SPLIT_STAMP): config/scus_944.49.yaml $(OVL_CONFIGS) $(MAIN_SYMS_ABS) \
+                config/assets.txt tools/extract_assets.py tools/split_jtbls.py \
                 $(OVERLAYS:%=config/overlays/%.symbol_addrs.txt)
 	@mkdir -p $(BUILD_DIR)
 	$(SPLAT) config/scus_944.49.yaml
 	@for c in $(OVL_CONFIGS); do echo "$(SPLAT) $$c"; $(SPLAT) $$c > /dev/null || exit 1; done
 	@# the .align 3 lines are relative to the piece, but the .c files include it at another offset
 	@find asm -name 'rodata_*.rodata.s' -exec sed -i '/^\.align 3/d' {} +
+	python3 tools/split_jtbls.py
+	python3 tools/extract_assets.py $(BUILD_DIR)
 	@touch $@
 
 $(MAIN_SYMS_ABS): config/symbol_addrs.txt
@@ -156,7 +163,7 @@ progress:
 # ---- Compilation ----
 # (objects also depend on the headers next to their source, e.g. src/s2/s2.h)
 .SECONDEXPANSION:
-$(BUILD_DIR)/%.c.o: %.c $(wildcard include/*.h include/*.inc) $$(wildcard $$(dir $$*)*.h) | $(PSYQ_STAMP) $(SPLIT_STAMP)
+$(BUILD_DIR)/%.c.o: %.c $(wildcard include/*.h include/*.inc) $$(wildcard $$(dir $$*)*.h $$(dir $$*)*.inc.c) | $(PSYQ_STAMP) $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPP_FLAGS) $< | $(CC1) $(CC_FLAGS) $(FIX_SIGNBIT)$(FIX_ALIGN) | $(MASPSX) $(MASPSX_FLAGS) | awk -f tools/cop2_delay.awk $(FILL_DELAY)| $(AS) $(AS_FLAGS) -o $@
 

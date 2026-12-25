@@ -3294,7 +3294,7 @@ void func_80132124(S3Carrier *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-RODATA("asm/s3/data", rodata_1E2C);
+#include "rodata_1E2C.inc.c"
 
 static __inline__ void setBehind(Vec3 *spot, s32 pitch, s32 yaw) {
     func_8007897C(spot, -0x1800, pitch, yaw);
@@ -3549,7 +3549,7 @@ void func_8013333C(S3Carrier *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-RODATA("asm/s3/data", rodata_1E68);
+#include "rodata_1E68.inc.c"
 
 static __inline__ s32 isFiring(S3BeamGun *beam) {
     if (beam->broken != 0) {

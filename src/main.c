@@ -3514,7 +3514,7 @@ void func_8002F42C(void) {
     }
 }
 
-RODATA("asm/data", rodata_2CC4);
+#include "rodata_2CC4.inc.c"
 
 static __inline__ void loadStage(s32 state, s32 stage, void (*func)()) {
     D_800A7940.unk10 = state;
@@ -3689,7 +3689,7 @@ void func_8002F814(void) {
     }
 }
 
-RODATA("asm/data", rodata_2D14);
+#include "rodata_2D14.inc.c"
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and one copy is extra */
@@ -4469,7 +4469,7 @@ void func_80030558(Pilot *obj) {
     }
 }
 
-RODATA("asm/data", rodata_2EA4);
+#include "rodata_2EA4.inc.c"
 
 static __inline__ void turnMatrix(Matrix *m, Vec3 *angle) {
     func_80078014(WORK_ROTATION, angle);
@@ -5182,7 +5182,7 @@ void func_80033EC4(Controls *arg0) {
     }
 }
 
-RODATA("asm/data", rodata_2EBC);
+#include "rodata_2EBC.inc.c"
 
 static __inline__ void startBoost(Controls *arg0) {
     arg0->unk128 = 7;
@@ -8892,7 +8892,7 @@ void func_8003D22C(u32 font, s32 blend) {
     }
 }
 
-RODATA("asm/data", rodata_3C18);
+#include "rodata_3C18.inc.c"
 
 void func_8003D2EC(s32 color) {
     D_8009C490.states[D_8009C490.depth].color = (color & 0xFFFFFF) | (D_8009C490.states[D_8009C490.depth].color & 0xFF000000);
@@ -9597,7 +9597,7 @@ void func_80040474(void *arg0) {
     }
 }
 
-RODATA("asm/data", rodata_3D00);
+#include "rodata_3D00.inc.c"
 
 static __inline__ s32 nextSong(s32 song) {
     u32 i;
@@ -11011,7 +11011,7 @@ void func_80045ECC(EndCamera *arg0) {
     arg0->unk30 = 0;
 }
 
-RODATA("asm/data", rodata_40D8);
+#include "rodata_40D8.inc.c"
 
 void func_800460DC(EndCamera *arg0) {
     if (D_800A7E90.unk4 == 0) {
@@ -11289,7 +11289,7 @@ void func_80046754(ResultText *arg0) {
     }
 }
 
-RODATA("asm/data", rodata_4118);
+#include "rodata_4118.inc.c"
 
 void func_80046EB8(ResultText *arg0) {
     char **name;
@@ -16235,7 +16235,7 @@ void func_80054A34(void) {
     }
 }
 
-RODATA("asm/data", rodata_4AAC);
+#include "rodata_4AAC.inc.c"
 
 static __inline__ void resetTurn(CameraMotion *camera) {
     camera->turn.accel.x = 0;
@@ -17150,7 +17150,7 @@ void func_80056FCC(StageMusic *arg0) {
     }
 }
 
-RODATA("asm/data", rodata_4EAC);
+#include "rodata_4EAC.inc.c"
 
 void func_800571B8(void *arg0) {
     Obj_8010A100 *pads;
@@ -17379,7 +17379,7 @@ s32 func_80057690(Glyph *glyph, u8 c) {
     return 1;
 }
 
-RODATA("asm/data", rodata_5350);
+#include "rodata_5350.inc.c"
 
 s32 func_8005776C(Glyph *glyph, u8 c) {
     u8 index;
@@ -17409,7 +17409,7 @@ s32 func_8005776C(Glyph *glyph, u8 c) {
     return 1;
 }
 
-RODATA("asm/data", rodata_53C0);
+#include "rodata_53C0.inc.c"
 
 s32 func_800577F8(Glyph *glyph, u8 c) {
     u8 index;
@@ -17524,7 +17524,7 @@ s32 func_800578BC(Glyph *glyph, u8 c) {
     return 1;
 }
 
-RODATA("asm/data", rodata_5598);
+#include "rodata_5598.inc.c"
 
 void func_800579BC(void *arg0, void *arg1) {
     FadeConfig *config = arg1;
@@ -24892,7 +24892,7 @@ void func_80071F70(void) {
     }
 }
 
-RODATA("asm/data", rodata_76A8);
+#include "rodata_76A8.inc.c"
 
 void func_800723CC(Vec3 *pos, Vec3 *angle) {
     D_800A7D18.unk0 = pos->x;
@@ -25618,7 +25618,7 @@ void func_80074484(s32 arg0) {
     }
 }
 
-RODATA("asm/data", rodata_7908);
+#include "rodata_7908.inc.c"
 
 void func_80074600(FrameBuffer *arg0, s32 w, s32 h) {
     s32 offset;
@@ -25987,7 +25987,7 @@ void func_800759CC(void) {
     }
 }
 
-RODATA("asm/data", rodata_8970);
+#include "rodata_8970.inc.c"
 
 static __inline__ void nextStep(void) {
     D_8010A188.state = 0;

@@ -1992,7 +1992,7 @@ void func_80128828(S4Turret *obj) {
     updateSpin(&obj->spin, 0x51);
 }
 
-RODATA("asm/s4/data", rodata_C50);
+#include "rodata_C50.inc.c"
 
 void func_80128C0C(void *arg0, Vec3 *arg1) {
     S4Pod *obj;
@@ -2262,7 +2262,7 @@ void func_80128DA0(S4Pod *obj) {
     }
 }
 
-RODATA("asm/s4/data", rodata_CA8);
+#include "rodata_CA8.inc.c"
 
 static __inline__ void drawLock(Lock *lock) {
     if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && lock->unk24 > 0) {
@@ -3093,7 +3093,7 @@ void func_8012C40C(S4Worm *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-RODATA("asm/s4/data", rodata_D54);
+#include "rodata_D54.inc.c"
 
 static __inline__ void drawLink(S4Link *link) {
     if (link->tip.y < 0) {
@@ -3337,7 +3337,7 @@ void func_8012D524(S4Obj_8012D524 *arg0) {
     }
 }
 
-RODATA("asm/s4/data", rodata_DF8);
+#include "rodata_DF8.inc.c"
 
 #define pushDiver(obj, push, speed) \
     { \
@@ -4985,7 +4985,7 @@ void func_80132E30(S4Boss *obj) {
     }
 }
 
-RODATA("asm/s4/data", rodata_2988);
+#include "rodata_2988.inc.c"
 
 static __inline__ s32 isPlayerNear(S4Boss *obj, Obj7F4 *player, s32 range) {
     s32 d;
@@ -5290,7 +5290,7 @@ void func_80135E04(S4Boss *obj) {
     }
 }
 
-RODATA("asm/s4/data", rodata_29BC);
+#include "rodata_29BC.inc.c"
 
 void func_80136134(S4Boss *arg0) {
     s32 speed;
@@ -5480,7 +5480,7 @@ void func_801362B0(S4Boss *obj) {
     obj->neck.spin.accel.x += 0xFFCD6E9F;
 }
 
-RODATA("asm/s4/data", rodata_29E0);
+#include "rodata_29E0.inc.c"
 
 static __inline__ void turnDocked(S4Head *head, s32 angle) {
     head->frame.spin.accel.x += pull(head->frame.spin.pos.x, 4);

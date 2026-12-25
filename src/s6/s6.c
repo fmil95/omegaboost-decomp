@@ -4111,7 +4111,7 @@ void func_8012E178(S6Wreck *obj) {
     obj->unk7E4 += 0x55555555;
 }
 
-RODATA("asm/s6/data", rodata_14AC);
+#include "rodata_14AC.inc.c"
 
 #define randomBelow(count) ((s32) ((nextRandom() >> 0x10) * (count)) >> 0x10)
 
@@ -4494,7 +4494,7 @@ void func_80131FA4(S6Wreck *obj) {
     }
 }
 
-RODATA("asm/s6/data", rodata_1530);
+#include "rodata_1530.inc.c"
 
 static __inline__ void stopVoice(u16 voice) {
     if (voice < 0x18) {
@@ -4611,7 +4611,7 @@ void func_8013271C(S6Wreck *obj) {
     }
 }
 
-RODATA("asm/s6/data", rodata_1550);
+#include "rodata_1550.inc.c"
 
 static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
     if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
@@ -5837,7 +5837,7 @@ void func_80135E6C(S6Carrier *obj) {
     func_80134008(&obj->core);
 }
 
-RODATA("asm/s6/data", rodata_2294);
+#include "rodata_2294.inc.c"
 
 void func_80136A74(S6Carrier *obj) {
     switch (obj->step) {
@@ -6004,7 +6004,7 @@ void func_80137424(S6Carrier *obj) {
     }
 }
 
-RODATA("asm/s6/data", rodata_22AC);
+#include "rodata_22AC.inc.c"
 
 /* some of the parts were not destroyed */
 static __inline__ s32 hasHealthyPart(S6Carrier *obj) {
@@ -6264,7 +6264,7 @@ void func_80139D74(S6Carrier *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-RODATA("asm/s6/data", rodata_22C4);
+#include "rodata_22C4.inc.c"
 
 void func_8013A54C(S6Body_8013A54C *arg0) {
     s32 i;

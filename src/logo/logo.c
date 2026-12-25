@@ -1,5 +1,6 @@
 #include "common.h"
 #include "logo.h"
+#include "cdcheck.h"
 
 void func_80120370(void) {
     setMainTask(func_801203A4);
@@ -324,7 +325,7 @@ void func_80120BA4(LogoLanguageMenu *menu) {
     }
 }
 
-RODATA("asm/logo/data", rodata_21C);
+#include "rodata_21C.inc.c"
 
 static __inline__ u32 getItemColor(s32 *selected, s32 item) {
     u32 color = 0x202020;

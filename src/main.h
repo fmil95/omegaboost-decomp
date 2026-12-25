@@ -2185,6 +2185,7 @@ void func_80029F88(VolumeMenu *arg0);
 typedef struct {
     /* 0x0 */ s32 kind;
     /* 0x4 */ u8 shift;
+    /* 0x5 */ u8 unk5;
 } TrailStyle;
 /* where the exhaust leaves the ship */
 typedef struct {

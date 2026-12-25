@@ -35,7 +35,7 @@ options:
   undefined_funcs_auto_path: config/overlays/v5.undefined_funcs_auto.txt
   undefined_syms_auto_path: config/overlays/v5.undefined_syms_auto.txt
 
-  subalign: 2
+  subalign: 4
   migrate_rodata_to_functions: False
 
   string_encoding: ASCII
@@ -53,6 +53,6 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, rodata, rodata]
+      - [0x0, .rodata, data]
       - [0xF9C, c, v5]
   - [0x4CA0]

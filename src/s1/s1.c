@@ -793,7 +793,7 @@ void func_801242FC(S1Wing *obj) {
     updateSpin(&obj->spin, 0x28);
 }
 
-RODATA("asm/s1/data", rodata_1338);
+#include "rodata_1338.inc.c"
 
 void func_80124B0C(S1Body_80124B0C *arg0) {
     s32 temp;
@@ -1307,7 +1307,7 @@ void func_801261F4(S1Boss *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-RODATA("asm/s1/data", rodata_17F0);
+#include "rodata_17F0.inc.c"
 
 void func_80126858(S1Body_80126858 *arg0) {
     s32 temp_v0;
@@ -1593,7 +1593,7 @@ void func_80127254(S1Mine *obj) {
     updateMotion(&obj->motion, 0x199);
 }
 
-RODATA("asm/s1/data", rodata_18B4);
+#include "rodata_18B4.inc.c"
 
 void func_80127B08(S1Obj_80126EB0_3 *arg0) {
     SVec4 sp10;
@@ -2337,7 +2337,7 @@ void func_80129C68(S1Mothership *obj) {
     updateSpin(&obj->spin, 0x666);
 }
 
-RODATA("asm/s1/data", rodata_1BD0);
+#include "rodata_1BD0.inc.c"
 
 static __inline__ void unlockMothership(S1Mothership *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
@@ -2452,7 +2452,7 @@ void func_8012A3D0(S1Mothership *obj) {
     updateSpin(&obj->spin, 0x333);
 }
 
-RODATA("asm/s1/data", rodata_1C28);
+#include "rodata_1C28.inc.c"
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the drag of the movement is scheduled differently */

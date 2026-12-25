@@ -303,7 +303,7 @@ link:
     }
 }
 
-RODATA("asm/s2/data", rodata_7BC);
+#include "rodata_7BC.inc.c"
 
 void func_801242D4(S2Drone *arg0) {
     pushTranslateFar(&arg0->motion.pos);
@@ -2304,7 +2304,7 @@ void func_8012B1A0(S2Tank *obj) {
     obj->pitch.accel = 0;
 }
 
-RODATA("asm/s2/data", rodata_2C8C);
+#include "rodata_2C8C.inc.c"
 
 void func_8012BC3C(void) {
 }

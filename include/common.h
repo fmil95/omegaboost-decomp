@@ -20,6 +20,23 @@ typedef float f32;
  * .rodata that is still assembly but sits between the jump tables of functions written in C.
  * See config/jump_tables.txt and config/overlays/jump_tables.txt.
  */
+#define IN_RODATA __attribute__((section(".rodata")))
+/* for a variable declared const that the game keeps in .data */
+#define IN_DATA __attribute__((section(".data")))
+/* for .bss defined in C: keeps the variables in the order they are written */
+#define BSS __attribute__((section(".bss")))
+
+/*
+ * The jump table of a function that is still INCLUDE_ASM, in the middle of .rodata written in C. The
+ * compiler is left in the section it thinks it is in.
+ */
+#define JTBL(NAME) \
+    __asm__( \
+        ".pushsection .rodata # maspsx-keep\n" \
+        "    .include \"asm/data/" #NAME ".rodata.s\" # maspsx-keep\n" \
+        ".popsection # maspsx-keep\n" \
+    )
+
 #define RODATA(FOLDER, NAME) \
     __asm__( \
         ".set _MACRO_INC_GUARD, 1 # maspsx-keep\n" \

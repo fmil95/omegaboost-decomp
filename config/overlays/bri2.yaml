@@ -35,7 +35,7 @@ options:
   undefined_funcs_auto_path: config/overlays/bri2.undefined_funcs_auto.txt
   undefined_syms_auto_path: config/overlays/bri2.undefined_syms_auto.txt
 
-  subalign: 2
+  subalign: 4
   migrate_rodata_to_functions: False
 
   string_encoding: ASCII
@@ -53,30 +53,19 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, rodata, rodata]
+      - [0x0, .rodata, data]
       - [0x120, .rodata, bri2]
-      - { start: 0x148, type: rodata, name: rodata_148, linker_entry: False }
       - [0x29C, .rodata, bri2]
       - [0x2B4, .rodata, bri2]
-      - { start: 0x2C8, type: rodata, name: rodata_2C8, linker_entry: False }
       - [0x5A4, .rodata, bri2]
-      - { start: 0x5D8, type: rodata, name: rodata_5D8, linker_entry: False }
       - [0x7EC, .rodata, bri2]
-      - { start: 0x800, type: rodata, name: rodata_800, linker_entry: False }
       - [0x8AC, .rodata, bri2]
-      - { start: 0x8C0, type: rodata, name: rodata_8C0, linker_entry: False }
       - [0xBAC, .rodata, bri2]
-      - { start: 0xBC0, type: rodata, name: rodata_BC0, linker_entry: False }
       - [0xC60, .rodata, bri2]
-      - { start: 0xC74, type: rodata, name: rodata_C74, linker_entry: False }
       - [0xD08, .rodata, bri2]
-      - { start: 0xD34, type: rodata, name: rodata_D34, linker_entry: False }
       - [0xD50, .rodata, bri2]
-      - { start: 0xD7C, type: rodata, name: rodata_D7C, linker_entry: False }
       - [0xEDC, .rodata, bri2]
-      - { start: 0xF0C, type: rodata, name: rodata_F0C, linker_entry: False }
       - [0x1124, .rodata, bri2]
-      - { start: 0x1138, type: rodata, name: rodata_1138, linker_entry: False }
       - [0x1524, c, bri2]
-      - [0xA490, data, data]
+      - [0xA490, .data, data]
   - [0xA498]

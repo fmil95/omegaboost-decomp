@@ -2,8 +2,9 @@
 """Cuts the .rodata of the main EXE where jump tables come from C, as gen_overlay_configs.py does for overlays.
 
 config/jump_tables.txt lists the tables that functions written in C bring along. Everything up to the first
-table is linked as its own object. The rest has to come out of the C objects in the right order, so it is
-cut into pieces (rodata_<offset>) that the .c files include with RODATA() between their functions.
+table is .rodata of src/data.c. The rest has to come out of the C objects in the right order, so it is
+cut into pieces (rodata_<offset>): the game's are src/rodata_<offset>.inc.c, included between the functions,
+and the others are assembly that the .c files include with RODATA().
 
 This rewrites the lines between the "rodata begin" and "rodata end" marks of config/scus_944.49.yaml.
 """
@@ -15,6 +16,8 @@ CONFIG = os.path.join(ROOT, "config", "scus_944.49.yaml")
 TABLES = os.path.join(ROOT, "config", "jump_tables.txt")
 HEADER = 0x800
 RODATA_START = 0x800
+# the game's .rodata ends here; what follows belongs to the PsyQ libraries and stays assembly
+PSYQ_START = 0x13CB4
 
 
 def load_tables():
@@ -27,11 +30,15 @@ def load_tables():
 
 
 def segments(tables, end):
-    out = [f"      - [0x{RODATA_START:X}, rodata, rodata]\n"]
+    out = [f"      - [0x{RODATA_START:X}, .rodata, data]\n"]
     for i, (start, stop, name) in enumerate(tables):
         out.append(f"      - [0x{start:X}, .rodata, {name}]\n")
         following = tables[i + 1][0] if i + 1 < len(tables) else end
-        if stop < following:
+        if stop < PSYQ_START <= following:
+            # the last piece of the game's, then the libraries'
+            out.append(f"      - {{ start: 0x{stop:X}, type: rodata, name: rodata_{stop:X}, linker_entry: False }}\n")
+            out.append(f"      - [0x{PSYQ_START:X}, rodata, psyq_rodata]\n")
+        elif stop < following:
             out.append(f"      - {{ start: 0x{stop:X}, type: rodata, name: rodata_{stop:X}, linker_entry: False }}\n")
     return "".join(out)
 

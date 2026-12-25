@@ -82,7 +82,7 @@ options:
   undefined_funcs_auto_path: config/overlays/{name}.undefined_funcs_auto.txt
   undefined_syms_auto_path: config/overlays/{name}.undefined_syms_auto.txt
 
-  subalign: 2
+  subalign: 4
   migrate_rodata_to_functions: False
 
   string_encoding: ASCII
@@ -122,16 +122,13 @@ def load_jump_tables():
 
 def rodata_segments(name, ts, tables):
     """
-    .rodata up to the first jump table that comes from C is linked as its own object. The rest has to
-    come out of the C object in the right order, so it is cut into pieces (rodata_<offset>) that the C
-    file pulls in with RODATA() between the functions that own the tables.
+    .data from src/<name>/data.c is the start of .rodata, up to the first jump table that comes from C.
+    From there on .rodata has to come out of the C object in the right order, so the data between the
+    tables is in src/<name>/rodata_<offset>.inc.c, included between the functions that own them.
     """
-    out = "      - [0x0, rodata, rodata]\n"
+    out = "      - [0x0, .rodata, data]\n"
     for i, (start, end) in enumerate(tables):
         out += f"      - [0x{start:X}, .rodata, {name}]\n"
-        following = tables[i + 1][0] if i + 1 < len(tables) else ts
-        if end < following:
-            out += f"      - {{ start: 0x{end:X}, type: rodata, name: rodata_{end:X}, linker_entry: False }}\n"
     return out
 
 
@@ -144,7 +141,7 @@ def main():
         name = fname.rsplit(".", 1)[0].lower()
         path = os.path.join(ROOT, "disks", fname)
         blob = open(path, "rb").read()
-        data = f"      - [0x{te:X}, data, data]\n" if te < len(blob) else ""
+        data = f"      - [0x{te:X}, .data, data]\n" if te < len(blob) else ""
         extra = "".join(f"      - [0x{off:X}, c, {c}]\n" for off, c in EXTRA_C.get(name, []))
         with open(os.path.join(out_dir, f"{name}.yaml"), "w") as f:
             f.write(TEMPLATE.format(fname=fname, name=name, sha1=hashlib.sha1(blob).hexdigest(),

@@ -3488,7 +3488,7 @@ void func_8012E230(S8Tank *obj) {
     }
 }
 
-RODATA("asm/s8/data", rodata_2774);
+#include "rodata_2774.inc.c"
 
 static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
     if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
