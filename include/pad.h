@@ -15,8 +15,8 @@ typedef struct {
 } PadState; /* size 0x8 */
 
 /* one for each of the two ports; the second follows the first */
-extern PadState D_8009C590; /* now */
-extern PadState D_8009C5A0; /* one frame before */
+extern PadState D_8009C590[2]; /* now */
+extern PadState D_8009C5A0[2]; /* one frame before */
 /* a direction that is held down repeats: first after a delay, then at a shorter interval */
 extern s32 D_8009C028; /* the first delay has passed */
 extern s32 D_8009C080; /* frames since the last repeat */
@@ -38,27 +38,27 @@ static __inline__ s32 isStickTilted(PadState *pad, s32 buttons) {
 }
 
 static __inline__ s32 isPadHeld(s32 buttons) {
-    switch (D_8009C590.type >> 4) {
+    switch (D_8009C590[0].type >> 4) {
     case 4:
-        return (D_8009C590.buttons[0] << 8 | D_8009C590.buttons[1]) & buttons;
+        return (D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & buttons;
     case 7:
-        if ((D_8009C590.buttons[0] << 8 | D_8009C590.buttons[1]) & buttons) {
+        if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & buttons) {
             return 1;
         }
-        return isStickTilted(&D_8009C590, buttons);
+        return isStickTilted(&D_8009C590[0], buttons);
     }
     return 0;
 }
 
 static __inline__ s32 isPadPressed(s32 buttons) {
-    switch (D_8009C590.type >> 4) {
+    switch (D_8009C590[0].type >> 4) {
     case 4:
-        return ((D_8009C590.buttons[0] << 8 | D_8009C590.buttons[1]) & buttons) && !((D_8009C5A0.buttons[0] << 8 | D_8009C5A0.buttons[1]) & buttons);
+        return ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & buttons) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & buttons);
     case 7:
-        if (((D_8009C590.buttons[0] << 8 | D_8009C590.buttons[1]) & buttons) && !((D_8009C5A0.buttons[0] << 8 | D_8009C5A0.buttons[1]) & buttons)) {
+        if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & buttons) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & buttons)) {
             return 1;
         }
-        return isStickTilted(&D_8009C590, buttons) && !isStickTilted(&D_8009C5A0, buttons);
+        return isStickTilted(&D_8009C590[0], buttons) && !isStickTilted(&D_8009C5A0[0], buttons);
     }
     return 0;
 }

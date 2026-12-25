@@ -255,7 +255,8 @@ typedef struct {
 typedef struct {
     /* 0x000 */ u8 pad0[0x128];
     /* 0x128 */ s32 unk128;
-    /* 0x12C */ u8 pad12C[0x8];
+    /* 0x12C */ u8 pad12C[0x4];
+    /* 0x130 */ s32 unk130;
     /* 0x134 */ s32 unk134;
     /* 0x138 */ s32 unk138;
     /* 0x13C */ s32 unk13C;
@@ -320,10 +321,11 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ DslLOC pos;
-    /* 0x08 */ u8 pad8[0x14];
-    /* 0x1C */ u8 unk1C[4];
-    /* 0x20 */ u8 mode;
-    /* 0x21 */ u8 pad21[0x3];
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ u8 params[0x10];
+    /* 0x1C */ u8 unk1C[2];
+    /* 0x1E */ s16 unk1E;
+    /* 0x20 */ s32 mode;
     /* 0x24 */ s32 unk24;
     /* 0x28 */ s32 unk28;
     /* 0x2C */ s32 unk2C;
@@ -758,6 +760,94 @@ typedef struct {
     /* 0x4 */ SVec4 *vertices;
 } VertexList;
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x84];
+    /* 0x84 */ s32 unk84;
+    /* 0x88 */ u8 pad88[0xC];
+    /* 0x94 */ s32 unk94;
+} Obj_80061798;
+
+typedef struct {
+    /* 0x00 */ s32 *unk0;
+    /* 0x04 */ u8 pad4[0x10];
+} TailPart; /* size 0x14 */
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ u8 pad4[0x10];
+    /* 0x14 */ s32 *unk14;
+    /* 0x18 */ u8 pad18[0x10];
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ TailPart parts[5];
+    /* 0x90 */ u8 pad90[0x40];
+    /* 0xD0 */ s32 unkD0;
+} Obj_80062EE4;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ u8 unk18[0x30];
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ u8 unk60;
+    /* 0x61 */ u8 unk61;
+    /* 0x62 */ u8 unk62;
+    /* 0x63 */ u8 unk63;
+    /* 0x64 */ s16 unk64;
+    /* 0x66 */ s16 unk66;
+    /* 0x68 */ s32 unk68;
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ void *unk70;
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ s32 unk78;
+    /* 0x7C */ u8 unk7C;
+    /* 0x7D */ u8 unk7D;
+    /* 0x7E */ u8 unk7E;
+    /* 0x7F */ u8 unk7F;
+    /* 0x80 */ u8 pad80[0x8];
+    /* 0x88 */ s32 unk88;
+    /* 0x8C */ void *unk8C;
+    /* 0x90 */ s32 unk90;
+    /* 0x94 */ s32 unk94;
+    /* 0x98 */ s32 unk98;
+    /* 0x9C */ s32 unk9C;
+    /* 0xA0 */ s32 unkA0;
+    /* 0xA4 */ s32 unkA4;
+    /* 0xA8 */ s32 unkA8;
+    /* 0xAC */ s32 unkAC;
+    /* 0xB0 */ s32 unkB0;
+    /* 0xB4 */ s32 unkB4;
+    /* 0xB8 */ s32 unkB8;
+} Obj_8004D030;
+
+typedef struct {
+    /* 0x00 */ Matrix unk0;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ u8 pad2C[0x10];
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ s32 unk44;
+} Obj_8004D030_2;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x68];
+    /* 0x68 */ s32 timer;
+    /* 0x6C */ s32 song;
+    /* 0x70 */ s32 unk70;
+} Obj_800406D8;
+
+typedef struct {
+    /* 0x0 */ s16 x;
+    /* 0x2 */ s16 y;
+    /* 0x4 */ s16 kind;
+    /* 0x6 */ s16 speed;
+} Star; /* size 0x8 */
+
 /* globals */
 
 extern Obj_800A7BF0 D_800A7BF0;
@@ -803,6 +893,11 @@ extern char D_80014DE4[];
 extern char D_8001461C[];
 extern Obj_800A7ED0 D_800A7ED0;
 extern char D_800169B8[];
+extern PadState D_8010A120[2];
+extern s8 D_8009C118[];
+extern char D_8009BB00[];
+extern char D_8009BB08[];
+extern s32 D_80097E2C[7];
 /* functions */
 void func_80024CDC(void);
 void func_80027C44(s32* arg0);
@@ -995,7 +1090,7 @@ void func_800546C4(void *arg0, Vec3 *pos, s32 *arg2, s32 time);
 s32 func_800714DC(Obj_800714DC *arg0);
 void func_80028234(void *arg0, s16 *arg1);
 void func_800492AC(Obj_800492AC *arg0);
-void func_8005E650(void *arg0);
+void func_8005E650();
 void func_80072A88(void *arg0);
 void func_80073478(void *arg0, void *pos, Obj_80073478_2 *arg2);
 void func_8007350C(void *arg0, void *pos, Obj_80073478_2 *arg2, s32 size);
@@ -1033,5 +1128,13 @@ void func_80076D90(u8 arg0, u8 *arg1);
 void func_80076C28(void);
 void func_8007480C(FrameBuffer *arg0);
 s32 func_80067430(VertexList *arg0);
+void func_80061598();
+void func_80038BFC(void);
+void func_80061798(Obj_80061798 *arg0);
+void func_80062EE4(Obj_80062EE4 *arg0);
+void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2);
+void func_8007713C(s32 arg0);
+void func_80045D80(Obj7F4 *arg0);
+void func_800406D8(Obj_800406D8 *arg0);
 
 #endif /* MAIN_H */

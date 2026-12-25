@@ -10,8 +10,7 @@
 typedef struct {
     s16 unk0;
     s16 unk2;
-    s16 bankB;
-    s16 bank;
+    s16 banks[2];
     s32 disabled;
 } SoundState;
 extern SoundState D_800A7C20;
@@ -52,7 +51,7 @@ static __inline__ s16 playSound(s32 arg1, s32 arg2) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bank, arg1, arg2);
+    return func_8008B910(snd->banks[1], arg1, arg2);
 }
 
 static __inline__ s16 playSoundB(s32 arg1, s32 arg2) {
@@ -61,7 +60,7 @@ static __inline__ s16 playSoundB(s32 arg1, s32 arg2) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bankB, arg1, arg2);
+    return func_8008B910(snd->banks[0], arg1, arg2);
 }
 
 static __inline__ s16 playSoundDir(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
@@ -70,14 +69,14 @@ static __inline__ s16 playSoundDir(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bank, arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
+    return func_8008B978(snd->banks[1], arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
 }
 
 static __inline__ s16 playSoundDirB(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
     if (D_800A7C20.disabled != 0) {
         return -1;
     }
-    return func_8008B978(D_800A7C20.bankB, arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
+    return func_8008B978(D_800A7C20.banks[0], arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
 }
 
 static __inline__ s16 playSoundAt(void *pos, s32 arg1, s16 arg2) {

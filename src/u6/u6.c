@@ -1274,7 +1274,7 @@ static __inline__ s16 playMonoB(s32 kind, s16 id) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bankB, kind, id);
+    return func_8008B910(snd->banks[0], kind, id);
 }
 
 static __inline__ void setTarget(void *pos) {

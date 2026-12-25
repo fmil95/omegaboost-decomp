@@ -44,7 +44,7 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
     switch (obj->step) {
     case 5:
     case 6:
-        if (((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x800) {
+        if (((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x800) {
             killPart(obj->part18);
             killPart(obj->part20);
             killPart(obj->part24);
@@ -56,7 +56,7 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
         }
         break;
     case 1:
-        if (((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x800) {
+        if (((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x800) {
             killPart(obj->part1C);
             killPart(obj->part28);
             obj->step = 9;
@@ -1931,7 +1931,7 @@ void func_80127168(Obj10_4 *arg0) {
             arg0->unk8 = (s32) (arg0->unk8 + 1);
             ptr = &D_800A7C20;
             if (ptr->disabled == 0) {
-                func_8008B910((s32) ptr->bank, 1, 0xD);
+                func_8008B910((s32) ptr->banks[1], 1, 0xD);
             }
         }
     }

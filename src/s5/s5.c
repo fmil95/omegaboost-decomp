@@ -137,14 +137,14 @@ static __inline__ s16 playSoundFrom(SoundState *snd, u32 pos, s16 id) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bankB, 1, id, (s16) x, (s16) y, 0x1000);
+    return func_8008B978(snd->banks[0], 1, id, (s16) x, (s16) y, 0x1000);
 }
 
 static __inline__ s16 playMonoFrom(SoundState *snd, s32 id, s32 arg) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bankB, id, arg);
+    return func_8008B910(snd->banks[0], id, arg);
 }
 
 static __inline__ void hurtPlayer(s32 time) {
@@ -446,7 +446,7 @@ static __inline__ s16 playSoundFromA(SoundState *snd, u32 pos, s32 kind, s16 id)
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bank, kind, id, (s16) x, (s16) y, 0x1000);
+    return func_8008B978(snd->banks[1], kind, id, (s16) x, (s16) y, 0x1000);
 }
 
 static __inline__ s16 playSoundNear(void *pos, s16 id) {
@@ -2613,7 +2613,7 @@ static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) 
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+    return func_8008B978(snd->banks[0], kind, id, (s16) x, (s16) y, 0x1000);
 }
 
 static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
@@ -3309,7 +3309,7 @@ static __inline__ void playHitSound(u32 pos, s32 id) {
     s32 y = pos >> 0x10;
 
     if (snd->disabled == 0) {
-        func_8008B978(snd->bankB, 1, id, (s16) x, (s16) y, 0x1000);
+        func_8008B978(snd->banks[0], 1, id, (s16) x, (s16) y, 0x1000);
     }
 }
 
@@ -4436,7 +4436,7 @@ static __inline__ s16 playMonoFromA(SoundState *snd, s32 id, s32 arg) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bank, id, arg);
+    return func_8008B910(snd->banks[1], id, arg);
 }
 
 /* moves a pod and its gun in a square */
@@ -4525,7 +4525,7 @@ void func_8012FBAC(S5Hive *obj) {
                 if (snd->disabled != 0) {
                     voice = -1;
                 } else {
-                    voice = func_8008B910(snd->bank, 2, 1);
+                    voice = func_8008B910(snd->banks[1], 2, 1);
                 }
                 obj->voice = voice;
             }
@@ -4573,7 +4573,7 @@ static __inline__ s16 playMonoB(s32 kind, s16 id) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bankB, kind, id);
+    return func_8008B910(snd->banks[0], kind, id);
 }
 
 static __inline__ void shakePad(s32 frames, s32 power) {

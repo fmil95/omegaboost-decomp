@@ -276,21 +276,21 @@ void func_80120BA4(LogoLanguageMenu *menu) {
             if (++menu->selected >= 5) {
                 menu->selected = 0;
             }
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 4) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 4)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 4) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 4)) {
             menu->selected = 1;
             menu->idle = 0x708;
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 8) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 8)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 8) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 8)) {
             menu->selected = 2;
             menu->idle = 0x708;
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 1) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 1)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 1) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 1)) {
             menu->selected = 3;
             menu->idle = 0x708;
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 2) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 2)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 2) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 2)) {
             menu->selected = 4;
             menu->idle = 0x708;
         }
         menu->idle--;
-        if (((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x20) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x20)) || menu->idle < 0) {
+        if (((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x20) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x20)) || menu->idle < 0) {
             playSoundB(8, 1);
             switch (menu->selected) {
             case 0:
@@ -425,7 +425,7 @@ void func_8012150C(LogoTask_8012150C *arg0) {
         arg0->state++;
         arg0->timer = 0xB4;
     case 1:
-        if (arg0->timer < 0x96 && (padBytes(&D_8009C590) & 0x860)) {
+        if (arg0->timer < 0x96 && (padBytes(&D_8009C590[0]) & 0x860)) {
             arg0->timer = 0;
         }
         if (--arg0->timer < 0) {

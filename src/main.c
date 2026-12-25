@@ -69,7 +69,25 @@ char *func_80025A84(void) {
     return D_8009C138;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80025AD8);
+u8 *func_80025AD8(s32 arg0, s32 arg1) {
+    s32 i = arg0 / 256;
+    char *name;
+    s32 value;
+
+    if (i > 0) {
+        i--;
+    }
+    if (arg1 != 0) {
+        name = D_80097C68[D_800A7D90.stage];
+        value = D_80097DB8[i][D_800A7D90.stage];
+        sprintf(D_8009C118, D_8009BB00, name, value);
+    } else {
+        s32 stage = D_800A7D90.stage;
+
+        sprintf(D_8009C118, D_8009BB08, D_80097DB8[i][stage]);
+    }
+    return D_8009C118;
+}
 
 s32 func_80025B9C(u32 arg0) {
     s32 ret;
@@ -201,8 +219,8 @@ void func_80027F94(void) {
     VSyncCallback(func_80084704);
     ExitCriticalSection();
     D_800A7C20.unk0 = -1;
-    D_800A7C20.bankB = -1;
-    D_800A7C20.bank = -1;
+    D_800A7C20.banks[0] = -1;
+    D_800A7C20.banks[1] = -1;
     func_8008ABBC(0x7F, 0x7F);
     func_8008BBF4(1);
     func_8008A778(0x18);
@@ -213,13 +231,13 @@ void func_80027F94(void) {
 }
 
 void func_80028030(void) {
-    if (D_800A7C20.bank != -1) {
+    if (D_800A7C20.banks[1] != -1) {
         func_8008A384(1);
-        D_800A7C20.bank = -1;
+        D_800A7C20.banks[1] = -1;
     }
-    if (D_800A7C20.bankB != -1) {
+    if (D_800A7C20.banks[0] != -1) {
         func_8008A384(0);
-        D_800A7C20.bankB = -1;
+        D_800A7C20.banks[0] = -1;
     }
     EnterCriticalSection();
     VSyncCallback(0);
@@ -390,7 +408,35 @@ void func_80033E28(Controls *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80033EC4);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80034104);
+static __inline__ void startBoost(Controls *arg0) {
+    arg0->unk128 = 7;
+    D_8009C064->unk230 = 1;
+    D_8009C064->unk220 = 0;
+    D_8009C064->unk224 = 0;
+    D_8009C064->unk228 = 0;
+}
+
+void func_80034104(Controls *arg0) {
+    if (arg0->unk128 != 5) {
+        Obj7F4 *player = D_8009C064;
+        void *trail = (u8 *) player + 0x660;
+
+        if (player->unk72C != 0) {
+            func_80062598(trail);
+        }
+        func_80045D80(D_8009C064);
+        func_80033E28(arg0);
+        arg0->unk130 = 0;
+        if (D_800A7C30.unk0 == 9) {
+            startBoost(arg0);
+        } else if (D_800A7C30.unk0 == 10) {
+            startBoost(arg0);
+        } else {
+            arg0->unk128 = 6;
+            arg0->unk138 = 0;
+        }
+    }
+}
 
 void func_800341C0(Controls *arg0, s32 arg1) {
     if (arg0->unk128 != 5) {
@@ -880,7 +926,28 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8004014C);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80040474);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800406D8);
+static __inline__ s32 nextSong(s32 song) {
+    u32 i;
+
+    for (i = 0; i < 7; i++) {
+        if (D_80097E2C[i] == song) {
+            break;
+        }
+    }
+    i++;
+    if (i >= 7) {
+        i = 0;
+    }
+    return D_80097E2C[i];
+}
+
+void func_800406D8(Obj_800406D8 *arg0) {
+    if (D_800A7940.unk10 == 2 && ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x100) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x100)) {
+        arg0->song = nextSong(arg0->song);
+        arg0->unk70 = 0;
+        arg0->timer = 900;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80040790);
 
@@ -1075,7 +1142,40 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8004CE7C);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8004CF44);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004D030);
+void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2) {
+    arg0->unk48 = arg1->unk24;
+    arg0->unk4C = arg1->unk28;
+    arg0->unk54 = arg1->unk3C;
+    arg0->unk58 = arg1->unk40;
+    arg0->unk5C = arg1->unk44;
+    arg0->unk60 = 1;
+    arg0->unk61 = 0;
+    arg0->unk62 = 0;
+    arg0->unk63 = 0;
+    arg0->unk64 = 0;
+    arg0->unk66 = 0;
+    arg0->unk68 = 0;
+    arg0->unk6C = 0;
+    arg0->unk70 = arg0->unk18;
+    arg0->unk74 = arg0->unk54;
+    arg0->unk78 = 1;
+    arg0->unk7C = 4;
+    arg0->unk7D = 0;
+    arg0->unk7E = 0;
+    arg0->unk7F = 0;
+    arg0->unk88 = 0;
+    arg0->unk8C = arg0->unk18;
+    arg0->unk90 = 0x7000;
+    arg0->unk94 = -0x424;
+    arg0->unk98 = 1;
+    arg0->unk9C = arg2;
+    arg0->unkA4 = 0;
+    arg0->unkA0 = 0;
+    arg0->unkA8 = 0;
+    arg0->unkAC = 0;
+    arg0->unkB4 = 1;
+    arg0->unkB8 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8004D0F0);
 
@@ -1705,7 +1805,24 @@ INCLUDE_ASM("asm/nonmatchings/main", func_800613F8);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80061598);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80061798);
+void func_80061798(Obj_80061798 *arg0) {
+    if (D_800A7D90.unk0 != 0) {
+        Settings *settings = &D_800A7E90;
+
+        if (settings->unk8 != 0) {
+            func_8004B8CC((u8 *) arg0 + 0x88, arg0->unk94);
+        }
+        if (settings->unkC[0] != 0) {
+            func_80061598(arg0);
+            func_80038BFC();
+        }
+    }
+    if (arg0->unk84 != 0) {
+        s32 *colors = (s32 *) D_80012FB4;
+
+        func_8005D88C((u8 *) D_8009C064 + 0x504, colors[D_800A7EE0.index], 0x3A000000, 0x200);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80061850);
 
@@ -1717,7 +1834,24 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80062780);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80062874);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80062EE4);
+static __inline__ void drawPart(TailPart *part) {
+    func_8004B9D8(part, 0xC, *part->unk0);
+}
+
+void func_80062EE4(Obj_80062EE4 *arg0) {
+    s32 i;
+
+    if (arg0->unk0 > 0) {
+        func_8004B9D8(&arg0->unk14, arg0->unk28, *arg0->unk14);
+    } else {
+        func_8005D88C((u8 *) D_8009C064 + 0x34, 0x3AFF8020, 0x3A000000, arg0->unk28);
+    }
+    if (arg0->unkD0 != 0) {
+        for (i = 0; i < 5; i++) {
+            drawPart(&arg0->parts[i]);
+        }
+    }
+}
 
 void func_80062F9C(Obj_80062F9C *arg0) {
     arg0->unk48 = 2;
@@ -2496,7 +2630,21 @@ void func_800770B8(void) {
     D_8009C014 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007713C);
+void func_8007713C(s32 arg0) {
+    PadState *before = &D_8009C5A0;
+    PadState *now = &D_8009C590;
+    PadState *sticks = D_8010A120;
+    PadState *pads = (PadState *) &D_8010A048;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        bzero(&pads[i], 8);
+        bzero(&sticks[i], 8);
+        bzero(&now[i], 8);
+        bzero(&before[i], 8);
+    }
+    func_80077994(arg0);
+}
 
 void func_800771FC(void) {
     D_8010A048.active[4] = 0;
@@ -2889,7 +3037,23 @@ void func_8007B790(Obj_8007B790 *arg0) {
     func_8007A6BC(arg0->unk50);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007B7B4);
+static __inline__ u32 randomNumber(void) {
+    D_8009C024 = D_8009C024 * 0x5D588B65 + 1;
+    return D_8009C024;
+}
+
+static __inline__ u32 scaleRandom(u32 value, u32 count) {
+    return (value * count) >> 16;
+}
+
+void func_8007B7B4(Obj_8007B7B4 *arg0) {
+    Star *star = (Star *) arg0;
+
+    star->x = scaleRandom(randomNumber() >> 16, 0x28);
+    star->y = scaleRandom(randomNumber() >> 16, 0x1C);
+    star->kind = randomNumber() >> 30;
+    star->speed = (randomNumber() >> 28) + 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8007B868);
 

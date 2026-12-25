@@ -640,7 +640,7 @@ static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) 
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+    return func_8008B978(snd->banks[0], kind, id, (s16) x, (s16) y, 0x1000);
 }
 
 static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
@@ -1113,7 +1113,7 @@ static __inline__ void playHitSound(u32 pos, s32 id) {
     s32 y = pos >> 0x10;
 
     if (snd->disabled == 0) {
-        func_8008B978(snd->bankB, 1, id, (s16) x, (s16) y, 0x1000);
+        func_8008B978(snd->banks[0], 1, id, (s16) x, (s16) y, 0x1000);
     }
 }
 

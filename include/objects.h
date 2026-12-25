@@ -279,7 +279,7 @@ typedef struct {
     /* 0x0C */ u32 unkC;
     /* 0x10 */ u32 unk10;
     /* 0x14 */ s32 unk14;
-    /* 0x18 */ u8 pad18[0x20];
+    /* 0x18 */ MATRIX unk18;
     /* 0x38 */ s32 unk38;
     /* 0x3C */ Vec4 unk3C;
     /* 0x4C */ Vec4 unk4C;

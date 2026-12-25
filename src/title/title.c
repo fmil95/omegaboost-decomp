@@ -189,7 +189,7 @@ void func_80122324(TitleRecordMenu *menu) {
                 break;
             }
         }
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
             menu->state = 2;
             menu->timer = 0xF;
             func_8012EFB4();
@@ -390,15 +390,15 @@ void func_8012324C(TitleScreenPosition *menu) {
             }
             func_80074C30();
         }
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x100) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x100)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x100) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x100)) {
             resetPosition(menu, 0, 0xA);
         }
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
             menu->state++;
             menu->timer = 0xF;
             func_8012EFB4();
             playSound(0, 1);
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
             setScreenX(menu->savedX);
             setScreenY(menu->savedY);
             func_80074C30();
@@ -815,7 +815,7 @@ void func_80125830(TitleReplayList *list) {
                 func_8003D158();
             }
         }
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
             if (isItemOpen(&list->items[D_800A7DA0.unk0])) {
                 playSound(0, 1);
                 func_80057378(5);
@@ -824,7 +824,7 @@ void func_80125830(TitleReplayList *list) {
             } else {
                 playSound(0, 2);
             }
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
             list->state = 3;
             list->timer = 0xF;
             func_8012EFB4();
@@ -1003,7 +1003,7 @@ void func_80126610(TitleStageMenu *menu) {
             }
             playSound(0, 0);
         }
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
             switch (menu->selected) {
             case 0:
                 if (isStageChosen()) {
@@ -1033,7 +1033,7 @@ void func_80126610(TitleStageMenu *menu) {
                 func_8012EFB4();
                 break;
             }
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
             menu->state = 3;
             menu->timer = 0xF;
             func_8012EFB4();
@@ -1377,13 +1377,13 @@ void func_80127704(TitleObj_801275D0 *page) {
             }
             nextChoice(&page->choices[page->unk0]);
         }
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
             if (page->unk0 == 3) {
                 playSound(0, 1);
                 page->unk8++;
                 page->unkC = 0;
             }
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
             playSound(0, 3);
             page->unk4 = 3;
             page->unk8 = 0;
@@ -1505,7 +1505,7 @@ void func_80128064(TitleBody_8012745C *page) {
             }
         }
         if (page->unk0 == 8) {
-            if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+            if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
                 playSound(0, 1);
                 resetButtons();
                 for (i = 0; i < 8; i++) {
@@ -1513,8 +1513,8 @@ void func_80128064(TitleBody_8012745C *page) {
                 }
             }
         }
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
             playSound(0, 1);
             page->unk8++;
             page->unkC = 0;
@@ -1945,7 +1945,7 @@ void func_80129DEC(TitleStageSelect *menu) {
                 func_8003D158();
             }
         }
-            if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+            if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
                 if (getStageFlag(D_800A7D90.unk4[0] - 3) && getRankFlag(D_800A7D90.unk4[1])) {
                     menu->isAsking = 1;
                     menu->isYes = 0;
@@ -1953,7 +1953,7 @@ void func_80129DEC(TitleStageSelect *menu) {
                 } else {
                     playSound(0, 2);
                 }
-            } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+            } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
                 menu->timer = 0xF;
                 menu->state += 2;
                 func_8012EFB4();
@@ -1982,7 +1982,7 @@ void func_80129DEC(TitleStageSelect *menu) {
             playSound(0, 0);
             menu->isYes = 0;
         }
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
             if (menu->isYes != 0) {
                 menu->isAsking = 0;
                 menu->timer = 0xF;
@@ -1993,17 +1993,17 @@ void func_80129DEC(TitleStageSelect *menu) {
                 menu->isAsking = 0;
                 playSound(0, 3);
             }
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
             menu->isAsking = 0;
             playSound(0, 3);
         }
         break;
     }
-    if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 8) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 8) && D_800A7D90.unk4[2] == 0) {
+    if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 8) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 8) && D_800A7D90.unk4[2] == 0) {
         D_800A7D90.unk4[2] = 1;
         playSound(0, 1);
     }
-    if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 4) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 4) && D_800A7D90.unk4[2] == 1) {
+    if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 4) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 4) && D_800A7D90.unk4[2] == 1) {
         D_800A7D90.unk4[2] = 0;
         playSound(0, 1);
     }
@@ -2117,7 +2117,7 @@ void func_8012B170(TitleStageSelect *menu) {
     }
     func_8003D22C(0, 0);
     func_8003D194(0xC8, 0x34);
-    if (((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0xC) {
+    if (((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0xC) {
         func_8003D2EC(0x808080);
     } else {
         func_8003D2EC(0x404040);
@@ -2188,7 +2188,7 @@ static __inline__ void setVolumeB(s32 level) {
     if (volume >= 0x80) {
         volume = 0x7F;
     }
-    func_8008AE1C(D_800A7C20.bankB, volume);
+    func_8008AE1C(D_800A7C20.banks[0], volume);
 }
 
 static __inline__ void setVolume(s32 level) {
@@ -2197,7 +2197,7 @@ static __inline__ void setVolume(s32 level) {
     if (volume >= 0x80) {
         volume = 0x7F;
     }
-    func_8008AE1C(D_800A7C20.bank, volume);
+    func_8008AE1C(D_800A7C20.banks[1], volume);
 }
 
 void func_8012BB78(TitleSettings *menu) {
@@ -2337,7 +2337,7 @@ void func_8012BB78(TitleSettings *menu) {
                 break;
             }
         }
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
             switch (menu->selected) {
             case 0:
                 playSound(0, 1);
@@ -2415,7 +2415,7 @@ void func_8012BB78(TitleSettings *menu) {
                 menu->state = 5;
                 break;
             }
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
             menu->state++;
             menu->timer = 0xF;
             func_8012EFB4();
@@ -2780,7 +2780,7 @@ void func_8012D640(TitleCardCheck *check) {
                 playSound(0, 4);
             }
         } else {
-            if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+            if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
                 check->timer = 0;
             }
             if (--check->timer < 0) {
@@ -2803,7 +2803,7 @@ void func_8012D640(TitleCardCheck *check) {
                 check->fade = 0x1000;
             }
         }
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
             check->timer = 0xF;
             check->state++;
             func_8012EFB4();
@@ -2883,21 +2883,21 @@ void func_8012D9E8(TitleMainMenu *menu) {
             }
         }
         if (D_800A7D90.unk4[5] != 0) {
-            if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 8) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 8) && D_800A7D90.unk4[2] == 0) {
+            if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 8) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 8) && D_800A7D90.unk4[2] == 0) {
                 D_800A7D90.unk4[2] = 1;
                 playSound(0, 1);
             }
-            if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 4) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 4) && D_800A7D90.unk4[2] == 1) {
+            if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 4) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 4) && D_800A7D90.unk4[2] == 1) {
                 D_800A7D90.unk4[2] = 0;
                 playSound(0, 1);
             }
         }
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
             func_8012EFB4();
             playSound(0, 1);
             menu->timer = 0xF;
             menu->state++;
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
             func_8012EFB4();
             playSound(0, 3);
             menu->timer = 0xF;
@@ -4131,14 +4131,14 @@ void func_80130964(void) {
     case 13:
     case 14:
         D_801392D0.isWatched = 1;
-        if (padWord(&D_8009C590) != 0 && padWord(&D_8009C5A0) == 0) {
+        if (padWord(&D_8009C590[0]) != 0 && padWord(&D_8009C5A0[0]) == 0) {
             playSound(0, 1);
             D_80139348 = 0;
         }
         break;
     case 15:
     case 16:
-        if (padWord(&D_8009C590) != 0 && padWord(&D_8009C5A0) == 0) {
+        if (padWord(&D_8009C590[0]) != 0 && padWord(&D_8009C5A0[0]) == 0) {
             playSound(0, 1);
             D_80139348 = 0x13;
         }
@@ -4181,7 +4181,7 @@ void func_80131010(void) {
     switch (menu->unk54) {
     case 1:
     case 2:
-        if (padWord(&D_8009C590) != 0 && padWord(&D_8009C5A0) == 0) {
+        if (padWord(&D_8009C590[0]) != 0 && padWord(&D_8009C5A0[0]) == 0) {
             playSound(0, 1);
             D_80139348 = 0;
             menu->unk54 = 0;
@@ -4191,7 +4191,7 @@ void func_80131010(void) {
         }
         break;
     case 5:
-        if (padWord(&D_8009C590) != 0 && padWord(&D_8009C5A0) == 0) {
+        if (padWord(&D_8009C590[0]) != 0 && padWord(&D_8009C5A0[0]) == 0) {
             playSound(0, 1);
             func_80134930();
             D_80139348 = 0;
@@ -4311,8 +4311,8 @@ static __inline__ void readPads(void) {
     PadState *last;
 
     for (i = 0; i < 2; i++) {
-        last = &(&D_8009C5A0)[i];
-        now = &(&D_8009C590)[i];
+        last = &(&D_8009C5A0[0])[i];
+        now = &(&D_8009C590[0])[i];
         copyPad(last, now);
         now->status = D_800A7DD8[i].status;
         if (now->status != 0) {
@@ -4472,7 +4472,7 @@ s32 func_80131B78(void) {
 }
 
 static __inline__ s32 isPressed(s32 buttons) {
-    return ((D_8009C590.buttons[0] << 8 | D_8009C590.buttons[1]) & buttons) && !((D_8009C5A0.buttons[0] << 8 | D_8009C5A0.buttons[1]) & buttons);
+    return ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & buttons) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & buttons);
 }
 
 s32 func_80131B94(MenuCursor *cursor) {
@@ -5074,13 +5074,13 @@ s32 func_80134930(void) {
 }
 
 static __inline__ s32 padButtons(void) {
-    PadState *pad = &D_8009C590;
+    PadState *pad = &D_8009C590[0];
 
     return (pad->buttons[0] << 8) | pad->buttons[1];
 }
 
 static __inline__ s32 padButtonsB(void) {
-    PadState *pad = &D_8009C5A0;
+    PadState *pad = &D_8009C5A0[0];
 
     return (pad->buttons[0] << 8) | pad->buttons[1];
 }
@@ -5745,7 +5745,7 @@ s32 func_801360D8(void) {
             } else {
                 func_80137804();
             }
-            if (padWord(&D_8009C590) != 0 && padWord(&D_8009C5A0) == 0) {
+            if (padWord(&D_8009C590[0]) != 0 && padWord(&D_8009C5A0[0]) == 0) {
                 ret = 2;
                 D_801391B8 = 0;
                 D_80140134 = 0;

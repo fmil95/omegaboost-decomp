@@ -47,7 +47,7 @@ static __inline__ void endTask(void) {
 }
 
 void func_80120F24(Bri1Obj_80120F24 *obj) {
-    if (obj->step == 3 && (((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x800)) {
+    if (obj->step == 3 && (((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x800)) {
         killPart(obj->part18);
         killPart(obj->part1C);
         killPart(obj->part20);
@@ -1571,7 +1571,7 @@ void *func_801263D8(void *arg0, s32 arg1) {
     temp_v0->unk10 = arg1;
     ptr = &D_800A7C20;
     if (ptr->disabled == 0) {
-        func_8008B910((s32) ptr->bank, 1, 2);
+        func_8008B910((s32) ptr->banks[1], 1, 2);
     }
     return temp_v0;
 }
@@ -1719,7 +1719,7 @@ static __inline__ void playA(s32 id, s32 arg) {
     SoundState *snd = &D_800A7C20;
 
     if (snd->disabled == 0) {
-        func_8008B910(snd->bank, id, arg);
+        func_8008B910(snd->banks[1], id, arg);
     }
 }
 

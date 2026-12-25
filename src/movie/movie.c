@@ -133,8 +133,8 @@ static __inline__ void readPads(void) {
     PadState *last;
 
     for (i = 0; i < 2; i++) {
-        last = &(&D_8009C5A0)[i];
-        now = &(&D_8009C590)[i];
+        last = &(&D_8009C5A0[0])[i];
+        now = &(&D_8009C590[0])[i];
         copyPad(last, now);
         now->status = D_800A7DD8[i].status;
         if (now->status != 0) {
@@ -234,7 +234,7 @@ s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movi
         showFrame();
         SetDispMask(1);
         do {
-            if (D_8012507C == 1 || (PRESSED(D_8009C590, 0x800) && !PRESSED(D_8009C5A0, 0x800))) {
+            if (D_8012507C == 1 || (PRESSED(D_8009C590[0], 0x800) && !PRESSED(D_8009C5A0[0], 0x800))) {
                 goto done;
             }
         } while (0);
@@ -334,7 +334,7 @@ s32 func_80120A8C(MovieInfo *movie) {
         if (D_8012507C == 1) {
             break;
         }
-        if (PRESSED(D_8009C590, 0x800) && !PRESSED(D_8009C5A0, 0x800)) {
+        if (PRESSED(D_8009C590[0], 0x800) && !PRESSED(D_8009C5A0[0], 0x800)) {
             D_80122DCC = 1;
             break;
         }
@@ -348,7 +348,7 @@ s32 func_80120A8C(MovieInfo *movie) {
         SetGeomScreen(D_8009C084);
         swapFrameBuffers();
         readPads();
-        if (PRESSED(D_8009C590, 0xFFFF) && !PRESSED(D_8009C5A0, 0xFFFF)) {
+        if (PRESSED(D_8009C590[0], 0xFFFF) && !PRESSED(D_8009C5A0[0], 0xFFFF)) {
             break;
         }
         if (((FrameBuffer *) D_8009C058)->disp.disp.y == 0) {

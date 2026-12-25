@@ -429,14 +429,14 @@ static __inline__ s16 playSoundFrom(SoundState *snd, u32 pos, s16 id) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bankB, 1, id, (s16) x, (s16) y, 0x1000);
+    return func_8008B978(snd->banks[0], 1, id, (s16) x, (s16) y, 0x1000);
 }
 
 static __inline__ s16 playMonoFrom(SoundState *snd, s32 id, s32 arg) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bankB, id, arg);
+    return func_8008B910(snd->banks[0], id, arg);
 }
 
 static __inline__ void hurtPlayer(s32 time) {
@@ -722,7 +722,7 @@ static __inline__ s16 playHitFrom(SoundState *snd, u32 pos, s32 kind, s16 id) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bank, kind, id, (s16) x, (s16) y, 0x1000);
+    return func_8008B978(snd->banks[1], kind, id, (s16) x, (s16) y, 0x1000);
 }
 
 static __inline__ void playHit(void *pos, s32 kind, s16 id) {
@@ -739,7 +739,7 @@ static __inline__ s16 playKindFrom(SoundState *snd, u32 pos, s32 kind, s16 id) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+    return func_8008B978(snd->banks[0], kind, id, (s16) x, (s16) y, 0x1000);
 }
 
 static __inline__ s16 playKind(void *pos, s32 kind, s16 id) {

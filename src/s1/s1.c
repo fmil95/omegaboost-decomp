@@ -162,7 +162,7 @@ static __inline__ s16 playMonoFrom(SoundState *snd, s32 id, s32 arg) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bankB, id, arg);
+    return func_8008B910(snd->banks[0], id, arg);
 }
 
 static __inline__ void linkRingBox(Glow *box) {
@@ -453,7 +453,7 @@ static __inline__ s16 playDirFrom(SoundState *snd, s32 id, s16 arg, s32 pitch, s
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bankB, id, arg, (s16) pitch, (s16) yaw, 0x1000);
+    return func_8008B978(snd->banks[0], id, arg, (s16) pitch, (s16) yaw, 0x1000);
 }
 
 static __inline__ s16 playHitAt(void *pos, s32 id, s16 arg) {
@@ -2775,7 +2775,7 @@ void func_8012BE94(Obj4C *arg0) {
         yaw = rot >> 0x10;
         snd = &D_800A7C20;
         if (snd->disabled == 0) {
-            func_8008B978(snd->bankB, 1, 0xF, (s16) pitch, (s16) yaw, 0x1000);
+            func_8008B978(snd->banks[0], 1, 0xF, (s16) pitch, (s16) yaw, 0x1000);
         }
         TASK(arg0)->update = 0;
         return;

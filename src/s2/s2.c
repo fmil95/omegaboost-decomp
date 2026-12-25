@@ -375,7 +375,7 @@ static __inline__ s16 playMono(s32 kind, s16 id) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bank, kind, id);
+    return func_8008B910(snd->banks[1], kind, id);
 }
 
 static __inline__ s16 playMonoB(s32 kind, s16 id) {
@@ -384,7 +384,7 @@ static __inline__ s16 playMonoB(s32 kind, s16 id) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bankB, kind, id);
+    return func_8008B910(snd->banks[0], kind, id);
 }
 
 static __inline__ void addFlag(s32 flag) {
@@ -548,7 +548,7 @@ static __inline__ s16 playSoundDirA(s32 kind, s16 id, s32 pitch, s32 yaw) {
     if (D_800A7C20.disabled != 0) {
         return -1;
     }
-    return func_8008B978(D_800A7C20.bank, kind, id, (s16) pitch, (s16) yaw, 0x1000);
+    return func_8008B978(D_800A7C20.banks[1], kind, id, (s16) pitch, (s16) yaw, 0x1000);
 }
 
 static __inline__ s16 playSoundNearA(void *pos, s32 kind, s16 id) {
@@ -1469,7 +1469,7 @@ void func_8012885C(Obj4C *arg0) {
         yaw = rot >> 0x10;
         snd = &D_800A7C20;
         if (snd->disabled == 0) {
-            func_8008B978(snd->bankB, 1, 0xF, (s16) pitch, (s16) yaw, 0x1000);
+            func_8008B978(snd->banks[0], 1, 0xF, (s16) pitch, (s16) yaw, 0x1000);
         }
         TASK(arg0)->update = 0;
         return;
@@ -1765,7 +1765,7 @@ static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) 
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+    return func_8008B978(snd->banks[0], kind, id, (s16) x, (s16) y, 0x1000);
 }
 
 static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
@@ -1786,7 +1786,7 @@ static __inline__ s16 playMonoFrom(SoundState *snd, s32 id, s32 arg) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bankB, id, arg);
+    return func_8008B910(snd->banks[0], id, arg);
 }
 
 static __inline__ void hurtPlayer(s32 time) {
@@ -3623,7 +3623,7 @@ void func_801318BC(Obj4C *arg0) {
         yaw = rot >> 0x10;
         snd = &D_800A7C20;
         if (snd->disabled == 0) {
-            func_8008B978(snd->bankB, 1, 0xF, (s16) pitch, (s16) yaw, 0x1000);
+            func_8008B978(snd->banks[0], 1, 0xF, (s16) pitch, (s16) yaw, 0x1000);
         }
         TASK(arg0)->update = 0;
         return;

@@ -316,7 +316,7 @@ static __inline__ void playSpark(s16 id) {
     SoundState *snd = &D_800A7C20;
 
     if (snd->disabled == 0) {
-        func_8008B910(snd->bankB, 3, id);
+        func_8008B910(snd->banks[0], 3, id);
     }
 }
 
@@ -533,7 +533,7 @@ static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) 
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+    return func_8008B978(snd->banks[0], kind, id, (s16) x, (s16) y, 0x1000);
 }
 
 static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
@@ -1087,7 +1087,7 @@ static __inline__ void playHitSound(u32 pos, s32 id) {
     s32 y = pos >> 0x10;
 
     if (snd->disabled == 0) {
-        func_8008B978(snd->bankB, 1, id, (s16) x, (s16) y, 0x1000);
+        func_8008B978(snd->banks[0], 1, id, (s16) x, (s16) y, 0x1000);
     }
 }
 
@@ -2128,11 +2128,11 @@ static __inline__ s16 playShipAlarm(void) {
     if (p->disabled != 0) {
         return -1;
     }
-    func_8008B910(p->bankB, 4, 4);
+    func_8008B910(p->banks[0], 4, 4);
     if (p->disabled != 0) {
         return -1;
     }
-    return func_8008B910(p->bankB, 5, 4);
+    return func_8008B910(p->banks[0], 5, 4);
 }
 
 static __inline__ void initHullPart(S10HullPart *part, s32 index, Vec3 *from, Vec3 *angle) {
@@ -2286,7 +2286,7 @@ static __inline__ s16 playCoreSoundB(SoundState *snd, s32 x, s32 y, s32 kind, s1
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+    return func_8008B978(snd->banks[0], kind, id, (s16) x, (s16) y, 0x1000);
 }
 
 static __inline__ s16 playCoreSoundAtB(void *pos, s32 kind, s16 id) {
@@ -2307,7 +2307,7 @@ static __inline__ s16 playHitSoundB(SoundState *snd, s32 x, s32 y, s32 kind, s16
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bank, kind, id, (s16) x, (s16) y, 0x1000);
+    return func_8008B978(snd->banks[1], kind, id, (s16) x, (s16) y, 0x1000);
 }
 
 static __inline__ s16 playHitSoundAt(void *pos, s32 kind, s16 id) {
@@ -2473,14 +2473,14 @@ static __inline__ s16 playShipSound(SoundState *snd, s32 kind, s16 id) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bank, kind, id);
+    return func_8008B910(snd->banks[1], kind, id);
 }
 
 static __inline__ s16 playShipSoundB(SoundState *snd, s32 kind, s16 id) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bankB, kind, id);
+    return func_8008B910(snd->banks[0], kind, id);
 }
 
 static __inline__ void breakPart(S10HullPart *part) {
@@ -3294,15 +3294,15 @@ static __inline__ void playTriple(s32 kind, s16 id) {
     if (snd->disabled != 0) {
         return;
     }
-    func_8008B910(snd->bank, kind, id);
+    func_8008B910(snd->banks[1], kind, id);
     if (snd->disabled != 0) {
         return;
     }
-    func_8008B910(snd->bank, kind, id);
+    func_8008B910(snd->banks[1], kind, id);
     if (snd->disabled != 0) {
         return;
     }
-    func_8008B910(snd->bank, kind, id);
+    func_8008B910(snd->banks[1], kind, id);
 }
 
 void func_8012D338(S10Warship *obj) {

@@ -474,7 +474,7 @@ static __inline__ void playHitSound(u32 pos, s32 id) {
     s32 y = pos >> 0x10;
 
     if (snd->disabled == 0) {
-        func_8008B978(snd->bankB, 1, id, (s16) x, (s16) y, 0x1000);
+        func_8008B978(snd->banks[0], 1, id, (s16) x, (s16) y, 0x1000);
     }
 }
 
@@ -743,7 +743,7 @@ static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) 
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bankB, kind, id, (s16) x, (s16) y, 0x1000);
+    return func_8008B978(snd->banks[0], kind, id, (s16) x, (s16) y, 0x1000);
 }
 
 static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
@@ -1458,7 +1458,7 @@ static __inline__ s16 playMonoFrom(SoundState *snd, s32 id, s32 arg) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B910(snd->bankB, id, arg);
+    return func_8008B910(snd->banks[0], id, arg);
 }
 
 static __inline__ void hurtPlayer(s32 time) {
@@ -1930,7 +1930,7 @@ static __inline__ s32 playDir32(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
     if (snd->disabled != 0) {
         return -1;
     }
-    return func_8008B978(snd->bank, arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
+    return func_8008B978(snd->banks[1], arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
 }
 
 static __inline__ s32 playAt32(void *pos, s32 arg1, s16 arg2) {

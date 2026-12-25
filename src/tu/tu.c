@@ -1786,13 +1786,13 @@ void func_80125D10(TuMenu *menu) {
                 menu->selected = 1;
             }
         }
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
             playSoundB(8, 1);
             menu->state++;
             menu->timer = 7;
             func_800579BC(func_8007A2A4(), D_80120AA4);
             func_80056138(0);
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
             playSoundB(1, 1);
             func_80057378(7);
             D_800A7E90.unk1C = 0;
@@ -1829,13 +1829,13 @@ void func_801267B0(TuObj_80127578 *arg0) {
         arg0->unk6C = 0;
         arg0->unk68++;
     case 1:
-        if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x860) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x860)) {
+        if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x860) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x860)) {
             playSoundB(8, 1);
             arg0->unk4 = 0;
             func_80127388(arg0);
             arg0->unk18 = 1;
             arg0->unk68++;
-        } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
             playSoundB(1, 1);
             arg0->unk0 = 0;
             func_800579BC(func_8007A2A4(), D_80120A94);
@@ -1843,7 +1843,7 @@ void func_801267B0(TuObj_80127578 *arg0) {
         }
         break;
     case 2:
-        if (arg0->unk14 == 0 && (((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x800) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x800)) {
+        if (arg0->unk14 == 0 && (((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x800) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x800)) {
             func_8003D158();
             if (D_800A7A18 == 0) {
                 clearSlot(0);
@@ -1912,7 +1912,7 @@ void func_80126B0C(TuObj_80127578 *obj) {
         }
         if (obj->unk8 != 0) {
             obj->unk10++;
-            if (((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x60) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x60)) || (obj->unk10 >= 0x10 && (((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x800) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x800))) {
+            if (((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x60) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x60)) || (obj->unk10 >= 0x10 && (((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x800) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x800))) {
                 obj->unkC = 1;
                 obj->unk8 = 0;
                 D_800A7A10 = 0;
@@ -1923,8 +1923,8 @@ void func_80126B0C(TuObj_80127578 *obj) {
                     D_8009C064->unk228 = 0;
                 }
                 copyPad(&D_8010A120, &D_8010A048);
-                copyPad(&D_8010A048, &D_8009C590);
-            } else if ((((D_8009C590.buttons[0] << 8) | D_8009C590.buttons[1]) & 0x90) && !(((D_8009C5A0.buttons[0] << 8) | D_8009C5A0.buttons[1]) & 0x90)) {
+                copyPad(&D_8010A048, &D_8009C590[0]);
+            } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x90) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x90)) {
                 obj->unkC = 0;
                 obj->unk8 = 0;
                 playSoundB(1, 1);
