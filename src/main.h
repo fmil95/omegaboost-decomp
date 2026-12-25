@@ -1565,7 +1565,6 @@ void func_80076D90(u8 arg0, u8 *arg1);
 void func_80076C28(void);
 void func_8007480C(FrameBuffer *arg0);
 s32 func_80067430(VertexList *arg0);
-void func_80061598();
 void func_80038BFC(void);
 void func_80061798(Obj_80061798 *arg0);
 void func_80062EE4(Obj_80062EE4 *arg0);
@@ -2942,5 +2941,31 @@ typedef struct {
     /* 0x0C */ s32 pos;
     /* 0x10 */ s32 uv;
 } MarkerPacket; /* size 0x14 */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ s32 count;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ u8 pad1C[0x4C];
+    /* 0x68 */ u32 phase;
+    /* 0x6C */ s32 glow;
+} ShotGauge;
+typedef struct {
+    /* 0x0 */ s32 xy[4];
+} Corners;
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ Corners corners;
+} BarPacket; /* size 0x18 */
+/* scratchpad: the bars that are left to draw */
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ s32 high;
+    /* 0x08 */ s32 full;
+    /* 0x0C */ s32 count;
+    /* 0x10 */ TextPos corners[4];
+} BarWork;
+void func_80061598(ShotGauge *arg0);
 
 #endif /* MAIN_H */

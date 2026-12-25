@@ -1,6 +1,8 @@
 #include "common.h"
 #include "main.h"
 
+s32 D_8009BDF0;
+s32 D_8009BDEC;
 s32 D_8009BD8C;
 s32 D_8009BD98;
 s32 D_8009BDA4;
@@ -12170,7 +12172,78 @@ s32 func_800613F8(ShotGroups *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80061598);
+static __inline__ s16 sineAt(u32 i) {
+    return ((SineScratch *) 0x1F800000)->sines[i];
+}
+
+#define BAR_COLOR (((Vec3 *) 0x1F800000)->x)
+
+#define BAR_HIGH (((Vec3 *) 0x1F800004)->x)
+
+#define BAR_FULL (((Vec3 *) 0x1F800008)->x)
+
+#define BAR_COUNT (((Vec3 *) 0x1F80000C)->x)
+
+#define BAR_S16(address) (((TextPos *) (address))->x)
+
+static __inline__ void setCorners(BarPacket *bar, s32 a, s32 b, s32 c, s32 d) {
+    bar->corners.xy[0] = a;
+    bar->corners.xy[1] = b;
+    bar->corners.xy[2] = c;
+    bar->corners.xy[3] = d;
+}
+
+static __inline__ s32 pulse(u32 *phase, s32 speed) {
+    *phase += speed;
+    return (sineAt(*phase >> 0x13) + 0x1000) / 2;
+}
+
+/* draws a bar for each shot that is left; the ones that just got ready are brighter */
+void func_80061598(ShotGauge *arg0) {
+    BarWork *work = (BarWork *) 0x1F800000;
+    s32 i;
+    s32 count;
+
+    if (D_800A7EE0.unk10 != 0) {
+        return;
+    }
+    count = arg0->count;
+    BAR_COUNT = count;
+    BAR_HIGH = count - arg0->unk14;
+    BAR_FULL = count - arg0->unk18;
+    arg0->glow = pulse(&arg0->phase, 0x11111111);
+    work->color = func_80079AF4(0x28C0C000, 0x2880FF00, arg0->glow);
+    BAR_S16(0x1F800010) = 0x15;
+    BAR_S16(0x1F800012) = 0x18;
+    BAR_S16(0x1F800014) = BAR_S16(0x1F800010) + 4;
+    BAR_S16(0x1F800016) = BAR_S16(0x1F800012);
+    BAR_S16(0x1F800018) = BAR_S16(0x1F800010) - 6;
+    BAR_S16(0x1F80001A) = BAR_S16(0x1F800012) + 6;
+    BAR_S16(0x1F80001C) = BAR_S16(0x1F800014) - 6;
+    BAR_S16(0x1F80001E) = BAR_S16(0x1F80001A);
+    for (i = 0; i < arg0->count; i++) {
+        BarPacket *bar;
+        u8 *ot;
+        s32 *color;
+
+        if (i >= work->full) {
+            work->color = D_8009BDEC;
+        } else if (i >= work->high) {
+            work->color = D_8009BDF0;
+        }
+        bar = (BarPacket *) D_8009C08C;
+        setCorners(bar, *(s32 *) &work->corners[0], *(s32 *) &work->corners[1], *(s32 *) &work->corners[2], *(s32 *) &work->corners[3]);
+        color = (s32 *) &bar->color;
+        *color = work->color;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x74, bar, 5);
+        work->corners[0].x += 6;
+        work->corners[1].x = work->corners[0].x + 4;
+        work->corners[2].x = work->corners[0].x - 6;
+        work->corners[3].x = work->corners[1].x - 6;
+        D_8009C08C = (u8 *) (bar + 1);
+    }
+}
 
 void func_80061798(Obj_80061798 *arg0) {
     if (D_800A7D90.unk0 != 0) {
@@ -14249,11 +14322,6 @@ static __inline__ void setCamera(CameraMotion *camera, s32 x, s32 y, s32 z, s32 
 void func_80071E4C(void) {
     setCamera(&D_8010A130, D_800A7D18.unk0, D_800A7D18.unk4, D_800A7D18.unk8, D_800A7D18.unkC, D_800A7D18.unk10,
               D_800A7D18.unk14);
-}
-
-/* reads the sine table */
-static __inline__ s16 sineAt(u32 i) {
-    return ((SineScratch *) 0x1F800000)->sines[i];
 }
 
 /* resets the view: it looks backwards from the origin */
