@@ -27,6 +27,9 @@
 #define gte_rtv0tr() GTE_CMD(0x4A480012) /* rotation matrix * V0 + translation */
 #define gte_lwIR1(r0) __asm__ volatile("lwc2 $9, 0(%0)" : : "r"(r0)) /* loads one component of the IR vector */
 #define gte_lwIR2(r0) __asm__ volatile("lwc2 $10, 0(%0)" : : "r"(r0))
+#define gte_ldir1(r0) __asm__ volatile("mtc2 %0, $9" : : "r"(r0)) /* the same from registers */
+#define gte_ldir2(r0) __asm__ volatile("mtc2 %0, $10" : : "r"(r0))
+#define gte_ldir3(r0) __asm__ volatile("mtc2 %0, $11" : : "r"(r0))
 #define gte_sqr12() GTE_CMD(0x4AA80428) /* square of IR vector */
 
 /* Register loads and stores */

@@ -862,7 +862,60 @@ void func_80038F68(void) {
     resetAim(D_8009C030, D_8009C064);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80039008);
+/* square of the distance to the player */
+static __inline__ s32 readZeros(void) {
+    s32 zeros;
+
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    return zeros;
+}
+
+static __inline__ s32 getBits(s32 x, s32 y, s32 z) {
+    s32 bits, n;
+
+    bits = x;
+    if (bits < 0) {
+        bits = -bits;
+    }
+    n = y;
+    if (n < 0) {
+        n = -n;
+    }
+    bits |= n;
+    n = z;
+    if (n < 0) {
+        n = -n;
+    }
+    bits |= n;
+    gte_ldlzc(bits);
+    return getFarShift(readZeros());
+}
+
+static __inline__ s32 getVectorShift(Vec3 *v) {
+    return getBits(v->x, v->y, v->z);
+}
+
+s32 func_80039008(Vec3 *pos) {
+    Vec3 *rel = (Vec3 *) 0x1F800000;
+    s32 shift;
+    s32 sum;
+
+    rel->x = pos->x - D_8009C064->unk34;
+    ((Vec3 *) 0x1F800004)->x = pos->y - D_8009C064->unk38;
+    ((Vec3 *) 0x1F800008)->x = pos->z - D_8009C064->unk3C;
+    shift = getVectorShift(rel);
+    gte_ldir1(rel->x >> shift);
+    gte_ldir2(rel->y >> shift);
+    gte_ldir3(rel->z >> shift);
+    gte_sqr12();
+    shift <<= 1;
+    sum = readMac1();
+    sum += readMac2();
+    sum += readMac3();
+    return sum << shift;
+}
 
 void func_80039128(s32 arg0) {
     GameState *game = func_8007A198(arg0, 0xB8, func_80039228, func_8003AEF0, 0);
@@ -1239,15 +1292,64 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80041D34);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80041EDC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80041FA8);
+static __inline__ s32 getStep(s32 to, s32 from, s32 rate) {
+    s32 step = to - from;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800420B0);
+    step = (step >> 12) * rate;
+    return step;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800421C0);
+void func_80041FA8(CockpitPart *arg0) {
+    arg0[0].unk8 += 0x329161F;
+    arg0[11].unk8 -= 0x329161F;
+    if (D_8009C064->unk168 == 0) {
+        arg0[5].unk8 += getStep(0xD5555556, arg0[6].unk8, 0xCC);
+        arg0[7].unk8 += getStep(0xD5555556, arg0[8].unk8, 0xCC);
+        arg0[9].unk8 += getStep(0xD5555556, arg0[10].unk8, 0xCC);
+    } else {
+        arg0[7].unk4 += getStep(0, arg0[8].unk4, 0xCC);
+        arg0[23].unk4 += getStep(arg0[8].unk4 + 0x55555555, arg0[23].unkC, 0xCC);
+    }
+}
+
+void func_800420B0(CockpitPart *arg0) {
+    arg0[0].unk8 -= 0x329161F;
+    arg0[11].unk8 += 0x329161F;
+    if (D_8009C064->unk168 == 0) {
+        arg0[5].unk8 += getStep(0x2AAAAAAA, arg0[6].unk8, 0xCC);
+        arg0[7].unk8 += getStep(0x2AAAAAAA, arg0[8].unk8, 0xCC);
+        arg0[9].unk8 += getStep(0x2AAAAAAA, arg0[10].unk8, 0xCC);
+    } else {
+        arg0[9].unk4 += getStep(0, arg0[10].unk4, 0xCC);
+        arg0[24].unk4 += getStep(arg0[10].unk4 + 0x55555555, arg0[24].unkC, 0xCC);
+    }
+}
+
+void func_800421C0(CockpitPart *arg0) {
+    arg0[5].unk4 += getStep(0x471C71C7, arg0[6].unk4, 0x333);
+    arg0[7].unk4 += getStep(arg0[6].unk4, arg0[8].unk4, 0x199);
+    arg0[9].unk4 += getStep(arg0[6].unk4, arg0[10].unk4, 0x199);
+    arg0[3].unk4 += 0x49C0000;
+    arg0[7].unkC += 0x640000;
+    arg0[9].unkC -= 0x640000;
+    arg0[25].unk4 += 0x1900000;
+    arg0[26].unk4 += 0x1900000;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80042284);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800423D8);
+void func_800423D8(CockpitPart *arg0) {
+    arg0[5].unk4 += getStep(0xB8E38E39, arg0[6].unk4, 0x333);
+    arg0[7].unk4 += getStep(arg0[6].unk4 + 0xEAAAAAAB, arg0[8].unk4, 0x199);
+    arg0[9].unk4 += getStep(arg0[6].unk4 + 0xD5555556, arg0[10].unk4, 0x199);
+    arg0[3].unk4 -= 0x5640000;
+    arg0[7].unk8 += 0xDC0000;
+    arg0[7].unkC -= 0xDC0000;
+    arg0[9].unk8 -= 0x2D00000;
+    arg0[9].unkC += 0x1900000;
+    arg0[23].unk4 += 0x12C0000;
+    arg0[24].unk4 += 0x3E80000;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800424D8);
 
@@ -3562,7 +3664,39 @@ INCLUDE_ASM("asm/nonmatchings/main", func_800790A4);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80079270);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800795A8);
+/* the angles of a direction */
+void func_800795A8(Vec3 *angle, SVec4 *dir) {
+    Vec3 v;
+    MATRIX mtx;
+    s32 i, j;
+    s16 *table;
+    s16 s, c;
+    s32 n;
+
+    angle->y = func_8007A858(dir->x, dir->z);
+    i = (u32) -angle->y >> 19;
+    table = *(s16 **) 0x1F80039C;
+    s = table[i];
+    n = table[i];
+    j = i + 0x800;
+    c = table[j];
+    mtx.m[0][0] = c;
+    mtx.m[0][1] = 0;
+    mtx.m[0][2] = s;
+    mtx.m[1][0] = 0;
+    mtx.m[1][1] = 0x1000;
+    mtx.m[1][2] = 0;
+    mtx.m[2][0] = -n;
+    mtx.m[2][1] = 0;
+    mtx.m[2][2] = c;
+    mtx.t[0] = mtx.t[1] = mtx.t[2] = 0;
+    gte_SetRotMatrix(&mtx);
+    gte_ldv0(dir);
+    gte_rtv0();
+    angle->z = 0;
+    gte_stlvnl(&v);
+    angle->x = -func_8007A858(v.y, v.z);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800796BC);
 
@@ -3612,7 +3746,23 @@ void func_80079DA8(Vec3 *out, SVec4 *in, Vec3 *angle) {
     gte_stlvnl(out);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80079E34);
+/* rotates a vector that may be too long for the GTE */
+void func_80079E34(Vec3 *out, Vec3 *in, Matrix *mtx) {
+    SVec4 v;
+    s32 shift;
+
+    gte_SetRotMatrix(mtx);
+    shift = getVectorShift(in);
+    v.x = in->x >> shift;
+    v.y = in->y >> shift;
+    v.z = in->z >> shift;
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stlvnl(out);
+    out->x <<= shift;
+    out->y <<= shift;
+    out->z <<= shift;
+}
 
 void func_80079F48(void *out, void *v, void *m) {
     gte_SetRotMatrix(m);

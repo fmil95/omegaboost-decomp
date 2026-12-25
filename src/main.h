@@ -1432,5 +1432,11 @@ void func_8003D53C();
 void func_80040474();
 void func_8003D42C(void *arg0);
 void func_800748B8(void);
+void func_800421C0(CockpitPart *arg0);
+void func_800423D8(CockpitPart *arg0);
+void func_80041FA8(CockpitPart *arg0);
+void func_800420B0(CockpitPart *arg0);
+void func_80079E34(Vec3 *out, Vec3 *in, Matrix *mtx);
+s32 func_80039008(Vec3 *pos);
 
 #endif /* MAIN_H */

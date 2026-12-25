@@ -173,7 +173,7 @@ void func_80074B90(s32 arg0);
 void func_80074BE0(s32 arg0);
 void func_80076CD4(void);
 void func_80078580();
-void func_8007897C(void *arg0, s32 arg1, u32 arg2, u32 arg3);
+void func_8007897C(Vec3 *out, s32 length, u32 rx, u32 ry);
 void func_80078A9C(void *arg0, void *arg1, void *arg2);
 void func_80078CBC(void *arg0, void *arg1);
 void func_800795A8();
