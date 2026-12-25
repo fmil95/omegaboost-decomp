@@ -328,9 +328,7 @@ typedef struct {
 /* the CD player for the music */
 typedef struct {
     /* 0x00 */ s32 unk0;
-    /* 0x04 */ DslLOC pos;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ u8 params[0x10];
+    /* 0x04 */ DslFILE file;
     /* 0x1C */ u8 unk1C[2];
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s32 mode;
@@ -1029,6 +1027,17 @@ typedef struct {
     /* 0x38 */ s32 rz;
 } Obj_80055AD8; /* size 0x3C */
 
+typedef struct {
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 vel;
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ Vec3 unk24;
+    /* 0x30 */ Vec3 unk30;
+    /* 0x3C */ Vec3 angle;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 unk4C;
+} Obj_80062780;
+
 /* globals */
 
 extern Obj_800A7BF0 D_800A7BF0;
@@ -1082,6 +1091,9 @@ extern s32 D_80097E2C[7];
 extern char D_80014634[];
 extern char D_80014644[];
 extern char D_800143A4[];
+extern char *D_80097904[];
+extern char D_80014654[];
+extern u_char D_80098A4C[];
 /* functions */
 void func_80024CDC(void);
 void func_80027C44(s32* arg0);
@@ -1108,7 +1120,7 @@ s32 func_80076728(void);
 s32 func_800259CC(void);
 void func_80025A40(s32 arg0);
 void func_80027F0C(s32 *timer);
-void func_80027C64(void *arg0);
+void func_80027C64(s32 *arg0);
 void func_80027F34(void *arg0, s32 time);
 void func_80027F74(void);
 void func_80034BE0();
@@ -1322,7 +1334,7 @@ void func_80045D80(Obj7F4 *arg0);
 void func_800406D8(Obj_800406D8 *arg0);
 void func_80055698(s32 *arg0);
 void func_8003424C(Controls *arg0);
-void func_800769C0();
+void func_800769C0(char *name, s32 channel, s32 length, s32 arg3);
 void func_800572C8(s32 arg0);
 void func_80024788(void *arg0);
 void func_80024C28(void *arg0);
@@ -1359,5 +1371,17 @@ void func_80055BBC();
 void func_80055D74();
 void func_8004D4C8();
 void func_8004E270();
+void func_80039228();
+void func_8003AEF0();
+void func_80039128(s32 arg0);
+void func_80055434();
+void func_80043CA4(void);
+void func_80026EC8(void *arg0, Vec3 *pos, s32 arg2);
+void func_80074708(FrameBuffer *arg0, s32 w, s32 h);
+void func_80074600(FrameBuffer *arg0, s32 w, s32 h);
+void func_800477AC();
+void func_80056FCC();
+void func_80076E80(void);
+void func_80062780(Obj_80062780 *arg0);
 
 #endif /* MAIN_H */

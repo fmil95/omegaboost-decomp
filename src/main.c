@@ -191,11 +191,27 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80026380);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800265EC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80026EC8);
-
 static __inline__ void clearPair(Pair *pair) {
     pair->unk0 = 0;
     pair->unk4 = 0;
+}
+
+void func_80026EC8(void *arg0, Vec3 *pos, s32 arg2) {
+    Obj_80026FD0 *obj = func_8007A198(arg0, 0xA4, func_80026380, func_800265EC, 0);
+    s32 i;
+
+    obj->unk0 = arg2;
+    obj->unk4.x = nextRandom();
+    obj->unk4.y = nextRandom();
+    obj->unk4.z = 0;
+    for (i = 0; i < 16; i++) {
+        clearPair(&obj->items[i]);
+    }
+    obj->x = pos->x;
+    obj->y = pos->y;
+    obj->unk98 = 0;
+    obj->unk9C = 0;
+    obj->z = pos->z;
 }
 
 void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3) {
@@ -821,7 +837,57 @@ void func_80038F68(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80039008);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80039128);
+void func_80039128(s32 arg0) {
+    GameState *game = func_8007A198(arg0, 0xB8, func_80039228, func_8003AEF0, 0);
+
+    D_8009C030 = game;
+    game->unk0 = 0;
+    game->unk4 = 0;
+    game->unk8 = 0;
+    game->unkC.x = 0;
+    game->unkC.y = 0;
+    game->unkC.z = 0;
+    game->unk18.x = 0;
+    game->unk18.y = 0;
+    game->unk18.z = 0;
+    game->unk24.x = 0;
+    game->unk24.y = 0;
+    game->unk24.z = 0;
+    game->unk34 = 0;
+    game->unk38 = 0;
+    game->unk3C = 0;
+    game->unk40 = 0;
+    game->unk44 = 0;
+    game->unk48 = 0;
+    game->unk4C = 0;
+    game->unk50 = 0;
+    game->unk54 = 0;
+    game->unk58 = 0;
+    game->node5C = 0;
+    game->unk60 = 0;
+    game->unk64 = 1;
+    game->unk66 = 0;
+    game->unk68 = 0;
+    game->unk6C = 0;
+    game->unk70 = 0;
+    game->unk74 = 0;
+    game->unk78 = 0;
+    game->unk7C = 0;
+    game->unk80 = 0;
+    game->unk84 = 0;
+    game->unk88 = 0;
+    game->unk8C = 0;
+    game->unk90 = 0;
+    game->unk94 = 0;
+    game->unk98 = 0;
+    game->unk9C = 0;
+    game->unkA0 = 0;
+    game->unkA4 = 0;
+    game->unkA8 = 0;
+    game->unkAC = 0;
+    game->unkB0 = 0x18000;
+    game->unkB4 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80039228);
 
@@ -1153,7 +1219,22 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80043698);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80043A5C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80043CA4);
+void func_80043CA4(void) {
+    u8 *player = (u8 *) D_8009C064;
+
+    *(s32 *) (player + 0x650) = 1;
+    func_80055434(D_8009C064, player + 0x250, player + 0x274);
+    func_80055434(D_8009C064, 0, player + 0x49C);
+    func_80055434(D_8009C064, 0, player + 0x4B4);
+    func_80055434(D_8009C064, 0, player + 0x4CC);
+    func_80055434(D_8009C064, player + 0x388, player + 0x3AC);
+    func_80055434(D_8009C064, player + 0x3E8, player + 0x40C);
+    func_80055434(D_8009C064, player + 0x418, player + 0x43C);
+    func_80055434(D_8009C064, player + 0x448, player + 0x46C);
+    func_80055434(D_8009C064, player + 0x4D8, player + 0x4FC);
+    func_80055434(D_8009C064, player + 0x568, player + 0x58C);
+    func_80055434(D_8009C064, player + 0x5F8, player + 0x61C);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80043DA8);
 
@@ -1726,7 +1807,25 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80056340);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80056A30);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80056ED8);
+static __inline__ void showText(char *font, s32 x, s32 y, char *text) {
+    func_800477AC(func_8007A2A4(), font, (y << 16) | (x & 0xFFFF), text);
+}
+
+void func_80056ED8(void *arg0) {
+    s32 *obj;
+    s32 x;
+
+    func_80076CD4();
+    if (D_800A7EB8.unk4 > 0) {
+        obj = func_8007A198(arg0, 0xC, func_80056FCC, func_800574B0, 0);
+        obj[0] = 0;
+        obj[1] = 0;
+        if (D_800A7E90.unk4 == 0) {
+            x = 0xA0 - (u32) strlen(D_80097904[D_800A7D90.stage]) * 13 / 2;
+            showText(D_80014654, x, 0x4E, D_80097904[D_800A7D90.stage]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80056FCC);
 
@@ -2214,7 +2313,37 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80061D00);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80062598);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80062780);
+static __inline__ void placeAt(Vec3 *pos, s32 dist, Vec3 *angle) {
+    func_8007897C(pos, dist, angle->x, angle->y);
+}
+
+void func_80062780(Obj_80062780 *arg0) {
+    arg0->unk24.x = 0;
+    arg0->unk24.y = 0;
+    arg0->unk24.z = 0;
+    arg0->unk30.x = 0;
+    arg0->unk30.y = 0;
+    arg0->unk30.z = 0;
+    arg0->angle.x = 0;
+    arg0->angle.y = 0;
+    arg0->angle.z = 0;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+    arg0->vel.x = 0;
+    arg0->vel.y = 0;
+    arg0->vel.z = 0;
+    arg0->pos.x = 0;
+    arg0->pos.y = 0;
+    arg0->pos.z = 0;
+    arg0->angle.y = (randomNumber() >> 16) << 16;
+    placeAt(&arg0->pos, 0x800, &arg0->angle);
+    arg0->pos.x += D_8009C064->unk34;
+    arg0->pos.y += D_8009C064->unk38;
+    arg0->pos.z += D_8009C064->unk3C;
+    arg0->unk4C = 0;
+    arg0->unk48 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80062874);
 
@@ -2794,9 +2923,67 @@ void func_8007445C(Obj_8007445C *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80074484);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80074600);
+void func_80074600(FrameBuffer *arg0, s32 w, s32 h) {
+    s32 offset;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80074708);
+    SetDefDrawEnv(&arg0->draw, 0, 0, w, h);
+    arg0->draw.clip.x = 0;
+    arg0->draw.clip.y = 0;
+    arg0->draw.clip.w = w;
+    arg0->draw.clip.h = h;
+    arg0->draw.ofs[0] = 0;
+    arg0->draw.ofs[1] = 0;
+    gte_ldcontrol(w / 2 << 16, 24);
+    gte_ldcontrol(h / 2 << 16, 25);
+    arg0->draw.dtd = 1;
+    arg0->draw.dfe = 0;
+    arg0->draw.isbg = 0;
+    arg0->draw.r0 = 2;
+    arg0->draw.g0 = 8;
+    arg0->draw.b0 = 2;
+    SetDefDispEnv(&arg0->disp, 0, h, w, h);
+    offset = D_800A7E20.unk58;
+    arg0->disp.screen.x = offset;
+    offset = D_800A7E20.unk5A;
+    arg0->disp.screen.y = offset;
+    arg0->disp.screen.w = 0x100;
+    arg0->disp.screen.h = 0xE0;
+    arg0->disp.disp.x = 0;
+    arg0->disp.disp.y = h;
+    arg0->disp.disp.w = w;
+    arg0->disp.disp.h = h;
+}
+
+void func_80074708(FrameBuffer *arg0, s32 w, s32 h) {
+    s32 offset;
+
+    SetDefDrawEnv(&arg0->draw, 0, h, w, h);
+    arg0->draw.clip.x = 0;
+    arg0->draw.clip.y = h;
+    arg0->draw.clip.w = w;
+    arg0->draw.clip.h = h;
+    arg0->draw.ofs[0] = 0;
+    arg0->draw.ofs[1] = h;
+    gte_ldcontrol(w / 2 << 16, 24);
+    gte_ldcontrol(h / 2 << 16, 25);
+    arg0->draw.dtd = 1;
+    arg0->draw.dfe = 0;
+    arg0->draw.isbg = 0;
+    arg0->draw.r0 = 2;
+    arg0->draw.g0 = 8;
+    arg0->draw.b0 = 2;
+    SetDefDispEnv(&arg0->disp, 0, 0, w, h);
+    offset = D_800A7E20.unk58;
+    arg0->disp.screen.x = offset;
+    offset = D_800A7E20.unk5A;
+    arg0->disp.screen.y = offset;
+    arg0->disp.screen.w = 0x100;
+    arg0->disp.screen.h = 0xE0;
+    arg0->disp.disp.x = 0;
+    arg0->disp.disp.y = 0;
+    arg0->disp.disp.w = w;
+    arg0->disp.disp.h = h;
+}
 
 void func_8007480C(FrameBuffer *arg0) {
     s32 offset;
@@ -3025,7 +3212,7 @@ void func_80076D28(void) {
     CdMusic *music = &D_8010F1B8;
 
     DsCommand(0xD, music->unk1C, 0, -1);
-    DsPacket(music->mode, &music->pos, 0x1B, 0, -1);
+    DsPacket(music->mode, &music->file.pos, 0x1B, 0, -1);
     music->unk3C = music->unk34;
     music->unk28++;
 }
@@ -3057,7 +3244,38 @@ void func_80076E34(u8 arg0, u8 *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80076E80);
+void func_80076E80(void) {
+    Obj_8010A100 *pad;
+    s32 port;
+    s32 state;
+
+    for (port = 0; port < 0x20; port += 0x10) {
+        pad = &(&D_8010A100)[port >> 4];
+        state = PadGetState(port);
+        if (pad->unk8[0] == 0) {
+            pad->active[0] = 0;
+        } else {
+            pad->unk8[0]--;
+        }
+        if (pad->unk8[1] == 0) {
+            pad->active[1] = 0;
+        } else {
+            pad->unk8[1]--;
+        }
+        if (state == 0) {
+            break;
+        }
+        if (state == 1) {
+            pad->active[2] = 0;
+        }
+        if (pad->active[2] == 0) {
+            PadSetAct(port, pad->active, 2);
+            if (state == 2 || (state == 6 && PadSetActAlign(port, D_80098A4C) != 0)) {
+                pad->active[2] = 1;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80076F88);
 
