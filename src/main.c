@@ -3736,13 +3736,141 @@ void func_8005E5F0(Obj_8005E5F0 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8005E650);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005E70C);
+static __inline__ void copyShort(SVec4 *to, SVec4 *from) {
+    *(s32 *) &to->x = *(s32 *) &from->x;
+    *(s32 *) &to->z = *(s32 *) &from->z;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005E9D8);
+static __inline__ void startShard(Shard *shard, ShardPose *pose) {
+    s32 rx;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005ECA4);
+    copyShort(&shard->pos, &pose->pos);
+    shard->angle = pose->angle;
+    if (D_8009C030->unk40 != 0) {
+        rx = ((nextRandom() >> 16) << 14) + 0xC0000000;
+    } else {
+        rx = ((nextRandom() >> 16) << 15) + 0xC0000000;
+    }
+    func_8007A030(&shard->speed, 0x80, rx, (nextRandom() >> 16) << 16);
+    shard->spinX = (nextRandom() >> 27) - 0x10;
+    shard->spinY = (nextRandom() >> 27) - 0x10;
+    shard->active = 1;
+    shard->delay = -1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005EFC0);
+void func_8005E70C(void *arg0, ShardModel *model, Vec3 *pos, Vec3 *angle, s32 time) {
+    ShardCloud *cloud = func_8007A104(arg0, 0x2C, func_8005F2DC, func_8005F60C, func_8005FFE8);
+    ShardPose *pose;
+    s32 i;
+
+    cloud->count = model->mesh->count;
+    cloud->pos.x = pos->x;
+    cloud->pos.y = pos->y;
+    cloud->pos.z = pos->z;
+    cloud->angle.x = angle->x;
+    cloud->angle.y = angle->y;
+    cloud->angle.z = angle->z;
+    cloud->parts = model->mesh->parts;
+    cloud->shards = func_8007A53C(cloud->count * sizeof(Shard));
+    pose = model->poses;
+    for (i = 0; i < cloud->count; i++) {
+        startShard(&cloud->shards[i], pose);
+        pose++;
+    }
+    cloud->time = time;
+}
+
+void func_8005E9D8(void *arg0, ShardModel *model, Vec3 *pos, Vec3 *angle, s32 time) {
+    ShardCloud *cloud = func_8007A104(arg0, 0x2C, func_8005F2DC, func_8005FAF8, func_8005FFE8);
+    ShardPose *pose;
+    s32 i;
+
+    cloud->count = model->mesh->count;
+    cloud->pos.x = pos->x;
+    cloud->pos.y = pos->y;
+    cloud->pos.z = pos->z;
+    cloud->angle.x = angle->x;
+    cloud->angle.y = angle->y;
+    cloud->angle.z = angle->z;
+    cloud->parts = model->mesh->parts;
+    cloud->shards = func_8007A53C(cloud->count * sizeof(Shard));
+    pose = model->poses;
+    for (i = 0; i < cloud->count; i++) {
+        startShard(&cloud->shards[i], pose);
+        pose++;
+    }
+    cloud->time = time;
+}
+
+static __inline__ void startTimedShard(Shard *shard, ShardPose *pose, s32 time) {
+    s32 rx;
+
+    copyShort(&shard->pos, &pose->pos);
+    shard->angle = pose->angle;
+    if (D_8009C030->unk40 != 0) {
+        rx = ((nextRandom() >> 16) << 14) + 0xC0000000;
+    } else {
+        rx = ((nextRandom() >> 16) << 15) + 0xC0000000;
+    }
+    func_8007A030(&shard->speed, 0x80, rx, (nextRandom() >> 16) << 16);
+    shard->spinX = (nextRandom() >> 27) - 0x10;
+    shard->spinY = (nextRandom() >> 27) - 0x10;
+    shard->active = 1;
+    if (time > 0) {
+        s32 first = time - 0xF;
+
+        if (first < 0) {
+            first = 0;
+        }
+        shard->delay = ((s32) ((nextRandom() >> 16) * (time - first)) >> 16) + first;
+    } else {
+        shard->delay = -1;
+    }
+}
+
+void func_8005ECA4(void *arg0, ShardModel *model, Vec3 *pos, Vec3 *angle, s32 time) {
+    ShardCloud *cloud = func_8007A104(arg0, 0x2C, func_8005F2DC, func_8005F60C, func_8005FFE8);
+    ShardPose *pose;
+    s32 i;
+
+    cloud->count = model->mesh->count;
+    cloud->pos.x = pos->x;
+    cloud->pos.y = pos->y;
+    cloud->pos.z = pos->z;
+    cloud->angle.x = angle->x;
+    cloud->angle.y = angle->y;
+    cloud->angle.z = angle->z;
+    cloud->parts = model->mesh->parts;
+    cloud->shards = func_8007A53C(cloud->count * sizeof(Shard));
+    pose = model->poses;
+    for (i = 0; i < cloud->count; i++) {
+        startTimedShard(&cloud->shards[i], pose, time);
+        pose++;
+    }
+    cloud->time = time;
+}
+
+void func_8005EFC0(void *arg0, ShardModel *model, Vec3 *pos, Vec3 *angle, s32 time) {
+    ShardCloud *cloud = func_8007A104(arg0, 0x2C, func_8005F2DC, func_8005FAF8, func_8005FFE8);
+    ShardPose *pose;
+    s32 i;
+
+    cloud->count = model->mesh->count;
+    cloud->pos.x = pos->x;
+    cloud->pos.y = pos->y;
+    cloud->pos.z = pos->z;
+    cloud->angle.x = angle->x;
+    cloud->angle.y = angle->y;
+    cloud->angle.z = angle->z;
+    cloud->parts = model->mesh->parts;
+    cloud->shards = func_8007A53C(cloud->count * sizeof(Shard));
+    pose = model->poses;
+    for (i = 0; i < cloud->count; i++) {
+        startTimedShard(&cloud->shards[i], pose, time);
+        pose++;
+    }
+    cloud->time = time;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8005F2DC);
 

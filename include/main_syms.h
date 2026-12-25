@@ -144,7 +144,7 @@ void func_8005E150(void *arg0, Vec3 *pos, s32 *arg2, s32 time);
 void func_8005E340();
 void func_8005E3F4();
 void func_8005E70C();
-void func_8005ECA4(s32 arg0, void *arg1, void *arg2, void *arg3, s32 arg4);
+void func_8005ECA4();
 void func_8006000C(s32 arg0);
 void func_80063C5C(void *arg0, s32 arg1);
 void func_80063C98(void *arg0, s32 arg1, s32 arg2, s32 arg3);

@@ -760,11 +760,15 @@ typedef struct {
     /* 0x228 */ s32 unk228;
     /* 0x22C */ u8 pad22C[0x4];
     /* 0x230 */ s32 unk230;
-    /* 0x234 */ u8 pad234[0x6C];
+    /* 0x234 */ u8 pad234[0x64];
+    /* 0x298 */ s32 unk298;
+    /* 0x29C */ s32 unk29C;
     /* 0x2A0 */ s32 unk2A0;
     /* 0x2A4 */ u8 pad2A4[0x24];
     /* 0x2C8 */ s32 unk2C8;
-    /* 0x2CC */ u8 pad2CC[0x2C];
+    /* 0x2CC */ s32 unk2CC;
+    /* 0x2D0 */ s32 unk2D0;
+    /* 0x2D4 */ u8 pad2D4[0x24];
     /* 0x2F8 */ s32 unk2F8;
     /* 0x2FC */ s32 unk2FC;
     /* 0x300 */ s32 unk300;

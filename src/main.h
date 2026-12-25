@@ -1832,4 +1832,45 @@ extern char *D_80098584[][41];
 extern s32 D_801164F8;
 void func_8003C91C(u32 value, s32 lower, NumberFormat format);
 
+/* one piece of a model that breaks apart */
+typedef struct {
+    /* 0x00 */ SVec4 pos;
+    /* 0x08 */ SVec4 speed;
+    /* 0x10 */ s32 angle; /* 10 bits an axis */
+    /* 0x14 */ s32 spinX;
+    /* 0x18 */ s32 spinY;
+    /* 0x1C */ s32 active;
+    /* 0x20 */ s32 delay;
+} Shard; /* size 0x24 */
+
+typedef struct {
+    /* 0x00 */ SVec4 pos;
+    /* 0x08 */ s32 angle;
+} ShardPose;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[8];
+    /* 0x08 */ u16 count;
+    /* 0x0A */ u8 padA[6];
+    /* 0x10 */ s32 parts[1];
+} ShardMesh;
+
+typedef struct {
+    /* 0x00 */ ShardMesh *mesh;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ ShardPose *poses;
+} ShardModel;
+
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ Vec3 pos;
+    /* 0x10 */ Vec3 angle;
+    /* 0x1C */ s32 *parts;
+    /* 0x20 */ Shard *shards;
+    /* 0x24 */ s32 time;
+} ShardCloud;
+void func_8005F2DC();
+void func_8005F60C();
+void func_8005FAF8();
+
 #endif /* MAIN_H */
