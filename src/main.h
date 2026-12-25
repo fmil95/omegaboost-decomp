@@ -848,6 +848,89 @@ typedef struct {
     /* 0x6 */ s16 speed;
 } Star; /* size 0x8 */
 
+typedef struct {
+    /* 0x00 */ s32 timer;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ u32 angle;
+    /* 0x18 */ s32 light;
+} Obj_800572C8; /* size 0x1C */
+
+typedef struct {
+    /* 0x00 */ s32 unk0[5];
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18[13];
+} Obj_80024C28; /* size 0x4C */
+
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ s32 size;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 timer;
+    /* 0x14 */ s32 count;
+} Obj_800547C4_2;
+
+/* sparks that are thrown out several times per frame */
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ s32 size;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 color;
+    /* 0x20 */ s32 count;
+} Obj_800547C4; /* size 0x24 */
+
+typedef struct {
+    /* 0x00 */ Vec3 origin;
+    /* 0x0C */ void *pos;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 timer;
+    /* 0x20 */ s32 color;
+    /* 0x24 */ s32 count;
+} Obj_8005E650; /* size 0x28 */
+
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ u32 unk18;
+} Obj_80065094; /* size 0x1C */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ s32 onTime;
+    /* 0x18 */ s32 offTime;
+    /* 0x1C */ s32 state;
+    /* 0x20 */ s32 timer;
+} Obj_80048280;
+
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ Matrix matrix;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ s32 unk3C;
+} Obj_800539C8; /* size 0x40 */
+
+/* the parts of the cockpit, and how far they are out */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+} CockpitPart; /* size 0x18 */
+
 /* globals */
 
 extern Obj_800A7BF0 D_800A7BF0;
@@ -898,6 +981,8 @@ extern s8 D_8009C118[];
 extern char D_8009BB00[];
 extern char D_8009BB08[];
 extern s32 D_80097E2C[7];
+extern char D_80014634[];
+extern char D_80014644[];
 /* functions */
 void func_80024CDC(void);
 void func_80027C44(s32* arg0);
@@ -1136,5 +1221,16 @@ void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2);
 void func_8007713C(s32 arg0);
 void func_80045D80(Obj7F4 *arg0);
 void func_800406D8(Obj_800406D8 *arg0);
+void func_80055698(void *arg0);
+void func_8003424C(Controls *arg0);
+void func_800769C0();
+void func_800572C8(s32 arg0);
+void func_80024788(void *arg0);
+void func_80024C28(void *arg0);
+void func_80054988();
+void func_80065094(void *arg0, Vec3 *pos, s32 arg2, s32 arg3);
+void func_80048280(Obj_80048280 *arg0);
+void func_800531D4(void *arg0);
+void func_80042940(CockpitPart *arg0);
 
 #endif /* MAIN_H */

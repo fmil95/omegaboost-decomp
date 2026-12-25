@@ -17,7 +17,38 @@ void func_80024758(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80024788);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80024C28);
+static __inline__ void clear24C28(Obj_80024C28 *obj) {
+    obj->unk0[0] = 0;
+    obj->unk0[1] = 0;
+    obj->unk0[2] = 0;
+    obj->unk0[3] = 0;
+    obj->unk0[4] = 0;
+    obj->unk14 = 0;
+    obj->unk18[0] = 0;
+    obj->unk18[1] = 0;
+    obj->unk18[2] = 0;
+    obj->unk14 = 0x1AAAAA;
+    obj->unk18[3] = 0;
+    obj->unk18[4] = 0;
+    obj->unk18[5] = 0;
+    obj->unk18[6] = 0;
+    obj->unk18[7] = 0;
+    obj->unk18[8] = 0;
+    obj->unk18[9] = 0;
+    obj->unk18[10] = 0;
+    obj->unk18[11] = 0;
+    obj->unk18[12] = 0;
+}
+
+void func_80024C28(void *arg0) {
+    Obj_80024C28 *obj = func_8007A198(arg0, 0x4C, func_80024788, func_80024CDC, 0);
+
+    clear24C28(obj);
+    func_80063D70(obj);
+    func_80063D70(obj);
+    func_80063D70(obj);
+    func_80063D70(obj);
+}
 
 void func_80024CDC(void) {
     func_80074B90(0x60000000);
@@ -456,7 +487,26 @@ void func_800341C0(Controls *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003424C);
+void func_8003424C(Controls *arg0) {
+    Obj7F4 *player = D_8009C064;
+    void *trail = (u8 *) player + 0x660;
+
+    if (player->unk72C != 0) {
+        func_80062598(trail);
+    }
+    D_800A7940.unk18 = 1;
+    D_800A7EB8.unk4 = 0;
+    if (arg0->unk128 == 4) {
+        func_80062598((u8 *) D_8009C064 + 0x660);
+    }
+    func_80055698((u8 *) D_8009C064 + 0x788);
+    arg0->unk128 = 5;
+    arg0->unk138 = 1;
+    D_8009C064->unk230 = 1;
+    D_8009C064->unk220 = 0;
+    D_8009C064->unk224 = 0;
+    D_8009C064->unk228 = 0;
+}
 
 void func_800342FC(Controls *arg0) {
     Obj7F4 *player;
@@ -987,7 +1037,20 @@ INCLUDE_ASM("asm/nonmatchings/main", func_800424D8);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80042644);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80042940);
+void func_80042940(CockpitPart *arg0) {
+    arg0[3].unk8 += 0xFE480000;
+    arg0[11].unk4 += 0xFB3C0000;
+    arg0[11].unk8 += 0xFCB80000;
+    arg0[13].unkC += 0xFF380000;
+    arg0[15].unk4 += 0xFEAC0000;
+    arg0[17].unk4 += 0xF00000;
+    arg0[17].unk8 += 0xFDE40000;
+    arg0[19].unk4 += 0xF5880000;
+    arg0[19].unk8 += 0xF1500000;
+    arg0[21].unk4 += 0xEEE40000;
+    arg0[21].unk8 += 0xBE00000;
+    arg0[27].unk4 += 0xE7500000;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80042A04);
 
@@ -1059,7 +1122,30 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80047990);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80047B10);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80048280);
+void func_80048280(Obj_80048280 *arg0) {
+    switch (arg0->state) {
+    case 0:
+        arg0->state = 1;
+        arg0->timer = arg0->offTime;
+    case 1:
+        if (--arg0->timer <= 0) {
+            arg0->state++;
+            arg0->timer = arg0->onTime;
+        }
+        break;
+    case 2:
+        if (--arg0->timer <= 0) {
+            arg0->state++;
+            arg0->timer = arg0->offTime;
+        }
+        break;
+    case 3:
+        if (--arg0->timer <= 0) {
+            TASK(arg0)->update = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80048340);
 
@@ -1248,7 +1334,19 @@ void func_8005318C(Obj_8005318C *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800531D4);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800539C8);
+void func_800539C8(void *arg0, Vec3 *pos, Obj_80073478_2 *arg2, Vec3 *angle) {
+    Obj_800539C8 *obj = func_8007A104(arg0, 0x40, func_80053A88, func_800531D4, 0);
+
+    obj->pos.x = pos->x;
+    obj->pos.y = pos->y;
+    obj->pos.z = pos->z;
+    func_80078014(&obj->matrix, angle);
+    obj->unk38 = arg2->unk0;
+    obj->unk2C = arg2->unk6;
+    obj->unk30 = arg2->unk4;
+    obj->unk34 = arg2->unk6;
+    obj->unk3C = arg2->unk8;
+}
 
 void func_80053A88(Obj_80053A88 *arg0) {
     arg0->unk2C += arg0->unk30;
@@ -1280,7 +1378,19 @@ void func_80054754(void *arg0, void *arg1, s32 *pos, s32 time) {
     obj->timer = time;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800547C4);
+void func_800547C4(void *arg0, Vec3 *pos, Obj_800547C4_2 *arg2) {
+    Obj_800547C4 *obj = func_8007A104(arg0, 0x24, func_80054928, func_80054988, 0);
+
+    obj->pos.x = pos->x;
+    obj->pos.y = pos->y;
+    obj->pos.z = pos->z;
+    obj->size = arg2->size;
+    obj->unk10 = arg2->unk8;
+    obj->unk14 = arg2->unkC;
+    obj->timer = arg2->timer;
+    obj->color = arg2->color;
+    obj->count = arg2->count;
+}
 
 void func_80054878(Obj_80054878 *arg0) {
     if (--arg0->timer < -0xF) {
@@ -1455,7 +1565,27 @@ s32 func_80057258(void) {
     return D_800A7940.unkC * 100 * 0x1000 / D_800A7940.unkA;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800572C8);
+void func_800572C8(s32 arg0) {
+    MainTask *task;
+    Obj_800572C8 *obj = func_8007A198(arg0, 0x1C, func_80057410, func_80057418, 0);
+
+    obj->timer = 0x275;
+    obj->unk4 = 1;
+    obj->unkC = 0;
+    obj->unk8 = 0;
+    obj->unk10 = 0;
+    obj->angle = 0;
+    obj->light = 0;
+    task = &D_800A7940;
+    task->unk8 = 1;
+    if (task->unk18 == 0) {
+        func_800579BC(obj, D_80014634);
+    }
+    func_80076CD4();
+    if (task->unk10 == 0) {
+        func_800769C0(D_80014644, 1, 0xAEF, 0);
+    }
+}
 
 void func_80057378(s32 arg0) {
     Obj_800574C0 *obj = func_8007A198(func_8007A2A4(), 8, func_800574B8, func_800574C0, func_8005751C);
@@ -1661,7 +1791,20 @@ void func_8005E2D8(void *arg0, void *pos, AnimFrame *frames, s32 count) {
     obj->frame = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005E340);
+void func_8005E340(void *arg0, Vec3 *pos, Obj_800547C4_2 *arg2) {
+    Obj_8005E650 *obj = func_8007A104(arg0, 0x28, func_8005E5F0, func_8005E650, 0);
+
+    obj->origin.x = pos->x;
+    obj->origin.y = pos->y;
+    obj->origin.z = pos->z;
+    obj->pos = NULL;
+    obj->unk10 = arg2->size;
+    obj->unk14 = arg2->unk8;
+    obj->unk18 = arg2->unkC;
+    obj->timer = arg2->timer;
+    obj->color = arg2->color;
+    obj->count = arg2->count;
+}
 
 void func_8005E3F4(void *arg0, void *pos, Obj_8005E3F4_2 *arg2) {
     Obj_8005E3F4 *obj = func_8007A198(arg0, 0x28, func_8005E5F0, func_8005E650, 0);
@@ -1943,7 +2086,23 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80064F04);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80064FCC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80065094);
+static __inline__ u32 nextId(void) {
+    D_8009C05C++;
+    D_8009C020 = D_8009C020 * 0x5D588B65 + 1;
+    return D_8009C020;
+}
+
+void func_80065094(void *arg0, Vec3 *pos, s32 arg2, s32 arg3) {
+    Obj_80065094 *obj = func_8007A104(arg0, 0x1C, func_80065208, func_80065240, 0);
+
+    obj->pos.x = pos->x;
+    obj->pos.y = pos->y;
+    obj->pos.z = pos->z;
+    obj->unkC = arg3;
+    obj->unk10 = arg2;
+    obj->unk14 = 0;
+    obj->unk18 = nextId();
+}
 
 void func_8006514C(Obj_80065208 *arg0) {
     arg0->y += D_8009C030->unk4C / 2;
@@ -3220,7 +3379,11 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8007C1F0);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8007C370);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007C4D8);
+void func_8007C4D8(SaveHeader *arg0) {
+    arg0->unk200.data.settings = D_800A7E20;
+    arg0->unk200.data.scores = D_8010A058;
+    func_8007C6F4(arg0);
+}
 
 void func_8007C58C(SaveHeader *arg0) {
     D_800A7E20 = arg0->unk200.data.settings;
