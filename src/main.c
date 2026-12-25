@@ -6118,7 +6118,35 @@ void func_800739AC(void *arg0, Vec3 *pos, void *target, BurstConfig *config) {
     burst->unk154 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80073B30);
+void func_80073B30(void *parent, Vec3 *pos, s32 depth, BurstConfig *config) {
+    Burst *burst = func_8007A104(parent, sizeof(Burst), func_800743D0, func_80073DEC, 0);
+    Vec3 angle;
+    Vec3 *rotation;
+    s32 i;
+
+    angle.x = 0;
+    angle.y = 0;
+    angle.z = depth;
+    i = 15;
+    rotation = &angle;
+    for (; i >= 0; i--) {
+        s32 speed = config->speed;
+        s32 *x = &burst->sparks[i].pos[0];
+        s32 *y = &burst->sparks[i].pos[1];
+        s32 *v = burst->sparks[i].speed;
+
+        *x = 0;
+        *y = 0;
+        func_8007A030((SVec4 *) v, speed, -((nextRandom() >> 16) << 14), nextRandom());
+        func_80079F98(v, v, rotation);
+    }
+    burst->pos.x = pos->x;
+    burst->pos.y = pos->y;
+    burst->pos.z = pos->z;
+    burst->unk14C = config->unk4;
+    burst->time = config->time;
+    burst->unk154 = 1;
+}
 
 static __inline__ void startSpark3CB0(BurstSpark *spark, s32 speed) {
     func_8007A030((SVec4 *) spark->pos, speed, nextRandom(), nextRandom());

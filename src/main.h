@@ -808,17 +808,22 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s32 *unk0;
-    /* 0x04 */ u8 pad4[0x10];
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ u8 padC[0x8];
 } TailPart; /* size 0x14 */
 
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 pad4[0x10];
     /* 0x14 */ s32 *unk14;
-    /* 0x18 */ u8 pad18[0x10];
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ void *unk1C;
+    /* 0x20 */ u8 pad20[0x8];
     /* 0x28 */ s32 unk28;
     /* 0x2C */ TailPart parts[5];
-    /* 0x90 */ u8 pad90[0x40];
+    /* 0x90 */ u8 pad90[0x3C];
+    /* 0xCC */ s32 unkCC;
     /* 0xD0 */ s32 unkD0;
 } Obj_80062EE4;
 
@@ -1571,7 +1576,7 @@ s32 func_80039008(Vec3 *pos);
 void func_80042284(Obj_80042284 *arg0);
 void func_80057AF8(ScreenFade *arg0);
 void func_800743D0();
-void func_80073DEC();
+void func_80073DEC(void *arg0);
 void func_80076F88(void);
 void func_80064A84();
 void func_80064EBC();
