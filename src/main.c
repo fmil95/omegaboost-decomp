@@ -2447,11 +2447,93 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8003A2CC);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003A504);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003AB8C);
+/* takes the node of the view itself out of the list */
+static __inline__ void unlinkAim(AimState *game, ListNode *node) {
+    if (D_8009C030->unk34 == node) {
+        D_8009C030->unk34 = game->node.next;
+    } else {
+        ListNode *p;
+
+        for (p = D_8009C030->unk34; p->next != NULL; p = p->next) {
+            if (p->next == node) {
+                p->next = node->next;
+                break;
+            }
+        }
+    }
+}
+
+static __inline__ void clearAim(void *arg0) {
+    if (D_8009C030->unk38 == arg0) {
+        D_8009C030->unk38 = NULL;
+        D_8009C030->unk3C = NULL;
+        D_8009C030->unk0 = D_8009C064->unk60;
+        D_8009C030->unk4 = D_8009C064->unk64;
+        D_8009C030->unk8 = D_8009C064->unk68;
+    }
+}
+
+static __inline__ void detachAim(AimState *game) {
+    ListNode *node = (ListNode *) &game->node;
+
+    unlinkAim(game, node);
+    clearAim(node);
+}
+
+static __inline__ void addAim(AimState *state, void *target, ListNode *first) {
+    state->node.unk0 = target;
+    state->node.unk8 = 1;
+    state->node.unk4 = 0;
+    state->node.unkA = 0;
+    state->node.next = first;
+    D_8009C030->unk34 = (ListNode *) &state->node;
+}
+
+void func_8003AB8C(void) {
+    AimState *state = (AimState *) D_8009C030;
+
+    if (isLinked((ListNode *) &state->node)) {
+        if (state->unk78 > 0x1000) {
+            return;
+        }
+        detachAim(state);
+    }
+    state->unk78 = 0x10000;
+    addAim(state, state->unk6C, D_8009C030->unk34);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003ACC8);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003AE00);
+/* takes the node of the view itself out of the list */
+static __inline__ void unlinkView(GameState *game, ListNode *node) {
+    if (D_8009C030->unk34 == node) {
+        D_8009C030->unk34 = (ListNode *) game->unk68;
+    } else {
+        ListNode *p;
+
+        for (p = D_8009C030->unk34; p->next != NULL; p = p->next) {
+            if (p->next == node) {
+                p->next = node->next;
+                break;
+            }
+        }
+    }
+}
+
+static __inline__ void detachView(GameState *game) {
+    ListNode *node = (ListNode *) &game->node5C;
+
+    unlinkView(game, node);
+    clearAim(node);
+}
+
+void func_8003AE00(void) {
+    GameState *game = D_8009C030;
+
+    if (isLinked(&game->node5C)) {
+        detachView(game);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003AEF0);
 
@@ -2480,16 +2562,6 @@ static __inline__ void unlinkNode(ListNode *arg0) {
                 break;
             }
         }
-    }
-}
-
-static __inline__ void clearAim(void *arg0) {
-    if (D_8009C030->unk38 == arg0) {
-        D_8009C030->unk38 = NULL;
-        D_8009C030->unk3C = NULL;
-        D_8009C030->unk0 = D_8009C064->unk60;
-        D_8009C030->unk4 = D_8009C064->unk64;
-        D_8009C030->unk8 = D_8009C064->unk68;
     }
 }
 
@@ -9957,10 +10029,6 @@ void func_80078580(Obj_80078580 *arg0, s32 *angle) {
     func_80078014(arg0, angle);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800785F0);
-
-INCLUDE_ASM("asm/nonmatchings/main", func_8007897C);
-
 static __inline__ s32 getShift(s32 x, s32 y, s32 z) {
     s32 zeros;
 
@@ -9983,6 +10051,100 @@ static __inline__ s32 getShift(s32 x, s32 y, s32 z) {
     }
     return 0;
 }
+
+static __inline__ void turnWorkY(s32 angle) {
+    u32 i = (u32) angle >> 19;
+    s16 s = lookUpSine(i);
+    s16 c = lookUpSine(i + 0x800);
+    SVec4 axis;
+    SVec4 out;
+
+    gte_SetRotMatrix(WORK_ROTATION);
+    axis.x = c;
+    axis.y = 0;
+    axis.z = -s;
+    gte_ldv0(&axis);
+    gte_rtv0();
+    axis.x = s;
+    axis.z = c;
+    gte_stsv(&out);
+    WORK_SHORTS->m[0][0] = out.x;
+    WORK_SHORTS->m[1][0] = out.y;
+    WORK_SHORTS->m[2][0] = out.z;
+    gte_ldv0(&axis);
+    gte_rtv0();
+    gte_stsv(&out);
+    WORK_SHORTS->m[0][2] = out.x;
+    WORK_SHORTS->m[1][2] = out.y;
+    WORK_SHORTS->m[2][2] = out.z;
+}
+
+static __inline__ void turnWorkX(s32 angle) {
+    u32 i = (u32) angle >> 19;
+    s16 s = lookUpSine(i);
+    s16 c = lookUpSine(i + 0x800);
+    SVec4 axis;
+    SVec4 out;
+
+    gte_SetRotMatrix(WORK_ROTATION);
+    axis.x = 0;
+    axis.y = c;
+    axis.z = s;
+    gte_ldv0(&axis);
+    gte_rtv0();
+    axis.y = -s;
+    axis.z = c;
+    gte_stsv(&out);
+    WORK_SHORTS->m[0][1] = out.x;
+    WORK_SHORTS->m[1][1] = out.y;
+    WORK_SHORTS->m[2][1] = out.z;
+    gte_ldv0(&axis);
+    gte_rtv0();
+    gte_stsv(&out);
+    WORK_SHORTS->m[0][2] = out.x;
+    WORK_SHORTS->m[1][2] = out.y;
+    WORK_SHORTS->m[2][2] = out.z;
+}
+
+#define WORK_CELL0 (*(s32 *) 0x1F800320)
+
+static __inline__ void resetWork(void) {
+    ((Vec3 *) 0x1F800324)->x = 0;
+    ((Vec3 *) 0x1F800328)->x = 0x1000;
+    ((Vec3 *) 0x1F80032C)->x = 0;
+    ((Vec3 *) 0x1F800330)->x = 0x1000;
+    ((Vec3 *) 0x1F800334)->x = 0;
+    ((Vec3 *) 0x1F800338)->x = 0;
+    ((Vec3 *) 0x1F80033C)->x = 0;
+    WORK_CELL0 = 0x1000;
+}
+
+static __inline__ void rotateWork(Vec3 *result, Vec3 *in) {
+    SVec4 axis;
+    s32 shift;
+
+    gte_SetRotMatrix(WORK_ROTATION);
+    shift = getShift(in->x, in->y, in->z);
+    axis.x = in->x >> shift;
+    axis.y = in->y >> shift;
+    axis.z = in->z >> shift;
+    gte_ldv0(&axis);
+    gte_rtv0();
+    gte_stlvnl(result);
+    result->x <<= shift;
+    result->y <<= shift;
+    result->z <<= shift;
+}
+
+/* turns a vector by the angles around y and x */
+void func_800785F0(Vec3 *result, Vec3 *in, Vec3 *angle) {
+    resetWork();
+    turnWorkY(angle->y);
+    turnWorkX(angle->x);
+    rotateWork(result, in);
+}
+
+INCLUDE_ASM("asm/nonmatchings/main", func_8007897C);
 
 static __inline__ void rotateRel(void) {
     s32 shift;

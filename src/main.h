@@ -2405,5 +2405,14 @@ typedef struct {
     Matrix mtx98;
 } PlayerX;
 void func_80065954(LockPoint *out, SVec4 *in, s32 count, Matrix *matrix);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x34];
+    /* 0x34 */ ListNode *list;
+    /* 0x38 */ u8 pad38[0x24];
+    /* 0x5C */ AimNode node;
+    /* 0x6C */ u8 unk6C[0xC];
+    /* 0x78 */ s32 unk78;
+} AimState;
+void func_800785F0(Vec3 *result, Vec3 *in, Vec3 *angle);
 
 #endif /* MAIN_H */
