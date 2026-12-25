@@ -1982,7 +1982,103 @@ void func_80031ABC(Controls *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80031DB0);
+static __inline__ s32 pull(s32 v, s32 factor) {
+    v = -v;
+    v = (v >> 12) * factor;
+    return v;
+}
+
+static __inline__ s32 getSpring(s32 angle, s32 factor) {
+    s32 pull = -angle;
+
+    pull = (pull >> 12) * factor;
+    return pull;
+}
+
+/* swings the pilot, taking away a part of the speed */
+static __inline__ void swingPilot(Pilot *obj, s32 factor) {
+    Vec3 drag;
+
+    obj->lean.speed.x += obj->lean.accel.x;
+    obj->lean.speed.y += obj->lean.accel.y;
+    obj->lean.speed.z += obj->lean.accel.z;
+    drag.x = scaleFixed(obj->lean.speed.x, factor);
+    drag.y = scaleFixed(obj->lean.speed.y, factor);
+    drag.z = scaleFixed(obj->lean.speed.z, factor);
+    obj->lean.speed.x -= drag.x;
+    obj->lean.speed.y -= drag.y;
+    obj->lean.speed.z -= drag.z;
+    obj->lean.pos.x += obj->lean.speed.x;
+    obj->lean.pos.y += obj->lean.speed.y;
+    obj->lean.pos.z += obj->lean.speed.z;
+    obj->lean.accel.x = 0;
+    obj->lean.accel.y = 0;
+    obj->lean.accel.z = 0;
+}
+
+static __inline__ void copyMatrix(Pilot *obj) {
+    s32 a, b, c, d;
+
+    a = obj->matrix.rot.words[0];
+    b = obj->matrix.rot.words[1];
+    c = obj->matrix.rot.words[2];
+    d = obj->matrix.rot.words[3];
+    obj->view.rot.words[0] = a;
+    obj->view.rot.words[1] = b;
+    obj->view.rot.words[2] = c;
+    obj->view.rot.words[3] = d;
+    a = obj->matrix.rot.words[4];
+    b = obj->matrix.pos.x;
+    c = obj->matrix.pos.y;
+    d = obj->matrix.pos.z;
+    obj->view.rot.words[4] = a;
+    obj->view.pos.x = b;
+    obj->view.pos.y = c;
+    obj->view.pos.z = d;
+}
+
+static __inline__ void rotateBy(ShortMatrix *m, Vec3 *angle) {
+    func_80078014(0x1F800320, angle);
+    func_80077CE0(m, 0x1F800320);
+}
+
+/* the transpose of a rotation is its inverse */
+static __inline__ void invertView(Pilot *obj) {
+    obj->inverse.rot.words[0] = (u16) obj->view.rot.words[0] | (obj->view.rot.words[1] & 0xFFFF0000);
+    obj->inverse.rot.words[1] = (u16) obj->view.rot.words[3] | (obj->view.rot.words[0] & 0xFFFF0000);
+    obj->inverse.rot.words[2] = (u16) obj->view.rot.words[2] | (obj->view.rot.words[3] & 0xFFFF0000);
+    obj->inverse.rot.words[3] = (u16) obj->view.rot.words[1] | (obj->view.rot.words[2] & 0xFFFF0000);
+    obj->inverse.rot.words[4] = obj->view.rot.words[4];
+}
+
+static __inline__ void getAngles(Pilot *obj) {
+    obj->aim.x = -func_8007A938(obj->view.rot.m[1][2]);
+    obj->aim.y = func_8007A858(obj->view.rot.m[0][2], obj->view.rot.m[2][2]);
+    obj->aim.z = func_8007A858(obj->view.rot.m[1][0], obj->view.rot.m[1][1]);
+}
+
+void func_80031DB0(Pilot *obj) {
+    if (obj->hurtTime <= 0) {
+        s32 x = getSpring(obj->lean.pos.x, 0xF5);
+        s32 y = getSpring(obj->lean.pos.y, 0xF5);
+        s32 z = getSpring(obj->lean.pos.z, 0x51);
+
+        obj->lean.accel.x -= obj->stickY << 12;
+        obj->lean.accel.y -= obj->stickX << 12;
+        obj->lean.accel.z += obj->stickX * 0xC00;
+        obj->lean.accel.x += x;
+        obj->lean.accel.y += y;
+        obj->lean.accel.z += z;
+        swingPilot(obj, 0x400);
+    } else {
+        obj->hurtTime--;
+        swingPilot(obj, 0xCC);
+    }
+    copyMatrix(obj);
+    rotateBy(&obj->view, &obj->lean.pos);
+    invertView(obj);
+    getAngles(obj);
+}
 
 static __inline__ void clearTargets(LockOn *thrust, LockOn *lock) {
     s32 i;
@@ -4031,7 +4127,77 @@ void func_800412B8(CockpitPart *arg0) {
     popMatrix();
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80041474);
+#define WORK_VECTOR ((Vec3 *) 0x1F800360)
+
+static __inline__ void unpackVec(Vec3 *pos, PackedVec *in) {
+    s32 xy = in->xy;
+
+    pos->x = (s16) xy;
+    pos->y = xy >> 0x10;
+    pos->z = in->z;
+}
+
+static __inline__ void placeJoint(PackedVec *in) {
+    Matrix *m = WORK_MATRIX;
+    Vec3 *pos = WORK_VECTOR;
+
+    unpackVec(pos, in);
+    resetWorkRotation();
+    WORK_MATRIX->t[0] = WORK_VECTOR->x;
+    WORK_MATRIX->t[1] = WORK_VECTOR->y;
+    WORK_MATRIX->t[2] = WORK_VECTOR->z;
+}
+
+/* stores the last transformed point as a short vector */
+#define gte_stsvmac(r0) \
+    __asm__ volatile( \
+        "mfc2 $12, $25;mfc2 $13, $26;mfc2 $14, $27;sh $12, 0(%0);sh $13, 2(%0);sh $14, 4(%0)" \
+        : : "r"(r0) : "$12", "$13", "$14", "memory")
+
+static __inline__ void transformJoint(SVec4 *out, Vec3 *angle, SVec4 *offset) {
+    func_80078014(WORK_ROTATION, angle);
+    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+    gte_SetRotMatrix(WORK_MATRIX);
+    gte_SetTransMatrix(WORK_MATRIX);
+    gte_ldv0(offset);
+    gte_rtv0tr();
+    gte_stsvmac(out);
+}
+
+static __inline__ void placeAtElbow(Arm *obj) {
+    s32 xy = obj->elbow.xy;
+    Vec3 *pos = WORK_VECTOR;
+
+    pos->x = (s16) xy;
+    pos->y = xy >> 0x10;
+    pos->z = obj->elbow.z;
+    resetWorkRotation();
+    WORK_MATRIX->t[0] = WORK_VECTOR->x;
+    WORK_MATRIX->t[1] = WORK_VECTOR->y;
+    WORK_MATRIX->t[2] = WORK_VECTOR->z;
+}
+
+#define WORK_POINT ((SVec4 *) 0x1F800040)
+
+#define WORK_NORMAL ((SVec4 *) 0x1F800048)
+
+static __inline__ void rotateCurrent(Vec3 *out, SVec4 *in) {
+    gte_ldv0(in);
+    gte_rtv0();
+    gte_stlvnl(out);
+}
+
+void func_80041474(Arm *obj, PackedVec *pos, Vec3 *angle, s32 joint, s32 hand) {
+    placeJoint(pos);
+    transformJoint((SVec4 *) &obj->elbow, angle, &((SVec4 *) D_8001357C)[joint]);
+    placeAtElbow(obj);
+    transformJoint(WORK_POINT, &obj->angle, &D_8001361C[hand]);
+    gte_ldv0(&D_8001362C[hand]);
+    gte_rtv0();
+    gte_stsv(WORK_NORMAL);
+    applyMatrix(&obj->hand, WORK_POINT, (u8 *) D_8009C064 + 0x6C);
+    rotateCurrent(&obj->direction, WORK_NORMAL);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800417E8);
 
@@ -4499,7 +4665,218 @@ void func_80043CA4(void) {
     func_80055434(D_8009C064, player + 0x5F8, player + 0x61C);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80043DA8);
+static __inline__ void sway(PilotBody *body, s32 y, s32 x) {
+    body->joints[0].motion.accel.y += y;
+    body->joints[1].motion.accel.x += x;
+}
+
+static __inline__ void setTurn(Vec3 *angle, Vec3 *from) {
+    angle->z = from->z;
+}
+
+/* pulls a cover towards the leg it is on; its angle only turns in one plane: x is the acceleration, y the speed */
+static __inline__ s32 getCoverPull(s32 target, s32 value, s32 factor) {
+    s32 pull = target - value;
+
+    pull = (pull >> 12) * factor;
+    return pull;
+}
+
+static __inline__ void stepTurn(s32 *accel, s32 *speed, s32 *angle, s32 drag) {
+    *speed += *accel;
+    *speed -= scaleFixed(*speed, drag);
+    *angle += *speed;
+    *accel = 0;
+}
+
+#define pullCover(cover, target, factor, drag) \
+    { \
+        (cover).angle.x += getCoverPull(target, (cover).angle.z, factor); \
+        stepTurn(&(cover).angle.x, &(cover).angle.y, &(cover).angle.z, drag); \
+    }
+
+static __inline__ void unpackPair(Vec3 *pos, s32 xy) {
+    pos->x = (s16) xy;
+    pos->y = xy >> 0x10;
+}
+
+static __inline__ void setDepth(Vec3 *pos, s32 z) {
+    pos->z = z;
+}
+
+static __inline__ s32 getShort(s16 *v) {
+    return *v;
+}
+
+static __inline__ void resetWorkX(void) {
+    resetWorkRotation();
+}
+
+static __inline__ void setTranslation(Matrix *m, s32 x, s32 y, s32 z) {
+    m->t[0] = x;
+    m->t[1] = y;
+    m->t[2] = z;
+}
+
+static __inline__ void moveWork(s32 x, s32 y, s32 z) {
+    setTranslation(WORK_MATRIX, x, y, z);
+}
+
+static __inline__ void placeWorkAt(Vec3 *pos) {
+    resetWorkX();
+    moveWork(pos->x, pos->y, pos->z);
+}
+
+static __inline__ void setWorkRotation(Vec3 *angle) {
+    func_80078014(WORK_ROTATION, angle);
+}
+
+static __inline__ void rotateWorkX(Vec3 *angle) {
+    setWorkRotation(angle);
+    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+}
+
+static __inline__ void loadRotation(Matrix *m) {
+    gte_SetRotMatrix(m);
+}
+
+static __inline__ void loadTranslation(Matrix *m) {
+    gte_SetTransMatrix(m);
+}
+
+static __inline__ void loadMatrixX(Matrix *m) {
+    loadRotation(m);
+    loadTranslation(m);
+}
+
+static __inline__ void transformJointPoint(SVec4 *out, SVec4 *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stsvmac(out);
+}
+
+static __inline__ void turnJoint(SVec4 *out, Vec3 *angle, SVec4 *offset) {
+    rotateWorkX(angle);
+    loadMatrixX(WORK_MATRIX);
+    transformJointPoint(out, offset);
+}
+
+/* places the joint at the end of a bone */
+static __inline__ void placeNext(PackedVec *from, Vec3 *angle, SVec4 *out, s32 joint) {
+    SVec4 *offsets = (SVec4 *) D_8001357C;
+
+    unpackPair(WORK_VECTOR, from->xy);
+    setDepth(WORK_VECTOR, getShort(&from->z));
+    placeWorkAt(WORK_VECTOR);
+    turnJoint(out, angle, &offsets[joint]);
+}
+
+static __inline__ void setAngleX(Vec3 *angle, s32 x) {
+    angle->x = x;
+}
+
+/* scratchpad: working values of the pose */
+#define POSE_ANGLE ((Vec3 *) 0x1F800028)
+
+static __inline__ void setAngleY(Vec3 *angle, s32 y) {
+    angle->y = y;
+}
+
+static __inline__ void setAngleZ(Vec3 *angle, s32 z) {
+    angle->z = z;
+}
+
+#define POSE_DIR ((SVec4 *) 0x1F800040)
+
+/* moves the pilot: every bone follows its parent, then each joint is placed at the end of the one before */
+void func_80043DA8(PilotBody *body) {
+    s32 distance;
+
+    if (body->unk404 != 0) {
+        return;
+    }
+    if (D_800A7E90.unk20 == 0) {
+        func_80045160(body);
+    }
+    func_80040BC8(&body->head, 0x333, 0x666);
+    func_80040914(&body->joints[0], 0x333, 0x666);
+    func_80040914(&body->joints[1], 0x1EB, 0x666);
+    func_80040790(&body->joints[2], &body->joints[1].motion.pos, 0x199, 0x733);
+    if (body->joints[1].motion.pos.z - body->joints[2].motion.pos.z > 0x15555555) {
+        setTurn(&body->joints[2].motion.pos, &body->joints[1].motion.pos);
+    }
+    func_80040790(&body->joints[3], &body->joints[1].motion.pos, 0x199, 0x733);
+    if (body->joints[1].motion.pos.z - body->joints[3].motion.pos.z < (s32) 0xEAAAAAAB) {
+        setTurn(&body->joints[3].motion.pos, &body->joints[1].motion.pos);
+    }
+    func_80040914(&body->joints[4], 0x333, 0x666);
+    func_80040914(&body->joints[5], 0x333, 0x666);
+    func_80040790(&body->joints[6], &body->joints[4].motion.pos, 0x333, 0x666);
+    func_80040790(&body->joints[7], &body->joints[5].motion.pos, 0x333, 0x666);
+    func_80040790(&body->joints[8], &body->joints[6].motion.pos, 0x666, 0xCCC);
+    func_80040790(&body->joints[9], &body->joints[7].motion.pos, 0x666, 0xCCC);
+    pullCover(body->covers[0], body->joints[2].motion.pos.x, 0xF5, 0x733);
+    distance = body->joints[2].motion.pos.x - body->covers[0].angle.z;
+    if (distance < (s32) 0x95555556) {
+        body->covers[0].angle.z = body->joints[2].motion.pos.x + 0x6AAAAAAA;
+    } else if (distance > 0) {
+        body->covers[0].angle.z = body->joints[2].motion.pos.x;
+    }
+    pullCover(body->covers[1], body->joints[3].motion.pos.x, 0xF5, 0x733);
+    distance = body->joints[3].motion.pos.x - body->covers[1].angle.z;
+    if (distance < (s32) 0x95555556) {
+        body->covers[1].angle.z = body->joints[3].motion.pos.x + 0x6AAAAAAA;
+    } else if (distance > 0) {
+        body->covers[1].angle.z = body->joints[3].motion.pos.x;
+    }
+    pullCover(body->covers[2], body->covers[0].angle.z, 0x147, 0x266);
+    if (body->covers[0].angle.z - body->covers[2].angle.z > 0) {
+        body->covers[2].angle.z = body->covers[0].angle.z;
+    }
+    pullCover(body->covers[3], body->covers[1].angle.z, 0x147, 0x266);
+    if (body->covers[1].angle.z - body->covers[3].angle.z > 0) {
+        body->covers[3].angle.z = body->covers[1].angle.z;
+    }
+    func_80040BC8(&body->limbs[0], 0x666, 0xCCC);
+    func_80040A90(&body->limbs[1], &body->joints[0].motion.pos, 0x199, 0x666);
+    func_80040A90(&body->limbs[2], &body->joints[0].motion.pos, 0x199, 0x666);
+    func_80040A90(&body->limbs[3], &body->joints[0].motion.pos, 0x199, 0x666);
+    func_80040A90(&body->limbs[4], &body->joints[0].motion.pos, 0x199, 0x666);
+    placeNext((PackedVec *) &body->joints[1].offset, &body->joints[1].motion.pos, (SVec4 *) &body->joints[3].offset, 2);
+    placeNext((PackedVec *) &body->joints[1].offset, &body->joints[1].motion.pos, (SVec4 *) &body->joints[2].offset, 1);
+    placeNext((PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, (SVec4 *) &body->joints[4].offset, 9);
+    placeNext((PackedVec *) &body->joints[4].offset, &body->joints[4].motion.pos, (SVec4 *) &body->joints[6].offset, 11);
+    placeNext((PackedVec *) &body->joints[6].offset, &body->joints[6].motion.pos, (SVec4 *) &body->joints[8].offset, 13);
+    placeNext((PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, (SVec4 *) &body->joints[5].offset, 10);
+    placeNext((PackedVec *) &body->joints[5].offset, &body->joints[5].motion.pos, (SVec4 *) &body->joints[7].offset, 12);
+    placeNext((PackedVec *) &body->joints[7].offset, &body->joints[7].motion.pos, (SVec4 *) &body->joints[9].offset, 14);
+    setAngleX(POSE_ANGLE, body->joints[2].motion.pos.x);
+    setAngleY(POSE_ANGLE, body->joints[2].motion.pos.y);
+    setAngleZ(POSE_ANGLE, body->joints[2].motion.pos.z);
+    placeNext((PackedVec *) &body->joints[2].offset, POSE_ANGLE, (SVec4 *) &body->covers[0].offset, 3);
+    setAngleX(POSE_ANGLE, body->covers[0].angle.z);
+    placeNext((PackedVec *) &body->covers[0].offset, POSE_ANGLE, (SVec4 *) &body->covers[2].offset, 5);
+    setAngleX(POSE_ANGLE, body->covers[2].angle.z);
+    setAngleX(POSE_ANGLE, body->joints[3].motion.pos.x);
+    setAngleY(POSE_ANGLE, body->joints[3].motion.pos.y);
+    setAngleZ(POSE_ANGLE, body->joints[3].motion.pos.z);
+    placeNext((PackedVec *) &body->joints[3].offset, POSE_ANGLE, (SVec4 *) &body->covers[1].offset, 4);
+    setAngleX(POSE_ANGLE, body->covers[1].angle.z);
+    placeNext((PackedVec *) &body->covers[1].offset, POSE_ANGLE, (SVec4 *) &body->covers[3].offset, 6);
+    setAngleX(POSE_ANGLE, body->covers[3].angle.z);
+    placeNext((PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, (SVec4 *) &body->head.offset, 8);
+    func_80079F98((s32) POSE_DIR, (s32) &body->head.offset, (s32) &body->head.motion.pos);
+    applyMatrix(&body->head.hand, POSE_DIR, (u8 *) D_8009C064 + 0x6C);
+    func_80041474((Arm *) &body->limbs[1], (PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, 0x10, 0);
+    func_80041474((Arm *) &body->limbs[2], (PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, 0x11, 0);
+    func_80041474((Arm *) &body->limbs[3], (PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, 0x12, 0);
+    func_80041474((Arm *) &body->limbs[4], (PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, 0x13, 0);
+    func_80041474((Arm *) &body->limbs[0], (PackedVec *) &body->joints[9].offset, &body->joints[9].motion.pos, 0xF, 1);
+    func_80079F48((s32) &body->unk408, (s32) &D_8009BC40, (s32) ((u8 *) D_8009C064 + 0x6C));
+    body->unk408 += body->head.hand.x;
+    body->unk40C += body->head.hand.y;
+    body->unk410 += body->head.hand.z;
+}
 
 void func_80045078(CockpitPart *arg0) {
     func_80040D44(&arg0[5], 0);
@@ -4980,11 +5357,239 @@ void func_80049340(Obj_80049340 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800493BC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80049D14);
+/* gives a matrix to the GTE, shifted right so that the translation fits */
+static __inline__ void loadShifted(Matrix *m) {
+    s32 far = m->t[2];
+    s32 zeros;
+    s32 shift;
+
+    gte_ldlzc(far);
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    shift = getFarShift(zeros);
+    gte_ldcontrol(((((s16 *) m)[1] >> shift) << 0x10) | ((((s16 *) m)[0] >> shift) & 0xFFFF), 0);
+    gte_ldcontrol(((((s16 *) m)[3] >> shift) << 0x10) | ((((s16 *) m)[2] >> shift) & 0xFFFF), 1);
+    gte_ldcontrol(((((s16 *) m)[5] >> shift) << 0x10) | ((((s16 *) m)[4] >> shift) & 0xFFFF), 2);
+    gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
+    gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
+    gte_ldcontrol(m->t[0] >> shift, 5);
+    gte_ldcontrol(m->t[1] >> shift, 6);
+    gte_ldcontrol(m->t[2] >> shift, 7);
+}
+
+static __inline__ void rotateSpritePos(s32 shift) {
+    ((SVECTOR *) 0x1F80036C)->vx = SPRITE_REL_X >> shift;
+    ((SVECTOR *) 0x1F80036C)->vy = SPRITE_REL_Y >> shift;
+    ((SVECTOR *) 0x1F80036C)->vz = SPRITE_REL_Z >> shift;
+    gte_SetRotMatrix(D_8009C010);
+    gte_ldv0(0x1F80036C);
+    gte_rtv0();
+}
+
+void func_80049D14(FlatSprite *sprite, Vec3 *pos) {
+    SpriteScratch *s = (SpriteScratch *) 0x1F800000;
+    Matrix *m = D_8009C010;
+    POLY_FT4 *prim;
+    s32 a, b;
+    s32 zeros;
+    s32 shift;
+    u32 uv0, uv1, uv2;
+    u32 w0, w1, w2, w3;
+    s32 z;
+    u8 *ot;
+
+    SPRITE_REL_X = pos->x - m->t[0];
+    SPRITE_REL_Y = pos->y - m->t[1];
+    SPRITE_REL_Z = pos->z - m->t[2];
+    a = SPRITE_REL_X;
+    if (a < 0) {
+        a = -a;
+    }
+    b = SPRITE_REL_Y;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    b = SPRITE_REL_Z;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    gte_ldlzc(a);
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    shift = getFarShift(zeros);
+    rotateSpritePos(shift);
+    s->matrix.m[0] = 0x1000;
+    s->matrix.m[1] = 0;
+    s->matrix.m[2] = 0x1000;
+    s->matrix.m[3] = 0;
+    s->matrix.m[4] = 0x1000;
+    gte_stlvnl(s->matrix.t);
+    s->matrix.t[0] <<= shift;
+    s->matrix.t[1] <<= shift;
+    s->matrix.t[2] <<= shift;
+    s->depth = s->matrix.t[2];
+    if (s->depth < D_8009C084 >> 1) {
+        return;
+    }
+    loadShifted(&s->matrix);
+    prim = (POLY_FT4 *) D_8009C08C;
+    gte_ldvxy0(&sprite->topLeft);
+    gte_ldVZ0(0);
+    gte_ldvxy1(&sprite->bottomRight);
+    gte_ldvz1(0);
+    gte_rtpt();
+    uv0 = sprite->uv0;
+    uv1 = sprite->uv1;
+    uv2 = sprite->uv2;
+    *(u32 *) &prim->u0 = uv0;
+    *(u32 *) &prim->u1 = uv1;
+    *(u32 *) &prim->u2 = uv2;
+    gte_stsxy0(&s->corners[0]);
+    gte_stsxy1(&s->corners[3]);
+    s->corners[1].vx = s->corners[3].vx;
+    s->corners[1].vy = s->corners[0].vy;
+    s->corners[2].vx = s->corners[0].vx;
+    s->corners[2].vy = s->corners[3].vy;
+    rejectOffScreen(s->corners, 0x140, 0xE0, return);
+    w0 = sprite->color;
+    w1 = sprite->uv3;
+    *(u32 *) &prim->r0 = w0;
+    *(u32 *) &prim->u3 = w1;
+    w0 = *(s32 *) &s->corners[0];
+    w1 = *(s32 *) &s->corners[1];
+    w2 = *(s32 *) &s->corners[2];
+    w3 = *(s32 *) &s->corners[3];
+    *(s32 *) &prim->x0 = w0;
+    *(s32 *) &prim->x1 = w1;
+    *(s32 *) &prim->x2 = w2;
+    *(s32 *) &prim->x3 = w3;
+    s->depth -= sprite->bottomRight.vx;
+    if (s->depth < 0) {
+        s->depth = 0;
+    }
+    z = s->depth >> 5;
+    if (s->depth >= 0x4000) {
+        z = ((s->depth - 0x4000) >> 8) + 0x200;
+    }
+    z++;
+    if (z >= 0x400) {
+        z = 0x3FF;
+    }
+    ot = D_8009C058;
+    ot += z * 4 + 0x90;
+    addPrimFast(ot, prim, 9);
+    D_8009C08C = (u8 *) (prim + 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8004A26C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004A828);
+void func_8004A828(FlatSprite *sprite, Vec3 *pos) {
+    SpriteScratch *s = (SpriteScratch *) 0x1F800000;
+    Matrix *m = D_8009C010;
+    POLY_FT4 *prim;
+    s32 a, b;
+    s32 zeros;
+    s32 shift;
+    u32 uv0, uv1, uv2;
+    u32 w0, w1, w2, w3;
+    s32 z;
+    s32 fog;
+    u8 *ot;
+
+    SPRITE_REL_X = pos->x - m->t[0];
+    SPRITE_REL_Y = pos->y - m->t[1];
+    SPRITE_REL_Z = pos->z - m->t[2];
+    a = SPRITE_REL_X;
+    if (a < 0) {
+        a = -a;
+    }
+    b = SPRITE_REL_Y;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    b = SPRITE_REL_Z;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    gte_ldlzc(a);
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    shift = getFarShift(zeros);
+    rotateSpritePos(shift);
+    s->matrix.m[0] = 0x1000;
+    s->matrix.m[1] = 0;
+    s->matrix.m[2] = 0x1000;
+    s->matrix.m[3] = 0;
+    s->matrix.m[4] = 0x1000;
+    gte_stlvnl(s->matrix.t);
+    s->matrix.t[0] <<= shift;
+    s->matrix.t[1] <<= shift;
+    s->matrix.t[2] <<= shift;
+    s->depth = s->matrix.t[2];
+    if (s->depth < D_8009C084 >> 1) {
+        return;
+    }
+    loadShifted(&s->matrix);
+    prim = (POLY_FT4 *) D_8009C08C;
+    gte_ldvxy0(&sprite->topLeft);
+    gte_ldVZ0(0);
+    gte_ldvxy1(&sprite->bottomRight);
+    gte_ldvz1(0);
+    gte_rtpt();
+    uv0 = sprite->uv0;
+    uv1 = sprite->uv1;
+    uv2 = sprite->uv2;
+    *(u32 *) &prim->u0 = uv0;
+    *(u32 *) &prim->u1 = uv1;
+    *(u32 *) &prim->u2 = uv2;
+    gte_stsxy0(&s->corners[0]);
+    gte_stsxy1(&s->corners[3]);
+    s->corners[1].vx = s->corners[3].vx;
+    s->corners[1].vy = s->corners[0].vy;
+    s->corners[2].vx = s->corners[0].vx;
+    s->corners[2].vy = s->corners[3].vy;
+    rejectOffScreen(s->corners, 0x140, 0xE0, return);
+    fog = s->depth >> 3;
+    if (fog >= 0x1000) {
+        return;
+    }
+    gte_lddp(fog);
+    gte_ldrgb(&sprite->color);
+    gte_dpcs();
+    *(u32 *) &prim->u3 = sprite->uv3;
+    gte_strgb(&prim->r0);
+    w0 = *(s32 *) &s->corners[0];
+    w1 = *(s32 *) &s->corners[1];
+    w2 = *(s32 *) &s->corners[2];
+    w3 = *(s32 *) &s->corners[3];
+    *(s32 *) &prim->x0 = w0;
+    *(s32 *) &prim->x1 = w1;
+    *(s32 *) &prim->x2 = w2;
+    *(s32 *) &prim->x3 = w3;
+    s->depth -= sprite->bottomRight.vx;
+    if (s->depth < 0) {
+        s->depth = 0;
+    }
+    z = s->depth >> 5;
+    if (s->depth >= 0x4000) {
+        z = ((s->depth - 0x4000) >> 8) + 0x200;
+    }
+    z++;
+    if (z >= 0x400) {
+        z = 0x3FF;
+    }
+    ot = D_8009C058;
+    ot += z * 4 + 0x90;
+    addPrimFast(ot, prim, 9);
+    D_8009C08C = (u8 *) (prim + 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8004ADB0);
 
@@ -7859,12 +8464,12 @@ void func_80063D24(DelayedCall *arg0) {
     }
 }
 
-static __inline__ void placeRandom(CloudPoint *point) {
+static __inline__ void placeRandom(Star *point) {
     point->x = ((nextRandom() >> 16) * 0x3000) >> 16;
     point->y = ((nextRandom() >> 16) * 0x3000) >> 16;
     point->z = ((nextRandom() >> 16) * 0x3000) >> 16;
-    point->unk8 = 0;
-    point->unkC = 1;
+    point->screen = 0;
+    point->hidden = 1;
 }
 
 static __inline__ void moveAlong(Vec3 *pos, s32 length, Vec3 *angle) {
@@ -7889,7 +8494,131 @@ void func_80063D70(void *arg0) {
     moveBefore(&cloud->pos, 0x2000, (Vec3 *) &D_800A7D18.unkC);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80063EF4);
+static __inline__ void drawStars(StarScratch *s, Star *stars) {
+    s32 i;
+    Star *star;
+    LINE_G2 *prim;
+    DR_MODE *mode;
+
+    gte_ldrgbc(0x52C0C0C0);
+    prim = (LINE_G2 *) D_8009C08C;
+    for (i = 0x3F; i >= 0; i--) {
+        s32 fade;
+        s32 depth;
+        s32 here;
+        s32 there;
+        s32 old;
+        s32 code;
+
+        star = &stars[i];
+        s->point.vx = star->x + s->moved.vx;
+        if (s->point.vx > s->limit) {
+            s->point.vx = s->point.vx - s->size;
+            star->hidden = 1;
+        } else if (s->point.vx < -s->limit) {
+            s->point.vx = s->point.vx + s->size;
+            star->hidden = 1;
+        }
+        s->point.vy = star->y + s->moved.vy;
+        if (s->point.vy > s->limit) {
+            s->point.vy = s->point.vy - s->size;
+            star->hidden = 1;
+        } else if (s->point.vy < -s->limit) {
+            s->point.vy = s->point.vy + s->size;
+            star->hidden = 1;
+        }
+        s->point.vz = star->z + s->moved.vz;
+        if (s->point.vz > s->limit) {
+            s->point.vz = s->point.vz - s->size;
+            star->hidden = 1;
+        } else if (s->point.vz < -s->limit) {
+            s->point.vz = s->point.vz + s->size;
+            star->hidden = 1;
+        }
+        *(s32 *) &star->x = *(s32 *) &s->point.vx;
+        *(s32 *) &star->z = *(s32 *) &s->point.vz;
+        code = 0x52000000;
+        gte_ldv0(&s->point);
+        gte_nop();
+        gte_rtps_b();
+        old = star->screen;
+        *(s32 *) &prim->r1 = code;
+        *(s32 *) &s->last = old;
+        gte_stsxy(&s->screen);
+        if (s->screen.vx < 0 || s->screen.vx > s->width || s->screen.vy < 0 || s->screen.vy > s->height) {
+            goto hide;
+        }
+        if (star->hidden) {
+            here = *(s32 *) &s->screen;
+            *(s32 *) &prim->x0 = here;
+            *(s32 *) &prim->x1 = here;
+            star->screen = here;
+            star->hidden = 0;
+        } else {
+            if (s->last.vx < 0 || s->last.vx > s->width || s->last.vy < 0 || s->last.vy > s->height) {
+            hide:
+                star->hidden = 1;
+                continue;
+            }
+            here = *(s32 *) &s->screen;
+            there = *(s32 *) &s->last;
+            *(s32 *) &prim->x0 = here;
+            *(s32 *) &prim->x1 = there;
+            star->screen = here;
+        }
+        gte_read(fade, 19);
+        fade <<= s->shift;
+        depth = ((u32) fade >> 2) - ((u32) fade >> 4);
+        gte_lddp(depth);
+        gte_dpcs();
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x80, prim, 4);
+        }
+        gte_strgb(&prim->r0);
+        prim++;
+    }
+    mode = (DR_MODE *) prim;
+    D_8009C08C = (u8 *) (&mode->code[1]);
+    mode->code[0] = 0xE1000220;
+    {
+        u8 *ot = D_8009C058;
+        addPrimFast(ot + 0x80, mode, 1);
+    }
+}
+
+void func_80063EF4(DustCloud *cloud) {
+    s32 x, y, z;
+    s32 i;
+    s32 reset;
+    Vec3 *angle = (Vec3 *) &D_800A7D18.unkC;
+
+    getStarCenter(&STAR_SCRATCH->center, 0x2000, angle);
+    moveStarCenter(&STAR_SCRATCH->center, angle);
+    reset = D_8009C01C;
+    D_8009C01C = 0;
+    x = cloud->pos.x - STAR_CENTER_X;
+    y = cloud->pos.y - STAR_CENTER_Y;
+    z = cloud->pos.z - STAR_CENTER_Z;
+    if (reset || !(abs(x) <= 0x2000 && abs(y) <= 0x2000 && abs(z) <= 0x2000)) {
+        for (i = 0; i < 0x40; i++) {
+            hideStar(&cloud->points[i]);
+        }
+        clearMoved(STAR_SCRATCH);
+    } else {
+        setMoved(STAR_SCRATCH, x, y, z);
+    }
+    copyStarCenter(&cloud->pos, &STAR_SCRATCH->center);
+    pushStarCenter(&STAR_SCRATCH->center);
+    STAR_SCRATCH->shift = loadShiftedMatrix(D_8009C010);
+    popMatrix();
+    STAR_FALL = 0x80;
+    STAR_SIZE = 0x3000;
+    STAR_LIMIT = 0x1800;
+    STAR_SCREEN_WIDTH = 0x140;
+    STAR_SCREEN_HEIGHT = 0xE0;
+    drawStars(STAR_SCRATCH, cloud->points);
+}
 
 void func_80064764(void) {
 }
@@ -11874,7 +12603,7 @@ static __inline__ u32 scaleRandom(u32 value, u32 count) {
 }
 
 void func_8007B7B4(Obj_8007B7B4 *arg0) {
-    Star *star = (Star *) arg0;
+    MapStar *star = (MapStar *) arg0;
 
     star->x = scaleRandom(randomNumber() >> 16, 0x28);
     star->y = scaleRandom(randomNumber() >> 16, 0x1C);

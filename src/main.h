@@ -5,6 +5,7 @@
 #include "overlay.h"
 #include "sprites.h"
 #include "main_syms.h"
+#include "stars.h"
 
 /* types */
 
@@ -960,7 +961,7 @@ typedef struct {
     /* 0x2 */ s16 y;
     /* 0x4 */ s16 kind;
     /* 0x6 */ s16 speed;
-} Star; /* size 0x8 */
+} MapStar; /* size 0x8 */
 
 typedef struct {
     /* 0x00 */ s32 timer;
@@ -1747,10 +1748,10 @@ typedef struct {
 } Obj_80047990;
 typedef struct {
     /* 0x000 */ Vec3 pos;
-    /* 0x00C */ CloudPoint points[64];
+    /* 0x00C */ Star points[64];
 } DustCloud; /* size 0x40C */
 void func_800555C0();
-void func_80063EF4();
+void func_80063EF4(DustCloud *cloud);
 
 /* the camera that follows the player, on a spring */
 typedef struct {
@@ -2515,5 +2516,102 @@ typedef struct {
     /* 0x0C */ s32 shift;
     /* 0x10 */ s32 restart;
 } SparkWork;
+void func_80049D14(FlatSprite *sprite, Vec3 *pos);
+typedef struct {
+    union {
+        s32 words[5];
+        s16 m[3][3];
+    } rot;
+    Vec3 pos;
+} ShortMatrix;
+typedef struct {
+    /* 0x000 */ Glow glow;
+    /* 0x01C */ Motion motion;
+    /* 0x040 */ ShortMatrix matrix;
+    /* 0x060 */ Vec3 heading;
+    /* 0x06C */ ShortMatrix view;
+    /* 0x08C */ Vec3 aim;
+    /* 0x098 */ ShortMatrix inverse;
+    /* 0x0B8 */ s16 stickX;
+    /* 0x0BA */ s16 stickY;
+    /* 0x0BC */ Vec3 steer;
+    /* 0x0C8 */ Vec3 force;
+    /* 0x0D4 */ Vec3 unkD4;
+    /* 0x0E0 */ Motion turning;
+    /* 0x104 */ Motion lean;
+    /* 0x128 */ u32 mode;
+    /* 0x12C */ s32 unk12C;
+    /* 0x130 */ s32 unk130;
+    /* 0x134 */ s32 turn;
+    /* 0x138 */ s32 muted;
+    /* 0x13C */ s32 hurtTime;
+    /* 0x140 */ s32 boostTime;
+    /* 0x144 */ Vec3 boost;
+    /* 0x150 */ s32 roll;
+    /* 0x154 */ s32 unk154;
+    /* 0x158 */ s32 thrust;
+    /* 0x15C */ s32 wasThrust;
+    /* 0x160 */ s32 boostStarted;
+    /* 0x164 */ s32 dashStarted;
+    /* 0x168 */ s32 isLocked;
+    /* 0x16C */ s32 wasLocked;
+    /* 0x170 */ s32 lockStarted;
+    /* 0x174 */ s32 tapButton;
+    /* 0x178 */ s32 tapStep; /* two quick taps of a direction make it dodge */
+    /* 0x17C */ s32 tapTime;
+    /* 0x180 */ s32 dodgePitch;
+    /* 0x184 */ s32 dodgeYaw;
+    /* 0x188 */ s32 unk188;
+    /* 0x18C */ s32 cooldown;
+    /* 0x190 */ u8 pad190[0x1C];
+    /* 0x1AC */ Lock locks[6];
+    /* 0x32C */ u8 node[0x10];
+} Pilot;
+void func_80031DB0(Pilot *obj);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x1C];
+    /* 0x1C */ Vec3 angle;
+    /* 0x28 */ PackedVec elbow;
+    /* 0x30 */ Vec3 hand;
+    /* 0x3C */ Vec3 direction;
+} Arm;
+extern SVec4 D_8001361C[];
+extern SVec4 D_8001362C[];
+void func_80041474(Arm *obj, PackedVec *pos, Vec3 *angle, s32 joint, s32 hand);
+typedef struct {
+    /* 0x00 */ s32 model;
+    /* 0x04 */ Motion motion;
+    /* 0x28 */ WordPair offset;
+    /* 0x30 */ Vec3 hand;
+    /* 0x3C */ Vec3 direction;
+} Limb;
+/* U7.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
+typedef struct {
+    /* 0x00 */ s32 model;
+    /* 0x04 */ Motion motion;
+    /* 0x28 */ WordPair offset;
+} Bone;
+typedef struct {
+    /* 0x00 */ s32 model;
+    /* 0x04 */ Vec3 angle;
+    /* 0x10 */ WordPair offset;
+} Cover;
+typedef struct {
+    /* 0x000 */ Limb head;
+    /* 0x048 */ Bone joints[10];
+    /* 0x228 */ Cover covers[4];
+    /* 0x288 */ Limb limbs[5];
+    /* 0x3F0 */ s32 idleTime; /* frames without a direction held */
+    /* 0x3F4 */ s32 sway; /* counts to 0 from either side, then changes direction */
+    /* 0x3F8 */ s32 breath;
+    /* 0x3FC */ s32 side; /* leg that goes forward when it brakes */
+    /* 0x400 */ s32 isBraking;
+    /* 0x404 */ s32 unk404;
+    /* 0x408 */ s32 unk408;
+    /* 0x40C */ s32 unk40C;
+    /* 0x410 */ s32 unk410;
+} PilotBody;
+extern SVec4 D_8009BC40;
+void func_80043DA8(PilotBody *body);
 
 #endif /* MAIN_H */
