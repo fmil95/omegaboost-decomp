@@ -191,11 +191,11 @@ s32 func_8007A858(s32 x, s32 y);
 void func_8007C4D8();
 void func_8007C58C();
 s32 func_8007C660(void *arg0);
-void func_8008A81C(s16 arg0);
+void func_8008A81C(s16 type);
 void func_8008A8E0(s16 arg0, s16 arg1);
-void func_8008A970(s16 arg0);
+void func_8008A970(s16 delay);
 void func_8008AA18(s16 arg0);
-void func_8008B29C(s16 arg0);
+void func_8008B29C(s16 id);
 void func_8008B33C(s16 arg0, s16 arg1);
 void func_8008BA70(s16 arg0);
 
