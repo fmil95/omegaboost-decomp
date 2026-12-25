@@ -1025,6 +1025,7 @@ typedef struct {
     /* 0x14 */ void (*update)();
     /* 0x18 */ s32 tpage;
     /* 0x1C */ s32 depth;
+    /* 0x20 */ s32 done;
 } ScreenFade;
 
 typedef struct {
@@ -1079,6 +1080,57 @@ typedef struct {
     /* 0x74 */ s32 unk74;
     /* 0x78 */ s32 unk78;
 } Obj_8003D53C; /* size 0x7C */
+
+typedef struct {
+    /* 0x000 */ u8 pad0[0x7C];
+    /* 0x07C */ s32 unk7C;
+    /* 0x080 */ u8 pad80[0x2C];
+    /* 0x0AC */ s32 unkAC;
+    /* 0x0B0 */ s32 unkB0;
+    /* 0x0B4 */ s32 unkB4;
+    /* 0x0B8 */ u8 padB8[0x24];
+    /* 0x0DC */ s32 unkDC;
+    /* 0x0E0 */ s32 unkE0;
+    /* 0x0E4 */ s32 unkE4;
+    /* 0x0E8 */ u8 padE8[0x144];
+    /* 0x22C */ s32 unk22C;
+    /* 0x230 */ u8 pad230[0x14];
+    /* 0x244 */ s32 unk244;
+    /* 0x248 */ u8 pad248[0x14];
+    /* 0x25C */ s32 unk25C;
+    /* 0x260 */ u8 pad260[0x14];
+    /* 0x274 */ s32 unk274;
+    /* 0x278 */ u8 pad278[0x184];
+    /* 0x3FC */ s32 unk3FC;
+} Obj_80042284;
+
+typedef struct {
+    /* 0x0 */ u32 flags;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} FadeConfig;
+
+/* what each of the sparks of a burst starts with */
+typedef struct {
+    /* 0x0 */ s32 speed;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 time;
+} BurstConfig;
+
+typedef struct {
+    /* 0x00 */ s32 pos[2];
+    /* 0x08 */ s32 speed[2];
+    /* 0x10 */ s32 unk10;
+} BurstSpark; /* size 0x14 */
+
+typedef struct {
+    /* 0x000 */ BurstSpark sparks[16];
+    /* 0x140 */ Vec3 pos;
+    /* 0x14C */ s32 unk14C;
+    /* 0x150 */ s32 time;
+    /* 0x154 */ s32 unk154;
+} Burst; /* size 0x158 */
 
 /* globals */
 
@@ -1438,5 +1490,10 @@ void func_80041FA8(CockpitPart *arg0);
 void func_800420B0(CockpitPart *arg0);
 void func_80079E34(Vec3 *out, Vec3 *in, Matrix *mtx);
 s32 func_80039008(Vec3 *pos);
+void func_80042284(Obj_80042284 *arg0);
+void func_80057AF8(ScreenFade *arg0);
+void func_800743D0();
+void func_80073DEC();
+void func_80076F88(void);
 
 #endif /* MAIN_H */

@@ -1336,7 +1336,32 @@ void func_800421C0(CockpitPart *arg0) {
     arg0[26].unk4 += 0x1900000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80042284);
+void func_80042284(Obj_80042284 *arg0) {
+    arg0->unk7C += 0xFED40000;
+    if (arg0->unk3FC != 0) {
+        arg0->unkAC += 0xFDD00000;
+        arg0->unkB0 += 0x1720000;
+        arg0->unkB4 += 0xFF1A0000;
+        arg0->unkDC += 0xFCC20000;
+        arg0->unkE0 += 0xFF1A0000;
+        arg0->unkE4 += 0x820000;
+        arg0->unk22C += 0xF00000;
+        arg0->unk244 += 0x3E80000;
+        arg0->unk25C += 0x2300000;
+        arg0->unk274 += 0xDC0000;
+    } else {
+        arg0->unkAC += 0xFCC20000;
+        arg0->unkB0 += 0xE60000;
+        arg0->unkB4 += 0xFF7E0000;
+        arg0->unkDC += 0xFDD00000;
+        arg0->unkE0 += 0xFE8E0000;
+        arg0->unkE4 += 0xE60000;
+        arg0->unk22C += 0x3E80000;
+        arg0->unk244 += 0xF00000;
+        arg0->unk25C += 0xDC0000;
+        arg0->unk274 += 0x2300000;
+    }
+}
 
 void func_800423D8(CockpitPart *arg0) {
     arg0[5].unk4 += getStep(0xB8E38E39, arg0[6].unk4, 0x333);
@@ -2113,7 +2138,42 @@ INCLUDE_ASM("asm/nonmatchings/main", func_800577F8);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800578BC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800579BC);
+void func_800579BC(void *arg0, void *arg1) {
+    FadeConfig *config = arg1;
+    void (*draw)();
+    ScreenFade *fade;
+
+    if (config->flags & 4) {
+        draw = func_80057AF8;
+    } else if (config->flags & 0x10) {
+        draw = func_80057E38;
+    } else {
+        draw = func_80057D64;
+    }
+    fade = func_8007A198(arg0, 0x24, func_80057C74, draw, 0);
+    fade->paused = (config->flags >> 5) & 1;
+    fade->update = config->flags & 1 ? func_80057D14 : func_80057CC8;
+    fade->color = config->unk4;
+    fade->unk4 = config->unk8;
+    fade->unk8 = config->unkC;
+    if (config->flags & 2) {
+        fade->tpage = 0xE1000240;
+    } else {
+        fade->tpage = 0xE1000220;
+    }
+    if (config->flags & 8) {
+        fade->depth = 2;
+    } else {
+        fade->depth = 0;
+    }
+    fade->unk4 = config->unk8;
+    fade->done = 0;
+    if (config->flags & 1) {
+        fade->fade = 0x1000;
+    } else {
+        fade->fade = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80057AF8);
 
@@ -3110,17 +3170,97 @@ void func_800735A0(Obj_800735A0 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800735E0);
+void func_800735E0(void *arg0, Vec3 *pos, void *arg2) {
+    BurstConfig *config = arg2;
+    Burst *burst = func_8007A104(arg0, sizeof(Burst), func_800743D0, func_80073DEC, 0);
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80073720);
+    for (i = 15; i >= 0; i--) {
+        s32 speed = config->speed;
+        s32 *x = &burst->sparks[i].pos[0];
+        s32 *y = &burst->sparks[i].pos[1];
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80073868);
+        *x = 0;
+        *y = 0;
+        func_8007A030((SVec4 *) burst->sparks[i].speed, speed, nextRandom(), nextRandom());
+    }
+    burst->pos.x = pos->x;
+    burst->pos.y = pos->y;
+    burst->pos.z = pos->z;
+    burst->unk14C = config->unk4;
+    burst->time = config->time;
+    burst->unk154 = 1;
+}
+
+void func_80073720(void *arg0, Vec3 *pos, void *arg2) {
+    BurstConfig *config = arg2;
+    Burst *burst = func_8007A104(arg0, sizeof(Burst), func_800743D0, func_80073DEC, 0);
+    s32 i;
+
+    for (i = 15; i >= 0; i--) {
+        s32 speed = config->speed;
+        s32 *x = &burst->sparks[i].pos[0];
+        s32 *y = &burst->sparks[i].pos[1];
+
+        *x = 0;
+        *y = 0;
+        func_8007A030((SVec4 *) burst->sparks[i].speed, speed, -((nextRandom() >> 16) << 14), nextRandom());
+    }
+    burst->pos.x = pos->x;
+    burst->pos.y = pos->y;
+    burst->pos.z = pos->z;
+    burst->unk14C = config->unk4;
+    burst->time = config->time;
+    burst->unk154 = 1;
+}
+
+void func_80073868(void *arg0, Vec3 *pos, void *arg2) {
+    BurstConfig *config = arg2;
+    Burst *burst = func_8007A104(arg0, sizeof(Burst), func_800743D0, func_80073DEC, 0);
+    s32 i;
+
+    for (i = 15; i >= 0; i--) {
+        s32 speed = config->speed;
+        s32 *x = &burst->sparks[i].pos[0];
+        s32 *y = &burst->sparks[i].pos[1];
+
+        *x = 0;
+        *y = 0;
+        func_8007A030((SVec4 *) burst->sparks[i].speed, speed, (nextRandom() >> 16) << 14, nextRandom());
+    }
+    burst->pos.x = pos->x;
+    burst->pos.y = pos->y;
+    burst->pos.z = pos->z;
+    burst->unk14C = config->unk4;
+    burst->time = config->time;
+    burst->unk154 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800739AC);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80073B30);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80073CB0);
+static __inline__ void startSpark3CB0(BurstSpark *spark, s32 speed) {
+    func_8007A030((SVec4 *) spark->pos, speed, nextRandom(), nextRandom());
+    spark->speed[0] = 0;
+    spark->speed[1] = 0;
+}
+
+void func_80073CB0(void *arg0, Vec3 *pos, void *arg2) {
+    BurstConfig *config = arg2;
+    Burst *burst = func_8007A104(arg0, sizeof(Burst), func_8007445C, func_80073DEC, 0);
+    s32 i;
+
+    for (i = 15; i >= 0; i--) {
+        startSpark3CB0(&burst->sparks[i], config->speed);
+    }
+    burst->pos.x = pos->x;
+    burst->pos.y = pos->y;
+    burst->pos.z = pos->z;
+    burst->unk14C = config->unk4;
+    burst->time = config->time;
+    burst->unk154 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80073DEC);
 
@@ -3271,7 +3411,24 @@ void func_800748B8(void) {
     DrawSync(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800749D8);
+void func_800749D8(void) {
+    FrameBuffer *frame;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        SetGeomScreen(D_8009C084);
+        swapFrameBuffers();
+        func_80074BE0(0x60000000);
+        DrawSync(0);
+        VSync(0);
+        frame = (FrameBuffer *) D_8009C058;
+        PutDispEnv(&frame->disp);
+        PutDrawEnv(&frame->draw);
+        drawFrame(frame);
+    }
+    DrawSync(0);
+    VSync(0);
+}
 
 void func_80074B08(void) {
     SetGraphDebug(0);
@@ -3526,7 +3683,34 @@ void func_80076E80(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80076F88);
+void func_80076F88(void) {
+    PadConfig *config = &D_800A7960;
+    s32 i;
+    s32 j;
+
+    D_800A7960.unk0 = 0;
+    config->unk8 = 0xC0;
+    config->unkC = 0x30;
+    config->unk10 = 4;
+    config->unk14 = 8;
+    config->unk18 = 1;
+    config->unk4 = 0;
+    config->unk1C = 2;
+    for (i = 0; i < 2; i++) {
+        (&D_8010A100)[i].active[0] = 0;
+        (&D_8010A100)[i].active[1] = 0;
+        (&D_8010A100)[i].active[2] = 0;
+        (&D_8010A100)[i].active[3] = 1;
+    }
+    D_8009C014 = 1;
+    for (j = 0; j < 2; j++) {
+        bzero(&((PadState *) &D_8010A048)[j], sizeof(PadState));
+        bzero(&D_8010A120[j], sizeof(PadState));
+        bzero(&D_8009C590[j], sizeof(PadState));
+        bzero(&D_8009C5A0[j], sizeof(PadState));
+    }
+    func_80077994(0);
+}
 
 static __inline__ void resetVibration(void) {
     Obj_8010A100 *pads = &D_8010A100;
