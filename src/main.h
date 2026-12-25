@@ -435,9 +435,19 @@ typedef struct {
 } Obj_8004EE5C;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x68];
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 vel;
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ Vec3 unk24;
+    /* 0x30 */ Vec3 unk30;
+    /* 0x3C */ Vec3 angle;
+    /* 0x48 */ Vec3 unk48;
+    /* 0x54 */ Vec3 unk54;
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ s32 unk64;
     /* 0x68 */ s32 unk68;
-} Obj_8009C034;
+    /* 0x6C */ Matrix mtx;
+} Obj_8009C034; /* size 0x8C */
 
 typedef struct {
     /* 0x0 */ s32 unk0;
@@ -1038,6 +1048,38 @@ typedef struct {
     /* 0x4C */ s32 unk4C;
 } Obj_80062780;
 
+typedef struct {
+    /* 0x0 */ s32 state;
+    /* 0x4 */ s32 timer;
+} Obj_80027D5C;
+
+/* a horizontal line that moves up the screen */
+typedef struct {
+    /* 0x0 */ s32 y;
+} SweepLine;
+
+typedef struct {
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 vel;
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ Vec3 unk24;
+    /* 0x30 */ Vec3 unk30;
+    /* 0x3C */ Vec3 angle;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ s32 unk64;
+    /* 0x68 */ s32 unk68;
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ s32 unk70;
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ s32 unk78;
+} Obj_8003D53C; /* size 0x7C */
+
 /* globals */
 
 extern Obj_800A7BF0 D_800A7BF0;
@@ -1094,6 +1136,7 @@ extern char D_800143A4[];
 extern char *D_80097904[];
 extern char D_80014654[];
 extern u_char D_80098A4C[];
+extern s32 D_8009C038;
 /* functions */
 void func_80024CDC(void);
 void func_80027C44(s32* arg0);
@@ -1119,7 +1162,7 @@ void func_80024720(void *arg0);
 s32 func_80076728(void);
 s32 func_800259CC(void);
 void func_80025A40(s32 arg0);
-void func_80027F0C(s32 *timer);
+void func_80027F0C(SweepLine *line);
 void func_80027C64(s32 *arg0);
 void func_80027F34(void *arg0, s32 time);
 void func_80027F74(void);
@@ -1225,7 +1268,7 @@ void func_800651B0(Obj_80065208 *arg0);
 void func_8006514C(Obj_80065208 *arg0);
 void func_8005751C(Obj_800574C0 *arg0);
 void func_800574C0(Obj_800574C0 *arg0);
-s32 *func_80076780(s32 *arg0);
+u_long *func_80076780(u_long *arg0);
 void func_80076894(s32 *arg0);
 s32 func_8003A2CC(ListNode *node, Vec3 *out);
 void func_8003B964(Vec3 *out);
@@ -1314,7 +1357,7 @@ void func_80071EC0();
 void func_800571B8(void *arg0);
 void func_80060FBC(LockOn *arg0);
 s32 func_80071314(Obj_800714DC *arg0, Obj_80071314 *arg1);
-void func_80027D5C(void *arg0);
+void func_80027D5C(Obj_80027D5C *arg0);
 void func_80027E68(void *arg0);
 void func_8003B9C4(void *arg0);
 void func_8003BBD8(WorldText *arg0);
@@ -1383,5 +1426,11 @@ void func_800477AC();
 void func_80056FCC();
 void func_80076E80(void);
 void func_80062780(Obj_80062780 *arg0);
+void func_800630B4();
+void func_80062FA8(void *arg0);
+void func_8003D53C();
+void func_80040474();
+void func_8003D42C(void *arg0);
+void func_800748B8(void);
 
 #endif /* MAIN_H */

@@ -252,31 +252,63 @@ void func_80027C44(s32* arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80027C64);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80027D5C);
+static __inline__ u32 randomNumber(void) {
+    D_8009C024 = D_8009C024 * 0x5D588B65 + 1;
+    return D_8009C024;
+}
+
+static __inline__ void addLine(void *group, s32 y) {
+    SweepLine *line = func_8007A198(group, 4, func_80027F0C, func_80027C64, 0);
+
+    line->y = y;
+}
+
+void func_80027D5C(Obj_80027D5C *arg0) {
+    switch (arg0->state) {
+        case 0:
+            arg0->state = 1;
+            arg0->timer = 0;
+        case 1:
+            if (--arg0->timer < 0) {
+                addLine(arg0, 0xE0);
+                arg0->timer = ((u32) randomNumber() >> 28) + 8;
+            }
+            if (func_80076728() != 0) {
+                arg0->timer = 0;
+                arg0->state++;
+            }
+            break;
+        case 2:
+            if (--arg0->timer < 0) {
+                TASK(arg0)->update = 0;
+            }
+            break;
+    }
+}
 
 void func_80027E68(void *arg0) {
     s32 *group = func_8007A198(arg0, 8, func_80027D5C, func_80027F74, 0);
-    s32 *timer;
+    SweepLine *line;
 
     group[0] = 0;
     group[1] = 0;
-    timer = func_8007A198(group, 4, func_80027F0C, func_80027C64, 0);
-    *timer = 0x1E;
-    timer = func_8007A198(group, 4, func_80027F0C, func_80027C64, 0);
-    *timer = 0x96;
+    line = func_8007A198(group, 4, func_80027F0C, func_80027C64, 0);
+    line->y = 0x1E;
+    line = func_8007A198(group, 4, func_80027F0C, func_80027C64, 0);
+    line->y = 0x96;
 }
 
-void func_80027F0C(s32 *timer) {
-    *timer -= 7;
-    if (*timer < -0x20) {
-        TASK(timer)->update = 0;
+void func_80027F0C(SweepLine *line) {
+    line->y -= 7;
+    if (line->y < -0x20) {
+        TASK(line)->update = 0;
     }
 }
 
 void func_80027F34(void *arg0, s32 time) {
-    s32 *timer = func_8007A198(arg0, 4, func_80027F0C, func_80027C64, 0);
+    SweepLine *line = func_8007A198(arg0, 4, func_80027F0C, func_80027C64, 0);
 
-    *timer = time;
+    line->y = time;
 }
 
 void func_80027F74(void) {
@@ -637,11 +669,6 @@ void func_80034BA4(void *arg0) {
 
     task[0] = 0;
     task[1] = 0;
-}
-
-static __inline__ u32 randomNumber(void) {
-    D_8009C024 = D_8009C024 * 0x5D588B65 + 1;
-    return D_8009C024;
 }
 
 static __inline__ s32 flipCoin(void) {
@@ -1119,7 +1146,45 @@ void func_8003D410(void) {
     D_8009C490.depth--;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003D42C);
+void func_8003D42C(void *arg0) {
+    Obj_8003D53C *obj = func_8007A198(arg0, 0x7C, func_8003D53C, func_80040474, 0);
+
+    obj->accel.x = 0;
+    obj->accel.y = 0;
+    obj->accel.z = 0;
+    obj->vel.x = 0;
+    obj->vel.y = 0;
+    obj->vel.z = 0;
+    obj->pos.x = D_8009C064->unk34;
+    obj->pos.y = D_8009C064->unk38;
+    obj->pos.z = D_8009C064->unk3C;
+    D_8009C084 = 0x90;
+    if (D_8009C030->unk40 != 0 && obj->pos.y < 0xC00) {
+        obj->pos.y = 0xC00;
+    }
+    obj->unk50 = 0x90000;
+    obj->unk54 = 0x90000;
+    obj->unk24.x = 0;
+    obj->unk24.y = 0;
+    obj->unk24.z = 0;
+    obj->unk30.x = 0;
+    obj->unk30.y = 0;
+    obj->unk30.z = 0;
+    obj->angle.x = 0;
+    obj->angle.y = 0;
+    obj->angle.z = 0;
+    obj->unk48 = 0;
+    obj->unk4C = 0;
+    obj->unk58 = 0x1800;
+    obj->unk5C = 0;
+    obj->unk60 = 0;
+    obj->unk64 = 0;
+    obj->unk68 = 0;
+    obj->unk6C = 0;
+    obj->unk70 = 0;
+    obj->unk74 = 0;
+    obj->unk78 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003D53C);
 
@@ -2370,7 +2435,51 @@ void func_80062F9C(Obj_80062F9C *arg0) {
     arg0->unk48 = 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80062FA8);
+/* the transpose of a rotation is its inverse */
+static __inline__ void transposeInPlace(Obj_8009C034 *obj) {
+    s32 b = obj->mtx.m[1];
+    s32 d = obj->mtx.m[3];
+
+    obj->mtx.m[1] = (u16) d | (obj->mtx.m[0] & 0xFFFF0000);
+    obj->mtx.m[0] = (u16) obj->mtx.m[0] | (b & 0xFFFF0000);
+    obj->mtx.m[3] = (u16) b | (obj->mtx.m[2] & 0xFFFF0000);
+    obj->mtx.m[2] = (u16) obj->mtx.m[2] | (d & 0xFFFF0000);
+}
+
+void func_80062FA8(void *arg0) {
+    Obj_8009C034 *obj = func_8007A198(arg0, 0x8C, func_800630B4, 0, 0);
+
+    D_8009C034 = obj;
+    obj->accel.x = 0;
+    obj->accel.y = 0;
+    obj->accel.z = 0;
+    obj->vel.x = 0;
+    obj->vel.y = 0;
+    obj->vel.z = 0;
+    obj->pos.x = 0;
+    obj->pos.y = 0;
+    obj->pos.z = 0;
+    obj->unk24.x = 0;
+    obj->unk24.y = 0;
+    obj->unk24.z = 0;
+    obj->unk30.x = 0;
+    obj->unk30.y = 0;
+    obj->unk30.z = 0;
+    obj->angle.x = 0;
+    obj->angle.y = 0;
+    obj->angle.z = 0;
+    obj->unk48.x = 0;
+    obj->unk48.y = 0;
+    obj->unk48.z = 0;
+    obj->unk54.x = 0;
+    obj->unk54.y = 0;
+    obj->unk54.z = 0;
+    obj->unk64 = 0;
+    obj->unk60 = 0;
+    obj->unk68 = 0;
+    func_80078014(&obj->mtx, &obj->angle);
+    transposeInPlace(obj);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800630B4);
 
@@ -3020,7 +3129,45 @@ void func_8007480C(FrameBuffer *arg0) {
     arg0->disp.isrgb24 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800748B8);
+static __inline__ void swapFrameBuffers(void) {
+    FrameBuffer *frame;
+    u8 *current;
+
+    do {
+        frame = &D_800A7F28[0];
+        current = D_8009C058;
+        if (current == (u8 *) frame) {
+            frame++;
+        }
+    } while (0);
+    D_8009C058 = (u8 *) frame;
+    ClearOTagR(frame->frontOt, 8);
+    ClearOTagR(frame->ot, 0x400);
+    D_8009C08C = frame->primitives;
+}
+
+static __inline__ void drawFrame(FrameBuffer *frame) {
+    addPrims(&frame->frontOt[3], &frame->ot[0x3FF], &frame->ot[0]);
+    DrawOTag(&frame->frontOt[7]);
+    D_8009C038 = 0;
+}
+
+void func_800748B8(void) {
+    FrameBuffer *frame;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        SetGeomScreen(D_8009C084);
+        swapFrameBuffers();
+        func_80074B90(0x60000000);
+        DrawSync(0);
+        frame = (FrameBuffer *) D_8009C058;
+        PutDispEnv(&frame->disp);
+        PutDrawEnv(&frame->draw);
+        drawFrame(frame);
+    }
+    DrawSync(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800749D8);
 
