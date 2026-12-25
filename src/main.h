@@ -1821,4 +1821,15 @@ typedef struct {
 extern char *D_80096EBC[];
 extern char *D_80096ED8[];
 
+/* how a number is printed: what to fill with, and how wide */
+typedef struct {
+    s16 zeros;
+    s16 width;
+} NumberFormat;
+extern char D_80013318[];
+extern char D_8001332C[];
+extern char *D_80098584[][41];
+extern s32 D_801164F8;
+void func_8003C91C(u32 value, s32 lower, NumberFormat format);
+
 #endif /* MAIN_H */

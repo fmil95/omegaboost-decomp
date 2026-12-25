@@ -1598,7 +1598,53 @@ void func_8003C584(u8 c) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003C710);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003C91C);
+void func_8003C91C(u32 value, s32 lower, NumberFormat format) {
+    char digits[0xF];
+    char *p;
+    char *table;
+    s32 count = 0;
+    s32 fill;
+    s32 c;
+
+    if (lower != 0) {
+        table = D_80013318;
+    } else {
+        table = D_8001332C;
+    }
+    fill = ' ';
+    if (format.zeros != 0) {
+        fill = '0';
+    }
+    p = &digits[14];
+    *p-- = 0;
+    if (value != 0) {
+        do {
+            *p-- = table[value & 0xF];
+            value >>= 4;
+            count++;
+        } while (value != 0);
+        format.width -= count;
+        if (format.width > 0) {
+            while (--format.width != -1) {
+                D_8009C490.draw(fill & 0xFF);
+            }
+        }
+        p++;
+        while ((c = *p) != 0) {
+            D_8009C490.draw(c);
+            p++;
+        }
+    } else {
+        format.width--;
+        format.width -= count;
+        if (format.width > 0) {
+            while (--format.width != -1) {
+                D_8009C490.draw(fill & 0xFF);
+            }
+        }
+        D_8009C490.draw('0');
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003CAE0);
 
@@ -4949,7 +4995,50 @@ void func_80075C6C(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80075E24);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80076324);
+void func_80076324(void) {
+    if (D_80098584[D_800A7D90.stage][D_8010A188.index] == NULL) {
+        D_8010A188.state = 0;
+        D_8010A188.step = 5;
+        D_8009C07C = (void *) D_8009C03C;
+        return;
+    }
+    if (D_8010A188.index == 0) {
+        D_8010A188.end = &D_801164F8;
+    }
+    switch (D_8010A188.state) {
+    case 0:
+        DsReadFile(D_80098584[D_800A7D90.stage][D_8010A188.index], (u_long *) D_8010A188.end, 0);
+        printf(D_8001812C, D_80098584[D_800A7D90.stage][D_8010A188.index]);
+        D_8010A188.name = D_80098584[D_800A7D90.stage][D_8010A188.index];
+        D_8010A188.state++;
+        D_8010A188.time = 0;
+        break;
+    case 1: {
+        DslFILE file;
+        s32 size;
+        s32 left = DsReadSync(D_8010A188.result);
+
+        if (left == 0) {
+            char *name = D_80098584[D_800A7D90.stage][D_8010A188.index];
+
+            if (DsSearchFile(&file, name) == 0) {
+                printf(D_80017294, name, file.size);
+            }
+            size = file.size;
+            D_8009C07C = (void *) (D_8009C03C + size);
+            D_8010A188.state++;
+        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+            D_8010A188.state = 0;
+        }
+        break;
+    }
+    case 2:
+        D_8010A188.step = 5;
+        D_8010A188.state = 0;
+        printf(D_80018140, D_80098584[D_800A7D90.stage][D_8010A188.index]);
+        break;
+    }
+}
 
 void func_80076558(void) {
     if (D_80098A00[D_8010A188.index] == NULL) {
