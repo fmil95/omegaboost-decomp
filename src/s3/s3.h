@@ -563,16 +563,14 @@ extern u8 D_80121FB4[];
 typedef struct {
     /* 0x00 */ s32 model;
     /* 0x04 */ void *owner;
-    /* 0x08 */ s32 recoil;
-    /* 0x0C */ s32 recoilSpeed;
-    /* 0x10 */ s32 width;
+    /* 0x08 */ Vec3 width; /* a spring: z is the width */
     /* 0x14 */ s32 index;
     /* 0x18 */ s32 health;
     /* 0x1C */ s32 broken;
     /* 0x20 */ s32 state;
     /* 0x24 */ s32 timer;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 step;
+    /* 0x28 */ s32 wait;
+    /* 0x2C */ s32 step; /* frame of the opening: 8 = open */
 } S3BeamGun; /* size 0x30 */
 
 typedef struct {
@@ -583,10 +581,8 @@ typedef struct {
     /* 0x10 */ s32 broken;
     /* 0x14 */ s32 state;
     /* 0x18 */ s32 timer;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 glow;
+    /* 0x1C */ s32 wait;
+    /* 0x20 */ Vec3 glow; /* a spring: z is the size */
 } S3Core; /* size 0x2C */
 
 /* one of the two engines of the carrier */
@@ -604,7 +600,7 @@ typedef struct {
     /* 0x16C */ void *owner;
     /* 0x170 */ s32 damage; /* 0 = working */
     /* 0x174 */ s32 damageTimer;
-    /* 0x178 */ s32 unk178;
+    /* 0x178 */ s32 wait;
     /* 0x17C */ s32 state;
     /* 0x180 */ s32 unk180;
     /* 0x184 */ s32 health;
@@ -625,12 +621,10 @@ typedef struct {
     /* 0x380 */ s32 isRight;
     /* 0x384 */ s32 state;
     /* 0x388 */ s32 timer;
-    /* 0x38C */ s32 unk38C;
+    /* 0x38C */ s32 wait;
     /* 0x390 */ s32 health;
     /* 0x394 */ s32 broken;
-    /* 0x398 */ s32 unk398;
-    /* 0x39C */ s32 unk39C;
-    /* 0x3A0 */ s32 unk3A0;
+    /* 0x398 */ Vec3 recoil; /* a spring */
 } S3Arm; /* size 0x3A4 */
 
 /* a mark on the radar */
@@ -780,7 +774,6 @@ typedef struct {
     s16 *sine;
 } S3SineTable;
 void func_8012B9D0(void *arg0);
-void func_8012DCEC();
 extern s32 D_80121720[];
 extern u8 D_80121834[];
 extern u8 D_80121AD4[];
@@ -797,5 +790,10 @@ void func_80065954();
 void func_80079BD0();
 void func_8012C73C(S3Carrier *obj);
 extern u8 D_80121C0C[];
+void func_8012DCEC(S3Carrier *obj);
+extern u8 D_80121C40[];
+extern u8 D_80121C60[];
+extern u8 D_80121C70[];
+extern u8 D_80121DC0[];
 
 #endif /* S3_H */

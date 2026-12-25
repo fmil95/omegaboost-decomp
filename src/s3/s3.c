@@ -2132,7 +2132,7 @@ static __inline__ void showGlow(Glow *glow, s32 on) {
         engine->owner = obj; \
         engine->damage = 0; \
         engine->damageTimer = 0; \
-        engine->unk178 = 0; \
+        engine->wait = 0; \
         engine->state = 1; \
         engine->unk180 = 0; \
         engine->health = 0xC8; \
@@ -2179,12 +2179,12 @@ static __inline__ void showGlow(Glow *glow, s32 on) {
         arm->isRight = right; \
         arm->state = 0; \
         arm->timer = 0; \
-        arm->unk38C = 0; \
+        arm->wait = 0; \
         arm->health = 0xC8; \
         arm->broken = 0; \
-        arm->unk398 = 0; \
-        arm->unk39C = 0; \
-        arm->unk3A0 = 0; \
+        arm->recoil.x = 0; \
+        arm->recoil.y = 0; \
+        arm->recoil.z = 0; \
         turnMatrix(&arm->matrix, &arm->spin.pos); \
         placeArm(arm, arm->motion.pos.x, arm->motion.pos.y, arm->motion.pos.z); \
         placeHull(arm->points, arm->locks, arm->isRight ? D_80121D20 : D_80121CB0, D_80121D90, 14, 6, &arm->matrix); \
@@ -2194,14 +2194,14 @@ static __inline__ void initBeam(S3BeamGun *beam, S3Carrier *owner, s32 index, s3
     beam->owner = owner;
     beam->index = index;
     beam->model = D_801377C8[index][0] + (s32) D_8009C03C;
-    beam->recoil = 0;
-    beam->recoilSpeed = 0;
-    beam->width = 0;
+    beam->width.x = 0;
+    beam->width.y = 0;
+    beam->width.z = 0;
     beam->health = health;
     beam->broken = 0;
     beam->state = 0;
     beam->timer = 0;
-    beam->unk28 = 0;
+    beam->wait = 0;
     beam->step = 0;
 }
 
@@ -2213,10 +2213,10 @@ static __inline__ void initCore(S3Core *core, S3Carrier *owner, s32 index, s32 h
     core->broken = 0;
     core->state = 0;
     core->timer = 0;
-    core->unk1C = 0;
-    core->unk20 = 0;
-    core->unk24 = 0;
-    core->glow = 0;
+    core->wait = 0;
+    core->glow.x = 0;
+    core->glow.y = 0;
+    core->glow.z = 0;
 }
 
 void func_8012B9D0(void *arg0) {
@@ -2521,7 +2521,509 @@ void func_8012C73C(S3Carrier *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012DCEC);
+/* the place where a part is mounted */
+static __inline__ Vec3 *getPlace(Vec3 *point) {
+    return point;
+}
+
+static __inline__ void linkGlow(Glow *glow) {
+    Obj20 *list = &D_800A7EF8;
+
+    glow->unk1 = 0;
+    if (!(glow->unk2 & 2)) {
+        glow->unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ s32 randomSmoke(s32 shift, s32 range) {
+    return (nextRandom() >> shift) - range;
+}
+
+/* a vent of the hull keeps smoking once its core is destroyed */
+#define smokeCore(obj, n, point, speed, shift, range) \
+    { \
+        if ((obj)->cores[n].health <= 0) { \
+            if (((nextRandom() >> 0x10) & 3) == 0) { \
+                Vec3 spot; \
+                Vec3 *p = &spot; \
+    \
+                func_8007897C(p, speed, (obj)->spin.pos.x, (obj)->spin.pos.y); \
+                spot.x += randomSmoke(shift, range); \
+                spot.y += randomSmoke(0x16, 0x200); \
+                spot.z += randomSmoke(shift, range); \
+                spot.x += (obj)->points[point].x; \
+                spot.y += (obj)->points[point].y; \
+                spot.z += (obj)->points[point].z; \
+                func_80064F04(obj, p, D_8001567C, 0x1A); \
+            } \
+        } \
+    }
+
+static __inline__ void stopVoice(s16 id) {
+    if ((u16) id < 0x18) {
+        func_8008BA70(id);
+    }
+}
+
+static __inline__ s32 isCarrierNear(S3Carrier *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ void followPlayer(S3Carrier *obj, Obj7F4 *player, s32 factor) {
+    Vec3 pull;
+
+    pull.x = player->unk34 - obj->motion.pos.x;
+    pull.y = player->unk38 - obj->motion.pos.y;
+    pull.z = player->unk3C - obj->motion.pos.z;
+    pull.x = pull.x * factor;
+    pull.y = pull.y * factor;
+    pull.z = pull.z * factor;
+    obj->motion.accel.x += pull.x;
+    obj->motion.accel.y += pull.y;
+    obj->motion.accel.z += pull.z;
+}
+
+/* a part keeps its place on the hull */
+#define attachPart(part) \
+    { \
+        Vec3 *mount = (part)->mount; \
+        Vec3 *angle; \
+    \
+        (part)->motion.accel.x = 0; \
+        (part)->motion.accel.y = 0; \
+        (part)->motion.accel.z = 0; \
+        (part)->motion.speed.x = 0; \
+        (part)->motion.speed.y = 0; \
+        (part)->motion.speed.z = 0; \
+        (part)->motion.pos.x = mount->x; \
+        (part)->motion.pos.y = mount->y; \
+        (part)->motion.pos.z = mount->z; \
+        angle = (part)->angle; \
+        (part)->spin.accel.x = 0; \
+        (part)->spin.accel.y = 0; \
+        (part)->spin.accel.z = 0; \
+        (part)->spin.speed.x = 0; \
+        (part)->spin.speed.y = 0; \
+        (part)->spin.speed.z = 0; \
+        (part)->spin.pos.x = angle->x; \
+        (part)->spin.pos.y = angle->y; \
+        (part)->spin.pos.z = angle->z; \
+    }
+
+/* a destroyed part falls */
+#define dropPart(part) \
+    { \
+        (part)->motion.accel.y += -0x16C1; \
+        (part)->spin.accel.x += 0x205D0; \
+        updateMotion(&(part)->motion, 0x28); \
+        updateSpin(&(part)->spin, 0x28); \
+    }
+
+static __inline__ s32 randomFall(void) {
+    return ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) + 0x5A;
+}
+
+static __inline__ void placeEngine(S3Engine *engine, s32 x, s32 y, s32 z) {
+    engine->matrix.t[0] = x;
+    engine->matrix.t[1] = y;
+    engine->matrix.t[2] = z;
+}
+
+static __inline__ s32 getSpeed(s32 speed, s32 force, s32 factor) {
+    speed += force;
+    return speed - scaleFixed(speed, factor);
+}
+
+#define springStep(spring, factor) \
+    { \
+        s32 speed = getSpeed((spring).y, (spring).x, factor); \
+    \
+        (spring).x = 0; \
+        (spring).y = speed; \
+        (spring).z += speed >> 12; \
+    }
+
+static __inline__ void unlockEngine(S3Engine *engine) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        unlock(&engine->locks[i]);
+    }
+}
+
+static __inline__ void hitEngine(S3Engine *engine) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (engine->glows[i].unk1 == 2) {
+            func_800735E0(engine->owner, engine->glows[i].unk8, D_80017058);
+            playSoundCycleB(&engine->points[i], 1, 4);
+            engine->health -= engine->glows[i].unk6 / 2;
+            func_801344F4(engine->glows[i].unk6 / 2);
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        if (engine->locks[i].unk1 != 0) {
+            func_80064F04(engine->owner, &engine->points[i + 2], D_80015A24, 0x34);
+            playSoundCycleB(&engine->points[i + 2], 2, 3);
+            engine->health -= engine->locks[i].damage;
+            func_801344F4(engine->locks[i].damage);
+        }
+    }
+    if (engine->health <= 0) {
+        engine->broken = 1;
+        engine->state = 0;
+        engine->damage = 1;
+        engine->damageTimer = 0;
+        unlockEngine(engine);
+        func_801344F4(500);
+        func_8005E70C(engine->owner, engine, &engine->motion.pos, &engine->spin.pos, 0x78);
+    }
+}
+
+static __inline__ void moveEngine(S3Engine *engine) {
+    switch (engine->damage) {
+    case 0:
+        attachPart(engine)
+        break;
+    case 1:
+        switch (engine->damageTimer) {
+        case 0:
+            engine->wait = randomFall();
+            engine->damageTimer = 1;
+        case 1:
+            if (--engine->wait < 0) {
+                playSoundB(1, 0xC);
+                func_8005E340(engine->owner, &engine->motion.pos, D_80121C70);
+                func_800733D0(engine->owner, &engine->motion.pos, D_80016FD0);
+                engine->damage = 2;
+            }
+            break;
+        }
+        dropPart(engine)
+        break;
+    case 2:
+        break;
+    }
+}
+
+static __inline__ void linkEngine(S3Engine *engine) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        linkGlow(&engine->glows[i]);
+    }
+    for (i = 0; i < 2; i++) {
+        linkLock(&engine->locks[i]);
+    }
+}
+
+#define updateEngine(obj, n) \
+    { \
+        S3Engine *engine = &(obj)->engines[n]; \
+    \
+        if ((obj)->engines[n].damage != 2) { \
+            if ((obj)->engines[n].broken == 0) { \
+                hitEngine(engine); \
+            } \
+            moveEngine(engine); \
+            turnMatrix(&engine->matrix, &engine->spin.pos); \
+            placeEngine(engine, engine->motion.pos.x, engine->motion.pos.y, engine->motion.pos.z); \
+            placeHull(engine->points, engine->locks, D_80121C40, D_80121C60, 4, 2, &engine->matrix); \
+            if (engine->health > 0) { \
+                linkEngine(engine); \
+            } \
+            engine->unk180 += 0x55555555; \
+        } \
+    }
+
+static __inline__ void unlockArm(S3Arm *arm) {
+    s32 i;
+
+    for (i = 0; i < 6; i++) {
+        unlock(&arm->locks[i]);
+    }
+}
+
+static __inline__ void hitArm(S3Arm *arm) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (arm->glows[i].unk1 == 2) {
+            func_800735E0(arm->owner, arm->glows[i].unk8, D_80017058);
+            playSoundCycleB(&arm->points[i], 1, 4);
+            arm->health -= arm->glows[i].unk6 / 2;
+            func_801344F4(arm->glows[i].unk6 / 2);
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        if (arm->locks[i].unk1 != 0) {
+            func_80064F04(arm->owner, &arm->points[i + 8], D_80015A24, 0x34);
+            playSoundCycleB(&arm->points[i + 8], 2, 3);
+            arm->health -= arm->locks[i].damage;
+            func_801344F4(arm->locks[i].damage);
+        }
+    }
+    if (arm->health <= 0) {
+        arm->broken = 1;
+        arm->state = 2;
+        arm->timer = 0;
+        unlockArm(arm);
+        func_801344F4(500);
+    }
+}
+
+static __inline__ void moveArm(S3Arm *arm) {
+    switch (arm->state) {
+    case 1:
+        switch (arm->timer) {
+        case 0:
+            arm->timer = 1;
+            arm->wait = 0x2D;
+        case 1:
+            arm->recoil.x += 0xE38E;
+            if (--arm->wait < 0) {
+                func_80124FB0(arm->owner, &arm->points[8], &arm->spin.pos, 0x40);
+                func_800539C8(arm->owner, &arm->points[8], D_80016FD0, &arm->spin.pos);
+                playSoundAtB(&arm->points[8], 2, 2);
+                arm->state = 0;
+                arm->timer = 0;
+            }
+            break;
+        }
+    case 0:
+        attachPart(arm)
+        break;
+    case 2:
+        switch (arm->timer) {
+        case 0:
+            arm->wait = randomFall();
+            arm->timer = 1;
+        case 1:
+            if (--arm->wait < 0) {
+                playSoundAtB(&arm->motion.pos, 1, 0xC);
+                func_8005E340(arm->owner, &arm->motion.pos, D_80121DC0);
+                func_800733D0(arm->owner, &arm->motion.pos, D_80016FD0);
+                arm->state = 3;
+            }
+            break;
+        }
+        dropPart(arm)
+        break;
+    }
+}
+
+static __inline__ void linkArm(S3Arm *arm) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        linkGlow(&arm->glows[i]);
+    }
+    for (i = 0; i < 6; i++) {
+        linkLock(&arm->locks[i]);
+    }
+}
+
+#define updateArm(obj, n) \
+    { \
+        S3Arm *arm = &(obj)->arms[n]; \
+    \
+        if ((obj)->arms[n].state != 3) { \
+            if ((obj)->arms[n].broken == 0) { \
+                hitArm(arm); \
+            } \
+            moveArm(arm); \
+            springPull(arm->recoil, 0x28); \
+            springStep(arm->recoil, 0x199); \
+            springKeep(arm->recoil, 0x1000); \
+            turnMatrix(&arm->matrix, &arm->spin.pos); \
+            placeArm(arm, arm->motion.pos.x, arm->motion.pos.y, arm->motion.pos.z); \
+            placeHull(arm->points, arm->locks, arm->isRight ? D_80121D20 : D_80121CB0, D_80121D90, 14, 6, &arm->matrix); \
+            if (arm->health > 0) { \
+                linkArm(arm); \
+            } \
+        } \
+    }
+
+static __inline__ void setBeamModel(S3BeamGun *beam) {
+    beam->model = D_801377C8[beam->index][beam->step] + (s32) D_8009C03C;
+}
+
+static __inline__ s32 isBeamOpen(S3BeamGun *beam) {
+    if (beam->broken != 0) {
+        return 0;
+    }
+    return beam->step == 8;
+}
+
+static __inline__ void updateBeam(S3BeamGun *beam) {
+    if (beam->broken == 0) {
+        switch (beam->state) {
+        case 0:
+            break;
+        case 1:
+            switch (beam->timer) {
+            case 0:
+                beam->timer = 1;
+                beam->wait = 3;
+            case 1:
+                if (--beam->wait < 0) {
+                    beam->wait = 3;
+                    if (++beam->step >= 9) {
+                        beam->step = 8;
+                        beam->state = 0;
+                        beam->timer = 0;
+                    }
+                    setBeamModel(beam);
+                }
+                break;
+            }
+            break;
+        case 2:
+            switch (beam->timer) {
+            case 0:
+                beam->timer = 1;
+                beam->wait = 3;
+            case 1:
+                if (--beam->wait < 0) {
+                    beam->wait = 3;
+                    if (--beam->step < 0) {
+                        beam->step = 0;
+                        beam->state = 0;
+                        beam->timer = 0;
+                    }
+                    setBeamModel(beam);
+                }
+                break;
+            }
+            break;
+        }
+        if (isBeamOpen(beam)) {
+            springPull(beam->width, 0xCC);
+            springStep(beam->width, 0x199);
+            springKeep(beam->width, 0x400);
+        } else {
+            beam->width.x = 0;
+            beam->width.y = 0;
+            beam->width.z = 0;
+        }
+    }
+}
+
+static __inline__ void updateCore(S3Core *core, Vec3 *pos, Vec3 *angle) {
+    if (core->broken == 0) {
+        if (core->state == 1) {
+            switch (core->timer) {
+            case 0:
+                core->timer = 1;
+                core->wait = 0x3C;
+            case 1:
+                core->glow.x += 0xE38E;
+                if (--core->wait < 0) {
+                    func_80124FB0(core->owner, pos, angle, 0x50);
+                    func_800539C8(core->owner, pos, D_80016FD0, angle);
+                    playSoundAtB(pos, 2, 2);
+                    core->state = 0;
+                    core->timer = 0;
+                }
+                break;
+            }
+        }
+        springPull(core->glow, 0x28);
+        springStep(core->glow, 0x199);
+        springKeep(core->glow, 0x1800);
+    }
+}
+
+void func_8012DCEC(S3Carrier *obj) {
+    s32 i;
+
+    if (obj->unk1194 == 0) {
+        func_8012C73C(obj);
+    }
+    switch (obj->mode) {
+    case 0:
+        func_801310FC(obj);
+        break;
+    case 1:
+        func_80131530(obj);
+        break;
+    case 2:
+        func_80132124(obj);
+        break;
+    case 3:
+        func_801327E0(obj);
+        break;
+    case 4:
+        func_8013333C(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    case 5:
+        break;
+    }
+    if (obj->visible != 0) {
+        for (i = 0; i < 4; i++) {
+            if (obj->beams[i].broken != 0) {
+                if (((nextRandom() >> 0x10) & 3) == 0) {
+                    Vec3 *point = getPlace(&obj->points[i]);
+                    Vec3 spot;
+
+                    spot.x = (nextRandom() >> 0x16) - 0x200;
+                    spot.y = 0;
+                    spot.z = (nextRandom() >> 0x16) - 0x200;
+                    spot.x += point->x;
+                    spot.y += point->y;
+                    spot.z += point->z;
+                    func_80064F04(obj, &spot, D_8001567C, 0x1A);
+                }
+            }
+        }
+        smokeCore(obj, 0, 11, -0x400, 0x15, 0x400)
+        smokeCore(obj, 1, 4, -0xC00, 0x16, 0x200)
+        smokeCore(obj, 2, 5, -0xC00, 0x16, 0x200)
+    }
+    if (obj->voiceTime > 0 && --obj->voiceTime <= 0) {
+        stopVoice(obj->voice);
+    }
+    if (!isCarrierNear(obj, D_8009C064, 0x14000)) {
+        followPlayer(obj, D_8009C064, 0x14);
+    }
+    turnMatrix(obj->matrix, &obj->spin.pos);
+    placeCarrier(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeHull(obj->hull, obj->locks, D_80121834, D_80121AD4, 0x54, 39, (Matrix *) obj->matrix);
+    updateEngine(obj, 0)
+    updateEngine(obj, 1)
+    updateArm(obj, 0)
+    updateArm(obj, 1)
+    for (i = 0; i < 4; i++) {
+        updateBeam(&obj->beams[i]);
+    }
+    for (i = 1; i < 3; i++) {
+        updateCore(&obj->cores[i], &obj->points[i + 3], &obj->spin.pos);
+    }
+    if (obj->health > 0) {
+        for (i = 0; i < 30; i++) {
+            linkGlow(&obj->glows[i]);
+        }
+        for (i = 0; i < 39; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
 
 static __inline__ s32 isCruiserNear(S3Carrier *obj, s32 range) {
     s32 d;
@@ -2706,9 +3208,9 @@ static __inline__ void closeBeam(S3BeamGun *beam) {
 }
 
 static __inline__ void resetBeam(S3BeamGun *beam) {
-    beam->recoil = 0;
-    beam->recoilSpeed = 0;
-    beam->width = 0x400;
+    beam->width.x = 0;
+    beam->width.y = 0;
+    beam->width.z = 0x400;
 }
 
 void func_80132124(S3Carrier *obj) {
@@ -2936,14 +3438,6 @@ static __inline__ void dropEngine(S3Engine *engine) {
     func_8005E70C(engine->owner, engine, &engine->motion.pos, &engine->spin.pos, 0x78);
 }
 
-static __inline__ void unlockArm(S3Arm *arm) {
-    s32 i;
-
-    for (i = 0; i < 6; i++) {
-        unlock(&arm->locks[i]);
-    }
-}
-
 /* an explosion somewhere on the hull */
 static __inline__ void explodeHull(S3Carrier *obj) {
     s32 i = (s32) ((nextRandom() >> 0x10) * 0x1E) >> 0x10;
@@ -3067,10 +3561,10 @@ static __inline__ s32 isFiring(S3BeamGun *beam) {
 static __inline__ void drawBeam(S3BeamGun *beam, Vec3 *from, Vec3 *to) {
     SVec4 rot;
 
-    if (isFiring(beam) && beam->width > 0) {
+    if (isFiring(beam) && beam->width.z > 0) {
         *(s32 *) &rot.x = ((to->y - from->y) << 16) | ((to->x - from->x) & 0xFFFF);
         rot.z = to->z - from->z;
-        func_80058558(D_80121DD8, from, &rot, (beam->width << 0x10) | beam->width);
+        func_80058558(D_80121DD8, from, &rot, (beam->width.z << 0x10) | beam->width.z);
     }
 }
 
@@ -3121,12 +3615,12 @@ void func_80133F1C(S3Carrier *obj) {
     func_8012B6B4((S3Body_8012B6B4 *) &obj->arms[0]);
     func_8012B6B4((S3Body_8012B6B4 *) &obj->arms[1]);
     pos = &obj->points[4];
-    if (obj->cores[1].broken == 0 && obj->cores[1].glow > 0) {
-        func_8005D88C(pos, 0x3A10C0FF, 0x3A000000, obj->cores[1].glow);
+    if (obj->cores[1].broken == 0 && obj->cores[1].glow.z > 0) {
+        func_8005D88C(pos, 0x3A10C0FF, 0x3A000000, obj->cores[1].glow.z);
     }
     pos = &obj->points[5];
-    if (obj->cores[2].broken == 0 && obj->cores[2].glow > 0) {
-        func_8005D88C(pos, 0x3A10C0FF, 0x3A000000, obj->cores[2].glow);
+    if (obj->cores[2].broken == 0 && obj->cores[2].glow.z > 0) {
+        func_8005D88C(pos, 0x3A10C0FF, 0x3A000000, obj->cores[2].glow.z);
     }
     for (j = 3; j >= 0; j--) {
         drawBeam(&obj->beams[j], &obj->points[j], &obj->ends[j]);
