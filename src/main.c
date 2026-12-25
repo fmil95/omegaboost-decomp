@@ -828,7 +828,65 @@ void func_80028658(Obj_80028658 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800286EC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002938C);
+void func_8002938C(Obj_800A79A8 *arg0) {
+    if (isPadPressed(0x1000) && arg0->leaving == 0) {
+        if (arg0->unk4 > 0) {
+            playSoundB(8, 0);
+            arg0->unk4--;
+        }
+    }
+    if (isPadPressed(0x4000) && arg0->leaving == 0) {
+        if (arg0->unk4 < 2) {
+            playSoundB(8, 0);
+            arg0->unk4++;
+        }
+    }
+    if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x60) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x60) && !((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 2) && arg0->leaving == 0) {
+        playSoundB(8, 1);
+        switch (arg0->unk4) {
+        case 0:
+            func_80056250(D_800A7C30.unk30);
+            D_800A7940.unk6 = 1;
+            D_8009C048.unk0 = 0;
+            D_800A7EB8.unk4 = D_800A7C30.unk34;
+            D_800A7EB8.unkC = D_800A7C30.unk38;
+            break;
+        case 1:
+            func_80057378(4);
+            arg0->leaving = 1;
+            break;
+        case 2:
+            func_80057378(5);
+            arg0->leaving = 1;
+            break;
+        }
+    }
+    func_8003D3B8();
+    func_8003D22C(1, 0);
+    func_8003D194(0xA0 - (u32) strlen(D_80097098[D_800A7D90.stage]) * 9 / 2, 0x80);
+    if (arg0->unk4 == 0) {
+        func_8003D2EC(func_80079AF4(0x808080, 0xC0FFFF, arg0->light));
+    } else {
+        func_8003D2EC(0x404040);
+    }
+    func_8003CAE0(D_80097098[D_800A7D90.stage]);
+    if (arg0->unk4 == 1) {
+        func_8003D2EC(func_80079AF4(0x808080, 0xC0FFFF, arg0->light));
+    } else {
+        func_8003D2EC(0x404040);
+    }
+    func_8003D194(0xA0 - (u32) strlen(D_800970B4[D_800A7D90.stage]) * 9 / 2, 0x90);
+    func_8003CAE0(D_800970B4[D_800A7D90.stage]);
+    if (arg0->unk4 == 2) {
+        func_8003D2EC(func_80079AF4(0x808080, 0xC0FFFF, arg0->light));
+    } else {
+        func_8003D2EC(0x404040);
+    }
+    func_8003D194(0xA0 - (u32) strlen(D_80096EBC[D_800A7D90.stage]) * 9 / 2, 0xA0);
+    func_8003CAE0(D_80096EBC[D_800A7D90.stage]);
+    func_8003D410();
+    func_80037178(2, 0x90, 0xB0, 1);
+}
 
 void func_80029904(Obj_800A79A8 *arg0) {
     if (isPadPressed(0x1000) && arg0->leaving == 0) {
@@ -2168,11 +2226,302 @@ void func_80032144(Controls *arg0) {
     D_8009C064->unk228 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80032414);
+/* the sound of a dodge or a sudden burst, which is another one in the last stage */
+static __inline__ void playDashSound(void) {
+    if (D_8009C064->unk7F0 == 0) {
+        playSoundAtB(&D_8009C064->unk34, 1, 0xA);
+    } else {
+        playSoundAtB(&D_8009C064->unk34, 6, 5);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80032D50);
+static __inline__ void addForce(Pilot *obj, Vec3 *force) {
+    obj->motion.accel.x += force->x;
+    obj->motion.accel.y += force->y;
+    obj->motion.accel.z += force->z;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800334D8);
+/* keeps the pilot between the floor and the ceiling of the stage */
+static __inline__ void stopFall(Pilot *obj) {
+    if (obj->motion.speed.y < 0) {
+        obj->motion.pos.y -= obj->motion.speed.y >> 12;
+        obj->motion.speed.y = 0;
+    }
+}
+
+static __inline__ void stopRise(Pilot *obj) {
+    if (obj->motion.speed.y > 0) {
+        obj->motion.pos.y -= obj->motion.speed.y >> 12;
+        obj->motion.speed.y = 0;
+    }
+}
+
+void func_80032414(Pilot *obj) {
+    Motion *motion;
+    Vec3 drag;
+    Vec3 push;
+    s32 x;
+    s32 y;
+    s32 z;
+
+    if (--obj->boostTime < 2) {
+        func_800342FC(obj);
+    }
+    x = getSpring(obj->lean.pos.x, 0xF5);
+    y = getSpring(obj->lean.pos.y, 0xF5);
+    obj->force.x += obj->boost.x;
+    obj->force.y += obj->boost.y;
+    obj->force.z += obj->boost.z;
+    {
+        s32 roll = obj->roll;
+
+        obj->lean.accel.z += roll;
+    }
+    obj->lean.accel.x += x;
+    obj->lean.accel.y += y;
+    obj->lean.speed.x += obj->lean.accel.x;
+    obj->lean.speed.y += obj->lean.accel.y;
+    obj->lean.speed.z += obj->lean.accel.z;
+    drag.x = scaleFixed(obj->lean.speed.x, 0x400);
+    drag.y = scaleFixed(obj->lean.speed.y, 0x400);
+    drag.z = scaleFixed(obj->lean.speed.z, 0x400);
+    obj->lean.speed.x -= drag.x;
+    obj->lean.speed.y -= drag.y;
+    obj->lean.speed.z -= drag.z;
+    obj->lean.pos.x += obj->lean.speed.x;
+    obj->lean.pos.y += obj->lean.speed.y;
+    obj->lean.pos.z += obj->lean.speed.z;
+    obj->lean.accel.x = 0;
+    obj->lean.accel.y = 0;
+    obj->lean.accel.z = 0;
+    copyMatrix(obj);
+    rotateBy(&obj->view, &obj->lean.pos);
+    invertView(obj);
+    getAngles(obj);
+    if (obj->boostStarted != 0 && obj->muted == 0) {
+        playDashSound();
+    }
+    if (obj->dashStarted != 0) {
+        if (obj->muted == 0) {
+            playDashSound();
+        }
+        func_800342FC(obj);
+    }
+    motion = &obj->motion;
+    obj->motion.accel.x += obj->force.x;
+    obj->motion.accel.y += obj->force.y;
+    obj->motion.accel.z += obj->force.z;
+    func_8003B964(&obj->unkD4);
+    obj->motion.accel.x += obj->unkD4.x;
+    obj->motion.accel.y += obj->unkD4.y;
+    obj->motion.accel.z += obj->unkD4.z;
+    func_8003A504(&push);
+    obj->motion.accel.x += push.x;
+    obj->motion.accel.y += push.y;
+    obj->motion.accel.z += push.z;
+    if (obj->hurtTime <= 0) {
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        {
+            Motion *m = motion;
+
+            applyDrag(m, 0x199);
+        };
+    } else {
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        {
+            Motion *m = motion;
+
+            applyDrag(m, 0xCC);
+        };
+    }
+    if (D_8009C030->unk40 != 0 && obj->motion.pos.y < 0x400) {
+        stopFall(obj);
+    }
+    {
+        s32 speed = D_8009C030->unk4C;
+
+        obj->motion.pos.z += speed;
+    }
+    if (D_8009C030->unk50 != 0) {
+        if (obj->motion.pos.y < D_8009C030->unk54 + 0x400) {
+            stopFall(obj);
+        }
+        if (obj->motion.pos.y > D_8009C030->unk58 - 0x400) {
+            stopRise(obj);
+        }
+    }
+    obj->view.pos.x = obj->motion.pos.x;
+    obj->view.pos.y = obj->motion.pos.y;
+    obj->view.pos.z = obj->motion.pos.z;
+}
+
+void func_80032D50(Pilot *obj) {
+    Motion *motion;
+    Vec3 dir;
+    Vec3 push;
+    s32 z;
+
+    func_80031818(obj);
+    func_80031DB0(obj);
+    if (obj->thrust != 0) {
+        if (D_800A7EE0.unkC != 0) {
+            func_8007897C(&dir, 0x471C6, obj->aim.x, obj->aim.y);
+        } else {
+            func_8007897C(&dir, 0x238E3, obj->aim.x, obj->aim.y);
+        }
+        if (D_8009C030->unk4C != 0) {
+            dir.z = 0;
+        }
+        obj->force.x += dir.x;
+        obj->force.y += dir.y;
+        obj->force.z += dir.z;
+    }
+    if (obj->boostStarted != 0 && obj->muted == 0) {
+        playDashSound();
+    }
+    if (obj->dashStarted != 0) {
+        if (obj->muted == 0) {
+            playDashSound();
+        }
+        func_800342FC(obj);
+    }
+    motion = &obj->motion;
+    obj->motion.accel.x += obj->force.x;
+    obj->motion.accel.y += obj->force.y;
+    obj->motion.accel.z += obj->force.z;
+    func_8003B964(&obj->unkD4);
+    obj->motion.accel.x += obj->unkD4.x;
+    obj->motion.accel.y += obj->unkD4.y;
+    obj->motion.accel.z += obj->unkD4.z;
+    func_8003A504(&push);
+    obj->motion.accel.x += push.x;
+    obj->motion.accel.y += push.y;
+    obj->motion.accel.z += push.z;
+    if (obj->hurtTime <= 0) {
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        {
+            Motion *m = motion;
+
+            applyDrag(m, 0x199);
+        };
+    } else {
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        {
+            Motion *m = motion;
+
+            applyDrag(m, 0xCC);
+        };
+    }
+    if (D_8009C030->unk40 != 0 && obj->motion.pos.y < 0x400) {
+        stopFall(obj);
+    }
+    {
+        s32 speed = D_8009C030->unk4C;
+
+        obj->motion.pos.z += speed;
+    }
+    if (D_8009C030->unk50 != 0) {
+        if (obj->motion.pos.y < D_8009C030->unk54 + 0x400) {
+            stopFall(obj);
+        }
+        if (obj->motion.pos.y > D_8009C030->unk58 - 0x400) {
+            stopRise(obj);
+        }
+    }
+    obj->view.pos.x = obj->motion.pos.x;
+    obj->view.pos.y = obj->motion.pos.y;
+    obj->view.pos.z = obj->motion.pos.z;
+}
+
+void func_800334D8(Pilot *obj) {
+    Motion *motion;
+    Vec3 dir;
+    Vec3 push;
+    s32 z;
+
+    func_80031ABC(obj);
+    func_80031DB0(obj);
+    if (obj->thrust != 0) {
+        if (D_800A7EE0.unkC != 0) {
+            func_8007897C(&dir, 0x471C6, obj->heading.x, obj->heading.y);
+        } else {
+            func_8007897C(&dir, 0x238E3, obj->heading.x, obj->heading.y);
+        }
+        if (D_8009C030->unk4C != 0) {
+            dir.z = 0;
+        }
+        obj->force.x += dir.x;
+        obj->force.y += dir.y;
+        obj->force.z += dir.z;
+    }
+    if (obj->boostStarted != 0 && obj->muted == 0) {
+        playDashSound();
+    }
+    if (obj->dashStarted != 0) {
+        if (obj->muted == 0) {
+            playDashSound();
+        }
+        func_800342FC(obj);
+    }
+    motion = &obj->motion;
+    obj->motion.accel.x += obj->force.x;
+    obj->motion.accel.y += obj->force.y;
+    obj->motion.accel.z += obj->force.z;
+    func_8003B964(&obj->unkD4);
+    obj->motion.accel.x += obj->unkD4.x;
+    obj->motion.accel.y += obj->unkD4.y;
+    obj->motion.accel.z += obj->unkD4.z;
+    func_8003A504(&push);
+    obj->motion.accel.x += push.x;
+    obj->motion.accel.y += push.y;
+    obj->motion.accel.z += push.z;
+    if (obj->hurtTime <= 0) {
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        {
+            Motion *m = motion;
+
+            applyDrag(m, 0x199);
+        };
+    } else {
+        obj->motion.speed.x += obj->motion.accel.x;
+        obj->motion.speed.y += obj->motion.accel.y;
+        obj->motion.speed.z += obj->motion.accel.z;
+        {
+            Motion *m = motion;
+
+            applyDrag(m, 0xCC);
+        };
+    }
+    if (D_8009C030->unk40 != 0 && obj->motion.pos.y < 0x400) {
+        stopFall(obj);
+    }
+    {
+        s32 speed = D_8009C030->unk4C;
+
+        obj->motion.pos.z += speed;
+    }
+    if (D_8009C030->unk50 != 0) {
+        if (obj->motion.pos.y < D_8009C030->unk54 + 0x400) {
+            stopFall(obj);
+        }
+        if (obj->motion.pos.y > D_8009C030->unk58 - 0x400) {
+            stopRise(obj);
+        }
+    }
+    obj->view.pos.x = obj->motion.pos.x;
+    obj->view.pos.y = obj->motion.pos.y;
+    obj->view.pos.z = obj->motion.pos.z;
+}
 
 void func_80033C60(Obj7F4 *arg0) {
     if (arg0->unk138 == 0) {
@@ -4901,7 +5250,264 @@ void func_80045078(CockpitPart *arg0) {
     func_800412B8(&arg0[39]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80045160);
+#define POSE_STICK ((DVECTOR *) 0x1F800050)
+
+static __inline__ void getHeading(SVec4 *out, s32 length, Obj7F4 *ship) {
+    func_8007A030(out, length, ship->unk8C, ship->unk90);
+}
+
+static __inline__ s32 getForwardSpeed(void) {
+    s32 v;
+    s32 sum;
+
+    gte_ldv0(POSE_DIR);
+    v = D_8009C064->speed.x >> 12;
+    gte_ldcontrol(((D_8009C064->speed.y >> 12) << 0x10) | (v & 0xFFFF), 0);
+    v = D_8009C064->speed.z >> 12;
+    gte_ldcontrol(v, 1);
+    gte_ldcontrol(0, 2);
+    gte_ldcontrol(0, 3);
+    gte_ldcontrol(0, 4);
+    gte_ldcontrol(0, 5);
+    gte_ldcontrol(0, 6);
+    gte_ldcontrol(0, 7);
+    gte_rtv0();
+    sum = readMac1();
+    sum += readMac2();
+    sum += readMac3();
+    return sum;
+}
+
+#define POSE_DIR_Z (((SVec4 *) 0x1F800044)->x)
+
+/* the pose while the ship leans to one side of its target */
+static __inline__ void spreadLegs(PilotBody *body) {
+    body->joints[2].motion.accel.x += 0xFF9C0000;
+    body->joints[2].motion.accel.z += 0x960000;
+    body->joints[3].motion.accel.x += 0xFF9C0000;
+    body->joints[3].motion.accel.z -= 0x960000;
+    body->covers[0].angle.x += 0xFD440000;
+    body->covers[1].angle.x += 0xFD440000;
+}
+
+static __inline__ void breatheOut(PilotBody *body) {
+    body->joints[0].motion.accel.y += 0x3E80000;
+    body->joints[4].motion.accel.x += 0x44C0000;
+    body->joints[4].motion.accel.y += 0x5DC0000;
+    body->joints[4].motion.accel.z += 0x1E00000;
+    body->joints[5].motion.accel.x += 0xF77C0000;
+    body->joints[6].motion.accel.z += 0x35C0000;
+    body->joints[7].motion.accel.x += 0xFF100000;
+    body->joints[8].motion.accel.x += 0xEEF80000;
+    body->joints[9].motion.accel.x += 0xFB3C0000;
+    body->limbs[0].motion.accel.x += 0xE7500000;
+}
+
+static __inline__ void changeSide(PilotBody *body) {
+    if (body->isBraking == 0) {
+        body->side = body->side == 0;
+    }
+}
+
+static __inline__ Vec3 *getTarget(void) {
+    if (D_8009C030->unk3C != NULL) {
+        return *D_8009C030->unk3C;
+    }
+    return NULL;
+}
+
+/* one component of it at a time */
+#define POSE_X (((Vec3 *) 0x1F800034)->x)
+
+#define POSE_Y (((Vec3 *) 0x1F800038)->x)
+
+#define POSE_Z (((Vec3 *) 0x1F80003C)->x)
+
+static __inline__ s32 absOf(s32 v) {
+    if (v < 0) {
+        v = -v;
+    }
+    return v;
+}
+
+/* how far a vector has to be shifted to fit in 16 bits */
+static __inline__ s32 fitShift(s32 x, s32 y, s32 z) {
+    s32 bits = absOf(x);
+
+    bits |= absOf(y);
+    bits |= absOf(z);
+    return getFarShift(countZeros(bits));
+}
+
+#define POSE_SCRATCH ((PoseScratch *) 0x1F800000)
+
+#define POSE_DIR_X (((SVec4 *) 0x1F800040)->x)
+
+#define POSE_DIR_Y (((SVec4 *) 0x1F800042)->x)
+
+#define POSE_OFFSET ((Vec3 *) 0x1F800034)
+
+void func_80045160(PilotBody *body) {
+    Vec3 *target;
+
+    *POSE_STICK = D_8009C064->stick;
+    if (D_8009C064->unk128 == 4) {
+        if (D_8009C064->unk730 != 0) {
+            func_80043A5C(body);
+        } else {
+            func_80042DB0(body);
+        }
+        return;
+    }
+    if (D_8009C064->unk128 == 5) {
+        func_80042A04(body);
+        return;
+    }
+    if (D_8009C064->unk140 != 0 && D_8009C030->unk4C == 0) {
+        func_80042644(body);
+        return;
+    }
+    if (D_8009C064->unk13C != 0) {
+        func_80042A04(body);
+        return;
+    }
+    if (D_8009C064->unk158 != 0 || D_8009C030->unk4C > 0) {
+        if (D_8009C064->unk134 < 0x333 && getTarget() != NULL && D_8009C064->unk154 != 0) {
+            body->isBraking = 0;
+            spreadLegs(body);
+        } else if (D_8009C030->unk4C == 0) {
+            getHeading(POSE_DIR, 0x1000, D_8009C064);
+            if (getForwardSpeed() >= 0x80) {
+                goto forward;
+            }
+            changeSide(body);
+            func_80042284(body);
+            body->isBraking = 1;
+        } else {
+            getHeading(POSE_DIR, 0x1000, D_8009C064);
+            if (POSE_DIR_Z >= 0) {
+            forward:
+                func_800421C0(body);
+                body->isBraking = 0;
+            } else {
+                changeSide(body);
+                func_800423D8(body);
+                body->isBraking = 1;
+            }
+        }
+        if (body->isBraking != 0) {
+            if (POSE_STICK->vx < -0x800) {
+                body->head.motion.accel.y += 0x329161F;
+                body->joints[4].motion.accel.y -= 0x329161F;
+                body->joints[1].motion.accel.y += 0xFF86A315;
+                body->joints[2].motion.accel.y += 0xCA4587;
+            } else if (POSE_STICK->vx > 0x800) {
+                body->head.motion.accel.y += 0xFCD6E9E1;
+                body->joints[4].motion.accel.y += 0x329161F;
+                body->joints[1].motion.accel.y += 0x795CEB;
+                body->joints[3].motion.accel.y += 0xFF35BA79;
+            }
+            if (POSE_STICK->vy < -0x800) {
+                func_80041EDC(body);
+            } else if (POSE_STICK->vy > 0x800) {
+                func_80041D34(body);
+            }
+        } else {
+            if (POSE_STICK->vx < -0x800) {
+                func_80041FA8(body);
+            } else if (POSE_STICK->vx > 0x800) {
+                func_800420B0(body);
+            }
+            if (POSE_STICK->vy < -0x800) {
+                func_80041EDC(body);
+            } else if (POSE_STICK->vy > 0x800) {
+                func_80041D34(body);
+            }
+        }
+    } else {
+        body->isBraking = 0;
+        if (POSE_STICK->vx < -0x800) {
+            func_80041FA8(body);
+            D_8009C064->unk10C += 0x28744E;
+        } else if (POSE_STICK->vx > 0x800) {
+            func_800420B0(body);
+            D_8009C064->unk10C += 0x28744E;
+        }
+        if (POSE_STICK->vy < -0x800) {
+            func_80041EDC(body);
+            body->joints[2].motion.accel.z += 0xFA0000;
+            body->joints[3].motion.accel.z -= 0xFA0000;
+        } else {
+            func_800424D8(body);
+        }
+    }
+    target = getTarget();
+    if (target != NULL) {
+        Obj7F4 *ship = D_8009C064;
+        PoseScratch *s;
+        s32 shift;
+
+        POSE_X = target->x - ship->unk34;
+        POSE_Y = target->y - ship->unk38;
+        POSE_Z = target->z - ship->unk3C;
+        shift = fitShift(POSE_SCRATCH->offset.x, POSE_SCRATCH->offset.y, POSE_SCRATCH->offset.z);
+        POSE_DIR_X = POSE_X >> shift;
+        POSE_DIR_Y = POSE_Y >> shift;
+        POSE_DIR_Z = POSE_Z >> shift;
+        s = POSE_SCRATCH;
+        gte_SetRotMatrix(&D_8009C064->toShip);
+        gte_ldv0(POSE_DIR);
+        gte_rtv0();
+        gte_stlvnl(POSE_OFFSET);
+        func_80078CBC(&s->angle, POSE_OFFSET);
+        body->head.motion.accel.x += getTurn(s->angle.x, body->head.motion.pos.x, 0x333);
+        body->head.motion.accel.y += getTurn(s->angle.y, body->head.motion.pos.y, 0x199);
+    }
+    if (*(s32 *) POSE_STICK == 0 && D_8009C064->unk158 == 0) {
+        body->idleTime++;
+    } else {
+        body->idleTime = 0;
+    }
+    if (body->idleTime >= 0x1F) {
+        Obj7F4 *ship = D_8009C064;
+
+        sway(body, 0x2365C44, 0xFF5E2EC8);
+        if (body->sway < 0) {
+            ship->unk10C += 0x28744E;
+            if (++body->sway == 0) {
+                body->sway = ((s32) ((nextRandom() >> 0x10) * 0x3C) >> 0x10) + 0x3C;
+            }
+        } else {
+            ship->unk10C += 0xFFD78BB2;
+            if (--body->sway == 0) {
+                body->sway = -(((s32) ((nextRandom() >> 0x10) * 0x3C) >> 0x10) + 0x3C);
+            }
+        }
+    }
+    if (D_8009C030->unk4C > 0 && body->isBraking != 0) {
+        breatheOut(body);
+    } else if (body->breath < 0) {
+        if (D_8009C064->unk158 != 0 || D_8009C030->unk4C > 0) {
+            func_80042940(body);
+        } else {
+            body->joints[0].motion.accel.y += 0xF6A00000;
+            body->joints[1].motion.accel.y += 0xFC180000;
+            body->joints[4].motion.accel.x += 0xF45C0000;
+            body->joints[5].motion.accel.x += 0xF5C40000;
+            body->joints[8].motion.accel.z += 0xF7900000;
+            body->limbs[0].motion.accel.x += 0xE7500000;
+        }
+        if (++body->breath >= 0) {
+            body->breath = ((s32) ((nextRandom() >> 0x10) * 0x5A) >> 0x10) + 0x3C;
+        }
+    } else {
+        breatheOut(body);
+        if (--body->breath < 0) {
+            body->breath = ((s32) ((nextRandom() >> 0x10) * 0x5A) >> 0x10) - 0x96;
+        }
+    }
+    func_80042BFC(body);
+}
 
 void func_80045D30(void) {
     D_8009C064->unk104 += 0xF81948B1;
@@ -5485,7 +6091,114 @@ void func_80049D14(FlatSprite *sprite, Vec3 *pos) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004A26C);
+void func_8004A26C(TurnedSprite *sprite, Vec3 *pos, u32 angle) {
+    TurnedScratch *s = (TurnedScratch *) 0x1F800000;
+    Matrix *m = D_8009C010;
+    POLY_FT4 *prim;
+    s32 a, b;
+    s32 zeros;
+    s32 shift;
+    u32 uv0, uv1, uv2, uv3;
+    u32 w0, w1, w2, w3;
+    s16 sine;
+    s16 cosine;
+    s32 z;
+    u8 *ot;
+
+    SPRITE_REL_X = pos->x - m->t[0];
+    SPRITE_REL_Y = pos->y - m->t[1];
+    SPRITE_REL_Z = pos->z - m->t[2];
+    a = SPRITE_REL_X;
+    if (a < 0) {
+        a = -a;
+    }
+    b = SPRITE_REL_Y;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    b = SPRITE_REL_Z;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    gte_ldlzc(a);
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    shift = getFarShift(zeros);
+    rotateSpritePos(shift);
+    sine = lookUpSine(angle >> 19);
+    cosine = lookUpSine((angle >> 19) + 0x800);
+    s->matrix.rot.m[0][0] = cosine;
+    s->matrix.rot.m[0][1] = -sine;
+    s->matrix.rot.m[0][2] = 0;
+    s->matrix.rot.m[1][0] = sine;
+    s->matrix.rot.m[1][1] = cosine;
+    s->matrix.rot.m[1][2] = 0;
+    s->matrix.rot.words[3] = 0;
+    s->matrix.rot.words[4] = 0x1000;
+    gte_stlvnl(&s->matrix.pos);
+    s->matrix.pos.x <<= shift;
+    s->matrix.pos.y <<= shift;
+    s->matrix.pos.z <<= shift;
+    s->depth = s->matrix.pos.z;
+    if (s->depth < D_8009C084 >> 1) {
+        return;
+    }
+    loadShifted((Matrix *) &s->matrix);
+    prim = (POLY_FT4 *) D_8009C08C;
+    gte_ldvxy0(&sprite->topLeft);
+    gte_ldVZ0(0);
+    gte_ldvxy1(&sprite->bottomRight);
+    gte_ldvz1(0);
+    gte_ldvxy2(&sprite->topRight);
+    gte_ldvz2(0);
+    gte_rtpt();
+    uv0 = sprite->uv0;
+    uv1 = sprite->uv1;
+    uv2 = sprite->uv2;
+    uv3 = sprite->uv3;
+    *(u32 *) &prim->u0 = uv0;
+    *(u32 *) &prim->u1 = uv1;
+    *(u32 *) &prim->u2 = uv2;
+    *(u32 *) &prim->u3 = uv3;
+    gte_stsxy0(&s->corners[0]);
+    gte_stsxy1(&s->corners[3]);
+    gte_stsxy(&s->corners[1]);
+    gte_ldvxy0(&sprite->bottomLeft);
+    gte_ldVZ0(0);
+    gte_nop();
+    gte_nop();
+    gte_rtps_b();
+    *(u32 *) &prim->r0 = sprite->color;
+    gte_stsxy(&s->corners[2]);
+    rejectOffScreen(s->corners, 0x140, 0xE0, return);
+    w0 = *(s32 *) &s->corners[0];
+    w1 = *(s32 *) &s->corners[1];
+    w2 = *(s32 *) &s->corners[2];
+    w3 = *(s32 *) &s->corners[3];
+    *(s32 *) &prim->x0 = w0;
+    *(s32 *) &prim->x1 = w1;
+    *(s32 *) &prim->x2 = w2;
+    *(s32 *) &prim->x3 = w3;
+    s->depth -= sprite->bottomRight.vx;
+    if (s->depth < 0) {
+        s->depth = 0;
+    }
+    z = s->depth >> 5;
+    if (s->depth >= 0x4000) {
+        z = ((s->depth - 0x4000) >> 8) + 0x200;
+    }
+    z++;
+    if (z >= 0x400) {
+        z = 0x3FF;
+    }
+    ot = D_8009C058;
+    ot += z * 4 + 0x90;
+    addPrimFast(ot, prim, 9);
+    D_8009C08C = (u8 *) (prim + 1);
+}
 
 void func_8004A828(FlatSprite *sprite, Vec3 *pos) {
     SpriteScratch *s = (SpriteScratch *) 0x1F800000;

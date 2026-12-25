@@ -1425,7 +1425,6 @@ void func_80065C68(Obj_80065C68 *arg0);
 void func_80065CE0(void);
 void func_800664D8(void);
 void func_80066510(void);
-void func_8004A26C(void *arg0, void *arg1, s32 arg2);
 void func_80065240(Obj_80065208 *arg0);
 void func_80065CA0(Obj_80065CA0 *arg0);
 void func_800735A0(Obj_800735A0 *arg0);
@@ -2613,5 +2612,39 @@ typedef struct {
 } PilotBody;
 extern SVec4 D_8009BC40;
 void func_80043DA8(PilotBody *body);
+void func_8003A504(Vec3 *out);
+void func_80032414(Pilot *obj);
+/* scratchpad: working values of the pose */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x28];
+    /* 0x28 */ Vec3 angle;
+    /* 0x34 */ Vec3 offset;
+    /* 0x40 */ SVec4 dir;
+    /* 0x48 */ u8 pad48[0x8];
+    /* 0x50 */ DVECTOR stick;
+} PoseScratch;
+void func_80045160(PilotBody *body);
+void func_8002938C(Obj_800A79A8 *arg0);
+void func_80032D50(Pilot *obj);
+void func_800334D8(Pilot *obj);
+/* a picture that faces the camera, but can be turned around its middle */
+typedef struct {
+    /* 0x00 */ u32 color;
+    /* 0x04 */ u32 uv0; /* with the palette */
+    /* 0x08 */ u32 uv1; /* with the texture page */
+    /* 0x0C */ u32 uv2;
+    /* 0x10 */ u32 uv3;
+    /* 0x14 */ DVECTOR topLeft;
+    /* 0x18 */ DVECTOR bottomRight;
+    /* 0x1C */ DVECTOR topRight;
+    /* 0x20 */ DVECTOR bottomLeft;
+} TurnedSprite;
+/* the scratchpad while a turned sprite is drawn */
+typedef struct {
+    /* 0x00 */ ShortMatrix matrix;
+    /* 0x20 */ DVECTOR corners[4];
+    /* 0x30 */ s32 depth;
+} TurnedScratch;
+void func_8004A26C(TurnedSprite *sprite, Vec3 *pos, u32 angle);
 
 #endif /* MAIN_H */

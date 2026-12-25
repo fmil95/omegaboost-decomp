@@ -726,7 +726,9 @@ typedef struct {
     /* 0x8C */ s32 unk8C; /* heading, as angles around x and y */
     /* 0x90 */ s32 unk90;
     /* 0x94 */ s32 unk94;
-    /* 0x98 */ u8 pad98[0x48];
+    /* 0x98 */ Matrix toShip; /* from the world to the ship */
+    /* 0xB8 */ DVECTOR stick; /* where it is steered to */
+    /* 0xBC */ u8 padBC[0x24];
     /* 0xE0 */ s32 unkE0;
     /* 0xE4 */ s32 unkE4;
     /* 0xE8 */ s32 unkE8;
@@ -750,7 +752,7 @@ typedef struct {
     /* 0x148 */ s32 unk148;
     /* 0x14C */ s32 unk14C;
     /* 0x150 */ s32 unk150;
-    /* 0x154 */ u8 pad154[0x4];
+    /* 0x154 */ s32 unk154;
     /* 0x158 */ s32 unk158;
     /* 0x15C */ u8 pad15C[0xC];
     /* 0x168 */ s32 unk168;
