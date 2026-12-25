@@ -2293,7 +2293,6 @@ extern s32 D_8009BD40[2];
 void func_80056138(s32 arg0);
 void func_80056088(void);
 s32 func_80025900(void);
-void func_800462C8(EndCamera *camera);
 typedef struct {
     /* 0x0 */ s32 state;
     /* 0x4 */ s32 timer;
@@ -3288,5 +3287,39 @@ typedef struct {
 extern char D_80011E64[];
 extern u8 D_80014DD4[];
 void func_80024CFC(ResultScreen *arg0);
+typedef struct {
+    /* 0x0 */ s32 time;
+    /* 0x4 */ s32 minutes;
+    /* 0x8 */ s32 seconds;
+    /* 0xC */ s32 hundredths;
+} PlayTime; /* size 0x10 */
+typedef struct {
+    /* 0x00 */ PlayTime play;
+    /* 0x10 */ s32 hitRate;
+    /* 0x14 */ s32 percent;
+    /* 0x18 */ s32 rank;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 bonus;
+    /* 0x38 */ s32 timeRate;
+    /* 0x3C */ s32 hitScore;
+    /* 0x40 */ s32 accuracy;
+} StageScore; /* size 0x44 */
+typedef struct {
+    /* 0x0 */ s32 best;
+    /* 0x4 */ s32 worst;
+} RateRange;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x44];
+    /* 0x44 */ s32 time;
+} StageClock;
+extern const RateRange D_80013770[];
+extern const RateRange D_800136C8[];
+extern const s32 D_80013818[][2];
+void func_800462C8(StageClock *arg0);
 
 #endif /* MAIN_H */

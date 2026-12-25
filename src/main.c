@@ -8517,7 +8517,77 @@ void func_800460DC(EndCamera *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800462C8);
+#define HIT_RANGE D_80013770[getStageKind(D_800A7C30.unk0)]
+
+#define TIME_RANGE D_800136C8[getStageKind(D_800A7C30.unk0)]
+
+static __inline__ s32 fraction(s32 whole, s32 part) {
+    return (part << 12) / whole;
+}
+
+static __inline__ s32 getBonus(s32 level, s32 rank) {
+    return D_80013818[rank][level];
+}
+
+static __inline__ void setResult(s32 score, s32 kind, s32 time, s32 timeRate, s32 shots, s32 hits, s32 percent, s32 hitScore, s32 accuracy, s32 rank) {
+    D_800A7AA8.stages[kind].unk0 = time;
+    D_800A7AA8.stages[kind].unk4 = timeRate;
+    D_800A7AA8.stages[kind].unk8 = shots;
+    D_800A7AA8.stages[kind].unkC = hits;
+    D_800A7AA8.stages[kind].unk10 = percent;
+    D_800A7AA8.stages[kind].unk14 = hitScore;
+    D_800A7AA8.stages[kind].accuracy = accuracy;
+    D_800A7AA8.stages[kind].unk1C = rank;
+    D_800A7AA8.stages[kind].unk20 = score;
+}
+
+/* the score of the stage that has just ended */
+void func_800462C8(StageClock *arg0) {
+    StageScore *score = func_8007A198(arg0, sizeof(StageScore), func_80046754, func_80046EB8, 0);
+
+    score->play.time = arg0->time;
+    setTime(score->play);
+    score->hitRate = func_80057258();
+    score->percent = score->hitRate / 100;
+    if (score->percent <= HIT_RANGE.worst) {
+        score->hitScore = 0;
+    } else if (score->percent >= HIT_RANGE.best) {
+        score->hitScore = 0x1000;
+    } else {
+        score->hitScore = fraction(HIT_RANGE.best - HIT_RANGE.worst, score->percent - HIT_RANGE.worst);
+    }
+    if (score->play.time >= TIME_RANGE.worst) {
+        score->timeRate = 0;
+    } else if (score->play.time <= TIME_RANGE.best) {
+        score->timeRate = 0x1000;
+    } else {
+        score->timeRate = fraction(TIME_RANGE.best - TIME_RANGE.worst, score->play.time - TIME_RANGE.worst);
+    }
+    score->accuracy = 0x1000;
+    score->accuracy = score->accuracy * score->hitScore >> 12;
+    score->accuracy = score->accuracy * score->timeRate >> 12;
+    if (score->accuracy >= 0xE67) {
+        score->rank = 0;
+    } else if (score->accuracy >= 0xB34) {
+        score->rank = 1;
+    } else if (score->accuracy >= 0x667) {
+        score->rank = 2;
+    } else if (score->accuracy >= 0x334) {
+        score->rank = 3;
+    } else {
+        score->rank = 4;
+    }
+    score->unk1C = 0;
+    score->unk20 = 0;
+    score->unk24 = 0;
+    score->unk28 = 0;
+    score->unk2C = 0;
+    score->unk30 = 0;
+    score->bonus = getBonus(D_800A7C30.unk4, score->rank);
+    if (D_800A7940.unk10 == 0) {
+        setResult(D_8009C048.unk0, getStageKind(D_800A7C30.unk0), score->play.time, score->timeRate, D_800A7940.unkA, D_800A7940.unkC, score->percent, score->hitScore, score->accuracy, score->rank);
+    }
+}
 
 static __inline__ s32 packPos(s32 x, u16 y) {
     return (y << 16) | (x & 0xFFFF);
