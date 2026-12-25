@@ -18,7 +18,65 @@ void func_80024758(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80024788);
+void func_80024788(DebugCamera *camera) {
+    Vec3 pull;
+
+    if (isPadHeld(0x1000)) {
+        camera->unk24.x += 0x3CAE75;
+    }
+    if (isPadHeld(0x4000)) {
+        camera->unk24.x -= 0x3CAE75;
+    }
+    if (isPadHeld(0x8000)) {
+        camera->unk24.y += 0x3CAE75;
+    }
+    if (isPadHeld(0x2000)) {
+        camera->unk24.y -= 0x3CAE75;
+    }
+    pull.x = -camera->angle.x;
+    pull.y = -camera->angle.y;
+    pull.z = -camera->angle.z;
+    pull.x = scaleFixed(pull.x, 0x28);
+    pull.y = scaleFixed(pull.y, 0x28);
+    pull.z = scaleFixed(pull.z, 0x28);
+    camera->unk24.x += pull.x;
+    camera->unk24.y += pull.y;
+    camera->unk24.z += pull.z;
+    camera->unkC.x += camera->unk0.x;
+    camera->unkC.y += camera->unk0.y;
+    camera->unkC.z += camera->unk0.z;
+    camera->unk18.x += camera->unkC.x >> 12;
+    camera->unk18.y += camera->unkC.y >> 12;
+    camera->unk18.z += camera->unkC.z >> 12;
+    camera->unk0.x = 0;
+    camera->unk0.y = 0;
+    camera->unk0.z = 0;
+    camera->unk30.x += camera->unk24.x;
+    camera->unk30.y += camera->unk24.y;
+    camera->unk30.z += camera->unk24.z;
+    pull.x = scaleFixed(camera->unk30.x, 0x199);
+    pull.y = scaleFixed(camera->unk30.y, 0x199);
+    pull.z = scaleFixed(camera->unk30.z, 0x199);
+    camera->unk30.x -= pull.x;
+    camera->unk30.y -= pull.y;
+    camera->unk30.z -= pull.z;
+    camera->angle.x += camera->unk30.x;
+    camera->angle.y += camera->unk30.y;
+    camera->angle.z += camera->unk30.z;
+    camera->unk24.x = 0;
+    camera->unk24.y = 0;
+    camera->unk24.z = 0;
+    camera->unk48.x += 0x4444444;
+    D_800A7D18.unk0 = camera->unk18.x;
+    D_800A7D18.unk4 = camera->unk18.y;
+    D_800A7D18.unk8 = camera->unk18.z;
+    D_800A7D18.unkC = camera->angle.x;
+    D_800A7D18.unk10 = camera->angle.y;
+    D_800A7D18.unk14 = camera->angle.z;
+    if (func_80076728() != 0) {
+        TASK(camera)->update = 0;
+    }
+}
 
 static __inline__ void clear24C28(Obj_80024C28 *obj) {
     obj->unk0[0] = 0;
@@ -869,8 +927,6 @@ void func_8002AD70(s32 arg0) {
     }
 }
 
-RODATA("asm/data", rodata_2C88);
-
 INCLUDE_ASM("asm/nonmatchings/main", func_8002AFB8);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002B678);
@@ -887,7 +943,85 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8002E6BC);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002EFA0);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002F42C);
+static __inline__ void setMode(s32 mode) {
+    s32 last = D_8009C5B0.unk0;
+
+    D_8009C5B0.unk0 = mode;
+    D_8009C5B0.unk8 = -1;
+    D_8009C5B0.unkC = 0;
+    D_8009C5B0.unk4 = last;
+}
+
+void func_8002F42C(void) {
+    PadState *pad;
+
+    func_8002EFA0();
+    func_8002A944();
+    func_80067244(D_8001226C, 0x11, &D_801164F8);
+    while (1) {
+        switch (D_8009C5B0.unk0) {
+        case 0:
+            setMode(1);
+            break;
+        case 1:
+            func_8002AA88(0x28, NULL);
+            func_8002AFB8();
+            break;
+        case 2:
+            pad = D_8009C590;
+            if (!((pad->buttons[0] << 8 | pad->buttons[1]) & 0x800)) {
+                func_8002AA88(0x1C, NULL);
+            }
+            setMenuState(-1);
+            break;
+        case 3:
+            func_8002AA88(0x27, func_80034BA4);
+            func_8002AFB8();
+            break;
+        case 4:
+            func_8002F604();
+            break;
+        case 5:
+            func_8002F748();
+            break;
+        case 6:
+            func_8002CA8C(0);
+            if (D_8009C5B0.unk4 != 7) {
+                setMenuState(-1);
+            } else {
+                setMenuState(1);
+            }
+            break;
+        case 7:
+            func_8002DC48();
+            break;
+        case 8:
+            func_8002F814();
+            break;
+        case 9:
+            func_8002FC30();
+            break;
+        case 10:
+            func_8002FD8C();
+            break;
+        case 11:
+            func_8002FE54();
+            break;
+        case 12:
+            func_8002AA88(0x26, func_80027E68);
+            func_8002AFB8();
+            setMenuState(1);
+            break;
+        case 13:
+            func_8002FF94();
+            break;
+        case 14:
+            break;
+        }
+    }
+}
+
+RODATA("asm/data", rodata_2CC4);
 
 static __inline__ void loadStage(s32 state, s32 stage, void (*func)()) {
     D_800A7940.unk10 = state;
@@ -2240,7 +2374,85 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8003D53C);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8004014C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80040474);
+static __inline__ s32 takePause(ReplayFlags *flags) {
+    if (flags->unk4 != 0) {
+        s32 last = flags->unk0;
+
+        flags->unk0 = 1;
+        flags->unk4 = 0;
+        return last;
+    }
+    return flags->unk0;
+}
+
+void func_80040474(void *arg0) {
+    Obj_8003D53C *obj = arg0;
+
+    if (D_800A7D90.unk0 != 0) {
+        func_8003D3B8();
+        func_8003D22C(0, 0);
+        if (D_800A7940.unk10 != 4) {
+            if (obj->unk64 == 1) {
+                func_8003D2EC(0x808080);
+                func_8003D194(0x100, 0xD0);
+                switch (obj->unk6C) {
+                case 0:
+                    func_8003CAE0(D_8009BC10);
+                    break;
+                case 1:
+                    func_8003CAE0(D_8009BC14);
+                    break;
+                case 2:
+                    func_8003CAE0(D_8009BC18);
+                    break;
+                case 3:
+                    func_8003CAE0(D_8009BC1C);
+                    break;
+                case 4:
+                    func_8003CAE0(D_8009BC20);
+                    break;
+                case 6:
+                    func_8003CAE0(D_8009BC24);
+                    break;
+                case 7:
+                    func_8003CAE0(D_8009BC28);
+                    break;
+                case 5:
+                    func_8003CAE0(D_8009BC2C);
+                    break;
+                case 9:
+                    func_8003CAE0(D_80097A38[D_800A7DB4]);
+                    break;
+                case 10:
+                    func_8003CAE0(D_8009BC30);
+                    break;
+                case 11:
+                    func_8003CAE0(D_8009BC34);
+                    break;
+                }
+            }
+            if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0xF0) {
+                if (!((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 4)) {
+                    if (!takePause(&D_800A7A10)) {
+                        func_8003D2EC(0xE0E0E0);
+                        func_8003D194(0x100, 0xD0);
+                        func_8003CAE0(D_80097A54[D_800A7DB4]);
+                    }
+                }
+            }
+            func_8003D2EC(0x808080);
+            func_8003D194(0x100, 0xC8);
+            func_8003CAE0(D_80097274[D_800A7DB4]);
+        } else {
+            func_8003D2EC(0x808080);
+            func_8003D194(0xB8, 0xD0);
+            func_8003CAE0(D_800970EC[D_800A7D90.stage]);
+        }
+        func_8003D410();
+    }
+}
+
+RODATA("asm/data", rodata_3D00);
 
 static __inline__ s32 nextSong(s32 song) {
     u32 i;
@@ -5896,9 +6108,73 @@ void func_800769B0(void) {
     D_8010F1B8.unk40 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800769C0);
+static __inline__ void setVolume(s32 level) {
+    CdlATV volume;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80076ABC);
+    volume.val0 = level;
+    volume.val1 = 0;
+    volume.val2 = level;
+    volume.val3 = 0;
+    DsMix(&volume);
+}
+
+static __inline__ void playFile(CdMusic *music, char *name, s32 channel, s32 length, s32 arg3) {
+    CdMusic *cd = music;
+    s32 pos;
+
+    if (name != NULL && cd->unk40 == 0) {
+        if (DsSearchFile(&cd->file, name) == 0) {
+            DsCommand(9, 0, 0, -1);
+        } else {
+            setVolume(D_800A7E70.unk0);
+            cd->unk0 = 1;
+            cd->unk1C[0] = 1;
+            cd->unk1C[1] = channel;
+            cd->unk24 = arg3;
+            cd->unk28 = 0;
+            cd->unk2C = 0;
+            cd->unk30 = 0;
+            pos = DsPosToInt(&cd->file.pos);
+            cd->unk34 = pos;
+            cd->unk38 = pos + length;
+            cd->unk3C = pos;
+            func_80076D28();
+        }
+    }
+}
+
+void func_800769C0(char *name, s32 channel, s32 length, s32 arg3) {
+    playFile(&D_8010F1B8, name, channel, length, arg3);
+}
+
+static __inline__ void seekFile(CdMusic *music, char *name, s32 channel, s32 length, s32 arg3) {
+    CdMusic *cd = music;
+    s32 pos;
+
+    if (name != NULL && cd->unk40 == 0) {
+        cd->unk0 = 0;
+        if (DsSearchFile(&cd->file, name) == 0) {
+            DsCommand(9, 0, 0, -1);
+        } else {
+            cd->unk1C[0] = 1;
+            cd->unk1C[1] = channel;
+            cd->unk24 = arg3;
+            cd->unk28 = 0;
+            cd->unk2C = 0;
+            cd->unk30 = 0;
+            pos = DsPosToInt(&cd->file.pos);
+            cd->unk34 = pos;
+            cd->unk38 = pos + length;
+            cd->unk3C = pos;
+            DsCommand(0xD, cd->unk1C, 0, -1);
+            DsPacket(cd->mode, &cd->file.pos, 0x15, 0, -1);
+        }
+    }
+}
+
+void func_80076ABC(char *name, s32 channel, s32 length, s32 arg3) {
+    seekFile(&D_8010F1B8, name, channel, length, arg3);
+}
 
 void func_80076BBC(void) {
     DslATV vol;

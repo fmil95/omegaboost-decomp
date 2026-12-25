@@ -1,6 +1,10 @@
 #include "common.h"
 #include "sound.h"
 
+volatile u32 *D_8009BFFC;
+volatile u32 *D_8009BFF4;
+volatile u32 *D_8009BFF0;
+volatile u32 *D_8009BFEC;
 volatile u32 *D_8009BFF8;
 SpuRegs *D_8009C000;
 u8 D_8009C004;
@@ -883,7 +887,28 @@ s16 func_80089A94(s16 max, s16 value) {
     return value;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_80089AF4);
+s16 func_80089AF4(s32 pitch, s32 bend) {
+    u16 level = pitch;
+    u16 down;
+    s32 product;
+    s32 value;
+    s16 result;
+
+    if (pitch & 0x8000) {
+        s32 scale = (pitch & 0x7F) << 7;
+
+        product = (bend & 0x7FFF) * scale;
+    } else {
+        product = (u16) level * (bend & 0x7FFF);
+    }
+    value = product >> 12;
+    down = bend & 0x8000;
+    result = value;
+    if (down) {
+        result = 0x7FFF - value;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_80089B44);
 
