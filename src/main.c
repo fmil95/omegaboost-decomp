@@ -1,6 +1,7 @@
 #include "common.h"
 #include "main.h"
 
+s32 D_8009BD0C;
 s32 D_8009BDF0;
 s32 D_8009BDEC;
 s32 D_8009BD8C;
@@ -10258,7 +10259,288 @@ void func_8005318C(Obj_8005318C *arg0) {
     func_80058558(arg0->unk0, arg0->unk4, &dir, 0x4000100);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800531D4);
+#define gte_ldVZ1(r0) __asm__ volatile("mtc2 %0, $3" : : "r"(r0))
+
+#define gte_ldVZ2(r0) __asm__ volatile("mtc2 %0, $5" : : "r"(r0))
+
+#define gte_llv0() GTE_CMD(0x4A4A6012) /* light matrix * V0 */
+
+/* skipOutside4 with the longest length in a variable */
+#define skipOutsideFar4(first, second, third, fourth, limit, maxSize) \
+    { \
+        s32 min; \
+        s32 max; \
+        s32 less; \
+        s32 greater; \
+        s32 longest; \
+        s32 length; \
+    \
+        min = first; \
+        max = min; \
+        less = second < min; \
+        greater = max < second; \
+        if (less) { \
+            min = second; \
+        } \
+        less = third < min; \
+        if (greater) { \
+            max = second; \
+        } \
+        greater = max < third; \
+        if (less) { \
+            min = third; \
+        } \
+        less = fourth < min; \
+        if (greater) { \
+            max = third; \
+        } \
+        greater = max < fourth; \
+        if (less) { \
+            min = fourth; \
+        } \
+        longest = maxSize; \
+        if (greater) { \
+            max = fourth; \
+        } \
+        length = max - min; \
+        if (max <= 0 || min >= (limit) || length > longest) { \
+            continue; \
+        } \
+    }
+
+#define SHOCK_MATRIX ((Matrix *) 0x1F800024)
+
+#define SHOCK_WORD(n) (((Vec3 *) (0x1F800024 + (n) * 4))->x)
+
+#define SHOCK_CORNER(n) ((DVECTOR *) (0x1F800044 + (n) * 4))
+
+#define SHOCK_CORNER_X(n) (SHOCK_CORNER(n)->vx)
+
+#define SHOCK_CORNER_Y(n) (((SVec4 *) (0x1F800046 + (n) * 4))->x)
+
+/* x and y of the points of the wave */
+#define SHOCK_PART(n) (((SVec4 *) (0x1F800054 + (n) * 2))->x)
+
+#define SHOCK_OUTER ((DVECTOR *) 0x1F800054)
+
+#define SHOCK_INNER ((DVECTOR *) 0x1F800058)
+
+#define SHOCK_FIRST_OUTER ((DVECTOR *) 0x1F80005C)
+
+#define SHOCK_FIRST_INNER ((DVECTOR *) 0x1F800060)
+
+static __inline__ s32 readScreenZ(void) {
+    s32 z;
+
+    gte_read(z, 19);
+    return z;
+}
+
+static __inline__ void copyShock(Matrix *m, s32 x, s32 y, s32 z, s32 shift) {
+    s32 word0, word1, word2, word3, word4;
+    s32 tx, ty, tz;
+
+    gte_ldVXY0((y << 0x10) | (x & 0xFFFF));
+    gte_ldVZ0(z);
+    gte_SetRotMatrix(m);
+    gte_rtv0();
+    word0 = m->m[0];
+    word1 = m->m[1];
+    word2 = m->m[2];
+    word3 = m->m[3];
+    SHOCK_WORD(1) = word1;
+    SHOCK_WORD(2) = word2;
+    SHOCK_WORD(3) = word3;
+    word4 = m->m[4];
+    SHOCK_WORD(0) = word0;
+    SHOCK_WORD(4) = word4;
+    tx = readMac1() << shift;
+    ty = readMac2() << shift;
+    tz = readMac3() << shift;
+    SHOCK_WORD(5) = tx;
+    SHOCK_WORD(6) = ty;
+    SHOCK_WORD(7) = tz;
+}
+
+/* the matrix of the wave, its position seen from the camera */
+static __inline__ void placeShock(Vec3 *pos) {
+    Matrix *m = D_8009C010;
+    s32 x = pos->x - m->t[0];
+    s32 y = pos->y - m->t[1];
+    s32 z = pos->z - m->t[2];
+    s32 a, b;
+    s32 shift;
+
+    a = x;
+    if (a < 0) {
+        a = -a;
+    }
+    b = y;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    b = z;
+    if (b < 0) {
+        b = -b;
+    }
+    a |= b;
+    shift = getFarShift(countZeros(a));
+    x >>= shift;
+    y >>= shift;
+    z >>= shift;
+    copyShock(D_8009C010, x, y, z, shift);
+}
+
+/* a point of the wave at a distance from its centre */
+#define getShockPoint(n, radius) \
+    { \
+        s32 part; \
+    \
+        gte_lddp(radius); \
+        gte_ldir1(sine); \
+        gte_ldir2(cosine); \
+        gte_gpf12(); \
+        gte_read(part, 9); \
+        SHOCK_PART(n) = part; \
+        gte_read(part, 10); \
+        SHOCK_PART((n) + 1) = part; \
+    }
+
+/* the first points of the wave */
+#define startShock(outer, inner) \
+    { \
+        s32 part; \
+    \
+        startMul(inner, cosine); \
+        gte_ldVXY0((outer << 16) | (outer & 0xFFFF)); \
+        gte_ldVZ0(inner); \
+        gte_ldcontrol(sine, 8); \
+        gte_ldcontrol(0, 9); \
+        gte_ldcontrol(cosine, 10); \
+        gte_ldcontrol(0, 11); \
+        gte_ldcontrol(sine, 12); \
+        gte_llv0(); \
+        readMul(a); \
+        a = (u32) a >> 12; \
+        SHOCK_PART(3) = a; \
+        SHOCK_PART(7) = a; \
+        gte_read(part, 9); \
+        SHOCK_PART(4) = part; \
+        gte_read(part, 9); \
+        SHOCK_PART(0) = part; \
+        gte_read(part, 10); \
+        SHOCK_PART(5) = part; \
+        gte_read(part, 10); \
+        SHOCK_PART(1) = part; \
+        gte_read(part, 11); \
+        SHOCK_PART(6) = part; \
+        gte_read(part, 11); \
+        SHOCK_PART(2) = part; \
+    }
+
+static __inline__ void getRingAngle(s32 *sine, s32 *cosine, u32 angle) {
+    u32 i = angle >> 19;
+
+    *sine = D_80018338[i];
+    *cosine = D_80018338[i + 0x800];
+}
+
+/* draws a wave that spreads out on a plane */
+void func_800531D4(Obj_800539C8 *arg0) {
+    s32 sine;
+    s32 cosine;
+    ModeQuad *prim;
+    DVECTOR *xy0, *xy1, *xy2, *xy3;
+    s32 shift;
+    u32 angle;
+    s32 i;
+    s32 a, b, c, d;
+
+    placeShock(&arg0->pos);
+    if (SHOCK_WORD(7) < D_8009C084 - arg0->unk2C) {
+        return;
+    }
+    func_80077CE0(SHOCK_MATRIX, &arg0->matrix);
+    angle = 0;
+    getRingAngle(&sine, &cosine, angle);
+    {
+        s32 outer = arg0->unk2C;
+        s32 inner = outer - arg0->unk34;
+
+        startShock(outer, inner);
+    }
+    shift = loadShiftedMatrix(SHOCK_MATRIX);
+    prim = (ModeQuad *) D_8009C08C;
+    for (i = 31; i >= 0; i--) {
+        angle += 0x7D27D27;
+        gte_ldvxy0(SHOCK_OUTER);
+        gte_ldVZ0(0);
+        gte_ldvxy1(SHOCK_INNER);
+        gte_ldVZ1(0);
+        getRingAngle(&sine, &cosine, angle);
+        xy0 = SHOCK_CORNER(0);
+        xy1 = SHOCK_CORNER(1);
+        xy2 = SHOCK_CORNER(2);
+        xy3 = SHOCK_CORNER(3);
+        if (i == 0) {
+            gte_ldvxy2(SHOCK_FIRST_OUTER);
+            gte_ldVZ2(0);
+        } else {
+            getShockPoint(0, arg0->unk2C);
+            gte_ldvxy2(SHOCK_OUTER);
+            gte_ldVZ2(0);
+        }
+        if (arg0->unk3C > 0) {
+            a = arg0->unk38;
+        } else {
+            gte_ldrgb(&arg0->unk38);
+            gte_lddp(-arg0->unk3C << 8);
+            gte_dpcs();
+            gte_read(a, 22);
+        }
+        gte_rtpt_b();
+        prim->color0 = a;
+        prim->color2 = a;
+        gte_stsxy3c(SHOCK_CORNER(0));
+        if (i == 0) {
+            gte_ldvxy0(SHOCK_FIRST_INNER);
+            gte_ldVZ0(0);
+        } else {
+            getShockPoint(2, arg0->unk2C - arg0->unk34);
+            gte_ldvxy0(SHOCK_INNER);
+            gte_ldVZ0(0);
+        }
+        b = D_8009BD0C;
+        gte_nop();
+        gte_rtps();
+        prim->color1 = b;
+        prim->color3 = b;
+        gte_stsxy(SHOCK_CORNER(3));
+        skipOutsideFar4(xy0->vx, xy1->vx, xy2->vx, xy3->vx, 0x140, 0x400);
+        skipOutsideFar4(SHOCK_CORNER_Y(0), SHOCK_CORNER_Y(1), SHOCK_CORNER_Y(2), SHOCK_CORNER_Y(3), 0xE0, 0x200);
+        {
+            u8 *ot;
+            s32 z;
+
+            prim->mode = 0xE1000220;
+            a = WORD(*xy0);
+            b = WORD(*xy1);
+            c = WORD(*xy2);
+            d = WORD(*xy3);
+            prim->xy0 = a;
+            prim->xy1 = b;
+            prim->xy2 = c;
+            prim->xy3 = d;
+            z = readScreenZ() << shift;
+            toLineDepth(z);
+            ot = D_8009C058 + (z * 4 + 0x90);
+            addPrimFast(ot, prim, 9);
+            prim++;
+        }
+    }
+    D_8009C08C = (u8 *) prim;
+}
 
 void func_800539C8(void *arg0, Vec3 *pos, Obj_80073478_2 *arg2, Vec3 *angle) {
     Obj_800539C8 *obj = func_8007A104(arg0, 0x40, func_80053A88, func_800531D4, 0);
@@ -15957,10 +16239,6 @@ void func_80072A3C(s32 *arg0) {
     *arg0 = nextRandom() >> 16 << 16;
 }
 
-#define gte_mflo(r0) __asm__ volatile("mflo %0" : "=r"(r0))
-
-#define gte_mult(a, b) __asm__ volatile("mult %0, %1" : : "r"(a), "r"(b)) /* runs beside the GTE */
-
 #define RING_MATRIX ((Matrix *) 0x1F800320)
 
 /* position of the ring, seen from the camera */
@@ -15969,10 +16247,6 @@ void func_80072A3C(s32 *arg0) {
 #define RING_REL_Y (((Vec3 *) 0x1F800364)->x)
 
 #define RING_REL_Z (((Vec3 *) 0x1F800368)->x)
-
-#define gte_ldVZ1(r0) __asm__ volatile("mtc2 %0, $3" : : "r"(r0))
-
-#define gte_ldVZ2(r0) __asm__ volatile("mtc2 %0, $5" : : "r"(r0))
 
 static __inline__ void placeRing(Matrix *m, s32 shift) {
     ((SVECTOR *) 0x1F80036C)->vx = RING_REL_X >> shift;
@@ -16034,7 +16308,7 @@ static __inline__ void faceCamera(Vec3 *pos) {
 
 /* the points that the ring starts with */
 static __inline__ void startRing(RingScratch *s, s32 *sine, s32 *cosine, s32 outer, s32 inner) {
-    gte_mult(inner, *cosine);
+    startMul(inner, *cosine);
     gte_ldVXY0((outer << 16) | (outer & 0xFFFF));
     gte_ldVZ0(inner);
     gte_ldcontrol(*sine, 0);
@@ -16075,13 +16349,6 @@ static __inline__ void setRing(RingScratch *s, s32 size, s32 width, s32 color, s
     s->angle = 0;
 }
 
-static __inline__ void getRingAngle(s32 *sine, s32 *cosine, u32 angle) {
-    u32 i = angle >> 19;
-
-    *sine = D_80018338[i];
-    *cosine = D_80018338[i + 0x800];
-}
-
 /* draws a ring of light that grows */
 void func_80072A88(Obj_80073478 *arg0) {
     RingScratch *s = (RingScratch *) 0x1F800000;
@@ -16115,7 +16382,7 @@ void func_80072A88(Obj_80073478 *arg0) {
     s->depth = z;
     setRing(s, arg0->size, arg0->unk18, arg0->unk1C, arg0->timer);
     startRing(s, &s->sine, &s->cosine, s->size, s->size - s->width);
-    gte_mflo(a);
+    readMul(a);
     a = (u32) a >> 12;
     s->firstInner.vy = s->inner.vy = a;
     keepFirstPoints(s);
@@ -17902,7 +18169,7 @@ void func_80078220(MATRIX *m, u32 angles) {
     m->m[2][0] = -v.sy;
     ysxs = readIr1();
     ysxc = readIr2();
-    gte_mult(v.cy, v.sx);
+    startMul(v.cy, v.sx);
     gte_ldrot(v.cy, 0);
     gte_ldrot(ysxs << 16, 1);
     gte_ldrot(-cx << 16, 2);
@@ -17911,16 +18178,16 @@ void func_80078220(MATRIX *m, u32 angles) {
     gte_ldvxy0r(v.cz);
     gte_ldvz0r(v.sz);
     gte_rtv0();
-    gte_mflo(product);
+    readMul(product);
     m->m[2][1] = product >> 12;
-    gte_mult(v.cx, v.cy);
+    startMul(v.cx, v.cy);
     m->m[0][0] = readIr1();
     m->m[0][1] = readIr2();
     m->m[0][2] = readIr3();
     gte_ldvxy0r(v.sz);
     gte_ldvz0r(-cz);
     gte_rtv0();
-    gte_mflo(product);
+    readMul(product);
     m->m[2][2] = product >> 12;
     m->m[1][0] = readIr1();
     m->m[1][1] = readIr2();
@@ -17959,7 +18226,7 @@ void func_800783CC(MATRIX *m, u32 angles, s32 turn) {
     m->m[2][0] = -v.sy;
     ysxs = readIr1();
     ysxc = readIr2();
-    gte_mult(v.cy, v.sx);
+    startMul(v.cy, v.sx);
     gte_ldrot(v.cy, 0);
     gte_ldrot(ysxs << 16, 1);
     gte_ldrot(-cx << 16, 2);
@@ -17968,16 +18235,16 @@ void func_800783CC(MATRIX *m, u32 angles, s32 turn) {
     gte_ldvxy0r(v.cz);
     gte_ldvz0r(v.sz);
     gte_rtv0();
-    gte_mflo(product);
+    readMul(product);
     m->m[2][1] = product >> 12;
-    gte_mult(v.cx, v.cy);
+    startMul(v.cx, v.cy);
     m->m[0][0] = readIr1();
     m->m[0][1] = readIr2();
     m->m[0][2] = readIr3();
     gte_ldvxy0r(v.sz);
     gte_ldvz0r(-cz);
     gte_rtv0();
-    gte_mflo(product);
+    readMul(product);
     m->m[2][2] = product >> 12;
     m->m[1][0] = readIr1();
     m->m[1][1] = readIr2();
@@ -18118,14 +18385,14 @@ void func_8007897C(Vec3 *out, s32 length, u32 rx, u32 ry) {
 
     length >>= shift;
     getSinCos(x, rx);
-    gte_mult(length, x[1]);
+    startMul(length, x[1]);
     getSinCos(y, ry);
     gte_ldVXY0((x[0] << 0x10) | (y[0] & 0xFFFF));
     gte_ldVZ0(y[1]);
     length = -length;
     gte_ldcontrol(0, 3);
     gte_ldcontrol(0, 1);
-    gte_mflo(v);
+    readMul(v);
     v >>= 12;
     gte_ldcontrol(v & 0xFFFF, 0);
     gte_ldcontrol(v & 0xFFFF, 4);
@@ -18521,7 +18788,7 @@ void func_8007A030(SVec4 *out, s16 length, s32 rx, s32 ry) {
     s32 v;
 
     getSinCos(x, rx);
-    gte_mult(length, x[1]);
+    startMul(length, x[1]);
     getSinCos(y, ry);
     gte_ldVXY0((x[0] << 0x10) | (y[0] & 0xFFFF));
     gte_ldVZ0(y[1]);
@@ -18529,7 +18796,7 @@ void func_8007A030(SVec4 *out, s16 length, s32 rx, s32 ry) {
     gte_ldcontrol(0, 3);
     gte_ldcontrol(0, 1);
     gte_ldcontrol(length & 0xFFFF, 2);
-    gte_mflo(v);
+    readMul(v);
     v >>= 12;
     gte_ldcontrol(v & 0xFFFF, 0);
     gte_ldcontrol(v & 0xFFFF, 4);

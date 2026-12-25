@@ -1596,7 +1596,7 @@ void func_80024C28(void *arg0);
 void func_80054988(Obj_800547C4 *obj);
 void func_80065094(void *arg0, Vec3 *pos, s32 arg2, s32 arg3);
 void func_80048280(TypedChar *arg0);
-void func_800531D4(void *arg0);
+void func_800531D4(Obj_800539C8 *arg0);
 void func_80042940(CockpitPart *arg0);
 void func_8004D0F0(Obj_8004D030 *arg0, void *arg1);
 void func_8004CE7C(Obj_8004CE7C *arg0, void *arg1);
@@ -3176,5 +3176,18 @@ extern const Vec3 D_80016DE8;
 extern const Vec3 D_80016DF4;
 extern const char D_80016E00[];
 void func_80071694(void);
+/* a drawing mode and a rectangle that uses it */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u32 mode;
+    /* 0x08 */ s32 color0;
+    /* 0x0C */ s32 xy0;
+    /* 0x10 */ s32 color1;
+    /* 0x14 */ s32 xy1;
+    /* 0x18 */ s32 color2;
+    /* 0x1C */ s32 xy2;
+    /* 0x20 */ s32 color3;
+    /* 0x24 */ s32 xy3;
+} ModeQuad; /* size 0x28 */
 
 #endif /* MAIN_H */
