@@ -1533,7 +1533,303 @@ void func_80128064(TitleBody_8012745C *page) {
 
 RODATA("asm/title/data", rodata_BC4);
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the address of the table of labels is loaded twice in the original */
+static __inline__ void startText(s32 color, s32 x, s32 y) {
+    func_8003D22C(0, 0);
+    func_8003D2EC(color);
+    func_8003D194(x, y);
+}
+
+/* where the buttons of the kind of pad that is connected are drawn */
+static __inline__ TitleSpot *getPadSpots(void) {
+    s32 kind = D_8009C591 >> 4;
+
+    if (kind == 4) {
+        return D_80120A74;
+    }
+    if (kind == 7) {
+        return D_80120AA0;
+    }
+    return NULL;
+}
+
+/* the name of what a button does */
+static __inline__ u8 *getActionName(s32 action) {
+    if (action == 3 && D_800A7E54 != 0) {
+        return D_80097D2C[D_800A7D90.stage];
+    }
+    return D_801380C4[action][D_800A7D90.stage];
+}
+
+/* a line with a corner */
+static __inline__ void drawCorner(s16 x0, s16 y0, s16 x1, s16 y1, s16 x2, s16 y2, s32 color) {
+    func_80127368((y0 << 0x10) | (u16) x0, (y1 << 0x10) | (u16) x1, (y2 << 0x10) | (u16) x2, color);
+}
+
+static __inline__ void drawButtonRow(TitleBody_8012745C_Item *button, s32 isSelected) {
+    func_8003D22C(0, 0);
+    func_8003D2EC(isSelected ? 0x48C9 : 0x2073);
+    switch (button->value) {
+    case 0x20:
+        func_80036F18(&D_80120AF8, 0x1600BC, 1, 0x64808080);
+        func_8003D194(0xD0, 0x18);
+        break;
+    case 0x40:
+        func_80036F18(&D_80120B04, 0x2900BC, 1, 0x64808080);
+        func_8003D194(0xD0, 0x2B);
+        break;
+    case 0x10:
+        func_80036F18(&D_80120B10, 0x3C00BC, 1, 0x64808080);
+        func_8003D194(0xD0, 0x3E);
+        break;
+    case 0x80:
+        func_80036F18(&D_80120B1C, 0x4F00BC, 1, 0x64808080);
+        func_8003D194(0xD0, 0x51);
+        break;
+    case 8:
+        func_80036F18(&D_80120B28, 0x6200B8, 1, 0x64808080);
+        func_8003D194(0xD0, 0x64);
+        break;
+    case 2:
+        func_80036F18(&D_80120B34, 0x7500B8, 1, 0x64808080);
+        func_8003D194(0xD0, 0x77);
+        break;
+    case 4:
+        func_80036F18(&D_80120B40, 0x8800B8, 1, 0x64808080);
+        func_8003D194(0xD0, 0x8A);
+        break;
+    case 1:
+        func_80036F18(&D_80120B4C, 0x9B00B8, 1, 0x64808080);
+        func_8003D194(0xD0, 0x9D);
+        break;
+    }
+    func_8003CAE0(getActionName(button->id));
+}
+
+void func_80128D90(TitleBody_8012745C *page) {
+    switch (page->unk4) {
+    case 0:
+    case 1:
+    case 3: {
+        TitleSpot *spots;
+        s32 i;
+        s32 *stage;
+
+        func_8003D3B8();
+        func_8003D22C(1, 0);
+        func_8003D2EC(0x48C9);
+        func_8003D194(0x1A, 0x13);
+        func_8003CED8(D_800974F8[D_800A7D90.stage]);
+        stage = &D_800A7D90.stage;
+        startText(page->unk0 == 0 ? 0x808080 : 0x404040, 0xA8, 0x99);
+        func_8003CAE0(D_8009770C[D_800A7D90.stage]);
+        startText(D_800A7E20.unk30 == 0 ? 0x808080 : 0x404040, 0xFC, 0x99);
+        func_8003CAE0(D_80120BC4);
+        startText(D_800A7E20.unk30 == 0 ? 0x404040 : 0x808080, 0x11C, 0x99);
+        func_8003CAE0(D_80120BC8);
+        startText(page->unk0 == 1 ? 0x808080 : 0x404040, 0xA8, 0xA5);
+        func_8003CAE0(D_800974DC[D_800A7D90.stage]);
+        startText(D_800A7E20.unk34 == 0 ? 0x808080 : 0x404040, 0xFC, 0xA5);
+        func_8003CAE0(D_80120BC4);
+        startText(D_800A7E20.unk34 == 0 ? 0x404040 : 0x808080, 0x11C, 0xA5);
+        func_8003CAE0(D_80120BC8);
+        startText(page->unk0 == 2 ? 0x808080 : 0x404040, 0xA8, 0xB2);
+        func_8003CAE0(D_80097728[D_800A7D90.stage]);
+        startText(D_8009C014 != 0 ? 0x808080 : 0x404040, 0xF8, 0xB2);
+        func_8003CAE0(D_80097744[D_800A7D90.stage]);
+        startText(D_8009C014 != 0 ? 0x404040 : 0x808080, 0x114, 0xB2);
+        func_8003CAE0(D_80097760[D_800A7D90.stage]);
+        startText(page->unk0 == 3 ? 0x808080 : 0x404040, 0x1C, 0x99);
+        func_8003CAE0(D_800976F0[*stage]);
+        spots = getPadSpots();
+        if (spots != NULL) {
+            func_8003D22C(0, 0);
+            func_8003D2EC(0x2073);
+            for (i = 0; i < 8; i++) {
+                s32 action = func_801273B8(i);
+
+                if (action != 6) {
+                    u8 *name = getActionName(action);
+                    s16 x0, y0, x1, y1, x2, y2;
+
+                    if (i < 6) {
+                        func_8003D194(D_80120ACC[i].x - strlen(name) * 8, D_80120ACC[i].y);
+                    } else {
+                        func_8003D194(D_80120ACC[i].x, D_80120ACC[i].y);
+                    }
+                    func_8003CAE0(name);
+                    x0 = D_80120ACC[i].x;
+                    y0 = D_80120ACC[i].y + 3;
+                    x1 = spots[i].x + 0x58;
+                    y1 = y0;
+                    x2 = x1;
+                    y2 = spots[i].y + 0x24;
+                    if (i < 6) {
+                        x0 -= strlen(name) * 8;
+                    } else {
+                        x0 += strlen(name) * 8;
+                    }
+                    drawCorner(x0, y0, x1, y1, x2, y2, page->unk78);
+                }
+            }
+            drawCorner(0x38, D_80120ACC[8].y + 3, spots[8].x + 0x58, D_80120ACC[8].y + 3, spots[8].x + 0x58, spots[8].y + 0x24,
+                       page->unk78);
+            drawCorner(0x38, D_80120ACC[9].y + 3, spots[9].x + 0x58, D_80120ACC[9].y + 3, spots[9].x + 0x58, spots[9].y + 0x24,
+                       page->unk78);
+            drawCorner(0x70, D_80120ACC[10].y + 3, spots[10].x + 0x58, D_80120ACC[10].y + 3, spots[10].x + 0x58,
+                       spots[10].y + 0x24, page->unk78);
+            if (D_800A7E50 != 0) {
+                func_8003D194(D_80120ACC[8].x, D_80120ACC[8].y);
+                func_8003CAE0(D_800977D0[D_800A7D90.stage]);
+                func_8003D194(D_80120ACC[9].x, D_80120ACC[9].y);
+                func_8003CAE0(D_800977B4[D_800A7D90.stage]);
+            } else {
+                func_8003D194(D_80120ACC[8].x, D_80120ACC[8].y);
+                func_8003CAE0(D_800977B4[D_800A7D90.stage]);
+                func_8003D194(D_80120ACC[9].x, D_80120ACC[9].y);
+                func_8003CAE0(D_800977D0[D_800A7D90.stage]);
+            }
+            func_8003D194(D_80120ACC[10].x, D_80120ACC[10].y);
+            func_8003CAE0(D_800977EC[D_800A7D90.stage]);
+        }
+        if (page->unk0 >= 0) {
+            func_80036F18(&D_801209B4[D_801209A4[page->unk0]], 0xA90014, 0, 0x64808080);
+        }
+        func_8003D410();
+        switch (D_8009C591 >> 4) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 5:
+        case 6:
+        case 8:
+            func_80036F18(&D_80120A68, 0x4A0058, 1, 0x64808080);
+            break;
+        case 4:
+            func_80036F18(&D_80120A50, 0x240058, 1, 0x64808080);
+            break;
+        case 7:
+            func_80036F18(&D_80120A5C, 0x240058, 1, 0x64808080);
+            break;
+        }
+        func_8012F974(1);
+        func_8012F974(2);
+        func_8012F974(7);
+        func_8012F6B0(1);
+        func_8012F7B0(0x14, 0xBC, 0x118, 0x48C9);
+        for (i = 0; i < 6; i++) {
+            func_8012F7B0(0x14, 0x24 + i * 0x13, 0x118, 0x2073);
+        }
+        func_8012F7B0(0x14, 0x96, 0x118, 0x48C9);
+        func_8012F7B0(0x14, 0xA2, 0x118, 0x2073);
+        func_8012F7B0(0xA0, 0xAF, 0x8C, 0x2073);
+        func_8012F810(0xA0, 0x96, 0x26, 0x2073);
+        func_8012F7B0(0x14, 0xBB, 0x118, 0x48C9);
+        func_8012F340();
+        break;
+    }
+    case 2: {
+        TitleSpot *spots;
+        s32 i;
+        s32 image;
+        s32 color;
+
+        func_8003D3B8();
+        func_8003D22C(1, 0);
+        func_8003D2EC(0x48C9);
+        func_8003D194(0x1A, 0x13);
+        func_8003CED8(D_800976F0[D_800A7D90.stage]);
+        for (i = 0; i < 8; i++) {
+            drawButtonRow(&page->unk30[i], i == page->unk0);
+        }
+        color = page->unk0 == i ? 0x808080 : 0x404040;
+        func_8003D22C(0, 0);
+        func_8003D194(0xD0, 0xB0);
+        func_8003D2EC(color);
+        func_8003CAE0(D_80097878[D_800A7D90.stage]);
+        image = -1;
+        if (page->unk30[page->unk0].value < 0) {
+            image = 0;
+        } else {
+            switch (page->unk30[page->unk0].id) {
+            case 0:
+                image = 9;
+                break;
+            case 1:
+                image = 7;
+                break;
+            case 2:
+                image = 5;
+                break;
+            case 3:
+                image = D_800A7E54 != 0 ? 0xB : 8;
+                break;
+            case 4:
+                image = 0xA;
+                break;
+            case 5:
+                image = 3;
+                break;
+            case 6:
+                image = 4;
+                break;
+            }
+        }
+        if (image >= 0) {
+            func_80036F18(&D_801209B4[image], 0xAC0014, 0, 0x64808080);
+        }
+        func_8003D410();
+        spots = getPadSpots();
+        if (spots != NULL && page->unk0 < 8) {
+            s16 x0 = 0xB7;
+            s16 x1 = spots[page->unk0].x + 0x1C;
+            s16 y2 = spots[page->unk0].y + 0x2C;
+            s16 y0;
+
+            if (page->unk0 < 4) {
+                x0 = 0xBB;
+            }
+            y0 = (page->unk0 + 1) * 0x13 + 7;
+            drawCorner(x0, y0, x1, y0, x1, y2, page->unk78);
+        }
+        switch (D_8009C591 >> 4) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 5:
+        case 6:
+        case 8:
+            func_80036F18(&D_80120A68, 0x52001C, 1, 0x909090);
+            break;
+        case 4:
+            func_80036F18(&D_80120A50, 0x2C001C, 1, 0x909090);
+            break;
+        case 7:
+            func_80036F18(&D_80120A5C, 0x2C001C, 1, 0x909090);
+            break;
+        }
+        func_8012F974(3);
+        func_8012F974(2);
+        func_8012F974(7);
+        func_8012F6B0(1);
+        func_8012F7B0(0x14, 0xBC, 0x118, 0x48C9);
+        for (i = 0; i < 7; i++) {
+            func_8012F7B0(0x14, 0x24 + i * 0x13, 0x118, 0x2073);
+        }
+        func_8012F7B0(0x14, 0xA9, 0x118, 0x48C9);
+        func_8012F810(0xC8, 0xA9, 0x13, 0x48C9);
+        func_8012F7B0(0x14, 0xBB, 0x118, 0x48C9);
+        func_8012F340();
+        break;
+    }
+    }
+}
+#else
 INCLUDE_ASM("asm/title/nonmatchings/title", func_80128D90);
+#endif
 
 static __inline__ void setIndex(s32 *p, s32 i) {
     *p = i;
