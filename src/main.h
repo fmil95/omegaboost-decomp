@@ -1664,4 +1664,19 @@ extern char D_8001812C[];
 extern char D_80018140[];
 extern char D_80017294[];
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x24];
+    /* 0x24 */ s32 count;
+    /* 0x28 */ u8 pad28[0x8];
+    /* 0x30 */ s32 used;
+} ShotGroup;
+
+/* the groups of shots that are fired at once */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x20];
+    /* 0x20 */ ShotGroup *groups[16];
+} ShotGroups;
+
+void func_80038230();
+
 #endif /* MAIN_H */

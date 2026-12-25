@@ -1720,16 +1720,33 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80041474);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800417E8);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80041D34);
-
-INCLUDE_ASM("asm/nonmatchings/main", func_80041EDC);
-
 static __inline__ s32 getStep(s32 to, s32 from, s32 rate) {
     s32 step = to - from;
 
     step = (step >> 12) * rate;
     return step;
 }
+
+void func_80041D34(CockpitPart *arg0) {
+    arg0[0].unk4 += 0xFE6B74F1;
+    if (D_8009C064->unk168 == 0) {
+        arg0[5].unk4 += getStep(0x2AAAAAAA, arg0[6].unk4, 0xCC);
+        arg0[7].unk4 += getStep(0x2AAAAAAA, arg0[8].unk4, 0xCC);
+        arg0[9].unk4 += getStep(0x2AAAAAAA, arg0[10].unk4, 0xCC);
+    } else {
+        arg0[5].unk4 += getStep(0x2AAAAAAA, arg0[6].unk4, 0xCC);
+        arg0[7].unk4 += getStep(0xD5555556, arg0[8].unk4, 0xCC);
+        arg0[9].unk4 += getStep(0xD5555556, arg0[10].unk4, 0xCC);
+        arg0[7].unkC += getStep(0xF8E38E39, arg0[8].unkC, 0xCC);
+        arg0[9].unkC += getStep(0x71C71C7, arg0[10].unkC, 0xCC);
+    }
+    arg0[23].unk4 += 0xF2B9D6;
+    arg0[24].unk4 += 0xF2B9D6;
+    arg0[25].unk4 += 0x1900000;
+    arg0[26].unk4 += 0x1900000;
+}
+
+INCLUDE_ASM("asm/nonmatchings/main", func_80041EDC);
 
 void func_80041FA8(CockpitPart *arg0) {
     arg0[0].unk8 += 0x329161F;
@@ -3107,7 +3124,38 @@ void func_80060FBC(LockOn *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8006105C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800613F8);
+s32 func_800613F8(ShotGroups *arg0) {
+    s32 total = 0;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 16; i++) {
+        ShotGroup *group = arg0->groups[i];
+        s32 left;
+
+        if (group == NULL) {
+            break;
+        }
+        left = group->count - group->used;
+        for (j = 0; j < left; j++) {
+            func_80038230(D_8009C064, group, total);
+            total++;
+        }
+    }
+    if (total > 0) {
+    func_80045D30();
+    if (D_8009C064->unk7F0 == 0) {
+        playSoundAtB(&D_8009C064->unk34, 1, 3);
+    } else {
+        playSoundAtB(&D_8009C064->unk34, 6, 3);
+    }
+    if (D_800A7EFC->unk10 == D_800A7EFC->unk14) {
+        D_8009C048.unk0 += D_800A7EFC->unk10 * 0x50;
+    }
+    return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80061598);
 

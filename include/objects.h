@@ -727,7 +727,9 @@ typedef struct {
     /* 0x10C */ u8 pad10C[0x30];
     /* 0x13C */ s32 unk13C;
     /* 0x140 */ s32 unk140; /* time left of a boost */
-    /* 0x144 */ u8 pad144[0x24];
+    /* 0x144 */ u8 pad144[0x14];
+    /* 0x158 */ s32 unk158;
+    /* 0x15C */ u8 pad15C[0xC];
     /* 0x168 */ s32 unk168;
     /* 0x16C */ u8 pad16C[0x20];
     /* 0x18C */ s32 unk18C;
