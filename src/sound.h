@@ -126,7 +126,9 @@ typedef struct {
     /* 0x01E */ u8 pad1E;
     /* 0x01F */ u8 unk1F;
     /* 0x020 */ u8 bank;
-    /* 0x021 */ u8 pad21[3];
+    /* 0x021 */ u8 unk21;
+    /* 0x022 */ u8 pad22;
+    /* 0x023 */ u8 unk23;
     /* 0x024 */ u8 unk24;
     /* 0x025 */ u8 unk25;
     /* 0x026 */ u8 unk26;
@@ -162,9 +164,9 @@ typedef struct {
     /* 0x0E5 */ u8 unkE5;
     /* 0x0E6 */ u8 unkE6;
     /* 0x0E7 */ u8 padE7;
-    /* 0x0E8 */ s16 unkE8;
-    /* 0x0EA */ s16 unkEA;
-    /* 0x0EC */ s16 unkEC;
+    /* 0x0E8 */ u16 unkE8;
+    /* 0x0EA */ u16 unkEA;
+    /* 0x0EC */ u16 unkEC;
     /* 0x0EE */ u8 padEE[0x12];
     /* 0x100 */ u8 unk100;
     /* 0x101 */ u8 unk101;
@@ -201,7 +203,7 @@ typedef struct {
     /* 0x05 */ u8 pad5[3];
     /* 0x08 */ SoundBankHeader *bank;
     /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 padD;
+    /* 0x0D */ u8 unkD;
     /* 0x0E */ u8 unkE;
     /* 0x0F */ u8 padF;
     /* 0x10 */ u16 unk10;
@@ -256,12 +258,13 @@ typedef struct {
     /* 0x0A */ u16 unkA;
     /* 0x0C */ u16 unkC;
     /* 0x0E */ u16 unkE;
-    /* 0x10 */ u8 pad10[4];
+    /* 0x10 */ u16 unk10;
+    /* 0x12 */ u16 unk12;
     /* 0x14 */ u16 unk14;
     /* 0x16 */ u16 unk16;
     /* 0x18 */ u16 unk18;
     /* 0x1A */ u16 active;
-    /* 0x1C */ u8 pad1C[2];
+    /* 0x1C */ u16 unk1C;
     /* 0x1E */ u16 priority;
     /* 0x20 */ u16 unk20;
     /* 0x22 */ u16 bank;
@@ -272,14 +275,14 @@ typedef struct {
     /* 0x2C */ u16 unk2C;
     /* 0x2E */ u16 unk2E;
     /* 0x30 */ u16 side[2]; /* how much of it goes left and right */
-    /* 0x34 */ u8 pad34[2];
+    /* 0x34 */ u16 unk34;
     /* 0x36 */ u16 fine;
     /* 0x38 */ u16 unk38;
     /* 0x3A */ u16 range;
     /* 0x3C */ u16 unk3C;
     /* 0x3E */ u16 unk3E;
     /* 0x40 */ u16 center;
-    /* 0x42 */ u8 pad42[2];
+    /* 0x42 */ u16 unk42;
     /* 0x44 */ u16 unk44;
     /* 0x46 */ u16 unk46;
     /* 0x48 */ u16 unk48;
@@ -324,13 +327,16 @@ typedef struct {
 typedef struct {
     /* 0x0 */ u8 low;
     /* 0x1 */ u8 high;
-    /* 0x2 */ u8 pad2[4];
+    /* 0x2 */ u8 center;
+    /* 0x3 */ s8 fine;
+    /* 0x4 */ u16 start;
     /* 0x6 */ u16 attack;
     /* 0x8 */ u16 release;
     /* 0xA */ u8 unkA;
     /* 0xB */ u8 unkB;
     /* 0xC */ u8 unkC;
-    /* 0xD */ u8 padD[2];
+    /* 0xD */ u8 range;
+    /* 0xE */ u8 unkE;
     /* 0xF */ u8 unkF;
 } ToneRange; /* size 0x10 */
 
@@ -338,6 +344,10 @@ typedef struct {
     /* 0x0 */ u8 unk0;
     /* 0x1 */ u8 unk1;
     /* 0x2 */ u8 unk2;
+    /* 0x3 */ u8 unk3;
+    /* 0x4 */ u8 unk4;
+    /* 0x5 */ u8 unk5;
+    /* 0x6 */ u8 unk6;
 } Obj_8009C0D4;
 
 /* globals */
