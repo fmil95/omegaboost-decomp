@@ -3321,5 +3321,21 @@ extern const RateRange D_80013770[];
 extern const RateRange D_800136C8[];
 extern const s32 D_80013818[][2];
 void func_800462C8(StageClock *arg0);
+typedef struct {
+    /* 0x0 */ s32 kind;
+    /* 0x4 */ s32 stage;
+} GameStep;
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} Unlocks;
+extern Unlocks D_800A7E40;
+extern const GameStep D_8001232C[];
+extern const char D_800123B4[];
+extern const char D_800123C4[];
+extern const char D_800123D0[];
+void func_8002F814(void);
 
 #endif /* MAIN_H */

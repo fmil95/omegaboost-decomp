@@ -20,3 +20,4 @@ sound 0x13d84 0x13dd4   # func_800884D4
 sound 0x13bf4 0x13d80   # func_80084704
 main 0x4a4c 0x4acc   # func_80057538
 main 0x38dc 0x3918   # func_80046754
+main 0x24c8 0x2514   # func_8002F814

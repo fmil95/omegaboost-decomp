@@ -3327,7 +3327,123 @@ void func_8002F748(void) {
     setTaskMode(7);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002F814);
+static __inline__ void keepBest(s32 score, s32 level) {
+    Obj_800A7AA8 *results = &D_800A7AA8;
+
+    if (score >= results->best.score) {
+        results->best.rank = 9;
+        results->best.level = level;
+        results->best.score = score;
+    }
+}
+
+static __inline__ s32 hasReplay(s32 stage) {
+    s32 has = 0;
+
+    if ((u32) (stage - 3) < 0x13 || stage == 0x17) {
+        has = 1;
+    }
+    return has;
+}
+
+static __inline__ void selectStep(s32 index) {
+    D_800A7C30.unk0 = D_8001232C[index].stage;
+    D_800A7C30.unk4 = D_800A7D90.unk4[2];
+}
+
+/* the whole game, from the first stage to the last */
+void func_8002F814(void) {
+    u32 i;
+    s32 difficulty;
+
+    D_800A7940.unk10 = 0;
+    func_8005627C();
+    D_8009C048.unk0 = 0;
+    copyConfig(&D_800A7E50, &D_800A7C30.start.config);
+    copyConfig(&D_800A7E50, &D_800A7960);
+    clearResults(&D_800A7AA8);
+    for (i = 0; i < 17; i++) {
+        switch (D_8001232C[i].kind) {
+        case 1:
+            func_8002AA88(D_8001232C[i].stage, func_80027E68);
+            func_8002AFB8();
+            break;
+        case 9:
+            func_8002AA88(D_8001232C[i].stage, func_80024C28);
+            func_8002AFB8();
+            break;
+        case 2:
+        case 3:
+        case 5:
+        case 6:
+        case 8:
+        case 10:
+        case 12:
+        case 13:
+        case 15:
+            selectStep(i);
+            func_8002AA88(D_8001232C[i].stage, func_80024720);
+            func_8002B678();
+            if (D_800A7940.unk1C != 0) {
+                func_8007C1F0(&D_8009C5D0);
+            }
+            break;
+        case 0:
+        case 4:
+        case 7:
+        case 11:
+        case 14:
+        case 16:
+        case 17:
+            if (!((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x800)) {
+                func_8002AA88(D_8001232C[i].stage, NULL);
+            }
+            D_800A7940.unk14 = 1;
+            D_800A7940.unk4 = 1;
+            break;
+        case 18:
+            break;
+        }
+        if (D_800A7940.unk14 == 0) {
+            printf(D_800123B4);
+            continue;
+        }
+        if (D_800A7940.unk14 == 1) {
+            printf(D_800123C4);
+            continue;
+        }
+        if (D_800A7940.unk14 == 2) {
+            printf(D_800123D0);
+            setMode(7);
+            D_800A7940.unk10 = 7;
+            break;
+        }
+        if (D_800A7940.unk14 == 5) {
+            setMenuState(1);
+            D_800A7940.unk10 = 7;
+            if (hasReplay(D_8009C7D0.unk0)) {
+                func_8007C370(&D_8009C5D0);
+            }
+        }
+        break;
+    }
+    if (i == 17) {
+        difficulty = D_800A7D90.unk4[2];
+        if (difficulty != 1) {
+            if (difficulty == 0) {
+                D_800A7E40.unk8 = 1;
+            }
+        } else {
+            D_800A7E40.unkC = 1;
+        }
+        difficulty = D_800A7EE0.index;
+        keepBest(D_8009C048.unk0, difficulty);
+        setMode(7);
+        D_800A7940.unk10 = 7;
+    }
+}
+
+RODATA("asm/data", rodata_2D14);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002FC30);
 
