@@ -701,7 +701,10 @@ typedef struct {
 } Obj_800A79A8;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
+    /* 0x00 */ s32 time; /* left to decide whether to go on */
+    /* 0x04 */ s32 counting;
+    /* 0x08 */ s32 again;
+    /* 0x0C */ s32 delay;
     /* 0x10 */ s32 cursor;
     /* 0x14 */ u32 angle;
     /* 0x18 */ s32 light;
@@ -1005,14 +1008,6 @@ typedef struct {
 } Obj_80065094; /* size 0x1C */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x14];
-    /* 0x14 */ s32 onTime;
-    /* 0x18 */ s32 offTime;
-    /* 0x1C */ s32 state;
-    /* 0x20 */ s32 timer;
-} Obj_80048280;
-
-typedef struct {
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ Matrix matrix;
     /* 0x2C */ s32 unk2C;
@@ -1265,6 +1260,34 @@ typedef struct {
     /* 0x2 */ u8 w;
     /* 0x3 */ u8 h;
 } Glyph;
+
+/* a glyph, to copy it as a whole */
+typedef union {
+    Glyph glyph;
+    s32 word;
+} GlyphWord; /* size 0x4 */
+
+typedef struct {
+    /* 0x00 */ s32 hold;
+    /* 0x04 */ s32 delay;
+    /* 0x08 */ s32 mode;
+    /* 0x0C */ s32 font;
+    /* 0x10 */ s32 color;
+} TypeStyle; /* size 0x14 */
+
+/* a character of a text that is typed out: it is wiped in, stays and is wiped out */
+typedef struct {
+    /* 0x00 */ u8 *text;
+    /* 0x04 */ TypeStyle *style;
+    /* 0x08 */ GlyphWord glyph;
+    /* 0x0C */ TextPos pos;
+    /* 0x10 */ s32 color;
+    /* 0x14 */ s32 hold;
+    /* 0x18 */ s32 delay;
+    /* 0x1C */ s32 state;
+    /* 0x20 */ s32 timer;
+    /* 0x24 */ void *parent;
+} TypedChar; /* size 0x28 */
 /* changes of the camera at set times of a stage */
 typedef struct {
     /* 0x0 */ s32 time;
@@ -1530,7 +1553,7 @@ void func_8007350C(void *arg0, void *pos, Obj_80073478_2 *arg2, s32 size);
 void func_800286EC(Obj_800A79A8 *arg0);
 void func_80029D98(Obj_800A79A8 *arg0);
 void func_8002A388(void);
-void func_80056340();
+void func_80056340(Obj_80057418 *arg0);
 void func_80056A30(Obj_80057418 *arg0);
 void func_80057418(Obj_80057418 *arg0);
 void func_80048A94(void *arg0);
@@ -1576,7 +1599,7 @@ void func_80024788(DebugCamera *camera);
 void func_80024C28(void *arg0);
 void func_80054988(Obj_800547C4 *obj);
 void func_80065094(void *arg0, Vec3 *pos, s32 arg2, s32 arg3);
-void func_80048280(Obj_80048280 *arg0);
+void func_80048280(TypedChar *arg0);
 void func_800531D4(void *arg0);
 void func_80042940(CockpitPart *arg0);
 void func_8004D0F0(Obj_8004D030 *arg0, void *arg1);
@@ -1712,21 +1735,6 @@ typedef struct {
     /* 0x4 */ Vec3 *pos;
     /* 0x8 */ SVec4 speed;
 } Kick; /* size 0x10 */
-typedef struct {
-    /* 0x00 */ s32 index;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ u8 pad8[2];
-    /* 0x0A */ u8 width;
-    /* 0x0B */ u8 padB;
-    /* 0x0C */ s16 x;
-    /* 0x0E */ s16 y;
-    /* 0x10 */ u8 pad10[4];
-    /* 0x14 */ s32 hold;
-    /* 0x18 */ s32 delay;
-    /* 0x1C */ s32 state;
-    /* 0x20 */ s32 timer;
-    /* 0x24 */ void *parent;
-} Obj_80047990;
 typedef struct {
     /* 0x000 */ Vec3 pos;
     /* 0x00C */ Star points[64];
@@ -3070,5 +3078,66 @@ typedef struct {
     /* 0x18 */ DVECTOR xy3;
 } LostPrim; /* size 0x1C */
 void func_8002709C(Controls *arg0);
+extern char *D_80096EF4[];
+extern char *D_80096F10[];
+extern const char D_8009BD58[];
+extern const char D_8009BD60[];
+typedef struct {
+    /* 0x00 */ u8 u;
+    /* 0x01 */ u8 v;
+    /* 0x02 */ u8 width;
+    /* 0x03 */ u8 height;
+} CharRect; /* size 0x4 */
+typedef union {
+    CharRect rect;
+    s32 word;
+} CharWord; /* size 0x4 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 mode;
+    /* 0x08 */ s32 color;
+    /* 0x0C */ s16 x, y;
+    /* 0x10 */ u8 u, v;
+    /* 0x12 */ u16 clut;
+    /* 0x14 */ s16 width, height;
+} CharSprite; /* size 0x18 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ s16 x0, y0;
+    /* 0x0C */ u8 u0, v0;
+    /* 0x0E */ u16 clut;
+    /* 0x10 */ s16 x1, y1;
+    /* 0x14 */ u8 u1, v1;
+    /* 0x16 */ u16 tpage;
+    /* 0x18 */ s16 x2, y2;
+    /* 0x1C */ u8 u2, v2;
+    /* 0x1E */ u16 pad1E;
+    /* 0x20 */ s16 x3, y3;
+    /* 0x24 */ u8 u3, v3;
+    /* 0x26 */ u16 pad26;
+} CharQuad; /* size 0x28 */
+typedef struct {
+    /* 0x00 */ u16 clut;
+    /* 0x02 */ u16 tpage;
+    /* 0x04 */ s32 shown; /* columns */
+    /* 0x08 */ s16 x;
+    /* 0x0A */ s16 y;
+    /* 0x0C */ CharWord glyph;
+    /* 0x10 */ s32 polyColor;
+    /* 0x14 */ s32 spriteColor;
+} RowScratch;
+void func_80047B10(TypedChar *arg0);
+typedef struct {
+    /* 0x00 */ u16 clut;
+    /* 0x02 */ u16 tpage;
+    /* 0x04 */ s32 shown; /* lines */
+    /* 0x08 */ s32 x;
+    /* 0x0C */ s32 y;
+    /* 0x10 */ CharWord glyph;
+    /* 0x14 */ s32 polyColor;
+    /* 0x18 */ s32 spriteColor;
+} CharScratch;
+void func_80048340(TypedChar *arg0);
 
 #endif /* MAIN_H */

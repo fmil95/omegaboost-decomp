@@ -8017,7 +8017,7 @@ static __inline__ s32 packPos(s32 x, u16 y) {
     return (y << 16) | (x & 0xFFFF);
 }
 
-void func_80047990(Obj_80047990 *arg0) {
+void func_80047990(TypedChar *arg0) {
     switch (arg0->state) {
     case 0:
         arg0->state = 1;
@@ -8027,14 +8027,14 @@ void func_80047990(Obj_80047990 *arg0) {
             arg0->state++;
             arg0->timer = arg0->hold;
             if (arg0->parent == func_8007A2A4()) {
-                s32 x = arg0->x + arg0->width;
-                s32 index = arg0->index + 1;
-                s32 y = arg0->y;
-                s32 unk4 = arg0->unk4;
+                s32 x = arg0->pos.x + arg0->glyph.glyph.w;
+                u8 *text = arg0->text + 1;
+                s32 y = arg0->pos.y;
+                TypeStyle *style = arg0->style;
 
-                func_800477AC(func_8007A2A4(), unk4, (y << 16) | (x & 0xFFFF), index);
+                func_800477AC(func_8007A2A4(), style, (y << 16) | (x & 0xFFFF), text);
             } else {
-                func_800477AC(arg0, arg0->unk4, packPos(arg0->x + arg0->width, arg0->y), arg0->index + 1);
+                func_800477AC(arg0, arg0->style, packPos(arg0->pos.x + arg0->glyph.glyph.w, arg0->pos.y), arg0->text + 1);
             }
         }
         break;
@@ -8052,23 +8052,127 @@ void func_80047990(Obj_80047990 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80047B10);
+/* the texture page of the characters, in both kinds of scratch */
+#define CHAR_PAGE (((ShortPair *) 0x1F800002)->x)
 
-void func_80048280(Obj_80048280 *arg0) {
+/* a part of a character */
+#define drawCharPart(quad, color_, left, top, right, bottom, leftU, topV, rightU, bottomV) \
+    { \
+        u8 *ot; \
+    \
+        (quad)->color = color_; \
+        (quad)->x0 = left; \
+        (quad)->y0 = top; \
+        (quad)->x1 = right; \
+        (quad)->y1 = top; \
+        (quad)->x2 = left; \
+        (quad)->y2 = bottom; \
+        (quad)->x3 = right; \
+        (quad)->y3 = bottom; \
+        (quad)->u0 = leftU; \
+        (quad)->v0 = topV; \
+        (quad)->clut = s->clut; \
+        (quad)->u1 = rightU; \
+        (quad)->v1 = topV; \
+        (quad)->tpage = s->tpage; \
+        (quad)->u2 = leftU; \
+        (quad)->v2 = bottomV; \
+        (quad)->u3 = rightU; \
+        (quad)->v3 = bottomV; \
+        ot = D_8009C058; \
+        addPrimFast(ot + 0x74, quad, 9); \
+        (quad)++; \
+    }
+
+/* the whole character */
+#define drawChar(sprite, font) \
+    { \
+        u8 *ot; \
+    \
+        switch (font) { \
+        case 2: \
+            (sprite)->mode = 0xE100022F; \
+            break; \
+        case 1: \
+            (sprite)->mode = 0xE100023F; \
+            break; \
+        } \
+        (sprite)->color = s->spriteColor; \
+        (sprite)->x = s->x; \
+        (sprite)->y = s->y; \
+        (sprite)->u = s->glyph.rect.u; \
+        (sprite)->v = s->glyph.rect.v; \
+        (sprite)->clut = s->clut; \
+        (sprite)->width = s->glyph.rect.width; \
+        (sprite)->height = s->glyph.rect.height; \
+        ot = D_8009C058; \
+        addPrimFast(ot + 0x74, sprite, 5); \
+        D_8009C08C = (u8 *) ((sprite) + 1); \
+    }
+
+/* draws a character that is wiped in from the left and out to the right; its last column is stretched */
+void func_80047B10(TypedChar *arg0) {
+    CharQuad *quad;
+    CharSprite *sprite;
+    RowScratch *s = (RowScratch *) 0x1F800000;
+
+    if (*arg0->text == ' ') {
+        return;
+    }
+    s->clut = 0x3A3C;
+    switch (arg0->style->font) {
+    case 2:
+        CHAR_PAGE = 0x2F;
+        break;
+    case 1:
+        CHAR_PAGE = 0x3F;
+        break;
+    }
+    s->shown = arg0->glyph.glyph.w * (arg0->delay - arg0->timer) / arg0->delay;
+    s->x = arg0->pos.x;
+    s->y = arg0->pos.y;
+    s->glyph.word = arg0->glyph.word;
+    s->polyColor = (arg0->color & 0xFFFFFF) | 0x2C000000;
+    s->spriteColor = (arg0->color & 0xFFFFFF) | 0x64000000;
+    switch (arg0->state) {
+    case 1:
+        quad = (CharQuad *) D_8009C08C;
+        if (arg0->timer < arg0->delay) {
+            drawCharPart(quad, s->polyColor, s->x, s->y, s->x + s->shown, s->y + s->glyph.rect.height, s->glyph.rect.u, s->glyph.rect.v, s->glyph.rect.u + s->shown, s->glyph.rect.v + s->glyph.rect.height);
+        }
+        drawCharPart(quad, s->polyColor, s->x + s->shown, s->y, 0x140, s->y + s->glyph.rect.height, s->glyph.rect.u + s->shown, s->glyph.rect.v, s->glyph.rect.u + s->shown, s->glyph.rect.v + s->glyph.rect.height);
+        D_8009C08C = (u8 *) quad;
+        break;
+    case 2:
+        sprite = (CharSprite *) D_8009C08C;
+        drawChar(sprite, arg0->style->font);
+        break;
+    case 3:
+        quad = (CharQuad *) D_8009C08C;
+        if (arg0->timer > 0) {
+            drawCharPart(quad, s->polyColor, s->x + s->shown, s->y, s->x + s->glyph.rect.width, s->y + s->glyph.rect.height, s->glyph.rect.u + s->shown, s->glyph.rect.v, s->glyph.rect.u + s->glyph.rect.width, s->glyph.rect.v + s->glyph.rect.height);
+        }
+        drawCharPart(quad, s->polyColor, 0, s->y, s->x + s->shown, s->y + s->glyph.rect.height, s->glyph.rect.u + s->shown, s->glyph.rect.v, s->glyph.rect.u + s->shown, s->glyph.rect.v + s->glyph.rect.height);
+        D_8009C08C = (u8 *) quad;
+        break;
+    }
+}
+
+void func_80048280(TypedChar *arg0) {
     switch (arg0->state) {
     case 0:
         arg0->state = 1;
-        arg0->timer = arg0->offTime;
+        arg0->timer = arg0->delay;
     case 1:
         if (--arg0->timer <= 0) {
             arg0->state++;
-            arg0->timer = arg0->onTime;
+            arg0->timer = arg0->hold;
         }
         break;
     case 2:
         if (--arg0->timer <= 0) {
             arg0->state++;
-            arg0->timer = arg0->offTime;
+            arg0->timer = arg0->delay;
         }
         break;
     case 3:
@@ -8079,7 +8183,50 @@ void func_80048280(Obj_80048280 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80048340);
+/* draws a character that is wiped in from the top and out to the bottom; its last line is stretched */
+void func_80048340(TypedChar *arg0) {
+    CharQuad *quad;
+    CharSprite *sprite;
+    CharScratch *s = (CharScratch *) 0x1F800000;
+
+    s->clut = 0x3A3C;
+    switch (arg0->style->font) {
+    case 2:
+        CHAR_PAGE = 0x2F;
+        break;
+    case 1:
+        CHAR_PAGE = 0x3F;
+        break;
+    }
+    s->shown = arg0->glyph.glyph.h * (arg0->delay - arg0->timer) / arg0->delay;
+    s->x = arg0->pos.x;
+    s->y = arg0->pos.y;
+    s->glyph.word = arg0->glyph.word;
+    s->polyColor = (arg0->color & 0xFFFFFF) | 0x2C000000;
+    s->spriteColor = (arg0->color & 0xFFFFFF) | 0x64000000;
+    switch (arg0->state) {
+    case 1:
+        quad = (CharQuad *) D_8009C08C;
+        if (arg0->timer < arg0->delay) {
+            drawCharPart(quad, s->polyColor, s->x, s->y, s->x + s->glyph.rect.width, s->y + s->shown, s->glyph.rect.u, s->glyph.rect.v, s->glyph.rect.u + s->glyph.rect.width, s->glyph.rect.v + s->shown);
+        }
+        drawCharPart(quad, s->polyColor, s->x, s->y + s->shown, s->x + s->glyph.rect.width, 0xE0, s->glyph.rect.u, s->glyph.rect.v + s->shown, s->glyph.rect.u + s->glyph.rect.width, s->glyph.rect.v + s->shown);
+        D_8009C08C = (u8 *) quad;
+        break;
+    case 2:
+        sprite = (CharSprite *) D_8009C08C;
+        drawChar(sprite, arg0->style->font);
+        break;
+    case 3:
+        quad = (CharQuad *) D_8009C08C;
+        if (arg0->timer > 0) {
+            drawCharPart(quad, s->spriteColor, s->x, s->y + s->shown, s->x + s->glyph.rect.width, s->y + s->glyph.rect.height, s->glyph.rect.u, s->glyph.rect.v + s->shown, s->glyph.rect.u + s->glyph.rect.width, s->glyph.rect.v + s->glyph.rect.height);
+        }
+        drawCharPart(quad, s->polyColor, s->x, 0, s->x + s->glyph.rect.width, s->y + s->shown, s->glyph.rect.u, s->glyph.rect.v + s->shown, s->glyph.rect.u + s->glyph.rect.width, s->glyph.rect.v + s->shown);
+        D_8009C08C = (u8 *) quad;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80048A94);
 
@@ -10623,7 +10770,165 @@ void func_800562F4(void) {
     func_80055F98(music);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80056340);
+static __inline__ s32 getAverage(void) {
+    s32 total = 0;
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        total += D_800A7AA8.stages[i].accuracy;
+    }
+    return total / 9;
+}
+
+/* keeps the score if it is the best one so far */
+static __inline__ void updateBest(s32 stage) {
+    s32 average = getAverage();
+
+    if (D_8009C048.unk0 >= D_800A7AA8.best.score) {
+        D_800A7AA8.best.rank = stage;
+        D_800A7AA8.best.level = average;
+        D_800A7AA8.best.score = D_8009C048.unk0;
+    }
+}
+
+static __inline__ void loseStage(s32 stage, s32 level, s32 score) {
+    Obj_800A7AA8 *results = &D_800A7AA8;
+    StageResult *result = &results->stages[stage];
+
+    result->unk4 = 0;
+    result->unk8 = 0;
+    result->unkC = 0;
+    result->unk10 = 0;
+    result->unk14 = 0;
+    result->accuracy = 0;
+    result->unk1C = 5;
+    result->unk0 = level;
+    result->unk20 = score;
+}
+
+static __inline__ s32 isAnyRepeated(s32 buttons, s32 delay, s32 interval) {
+    if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & buttons) {
+        if (!((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & buttons)) {
+            D_8009C028 = 0;
+            D_8009C080 = 0;
+            return 1;
+        }
+        D_8009C080++;
+        if (D_8009C028 == 0) {
+            if (D_8009C080 > delay) {
+                D_8009C028 = 1;
+                D_8009C080 = 0;
+                return 1;
+            }
+        } else if (D_8009C080 > interval) {
+            D_8009C080 = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static __inline__ void addPlayed(s32 stage) {
+    Obj_800A7AA8 *results = &D_800A7AA8;
+
+    results->unk14C--;
+    results->unk164[results->unk14C] = stage;
+}
+
+static __inline__ void endGame(s32 arg0) {
+    MainTask *task = &D_800A7940;
+
+    task->unk14 = arg0;
+    task->unk4 = 1;
+}
+
+/* the game is over: counts down while the player may go on */
+void func_80056340(Obj_80057418 *arg0) {
+    if (arg0->counting != 0) {
+        arg0->time--;
+        if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x800) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x800)) {
+            updateBest(getStageKind(D_800A7C30.unk0));
+            arg0->delay = 0x2A;
+            arg0->counting = 0;
+            arg0->again = 1;
+            func_800579BC(func_8007A2A4(), D_80014DE4);
+            if (func_800259CC() != 0) {
+                playSoundB(1, 3);
+                func_80076CD4();
+            }
+        }
+        if (isAnyRepeated(0x860, 0x1E, 4)) {
+            arg0->time -= 60;
+            if (func_800259CC() != 0) {
+                playSoundB(7, 1);
+            }
+        } else if (arg0->time % 60 == 0) {
+            if (func_800259CC() != 0) {
+                playSoundB(7, 1);
+            }
+        }
+        if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x100) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x100)) {
+            arg0->time = 0;
+            playSoundB(1, 1);
+        }
+        if (arg0->time > 0) {
+            goto draw;
+        }
+        arg0->delay = 0x2A;
+        arg0->counting = 0;
+        arg0->again = 0;
+        D_800A7940.unk8 = 0;
+        func_800579BC(func_8007A2A4(), D_80014DE4);
+    } else if (--arg0->delay == 0) {
+        if (arg0->again != 0 && func_800259CC() != 0) {
+            addPlayed(getStageKind(D_800A7C30.unk0));
+            func_80056184();
+            if (func_800259DC() != 0) {
+                D_800A7EB8.unk4 = D_800A7EB8.unk0;
+            }
+            D_8009C048.unk0 = 0;
+            D_800A7940.unk6 = 1;
+        } else {
+            if (D_800A7940.unk10 == 0) {
+                loseStage(getStageKind(D_800A7C30.unk0), D_800A7E90.unk0, D_8009C048.unk0);
+                updateBest(getStageKind(D_800A7C30.unk0));
+            }
+            endGame(2);
+        }
+        TASK(arg0)->update = 0;
+    }
+    if (arg0->time < 0) {
+        arg0->time = 0;
+    }
+draw:
+    if (func_800259CC() != 0) {
+        s32 left;
+
+        func_8003D3B8();
+        left = D_800A7AA8.unk14C;
+        if (arg0->again != 0) {
+            left--;
+        }
+        func_8003D2EC(0xE0E020);
+        func_8003D194(0x66, 0x50);
+        func_8003D22C(2, 0);
+        func_8003CAE0(D_80096EF4[D_800A7D90.stage]);
+        func_8003D194(0xA0 - (u32) ((strlen(D_80096F10[D_800A7D90.stage]) + 2) * 13) / 2, 0x70);
+        func_8003CAE0(D_8009BD58, D_80096F10[D_800A7D90.stage], left);
+        func_8003D2EC(0x20E0E0);
+        if (arg0->again == 0) {
+            func_8003D194(0x93, 0x90);
+            func_8003CAE0(D_8009BD60, arg0->time / 60);
+        }
+    } else {
+        func_8003D3B8();
+        func_8003D2EC(0xE0E020);
+        func_8003D194(0x66, 0x70);
+        func_8003D22C(2, 0);
+        func_8003CAE0(D_80096EF4[D_800A7D90.stage]);
+    }
+    func_8003D410();
+}
 
 void func_80056A30(Obj_80057418 *arg0) {
     if (isPadPressed(0x1000)) {
