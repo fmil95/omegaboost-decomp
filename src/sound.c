@@ -2,6 +2,7 @@
 #include "sound.h"
 
 SpuRegs *D_8009C000;
+u8 D_8009C004;
 u8 *D_8009C0B0;
 u8 *D_8009C0B4;
 u8 *D_8009C0B8;
@@ -10,7 +11,7 @@ u8 *D_8009C0C0;
 u8 *D_8009C0C4;
 u16 *D_8009C0C8;
 SoundBankHeader *D_8009C0CC;
-s32 D_8009C0D0;
+void (*D_8009C0D0)(void);
 Obj_8009C0D4 *D_8009C0D4;
 ToneRange *D_8009C0D8;
 u8 *D_8009C0DC;
@@ -38,9 +39,55 @@ INCLUDE_ASM("asm/nonmatchings/sound", func_80086510);
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_800866F4);
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_80086B68);
+s32 func_80086B68(u8 id) {
+    Song *song = D_80112948;
+    Voice *voice;
+    u8 i;
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_80086CB4);
+    song += id;
+    for (i = 0; i < 0x18; i++) {
+        voice = &D_801118F8[i];
+        if (voice->used == 1 && voice->active == 1 && voice->bank == song->bank && voice->unk3E == song->unk5 &&
+            voice->note == song->unk2) {
+            if (song->unk102 != 0) {
+                func_80086EB0(id, i);
+                voice->stopping = 1;
+            } else if (voice->song == id) {
+                func_80086EB0(voice->song, i);
+                voice->stopping = 1;
+            }
+        }
+    }
+    song->pos += 4;
+    return i;
+}
+
+s32 func_80086CB4(u8 id) {
+    Song *song = D_80112948;
+    Voice *voice;
+    u8 i;
+
+    song += id;
+    for (i = 0; i < 0x18; i++) {
+        voice = &D_801118F8[i];
+        if (voice->used == 1 && voice->active == 0 && voice->song == id && voice->bank == song->bank &&
+            voice->track == (song->unk0 & 0xF) && voice->note == song->unk2) {
+            if (voice->unkC != 0) {
+                if (voice->unk18 != 0) {
+                    voice->unk18 = 0;
+                } else {
+                    voice->stopping = 1;
+                }
+            } else {
+                voice->stopping = 1;
+                voice->unk18 = 0;
+            }
+            func_80086EB0(id, i);
+        }
+    }
+    song->pos += 3;
+    return id;
+}
 
 void func_80086E0C(u8 id, u8 voice) {
     Song *song = D_80112948;
@@ -172,7 +219,29 @@ INCLUDE_ASM("asm/nonmatchings/sound", func_80087C2C);
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_80087F60);
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_80088278);
+void func_80088278(u8 id) {
+    Song *song = D_80112948;
+    Voice *voice;
+    u8 i;
+
+    song += id;
+    D_8009C0E0->unkB = D_8009C0B0[song->pos + 2];
+    if (D_8009C0B0[song->pos + 2] == 0) {
+        for (i = 0; i < 0x18; i++) {
+            voice = &D_801118F8[i];
+            if (voice->track == (song->unk0 & 0xF) && voice->bank == song->bank && voice->song == id &&
+                voice->unkC != 0) {
+                if (D_8009C0E0->unkB == 0) {
+                    func_80086EB0(id, i);
+                    voice->stopping = 1;
+                } else {
+                    voice->unk18 = 1;
+                }
+            }
+        }
+    }
+    song->pos += 3;
+}
 
 void func_800883E8(u8 id) {
     Song *song = D_80112948;
@@ -220,9 +289,77 @@ void func_80088864(u8 id) {
     song->pos += 3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_800888E8);
+void func_800888E8(u8 id) {
+    Song *song = D_80112948;
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_80088A00);
+    song += id;
+    switch (song->unk3) {
+        case 0x14:
+            song->unk11A = 0;
+            song->unk11B = 0;
+            song->unk35 = song->unk0;
+            song->unk28 = song->pos;
+            break;
+        case 0x1E:
+            if (song->unk119 == 0x7F) {
+                song->unk33 = 1;
+            } else if (song->unk31 >= song->unk119) {
+                song->unk28 = 0;
+                song->unk33 = 0;
+                song->unk31 = 0;
+            } else {
+                song->unk31++;
+                song->unk33 = 1;
+            }
+            song->unk11A = 0;
+            break;
+        case 0x10:
+            song->unk11A = 1;
+            break;
+        case 0x7F:
+            song->unk11A = 2;
+            song->unk11C = 0xFF;
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+            song->unk11A = 2;
+            song->unk11C = song->unk3;
+            break;
+    }
+    song->pos += 3;
+}
+
+void func_80088A00(u8 id) {
+    Song *song = D_80112948;
+    Voice *voice;
+    u8 i;
+
+    song += id;
+    D_8009C0E0->unkA = D_8009C0B0[song->pos + 1];
+    for (i = 0; i < 0x18; i++) {
+        voice = &D_801118F8[i];
+        if (voice->track == (song->unk0 & 0xF) && voice->bank == song->bank && voice->song == id && voice->used == 1) {
+            D_8009C000->voices[i].pitch =
+                func_80086F68(voice->center, voice->note, voice->fine, D_8009C0E0->unkA, voice->range);
+            voice->unk38 = D_8009C0B0[song->pos + 1];
+        }
+    }
+    song->pos += 2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_80088B5C);
 
@@ -272,9 +409,51 @@ s16 func_800896CC(s16 id, s16 time, u16 track, s16 volume) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_800897A0);
+void func_800897A0(void) {
+    SoundDriver *driver = &D_80114448;
+    u8 left, right;
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_80089924);
+    if (driver->unk26 != 0) {
+        if (D_8009C004 == driver->unk28) {
+            D_8009C004 = 0;
+            driver->unk26 = 0;
+        } else {
+            left = driver->unk2A * D_8009C004 / driver->unk28;
+            D_8009C004++;
+            func_8008ABBC(left, left);
+        }
+    }
+    if (driver->unk27 != 0) {
+        if (D_8009C004 == driver->unk28) {
+            D_8009C004 = 0;
+            driver->unk27 = 0;
+        } else {
+            left = driver->unk2C * (driver->unk28 - D_8009C004) / driver->unk28;
+            right = driver->unk2E * (driver->unk28 - D_8009C004) / driver->unk28;
+            D_8009C004++;
+            func_8008ABBC(left, right);
+        }
+    }
+}
+
+void func_80089924(s16 id, s16 track, s16 volume) {
+    Song *song = D_80112948;
+    Voice *voice;
+    u8 i;
+
+    song += id;
+    D_8009C0DC = song->data;
+    D_8009C0E0 = &((SongHeader *) song->data)->tracks[track];
+    D_8009C0E0->unk3 = volume;
+    D_8009C0E0->unkE = (volume * D_8009C0DC[0]) >> 7;
+    for (i = 0; i < 0x18; i++) {
+        voice = &D_801118F8[i];
+        if (voice->used == 1 && voice->active == 0 && voice->bank == song->bank && voice->song == id &&
+            voice->track == track) {
+            func_8008924C(i);
+        }
+    }
+}
 
 s32 func_80089A6C(s16 a, s16 b) {
     if (b < a) {
@@ -362,13 +541,13 @@ s16 func_8008A168(void) {
     return D_80114448.unk1C;
 }
 
-void func_8008A178(s32 arg0) {
+void func_8008A178(void (*callback)(void)) {
     SoundDriver *driver = &D_80114448;
 
-    if (arg0 == 0) {
+    if (callback == NULL) {
         driver->unk34 = 0;
     } else {
-        D_8009C0D0 = arg0;
+        D_8009C0D0 = callback;
         driver->unk34 = 1;
     }
 }
@@ -379,7 +558,37 @@ s16 func_8008A360(void) {
     return func_8008A168();
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_8008A384);
+s32 func_8008A384(s16 bank) {
+    Song *song = D_80112948;
+    Voice *voice;
+    u8 i;
+
+    if (bank < 0x80) {
+        for (i = 0; i < 0x18; i++) {
+            voice = &D_801118F8[i];
+            if (voice->used == 1 && voice->bank == bank) {
+                if (i < 0x10) {
+                    D_8009C000->keyOffLow = 1 << i;
+                } else {
+                    D_8009C000->keyOffHigh = 1 << (i - 0x10);
+                }
+                func_800862B8(2);
+                song += D_801118F8[i].song;
+                song->unk26 = 0;
+                song->unk27 = 0;
+                song->unk24 = 0;
+                song->unk25 = 0;
+                song->unk114 = 0;
+                song -= D_801118F8[i].song;
+            }
+        }
+        D_80112288[bank].unk0 = 0;
+        D_80112288[bank].bank = NULL;
+        D_80112288[bank].unk8 = 0;
+        return 0;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_8008A508);
 
@@ -699,9 +908,75 @@ s16 func_8008B910(s32 arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_8008B978);
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_8008BA70);
+void func_8008BA70(s16 arg0) {
+    Song *song = D_80112948;
+    s32 mask = SetIntrMask(0);
+    Voice *voice;
+    u8 i;
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_8008BBF4);
+    if ((arg0 & 0x7FFF) < 0x18 && arg0 < 0x18) {
+        song += arg0 & 0x7FFF;
+        if (song->unk26 != 0) {
+            song->unk114 = 0;
+            song->unk27 = 0;
+            song->unk26 = 0;
+            song->unkE3 = 0;
+        }
+        for (i = 0; i < 0x18; i++) {
+            voice = &D_801118F8[i];
+            if (voice->active != 0 && (voice->song == arg0 || voice->song == (arg0 & 0x7FFF))) {
+                if (arg0 & 0x8000) {
+                    D_8009C000->voices[i].attack = 0;
+                    D_8009C000->voices[i].release = 0;
+                    voice->used = 0;
+                }
+                voice->stopping = 1;
+                if (i < 0x10) {
+                    D_8009C000->keyOffLow = 1 << i;
+                } else {
+                    D_8009C000->keyOffHigh = 1 << (i - 0x10);
+                }
+                func_800862B8(1);
+            }
+        }
+    }
+    SetIntrMask(mask);
+}
+
+void func_8008BBF4(s16 arg0) {
+    Song *song = D_80112948;
+    s32 mask = SetIntrMask(0);
+    Voice *voice;
+    u8 i;
+
+    for (i = 0; i < 0x18; i++) {
+        voice = &D_801118F8[i];
+        if (voice->active != 0) {
+            voice->stopping = 1;
+            if (arg0 != 0) {
+                D_8009C000->voices[i].attack = 0;
+                D_8009C000->voices[i].release = 0;
+            }
+            if (i < 0x10) {
+                D_8009C000->keyOffLow = 1 << i;
+            } else {
+                D_8009C000->keyOffHigh = 1 << (i - 0x10);
+            }
+            func_800862B8(2);
+        }
+        if (song->unk26 != 0) {
+            song->unk114 = 0;
+            song->unk26 = 0;
+            song->unk27 = 0;
+            song->unkEC = 0;
+            song->unkEA = 0;
+            song->unkE5 = 0;
+            song->unkE3 = 0;
+        }
+        song++;
+    }
+    SetIntrMask(mask);
+}
 
 void func_8008BD34(s16 id, s16 left, s16 right) {
     Song *song = D_80112948;

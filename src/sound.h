@@ -8,9 +8,20 @@
 
 /* types */
 
-/* the registers of the SPU that are not part of a voice; volatile, as they are hardware */
+/* the registers of the SPU; volatile, as they are hardware */
 typedef struct {
-    /* 0x000 */ u8 voices[0x180];
+    /* 0x0 */ volatile u16 left;
+    /* 0x2 */ volatile u16 right;
+    /* 0x4 */ volatile u16 pitch;
+    /* 0x6 */ volatile u16 start;
+    /* 0x8 */ volatile u16 attack;
+    /* 0xA */ volatile u16 release;
+    /* 0xC */ volatile u16 level;
+    /* 0xE */ volatile u16 repeat;
+} SpuVoiceRegs; /* size 0x10 */
+
+typedef struct {
+    /* 0x000 */ SpuVoiceRegs voices[24];
     /* 0x180 */ volatile u16 mainLeft;
     /* 0x182 */ volatile u16 mainRight;
     /* 0x184 */ volatile u16 reverbLeft;
@@ -135,7 +146,8 @@ typedef struct {
     /* 0x119 */ u8 unk119;
     /* 0x11A */ u8 unk11A;
     /* 0x11B */ u8 unk11B;
-    /* 0x11C */ u8 pad11C[4];
+    /* 0x11C */ u8 unk11C;
+    /* 0x11D */ u8 pad11D[3];
 } Song; /* size 0x120 */
 
 typedef struct {
@@ -155,8 +167,8 @@ typedef struct {
     /* 0x24 */ s16 unk24;
     /* 0x26 */ u8 unk26;
     /* 0x27 */ u8 unk27;
-    /* 0x28 */ s16 unk28;
-    /* 0x2A */ s16 unk2A;
+    /* 0x28 */ u16 unk28;
+    /* 0x2A */ u16 unk2A;
     /* 0x2C */ u16 unk2C;
     /* 0x2E */ u16 unk2E;
     /* 0x30 */ u16 reverbType;
@@ -175,21 +187,34 @@ typedef struct {
 
 /* a voice of the SPU and what it is used for */
 typedef struct {
-    /* 0x00 */ u8 pad0[6];
+    /* 0x00 */ u16 used;
+    /* 0x02 */ u16 note;
+    /* 0x04 */ u16 track;
     /* 0x06 */ u16 song;
-    /* 0x08 */ u8 pad8[0xC];
+    /* 0x08 */ u16 stopping;
+    /* 0x0A */ u16 unkA;
+    /* 0x0C */ u16 unkC;
+    /* 0x0E */ u8 padE[6];
     /* 0x14 */ u16 unk14;
-    /* 0x16 */ u8 pad16[4];
+    /* 0x16 */ u8 pad16[2];
+    /* 0x18 */ u16 unk18;
     /* 0x1A */ u16 active;
-    /* 0x1C */ u8 pad1C[0xC];
+    /* 0x1C */ u8 pad1C[6];
+    /* 0x22 */ u16 bank;
+    /* 0x24 */ u8 pad24[4];
     /* 0x28 */ u16 unk28;
     /* 0x2A */ u16 unk2A;
     /* 0x2C */ u16 unk2C;
     /* 0x2E */ u16 unk2E;
     /* 0x30 */ u16 side[2]; /* how much of it goes left and right */
-    /* 0x34 */ u8 pad34[4];
+    /* 0x34 */ u8 pad34[2];
+    /* 0x36 */ u16 fine;
     /* 0x38 */ u16 unk38;
-    /* 0x3A */ u8 pad3A[0x10];
+    /* 0x3A */ u16 range;
+    /* 0x3C */ u8 pad3C[2];
+    /* 0x3E */ u16 unk3E;
+    /* 0x40 */ u16 center;
+    /* 0x42 */ u8 pad42[8];
     /* 0x4A */ u16 unk4A;
     /* 0x4C */ u8 pad4C[0x1A];
 } Voice; /* size 0x66 */
@@ -227,6 +252,7 @@ extern BankSlot D_80112288[128];
 extern Voice D_801118F8[24];
 extern Transfer D_80112888[16];
 extern u8 D_80099664[];
+extern u16 D_800991A4[]; /* pitches: 16 for each semitone */
 extern u8 D_80099A64[];
 extern u16 D_80099AA4[]; /* 33 values for each type of reverb */
 
@@ -244,7 +270,7 @@ void func_80088864(u8 id);
 void func_800890D4(void (*callback)());
 u8 func_80089438(u8 from, u8 to, u8 length, u8 time);
 s16 func_80089A94(s16 max, s16 value);
-void func_8008A178(s32 arg0);
+void func_8008A178(void (*callback)(void));
 s16 func_8008A360(void);
 s16 func_8008A72C(s16 id);
 void func_8008A8E0(s32 left, s32 right);
@@ -279,5 +305,16 @@ u8 func_8008714C(u8 arg0, u8 tone);
 s16 func_8008A778(s16 voices);
 void func_800883E8(u8 id);
 u8 func_80086F0C(u8 arg0, u8 tone, u8 note);
+s32 func_80086B68(u8 id);
+s32 func_80086CB4(u8 id);
+void func_80088278(u8 id);
+u16 func_80086F68(u8 center, u8 note, s8 fine, u8 bend, u8 range);
+void func_80088A00(u8 id);
+void func_800897A0(void);
+void func_80089924(s16 id, s16 track, s16 volume);
+s32 func_8008A384(s16 bank);
+void func_8008BBF4(s16 arg0);
+void func_800888E8(u8 id);
+void func_8008BA70(s16 arg0);
 
 #endif /* SOUND_H */
