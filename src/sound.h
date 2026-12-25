@@ -455,5 +455,6 @@ void func_80085380(u8 id);
 u8 func_800866F4(u8 low, u8 high, s16 tone);
 void func_80084C5C(u8 id);
 void func_800859F4(void);
+SoundBankHeader *func_800862E4(u8 id);
 
 #endif /* SOUND_H */

@@ -586,7 +586,21 @@ void func_800862B8(s32 time) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_800862E4);
+SoundBankHeader *func_800862E4(u8 id) {
+    Song *song = D_80112948;
+    SoundBankHeader *bank;
+    BankEntry *entry;
+
+    song += id;
+    D_80114448.bank = bank = D_80112288[song->bank].bank;
+    D_8009C0CC = bank;
+    D_8009C0B0 = song->data;
+    D_8009C0C4 = D_8009C0C0 = (u8 *) bank + bank->entries[0].unk8;
+    entry = &bank->entries[song->unk27];
+    D_8009C0B8 = D_8009C0B4 = (u8 *) bank + entry->unk0;
+    D_8009C0BC = (u8 *) bank + bank->entries[0].unk4;
+    return bank;
+}
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_80086374);
 
