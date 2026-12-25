@@ -4833,7 +4833,7 @@ static __inline__ void unlockTurret(S8Turret *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;

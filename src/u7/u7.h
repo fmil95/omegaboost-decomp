@@ -705,7 +705,6 @@ extern Vec3 D_801217BC;
 extern Vec3 D_801217C8;
 extern Vec3 D_801217D4;
 extern Vec3 D_801217E0;
-extern s32 D_800A7EF4;
 void func_80079C58();
 void func_80125838(U7Boost *obj);
 void func_8012C8BC(U7Beams *obj);

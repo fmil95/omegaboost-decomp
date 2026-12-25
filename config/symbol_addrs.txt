@@ -403,3 +403,4 @@ _waitTime = 0x801164F4;
 // globals the overlays only reach through members, so splat never names their start
 D_8009C5B0 = 0x8009C5B0;
 D_800A7E90 = 0x800A7E90;
+D_800A7EE0 = 0x800A7EE0;

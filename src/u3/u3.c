@@ -285,7 +285,7 @@ static __inline__ void unlockRaider(U3Raider *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -575,7 +575,7 @@ void func_80122FF4(U3Obj_80122FF4 *arg0) {
     func_8003B7D8((u8 *) arg0 + 0xBC);
     arg0->unk1D = 0;
     tmp = arg0->unk40;
-    D_800A7EFC->unk14 = (s32) (D_800A7EFC->unk14 - (tmp - arg0->unk4C));
+    D_800A7EE0.unk1C->unk14 = (s32) (D_800A7EE0.unk1C->unk14 - (tmp - arg0->unk4C));
     arg0->unk44 = 0;
     arg0->unk40 = 0;
     arg0->unk48 = 0;

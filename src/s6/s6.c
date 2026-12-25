@@ -649,7 +649,7 @@ void func_80124B1C(S6Obj_80124B1C_2 *arg0) {
 
     arg0->unk7D = 0;
     tmp = arg0->unkA0;
-    D_800A7EFC->unk14 = (s32) (D_800A7EFC->unk14 - (tmp - arg0->unkAC));
+    D_800A7EE0.unk1C->unk14 = (s32) (D_800A7EE0.unk1C->unk14 - (tmp - arg0->unkAC));
     temp_v1 = arg0->unkE4;
     arg0->unkA4 = 0;
     arg0->unkA0 = 0;
@@ -2505,7 +2505,7 @@ void func_8012B078(Obj50 *arg0) {
 
     arg0->unk1D = 0;
     tmp = arg0->unk40;
-    D_800A7EFC->unk14 = (s32) (D_800A7EFC->unk14 - (tmp - arg0->unk4C));
+    D_800A7EE0.unk1C->unk14 = (s32) (D_800A7EE0.unk1C->unk14 - (tmp - arg0->unk4C));
     arg0->unk44 = 0;
     arg0->unk40 = 0;
     arg0->unk48 = 0;
@@ -2945,7 +2945,7 @@ static __inline__ void unlockPod(S6Pod *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -5261,7 +5261,7 @@ static __inline__ void unlockSegment(S6Segment *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -5655,7 +5655,7 @@ static __inline__ void unlockCarrier(S6Carrier *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;

@@ -154,7 +154,7 @@ static __inline__ void unlockDrone(S2Drone *obj) {
     s32 left = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= left;
+    D_800A7EE0.unk1C->unk14 -= left;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -2415,7 +2415,7 @@ static __inline__ void clearLock(ObjE4 *obj) {
     s32 damage = obj->unkA4 - obj->unkB0;
 
     obj->unk81 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->unkA8 = 0;
     obj->unkA4 = 0;
     obj->unkAC = 0;
@@ -3034,7 +3034,7 @@ static __inline__ void resetLock(S2Obj_8012F4BC_3 *obj) {
     s32 damage = obj->unkB8 - obj->unkC4;
 
     obj->unk95 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->unkBC = 0;
     obj->unkB8 = 0;
     obj->unkC0 = 0;
@@ -3872,7 +3872,7 @@ void func_801328E4(Obj50 *arg0) {
 
     arg0->unk1D = 0;
     tmp = arg0->unk40;
-    D_800A7EFC->unk14 = (s32) (D_800A7EFC->unk14 - (tmp - arg0->unk4C));
+    D_800A7EE0.unk1C->unk14 = (s32) (D_800A7EE0.unk1C->unk14 - (tmp - arg0->unk4C));
     arg0->unk44 = 0;
     arg0->unk40 = 0;
     arg0->unk48 = 0;

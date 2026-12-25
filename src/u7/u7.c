@@ -1554,7 +1554,7 @@ void func_80125838(U7Boost *obj) {
     if (obj->muted == 0) {
         playSoundAtB(&func_80123B80()->unk34, 1, 9);
     }
-    if (D_800A7EF4 == 0 || !(isDodging = tryDodge(obj))) {
+    if (D_800A7EE0.unk14 == 0 || !(isDodging = tryDodge(obj))) {
         func_8007897C(&obj->boost, 0x71C71, obj->aim.x, obj->aim.y);
     }
     if (D_8009C030->unk4C != 0) {
@@ -1573,7 +1573,7 @@ void func_80125838(U7Boost *obj) {
         obj->roll = 0;
         obj->boostTime = 6;
     }
-    resetMarks((U7Marks *) D_800A7EFC, (U7Gun *) &func_80123B80()->pad34C);
+    resetMarks(*(U7Marks **) &D_800A7EE0.unk1C, (U7Gun *) &func_80123B80()->pad34C);
     boss = func_80123B80();
     boss->unk3CC = 1;
     boss->unk3BC = 0;

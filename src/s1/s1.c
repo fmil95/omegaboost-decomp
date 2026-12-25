@@ -717,7 +717,7 @@ static __inline__ void unlockWing(S1Wing *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -1630,7 +1630,7 @@ void func_80127F68(S1Obj_80127F68 *arg0) {
 
     arg0->unk79 = 0;
     tmp = arg0->unk9C;
-    D_800A7EFC->unk14 = (s32) (D_800A7EFC->unk14 - (tmp - arg0->unkA8));
+    D_800A7EE0.unk1C->unk14 = (s32) (D_800A7EE0.unk1C->unk14 - (tmp - arg0->unkA8));
     arg0->unkA0 = 0;
     arg0->unk9C = 0;
     arg0->unkA4 = 0;
@@ -1893,7 +1893,7 @@ static __inline__ void unlockEscort(S1Escort *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -2039,7 +2039,7 @@ static __inline__ void clearLock(S1Falling *obj) {
     s32 damage = obj->unk8C - obj->unk98;
 
     obj->unk69 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->unk90 = 0;
     obj->unk8C = 0;
     obj->unk94 = 0;
@@ -2343,7 +2343,7 @@ static __inline__ void unlockMothership(S1Mothership *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -3030,7 +3030,7 @@ void func_8012CF58(Obj50 *arg0) {
 
     arg0->unk1D = 0;
     tmp = arg0->unk40;
-    D_800A7EFC->unk14 = (s32) (D_800A7EFC->unk14 - (tmp - arg0->unk4C));
+    D_800A7EE0.unk1C->unk14 = (s32) (D_800A7EE0.unk1C->unk14 - (tmp - arg0->unk4C));
     arg0->unk44 = 0;
     arg0->unk40 = 0;
     arg0->unk48 = 0;

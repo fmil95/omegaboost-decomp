@@ -12088,7 +12088,7 @@ void func_8006105C(LockOn *arg0) {
             s32 fired = 0;
 
             if (arg0->unk70 != 0) {
-                if (D_800A7EF0 == 0) {
+                if (D_800A7EE0.unk10 == 0) {
                     fired = func_800613F8(arg0);
                 }
                 arg0->unk70 = 0;
@@ -12108,7 +12108,7 @@ void func_8006105C(LockOn *arg0) {
                 playSoundAtB(&D_8009C064->unk34, 6, 1);
             }
             func_800647E4(&GUNS->main.pos, &GUNS->main.speed);
-            if (D_800A7EF0 != 0) {
+            if (D_800A7EE0.unk10 != 0) {
                 for (i = 0; i < 4; i++) {
                     fireBoth(&GUNS->pods[i], &GUNS->pods[i].pos);
                 }
@@ -12134,7 +12134,7 @@ void func_8006105C(LockOn *arg0) {
     } else {
         arg0->unk98--;
     }
-    pushLock(arg0, arg0->unk70 != 0 && D_800A7EF0 == 0);
+    pushLock(arg0, arg0->unk70 != 0 && D_800A7EE0.unk10 == 0);
 }
 
 s32 func_800613F8(ShotGroups *arg0) {
@@ -12162,8 +12162,8 @@ s32 func_800613F8(ShotGroups *arg0) {
     } else {
         playSoundAtB(&D_8009C064->unk34, 6, 3);
     }
-    if (D_800A7EFC->unk10 == D_800A7EFC->unk14) {
-        D_8009C048.unk0 += D_800A7EFC->unk10 * 0x50;
+    if (D_800A7EE0.unk1C->unk10 == D_800A7EE0.unk1C->unk14) {
+        D_8009C048.unk0 += D_800A7EE0.unk1C->unk10 * 0x50;
     }
     return 1;
     }

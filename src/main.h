@@ -2667,7 +2667,6 @@ typedef struct {
 } ShipLaunchers;
 
 s32 func_800613F8(ShotGroups *arg0);
-extern s32 D_800A7EF0;
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
     /* 0x30 */ Vec3 pos;

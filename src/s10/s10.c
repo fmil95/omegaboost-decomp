@@ -5329,7 +5329,7 @@ static __inline__ void unlockOrb(S10Orb *obj) {
     s32 left = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= left;
+    D_800A7EE0.unk1C->unk14 -= left;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;

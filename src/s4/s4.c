@@ -826,7 +826,7 @@ static __inline__ void unlockBomb(S4Bomb *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -3705,7 +3705,7 @@ static __inline__ void killDiver(S4Diver *obj) {
     s32 left = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= left;
+    D_800A7EE0.unk1C->unk14 -= left;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -4680,7 +4680,7 @@ static __inline__ void updateCore(S4Boss *obj, S4BossCore *core, Lock *lock, Vec
         s32 left = lock->unk24 - lock->unk30;
 
         lock->unk1 = 0;
-        D_800A7EFC->unk14 -= left;
+        D_800A7EE0.unk1C->unk14 -= left;
         lock->unk28 = 0;
         lock->unk24 = 0;
         lock->unk2C = 0;

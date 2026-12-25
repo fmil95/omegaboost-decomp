@@ -3936,7 +3936,7 @@ static __inline__ void unlockRaider(S3Raider *obj) {
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= damage;
+    D_800A7EE0.unk1C->unk14 -= damage;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -4219,7 +4219,7 @@ static __inline__ s32 getDamage(S3Obj_80136BE4 *arg0) {
 
 void func_80136BE4(S3Obj_80136BE4 *arg0) {
     arg0->unk1D = 0;
-    D_800A7EFC->unk14 -= getDamage(arg0);
+    D_800A7EE0.unk1C->unk14 -= getDamage(arg0);
     arg0->unk44 = 0;
     arg0->unk40 = 0;
     arg0->unk48 = 0;

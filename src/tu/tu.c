@@ -778,7 +778,7 @@ static __inline__ void unlockBoss(TuBoss *obj) {
     s32 left = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= left;
+    D_800A7EE0.unk1C->unk14 -= left;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -976,7 +976,7 @@ void func_8012346C(TuBoss *arg0) {
 
     arg0->lock.unk1 = 0;
     tmp = arg0->lock.unk24;
-    D_800A7EFC->unk14 = (s32) (D_800A7EFC->unk14 - (tmp - arg0->lock.unk30));
+    D_800A7EE0.unk1C->unk14 = (s32) (D_800A7EE0.unk1C->unk14 - (tmp - arg0->lock.unk30));
     arg0->lock.unk2 = (u8) (arg0->lock.unk2 | 2);
     arg0->lock.unk28 = 0;
     arg0->lock.unk24 = 0;
@@ -1206,7 +1206,7 @@ static __inline__ void unlockDrone(TuDrone *obj) {
     s32 left = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= left;
+    D_800A7EE0.unk1C->unk14 -= left;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -1350,7 +1350,7 @@ void func_80124A70(TuDrone *arg0) {
 
     arg0->lock.unk1 = 0;
     tmp = arg0->lock.unk24;
-    D_800A7EFC->unk14 = (s32) (D_800A7EFC->unk14 - (tmp - arg0->lock.unk30));
+    D_800A7EE0.unk1C->unk14 = (s32) (D_800A7EE0.unk1C->unk14 - (tmp - arg0->lock.unk30));
     arg0->lock.unk28 = 0;
     arg0->lock.unk24 = 0;
     arg0->lock.unk2C = 0;
@@ -1500,7 +1500,7 @@ static __inline__ void unlockTarget(TuTarget *obj) {
     s32 left = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
-    D_800A7EFC->unk14 -= left;
+    D_800A7EE0.unk1C->unk14 -= left;
     obj->lock.unk28 = 0;
     obj->lock.unk24 = 0;
     obj->lock.unk2C = 0;
@@ -1660,7 +1660,7 @@ void func_80125B10(TuTarget *arg0) {
 
     arg0->lock.unk1 = 0;
     tmp = arg0->lock.unk24;
-    D_800A7EFC->unk14 = (s32) (D_800A7EFC->unk14 - (tmp - arg0->lock.unk30));
+    D_800A7EE0.unk1C->unk14 = (s32) (D_800A7EE0.unk1C->unk14 - (tmp - arg0->lock.unk30));
     arg0->lock.unk2 = (u8) (arg0->lock.unk2 | 2);
     arg0->lock.unk28 = 0;
     arg0->lock.unk24 = 0;

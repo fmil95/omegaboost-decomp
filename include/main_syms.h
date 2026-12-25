@@ -92,10 +92,11 @@ typedef struct {
     s32 unkC;
     s32 unk10;
     s32 unk14;
+    s32 unk18;
+    Obj18_2 *unk1C;
 } Level;
 extern Level D_800A7EE0; /* the difficulty */
 extern Obj20 D_800A7EF8;
-extern Obj18_2 *D_800A7EFC;
 extern Obj38 *D_800A7F10;
 extern Obj_8010A100 D_8010A100;
 
