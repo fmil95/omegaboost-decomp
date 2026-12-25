@@ -2026,7 +2026,223 @@ void func_80128B14(void *arg0) {
     countSpawn();
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80128EBC);
+static __inline__ void rewardLocks(S8Core *obj) {
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        rewardLock(&obj->locks[i], obj->locks[i].unk30);
+    }
+}
+
+#define unlockArm(obj, n) \
+    { \
+        Obj20 *list = &D_800A7EF8; \
+        s32 left = (obj)->arms[n].lock.unk24 - (obj)->arms[n].lock.unk30; \
+    \
+        (obj)->arms[n].lock.unk1 = 0; \
+        ((Obj18 *) list->unk4)->unk14 -= left; \
+        (obj)->arms[n].lock.unk28 = 0; \
+        (obj)->arms[n].lock.unk24 = 0; \
+        (obj)->arms[n].lock.unk2C = 0; \
+        (obj)->arms[n].lock.unk30 = 0; \
+        (obj)->arms[n].lock.unk2 |= 2; \
+    }
+
+static __inline__ void setGauge(s32 v) {
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL) {
+        if (g->unk0 < v) {
+            if (g->unk8 == 0) {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        } else if (g->unk8 == 1) {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0) {
+            g->unk18 = 7;
+        }
+    }
+}
+
+static __inline__ void unlock(Lock *lock) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = lock->unk24 - lock->unk30;
+
+    lock->unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    lock->unk28 = 0;
+    lock->unk24 = 0;
+    lock->unk2C = 0;
+    lock->unk30 = 0;
+    lock->unk2 |= 2;
+}
+
+static __inline__ void stopSound(S8SoundHandle *sound) {
+    if (sound->id >= 0) {
+        if ((u16) sound->id < 0x18) {
+            func_8008BA70(sound->id);
+        }
+        sound->id = -1;
+    }
+}
+
+static __inline__ void linkCoreGlow(S8Core *obj) {
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        Obj20 *list = &D_800A7EF8;
+
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+#define hitCoreArm(obj, n, total) \
+    { \
+        S8Arm *arm = &(obj)->arms[n]; \
+        s32 hits = 0; \
+    \
+        if ((obj)->arms[n].health > 0) { \
+            if ((obj)->arms[n].glow.unk1 == 2) { \
+                func_800735E0((obj)->arms[n].owner, &arm->motion.pos, D_80017058); \
+                playSoundCycleB(&arm->motion.pos, 1, 4); \
+                hits += arm->glow.unk6; \
+            } \
+            switch (arm->lock.unk1) { \
+            case 7: \
+            case 8: \
+                playSoundCycleB(&arm->motion.pos, 2, 3); \
+                func_80064F04(arm->owner, &arm->motion.pos, D_8001567C, 0x1A); \
+                hits += arm->lock.damage; \
+                break; \
+            } \
+        } \
+        total += hits; \
+    }
+
+static __inline__ void linkCore(S8Core *obj) {
+    s32 i;
+
+    linkCoreGlow(obj);
+    for (i = 0; i < 9; i++) {
+        linkLock(&obj->locks[i]);
+    }
+}
+
+static __inline__ void unlockCore(S8Core *obj) {
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        unlock(&obj->locks[i]);
+    }
+}
+
+void func_80128EBC(S8Core *obj) {
+    Vec3 *angle;
+    s32 damage;
+    s32 lift;
+    s32 i;
+
+    if (obj->health > 0) {
+        if (obj->glow.unk1 == 2) {
+            func_800735E0(obj, &obj->motion.pos, D_80017058);
+            playSoundCycleB(&obj->motion.pos, 1, 4);
+            obj->health -= obj->glow.unk6;
+            setGauge(obj->health);
+            if (obj->health <= 0) {
+                rewardLocks(obj);
+            }
+        }
+        for (i = 0; i < 9; i++) {
+            switch (obj->locks[i].unk1) {
+            case 7:
+            case 8:
+                playSoundCycleB(&obj->points[i], 2, 3);
+                func_80064F04(obj, &obj->points[i], D_8001567C, 0x1A);
+                obj->health -= obj->locks[i].damage;
+                setGauge(obj->health);
+                break;
+            }
+        }
+        damage = 0;
+        hitCoreArm(obj, 0, damage);
+        hitCoreArm(obj, 1, damage);
+        if (damage > 0) {
+            obj->health -= damage;
+            setGauge(obj->health);
+        }
+        if (obj->health <= 0) {
+            obj->unk380 = 1;
+            obj->step = 0;
+            unlockCore(obj);
+            unlockArm(obj, 0);
+            unlockArm(obj, 1);
+            countKill();
+            emptyGauge(D_8009C054);
+            clearFlag0();
+            clearFlag1();
+            D_8009C048.unk0 += 0x5DC0;
+            obj->arms[0].health = 0;
+            obj->arms[1].health = 0;
+            stopSound(&obj->sound);
+        }
+    }
+    switch (obj->unk380) {
+    case 0:
+        func_80129DB0((S8Strider *) obj);
+        break;
+    case 1:
+        func_8012A3D8(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x28);
+    obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
+    updateMotion(&obj->motion, 0xCC);
+    updateSpin(&obj->spin, 0x199);
+    angle = &obj->spin.pos;
+    if (obj->motion.pos.y < 0x400) {
+        obj->motion.pos.y = 0x400;
+    }
+    func_80078014(&obj->matrix, angle);
+    setTranslation(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeLocks(obj->points, obj->locks, D_80120D58, D_80120DC8, 14, 9, &obj->matrix);
+    if (obj->health > 0) {
+        linkCore(obj);
+    }
+    obj->motion.accel.y -= 0x1C71C;
+    lift = 0x680 - obj->points[10].y;
+    if (lift > 0) {
+        obj->motion.speed.y = 0;
+        obj->motion.pos.y += lift;
+        for (i = 0; i < 14; i++) {
+            obj->points[i].y += lift;
+        }
+    }
+    lift = 0x680 - obj->points[11].y;
+    if (lift > 0) {
+        obj->motion.speed.y = 0;
+        obj->motion.pos.y += lift;
+        for (i = 0; i < 14; i++) {
+            obj->points[i].y += lift;
+        }
+    }
+    func_80128564((S8Obj_80128564_2 *) &obj->arms[0], &obj->points[10], &obj->spin.pos);
+    func_80128564((S8Obj_80128564_2 *) &obj->arms[1], &obj->points[11], &obj->spin.pos);
+    func_801277A4((S8Arc *) &obj->trails[0], &obj->points[12], (MATRIX *) &obj->matrix);
+    func_801277A4((S8Arc *) &obj->trails[1], &obj->points[13], (MATRIX *) &obj->matrix);
+}
 
 static __inline__ s32 getPull(s32 target, s32 value, s32 factor) {
     s32 pull = target - value;
@@ -2555,30 +2771,6 @@ void func_8012B754(void *arg0) {
 
 
 
-static __inline__ void setGauge(s32 v) {
-    Obj24_2 *g = D_8009C054;
-
-    if (g != NULL) {
-        if (g->unk0 < v) {
-            if (g->unk8 == 0) {
-                g->unk8 = 1;
-                g->unkC = 0;
-                g->unk10 = 0;
-                g->unk14 = (s32) (g->unk0 << 0xC);
-            }
-        } else if (g->unk8 == 1) {
-            g->unk8 = 0;
-            g->unkC = 0;
-            g->unk10 = 0;
-            g->unk14 = (s32) (g->unk0 << 0xC);
-        }
-        g->unk0 = v;
-        if (g->unk18 <= 0) {
-            g->unk18 = 7;
-        }
-    }
-}
-
 static __inline__ void addTankBonus(Lock *lock) {
     s32 *score = (s32 *) &D_8009C048;
     s32 hp = lock->unk30;
@@ -2595,19 +2787,6 @@ static __inline__ void rewardHits(Lock *lock, s32 hits) {
 
 static __inline__ s32 randomJolt(void) {
     return (s32) (nextRandom() >> 0x10) * 0xCA5 - 0x6522C3F;
-}
-
-static __inline__ void unlock(Lock *lock) {
-    Obj20 *list = &D_800A7EF8;
-    s32 left = lock->unk24 - lock->unk30;
-
-    lock->unk1 = 0;
-    ((Obj18 *) list->unk4)->unk14 -= left;
-    lock->unk28 = 0;
-    lock->unk24 = 0;
-    lock->unk2C = 0;
-    lock->unk30 = 0;
-    lock->unk2 |= 2;
 }
 
 static __inline__ void enableLock(Lock *lock) {
@@ -3249,15 +3428,6 @@ void func_8012F91C(void *arg0, Vec3 *arg1) {
     obj->timer = 0;
     startSound(&obj->sound, &obj->motion.pos, 0, 3);
     countSpawn();
-}
-
-static __inline__ void stopSound(S8SoundHandle *sound) {
-    if (sound->id >= 0) {
-        if ((u16) sound->id < 0x18) {
-            func_8008BA70(sound->id);
-        }
-        sound->id = -1;
-    }
 }
 
 static __inline__ void linkGunshipGlow(S8Gunship *obj) {

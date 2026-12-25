@@ -624,7 +624,6 @@ typedef struct {
     /* 0x5DC */ s32 unk5DC;
 } S8Core;
 void func_80128B14(void *arg0);
-void func_80128EBC();
 extern u8 D_80120D58[];
 extern u8 D_80120DC8[];
 extern Vec3 D_80120E10;
@@ -904,5 +903,6 @@ typedef struct {
     s32 xy2;
     s32 xy3;
 } WallWords;
+void func_80128EBC(S8Core *obj);
 
 #endif /* S8_H */

@@ -224,6 +224,5 @@ void func_80125134(U6Boss *obj);
 extern SVECTOR D_80120AD0[];
 void func_8003B880();
 void func_801236B8(U6Boss *obj);
-void func_801236B8(U6Boss *obj);
 
 #endif /* U6_H */
