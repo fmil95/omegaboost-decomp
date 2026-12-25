@@ -31,6 +31,7 @@
 #define gte_ldir2(r0) __asm__ volatile("mtc2 %0, $10" : : "r"(r0))
 #define gte_ldir3(r0) __asm__ volatile("mtc2 %0, $11" : : "r"(r0))
 #define gte_sqr12() GTE_CMD(0x4AA80428) /* square of IR vector */
+#define gte_sqr0() GTE_CMD(0x4AA00428) /* square of IR vector, not shifted */
 
 /* Register loads and stores */
 #define gte_SetRotMatrix(r0) \

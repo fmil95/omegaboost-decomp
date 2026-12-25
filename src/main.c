@@ -443,7 +443,89 @@ INCLUDE_ASM("asm/nonmatchings/main", func_800280B4);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80028180);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80028234);
+static __inline__ s32 readZeros(void) {
+    s32 zeros;
+
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    return zeros;
+}
+
+static __inline__ s32 getBits(s32 x, s32 y, s32 z) {
+    s32 bits, n;
+
+    bits = x;
+    if (bits < 0) {
+        bits = -bits;
+    }
+    n = y;
+    if (n < 0) {
+        n = -n;
+    }
+    bits |= n;
+    n = z;
+    if (n < 0) {
+        n = -n;
+    }
+    bits |= n;
+    gte_ldlzc(bits);
+    return getFarShift(readZeros());
+}
+
+static __inline__ s32 getVectorShift(Vec3 *v) {
+    return getBits(v->x, v->y, v->z);
+}
+
+static __inline__ s16 lookUpSine(u32 i) {
+    return (*(s16 **) 0x1F80039C)[i];
+}
+
+void func_80028234(void *arg0, s16 *out) {
+    Vec3 *rel = (Vec3 *) D_8009C010->t;
+    s32 shift = getVectorShift(rel);
+    s32 angle;
+    s32 sum;
+
+    gte_ldir1(rel->x >> shift);
+    gte_ldir2(rel->y >> shift);
+    gte_ldir3(rel->z >> shift);
+    gte_sqr0();
+    angle = func_8007A858(rel->x, rel->z);
+    sum = readMac1();
+    sum += readMac2();
+    sum += readMac3();
+    if (sum == 0) {
+        out[0] = 0x1000;
+        out[1] = 0x1000;
+    } else {
+        s32 volume = func_8007A9B0(sum, 0) << shift;
+
+        volume -= 0x1800;
+        if (volume > 0x7FFF) {
+            out[0] = 0;
+            out[1] = 0;
+        } else {
+            s32 left;
+            s32 right;
+
+            if (volume < 0) {
+                volume = 0xFFF;
+            } else {
+                volume = 0x1000 - (volume >> 3);
+            }
+            if (angle < 0) {
+                left = volume;
+                right = volume * lookUpSine(((u32) angle >> 19) + 0x800) >> 12;
+            } else {
+                left = volume * lookUpSine(((u32) angle >> 19) + 0x800) >> 12;
+                right = volume;
+            }
+            out[0] = left;
+            out[1] = right;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80028400);
 
@@ -1194,40 +1276,6 @@ void func_80038F68(void) {
 }
 
 /* square of the distance to the player */
-static __inline__ s32 readZeros(void) {
-    s32 zeros;
-
-    gte_nop();
-    gte_nop();
-    gte_read(zeros, 31);
-    return zeros;
-}
-
-static __inline__ s32 getBits(s32 x, s32 y, s32 z) {
-    s32 bits, n;
-
-    bits = x;
-    if (bits < 0) {
-        bits = -bits;
-    }
-    n = y;
-    if (n < 0) {
-        n = -n;
-    }
-    bits |= n;
-    n = z;
-    if (n < 0) {
-        n = -n;
-    }
-    bits |= n;
-    gte_ldlzc(bits);
-    return getFarShift(readZeros());
-}
-
-static __inline__ s32 getVectorShift(Vec3 *v) {
-    return getBits(v->x, v->y, v->z);
-}
-
 s32 func_80039008(Vec3 *pos) {
     Vec3 *rel = (Vec3 *) 0x1F800000;
     s32 shift;
@@ -1302,7 +1350,36 @@ void func_80039128(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80039228);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003A0E0);
+s32 func_8003A0E0(Vec3 *arg0) {
+    Vec3 *rel = (Vec3 *) 0x1F800000;
+
+    if (D_8009C030->unk4C == 0 && D_8009C030->unk38 != 0) {
+        Vec3 *target = *(Vec3 **) D_8009C030->unk38;
+
+        if (target != NULL) {
+            s32 shift;
+            s32 sum;
+            s32 distance;
+
+            rel->x = D_8009C064->unk34 - target->x;
+            ((Vec3 *) 0x1F800004)->x = D_8009C064->unk38 - target->y;
+            ((Vec3 *) 0x1F800008)->x = D_8009C064->unk3C - target->z;
+            shift = getVectorShift(rel);
+            gte_ldir1(rel->x >> shift);
+            gte_ldir2(rel->y >> shift);
+            gte_ldir3(rel->z >> shift);
+            gte_sqr0();
+            sum = readMac1();
+            sum += readMac2();
+            sum += readMac3();
+            distance = func_8007A9B0(sum, 0) << shift;
+            if (distance != 0) {
+                return ((arg0->x >> 12) * arg0->x + (arg0->y >> 12) * arg0->y) / distance << 7;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003A2CC);
 
@@ -1648,7 +1725,60 @@ void func_8003C91C(u32 value, s32 lower, NumberFormat format) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003CAE0);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003CED8);
+void func_8003CED8(s32 arg0) {
+    u8 *text = (u8 *) arg0;
+    s32 i;
+    KeyState *keys = &D_8009C540;
+
+    if (keys->unk0 != arg0) {
+        keys->unk0 = arg0;
+        keys->unk2C = 1;
+        keys->unk30 = 0;
+    }
+    if (keys->unk2C != 0) {
+        keys->unk30++;
+        for (i = 0; i < 0x28; i++) {
+            keys->unk4[i] = text[i];
+            if (text[i] == 0) {
+                break;
+            }
+        }
+        if (keys->unk4[keys->unk30] == 0) {
+            keys->unk2C = 0;
+        }
+        keys->unk4[keys->unk30] = 0;
+        keys->unk34 = 1;
+    } else if (keys->unk34 != 0) {
+        if (--keys->unk38 < 0) {
+            keys->unk34 = 0;
+            keys->unk38 = 2;
+        }
+    } else {
+        if (--keys->unk38 < 0) {
+            keys->unk34 = 1;
+            keys->unk38 = 2;
+        }
+    }
+    func_8003CAE0(keys->unk4);
+    if (keys->unk34 != 0) {
+        TILE *tile = (TILE *) D_8009C08C;
+        u8 *ot;
+
+        *(s32 *) &tile->r0 = (D_8009C490.states[D_8009C490.depth].color & 0xFFFFFF) | 0x60000000;
+        *(s32 *) &tile->x0 = D_8009C490.states[D_8009C490.depth].pos;
+        if (D_8009C490.states[D_8009C490.depth].unk8 == 0) {
+            tile->w = 6;
+            tile->h = 7;
+        } else if (D_8009C490.states[D_8009C490.depth].unk8 == 1) {
+            tile->w = 8;
+            tile->h = 0xC;
+            tile->y0 += 2;
+        }
+        ot = D_8009C058;
+        addPrimFast(ot + 0x74, tile, 3);
+        D_8009C08C = (u8 *) (tile + 1);
+    }
+}
 
 void func_8003D0F4(void) {
     s32 i;
@@ -5428,10 +5558,6 @@ static __inline__ void rotateRel(void) {
     gte_ldVXY0(((SPRITE_REL_Y >> shift) << 16) | ((SPRITE_REL_X >> shift) & 0xFFFF));
     gte_ldVZ0(SPRITE_REL_Z >> shift);
     gte_rtv0();
-}
-
-static __inline__ s16 lookUpSine(u32 i) {
-    return (*(s16 **) 0x1F80039C)[i];
 }
 
 static __inline__ void setRotationY(s32 angle) {
