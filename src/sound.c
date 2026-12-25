@@ -174,7 +174,140 @@ RODATA("asm/data", rodata_14580);
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_80084C5C);
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_80085380);
+/* starts the voices of a note */
+void func_80085380(u8 id) {
+    Song *song = D_80112948;
+    SoundDriver *driver = &D_80114448;
+    s16 i;
+    s16 voice;
+    u8 range;
+    u16 left;
+    u16 right;
+
+    song += id;
+    if (song->unk3 == 0) {
+        func_80086CB4(id);
+        return;
+    }
+    if (D_8009C0E0->unk3 != 0) {
+        if (D_8009C0D4->unk0 == 0xFF) {
+            song->unk21 = song->unk23 = song->unk2 - D_8009C0D4->unk6;
+        } else {
+            if (D_8009C0D4->unk0 & 0x80) {
+                song->unk23 = D_8009C0D4->unk0 - 0x80;
+                driver->unkD = 0;
+            } else {
+                song->unk23 = D_8009C0D4->unk0;
+                driver->unkD = 1;
+            }
+            song->unk21 = 0;
+        }
+        for (i = song->unk21; i < song->unk23 + 1; i++) {
+            if (func_80086F0C(D_8009C0D4->unk0, i, song->unk2) != 0) {
+                voice = func_80086510();
+                if (voice == 0xFF) {
+                    break;
+                }
+                D_8009C0D8 += i;
+                if (D_8009C0D8->unkF & 1) {
+                    D_801118F8[voice].stopping = 0;
+                    D_801118F8[voice].unkC = 1;
+                } else {
+                    D_801118F8[voice].stopping = 1;
+                    D_801118F8[voice].unkC = 0;
+                }
+                D_801118F8[voice].used = 1;
+                D_801118F8[voice].note = song->unk2;
+                D_801118F8[voice].track = song->unk0 & 0xF;
+                D_801118F8[voice].song = id;
+                D_801118F8[voice].unkA = driver->unk0;
+                D_801118F8[voice].unkE = i;
+                D_801118F8[voice].unk12 = 0;
+                D_801118F8[voice].active = 0;
+                D_801118F8[voice].unk1C = 0;
+                D_801118F8[voice].priority = 0;
+                D_801118F8[voice].unk20 = 0;
+                D_801118F8[voice].bank = song->bank;
+                D_801118F8[voice].unk28 = D_8009C0E0->unkE;
+                D_801118F8[voice].unk2A = D_8009C0D4->unk1;
+                D_801118F8[voice].unk2C = *(D_8009C0BC + 2 + song->unk3);
+                D_801118F8[voice].unk2E = D_8009C0D8->unkB;
+                D_801118F8[voice].side[0] = D_80099A64[func_8008714C(0, 0) >> 2][0];
+                D_801118F8[voice].side[1] = D_80099A64[func_8008714C(0, 0) >> 2][1];
+                D_801118F8[voice].unk34 = D_8009C0E0->unk3;
+                D_801118F8[voice].fine = D_8009C0D8->fine;
+                D_801118F8[voice].unk38 = D_8009C0E0->unkA;
+                D_801118F8[voice].range = D_8009C0D8->range;
+                D_801118F8[voice].unk3C = D_8009C0E0->unkC;
+                D_801118F8[voice].unk3E = song->unk5;
+                D_801118F8[voice].center = D_8009C0D8->center;
+                D_801118F8[voice].unk42 = 0;
+                D_801118F8[voice].unk44 = 0;
+                D_801118F8[voice].unk4A = D_8009C0D8->unkA;
+                D_801118F8[voice].unk4C = D_8009C0E0->unk4;
+                D_801118F8[voice].unk4E = 0x78;
+                if (D_8009C0E0->unkB == 0x7F) {
+                    D_801118F8[voice].unk18 = 1;
+                }
+                if ((D_8009C0D8->unkF & 0x20) && D_8009C0E0->unk9 != 0) {
+                    if (D_8009C0D8->unkF & 0x40) {
+                        D_801118F8[voice].unk10 = D_8009C0D4->unk5;
+                    } else {
+                        D_801118F8[voice].unk10 = D_8009C0D8->unkE;
+                    }
+                    D_801118F8[voice].unk14 = 1;
+                    D_801118F8[voice].unk16 = D_8009C0E0->unk9;
+                } else {
+                    D_801118F8[voice].unk14 = 0;
+                    D_801118F8[voice].unk16 = 0;
+                }
+                if (D_8009C0D8->unkF & 0x10) {
+                    range = D_8009C0D4->unk4;
+                } else {
+                    range = D_8009C0D8->range;
+                }
+                D_8009C000->voices[voice].pitch =
+                    func_80086F68(D_8009C0D8->center, song->unk2, D_8009C0D8->fine, D_8009C0E0->unkA, range);
+                left = func_80087088(id, func_8008714C(0, 0), 0);
+                right = func_80087088(id, func_8008714C(0, 0), 1);
+                if (driver->mono != 0) {
+                    right = left = func_80089A6C(left, right);
+                }
+                D_8009C000->voices[voice].left = left;
+                D_8009C000->voices[voice].right = right;
+                D_8009C000->voices[voice].start = D_8009C0D8->start + D_80112288[song->bank].unk8;
+                D_8009C000->voices[voice].attack = D_8009C0D8->attack;
+                D_8009C000->voices[voice].release = D_8009C0D8->release;
+                func_80086E0C(id, voice);
+                if (D_8009C0D8->unkF & 0x80) {
+                    if (voice < 0x10) {
+                        driver->unk10 |= 1 << voice;
+                    } else {
+                        driver->unk12 |= 1 << (voice - 0x10);
+                    }
+                } else {
+                    if (voice < 0x10) {
+                        driver->unk10 &= ~(1 << voice);
+                    } else {
+                        driver->unk12 &= ~(1 << (voice - 0x10));
+                    }
+                }
+                if (voice < 0x10) {
+                    driver->unk14 &= ~(1 << voice);
+                } else {
+                    driver->unk16 &= ~(1 << (voice - 0x10));
+                }
+                driver->unk0 += driver->unk0 < 0x18;
+                D_8009C0D8 -= i;
+                if (driver->unkD != 0) {
+                    driver->unkD = 0;
+                    break;
+                }
+            }
+        }
+    }
+    song->pos += 3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_800859F4);
 
@@ -294,7 +427,7 @@ u16 func_80087088(u8 id, u8 volume, u8 side) {
 
     song += id;
     level = ((D_8009C0E0->unkE * D_8009C0D4->unk1 * D_8009C0BC[song->unk3 + 2] * D_8009C0D8->unkB) >> 14) *
-            D_80099A64[side + (volume >> 2) * 2] >> 7;
+            D_80099A64[volume >> 2][side] >> 7;
     result = level;
     if (D_8009C0D8->unkA != 0) {
         result = ((s16) level >> 7) | (D_8009C0D8->unkA << 8);

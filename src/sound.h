@@ -328,7 +328,7 @@ typedef struct {
     /* 0x0 */ u8 low;
     /* 0x1 */ u8 high;
     /* 0x2 */ u8 center;
-    /* 0x3 */ s8 fine;
+    /* 0x3 */ u8 fine;
     /* 0x4 */ u16 start;
     /* 0x6 */ u16 attack;
     /* 0x8 */ u16 release;
@@ -359,7 +359,7 @@ extern Voice D_801118F8[24];
 extern Transfer D_80112888[16];
 extern u8 D_80099664[];
 extern u16 D_800991A4[]; /* pitches: 16 for each semitone */
-extern u8 D_80099A64[];
+extern u8 D_80099A64[][2]; /* left and right */
 extern u16 D_80099AA4[]; /* 33 values for each type of reverb */
 
 /* functions */
@@ -450,5 +450,7 @@ void func_800884D4(u8 id);
 u8 func_80086374(u8 id);
 void func_80084704(void);
 s16 func_8008B804(s16 id);
+u8 func_80086510(void);
+void func_80085380(u8 id);
 
 #endif /* SOUND_H */
