@@ -188,7 +188,129 @@ void func_80024CDC(void) {
     func_80074B90(0x60000000);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80024CFC);
+#define setTime(line) \
+    { \
+        s32 rest; \
+    \
+        (line).minutes = (line).time / 1800; \
+        rest = (line).time % 1800; \
+        (line).seconds = rest / 30; \
+        (line).hundredths = rest % 30 * 100 / 30; \
+    }
+
+static __inline__ s32 isCleared(s32 rank) {
+    return rank != 5 && rank != 6;
+}
+
+static __inline__ s32 countDone(Obj_800A7AA8 *results) {
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        if (results->stages[i].unk0 < 0) {
+            break;
+        }
+    }
+    return i;
+}
+
+static __inline__ void keepAccuracy(s32 hasExtra, s32 accuracy) {
+    Obj5C *save = &D_800A7E20;
+
+    if (accuracy > save->unk64) {
+        save->unk64 = accuracy;
+        save->unk68 = hasExtra;
+    }
+}
+
+static __inline__ void setLeft(ResultScreen *screen) {
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        if (D_800A7AA8.stages[i].unk0 < 0) {
+            break;
+        }
+    }
+    screen->left = (0xCC - i * 16) >> 1;
+}
+
+void func_80024CFC(ResultScreen *arg0) {
+    s32 unused[2]; /* only takes up room on the stack */
+    s32 i;
+    s32 shots;
+    s32 hits;
+
+    for (i = 0; i < 9; i++) {
+        arg0->lines[i].time = D_800A7AA8.stages[i].unk0;
+        setTime(arg0->lines[i]);
+        arg0->lines[i].percent = D_800A7AA8.stages[i].unk10 * 100 >> 12;
+        arg0->lines[i].rank = D_800A7AA8.stages[i].unk1C;
+        if (isCleared(D_800A7AA8.stages[i].unk1C)) {
+            arg0->lines[i].unk18 = 1;
+        } else {
+            arg0->lines[i].unk18 = 0;
+        }
+        arg0->lines[i].stage = i;
+    }
+    arg0->total.time = 0;
+    arg0->total.stage = arg0->lines[8].unk18;
+    for (i = 0; i < 9; i++) {
+        if (arg0->lines[i].time > 0) {
+            arg0->total.time += arg0->lines[i].time;
+        }
+    }
+    setTime(arg0->total);
+    if (arg0->total.stage != 0) {
+        shots = 0;
+        hits = 0;
+        for (i = 0; i < 9; i++) {
+            if (D_800A7AA8.stages[i].unk8 >= 0) {
+                shots += D_800A7AA8.stages[i].unk8;
+            }
+            if (D_800A7AA8.stages[i].unkC >= 0) {
+                hits += D_800A7AA8.stages[i].unkC;
+            }
+        }
+        if (shots == 0) {
+            arg0->total.percent = 0;
+        } else {
+            arg0->total.percent = (hits << 12) / shots * 100 >> 12;
+        }
+    } else {
+        arg0->total.percent = -1;
+    }
+    arg0->total.unk18 = 0;
+    for (i = 0; i < 9; i++) {
+        if (D_800A7AA8.stages[i].accuracy >= 0) {
+            arg0->total.unk18 += D_800A7AA8.stages[i].accuracy;
+        }
+    }
+    if (arg0->total.unk18 != 0) {
+        arg0->total.unk18 /= 9;
+    } else {
+        arg0->total.unk18 = 0;
+    }
+    arg0->total.rank = arg0->total.unk18 / 256;
+    if (arg0->total.rank > 0) {
+        arg0->total.rank--;
+    }
+    func_80025A40(arg0->total.rank);
+    arg0->state = 0;
+    arg0->timer = 0;
+    arg0->offset = 0xE0;
+    setLeft(arg0);
+    func_800579BC(func_8007A2A4(), D_80014DD4);
+    do {
+        func_800769C0(D_80011E64, 1, 0xAEF, 0);
+    } while (0);
+    {
+        Obj_800A7AA8 *results = &D_800A7AA8;
+        s32 extra;
+
+        keepAccuracy(results->unk160 > 0, arg0->total.unk18);
+        extra = 5 - results->unk14C;
+        func_8006398C(arg0->total.unk18, extra, countDone(results));
+    }
+}
 
 static __inline__ void setMenuState(s32 state) {
     s32 last = D_8009C5B0.unk0;

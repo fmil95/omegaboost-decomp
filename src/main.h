@@ -1408,7 +1408,6 @@ s32 func_8007C628(SaveData *arg0);
 void func_8007C6C4(SaveData *arg0);
 void func_8007C6F4(SaveHeader *arg0);
 s32 func_80025B9C(u32 arg0);
-void func_80024CFC(Obj_8009C148 *arg0);
 void func_80035994();
 void func_8002628C(void);
 void func_80065C68(Obj_80065C68 *arg0);
@@ -3277,5 +3276,17 @@ extern const char D_80017220[];
 extern u8 D_8009BAAC[];
 extern const u8 D_80011D44[];
 extern u8 D_8009C0F0[];
+typedef struct {
+    /* 0x000 */ ResultLine lines[9];
+    /* 0x120 */ ResultLine total;
+    /* 0x140 */ s32 state;
+    /* 0x144 */ s32 timer;
+    /* 0x148 */ s32 unk148;
+    /* 0x14C */ s32 offset;
+    /* 0x150 */ s32 left;
+} ResultScreen;
+extern char D_80011E64[];
+extern u8 D_80014DD4[];
+void func_80024CFC(ResultScreen *arg0);
 
 #endif /* MAIN_H */
