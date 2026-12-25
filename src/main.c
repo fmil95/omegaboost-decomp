@@ -1311,7 +1311,66 @@ void func_80031818(Controls *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80031ABC);
+/* out = rotation matrix * in, with in shifted to fit in 16 bits */
+static __inline__ void rotateFar(Vec3 *in, Vec3 *out) {
+    SVec4 v;
+    s32 shift;
+
+    shift = getVectorShift(in);
+    v.x = in->x >> shift;
+    v.y = in->y >> shift;
+    v.z = in->z >> shift;
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stlvnl(out);
+    out->x <<= shift;
+    out->y <<= shift;
+    out->z <<= shift;
+}
+
+void func_80031ABC(Controls *arg0) {
+    Vec3 push;
+    Vec3 turned;
+
+    if (arg0->unk134 < 0x1000) {
+        arg0->unk134 += 0x44;
+        func_800796BC(&arg0->aim, &D_8009C030->unk24, arg0->unk134);
+    } else {
+        arg0->aim.x = D_8009C030->unk24.x;
+        arg0->aim.y = D_8009C030->unk24.y;
+        arg0->aim.z = D_8009C030->unk24.z;
+    }
+    func_80078014(&arg0->matrix, &arg0->aim);
+    if (D_800A7EE0.unkC != 0) {
+        push.x = -arg0->stickX * 0x50;
+        push.y = arg0->stickY * 0x50;
+        push.z = 0;
+    } else {
+        push.x = -arg0->stickX * 0x28;
+        push.y = arg0->stickY * 0x28;
+        push.z = 0;
+    }
+    gte_SetRotMatrix(&arg0->matrix);
+    rotateFar(&push, &turned);
+    arg0->push.x += turned.x;
+    arg0->push.y += turned.y;
+    arg0->push.z += turned.z;
+    arg0->motion.accel.x += arg0->push.x;
+    arg0->motion.accel.y += arg0->push.y;
+    arg0->motion.accel.z += arg0->push.z;
+    {
+        Vec3 step;
+        Vec3 dir;
+
+        dir.x = push.x;
+        dir.y = push.y;
+        dir.z = 0;
+        func_8007897C(&step, func_8003A0E0(&dir), D_8009C030->unk24.x, D_8009C030->unk24.y);
+        arg0->motion.accel.x += step.x;
+        arg0->motion.accel.y += step.y;
+        arg0->motion.accel.z += step.z;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80031DB0);
 
@@ -1802,7 +1861,22 @@ void func_80035AA4(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80035B28);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80035C9C);
+void func_80035C9C(IntroCamera *arg0) {
+    arg0->motion.accel.x += 0xB60;
+    arg0->turn.accel.x += 0x102E8;
+    updateSpin(&arg0->turn, 0x28);
+    updateMotion(&arg0->motion, 0x28);
+    func_8007897C(&arg0->pos, -0x2000, arg0->turn.pos.x, arg0->turn.pos.y);
+    arg0->pos.x += arg0->motion.pos.x;
+    arg0->pos.y += arg0->motion.pos.y;
+    arg0->pos.z += arg0->motion.pos.z;
+    D_800A7D18.unk0 = arg0->pos.x;
+    D_800A7D18.unk4 = arg0->pos.y;
+    D_800A7D18.unk8 = arg0->pos.z;
+    D_800A7D18.unkC = arg0->turn.pos.x;
+    D_800A7D18.unk10 = arg0->turn.pos.y;
+    D_800A7D18.unk14 = arg0->turn.pos.z;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80036054);
 
@@ -5777,7 +5851,56 @@ void func_80065240(Obj_80065208 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", main);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800652A4);
+static __inline__ s32 canLock(LockOn *lock) {
+    return lock->unk64 != 0 && lock->unk14 < lock->unk10 && lock->unk1C == 0;
+}
+
+static __inline__ s32 canBeHit(Speaker *target) {
+    return target->unk2C <= 0 && target->hits < target->maxHits;
+}
+
+void func_800652A4(void) {
+    LockOn *lock = D_800A7EF8.unk4;
+    Speaker *target;
+    s32 locked;
+
+    if (lock == NULL) {
+        return;
+    }
+    locked = 0;
+    for (target = (Speaker *) D_800A7EF8.unk1C; target != NULL; target = target->next) {
+        if (!locked && canLock(lock) && canBeHit(target) && func_80065708(D_800A7EF8.unk4, target)) {
+            lock->unk1C = 2;
+            lock->unk14++;
+            target->unk28 = 0x3C;
+            target->unk2C = 4;
+            target->hits++;
+            if (D_800A7E90.unk8 != 0) {
+                if (D_800A7D90.unk0 != 0) {
+                    func_800381D8(target->unk20, &target->unk34);
+                }
+                if (D_800A7C20.disabled == 0) {
+                    func_8008B910(D_800A7C20.banks[0], 1, 2);
+                }
+            }
+            locked = 1;
+        }
+        if (target->hits > 0) {
+            if (TASK(target->unk20)->update != NULL) {
+                if (lock->unk64 != 0) {
+                    if (lock->unk60 < 0x10) {
+                        lock->targets[lock->unk60] = target;
+                        lock->unk60++;
+                    }
+                } else {
+                    target->unk28 = 0;
+                }
+            } else {
+                lock->unk14 -= target->hits - target->unk30;
+            }
+        }
+    }
+}
 
 void func_800654B4(void) {
     Speaker *node = (Speaker *) D_800A7EF8.unk1C;
@@ -7448,7 +7571,63 @@ void func_800772BC(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800772F4);
+s32 func_800772F4(void) {
+    u8 *p = D_800A7980.data + D_800A7980.pos;
+    s32 mask;
+
+    if (p[0] == 0xFF && p[1] == 0xFF && p[2] == 0xFF && p[3] == 0xFF && D_800A7980.ended == 0) {
+        return 0;
+    }
+    D_800A7980.frames++;
+    mask = *p;
+    if (mask != 0 && D_800A7980.ended == 0) {
+        p++;
+        if (mask & 1) {
+            D_8010A048.active[0] = *p++;
+        }
+        if (mask & 2) {
+            D_8010A048.active[1] = *p++;
+        }
+        if (mask & 4) {
+            D_8010A048.active[2] = *p++;
+        }
+        if (mask & 8) {
+            D_8010A048.active[3] = *p++;
+        }
+        if (mask & 0x10) {
+            D_8010A048.active[4] = *p++;
+        }
+        if (mask & 0x20) {
+            D_8010A048.active[5] = *p++;
+        }
+        if (mask & 0x40) {
+            D_8010A048.active[6] = *p++;
+        }
+        if (mask & 0x80) {
+            D_8010A048.active[7] = *p++;
+        }
+        D_800A7980.ended = 0;
+    } else if (D_800A7980.ended != 0) {
+        D_800A7980.ended--;
+    } else {
+        s32 count;
+
+        p++;
+        count = *p++;
+        if (count & 0x80) {
+            count = (count & 0x7F) << 8 | *p++;
+            if (count & 0x4000) {
+                count = (count & 0x3FFF) << 8 | *p++;
+                if (count & 0x200000) {
+                    count = (count & 0x1FFFFF) << 8 | *p++;
+                }
+            }
+        }
+        D_800A7980.ended = --count;
+    }
+    D_800A7980.pos = p - D_800A7980.data;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80077528);
 

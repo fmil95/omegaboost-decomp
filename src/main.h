@@ -264,14 +264,15 @@ typedef struct {
     /* 0x01C */ Motion motion;
     /* 0x040 */ Matrix matrix;
     /* 0x060 */ Vec3 aim;
-    /* 0x06C */ u8 pad6C[0x20];
+    /* 0x06C */ Matrix view;
     /* 0x08C */ Vec3 heading;
-    /* 0x098 */ u8 pad98[0x20];
+    /* 0x098 */ Matrix inverse;
     /* 0x0B8 */ s16 stickX;
     /* 0x0BA */ s16 stickY;
-    /* 0x0BC */ u8 padBC[0x24];
+    /* 0x0BC */ Vec3 push;
+    /* 0x0C8 */ u8 padC8[0x18];
     /* 0x0E0 */ Motion sway;
-    /* 0x104 */ u8 pad104[0x24];
+    /* 0x104 */ Motion turn;
     /* 0x128 */ s32 unk128;
     /* 0x12C */ s32 step;
     /* 0x130 */ s32 unk130;
@@ -999,12 +1000,21 @@ typedef struct {
     /* 0xC */ Vec3 *vectors;
 } Obj_8004CE7C;
 
-/* somebody that can speak, picked at random by weight */
+/* something that can be hit, or can speak (picked at random by weight) */
 typedef struct Speaker {
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ struct Speaker *next;
     /* 0x10 */ Vec3 *pos;
-    /* 0x14 */ u8 pad14[0x28];
+    /* 0x14 */ s32 radius;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 maxHits;
+    /* 0x20 */ void *unk20;
+    /* 0x24 */ s32 hits;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 unk38;
     /* 0x3C */ s32 weight;
 } Speaker;
 
@@ -2069,5 +2079,16 @@ void func_80054E6C();
 FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode);
 void func_80043468(void);
 void func_8002F748(void);
+s32 func_80065708(void *arg0, Speaker *target);
+void func_800652A4(void);
+s32 func_8003A0E0(Vec3 *arg0);
+void func_800796BC(Vec3 *angle, Vec3 *target, s32 rate);
+void func_80031ABC(Controls *arg0);
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion turn;
+    /* 0x48 */ Vec3 pos;
+} IntroCamera;
+void func_80035C9C(IntroCamera *arg0);
 
 #endif /* MAIN_H */
