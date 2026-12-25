@@ -190,7 +190,44 @@ s32 func_80025B9C(u32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80025BC8);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80025F90);
+void func_80025F90(PathCamera *arg0) {
+    Vec3 angle;
+    Vec3 dir;
+    Vec3 *origin;
+    Matrix *matrix;
+    Vec3 *pos;
+
+    arg0->frame++;
+    if (arg0->frame >= arg0->count) {
+        TASK(arg0)->update = 0;
+        return;
+    }
+    D_8009C064->unk784 = 0x12C;
+    pos = &arg0->pos;
+    if (arg0->attached != 0) {
+        func_80079DA8(pos, &arg0->path[arg0->frame], arg0->originAngle);
+        origin = arg0->origin;
+        arg0->pos.x += origin->x;
+        arg0->pos.y += origin->y;
+        arg0->pos.z += origin->z;
+        arg0->pos.z += D_8009C030->unk4C;
+    } else {
+        func_80079DA8(pos, &arg0->path[arg0->frame], &arg0->angle);
+        arg0->pos.x += arg0->offset.x;
+        arg0->pos.y += arg0->offset.y;
+        arg0->pos.z += arg0->offset.z;
+        arg0->pos.z += D_8009C030->unk4C;
+    }
+    func_80078014(&arg0->matrix, arg0->attached != 0 ? arg0->originAngle : &arg0->angle);
+    dir.x = arg0->path[arg0->frame].target.x - arg0->path[arg0->frame].pos.x;
+    dir.y = arg0->path[arg0->frame].target.y - arg0->path[arg0->frame].pos.y;
+    dir.z = arg0->path[arg0->frame].target.z - arg0->path[arg0->frame].pos.z;
+    func_80078CBC(&angle, &dir);
+    matrix = &arg0->matrix;
+    angle.z = -(arg0->path[arg0->frame].pos.w << 16);
+    func_80078014(WORK_ROTATION, &angle);
+    func_80077CE0(matrix, WORK_ROTATION);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80026184);
 
@@ -434,7 +471,28 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8002938C);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80029904);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80029D98);
+void func_80029D98(Obj_800A79A8 *arg0) {
+    char text[0x20];
+
+    func_8003D3B8();
+    func_8003D22C(2, 0);
+    func_8003D194(0xA0 - (u32) strlen(D_80096EBC[D_800A7D90.stage]) * 13 / 2, 0x60);
+    func_8003D2EC(func_80079AF4(0x808080, 0xC0FFFF, arg0->light));
+    func_8003CAE0(D_80096EBC[D_800A7D90.stage]);
+    func_8003D2EC(0x20E0E0);
+    func_8003D194(0xA0 - (u32) strlen(D_80096ED8[D_800A7D90.stage]) * 13 / 2, 0x80);
+    func_8003CAE0(D_80096ED8[D_800A7D90.stage]);
+    func_8003D410();
+    func_80037178(5, 0x70, 0xA0, 1);
+    if ((D_8009C590[0].buttons[1] & 0x90) && !(D_8009C5A0[0].buttons[1] & 0x90) && arg0->leaving == 0) {
+        arg0->state = 0;
+        arg0->unk8 = 0;
+    } else if ((D_8009C590[0].buttons[1] & 0x60) && !(D_8009C5A0[0].buttons[1] & 0x60)) {
+        playSoundB(8, 1);
+        func_80057378(5);
+        arg0->leaving = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80029F88);
 

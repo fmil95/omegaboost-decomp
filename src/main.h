@@ -635,6 +635,8 @@ typedef struct {
     /* 0x08 */ s32 unk8;
     /* 0x0C */ u32 angle;
     /* 0x10 */ s32 light;
+    /* 0x14 */ u8 pad14[0x4C];
+    /* 0x60 */ s32 leaving;
 } Obj_800A79A8;
 
 typedef struct {
@@ -1657,7 +1659,8 @@ void func_80063EF4();
 /* the camera that follows the player, on a spring */
 typedef struct {
     /* 0x00 */ Vec3 pos;
-    /* 0x0C */ u8 padC[0x8];
+    /* 0x0C */ s32 zoomAccel;
+    /* 0x10 */ s32 zoomSpeed;
     /* 0x14 */ s32 distance;
     /* 0x18 */ Vec3 accel;
     /* 0x24 */ Vec3 speed;
@@ -1794,5 +1797,28 @@ void func_80058300();
 #define WORK_SHORTS ((MATRIX *) WORK_ROTATION)
 void func_80078E8C(Vec3 *out, Vec3 *from, Vec3 *to);
 void func_800790A4(Vec3 *out, Vec3 *dir);
+
+/* the path that a camera follows, one entry a frame */
+typedef struct {
+    /* 0x00 */ SVec4 pos; /* the fourth one is the roll */
+    /* 0x08 */ SVec4 target;
+} CameraStep; /* size 0x10 */
+
+typedef struct {
+    /* 0x00 */ CameraStep *path;
+    /* 0x04 */ s32 frame;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ u8 padC[0x8];
+    /* 0x14 */ s32 attached;
+    /* 0x18 */ Vec3 *origin;
+    /* 0x1C */ Vec3 *originAngle;
+    /* 0x20 */ Vec3 offset;
+    /* 0x2C */ Vec3 angle;
+    /* 0x38 */ Matrix matrix;
+    /* 0x58 */ Vec3 pos;
+} PathCamera;
+
+extern char *D_80096EBC[];
+extern char *D_80096ED8[];
 
 #endif /* MAIN_H */
