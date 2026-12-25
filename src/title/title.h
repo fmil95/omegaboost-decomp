@@ -1074,14 +1074,6 @@ typedef struct {
     /* 0x14 */ s32 isLeft;
 } TitleMainMenu;
 /* what is drawn in one frame */
-typedef struct {
-    /* 0x00000 */ DISPENV disp;
-    /* 0x00014 */ DRAWENV draw;
-    /* 0x00070 */ u_long frontOt[8];
-    /* 0x00090 */ u_long ot[0x400];
-    /* 0x01090 */ u8 primitives[0x30000];
-} FrameBuffer; /* size 0x31090 */
-extern FrameBuffer D_800A7F28[2];
 extern s32 D_800A7DA8;
 extern s32 D_80138134[];
 void func_8008AE1C(s16 bank, s16 volume);

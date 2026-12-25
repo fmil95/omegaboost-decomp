@@ -298,14 +298,6 @@ typedef struct {
 extern PadBuffer D_800A7DD8[2];
 extern s32 D_8009C038;
 /* what is drawn in one frame */
-typedef struct {
-    /* 0x00000 */ DISPENV disp;
-    /* 0x00014 */ DRAWENV draw;
-    /* 0x00070 */ u_long frontOt[8];
-    /* 0x00090 */ u_long ot[0x400];
-    /* 0x01090 */ u8 primitives[0x30000];
-} FrameBuffer; /* size 0x31090 */
-extern FrameBuffer D_800A7F28[2];
 extern RECT D_8012012C; /* all of the video memory */
 extern char D_80120134[];
 extern u8 D_80124908[];

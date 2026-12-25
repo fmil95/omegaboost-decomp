@@ -7,6 +7,21 @@
 
 /* types */
 
+/* the table of the best scores */
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 score;
+} HighScoreResult;
+typedef struct {
+    /* 0x0 */ u8 name[4];
+    /* 0x4 */ HighScoreResult result;
+} HighScore; /* size 0x10 */
+typedef struct {
+    /* 0x00 */ HighScore entries[10];
+    /* 0xA0 */ s32 last;
+} HighScores; /* size 0xA4 */
+
 typedef struct {
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
@@ -153,7 +168,13 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x200];
-    /* 0x200 */ s32 words[0x44];
+    /* 0x200 */ union {
+        s32 words[0x44];
+        struct {
+            Obj5C settings;
+            HighScores scores;
+        } data;
+    } unk200;
     /* 0x310 */ s32 checksum;
 } SaveHeader;
 
@@ -232,9 +253,12 @@ typedef struct {
 } Trigger; /* size 0xC */
 
 typedef struct {
-    /* 0x000 */ u8 pad0[0x134];
+    /* 0x000 */ u8 pad0[0x128];
+    /* 0x128 */ s32 unk128;
+    /* 0x12C */ u8 pad12C[0x8];
     /* 0x134 */ s32 unk134;
-    /* 0x138 */ u8 pad138[0x8];
+    /* 0x138 */ s32 unk138;
+    /* 0x13C */ s32 unk13C;
     /* 0x140 */ s32 unk140;
     /* 0x144 */ s32 unk144;
     /* 0x148 */ s32 unk148;
@@ -249,13 +273,6 @@ typedef struct {
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
 } Obj_8007B7B4; /* size 0x8 */
-
-typedef struct {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ s32 unk4;
-    /* 0x8 */ s32 unk8;
-    /* 0xC */ s32 unkC;
-} Obj_8010A058; /* size 0x10 */
 
 typedef struct {
     /* 0x00 */ Vec3 pos;
@@ -330,7 +347,7 @@ typedef struct {
 } AnimFrame; /* size 0x10 */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0xC];
+    /* 0x00 */ Vec3 origin;
     /* 0x0C */ void *pos;
     /* 0x10 */ AnimFrame *frames;
     /* 0x14 */ s32 count;
@@ -419,8 +436,8 @@ typedef struct {
 } Obj_80047714;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0xC];
-    /* 0x0C */ s32 unkC;
+    /* 0x00 */ Vec3 origin;
+    /* 0x0C */ void *pos;
     /* 0x10 */ s32 x;
     /* 0x14 */ s32 y;
     /* 0x18 */ s32 timer;
@@ -453,6 +470,208 @@ typedef struct {
     /* 0x4 */ s32 unk4;
 } Obj_800574C0;
 
+/* the camera of the replays: how it moves, and where it is */
+typedef struct {
+    /* 0x00 */ Vec3 accel;
+    /* 0x0C */ Vec3 vel;
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ Vec3 turnAccel;
+    /* 0x30 */ Vec3 turnVel;
+    /* 0x3C */ Vec3 angle;
+} CameraMotion; /* size 0x48 */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ Vec3 pos;
+    /* 0x24 */ u8 pad24[0x18];
+    /* 0x3C */ Vec3 angle;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 timer;
+} Obj_800553BC;
+
+/* a list that something else reads from: how far to move its times */
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} Obj_8007129C_Item; /* size 0x10 */
+
+typedef struct {
+    /* 0x0 */ s32 count;
+    /* 0x4 */ Obj_8007129C_Item *items;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} Obj_8007129C;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ Vec3 pos;
+} Obj_80049340;
+
+/* the cursor of the stage map */
+typedef struct {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ s32 unk4;
+    /* 0x008 */ s32 x;
+    /* 0x00C */ s32 unkC;
+    /* 0x010 */ s32 unk10;
+    /* 0x014 */ s32 y;
+    /* 0x018 */ s32 unk18;
+    /* 0x01C */ u8 r, g, b, pad;
+    /* 0x020 */ s32 unk20;
+    /* 0x024 */ s32 unk24;
+    /* 0x028 */ s32 unk28;
+    /* 0x02C */ Vec3 points[37];
+    /* 0x1E8 */ s32 unk1E8;
+    /* 0x1EC */ s32 unk1EC;
+} MapCursor;
+
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 x;
+    /* 0x8 */ s32 y;
+} MapPoint; /* size 0xC */
+
+/* which button does what, and the frames before the first repeat */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+} PadConfig;
+
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ AnimFrame *frames;
+    /* 0x8 */ s32 count;
+    /* 0xC */ u8 *order;
+} Obj_800714DC;
+
+/* a voice of the sound driver: -1 when it is free */
+typedef struct {
+    /* 0x0 */ s16 voice;
+    /* 0x2 */ s16 delay;
+} Obj_80028658;
+
+/* a model that is shown for some frames at a point of another one */
+typedef struct {
+    /* 0x00 */ Matrix *matrix;
+    /* 0x04 */ SVec4 offset;
+    /* 0x0C */ Vec3 pos;
+    /* 0x18 */ s32 timer;
+} Obj_800492AC;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+} Obj_8005E3F4_2;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ void *pos;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+} Obj_8005E3F4; /* size 0x28 */
+
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s16 unk4;
+    /* 0x6 */ s16 unk6;
+    /* 0x8 */ s32 unk8;
+} Obj_80073478_2;
+
+typedef struct {
+    /* 0x00 */ Vec3 origin;
+    /* 0x0C */ void *pos;
+    /* 0x10 */ s32 size;
+    /* 0x14 */ s32 speed;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 timer;
+} Obj_80073478; /* size 0x24 */
+
+/* light that comes and goes, and the state of what it belongs to */
+typedef struct {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ u32 angle;
+    /* 0x10 */ s32 light;
+} Obj_800A79A8;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ u32 angle;
+    /* 0x18 */ s32 light;
+} Obj_80057418;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+} Obj_80049080; /* size 0x2C */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ s16 count;
+} ArchiveHeader;
+
+/* an archive: what to copy where */
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ void *dest;
+    /* 0x8 */ u32 size : 24;
+    u32 type : 8;
+    /* 0xC */ void *src;
+} ArchiveEntry; /* size 0x10 */
+
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ ArchiveEntry entries[1];
+} Archive;
+
+typedef struct {
+    /* 0x00 */ s32 x;
+    /* 0x04 */ s32 y;
+    /* 0x08 */ s32 z;
+    /* 0x0C */ s16 vx;
+    /* 0x0E */ s16 vy;
+    /* 0x10 */ s16 vz;
+    /* 0x12 */ s16 pad12;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+} Spark; /* size 0x28 */
+
+typedef struct {
+    /* 0x000 */ Spark sparks[16];
+    /* 0x280 */ u8 pad280[0x8];
+    /* 0x288 */ s32 timer;
+} SparkGroup;
+
 /* globals */
 
 extern Obj_800A7BF0 D_800A7BF0;
@@ -468,7 +687,7 @@ extern Obj_8009C148 D_8009C148;
 extern char D_800167B0[];
 extern FrameList D_800A7F14;
 extern char D_80016794[];
-extern Obj_8010A058 D_8010A058[10];
+extern HighScores D_8010A058;
 extern Obj_800A7EB8 D_800A7EB8;
 extern char D_80018188[];
 extern char D_80023480[];
@@ -487,6 +706,14 @@ extern s32 *D_80097DB8[];
 extern s32 *D_80096C54[];
 extern s32 *D_80096C70[];
 extern s32 D_8009BD48[];
+extern CameraMotion D_8010A130;
+extern s32 D_8002135C[];
+extern MapPoint D_800127C4[37];
+extern PadConfig D_800A7960;
+extern RECT D_800170E0[2];
+extern char D_800181A0[];
+extern Obj_800A79A8 D_800A79A8;
+extern char D_80014DE4[];
 /* functions */
 void func_80024CDC(void);
 void func_80027C44(s32* arg0);
@@ -560,7 +787,7 @@ void func_8007C6C4(SaveData *arg0);
 void func_8007C6F4(SaveHeader *arg0);
 s32 func_80025B9C(u32 arg0);
 void func_80024CFC(Obj_8009C148 *arg0);
-void func_80035994(void *arg0);
+void func_80035994();
 void func_8002628C(void);
 void func_80065C68(Obj_80065C68 *arg0);
 void func_80065CE0(void);
@@ -586,7 +813,7 @@ s32 func_80036ED0(void);
 void func_8004EE14(Obj_8004EE14 *arg0);
 void func_800723CC(Vec3 *pos, Vec3 *angle);
 void func_8005318C(Obj_8005318C *arg0);
-s32 func_8007C044(void *arg0, s32 arg1);
+s32 func_8007C044(u8 *arg0, s32 arg1);
 s32 func_8007BF90(void *arg0, s32 arg1, s32 mode);
 void func_80055F98(Obj_800A7EB8 *arg0);
 void func_80056250(s32 arg0);
@@ -644,15 +871,63 @@ void func_800771FC(void);
 void func_80047784(Obj_80047714 *arg0);
 void func_80047214(void *arg0);
 void func_80047714(void *arg0);
-void func_800548A0(void *arg0);
-void func_80054754(void *arg0, s32 arg1, s32 *pos, s32 time);
-void func_8005E4B0(void *arg0);
-void func_8005E1E0(void *arg0, s32 arg1, s32 *pos, s32 time);
+void func_800548A0();
+void func_80054754(void *arg0, void *arg1, s32 *pos, s32 time);
+void func_8005E4B0();
+void func_8005E1E0(void *arg0, void *arg1, s32 *pos, s32 time);
 s32 func_80057258(void);
 void func_80071544(Script *arg0);
 s32 func_8007A938(s16 arg0);
 s32 func_80025A4C(void);
 s32 func_800561F0(s32 arg0);
 void func_80076D28(void);
+void func_80071E4C(void);
+void func_800553BC(Obj_800553BC *arg0);
+void func_80049340(Obj_80049340 *arg0);
+s32 func_80063BE0(void);
+u8 *func_80077908(u8 *arg0);
+void func_80077A00(void);
+s32 func_80035A24(MapCursor *arg0);
+s32 func_8008A384(s16 arg0);
+void func_80089E1C();
+void func_80028030(void);
+void func_800770B8(void);
+void func_8005E250(void *arg0, Vec3 *pos, AnimFrame *frames, s32 count);
+void func_80074C74(void);
+void func_80074CFC(s16 x, s16 y, s16 w, s16 h);
+void func_80077A7C(void);
+void func_80079B48(Vec3 *out, SVec4 *in, s32 count);
+void func_80079BD0(Vec3 *out, SVec4 *in, s32 count);
+void func_80062598(void *arg0);
+void func_80033E28(Controls *arg0);
+void func_800341C0(Controls *arg0, s32 arg1);
+void func_80079DA8(Vec3 *out, SVec4 *in, Vec3 *angle);
+void func_800546C4(void *arg0, Vec3 *pos, s32 *arg2, s32 time);
+s32 func_800714DC(Obj_800714DC *arg0);
+void func_80028234(void *arg0, s16 *arg1);
+void func_800492AC(Obj_800492AC *arg0);
+void func_8005E650(void *arg0);
+void func_80072A88(void *arg0);
+void func_80073478(void *arg0, void *pos, Obj_80073478_2 *arg2);
+void func_8007350C(void *arg0, void *pos, Obj_80073478_2 *arg2, s32 size);
+void func_800286EC(Obj_800A79A8 *arg0);
+void func_80029D98(Obj_800A79A8 *arg0);
+void func_8002A388(void);
+void func_80056340();
+void func_80056A30();
+void func_80057418(Obj_80057418 *arg0);
+void func_80048A94(void *arg0);
+void func_80055324(Obj_800553BC *arg0);
+void func_80057378(s32 arg0);
+void func_8007BEE8(ArchiveHeader *arg0, Archive *archive);
+void func_8007BE50(ArchiveHeader *arg0, Archive *archive);
+void func_80089C58();
+void func_80084704();
+void func_8008ABBC(s16 arg0, s16 arg1);
+void func_8008BBF4(s16 arg0);
+void func_8008A778(s16 arg0);
+void func_80027F94(void);
+void func_80053ABC(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_8005D7F4(SparkGroup *arg0);
 
 #endif /* MAIN_H */

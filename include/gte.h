@@ -117,6 +117,11 @@
         "swc2 $25, 0(%0);swc2 $26, 4(%0);swc2 $27, 8(%0)" \
         : : "r"(r0) : "memory")
 
+#define gte_stlvl(r0) \
+    __asm__ volatile( \
+        "swc2 $9, 0(%0);swc2 $10, 4(%0);swc2 $11, 8(%0)" \
+        : : "r"(r0) : "memory")
+
 #define gte_stlvnl0(r0) \
     __asm__ volatile( \
         "swc2 $25, 0(%0)" \
