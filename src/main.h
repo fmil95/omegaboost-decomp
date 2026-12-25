@@ -375,9 +375,11 @@ typedef struct {
 } Obj_8005E5F0;
 
 typedef struct {
-    /* 0x000 */ u8 pad0[0x14C];
+    /* 0x000 */ u8 pad0[0x148];
+    /* 0x148 */ s32 unk148;
     /* 0x14C */ s32 unk14C;
-    /* 0x150 */ u8 pad150[0x14];
+    /* 0x150 */ u8 pad150[0x10];
+    /* 0x160 */ s32 unk160;
     /* 0x164 */ s32 unk164[5];
 } Obj_800A7AA8;
 
@@ -931,6 +933,80 @@ typedef struct {
     /* 0x14 */ s32 unk14;
 } CockpitPart; /* size 0x18 */
 
+/* a model, and the state of its parts */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x2];
+    /* 0x02 */ u16 partCount;
+    /* 0x04 */ u8 pad4[0x6];
+    /* 0x0A */ u16 meshCount;
+    /* 0x0C */ u8 padC[0x10];
+    /* 0x1C */ u8 (*meshes)[0x44];
+} Obj_8004CE7C_2;
+
+typedef struct {
+    /* 0x0 */ Obj_8004CE7C_2 *model;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ Obj_8004D030 *parts;
+} Obj_8004CE7C;
+
+/* somebody that can speak, picked at random by weight */
+typedef struct Speaker {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ struct Speaker *next;
+    /* 0x10 */ u8 pad10[0x2C];
+    /* 0x3C */ s32 weight;
+} Speaker;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ SVec4 vector;
+} Obj_800530A8; /* size 0x14 */
+
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+} Pair;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ Vec3 unk4;
+    /* 0x10 */ Pair items[16];
+    /* 0x90 */ s32 x;
+    /* 0x94 */ s32 y;
+    /* 0x98 */ s32 unk98;
+    /* 0x9C */ s32 unk9C;
+    /* 0xA0 */ s32 z;
+} Obj_80026FD0; /* size 0xA4 */
+
+typedef struct {
+    /* 0x0 */ s32 state;
+    /* 0x4 */ s32 timer;
+} Obj_80034BE0;
+
+typedef struct {
+    /* 0x00 */ Vec3 unk0;
+    /* 0x0C */ Vec3 unkC;
+    /* 0x18 */ Vec3 unk18;
+    /* 0x24 */ Vec3 unk24;
+    /* 0x30 */ Vec3 unk30;
+    /* 0x3C */ Vec3 angle;
+    /* 0x48 */ Vec3 unk48;
+} DebugCamera; /* size 0x54 */
+
+/* a rectangle over the whole screen that fades */
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 fade;
+    /* 0x10 */ s32 paused;
+    /* 0x14 */ void (*update)();
+    /* 0x18 */ s32 tpage;
+    /* 0x1C */ s32 depth;
+} ScreenFade;
+
 /* globals */
 
 extern Obj_800A7BF0 D_800A7BF0;
@@ -983,6 +1059,7 @@ extern char D_8009BB08[];
 extern s32 D_80097E2C[7];
 extern char D_80014634[];
 extern char D_80014644[];
+extern char D_800143A4[];
 /* functions */
 void func_80024CDC(void);
 void func_80027C44(s32* arg0);
@@ -1012,7 +1089,7 @@ void func_80027F0C(s32 *timer);
 void func_80027C64(void *arg0);
 void func_80027F34(void *arg0, s32 time);
 void func_80027F74(void);
-void func_80034BE0(void *arg0);
+void func_80034BE0();
 void func_80034CB8(void);
 void func_80034BA4(void *arg0);
 void func_80038BAC(Obj_80038BAC *arg0);
@@ -1221,7 +1298,7 @@ void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2);
 void func_8007713C(s32 arg0);
 void func_80045D80(Obj7F4 *arg0);
 void func_800406D8(Obj_800406D8 *arg0);
-void func_80055698(void *arg0);
+void func_80055698(s32 *arg0);
 void func_8003424C(Controls *arg0);
 void func_800769C0();
 void func_800572C8(s32 arg0);
@@ -1232,5 +1309,24 @@ void func_80065094(void *arg0, Vec3 *pos, s32 arg2, s32 arg3);
 void func_80048280(Obj_80048280 *arg0);
 void func_800531D4(void *arg0);
 void func_80042940(CockpitPart *arg0);
+void func_8004DBF8(void *arg0, Obj_8004D030 *arg1);
+void func_8004D0F0(Obj_8004D030 *arg0, void *arg1);
+void func_8004CE7C(Obj_8004CE7C *arg0, void *arg1);
+void func_80064FCC(void *arg0, Vec3 *pos, s32 arg2, s32 arg3);
+void func_800654B4(void);
+void func_800530A8(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80055AD8(void *arg0);
+void func_80026380();
+void func_800265EC();
+void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3);
+void func_8003443C(void *arg0);
+void func_8007ABA4();
+void func_8007AF5C(DebugCamera *arg0);
+void func_8007AAC8(void *arg0);
+void func_8002AA88(s32 arg0, void (*arg1)());
+void func_8002D1E8(void);
+void func_8002FD8C(void);
+void func_80057D64(ScreenFade *arg0);
+void func_80057E38(ScreenFade *arg0);
 
 #endif /* MAIN_H */

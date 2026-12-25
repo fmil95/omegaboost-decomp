@@ -43,7 +43,9 @@ CPP_FLAGS   := $(INCLUDES) -nostdinc -undef -Wall -lang-c -fno-builtin \
 GVALUE      := 8
 CC_FLAGS     = -O2 -G$(GVALUE) -mips1 -mcpu=3000 -mgas -msoft-float -quiet -fgnu-linker -w
 AS_FLAGS    := -EL -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0 -Iinclude
-MASPSX_FLAGS = --aspsx-version=2.79 --expand-div $(if $(filter 0,$(GVALUE)),,-G$(GVALUE))
+# (--use-comm-section: small globals defined in C become common symbols, so that the
+#  addresses in the linker scripts place them and they are still reached through $gp)
+MASPSX_FLAGS = --aspsx-version=2.79 --expand-div $(if $(filter 0,$(GVALUE)),,-G$(GVALUE) --use-comm-section)
 # Jump tables of the overlays: see tools/jtbl_align.awk
 FIX_ALIGN    = $(if $(filter 0,$(GVALUE)),| awk -f tools/jtbl_align.awk)
 # GCC 2.7.2 leaves filling the delay slots to the assembler: see tools/fill_delay.awk
