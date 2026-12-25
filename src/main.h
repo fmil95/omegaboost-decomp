@@ -4096,5 +4096,149 @@ typedef struct {
     /* 0x60 */ u8 pad60[8];
     /* 0x68 */ s32 depth;
 } WireScratch;
+extern u8 D_80116508[];
+extern u8 D_80116B98[];
+extern u8 D_801177CC[];
+extern u8 D_80117BC4[];
+extern u8 D_80117E8C[];
+extern u8 D_8011832C[];
+extern u8 D_801184A0[];
+extern u8 D_8011884C[];
+extern u8 D_801189C0[];
+extern u8 D_80118D74[];
+extern u8 D_80118ED8[];
+extern u8 D_80119800[];
+extern u8 D_80119FCC[];
+extern u8 D_8011A678[];
+extern u8 D_8011A7DC[];
+extern u8 D_8011AFA8[];
+extern u8 D_8011B654[];
+void func_800417E8(PilotBody *body);
+/* the tiles that the ground is made of; the images of the tiles come after the map */
+typedef struct {
+    /* 0x00 */ u16 columns;
+    /* 0x02 */ u16 rows;
+    /* 0x04 */ s32 cellCount;
+    /* 0x08 */ u16 imageWidth;
+    /* 0x0A */ u16 imageHeight;
+    /* 0x0C */ s32 rowShift;
+    /* 0x10 */ s16 cells[1];
+} GroundMap;
+/* a corner of a piece of the ground */
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ u8 u;
+    /* 0x05 */ u8 v;
+    /* 0x06 */ u16 pad6;
+    /* 0x08 */ s16 x;
+    /* 0x0A */ s16 y;
+    /* 0x0C */ s16 z;
+    /* 0x0E */ u16 outside; /* the sides of the screen that it is out of */
+    /* 0x10 */ DVECTOR screen;
+} GroundCorner; /* size 0x14 */
+/* the points in the middle of a piece: its centre, and the middles of its sides */
+typedef struct {
+    /* 0x00 */ GroundCorner center;
+    /* 0x14 */ GroundCorner top;
+    /* 0x28 */ GroundCorner right;
+    /* 0x3C */ GroundCorner bottom;
+    /* 0x50 */ GroundCorner left;
+} GroundMiddles; /* size 0x64 */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 color0;
+    /* 0x08 */ s32 xy0;
+    /* 0x0C */ s32 uv0;
+    /* 0x10 */ s32 color1;
+    /* 0x14 */ s32 xy1;
+    /* 0x18 */ s32 uv1;
+    /* 0x1C */ s32 color2;
+    /* 0x20 */ s32 xy2;
+    /* 0x24 */ s32 uv2;
+    /* 0x28 */ s32 color3;
+    /* 0x2C */ s32 xy3;
+    /* 0x30 */ s32 uv3;
+} GroundQuad; /* size 0x34 */
+/* work variables of the ground, on the scratchpad */
+typedef struct {
+    /* 0x000 */ u16 columns;
+    /* 0x002 */ u16 rows;
+    /* 0x004 */ u16 imageWidth;
+    /* 0x006 */ u16 imageHeight;
+    /* 0x008 */ s32 rowShift;
+    /* 0x00C */ s16 *cells;
+    /* 0x010 */ s32 *images;
+    /* 0x014 */ Vec3 center;
+    /* 0x020 */ Vec3 origin; /* the centre, at the start of a tile */
+    /* 0x02C */ s32 lastU;
+    /* 0x030 */ s32 lastV;
+    /* 0x034 */ s32 shift;
+    /* 0x038 */ s32 color;
+    /* 0x03C */ s32 clut;
+    /* 0x040 */ s32 tpage;
+    /* 0x044 */ GroundQuad *prim;
+    /* 0x048 */ u16 width;
+    /* 0x04A */ u16 height;
+    /* 0x04C */ s32 maxArea; /* pieces larger than this are split */
+    /* 0x050 */ s32 maxDepth;
+    /* 0x054 */ s32 x;
+    /* 0x058 */ s32 z;
+    /* 0x05C */ DVECTOR screen[4];
+    /* 0x06C */ s8 parts[4]; /* the part to continue with, for each level */
+    /* 0x070 */ GroundCorner *pieces[4][4];
+    /* 0x0B0 */ s32 unkB0;
+    /* 0x0B4 */ GroundCorner corners[4];
+    /* 0x104 */ GroundMiddles middles[3];
+} GroundWork;
+/* a corner of a piece of a face */
+typedef struct {
+    /* 0x00 */ u8 u;
+    /* 0x01 */ u8 v;
+    /* 0x02 */ u16 pad2;
+    /* 0x04 */ s16 x;
+    /* 0x06 */ s16 y;
+    /* 0x08 */ s16 z;
+    /* 0x0A */ u16 outside; /* the sides of the screen that it is out of */
+    /* 0x0C */ DVECTOR screen;
+} PieceCorner; /* size 0x10 */
+/* the points in the middle of a piece: for a triangle, only the first three */
+typedef struct {
+    /* 0x00 */ PieceCorner center;
+    /* 0x10 */ PieceCorner top;
+    /* 0x20 */ PieceCorner right;
+    /* 0x30 */ PieceCorner bottom;
+    /* 0x40 */ PieceCorner left;
+} PieceMiddles; /* size 0x50 */
+/* the scratchpad while the faces of a part are drawn, and the near ones are split */
+typedef struct {
+    /* 0x00 */ SVECTOR *points;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 counts;
+    /* 0x0C */ s32 uvCounts;
+    /* 0x10 */ u16 shift;
+    /* 0x12 */ u16 fogShift;
+    /* 0x14 */ u8 pad14[0x14];
+    /* 0x28 */ u16 width;
+    /* 0x2A */ u16 height;
+    /* 0x2C */ void *face;
+    /* 0x30 */ s32 count;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ DVECTOR xy[4];
+    /* 0x48 */ SVECTOR fourth;
+    /* 0x50 */ u8 pad50[0xC];
+    /* 0x5C */ s32 color;
+    /* 0x60 */ s32 clut;
+    /* 0x64 */ s32 tpage;
+    /* 0x68 */ s32 depth;
+    /* 0x6C */ u8 pad6C[0xC];
+    /* 0x78 */ MeshFT4Packet *prim;
+    /* 0x7C */ s32 maxArea; /* pieces larger than this are split */
+    /* 0x80 */ s32 maxLevel;
+    /* 0x84 */ s8 parts[4]; /* the part to continue with, for each level */
+    /* 0x88 */ PieceCorner *pieces[4][4];
+    /* 0xC8 */ s32 unkC8;
+    /* 0xCC */ PieceCorner corners[4];
+    /* 0x10C */ PieceMiddles middles[3];
+} SplitScratch;
 
 #endif /* MAIN_H */

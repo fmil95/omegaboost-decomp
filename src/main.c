@@ -9387,7 +9387,71 @@ void func_80041474(Arm *obj, PackedVec *pos, Vec3 *angle, s32 joint, s32 hand) {
     rotateCurrent(&obj->direction, WORK_NORMAL);
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: the clears and the loads are in another order */
+static __inline__ void initLimb(Limb *part, u8 *model, WordPair *offset) {
+    part->offset.a = offset->a;
+    part->offset.b = offset->b;
+    part->model = (s32) model;
+    clearVec3(part->motion.accel);
+    clearVec3(part->motion.speed);
+    clearVec3(part->motion.pos);
+    clearVec3(part->hand);
+}
+
+static __inline__ void initBone(Bone *part, u8 *model, WordPair *offset) {
+    part->offset.a = offset->a;
+    part->offset.b = offset->b;
+    part->model = (s32) model;
+    clearVec3(part->motion.accel);
+    clearVec3(part->motion.speed);
+    clearVec3(part->motion.pos);
+}
+
+static __inline__ void initCover(Cover *part, u8 *model, WordPair *offset) {
+    part->offset.a = offset->a;
+    part->offset.b = offset->b;
+    part->model = (s32) model;
+    clearVec3(part->angle);
+}
+
+/* puts the parts of the body in their places */
+void func_800417E8(PilotBody *body) {
+    WordPair *offsets = (WordPair *) D_8001357C;
+
+    initLimb(&body->head, D_80118ED8, &offsets[8]);
+    initBone(&body->joints[0], D_80116B98, &offsets[7]);
+    initBone(&body->joints[1], D_80116508, &offsets[0]);
+    initBone(&body->joints[2], D_801184A0, &offsets[1]);
+    initBone(&body->joints[3], D_801189C0, &offsets[2]);
+    initCover(&body->covers[0], D_80119FCC, &offsets[3]);
+    initCover(&body->covers[1], D_8011AFA8, &offsets[4]);
+    initCover(&body->covers[2], D_80118D74, &offsets[5]);
+    initCover(&body->covers[3], D_8011A678, &offsets[6]);
+    initBone(&body->joints[4], D_80119800, &offsets[9]);
+    initBone(&body->joints[5], D_8011A7DC, &offsets[10]);
+    initBone(&body->joints[6], D_8011832C, &offsets[11]);
+    initBone(&body->joints[7], D_8011884C, &offsets[12]);
+    initBone(&body->joints[8], D_801177CC, &offsets[13]);
+    initBone(&body->joints[9], D_80117BC4, &offsets[14]);
+    initLimb(&body->limbs[0], D_80117E8C, &offsets[15]);
+    initLimb(&body->limbs[1], D_8011B654, &offsets[16]);
+    initLimb(&body->limbs[2], D_8011B654, &offsets[17]);
+    initLimb(&body->limbs[3], D_8011B654, &offsets[18]);
+    initLimb(&body->limbs[4], D_8011B654, &offsets[19]);
+    body->idleTime = 0;
+    body->sway = 0;
+    body->breath = -0x24;
+    body->side = 0;
+    body->isBraking = 0;
+    body->unk404 = 0;
+    body->unk408 = 0;
+    body->unk40C = 0;
+    body->unk410 = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_800417E8);
+#endif
 
 static __inline__ s32 getStep(s32 to, s32 from, s32 rate) {
     s32 step = to - from;
@@ -13480,7 +13544,376 @@ void func_8004EE5C(Obj_8004EE5C *arg0) {
     }
 }
 
+#define gte_lddp_r(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
+
+#define gte_ldvz0r(z) __asm__ volatile("mtc2 %0, $1" : : "r"(z))
+
+#define gte_ldvxy0r(xy) __asm__ volatile("mtc2 %0, $0" : : "r"(xy))
+
+#define gte_ldVZ2(r0) __asm__ volatile("mtc2 %0, $5" : : "r"(r0))
+
+#define gte_ldVZ1(r0) __asm__ volatile("mtc2 %0, $3" : : "r"(r0))
+
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and the loops are laid out in another way */
+#define gte_ldVXY2(r0) __asm__ volatile("mtc2 %0, $4" : : "r"(r0))
+
+/* Equivalent, but not matching: registers differ and one copy is extra */
+#define gte_ldVXY1(r0) __asm__ volatile("mtc2 %0, $2" : : "r"(r0))
+
+#define GROUND_WORK ((GroundWork *) 0x1F800000)
+
+#define GROUND_TILE 0x1000
+
+#define gte_stv0(r0) __asm__ volatile("swc2 $0, 0(%0);swc2 $1, 4(%0)" : : "r"(r0) : "memory")
+
+#define gte_stv1(r0) __asm__ volatile("swc2 $2, 0(%0);swc2 $3, 4(%0)" : : "r"(r0) : "memory")
+
+#define gte_stv2(r0) __asm__ volatile("swc2 $4, 0(%0);swc2 $5, 4(%0)" : : "r"(r0) : "memory")
+
+/* the sides of the screen that a point is out of */
+static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height) {
+    s32 outside = (x >> 0x1F) & 2;
+
+    outside |= (width < x) << 2;
+    if (y < 0) {
+        outside |= 8;
+    }
+    return outside | (height < y) << 4;
+}
+
+#define checkCorner(corner) \
+    (corner).outside = getOutside((corner).screen.vx, (corner).screen.vy, s->width, s->height)
+
+/* the colour of a point in the distance; reg is the depth that the GTE has for it */
+#define readFogDepth(depth, reg) \
+    gte_read(depth, reg); \
+    depth = (u32) (depth << s->shift) >> 3
+
+#define fadeCorner(out, reg) \
+    { \
+        s32 depth; \
+    \
+        readFogDepth(depth, reg); \
+        gte_lddp_r(depth); \
+        gte_dpcs(); \
+        gte_strgb(out); \
+    }
+
+#define fadeCornerOr(out, reg, next) \
+    { \
+        s32 depth; \
+    \
+        readFogDepth(depth, reg); \
+        if ((u32) depth > 0x1000) { \
+            goto next; \
+        } \
+        gte_lddp_r(depth); \
+        gte_dpcs(); \
+        gte_strgb(out); \
+    }
+
+#define setMiddles(m, a, b, c, d, field) \
+    { \
+        s32 v0 = (a)->field; \
+        s32 v1 = (b)->field; \
+        s32 v2 = (c)->field; \
+        s32 v3 = (d)->field; \
+    \
+        (m)->left.field = (u32) (v0 + v2) >> 1; \
+        (m)->bottom.field = (u32) (v2 + v3) >> 1; \
+        (m)->right.field = (u32) (v1 + v3) >> 1; \
+        (m)->top.field = (u32) (v0 + v1) >> 1; \
+        (m)->center.field = (u32) (v0 + v1 + v2 + v3) >> 2; \
+    }
+
+/* moves a point away from the centre, so that there are no holes between the pieces */
+#define pushOut(point, center) \
+    if ((center) < (point)) { \
+        (point)++; \
+    } else { \
+        (point)--; \
+    }
+
+#define pushOutAll(m, axis) \
+    pushOut((m)->left.screen.axis, (m)->center.screen.axis); \
+    pushOut((m)->bottom.screen.axis, (m)->center.screen.axis); \
+    pushOut((m)->right.screen.axis, (m)->center.screen.axis); \
+    pushOut((m)->top.screen.axis, (m)->center.screen.axis)
+
+#define skipIfOff(axis, size, next) \
+    { \
+        s32 low = s->screen[0].axis; \
+        s32 high = low; \
+        s32 i; \
+    \
+        for (i = 1; i < 4; i++) { \
+            s32 value = s->screen[i].axis; \
+    \
+            if (value < low) { \
+                low = value; \
+            } \
+            if (high < value) { \
+                high = value; \
+            } \
+        } \
+        if (high <= 0 || low >= (size)) { \
+            goto next; \
+        } \
+    }
+
+/* draws a tile that is near: splits it in four parts until they are small enough */
+static __inline__ GroundQuad *drawNearTile(GroundWork *s, GroundQuad *prim) {
+    GroundCorner **piece = s->pieces[0];
+    GroundMiddles *m = s->middles;
+    s32 level = 0;
+    s32 part;
+
+    s->prim = prim;
+    piece[0] = &s->corners[0];
+    piece[1] = &s->corners[1];
+    piece[2] = &s->corners[2];
+    piece[3] = &s->corners[3];
+split:
+    setMiddles(m, piece[0], piece[1], piece[2], piece[3], x);
+    setMiddles(m, piece[0], piece[1], piece[2], piece[3], y);
+    setMiddles(m, piece[0], piece[1], piece[2], piece[3], z);
+    gte_ldv0(&m->center.x);
+    gte_ldv1(&m->top.x);
+    gte_ldv2(&m->right.x);
+    gte_rtpt();
+    setMiddles(m, piece[0], piece[1], piece[2], piece[3], u);
+    gte_stsxy3(&m->center.screen, &m->top.screen, &m->right.screen);
+    checkCorner(m->center);
+    checkCorner(m->top);
+    checkCorner(m->right);
+    gte_ldrgb(&s->color);
+    fadeCorner(&m->center.color, 17);
+    fadeCorner(&m->top.color, 18);
+    fadeCorner(&m->right.color, 19);
+    gte_ldv1(&m->bottom.x);
+    gte_ldv2(&m->left.x);
+    gte_rtpt();
+    setMiddles(m, piece[0], piece[1], piece[2], piece[3], v);
+    gte_stsxy1(&m->bottom.screen);
+    gte_stsxy(&m->left.screen);
+    checkCorner(m->bottom);
+    checkCorner(m->left);
+    gte_ldrgb(&s->color);
+    fadeCorner(&m->bottom.color, 17);
+    pushOutAll(m, vx);
+    fadeCorner(&m->left.color, 18);
+    pushOutAll(m, vy);
+    part = 3;
+    do {
+        while (part >= 0) {
+            GroundCorner *a;
+            GroundCorner *b;
+            GroundCorner *c;
+            GroundCorner *d;
+            s32 area;
+            s32 side;
+
+            if (part == 0) {
+                a = piece[0];
+                b = &m->top;
+                c = &m->left;
+                d = &m->center;
+            } else if (part == 1) {
+                a = &m->top;
+                b = piece[1];
+                c = &m->center;
+                d = &m->right;
+            } else if (part == 2) {
+                a = &m->bottom;
+                b = piece[2];
+                c = &m->center;
+                d = &m->left;
+            } else {
+                a = piece[3];
+                b = &m->bottom;
+                c = &m->right;
+                d = &m->center;
+            }
+            part--;
+            if (a->outside & b->outside & c->outside & d->outside & 0x1F) {
+                continue;
+            }
+            gte_ldsxy0m(&c->screen);
+            gte_ldsxy1m(&a->screen);
+            gte_ldsxy2m(&b->screen);
+            prim = s->prim;
+            gte_nclip();
+            prim->uv0 = s->clut | *(u16 *) &a->u;
+            prim->uv1 = s->tpage | *(u16 *) &b->u;
+            gte_read(area, 24);
+            gte_ldsxy1m(&d->screen);
+            prim->uv2 = WORD(c->u);
+            gte_nclip();
+            prim->uv3 = WORD(d->u);
+            prim->xy0 = WORD(a->screen);
+            gte_read(side, 24);
+            area -= side;
+            gte_stsxy0(&prim->xy2);
+            if (area < 0) {
+                continue;
+            }
+            if (area >= s->maxArea && level < s->maxDepth) {
+                s->parts[level++] = part;
+                piece += 4;
+                m++;
+                piece[0] = a;
+                piece[1] = b;
+                piece[2] = c;
+                piece[3] = d;
+                goto split;
+            }
+            gte_stsxy1(&prim->xy3);
+            gte_stsxy(&prim->xy1);
+            prim->color0 = a->color;
+            prim->color1 = b->color;
+            prim->color2 = c->color;
+            prim->color3 = d->color;
+            addPrimFast(D_8009C058 + 0x84, prim, 0xC);
+            s->prim = prim + 1;
+        }
+        level--;
+        part = s->parts[level];
+        piece -= 4;
+        m--;
+    } while (level >= 0);
+    return s->prim;
+}
+
+/* draws the ground around the camera */
+void func_8004EEC0(s32 arg0, s32 clut, s32 tpage) {
+    GroundMap *map = (GroundMap *) arg0;
+    GroundWork *s;
+    GroundQuad *prim;
+    s32 x;
+    s32 z;
+
+    if (D_800A7D18.unk4 < 0) {
+        return;
+    }
+    s = GROUND_WORK;
+    s->color = 0x3C808080;
+    s->clut = clut << 0x10;
+    s->tpage = tpage << 0x10;
+    s->width = 0x140;
+    s->height = 0xE0;
+    s->maxArea = 0x800;
+    s->maxDepth = 3;
+    s->columns = map->columns;
+    s->rows = map->rows;
+    s->imageWidth = map->imageWidth;
+    s->imageHeight = map->imageHeight;
+    s->rowShift = map->rowShift;
+    s->cells = map->cells;
+    s->images = (s32 *) &map->cells[map->cellCount];
+    func_8007897C(&s->center, 0x7000, D_800A7D18.unkC, D_800A7D18.unk10);
+    s->center.x += D_800A7D18.unk0;
+    s->center.y += D_800A7D18.unk4;
+    s->center.z += D_800A7D18.unk8;
+    s->origin.x = s->center.x & -GROUND_TILE;
+    s->origin.y = 0;
+    s->origin.z = s->center.z & -GROUND_TILE;
+    s->lastU = map->imageWidth - 1;
+    s->lastV = (map->imageHeight - 1) << 8;
+    pushTranslateFar(&s->origin);
+    s->shift = loadShiftedMatrix(D_8009C010);
+    popMatrix();
+    prim = (GroundQuad *) D_8009C08C;
+    for (z = -0x8000; z < 0x7000; z += GROUND_TILE) {
+        s32 row = (((s->origin.z + z) >> 12) & (s->columns - 1)) << s->rowShift;
+
+        for (x = -0x8000; x < 0x7000; x += GROUND_TILE) {
+            s32 image = s->images[s->cells[row + (((s->origin.x + x) >> 12) & (s->columns - 1))]];
+            s32 u = image & 0xFF;
+            s32 v = image & 0xFF00;
+            s32 right = x + GROUND_TILE;
+            s32 bottom = z + GROUND_TILE;
+            s32 isNear = 0;
+            s32 flag;
+            s32 area;
+            s32 side;
+
+            gte_ldvxy0r(x);
+            gte_ldvz0r(z);
+            gte_ldVXY1(right);
+            gte_ldVZ1(z);
+            gte_ldVXY2(x);
+            gte_ldVZ2(bottom);
+            gte_rtpt();
+            prim->uv0 = s->clut | u | v;
+            prim->uv1 = s->tpage | (u + s->lastU) | v;
+            gte_readflag(flag);
+            if (flag & GTE_DEPTH_OVERFLOW) {
+                isNear = -1;
+            }
+            gte_stsxy0(&s->corners[0].screen);
+            gte_stsxy3c(s->screen);
+            gte_nclip();
+            gte_ldvxy0r(right);
+            gte_ldvz0r(bottom);
+            gte_read(area, 24);
+            gte_rtps();
+            prim->uv2 = u | (v + s->lastV);
+            prim->uv3 = (u + s->lastU) | (v + s->lastV);
+            gte_readflag(flag);
+            if (flag & GTE_DEPTH_OVERFLOW) {
+                isNear = -1;
+            }
+            gte_stsxy(&s->screen[3]);
+            gte_nclip();
+            gte_read(side, 24);
+            area -= side;
+            if (s->maxArea < area || isNear < 0) {
+                gte_ldrgb(&s->color);
+                fadeCornerOr(&s->corners[0].color, 16, next);
+                fadeCornerOr(&s->corners[1].color, 17, next);
+                fadeCornerOr(&s->corners[2].color, 18, next);
+                fadeCornerOr(&s->corners[3].color, 19, next);
+                WORD(s->corners[0].u) = prim->uv0;
+                WORD(s->corners[1].u) = prim->uv1;
+                WORD(s->corners[2].u) = prim->uv2;
+                WORD(s->corners[3].u) = prim->uv3;
+                WORD(s->corners[0].x) = x;
+                WORD(s->corners[0].z) = z;
+                gte_stv0(&s->corners[3].x);
+                gte_stv1(&s->corners[1].x);
+                gte_stv2(&s->corners[2].x);
+                gte_stsxy3(&s->corners[1].screen, &s->corners[2].screen, &s->corners[3].screen);
+                checkCorner(s->corners[0]);
+                checkCorner(s->corners[1]);
+                checkCorner(s->corners[2]);
+                checkCorner(s->corners[3]);
+                s->x = x;
+                s->z = z;
+                prim = drawNearTile(s, prim);
+            } else {
+                skipIfOff(vx, s->width, next);
+                skipIfOff(vy, s->height, next);
+                gte_ldrgb(&s->color);
+                fadeCornerOr(&prim->color0, 16, next);
+                prim->xy0 = WORD(s->screen[0]);
+                fadeCornerOr(&prim->color1, 17, next);
+                prim->xy1 = WORD(s->screen[1]);
+                fadeCornerOr(&prim->color2, 18, next);
+                prim->xy2 = WORD(s->screen[2]);
+                fadeCornerOr(&prim->color3, 19, next);
+                prim->xy3 = WORD(s->screen[3]);
+                addPrimFast(D_8009C058 + 0x84, prim, 0xC);
+                prim++;
+            }
+        next:;
+        }
+    }
+    D_8009C08C = (u8 *) prim;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8004EEC0);
+#endif
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the position is copied in another order, registers differ */
@@ -13776,7 +14209,763 @@ loop:
     cloud->unk414 = 0;
 }
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and the loops are laid out in another way */
+#define SPLIT ((SplitScratch *) 0x1F800000)
+
+#define PART_POINTS (((PartScratch *) 0x1F800000)->points)
+
+#define PART_COUNTS (((Vec3 *) 0x1F800008)->x)
+
+#define MESH_UV_COUNTS (((Vec3 *) 0x1F80000C)->x)
+
+#define PART_SHIFT (*(u16 *) 0x1F800010)
+
+#define PART_WIDTH (*(u16 *) 0x1F800028)
+
+#define PART_HEIGHT (*(u16 *) 0x1F80002A)
+
+#define PART_FOURTH ((SVECTOR *) 0x1F800048)
+
+#define MESH_FOG_SHIFT (*(u16 *) 0x1F800012)
+
+#define SPLIT_AREA (((Vec3 *) 0x1F80007C)->x)
+
+#define SPLIT_LEVELS (((Vec3 *) 0x1F800080)->x)
+
+#define SPLIT_WIDTH 0x400
+
+#define SPLIT_HEIGHT 0x200
+
+#define copyWords3(out0, out1, out2, in0, in1, in2) \
+    { \
+        s32 _a = in0; \
+        s32 _b = in1; \
+        s32 _c = in2; \
+    \
+        out0 = _a; \
+        out1 = _b; \
+        out2 = _c; \
+    }
+
+#define copyQuadWords(out0, out1, out2, out3, in0, in1, in2, in3) \
+    { \
+        s32 _a = in0; \
+        s32 _b = in1; \
+        s32 _c = in2; \
+        s32 _d = in3; \
+    \
+        out0 = _a; \
+        out1 = _b; \
+        out2 = _c; \
+        out3 = _d; \
+    }
+
+#define skipFaceOff3(next, axis, size) \
+    { \
+        s32 min, max; \
+        s32 less, more; \
+        s32 v1, v2; \
+        s32 limit; \
+    \
+        min = s->xy[0].axis; \
+        max = min; \
+        less = s->xy[1].axis < min; \
+        v1 = s->xy[1].axis; \
+        more = max < v1; \
+        if (less) { \
+            min = v1; \
+        } \
+        less = s->xy[2].axis < min; \
+        if (more) { \
+            max = v1; \
+        } \
+        v2 = s->xy[2].axis; \
+        more = max < v2; \
+        if (less) { \
+            min = v2; \
+        } \
+        if (more) { \
+            max = v2; \
+        } \
+        limit = size; \
+        if (max <= 0 || min >= limit) { \
+            goto next; \
+        } \
+    }
+
+#define skipFaceOff4(next, axis, size) \
+    { \
+        s32 min, max; \
+        s32 less, more; \
+        s32 v1, v2, v3; \
+        s32 limit; \
+    \
+        min = s->xy[0].axis; \
+        max = min; \
+        less = s->xy[1].axis < min; \
+        v1 = s->xy[1].axis; \
+        more = max < v1; \
+        if (less) { \
+            min = v1; \
+        } \
+        less = s->xy[2].axis < min; \
+        if (more) { \
+            max = v1; \
+        } \
+        v2 = s->xy[2].axis; \
+        more = max < v2; \
+        if (less) { \
+            min = v2; \
+        } \
+        less = s->xy[3].axis < min; \
+        if (more) { \
+            max = v2; \
+        } \
+        v3 = s->xy[3].axis; \
+        more = max < v3; \
+        if (less) { \
+            min = v3; \
+        } \
+        if (more) { \
+            max = v3; \
+        } \
+        limit = size; \
+        if (max <= 0 || min >= limit) { \
+            goto next; \
+        } \
+    }
+
+/* as skipFaceOff3; the sign of the flag tells that the face has to be split */
+#define skipFaceOffOr3(next, axis, size, large) \
+    { \
+        s32 min, max; \
+        s32 less, more; \
+        s32 v1, v2; \
+        s32 limit; \
+    \
+        min = s->xy[0].axis; \
+        max = min; \
+        less = s->xy[1].axis < min; \
+        v1 = s->xy[1].axis; \
+        more = max < v1; \
+        if (less) { \
+            min = v1; \
+        } \
+        less = s->xy[2].axis < min; \
+        if (more) { \
+            max = v1; \
+        } \
+        v2 = s->xy[2].axis; \
+        more = max < v2; \
+        if (less) { \
+            min = v2; \
+        } \
+        if (more) { \
+            max = v2; \
+        } \
+        limit = size; \
+        if (max <= 0 || min >= limit) { \
+            goto next; \
+        } \
+        flag |= (large) - (max - min); \
+    }
+
+#define skipFaceOffOr4(next, axis, size, large) \
+    { \
+        s32 min, max; \
+        s32 less, more; \
+        s32 v1, v2, v3; \
+        s32 limit; \
+    \
+        min = s->xy[0].axis; \
+        max = min; \
+        less = s->xy[1].axis < min; \
+        v1 = s->xy[1].axis; \
+        more = max < v1; \
+        if (less) { \
+            min = v1; \
+        } \
+        less = s->xy[2].axis < min; \
+        if (more) { \
+            max = v1; \
+        } \
+        v2 = s->xy[2].axis; \
+        more = max < v2; \
+        if (less) { \
+            min = v2; \
+        } \
+        less = s->xy[3].axis < min; \
+        if (more) { \
+            max = v2; \
+        } \
+        v3 = s->xy[3].axis; \
+        more = max < v3; \
+        if (less) { \
+            min = v3; \
+        } \
+        if (more) { \
+            max = v3; \
+        } \
+        limit = size; \
+        if (max <= 0 || min >= limit) { \
+            goto next; \
+        } \
+        flag |= (large) - (max - min); \
+    }
+
+static __inline__ s32 toMeshDepth(s32 z) {
+    s32 depth;
+
+    if (z < 0x4000) {
+        depth = z >> 5;
+    } else {
+        depth = ((z - 0x4000) >> 8) + 0x200;
+    }
+    depth++;
+    if (depth >= 0x400) {
+        depth = 0x3FF;
+    }
+    return depth;
+}
+
+/* gives the first three corners of a face to the GTE */
+#define loadCorners(points, corners) \
+    { \
+        gte_ldv0(&(points)[(corners) & 0xFF]); \
+        gte_ldv1(&(points)[((corners) >> 8) & 0xFF]); \
+        gte_ldv2(&(points)[((corners) >> 16) & 0xFF]); \
+    }
+
+/* as loadCorners, and keeps the fourth corner in the scratchpad */
+#define loadCorners4(s, points, corners) \
+    { \
+        s32 *fourth = (s32 *) ((((corners) >> 24) << 3) + (s32) (points)); \
+        s32 low = fourth[0]; \
+        s32 high = fourth[1]; \
+    \
+        loadCorners(points, corners); \
+        ((s32 *) &(s)->fourth)[0] = low; \
+        ((s32 *) &(s)->fourth)[1] = high; \
+    }
+
+#define addFace(prim, z, words) \
+    { \
+        u8 *ot; \
+    \
+        ot = D_8009C058 + (toMeshDepth(z) * 4 + 0x90); \
+        addPrimFast(ot, prim, words); \
+        prim++; \
+    }
+
+/* the sides of a triangle: center is between a and b, top between b and c, right between a and c */
+#define setTriMiddles(m, a, b, c, field) \
+    { \
+        s32 v0 = (a)->field; \
+        s32 v1 = (b)->field; \
+        s32 v2 = (c)->field; \
+    \
+        (m)->right.field = (u32) (v0 + v2) >> 1; \
+        (m)->top.field = (u32) (v2 + v1) >> 1; \
+        (m)->center.field = (u32) (v1 + v0) >> 1; \
+    }
+
+/* the furthest depth of a triangle */
+#define getFarDepth() \
+    { \
+        gte_read(far, 17); \
+        gte_read(z1, 18); \
+        gte_read(z2, 19); \
+        if (far < z1) { \
+            far = z1; \
+        } \
+        if (far < z2) { \
+            far = z2; \
+        } \
+    }
+
+/* leaves out a triangle that is too close or seen from behind; some have two sides */
+#define testSplitTriangle(next, flags) \
+    { \
+        gte_readflag(flag); \
+        getFarDepth(); \
+        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        gte_nclip_b(); \
+        gte_read(side, 24); \
+        if (side <= 0 && !((flags) & 2)) { \
+            goto next; \
+        } \
+    }
+
+/* the same for a quad, whose first three corners are known */
+#define testSplitQuad(next, flags) \
+    { \
+        gte_read(side, 24); \
+        gte_readflag(flag); \
+        getFarDepth(); \
+        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        gte_rtps_b(); \
+        gte_readflag(flag2); \
+        flag |= flag2; \
+        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        gte_stsxy(&s->xy[3]); \
+        gte_read(z1, 19); \
+        gte_nclip_b(); \
+        if (far < z1) { \
+            far = z1; \
+        } \
+        gte_read(side2, 24); \
+        side -= side2; \
+        if (side <= 0 && !((flags) & 2)) { \
+            goto next; \
+        } \
+    }
+
+/* fades the colour of a face into the distance */
+#define fadeFace(next) \
+    { \
+        s32 fog = far >> s->fogShift; \
+    \
+        if (fog >= 0x1000) { \
+            goto next; \
+        } \
+        gte_lddp(fog); \
+        gte_ldrgb(&face->color); \
+        gte_dpcs(); \
+    }
+
+/* the parts of an image that a piece has */
+#define setPieceImage(prim, a, b, c, d) \
+    { \
+        prim->uv0 = s->clut | *(u16 *) &(a)->u; \
+        prim->uv1 = s->tpage | *(u16 *) &(b)->u; \
+        prim->uv2 = WORD((c)->u); \
+        prim->uv3 = WORD((d)->u); \
+    }
+
+/* splits a triangle in four until the pieces are small enough */
+static __inline__ MeshFT4Packet *splitTriangle(void) {
+    SplitScratch *s = SPLIT;
+    PieceCorner **piece = s->pieces[0];
+    PieceMiddles *m = s->middles;
+    s32 level = 0;
+    s32 part;
+
+    piece[0] = &s->corners[0];
+    piece[1] = &s->corners[1];
+    piece[2] = &s->corners[2];
+split:
+    setTriMiddles(m, piece[0], piece[1], piece[2], x);
+    setTriMiddles(m, piece[0], piece[1], piece[2], y);
+    setTriMiddles(m, piece[0], piece[1], piece[2], z);
+    gte_ldv0(&m->center.x);
+    gte_ldv1(&m->top.x);
+    gte_ldv2(&m->right.x);
+    setTriMiddles(m, piece[0], piece[1], piece[2], u);
+    gte_rtpt();
+    setTriMiddles(m, piece[0], piece[1], piece[2], v);
+    gte_stsxy3(&m->center.screen, &m->top.screen, &m->right.screen);
+    checkCorner(m->center);
+    checkCorner(m->top);
+    checkCorner(m->right);
+    part = 3;
+    do {
+        while (part >= 0) {
+            PieceCorner *a;
+            PieceCorner *b;
+            PieceCorner *c;
+            PieceCorner *d;
+            MeshFT4Packet *prim;
+            s32 area;
+
+            if (part == 0) {
+                a = &m->center;
+                b = &m->top;
+                c = &m->right;
+                d = piece[2];
+            } else if (part == 1) {
+                a = &m->right;
+                b = piece[0];
+                c = &m->center;
+                d = piece[1];
+            } else if (part == 2) {
+                a = &m->center;
+                b = piece[1];
+                c = &m->top;
+                d = piece[2];
+            } else {
+                a = &m->top;
+                b = piece[2];
+                c = &m->right;
+                d = piece[0];
+            }
+            part--;
+            if (a->outside & b->outside & c->outside & d->outside & 0x1F) {
+                continue;
+            }
+            gte_ldsxy0m(&a->screen);
+            gte_ldsxy1m(&b->screen);
+            gte_ldsxy2m(&c->screen);
+            prim = s->prim;
+            gte_nclip();
+            prim->color = s->color;
+            setPieceImage(prim, a, b, c, d);
+            prim->xy0 = WORD(a->screen);
+            gte_read(area, 24);
+            gte_stsxy0(&prim->xy0);
+            if (area <= 0) {
+                continue;
+            }
+            if (area >= s->maxArea && level < s->maxLevel) {
+                s->parts[level++] = part;
+                piece += 4;
+                m++;
+                piece[0] = a;
+                piece[1] = b;
+                piece[2] = c;
+                goto split;
+            }
+            gte_stsxy1(&prim->xy1);
+            gte_stsxy(&prim->xy2);
+            prim->xy3 = WORD(d->screen);
+            addFace(prim, s->depth, 9);
+            s->prim = prim;
+        }
+        level--;
+        part = s->parts[level];
+        piece -= 4;
+        m--;
+    } while (level >= 0);
+    return s->prim;
+}
+
+/* splits a quad in four until the pieces are small enough */
+static __inline__ MeshFT4Packet *splitQuad(void) {
+    SplitScratch *s = SPLIT;
+    PieceCorner **piece = s->pieces[0];
+    PieceMiddles *m = s->middles;
+    s32 level = 0;
+    s32 part;
+
+    piece[0] = &s->corners[0];
+    piece[1] = &s->corners[1];
+    piece[2] = &s->corners[2];
+    piece[3] = &s->corners[3];
+split:
+    setMiddles(m, piece[0], piece[1], piece[2], piece[3], x);
+    setMiddles(m, piece[0], piece[1], piece[2], piece[3], y);
+    setMiddles(m, piece[0], piece[1], piece[2], piece[3], z);
+    gte_ldv0(&m->center.x);
+    gte_ldv1(&m->top.x);
+    gte_ldv2(&m->right.x);
+    gte_rtpt();
+    setMiddles(m, piece[0], piece[1], piece[2], piece[3], u);
+    gte_stsxy3(&m->center.screen, &m->top.screen, &m->right.screen);
+    checkCorner(m->center);
+    checkCorner(m->top);
+    checkCorner(m->right);
+    gte_ldv1(&m->bottom.x);
+    gte_ldv2(&m->left.x);
+    gte_rtpt();
+    setMiddles(m, piece[0], piece[1], piece[2], piece[3], v);
+    gte_stsxy1(&m->bottom.screen);
+    gte_stsxy(&m->left.screen);
+    checkCorner(m->bottom);
+    checkCorner(m->left);
+    pushOutAll(m, vx);
+    pushOutAll(m, vy);
+    part = 3;
+    do {
+        while (part >= 0) {
+            PieceCorner *a;
+            PieceCorner *b;
+            PieceCorner *c;
+            PieceCorner *d;
+            MeshFT4Packet *prim;
+            s32 area;
+            s32 side;
+
+            if (part == 0) {
+                a = piece[0];
+                b = &m->top;
+                c = &m->left;
+                d = &m->center;
+            } else if (part == 1) {
+                a = &m->top;
+                b = piece[1];
+                c = &m->center;
+                d = &m->right;
+            } else if (part == 2) {
+                a = &m->bottom;
+                b = piece[2];
+                c = &m->center;
+                d = &m->left;
+            } else {
+                a = piece[3];
+                b = &m->bottom;
+                c = &m->right;
+                d = &m->center;
+            }
+            part--;
+            if (a->outside & b->outside & c->outside & d->outside & 0x1F) {
+                continue;
+            }
+            gte_ldsxy0m(&c->screen);
+            gte_ldsxy1m(&a->screen);
+            gte_ldsxy2m(&b->screen);
+            prim = s->prim;
+            gte_nclip();
+            prim->color = s->color;
+            gte_read(area, 24);
+            gte_ldsxy1m(&d->screen);
+            setPieceImage(prim, a, b, c, d);
+            gte_nclip();
+            prim->xy0 = WORD(a->screen);
+            gte_read(side, 24);
+            area -= side;
+            gte_stsxy0(&prim->xy2);
+            if (area < 0) {
+                continue;
+            }
+            if (area >= s->maxArea && level < s->maxLevel) {
+                s->parts[level++] = part;
+                piece += 4;
+                m++;
+                piece[0] = a;
+                piece[1] = b;
+                piece[2] = c;
+                piece[3] = d;
+                goto split;
+            }
+            gte_stsxy1(&prim->xy3);
+            gte_stsxy(&prim->xy1);
+            addFace(prim, s->depth, 9);
+            s->prim = prim;
+        }
+        level--;
+        part = s->parts[level];
+        piece -= 4;
+        m--;
+    } while (level >= 0);
+    return s->prim;
+}
+
+/* draws the faces of a part of a model that is near: splits the ones with an image that are large */
+void func_800512B4(void *arg0) {
+    MeshPart *part = arg0;
+    void *faces;
+    s32 counts;
+    s32 uvCounts;
+
+    PART_POINTS = part->points;
+    PART_SHIFT = loadShiftedMatrix(D_8009C010);
+    PART_WIDTH = 0x140;
+    PART_HEIGHT = 0xE0;
+    SPLIT_LEVELS = 3;
+    SPLIT_AREA = 0x800;
+    MESH_FOG_SHIFT = D_8009C068;
+    counts = part->flatCounts;
+    uvCounts = part->flatUvCounts;
+    faces = part->faces;
+    if (counts != 0 || uvCounts != 0) {
+        s32 *all = &PART_COUNTS;
+
+        *all = counts;
+        MESH_UV_COUNTS = uvCounts;
+        {
+            MeshF3 *face = faces;
+            MeshF3Packet *prim = (MeshF3Packet *) D_8009C08C;
+            s32 count = *(u16 *) all;
+            SplitScratch *s = SPLIT;
+
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 far, z1, z2;
+
+                loadCorners(points, corners);
+                gte_rtpt_b();
+                count--;
+                prim->color = face->color;
+                testSplitTriangle(next1, corners >> 24);
+                gte_stsxy3c(s->xy);
+                skipFaceOff3(next1, vx, s->width);
+                skipFaceOff3(next1, vy, s->height);
+                far <<= s->shift;
+                fadeFace(next1);
+                copyWords3(prim->xy0, prim->xy1, prim->xy2, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]));
+                gte_strgb(&prim->color);
+                addFace(prim, far, 4);
+            next1:;
+            }
+            D_8009C08C = (u8 *) prim;
+            faces = face;
+        }
+        {
+            MeshF4 *face = faces;
+            MeshF4Packet *prim = (MeshF4Packet *) D_8009C08C;
+            s32 count = *(u16 *) 0x1F80000A;
+            SplitScratch *s = SPLIT;
+
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = PART_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 far, z1, z2;
+                s32 flag2, side2;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                prim->color = face->color;
+                gte_nclip_b();
+                gte_ldv0(last);
+                gte_stsxy3c(s->xy);
+                testSplitQuad(next2, face->flags);
+                skipFaceOff4(next2, vx, s->width);
+                skipFaceOff4(next2, vy, s->height);
+                far <<= s->shift;
+                fadeFace(next2);
+                copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                gte_strgb(&prim->color);
+                addFace(prim, far, 5);
+            next2:;
+            }
+            D_8009C08C = (u8 *) prim;
+            faces = face;
+        }
+        {
+            MeshFT3 *face = faces;
+            MeshFT3Packet *prim = (MeshFT3Packet *) D_8009C08C;
+            s32 count = *(u16 *) 0x1F80000C;
+            SplitScratch *s = SPLIT;
+
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 far, z1, z2;
+
+                loadCorners(points, corners);
+                gte_rtpt_b();
+                count--;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                testSplitTriangle(next3, corners >> 24);
+                if (side >= 0x800) {
+                    flag = -1;
+                }
+                gte_stsxy3c(s->xy);
+                skipFaceOffOr3(next3, vx, s->width, SPLIT_WIDTH);
+                skipFaceOffOr3(next3, vy, s->height, SPLIT_HEIGHT);
+                far <<= s->shift;
+                s->depth = far;
+                fadeFace(next3);
+                prim->color = face->color;
+                copyWords3(prim->xy0, prim->xy1, prim->xy2, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]));
+                gte_strgb(&s->color);
+                if (flag < 0) {
+                    ((u8 *) &s->color)[3] = 0x2C;
+                    s->prim = (MeshFT4Packet *) prim;
+                    s->clut = face->uv[0] & 0xFFFF0000;
+                    s->tpage = face->uv[1] & 0xFFFF0000;
+                    WORD(s->corners[0].u) = face->uv[0];
+                    WORD(s->corners[1].u) = face->uv[1];
+                    WORD(s->corners[2].u) = face->uv[2];
+                    gte_stv0(&s->corners[0].x);
+                    gte_stv1(&s->corners[1].x);
+                    gte_stv2(&s->corners[2].x);
+                    gte_stsxy3(&s->corners[0].screen, &s->corners[1].screen, &s->corners[2].screen);
+                    checkCorner(s->corners[0]);
+                    checkCorner(s->corners[1]);
+                    checkCorner(s->corners[2]);
+                    s->face = face;
+                    s->count = count;
+                    prim = (MeshFT3Packet *) splitTriangle();
+                    s = SPLIT;
+                    face = s->face;
+                    count = s->count;
+                } else {
+                    prim->color = s->color;
+                    addFace(prim, s->depth, 7);
+                }
+            next3:;
+            }
+            D_8009C08C = (u8 *) prim;
+            faces = face;
+        }
+        {
+            MeshFT4 *face = faces;
+            MeshFT4Packet *prim = (MeshFT4Packet *) D_8009C08C;
+            s32 count = *(u16 *) 0x1F80000E;
+            SplitScratch *s = SPLIT;
+
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = PART_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 far, z1, z2;
+                s32 flag2, side2;
+
+                loadCorners4(s, points, corners);
+                gte_stv0(&s->corners[0].x);
+                gte_rtpt_b();
+                count--;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                gte_nclip_b();
+                gte_ldv0(last);
+                prim->uv3 = face->uv[3];
+                gte_stsxy3c(s->xy);
+                gte_stsxy0(&s->corners[0].screen);
+                testSplitQuad(next4, face->uv[2] >> 24);
+                if (side >= 0x800) {
+                    flag = -1;
+                }
+                skipFaceOffOr4(next4, vx, s->width, SPLIT_WIDTH);
+                skipFaceOffOr4(next4, vy, s->height, SPLIT_HEIGHT);
+                far <<= s->shift;
+                s->depth = far;
+                fadeFace(next4);
+                gte_strgb(&s->color);
+                if (flag < 0) {
+                    s->prim = (MeshFT4Packet *) prim;
+                    s->clut = face->uv[0] & 0xFFFF0000;
+                    s->tpage = face->uv[1] & 0xFFFF0000;
+                    WORD(s->corners[0].u) = face->uv[0];
+                    WORD(s->corners[1].u) = face->uv[1];
+                    WORD(s->corners[2].u) = face->uv[2];
+                    WORD(s->corners[3].u) = face->uv[3];
+                    gte_stv0(&s->corners[3].x);
+                    gte_stv1(&s->corners[1].x);
+                    gte_stv2(&s->corners[2].x);
+                    gte_stsxy3(&s->corners[1].screen, &s->corners[2].screen, &s->corners[3].screen);
+                    checkCorner(s->corners[0]);
+                    checkCorner(s->corners[1]);
+                    checkCorner(s->corners[2]);
+                    checkCorner(s->corners[3]);
+                    s->face = face;
+                    s->count = count;
+                    prim = (MeshFT4Packet *) splitQuad();
+                    s = SPLIT;
+                    face = s->face;
+                    count = s->count;
+                } else {
+                    prim->color = s->color;
+                    copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                    addFace(prim, s->depth, 9);
+                }
+            next4:;
+            }
+            D_8009C08C = (u8 *) prim;
+            faces = face;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_800512B4);
+#endif
 
 void func_800530A8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     Obj_800530A8 *obj = func_8007A198(arg0, 0x14, func_80053184, func_8005318C, 0);
@@ -13796,10 +14985,6 @@ void func_8005318C(Obj_8005318C *arg0) {
     func_80079F98(&dir, &arg0->unkC, arg0->unk8);
     func_80058558(arg0->unk0, arg0->unk4, &dir, 0x4000100);
 }
-
-#define gte_ldVZ1(r0) __asm__ volatile("mtc2 %0, $3" : : "r"(r0))
-
-#define gte_ldVZ2(r0) __asm__ volatile("mtc2 %0, $5" : : "r"(r0))
 
 #define gte_llv0() GTE_CMD(0x4A4A6012) /* light matrix * V0 */
 
@@ -20484,154 +21669,6 @@ s32 func_80067430(VertexList *arg0) {
 /* Equivalent, but not matching: registers differ and five copies are missing */
 #define PART ((PartScratch *) 0x1F800000)
 
-#define PART_POINTS (((PartScratch *) 0x1F800000)->points)
-
-#define PART_COUNTS (((Vec3 *) 0x1F800008)->x)
-
-#define MESH_UV_COUNTS (((Vec3 *) 0x1F80000C)->x)
-
-#define PART_SHIFT (*(u16 *) 0x1F800010)
-
-#define PART_WIDTH (*(u16 *) 0x1F800028)
-
-#define PART_HEIGHT (*(u16 *) 0x1F80002A)
-
-#define PART_FOURTH ((SVECTOR *) 0x1F800048)
-
-#define copyWords3(out0, out1, out2, in0, in1, in2) \
-    { \
-        s32 _a = in0; \
-        s32 _b = in1; \
-        s32 _c = in2; \
-    \
-        out0 = _a; \
-        out1 = _b; \
-        out2 = _c; \
-    }
-
-#define copyQuadWords(out0, out1, out2, out3, in0, in1, in2, in3) \
-    { \
-        s32 _a = in0; \
-        s32 _b = in1; \
-        s32 _c = in2; \
-        s32 _d = in3; \
-    \
-        out0 = _a; \
-        out1 = _b; \
-        out2 = _c; \
-        out3 = _d; \
-    }
-
-#define skipFaceOff3(next, axis, size) \
-    { \
-        s32 min, max; \
-        s32 less, more; \
-        s32 v1, v2; \
-        s32 limit; \
-    \
-        min = s->xy[0].axis; \
-        max = min; \
-        less = s->xy[1].axis < min; \
-        v1 = s->xy[1].axis; \
-        more = max < v1; \
-        if (less) { \
-            min = v1; \
-        } \
-        less = s->xy[2].axis < min; \
-        if (more) { \
-            max = v1; \
-        } \
-        v2 = s->xy[2].axis; \
-        more = max < v2; \
-        if (less) { \
-            min = v2; \
-        } \
-        if (more) { \
-            max = v2; \
-        } \
-        limit = size; \
-        if (max <= 0 || min >= limit) { \
-            goto next; \
-        } \
-    }
-
-#define skipFaceOff4(next, axis, size) \
-    { \
-        s32 min, max; \
-        s32 less, more; \
-        s32 v1, v2, v3; \
-        s32 limit; \
-    \
-        min = s->xy[0].axis; \
-        max = min; \
-        less = s->xy[1].axis < min; \
-        v1 = s->xy[1].axis; \
-        more = max < v1; \
-        if (less) { \
-            min = v1; \
-        } \
-        less = s->xy[2].axis < min; \
-        if (more) { \
-            max = v1; \
-        } \
-        v2 = s->xy[2].axis; \
-        more = max < v2; \
-        if (less) { \
-            min = v2; \
-        } \
-        less = s->xy[3].axis < min; \
-        if (more) { \
-            max = v2; \
-        } \
-        v3 = s->xy[3].axis; \
-        more = max < v3; \
-        if (less) { \
-            min = v3; \
-        } \
-        if (more) { \
-            max = v3; \
-        } \
-        limit = size; \
-        if (max <= 0 || min >= limit) { \
-            goto next; \
-        } \
-    }
-
-static __inline__ s32 toMeshDepth(s32 z) {
-    s32 depth;
-
-    if (z < 0x4000) {
-        depth = z >> 5;
-    } else {
-        depth = ((z - 0x4000) >> 8) + 0x200;
-    }
-    depth++;
-    if (depth >= 0x400) {
-        depth = 0x3FF;
-    }
-    return depth;
-}
-
-/* gives the first three corners of a face to the GTE */
-#define loadCorners(points, corners) \
-    { \
-        gte_ldv0(&(points)[(corners) & 0xFF]); \
-        gte_ldv1(&(points)[((corners) >> 8) & 0xFF]); \
-        gte_ldv2(&(points)[((corners) >> 16) & 0xFF]); \
-    }
-
-/* as loadCorners, and keeps the fourth corner in the scratchpad */
-#define loadCorners4(s, points, corners) \
-    { \
-        s32 *fourth = (s32 *) ((((corners) >> 24) << 3) + (s32) (points)); \
-        s32 low = fourth[0]; \
-        s32 high = fourth[1]; \
-    \
-        loadCorners(points, corners); \
-        ((s32 *) &(s)->fourth)[0] = low; \
-        ((s32 *) &(s)->fourth)[1] = high; \
-    }
-
 /* the depths of a triangle; leaves out one that is too close, seen from behind or outside of the screen */
 #define testTriangle(next) \
     { \
@@ -20689,15 +21726,6 @@ static __inline__ s32 toMeshDepth(s32 z) {
         } \
         skipFaceOff4(next, vx, s->width); \
         skipFaceOff4(next, vy, s->height); \
-    }
-
-#define addFace(prim, z, words) \
-    { \
-        u8 *ot; \
-    \
-        ot = D_8009C058 + (toMeshDepth(z) * 4 + 0x90); \
-        addPrimFast(ot, prim, words); \
-        prim++; \
     }
 
 /* draws the faces of a part of a model */
@@ -21055,9 +22083,6 @@ INCLUDE_ASM("asm/nonmatchings/main", func_800674D0);
 #endif
 
 #ifdef NON_MATCHING
-/* Equivalent, but not matching: registers differ and one copy is missing */
-#define MESH_FOG_SHIFT (*(u16 *) 0x1F800012)
-
 /* draws the faces of a part of a model, fading them out into the distance */
 void func_80068FEC(void *arg0) {
     MeshPart *part = arg0;
@@ -22610,7 +23635,325 @@ void func_8006D0BC(void *arg0, s32 arg1) {
 INCLUDE_ASM("asm/nonmatchings/main", func_8006D0BC);
 #endif
 
+#ifdef NON_MATCHING
+/* Equivalent, but not matching: registers differ and some copies are missing */
+/* leaves out a triangle that is too close, seen from behind or outside of the screen */
+#define testFlatTriangle(next) \
+    { \
+        gte_readflag(flag); \
+        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        gte_nclip_b(); \
+        gte_read(side, 24); \
+        if (side <= 0) { \
+            goto next; \
+        } \
+        gte_stsxy3c(s->xy); \
+        skipFaceOff3(next, vx, s->width); \
+        skipFaceOff3(next, vy, s->height); \
+    }
+
+/* the same for a quad, whose first three corners are known */
+#define testFlatQuad(next) \
+    { \
+        gte_stsxy3c(s->xy); \
+        gte_read(side, 24); \
+        gte_readflag(flag); \
+        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        gte_rtps_b(); \
+        gte_readflag(flag2); \
+        flag |= flag2; \
+        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        gte_stsxy(&s->xy[3]); \
+        gte_nclip_b(); \
+        gte_read(side2, 24); \
+        side -= side2; \
+        if (side <= 0) { \
+            goto next; \
+        } \
+        skipFaceOff4(next, vx, s->width); \
+        skipFaceOff4(next, vy, s->height); \
+    }
+
+#define addFlatFace(prim, index, words) \
+    { \
+        addPrimFast(D_8009C058 + ((index) * 4 + 0x70), prim, words); \
+        prim++; \
+    }
+
+/* scratchpad: the entry of the ordering table for all of the faces */
+#define PART_INDEX (*(u16 *) 0x1F800012)
+
+/* draws a part of a model without fog: at a place from the camera, or with the current matrix */
+void func_8006F448(s32 arg0, s32 arg1, s32 arg2, s32 radius) {
+    MeshPart *part = (MeshPart *) arg0;
+    Vec3 *pos = (Vec3 *) arg1;
+    Vec3 *angle = (Vec3 *) arg2;
+    s32 counts;
+    s32 uvCounts;
+    void *faces;
+
+    if (pos != NULL && angle != NULL) {
+        Vec3 *place = (Vec3 *) 0x1F800050;
+
+        place->x = pos->x + D_800A7D18.unk0;
+        place->y = pos->y + D_800A7D18.unk4;
+        place->z = pos->z + D_800A7D18.unk8;
+        pushTranslateFar(place);
+        if (isOutOfView(radius)) {
+            popMatrix();
+            return;
+        }
+        rotateMatrix(angle);
+        PART_SHIFT = loadShiftedMatrix(D_8009C010);
+        PART_INDEX = 4;
+        popMatrix();
+    } else {
+        gte_SetRotMatrix(D_8009C010);
+        gte_ldtr(0, 0, 0);
+        PART_SHIFT = 0;
+        PART_INDEX = 6;
+    }
+    PART_WIDTH = 0x140;
+    PART_HEIGHT = 0xE0;
+    PART_POINTS = part->points;
+    faces = part->faces;
+    counts = part->flatCounts;
+    uvCounts = part->flatUvCounts;
+    if (counts != 0 || uvCounts != 0) {
+        s32 *all = &PART_COUNTS;
+
+        *all = counts;
+        MESH_UV_COUNTS = uvCounts;
+        {
+            MeshF3 *face = faces;
+            MeshF3Packet *prim = (MeshF3Packet *) D_8009C08C;
+            s32 count = *(u16 *) all;
+            PartScratch *s = PART;
+
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+
+                loadCorners(points, corners);
+                gte_rtpt_b();
+                count--;
+                prim->color = face->color;
+                testFlatTriangle(next1);
+                copyWords3(prim->xy0, prim->xy1, prim->xy2, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]));
+                addFlatFace(prim, PART_INDEX, 4);
+            next1:;
+            }
+            D_8009C08C = (u8 *) prim;
+            faces = face;
+        }
+        {
+            MeshF4 *face = faces;
+            MeshF4Packet *prim = (MeshF4Packet *) D_8009C08C;
+            s32 count = *(u16 *) 0x1F80000A;
+            PartScratch *s = PART;
+
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = PART_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 flag2, side2;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                prim->color = face->color;
+                gte_nclip_b();
+                gte_ldv0(last);
+                testFlatQuad(next2);
+                copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                addFlatFace(prim, PART_INDEX, 5);
+            next2:;
+            }
+            D_8009C08C = (u8 *) prim;
+            faces = face;
+        }
+        {
+            MeshFT3 *face = faces;
+            MeshFT3Packet *prim = (MeshFT3Packet *) D_8009C08C;
+            s32 count = *(u16 *) 0x1F80000C;
+            PartScratch *s = PART;
+
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+
+                loadCorners(points, corners);
+                gte_rtpt_b();
+                count--;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                testFlatTriangle(next3);
+                {
+                    s32 color = face->color;
+
+                    s->color = color;
+                    prim->color = color;
+                }
+                copyWords3(prim->xy0, prim->xy1, prim->xy2, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]));
+                addFlatFace(prim, PART_INDEX, 7);
+            next3:;
+            }
+            D_8009C08C = (u8 *) prim;
+            faces = face;
+        }
+        {
+            MeshFT4 *face = faces;
+            MeshFT4Packet *prim = (MeshFT4Packet *) D_8009C08C;
+            s32 count = *(u16 *) 0x1F80000E;
+            PartScratch *s = PART;
+
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = PART_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 flag2, side2;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                gte_nclip_b();
+                gte_ldv0(last);
+                prim->uv3 = face->uv[3];
+                testFlatQuad(next4);
+                {
+                    s32 color = face->color;
+
+                    s->color = color;
+                    prim->color = color;
+                }
+                copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                addFlatFace(prim, PART_INDEX, 9);
+            next4:;
+            }
+            D_8009C08C = (u8 *) prim;
+            faces = face;
+        }
+    }
+    counts = part->shadedCounts;
+    uvCounts = part->shadedUvCounts;
+    if (counts != 0 || uvCounts != 0) {
+        s32 *all = &PART_COUNTS;
+
+        *all = counts;
+        MESH_UV_COUNTS = uvCounts;
+        {
+            MeshG3 *face = faces;
+            MeshG3Packet *prim = (MeshG3Packet *) D_8009C08C;
+            s32 count = *(u16 *) all;
+            PartScratch *s = PART;
+
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+
+                loadCorners(points, corners);
+                gte_rtpt_b();
+                count--;
+                prim->color0 = face->color[0];
+                testFlatTriangle(next5);
+                copyWords3(prim->xy0, prim->xy1, prim->xy2, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]));
+                copyWords3(prim->color0, prim->color1, prim->color2, face->color[0], face->color[1], face->color[2]);
+                addFlatFace(prim, PART_INDEX, 6);
+            next5:;
+            }
+            D_8009C08C = (u8 *) prim;
+            faces = face;
+        }
+        {
+            MeshG4 *face = faces;
+            MeshG4Packet *prim = (MeshG4Packet *) D_8009C08C;
+            s32 count = *(u16 *) 0x1F80000A;
+            PartScratch *s = PART;
+
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = PART_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 flag2, side2;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                gte_nclip_b();
+                gte_ldv0(last);
+                testFlatQuad(next6);
+                copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                copyQuadWords(prim->color0, prim->color1, prim->color2, prim->color3, face->color[0], face->color[1], face->color[2], face->color[3]);
+                addFlatFace(prim, PART_INDEX, 8);
+            next6:;
+            }
+            D_8009C08C = (u8 *) prim;
+            faces = face;
+        }
+        {
+            MeshGT3 *face = faces;
+            MeshGT3Packet *prim = (MeshGT3Packet *) D_8009C08C;
+            s32 count = *(u16 *) 0x1F80000C;
+            PartScratch *s = PART;
+
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+
+                loadCorners(points, corners);
+                gte_rtpt_b();
+                count--;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                testFlatTriangle(next7);
+                copyWords3(prim->xy0, prim->xy1, prim->xy2, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]));
+                copyWords3(prim->color0, prim->color1, prim->color2, face->color[0], face->color[1], face->color[2]);
+                addFlatFace(prim, PART_INDEX, 9);
+            next7:;
+            }
+            D_8009C08C = (u8 *) prim;
+            faces = face;
+        }
+        {
+            MeshGT4 *face = faces;
+            MeshGT4Packet *prim = (MeshGT4Packet *) D_8009C08C;
+            s32 count = *(u16 *) 0x1F80000E;
+            PartScratch *s = PART;
+
+            for (; count != 0; face++) {
+                u32 corners = face->corners;
+                SVECTOR *last = PART_FOURTH;
+                SVECTOR *points = s->points;
+                s32 flag, side;
+                s32 flag2, side2;
+
+                loadCorners4(s, points, corners);
+                gte_rtpt_b();
+                count--;
+                copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
+                gte_nclip_b();
+                gte_ldv0(last);
+                prim->uv3 = face->uv[3];
+                testFlatQuad(next8);
+                copyQuadWords(prim->color0, prim->color1, prim->color2, prim->color3, face->color[0], face->color[1], face->color[2], face->color[3]);
+                copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                addFlatFace(prim, PART_INDEX, 12);
+            next8:;
+            }
+            D_8009C08C = (u8 *) prim;
+            faces = face;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/main", func_8006F448);
+#endif
 
 static __inline__ CoursePiece *getPiece(Course *course, s32 z) {
     if (z <= 0) {
@@ -23135,10 +24478,6 @@ void func_80072438(Vec3 *arg0) {
 }
 
 #ifdef NON_MATCHING
-/* Equivalent, but not matching: registers differ and one copy is extra */
-#define gte_ldVXY1(r0) __asm__ volatile("mtc2 %0, $2" : : "r"(r0))
-
-#define gte_ldVXY2(r0) __asm__ volatile("mtc2 %0, $4" : : "r"(r0))
 
 static __inline__ s32 isPointOnScreen(s32 xy) {
     return (u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140;
@@ -25220,10 +26559,6 @@ void func_80077B04(Placed *arg0, Vec3 *angle, s32 factor) {
     func_80079270(&arg0->angle, old, &oldUp);
 }
 
-#define gte_ldvxy0r(xy) __asm__ volatile("mtc2 %0, $0" : : "r"(xy))
-
-#define gte_ldvz0r(z) __asm__ volatile("mtc2 %0, $1" : : "r"(z))
-
 #define gte_ldvxy1r(xy) __asm__ volatile("mtc2 %0, $2" : : "r"(xy))
 
 #define gte_ldvz1r(z) __asm__ volatile("mtc2 %0, $3" : : "r"(z))
@@ -25975,8 +27310,6 @@ s32 func_800799AC(Vec3 *pos, s32 *out) {
 }
 
 #define gte_ldrgbc_r(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
-
-#define gte_lddp_r(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
 
 /* a colour on its way to another */
 s32 func_80079AF4(s32 color, u32 far, s32 amount) {
