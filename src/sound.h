@@ -436,5 +436,8 @@ void func_8008924C(u8 id);
 s16 func_8008B5F8(s16 id, s16 time, s16 volume);
 s16 func_80089AF4(s32 pitch, s32 bend);
 s32 func_80088D6C(u8 id);
+void func_800884D4(u8 id);
+u8 func_80086374(u8 id);
+void func_80084704(void);
 
 #endif /* SOUND_H */

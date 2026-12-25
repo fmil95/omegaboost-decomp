@@ -22,7 +22,155 @@ ToneRange *D_8009C0D8;
 u8 *D_8009C0DC;
 SongTrack *D_8009C0E0;
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_80084704);
+/* plays the next tick of everything that is active, and then writes the keys to the SPU */
+void func_80084704(void) {
+    Song *song = D_80112948;
+    SoundDriver *driver = &D_80114448;
+    s32 mask;
+    s32 done;
+
+    mask = SetIntrMask(0);
+    func_80088E34();
+    for (driver->song = 0; driver->song < 0x18; driver->song++) {
+        if (song->unk25 == 1 || song->unk27 == 1) {
+            func_800862E4(driver->song);
+            while (song->unk114 == 0) {
+                func_80088D6C(driver->song);
+                if (func_80086374(driver->song) == 0) {
+                    song->pos += 3;
+                    driver->unk4 = 0;
+                } else {
+                    driver->unk4 = 1;
+                    switch (song->unk0 & 0xF0) {
+                    case 0xF0:
+                        switch (song->unk2) {
+                        case 0x2F:
+                            func_800874DC(driver->song);
+                            goto played;
+                        case 0x51:
+                            func_800875B8(driver->song);
+                            break;
+                        }
+                        break;
+                    case 0xC0:
+                        func_80087604(driver->song);
+                        break;
+                    case 0xB0:
+                        switch (song->unk2) {
+                        case 1:
+                            func_8008767C(driver->song);
+                            break;
+                        case 2:
+                            func_80087850(driver->song);
+                            break;
+                        case 6:
+                            func_800884D4(driver->song);
+                            break;
+                        case 7:
+                            func_80087C2C(driver->song);
+                            break;
+                        case 10:
+                            if (driver->mono != 0) {
+                                if (song->unk25 != 0) {
+                                    song->pos += 3;
+                                } else {
+                                    song->pos += 6;
+                                }
+                            } else {
+                                func_80087F60(driver->song);
+                            }
+                            break;
+                        case 0x40:
+                            func_80088278(driver->song);
+                            break;
+                        case 0x41:
+                            func_80087A80(driver->song);
+                            break;
+                        case 0x60:
+                            func_800883E8(driver->song);
+                            func_80088B5C(driver->song);
+                            goto played;
+                        case 0x62:
+                            func_80088864(driver->song);
+                            break;
+                        case 0x63:
+                            func_800888E8(driver->song);
+                            break;
+                        }
+                        break;
+                    case 0xE0:
+                        func_80088A00(driver->song);
+                        break;
+                    case 0x80:
+                        func_80086CB4(driver->song);
+                        break;
+                    case 0xA0:
+                        func_80084C5C(driver->song);
+                        break;
+                    case 0x90:
+                        func_80085380(driver->song);
+                        break;
+                    }
+                }
+                func_80088B5C(driver->song);
+            }
+        played:
+            if (driver->unk4 != 0) {
+                driver->unk36 |= song->unkDA;
+                driver->unk38 |= song->unkDC;
+                driver->unk3A |= song->unkDE;
+                driver->unk3C |= song->unkE0;
+                song->unkDC = 0;
+                song->unkDA = 0;
+                song->unkE0 = 0;
+                song->unkDE = 0;
+                driver->unk4 = 0;
+            }
+            if (song->unk104 != 0 || song->unk27 == 1) {
+                if (song->unk114 != 0) {
+                    song->unk114--;
+                }
+            }
+            if (song->unk33 != 0) {
+                song->unk0 = song->unk35;
+                song->unk33 = 0;
+                song->unk1 = song->unk35;
+                song->pos = song->unk28;
+                if (song->unkE2 != 0) {
+                    song->unk27 = 1;
+                    song->unkE2 = 0;
+                } else {
+                    song->unk25 = 1;
+                    song->unk114 = 0;
+                }
+            }
+        }
+        func_80089494(driver->song);
+        song++;
+    }
+    D_8009C000->noiseOnLow = driver->unk14;
+    D_8009C000->noiseOnHigh = driver->unk16;
+    D_8009C000->reverbOnLow = driver->unk10;
+    D_8009C000->reverbOnHigh = driver->unk12;
+    if (driver->unk3A + driver->unk3C != 0) {
+        D_8009C000->keyOffLow = driver->unk3A;
+        D_8009C000->keyOffHigh = driver->unk3C;
+        func_800862B8(2);
+    }
+    if (driver->unk36 + driver->unk38 != 0) {
+        D_8009C000->keyOnLow = driver->unk36;
+        D_8009C000->keyOnHigh = driver->unk38;
+    }
+    driver->unk38 = 0;
+    driver->unk36 = 0;
+    driver->unk3C = 0;
+    driver->unk3A = 0;
+    func_800859F4();
+    func_800897A0();
+    SetIntrMask(mask);
+}
+
+RODATA("asm/data", rodata_14580);
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_80084C5C);
 
@@ -489,7 +637,85 @@ void func_800883E8(u8 id) {
     song->pos += 5;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_800884D4);
+/* sets what was chosen by an earlier message: the envelope of a tone or the reverb */
+void func_800884D4(u8 id) {
+    Song *song = D_80112948;
+    s16 i;
+
+    song += id;
+    switch (song->unk11B) {
+    case 0:
+        song->unk11B = 0;
+        song->unk119 = song->unk3;
+        goto end;
+    case 4:
+        D_8009C0D8->attack &= 0xFF;
+        D_8009C0D8->attack |= (0x7F - song->unk3) << 8;
+        break;
+    case 5:
+        D_8009C0D8->attack &= 0xFF;
+        D_8009C0D8->attack = D_8009C0D8->attack | ((0x7F - song->unk3) << 8) | 0x8000;
+        break;
+    case 6:
+        D_8009C0D8->attack &= 0xFF0F;
+        D_8009C0D8->attack |= ((0x7F - song->unk3) >> 3) << 4;
+        break;
+    case 7:
+        D_8009C0D8->attack &= 0xFFF0;
+        D_8009C0D8->attack |= song->unk3 >> 3;
+        break;
+    case 8:
+        D_8009C0D8->release &= 0x3F;
+        D_8009C0D8->release |= (0x7F - song->unk3) << 6;
+        D_8009C0D8->release |= 0x4000 - song->unk11E;
+        break;
+    case 9:
+        D_8009C0D8->release &= 0x3F;
+        D_8009C0D8->release |= (0x7F - song->unk3) << 6;
+        D_8009C0D8->release |= 0x8000;
+        D_8009C0D8->release |= 0x4000 - song->unk11E;
+        break;
+    case 10:
+        D_8009C0D8->release &= 0xFFC0;
+        D_8009C0D8->release |= (0x7F - song->unk3) >> 2;
+        break;
+    case 11:
+        D_8009C0D8->release &= 0xFFC0;
+        D_8009C0D8->release = D_8009C0D8->release | ((0x7F - song->unk3) >> 2) | 0x20;
+        break;
+    case 12:
+        if (song->unk3 >= 0x41) {
+            song->unk11E = 0x4000;
+        } else {
+            song->unk11E = 0;
+        }
+        break;
+    case 15:
+        func_8008A81C(song->unk3);
+        goto end;
+    case 16:
+        func_8008A8E0(song->unk3, song->unk3);
+        goto end;
+    case 17:
+        func_8008AA18(song->unk3);
+        goto end;
+    case 18:
+    case 19:
+        func_8008A970(song->unk3);
+        goto end;
+    }
+    for (i = 0; i < 0x18; i++) {
+        if (D_801118F8[i].note == 1 && D_801118F8[i].track == (song->unk0 & 0xF) && D_801118F8[i].active == 0 &&
+            D_801118F8[i].song == id && (song->unk11C == 0xFF || D_801118F8[i].unkE == song->unk11C)) {
+            D_8009C000->voices[i].attack = D_8009C0D8->attack;
+            D_8009C000->voices[i].release = D_8009C0D8->release;
+        }
+    }
+end:
+    song->pos += 3;
+}
+
+RODATA("asm/data", rodata_145D4);
 
 void func_80088864(u8 id) {
     Song *song = D_80112948;

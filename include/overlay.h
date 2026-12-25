@@ -168,15 +168,4 @@ static __inline__ void popMatrix(void) {
     setMatrixDepth(D_8009C02C - 1);
 }
 
-/*
- * .rodata that is still assembly but sits between the jump tables of functions written in C.
- * See config/jump_tables.txt and config/overlays/jump_tables.txt.
- */
-#define RODATA(FOLDER, NAME) \
-    __asm__( \
-        ".set _MACRO_INC_GUARD, 1 # maspsx-keep\n" \
-        "    .include \"" FOLDER "/" #NAME ".rodata.s\" # maspsx-keep\n" \
-        ".section .text # maspsx-keep\n" \
-    )
-
 #endif /* OVERLAY_H */
