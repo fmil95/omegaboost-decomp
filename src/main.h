@@ -2921,5 +2921,11 @@ typedef struct {
 } Obj_80064EBC;
 void func_80064EBC(Obj_80064EBC *arg0);
 void func_8005627C(void);
+/* the scratchpad pointer to the sine table */
+typedef struct {
+    /* 0x000 */ u8 pad0[0x39C];
+    /* 0x39C */ s16 *sines;
+} SineScratch;
+void func_80079270(Vec3 *angle, Vec3 *dir, Vec3 *side);
 
 #endif /* MAIN_H */

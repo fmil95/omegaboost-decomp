@@ -14122,7 +14122,55 @@ void func_80071E4C(void) {
               D_800A7D18.unk14);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80071EC0);
+/* reads the sine table */
+static __inline__ s16 sineAt(u32 i) {
+    return ((SineScratch *) 0x1F800000)->sines[i];
+}
+
+/* resets the view: it looks backwards from the origin */
+void func_80071EC0() {
+    Obj18 *view = &D_800A7D18;
+    s16 sine;
+    s32 minusSine;
+    s16 cosine;
+
+    view->unk0 = 0;
+    view->unk4 = 0;
+    view->unk8 = 0;
+    view->unkC = 0;
+    view->unk10 = 0;
+    view->unk14 = 0;
+    view->unk10 = 0x80000000;
+    sine = sineAt(0x80000000 >> 0x13);
+    minusSine = -sineAt(0x80000000 >> 0x13);
+    cosine = sineAt((0x80000000 >> 0x13) + 0x800);
+    view->unk3C.x = 0x1000;
+    view->unk18.m[0][0] = cosine;
+    view->unk18.m[0][1] = 0;
+    view->unk18.m[0][2] = sine;
+    view->unk18.m[1][0] = 0;
+    view->unk18.m[1][1] = 0x1000;
+    view->unk18.m[1][2] = 0;
+    view->unk18.m[2][0] = minusSine;
+    view->unk18.m[2][1] = 0;
+    view->unk18.m[2][2] = cosine;
+    view->unk18.t[2] = 0;
+    view->unk18.t[1] = 0;
+    view->unk18.t[0] = 0;
+    view->unk38 = 0;
+    view->unk3C.y = 0;
+    view->unk3C.z = 0x1000;
+    view->unk3C.w = 0;
+    view->unk4C.x = 0x1000;
+    view->unk4C.y = 0;
+    view->unk4C.z = 0;
+    view->unk4C.w = 0;
+    view->unk5C = 0;
+    view->unk60 = 0;
+    view->unk64 = 0;
+    view->unk70 = 0;
+    view->unk74 = 0;
+}
 
 #define VIEW ((View *) &D_800A7D18)
 
@@ -16328,7 +16376,106 @@ void func_800790A4(Vec3 *out, Vec3 *dir) {
     out->y = func_8007A858(readMac1(), readMac3());
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80079270);
+#define setRotY(mtx, angle) \
+    { \
+        u32 i = (u32) (angle) >> 19; \
+        s16 s = sineAt(i); \
+        s16 c = sineAt(i + 0x800); \
+    \
+        (mtx).m[0][0] = c; \
+        (mtx).m[0][1] = 0; \
+        (mtx).m[0][2] = s; \
+        (mtx).m[1][0] = 0; \
+        (mtx).m[1][1] = 0x1000; \
+        (mtx).m[1][2] = 0; \
+        (mtx).m[2][0] = -s; \
+        (mtx).m[2][1] = 0; \
+        (mtx).m[2][2] = c; \
+        (mtx).t[0] = (mtx).t[1] = (mtx).t[2] = 0; \
+    }
+
+#define setRotX(mtx, angle) \
+    { \
+        u32 i = (u32) (angle) >> 19; \
+        s16 s = sineAt(i); \
+        s16 c = sineAt(i + 0x800); \
+    \
+        (mtx).m[0][0] = 0x1000; \
+        (mtx).m[0][1] = 0; \
+        (mtx).m[0][2] = 0; \
+        (mtx).m[1][0] = 0; \
+        (mtx).m[1][1] = c; \
+        (mtx).m[1][2] = -s; \
+        (mtx).m[2][0] = 0; \
+        (mtx).m[2][1] = s; \
+        (mtx).m[2][2] = c; \
+        (mtx).t[0] = (mtx).t[1] = (mtx).t[2] = 0; \
+    }
+
+#define turnRotY(mtx, angle) \
+    { \
+        u32 i = (u32) (angle) >> 19; \
+        s16 s = sineAt(i); \
+        s16 c = sineAt(i + 0x800); \
+        SVec4 axis; \
+        SVec4 out; \
+        SVec4 *in = &axis; \
+    \
+        gte_SetRotMatrix(&(mtx)); \
+        axis.x = c; \
+        axis.y = 0; \
+        axis.z = -s; \
+        gte_ldv0(in); \
+        gte_rtv0(); \
+        axis.x = s; \
+        axis.z = c; \
+        gte_stsv(&out); \
+        (mtx).m[0][0] = out.x; \
+        (mtx).m[1][0] = out.y; \
+        (mtx).m[2][0] = out.z; \
+        gte_ldv0(in); \
+        gte_rtv0(); \
+        gte_stsv(&out); \
+        (mtx).m[0][2] = out.x; \
+        (mtx).m[1][2] = out.y; \
+        (mtx).m[2][2] = out.z; \
+    }
+
+static __inline__ void setAngle(s32 *angle, s32 value) {
+    *angle = value;
+}
+
+/* the angles of a matrix that looks along a direction, with the given side */
+void func_80079270(Vec3 *angle, Vec3 *dir, Vec3 *side) {
+    MATRIX mtx;
+    SVec4 v;
+    s32 a;
+    s32 b;
+    s32 d;
+
+    angle->y = func_8007A858(dir->x, dir->z);
+    setRotY(mtx, -angle->y);
+    gte_SetRotMatrix(&mtx);
+    v.x = dir->x;
+    v.y = dir->y;
+    v.z = dir->z;
+    gte_ldv0(&v);
+    gte_rtv0();
+    setRotX(mtx, -angle->x); /* the old angle: the new one is not known yet */
+    gte_stlvnl1(&a);
+    gte_stlvnl2(&b);
+    setAngle(&angle->x, -func_8007A858(a, b));
+    turnRotY(mtx, -angle->y);
+    gte_SetRotMatrix(&mtx);
+    v.x = side->x;
+    v.y = side->y;
+    v.z = side->z;
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stlvnl0(&d);
+    gte_stlvnl1(&a);
+    setAngle(&angle->z, -func_8007A858(d, a));
+}
 
 /* the angles of a direction */
 void func_800795A8(Vec3 *angle, SVec4 *dir) {
