@@ -105,7 +105,8 @@ typedef struct {
     u8 unk7FC[0xCC];
     s32 unk8C8;
     s32 unk8CC;
-} U7Boss; /* size 0x8D0? */
+    s32 unk8D0;
+} U7Boss; /* size 0x8D4? */
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x1AC];
@@ -435,6 +436,16 @@ extern s32 D_8012DE18;
 extern s32 D_8012DE1C;
 extern s32 D_8012DE20;
 extern s32 D_8012DE24;
+/* which buttons the player chose for each action */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 holdToThrust;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 boostButton;
+    /* 0x10 */ s32 lockButton;
+    /* 0x14 */ s32 thrustButton;
+} U7Controls;
+extern U7Controls D_800A7960;
 extern U7Boss *D_8012DE28;
 extern void *D_8012DE2C;
 
@@ -576,7 +587,9 @@ typedef struct {
     /* 0x0D4 */ Vec3 unkD4;
     /* 0x0E0 */ Motion turning;
     /* 0x104 */ Motion lean;
-    /* 0x128 */ Vec3 unk128;
+    /* 0x128 */ u32 mode;
+    /* 0x12C */ s32 unk12C;
+    /* 0x130 */ s32 unk130;
     /* 0x134 */ s32 turn;
     /* 0x138 */ s32 muted;
     /* 0x13C */ s32 hurtTime;
@@ -585,10 +598,19 @@ typedef struct {
     /* 0x150 */ s32 roll;
     /* 0x154 */ s32 unk154;
     /* 0x158 */ s32 thrust;
-    /* 0x15C */ s32 unk15C;
+    /* 0x15C */ s32 wasThrust;
     /* 0x160 */ s32 boostStarted;
     /* 0x164 */ s32 dashStarted;
-    /* 0x168 */ s32 unk168[10];
+    /* 0x168 */ s32 isLocked;
+    /* 0x16C */ s32 wasLocked;
+    /* 0x170 */ s32 lockStarted;
+    /* 0x174 */ s32 tapButton;
+    /* 0x178 */ s32 tapStep; /* two quick taps of a direction make it dodge */
+    /* 0x17C */ s32 tapTime;
+    /* 0x180 */ s32 dodgePitch;
+    /* 0x184 */ s32 dodgeYaw;
+    /* 0x188 */ s32 unk188;
+    /* 0x18C */ s32 cooldown;
     /* 0x190 */ u8 pad190[0x1C];
     /* 0x1AC */ Lock locks[6];
     /* 0x32C */ u8 node[0x10];
