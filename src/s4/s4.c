@@ -1470,12 +1470,12 @@ void func_8012718C(S4Whip *obj) {
 INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012718C);
 #endif
 
-void func_801275AC(s32 arg0) {
-    s32 temp_s0;
+void func_801275AC(S4Trail *trail) {
+    S4Strip *strip;
 
-    temp_s0 = arg0 + 0x404;
-    func_80125F3C(temp_s0, 0x20);
-    func_80125F3C(temp_s0, 0x10);
+    strip = &trail->strip;
+    func_80125F3C(strip, 0x20);
+    func_80125F3C(strip, 0x10);
 }
 
 static __inline__ void setFlag1(void) {
@@ -2289,7 +2289,7 @@ static __inline__ void drawCore(S4Pod *obj) {
         func_80066718(&core->anim);
     }
     popMatrix();
-    func_801275AC((s32) &core->trail);
+    func_801275AC(&core->trail);
     for (i = 0; i < 6; i++) {
         drawLock(&core->locks[i]);
     }

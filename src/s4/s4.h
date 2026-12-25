@@ -552,7 +552,6 @@ void func_80124BD0(S4Obj_80124BD0 *arg0);
 void func_80124BFC(S4Obj_80124BFC *arg0);
 void func_80124C20(void *arg0, Vec3 *arg1);
 void func_80125BD0(S4Obj_80125BD0 *arg0);
-void func_801275AC(s32 arg0);
 void func_801278A0(S4Obj_801278A0 *arg0);
 void func_80128624(S4Obj_80128624 *arg0);
 void func_80128C0C(void *arg0, Vec3 *arg1);
@@ -1036,7 +1035,7 @@ typedef struct {
 #define RIBBON ((RibbonScratch *) 0x1F800000)
 
 void func_80125F3C(S4Strip *strip, s32 size);
+void func_801275AC(S4Trail *trail);
 extern s32 D_80120AA0;
-void func_80125F3C(S4Strip *strip, s32 size);
 
 #endif /* S4_H */
