@@ -759,7 +759,6 @@ void func_8012BB7C(S8Tank *obj);
 extern u8 D_80122700[];
 extern u8 D_80015208[];
 void func_80078A9C();
-void func_8012C6F8();
 void func_8012F04C(S8Tank *obj);
 extern u8 D_80122774[];
 extern u8 D_80122780[];
@@ -904,5 +903,11 @@ typedef struct {
     s32 xy3;
 } WallWords;
 void func_80128EBC(S8Core *obj);
+void func_8012C6F8(S8Tank *obj);
+extern s32 D_800A7C34;
+extern u8 D_80122714[];
+extern u8 D_8012271C[];
+extern Vec3 D_80122724[]; /* directions of the three shots */
+extern u8 D_80122748[];
 
 #endif /* S8_H */

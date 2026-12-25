@@ -2945,7 +2945,251 @@ void func_8012BB7C(S8Tank *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_8012C6F8);
+/* bits of the current entry of the script; negative entries only mark a wait */
+static __inline__ s32 getCommand(void) {
+    if (D_80121844[D_80136B88] < 0) {
+        return D_80121844[D_80136B88 - 1];
+    }
+    return D_80121844[D_80136B88];
+}
+
+static __inline__ s32 isRandomTurn(void) {
+    return ((nextRandom() >> 0x10) & 0xF) == 0;
+}
+
+static __inline__ void setBody(S8Tank *obj, s32 model, s32 frames) {
+    func_80067358(&obj->anims[0], D_8009C03C + model, frames);
+    obj->unk368 = frames;
+}
+
+static __inline__ void setTurret(S8Tank *obj, s32 model, s32 frames) {
+    func_80067358(&obj->anims[1], D_8009C03C + model, frames);
+    obj->unk36C = frames;
+}
+
+static __inline__ void changeTurret(S8Tank *obj, ModelAnim *anim, s32 model, s32 frames) {
+    if (obj->anims[1].start != D_8009C03C + model) {
+        func_80067358(anim, D_8009C03C + model, frames);
+        obj->unk36C = frames;
+    }
+}
+
+static __inline__ s32 isAtPlayer(S8Tank *obj, Obj7F4 *player, s32 range) {
+    s32 d;
+
+    d = obj->motion.pos.x - player->unk34;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.y - player->unk38;
+    if (abs(d) > range) {
+        return 0;
+    }
+    d = obj->motion.pos.z - player->unk3C;
+    return abs(d) <= range;
+}
+
+static __inline__ s32 getGap(s32 target, s32 angle) {
+    s32 gap = -angle;
+
+    gap += target;
+    return gap;
+}
+
+static __inline__ void enableLocks(S8Tank *obj) {
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        enableLock(&obj->locks[i]);
+    }
+}
+
+/* leaves the point that was just transformed in one of the trails of the tank */
+#define addTrailPoint(obj, n) \
+    { \
+        Trail *trail = &(obj)->trails[n]; \
+    \
+        if (--(obj)->trails[n].index < 0) { \
+            (obj)->trails[n].index = ((obj)->trails[n].count << (obj)->trails[n].shift) - 1; \
+        } \
+        copyVec(&trail->points[trail->index], &aim); \
+    }
+
+void func_8012C6F8(S8Tank *obj) {
+    Vec3 dir;
+    Vec3 turn;
+    Vec3 step;
+    Vec3 aim;
+    Vec3 pos;
+    Vec3 *vertex;
+    s32 i;
+
+    if (getCommand() & 1) {
+        obj->spin.accel.y += 0xCA4587;
+    }
+    if (getCommand() & 2) {
+        obj->spin.accel.y += -0xCA4587;
+    }
+    if (getCommand() & 4) {
+        obj->spin.accel.x += -0xCA4587;
+    }
+    if (getCommand() & 8) {
+        obj->spin.accel.x += 0xCA4587;
+    }
+    if (getCommand() & 0x400) {
+        if (obj->anims[0].start != D_8009C03C + 0x208FC && obj->unk368 == 0) {
+            if (isRandomTurn()) {
+                setBody(obj, 0x1ACF8, 0x1F);
+            } else if (isRandomTurn()) {
+                setBody(obj, 0x18E74, 0x1F);
+            }
+        }
+        if (obj->unk36C == 0) {
+            if (isRandomTurn()) {
+                setTurret(obj, 0x1BB80, 0x1F);
+            } else if (isRandomTurn()) {
+                setTurret(obj, 0x19CFC, 0x1F);
+            }
+        }
+    } else {
+        func_8007897C(&dir, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        obj->tilt.accel += 0x329161F;
+        changeTurret(obj, &obj->anims[1], 0x1CB7C, 0x1F);
+        if (obj->unk2A8 <= 0 && isAtPlayer(obj, D_8009C064, 0x2000)) {
+            if (randomSide()) {
+                playSound(2, 5);
+            } else {
+                playSound(2, 6);
+            }
+            obj->unk2A8 = 0x3C;
+        }
+    }
+    if (getCommand() & 0x400000) {
+        changeTurret(obj, &obj->anims[1], 0x121E8, 0x1F);
+    }
+    if (getCommand() & 0x100) {
+        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
+        step.x = getGap(turn.x, obj->spin.pos.x);
+        step.y = getGap(turn.y, obj->spin.pos.y);
+        step.z = getGap(turn.z, obj->spin.pos.z);
+        step.x = scaleFixed(step.x, 0xA3);
+        step.y = scaleFixed(step.y, 0xA3);
+        step.z = scaleFixed(step.z, 0xA3);
+        obj->spin.accel.x += step.x;
+        obj->spin.accel.y += step.y;
+        obj->spin.accel.z += step.z;
+    } else {
+        obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x51);
+    }
+    if (getCommand() & 0x200) {
+        obj->spin.accel.y += 0xFCD6E9E;
+        changeTurret(obj, &obj->anims[1], 0x1BB80, 0x1F);
+    }
+    if (getCommand() & 0x800000) {
+        if (randomSide()) {
+            func_80079F48(&step, D_80122714, &obj->matrix);
+        } else {
+            func_80079F48(&step, D_8012271C, &obj->matrix);
+        }
+        obj->motion.pos.x += step.x;
+        obj->motion.pos.y += step.y;
+        obj->motion.pos.z += step.z;
+        playSoundAt(&obj->motion.pos, 2, 2);
+        if (D_800A7C34 != 0) {
+            for (i = 0; i < 5; i++) {
+                unlock(&obj->locks[i]);
+            }
+            obj->unk290 = 0xF;
+        }
+    }
+    if (getCommand() & 0x40000) {
+        if (obj->anims[0].start != D_8009C03C + 0x208FC) {
+            setBody(obj, 0x208FC, 0x1F);
+        } else {
+            setBody(obj, 0x203D4, 0xB);
+        }
+    }
+    if (getCommand() & 0x80) {
+        if (obj->anims[0].start == D_8009C03C + 0x208FC) {
+            obj->unk28C--;
+            if ((getCommand() & 0x200) || obj->unk28C < 0) {
+                func_80079C58(&aim, &D_80122724[0], &obj->spin.pos);
+                func_80124560(obj, &obj->points[1], &aim);
+                func_80079C58(&aim, &D_80122724[1], &obj->spin.pos);
+                func_80124560(obj, &obj->points[1], &aim);
+                func_80079C58(&aim, &D_80122724[2], &obj->spin.pos);
+                func_80124560(obj, &obj->points[1], &aim);
+                playSoundAt(&obj->points[1], 2, 0);
+                obj->unk28C = 1;
+            }
+        }
+    }
+    if (getCommand() & 0x20000) {
+        transformPoint(&aim, &obj->matrix, D_80122748);
+        func_80124860(obj, &aim, &obj->spin.pos);
+        playSoundAtB(&aim, 2, 2);
+    }
+    vertex = &obj->anims[0].frame[6];
+    transformPoint(&aim, &obj->matrix, vertex);
+    addTrailPoint(obj, 0);
+    vertex = &obj->anims[0].frame[7];
+    applyPoint(vertex, &aim);
+    addTrailPoint(obj, 1);
+    vertex = &obj->anims[1].frame[2];
+    applyPoint(vertex, &aim);
+    addTrailPoint(obj, 2);
+    vertex = &obj->anims[1].frame[3];
+    applyPoint(vertex, &aim);
+    addTrailPoint(obj, 3);
+    if (getCommand() & 0x10000) {
+        if (obj->unk288 <= 0) {
+            obj->unk288 = 0x29;
+            obj->unk368 = 0x29;
+            obj->unk36C = 0x29;
+            func_80067358(&obj->anims[0], D_8009C03C + 0x1DB78, 0x29);
+            func_80067358(&obj->anims[1], D_8009C03C + 0x1EEB0, 0x29);
+        }
+    }
+    if (obj->unk288 > 0) {
+        if (--obj->unk288 == 0x10) {
+            Vec3 *tip = &obj->anims[1].frame[3];
+
+            transformPoint(&pos, &obj->matrix, tip);
+            func_80123D54(obj, &pos, &obj->spin.pos);
+            playSoundAt(&pos, 2, 1);
+        }
+    }
+    if (obj->unk290 > 0) {
+        if (--obj->unk290 == 0) {
+            enableLocks(obj);
+        }
+    }
+    obj->motion.accel.y += D_8009C030->unk44 / 2;
+    updateMotion(&obj->motion, 0xCC);
+    obj->spin.speed.x += obj->spin.accel.x;
+    obj->spin.speed.y += obj->spin.accel.y;
+    obj->spin.speed.z += obj->spin.accel.z;
+    pos.x = scaleFixed(obj->spin.speed.x, 0x4CC);
+    pos.y = scaleFixed(obj->spin.speed.y, 0x4CC);
+    pos.z = scaleFixed(obj->spin.speed.z, 0x4CC);
+    obj->spin.speed.x -= pos.x;
+    obj->spin.speed.y -= pos.y;
+    obj->spin.speed.z -= pos.z;
+    obj->spin.pos.x += obj->spin.speed.x;
+    obj->spin.pos.y += obj->spin.speed.y;
+    obj->spin.pos.z += obj->spin.speed.z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->tilt.accel += getTurn(0, obj->tilt.pos, 0x199);
+    obj->tilt.vel += obj->tilt.accel;
+    obj->tilt.vel -= scaleFixed(obj->tilt.vel, 0x4CC);
+    obj->tilt.pos += obj->tilt.vel;
+    obj->tilt.accel = 0;
+}
 
 static __inline__ s32 randomShake(void) {
     return (s32) (nextRandom() >> 0x10) * 0x7E7 - 0x3F35BA7;

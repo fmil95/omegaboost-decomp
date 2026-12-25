@@ -1306,6 +1306,5 @@ extern s32 D_800A7E50;
 extern s32 D_800A7E54;
 extern u8 D_80120BC4[];
 extern u8 D_80120BC8[];
-void func_80128D90(TitleBody_8012745C *page);
 
 #endif /* TITLE_H */
