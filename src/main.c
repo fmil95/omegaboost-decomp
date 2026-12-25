@@ -3657,7 +3657,61 @@ void func_80054928(Obj_80054928 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80054988);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80054A34);
+static __inline__ s32 getStageKind(s32 id) {
+    s32 kind = -1;
+
+    if ((u32) (id - 3) < 0x15) {
+        kind = id - 3;
+    }
+    return kind;
+}
+
+static __inline__ void stopClock(void) {
+    D_800A7E90.unkC[1] = 0;
+    D_800A7E90.unk8 = 0;
+    D_800A7E90.unkC[0] = 0;
+}
+
+void func_80054A34(void) {
+    D_8009C064->unk784 = 0x78;
+    switch (getStageKind(D_800A7C30.unk0)) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 14:
+    case 15:
+    case 17:
+    case 18:
+    case 20:
+        if (D_800A7E90.unk4 == 0) {
+            func_80054B34(D_8009C064, 0x78, 0);
+        }
+        break;
+    case 7:
+        func_80054B34(D_8009C064, 0x78, 1);
+        break;
+    default:
+        if (D_800A7E90.unk4 == 0) {
+            func_80054B34(D_8009C064, 0x78, 2);
+        }
+        break;
+    }
+    stopClock();
+    if (D_800A7E90.unk4 == 0) {
+        D_800A7A10.unk8 = 1;
+    }
+}
+
+RODATA("asm/data", rodata_4AAC);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80054B34);
 
@@ -5950,7 +6004,51 @@ void func_8007445C(Obj_8007445C *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80074484);
+/* the far colour, the scales of the average depths, and the depth cue */
+#define gte_ldcontrol_r(r0, reg) __asm__ volatile("ctc2 %0, $" #reg : : "r"(r0))
+
+static __inline__ void setProjection(s32 distance) {
+    D_8009C084 = distance;
+    SetGeomScreen(distance);
+}
+
+void func_80074484(s32 arg0) {
+    setProjection(0x100);
+    gte_ldcontrol_r(0, 21);
+    gte_ldcontrol_r(0, 22);
+    gte_ldcontrol_r(0, 23);
+    gte_ldcontrol_r(0x555, 29);
+    gte_ldcontrol_r(0x400, 30);
+    gte_ldcontrol_r(0, 27);
+    gte_ldcontrol_r(0, 28);
+    D_8009C068 = 5;
+    switch (arg0) {
+    case 0:
+        func_80074600(&D_800A7F28[0], 0x140, 0xF0);
+        func_80074708(&D_800D8FB8, 0x140, 0xF0);
+        break;
+    case 1:
+        func_8007480C(&D_800A7F28[0]);
+        func_8007480C(&D_800D8FB8);
+        break;
+    case 2:
+        func_80074600(&D_800A7F28[0], 0x280, 0xF0);
+        func_80074708(&D_800D8FB8, 0x280, 0xF0);
+        break;
+    case 3:
+        func_80074600(&D_800A7F28[0], 0x280, 0xF0);
+        func_80074708(&D_800D8FB8, 0x280, 0xF0);
+        D_800A7F28[0].disp.isrgb24 = 1;
+        D_800D8FB8.disp.isrgb24 = 1;
+        break;
+    case 4:
+        func_80074600(&D_800A7F28[0], 0x140, 0xE0);
+        func_80074708(&D_800D8FB8, 0x140, 0xE0);
+        break;
+    }
+}
+
+RODATA("asm/data", rodata_7908);
 
 void func_80074600(FrameBuffer *arg0, s32 w, s32 h) {
     s32 offset;
@@ -6179,7 +6277,37 @@ void func_800759C0(void) {
     D_8010A178.unk0 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800759CC);
+void func_800759CC(void) {
+    switch (D_8010A188.step) {
+    case 0:
+        func_80075AB4();
+        break;
+    case 1:
+        func_80075C6C();
+        break;
+    case 2:
+        func_80075E24();
+        break;
+    case 3:
+        func_80076324();
+        break;
+    case 4:
+        func_80076558();
+        break;
+    case 5:
+        D_8010A188.unk28 = 1;
+        break;
+    }
+    D_8010A188.time++;
+    if (D_8010A188.unk18 != 0) {
+        if (D_8010A188.index != 0) {
+            func_8003CAE0(D_8009BF90);
+        }
+        printf(D_80018118);
+    }
+}
+
+RODATA("asm/data", rodata_8970);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80075AB4);
 
@@ -7134,7 +7262,26 @@ s32 func_800799AC(Vec3 *pos, s32 *out) {
     return flag == 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80079AF4);
+#define gte_ldrgbc_r(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
+
+#define gte_lddp_r(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
+
+/* a colour on its way to another */
+s32 func_80079AF4(s32 color, u32 far, s32 amount) {
+    s32 result;
+
+    gte_ldcontrol_r((far & 0xFF) << 4, 21);
+    gte_ldcontrol_r((far >> 4) & 0xFF0, 22);
+    gte_ldcontrol_r((far >> 12) & 0xFF0, 23);
+    gte_ldrgbc_r(color);
+    gte_lddp_r(amount);
+    gte_dpcs();
+    gte_read(result, 22);
+    gte_ldcontrol_r(0, 21);
+    gte_ldcontrol_r(0, 22);
+    gte_ldcontrol_r(0, 23);
+    return result;
+}
 
 void func_80079B48(Vec3 *out, SVec4 *in, s32 count) {
     s32 i;

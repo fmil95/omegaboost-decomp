@@ -87,7 +87,7 @@ void func_8012ABE4(U8Part_8012AAD4 *parts);
 void func_8012AF88(void);
 extern u8 D_80128CB4[];
 extern u8 D_801200D8[];
-extern u8 D_80014DD4[];
+extern const u8 D_80014DD4[];
 void func_80039128();
 void func_800769C0();
 void func_80128D84(void *arg0);

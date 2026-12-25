@@ -145,7 +145,7 @@ void func_80126A48(void *arg0);
 extern u8 D_80120C04[];
 extern u8 D_801206DC[];
 extern u8 D_801206EC[];
-extern u8 D_80014DD4[];
+extern const u8 D_80014DD4[];
 void func_80025BC8();
 void func_80039128();
 void func_800729F8();
@@ -174,7 +174,7 @@ typedef struct {
 void func_80122C3C(U6Missile *obj);
 extern u8 D_80120904[];
 extern u8 D_8012090C[];
-extern u8 D_80015A24[];
+extern const u8 D_80015A24[];
 struct U6Boss;
 
 typedef struct {
@@ -226,7 +226,7 @@ extern u8 D_80120A7C[];
 extern u8 D_80120A94[];
 extern u8 D_80120AAC[];
 extern u8 D_80120998[];
-extern u8 D_80016FD0[];
+extern const u8 D_80016FD0[];
 void func_80125134(U6Boss *obj);
 extern SVECTOR D_80120AD0[];
 void func_8003B880();

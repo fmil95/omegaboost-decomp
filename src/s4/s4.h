@@ -597,7 +597,7 @@ void func_8013BE00(s32 arg0);
 extern u8 D_80122EB4[];
 extern u8 D_80120708[];
 extern u8 D_80120718[];
-extern u8 D_80014DD4[];
+extern const u8 D_80014DD4[];
 void func_80039128();
 void func_800769C0();
 void func_80122F34(void *arg0);

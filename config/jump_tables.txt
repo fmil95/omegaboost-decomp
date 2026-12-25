@@ -9,3 +9,6 @@ main 0x4b54 0x4bc0   # func_8005776C
 main 0x4bc4 0x4c44   # func_800577F8
 main 0x4acc 0x4b50   # func_80057690
 main 0x4c44 0x4d98   # func_800578BC
+main 0x4258 0x42ac   # func_80054A34
+main 0x70f4 0x7108   # func_80074484
+main 0x8158 0x8170   # func_800759CC

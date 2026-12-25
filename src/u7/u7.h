@@ -510,7 +510,7 @@ void func_8012DD4C(void);
 s32 *func_8012DD08(void *arg0);
 extern u8 D_80120710[];
 extern u8 D_80120720[];
-extern u8 D_80014DD4[];
+extern const u8 D_80014DD4[];
 void func_80025BC8();
 void func_80039128();
 void func_800769C0();
@@ -618,7 +618,7 @@ typedef struct {
 void func_80126958(U7Pilot *obj);
 void func_80126308(U7Pilot *obj);
 void func_801224F4(U7Missile *obj);
-extern u8 D_80016174[];
+extern const u8 D_80016174[];
 typedef struct {
     /* 0x00 */ s32 step;
     /* 0x04 */ s32 timer;
@@ -769,7 +769,7 @@ void func_8012401C(U7Pilot *obj);
 extern SVECTOR D_801217AC;
 extern SVECTOR D_801217B4;
 extern u8 D_801217A0[];
-extern u8 D_80011FE8[];
+extern const u8 D_80011FE8[];
 void func_8012A338(U7PilotBody *body);
 extern s32 D_80121930[];
 extern s32 D_800A7EB0;

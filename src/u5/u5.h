@@ -61,7 +61,7 @@ void func_80123EC4(void *arg0);
 void func_80123F98(Obj40 *arg0);
 void func_80124218(Obj40 *arg0);
 extern u8 D_801200DC[];
-extern u8 D_80014DD4[];
+extern const u8 D_80014DD4[];
 void func_80039128();
 void func_800769C0();
 void func_80120CEC(void *arg0);

@@ -84,7 +84,7 @@ s32 *func_80126F20(void *arg0);
 extern u8 D_80121180[];
 extern u8 D_801206D8[];
 extern u8 D_801206E8[];
-extern u8 D_80014DD4[];
+extern const u8 D_80014DD4[];
 void func_80025BC8();
 void func_80039128();
 void func_800769C0();

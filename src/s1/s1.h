@@ -468,7 +468,7 @@ void func_8012D1C8(void *arg0);
 extern u8 D_801220F4[];
 extern u8 D_80120734[];
 extern u8 D_80120744[];
-extern u8 D_80014DD4[];
+extern const u8 D_80014DD4[];
 void func_80025BC8();
 void func_80039128();
 void func_8006476C();

@@ -352,7 +352,7 @@ void func_800735E0();
 void func_80064F04();
 void func_8005C0A4();
 void func_8005ECA4();
-extern u8 D_80015A24[];
+extern const u8 D_80015A24[];
 extern u8 D_801206EC[];
 
 #endif /* TU_H */

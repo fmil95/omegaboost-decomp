@@ -601,7 +601,7 @@ void func_801328E8(Obj40 *arg0);
 void func_8012A5BC(Spring *arg0, s32 force);
 extern u8 D_8012088C[];
 extern u8 D_8012089C[];
-extern u8 D_80014DD4[];
+extern const u8 D_80014DD4[];
 void func_80025BC8();
 void func_80039128();
 void func_800769C0();
@@ -656,7 +656,7 @@ typedef struct {
     /* 0xE0 */ s32 phase;
 } S5Raider;
 void func_80127914(S5Raider *obj);
-extern u8 D_80015208[];
+extern const u8 D_80015208[];
 typedef struct {
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ Vec3 speed;
@@ -810,7 +810,7 @@ extern u8 D_801216CC[];
 extern u8 D_80121720[];
 extern u8 D_80121738[];
 extern u8 D_80121740[];
-extern u8 D_80016FD0[];
+extern const u8 D_80016FD0[];
 void func_801269BC(S5Gate *obj);
 extern u8 D_80120EFC[];
 extern u8 D_80120F08[];

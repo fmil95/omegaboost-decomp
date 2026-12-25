@@ -39,7 +39,7 @@ void func_80121E1C(Obj4C *arg0);
 extern u8 D_801207F4[];
 extern u8 D_801206D0[];
 extern u8 D_801206E0[];
-extern u8 D_80014DD4[];
+extern const u8 D_80014DD4[];
 void func_80025BC8();
 void func_80039128();
 void func_8006476C();

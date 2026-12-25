@@ -1172,25 +1172,25 @@ typedef struct {
 extern Obj_800A7BF0 D_800A7BF0;
 extern KeyState D_8009C540;
 extern TextStack D_8009C490;
-extern u8 D_8001458C[];
+extern const u8 D_8001458C[];
 extern Obj_800A7BF0 D_8010A178;
 extern LoadState D_8010A188;
 extern Task D_8010F200; /* the root of the tasks */
 extern Heap D_8010F220;
 extern u8 D_8009BAF8[6];
 extern Obj_8009C148 D_8009C148;
-extern char D_800167B0[];
+extern const char D_800167B0[];
 extern FrameList D_800A7F14;
-extern char D_80016794[];
+extern const char D_80016794[];
 extern HighScores D_8010A058;
 extern Obj_800A7EB8 D_800A7EB8;
-extern char D_80018188[];
-extern char D_80023480[];
+extern const char D_80018188[];
+extern const char D_80023480[];
 extern char *D_80097C68[];
 extern char D_8009C138[];
 extern char D_8009BB0C[];
 extern CdMusic D_8010F1B8;
-extern char D_80014678[];
+extern const char D_80014678[];
 extern Obj_800A7AA8 D_800A7AA8;
 /* where a character is in the font texture, and its size */
 typedef struct {
@@ -1226,40 +1226,40 @@ extern PadRecord D_800A7980;
 extern u8 D_800A2140[];
 extern Obj_8009C034 *D_8009C034;
 extern Obj_8010A100 D_8010A048;
-extern char D_800138B4[];
+extern const char D_800138B4[];
 extern s32 *D_80097DB8[];
 extern s32 *D_80096C54[];
 extern s32 *D_80096C70[];
 extern s32 D_8009BD48[];
 extern CameraMotion D_8010A130;
-extern s32 D_8002135C[];
-extern MapPoint D_800127C4[37];
+extern const s32 D_8002135C[];
+extern const MapPoint D_800127C4[37];
 extern PadConfig D_800A7960;
 extern PadConfig D_800A7E50;
-extern RECT D_800170E0[2];
-extern char D_800181A0[];
+extern const RECT D_800170E0[2];
+extern const char D_800181A0[];
 extern Obj_800A79A8 D_800A79A8;
-extern char D_80014DE4[];
-extern char D_8001461C[];
+extern const char D_80014DE4[];
+extern const char D_8001461C[];
 extern Obj_800A7ED0 D_800A7ED0;
-extern char D_800169B8[];
+extern const char D_800169B8[];
 extern PadState D_8010A120[2];
 extern s8 D_8009C118[];
 extern char D_8009BB00[];
 extern char D_8009BB08[];
 extern s32 D_80097E2C[7];
-extern char D_80014634[];
-extern char D_80014644[];
-extern char D_800143A4[];
+extern const char D_80014634[];
+extern const char D_80014644[];
+extern const char D_800143A4[];
 extern char *D_80097904[];
-extern char D_80014654[];
+extern const char D_80014654[];
 extern u_char D_80098A4C[];
 extern s32 D_8009C038;
 extern s32 D_80400010;
 extern s32 D_8009C070;
 extern s32 D_80400000;
 extern Matrix D_800A7C70[3];
-extern void *D_80012310[];
+extern void *const D_80012310[];
 /* functions */
 void func_80024CDC(void);
 void func_80027C44(s32* arg0);
@@ -1529,7 +1529,7 @@ void func_8002FD8C(void);
 void func_80057D64(ScreenFade *arg0);
 void func_80057E38(ScreenFade *arg0);
 void func_80040D44(CockpitPart *arg0, s32 arg1);
-extern SVec4 D_8001357C[];
+extern const SVec4 D_8001357C[];
 void func_80040F0C(CockpitPart *arg0);
 void func_800412B8(CockpitPart *arg0);
 void func_800410C8(CockpitPart *arg0, Vec3 *angle);
@@ -1683,9 +1683,9 @@ extern char *D_80097FC0[];
 extern char *D_80098064[][41];
 extern u8 D_80120000[];
 extern u8 D_80120010[];
-extern char D_8001812C[];
-extern char D_80018140[];
-extern char D_80017294[];
+extern const char D_8001812C[];
+extern const char D_80018140[];
+extern const char D_80017294[];
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x24];
@@ -1715,7 +1715,7 @@ typedef struct {
     /* 0x40 */ s32 timer;
     /* 0x44 */ s32 unk44;
 } EndCamera; /* size 0x48 */
-extern char D_800136B8[];
+extern const char D_800136B8[];
 void func_80045ECC();
 void func_800460DC();
 extern char *D_80098A00[];
@@ -1839,8 +1839,8 @@ typedef struct {
     s16 zeros;
     s16 width;
 } NumberFormat;
-extern char D_80013318[];
-extern char D_8001332C[];
+extern const char D_80013318[];
+extern const char D_8001332C[];
 extern char *D_80098584[][41];
 extern s32 D_801164F8;
 void func_8003C91C(u32 value, s32 lower, NumberFormat format);
@@ -1929,10 +1929,10 @@ void func_8005C9AC();
 void func_80050918();
 s32 func_8007A9B0(s32, s32);
 void func_80031818(Controls *arg0);
-extern Vec3 D_80012650;
-extern Vec3 D_8001265C;
-extern Vec3 D_80012668;
-extern Vec3 D_80012674;
+extern const Vec3 D_80012650;
+extern const Vec3 D_8001265C;
+extern const Vec3 D_80012668;
+extern const Vec3 D_80012674;
 void func_80032144(Controls *arg0);
 void func_8002AD70(s32 arg0);
 void func_80033EC4(Controls *arg0);
@@ -1945,7 +1945,7 @@ extern SVec4 D_8009BFA4;
 extern SVec4 D_8009BFAC;
 void func_80077B04(Placed *arg0, Vec3 *angle, s32 factor);
 s32 func_8007A7A8(void);
-extern u8 D_8001226C[];
+extern const u8 D_8001226C[];
 void func_8002F42C(void);
 extern char *D_80097A38[];
 extern char *D_80097A54[];
@@ -1969,8 +1969,8 @@ typedef struct Pull {
     /* 0xA */ s16 unkA;
     /* 0xC */ ListNode *next;
 } Pull; /* something that pulls at the player from as far as its radius */
-extern s32 D_8001476C[];
-extern s32 D_800147A8[];
+extern const s32 D_8001476C[];
+extern const s32 D_800147A8[];
 s32 func_800772F4(void);
 s32 func_80077228(void);
 typedef struct {
@@ -1988,8 +1988,8 @@ typedef struct {
 } AngleSines;
 void func_80078220(MATRIX *m, u32 angles);
 void func_800783CC(MATRIX *m, u32 angles, s32 turn);
-extern s32 D_800146AC[];
-extern s32 D_800148FC[];
+extern const s32 D_800146AC[];
+extern const s32 D_800148FC[];
 /* the parts of a TIM file */
 typedef struct {
     /* 0x00 */ s32 id;
@@ -2001,5 +2001,14 @@ typedef struct {
     /* 0x18 */ RECT *imageRect;
     /* 0x1C */ u_long *image;
 } TimFile;
+void func_80054A34(void);
+extern FrameBuffer D_800D8FB8;
+extern const char D_80018118[];
+extern char D_8009BF90[];
+void func_80075E24(void);
+void func_80076324(void);
+void func_80076558(void);
+void func_80075C6C(void);
+void func_800759CC(void);
 
 #endif /* MAIN_H */

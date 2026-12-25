@@ -11,13 +11,13 @@
 #include "pad.h"
 #include "inlines.h"
 
-extern u8 D_80012F44[];
-extern u8 D_80012FB4[];
-extern u8 D_80014DF4[];
-extern u8 D_8001567C[];
-extern u8 D_80015A24[];
-extern u8 D_80016FD0[];
-extern u8 D_80017058[];
+extern const u8 D_80012F44[];
+extern const u8 D_80012FB4[];
+extern const u8 D_80014DF4[];
+extern const u8 D_8001567C[];
+extern const u8 D_80015A24[];
+extern const u8 D_80016FD0[];
+extern const u8 D_80017058[];
 extern u8 *D_80096A40[];
 extern u8 *D_80096BC8[];
 extern u8 *D_80096BE4[];
@@ -186,7 +186,7 @@ void func_80078A9C(Vec3 *out, Vec3 *from, Vec3 *to);
 void func_80078CBC(void *arg0, void *arg1);
 void func_800795A8();
 s32 func_800799AC(Vec3 *pos, s32 *out);
-s32 func_80079AF4(s32 arg0, u32 arg1, s32 arg2);
+s32 func_80079AF4(s32 color, u32 far, s32 amount);
 void func_80079F48(void *arg0, void *arg1, void *arg2);
 void func_80079F98(void *arg0, void *in, void *angle);
 void *func_8007A104(void *arg0, s32 size, void (*update)(), void (*draw)(), void (*onDestroy)());
