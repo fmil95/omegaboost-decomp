@@ -1,6 +1,9 @@
 #include "common.h"
 #include "main.h"
 
+s32 D_8009BD8C;
+s32 D_8009BD98;
+s32 D_8009BDA4;
 TrailStyle D_8009BDD4;
 TrailStyle D_8009BDCC;
 TrailStyle D_8009BDFC;
@@ -2646,8 +2649,6 @@ void func_800302D4(Controls *arg0) {
     arg0->unk1A8 = 0;
     arg0->unk1AC = 0;
 }
-
-
 
 static __inline__ void setStick(Pilot *obj, s32 x, s32 y) {
     obj->stickX = x;
@@ -7793,7 +7794,131 @@ void func_8004A828(FlatSprite *sprite, Vec3 *pos) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8004ADB0);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004B3D8);
+/* links two primitives in front of the entry, the second one drawn first */
+#define addPrimPair(ot, prim, words, first, firstWords) \
+    { \
+        u32 _new, _next, _old; \
+        ((u8 *) (first))[3] = (firstWords); \
+        ((u8 *) (prim))[3] = (words); \
+        _new = (u32) (first) << 8; \
+        _next = (u32) (prim) << 8; \
+        LWL(_old, ((u8 *) (ot))[2]); \
+        SWL(_new, ((u8 *) (ot))[2]); \
+        SWL(_next, ((u8 *) (first))[2]); \
+        SWL(_old, ((u8 *) (prim))[2]); \
+    }
+
+/* x is in the lower half */
+#define rejectPoint(screen, reject) \
+    { \
+        s32 _v = (screen) >> 16; \
+    \
+        if (_v < 0) { \
+            reject; \
+        } \
+        if (_v > 0xE0) { \
+            reject; \
+        } \
+        _v = (s16) (screen); \
+        if (_v < 0) { \
+            reject; \
+        } \
+        if (_v > 0x140) { \
+            reject; \
+        } \
+    }
+
+static __inline__ s32 getShiftFor(s32 z) {
+    s32 zeros;
+
+    gte_ldlzc(z);
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    return getFarShift(zeros);
+}
+
+/* as loadShiftedMatrix, for a depth that is known */
+static __inline__ s32 loadFarMatrix(Matrix *m, s32 z) {
+    s32 shift = getShiftFor(z);
+
+    gte_ldcontrol(((((s16 *) m)[1] >> shift) << 0x10) | ((((s16 *) m)[0] >> shift) & 0xFFFF), 0);
+    gte_ldcontrol(((((s16 *) m)[3] >> shift) << 0x10) | ((((s16 *) m)[2] >> shift) & 0xFFFF), 1);
+    gte_ldcontrol(((((s16 *) m)[5] >> shift) << 0x10) | ((((s16 *) m)[4] >> shift) & 0xFFFF), 2);
+    gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
+    gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
+    gte_ldcontrol(m->t[0] >> shift, 5);
+    gte_ldcontrol(m->t[1] >> shift, 6);
+    gte_ldcontrol(m->t[2] >> shift, 7);
+    return shift;
+}
+
+static __inline__ s32 toDepth(s32 z) {
+    s32 depth;
+
+    if (z < 0x4000) {
+        depth = z >> 5;
+    } else {
+        depth = ((z - 0x4000) >> 8) + 0x200;
+    }
+    depth++;
+    if (depth >= 0x400) {
+        depth = 0x3FF;
+    }
+    return depth;
+}
+
+/* a line from a point in the world to an offset from it */
+void func_8004B3D8(Vec3 *pos, SVECTOR *offset, s32 fromColor, s32 toColor) {
+    GradientLine *line;
+    GradientLinePacket *packet;
+    DR_TPAGE *mode;
+    Matrix *matrix;
+    s32 shift;
+    s32 from;
+    s32 to;
+    s32 depth;
+    s32 z;
+    u8 *ot;
+
+    pushTranslateFar(pos);
+    depth = D_8009C010->t[2];
+    if (depth < D_8009C084 >> 1) {
+        popMatrix();
+        return;
+    }
+    shift = loadFarMatrix(D_8009C010, depth);
+    popMatrix();
+    gte_ldVXY0(0);
+    gte_ldVZ0(0);
+    gte_ldv1(offset);
+    line = (GradientLine *) D_8009C08C;
+    gte_rtpt_b();
+    gte_nop();
+    line->fromColor = fromColor;
+    line->toColor = toColor;
+    gte_read(from, 12);
+    gte_read(to, 13);
+    rejectPoint(from, goto hidden);
+    goto visible;
+hidden:
+    rejectPoint(to, return);
+visible:
+    line->from = from;
+    line->to = to;
+    gte_read(z, 18);
+    packet = (GradientLinePacket *) D_8009C08C;
+    D_8009C08C = (u8 *) (packet + 1);
+    packet->mode.code[0] = 0xE1000220;
+    mode = &packet->mode;
+    {
+        s32 half = (depth + (z << shift)) / 2;
+
+        depth = toDepth(half);
+    }
+    ot = D_8009C058 + (depth * 4 + 0x90);
+    addPrimPair(ot, line, 4, mode, 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8004B8CC);
 
@@ -9732,11 +9857,377 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8005911C);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80059ADC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005A5A4);
+/* a multiplication that runs while the GTE works on something else */
+#define startMul(a, b) __asm__ volatile("mult %0, %1" : : "r"(a), "r"(b))
+#define readMul(r) __asm__ volatile("mflo %0" : "=r"(r))
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005AFD8);
+#define gte_ldMAC1(r0) __asm__ volatile("mtc2 %0, $25" : : "r"(r0))
+#define gte_ldMAC2(r0) __asm__ volatile("mtc2 %0, $26" : : "r"(r0))
+#define gte_ldMAC3(r0) __asm__ volatile("mtc2 %0, $27" : : "r"(r0))
+#define gte_gpl12_b() GTE_CMD_B(0x4BA8003E)
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005BA3C);
+#define CAPSULE_IS_ROUND (((Vec3 *) 0x1F800014)->x)
+
+/* a glowing capsule that ignores the fog: four quads around a line on the screen */
+static __inline__ void drawPlainCapsule(CapsuleScratch *s, Vec3 *pos, SVECTOR *offset, s32 radius, s32 color) {
+    POLY_G4 *prim;
+    DR_TPAGE *mode;
+    s32 sine;
+    s32 cosine;
+    u32 angle;
+    s32 shift;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 depth;
+    s32 i;
+    s32 dx;
+    s32 dy;
+    s32 w2;
+    s32 w3;
+    u8 *ot;
+
+    pushTranslateFar(pos);
+    if (isFarOutOfView(radius)) {
+        popMatrix();
+        return;
+    }
+    shift = loadShiftedMatrix(D_8009C010);
+    s->z = D_8009C010->t[2];
+    popMatrix();
+    s->color = color;
+    gte_ldVXY0(0);
+    gte_ldVZ0(0);
+    gte_ldcontrol(radius >> (shift + 4), 27);
+    gte_rtps();
+    gte_stsxy(&s->corners[3]);
+    gte_read(z, 8);
+    s->radius = z;
+    gte_ldv0(offset);
+    gte_rtps();
+    s->z -= z;
+    if (s->z < 0) {
+        s->z = 0;
+    }
+    s->z = toDepth(s->z);
+    gte_stsxy(&s->end);
+    gte_read(depth, 19);
+    if (D_8009C084 / 2 >= depth) {
+        CAPSULE_IS_ROUND = 1;
+    } else {
+        CAPSULE_IS_ROUND = 0;
+    }
+    dx = s->end.vx - s->corners[3].vx;
+    dy = s->end.vy - s->corners[3].vy;
+    angle = func_8007A858(dy, dx);
+    angle = 0x60000000 - angle;
+    x = abs(dx);
+    y = abs(dy);
+    if (x + y < s->radius || (u32) y > 0x200 || (u32) x > 0x400) {
+        CAPSULE_IS_ROUND = 1;
+    }
+    prim = (POLY_G4 *) D_8009C08C;
+    for (i = 0; i < 4; i++) {
+        sinCos(&sine, &cosine, angle);
+        gte_lddpm(&s->radius);
+        gte_ldIR1(sine);
+        gte_ldIR2(cosine);
+        gte_ldIR3(cosine);
+        startMul(-sine, s->radius);
+        x = D_8009BD8C;
+        y = s->color;
+        gte_ldMAC1(s->corners[3].vx);
+        gte_ldMAC2(s->corners[3].vy);
+        gte_ldMAC3(s->corners[3].vx);
+        gte_nop();
+        gte_nop();
+        gte_gpl12_b();
+        *(s32 *) &prim->r0 = x;
+        *(s32 *) &prim->r2 = x;
+        *(s32 *) &prim->r3 = x;
+        *(s32 *) &prim->r1 = y;
+        gte_read(x, 25);
+        gte_read(y, 26);
+        gte_read(w2, 27);
+        readMul(w3);
+        w3 = (u32) w3 >> 12;
+        w3 += s->corners[3].vy;
+        *(s32 *) &s->corners[0] = (y << 16) | (x & 0xFFFF);
+        *(s32 *) &s->corners[2] = (w3 << 16) | (w2 & 0xFFFF);
+        if (i == 3 && CAPSULE_IS_ROUND == 0) {
+            *(s32 *) &s->corners[1] = *(s32 *) &s->end;
+        } else {
+            sinCos(&sine, &cosine, angle + 0x20000000);
+            x = (sine * s->radius >> 12) + s->corners[3].vx;
+            y = (cosine * s->radius >> 12) + s->corners[3].vy;
+            *(s32 *) &s->corners[1] = (y << 16) | (x & 0xFFFF);
+        }
+        angle += 0x40000000;
+        rejectOffScreen(s->corners, 0x140, 0xE0, continue)
+        x = *(s32 *) &s->corners[2];
+        y = *(s32 *) &s->corners[3];
+        w2 = *(s32 *) &s->corners[1];
+        w3 = *(s32 *) &s->corners[0];
+        *(s32 *) &prim->x0 = x;
+        *(s32 *) &prim->x1 = y;
+        *(s32 *) &prim->x2 = w2;
+        *(s32 *) &prim->x3 = w3;
+        ot = D_8009C058 + (s->z * 4 + 0x90);
+        addPrimFast(ot, prim, 8);
+        prim++;
+    }
+    mode = (DR_TPAGE *) prim;
+    D_8009C08C = (u8 *) (mode + 1);
+    mode->code[0] = 0xE1000220;
+    ot = D_8009C058 + (s->z * 4 + 0x90);
+    addPrimFast(ot, mode, 1);
+}
+
+void func_8005A5A4(Vec3 *pos, SVECTOR *offset, s32 radius, s32 color) {
+    drawPlainCapsule((CapsuleScratch *) 0x1F800000, pos, offset, radius, color);
+}
+
+#define gte_ldrgbcp(p) gte_ldrgbc(*(s32 *) (p)) /* through a pointer */
+
+/* a glowing capsule: four quads around a line on the screen */
+static __inline__ void drawCapsule(CapsuleScratch *s, Vec3 *pos, SVECTOR *offset, s32 radius, s32 color) {
+    POLY_G4 *prim;
+    DR_TPAGE *mode;
+    s32 sine;
+    s32 cosine;
+    u32 angle;
+    s32 shift;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 depth;
+    s32 i;
+    s32 dx;
+    s32 dy;
+    s32 w2;
+    s32 w3;
+    u8 *ot;
+
+    pushTranslateFar(pos);
+    if (isFarOutOfView(radius)) {
+        popMatrix();
+        return;
+    }
+    shift = loadShiftedMatrix(D_8009C010);
+    s->z = D_8009C010->t[2];
+    popMatrix();
+    gte_ldrgbcp(&color);
+    gte_lddp(s->z >> 3);
+    gte_dpcs();
+    gte_strgb(&s->color);
+    gte_ldVXY0(0);
+    gte_ldVZ0(0);
+    gte_ldcontrol(radius >> (shift + 4), 27);
+    gte_rtps();
+    gte_stsxy(&s->corners[3]);
+    gte_read(z, 8);
+    s->radius = z;
+    gte_ldv0(offset);
+    gte_rtps();
+    s->z -= z;
+    if (s->z < 0) {
+        s->z = 0;
+    }
+    s->z = toDepth(s->z);
+    gte_stsxy(&s->end);
+    gte_read(depth, 19);
+    if (D_8009C084 / 2 >= depth) {
+        CAPSULE_IS_ROUND = 1;
+    } else {
+        CAPSULE_IS_ROUND = 0;
+    }
+    dx = s->end.vx - s->corners[3].vx;
+    dy = s->end.vy - s->corners[3].vy;
+    angle = func_8007A858(dy, dx);
+    angle = 0x60000000 - angle;
+    x = abs(dx);
+    y = abs(dy);
+    if (x + y < s->radius || (u32) y > 0x200 || (u32) x > 0x400) {
+        CAPSULE_IS_ROUND = 1;
+    }
+    prim = (POLY_G4 *) D_8009C08C;
+    for (i = 0; i < 4; i++) {
+        sinCos(&sine, &cosine, angle);
+        gte_lddpm(&s->radius);
+        gte_ldIR1(sine);
+        gte_ldIR2(cosine);
+        gte_ldIR3(cosine);
+        startMul(-sine, s->radius);
+        x = D_8009BD98;
+        y = s->color;
+        gte_ldMAC1(s->corners[3].vx);
+        gte_ldMAC2(s->corners[3].vy);
+        gte_ldMAC3(s->corners[3].vx);
+        gte_nop();
+        gte_nop();
+        gte_gpl12_b();
+        *(s32 *) &prim->r0 = x;
+        *(s32 *) &prim->r2 = x;
+        *(s32 *) &prim->r3 = x;
+        *(s32 *) &prim->r1 = y;
+        gte_read(x, 25);
+        gte_read(y, 26);
+        gte_read(w2, 27);
+        readMul(w3);
+        w3 = (u32) w3 >> 12;
+        w3 += s->corners[3].vy;
+        *(s32 *) &s->corners[0] = (y << 16) | (x & 0xFFFF);
+        *(s32 *) &s->corners[2] = (w3 << 16) | (w2 & 0xFFFF);
+        if (i == 3 && CAPSULE_IS_ROUND == 0) {
+            *(s32 *) &s->corners[1] = *(s32 *) &s->end;
+        } else {
+            sinCos(&sine, &cosine, angle + 0x20000000);
+            x = (sine * s->radius >> 12) + s->corners[3].vx;
+            y = (cosine * s->radius >> 12) + s->corners[3].vy;
+            *(s32 *) &s->corners[1] = (y << 16) | (x & 0xFFFF);
+        }
+        angle += 0x40000000;
+        rejectOffScreen(s->corners, 0x140, 0xE0, continue)
+        x = *(s32 *) &s->corners[2];
+        y = *(s32 *) &s->corners[3];
+        w2 = *(s32 *) &s->corners[1];
+        w3 = *(s32 *) &s->corners[0];
+        *(s32 *) &prim->x0 = x;
+        *(s32 *) &prim->x1 = y;
+        *(s32 *) &prim->x2 = w2;
+        *(s32 *) &prim->x3 = w3;
+        ot = D_8009C058 + (s->z * 4 + 0x90);
+        addPrimFast(ot, prim, 8);
+        prim++;
+    }
+    mode = (DR_TPAGE *) prim;
+    D_8009C08C = (u8 *) (mode + 1);
+    mode->code[0] = 0xE1000220;
+    ot = D_8009C058 + (s->z * 4 + 0x90);
+    addPrimFast(ot, mode, 1);
+}
+
+void func_8005AFD8(Vec3 *pos, SVECTOR *offset, s32 radius, s32 color) {
+    drawCapsule((CapsuleScratch *) 0x1F800000, pos, offset, radius, color);
+}
+
+#define rejectOldPoint(screen, reject) \
+    { \
+        s32 _p = (screen); \
+        s32 _v = _p >> 16; \
+    \
+        if (_v < 0 || _v > 0xE0) { \
+            reject; \
+        } \
+        _v = (s16) _p; \
+        if (_v < 0) { \
+            reject; \
+        } \
+        if (_v > 0x140) { \
+            reject; \
+        } \
+    }
+
+static __inline__ void setColors4(POLY_G4 *poly, s32 color0, s32 color1, s32 color2, s32 color3) {
+    *(s32 *) &poly->r0 = color0;
+    *(s32 *) &poly->r1 = color1;
+    *(s32 *) &poly->r2 = color2;
+    *(s32 *) &poly->r3 = color3;
+}
+
+void func_8005BA3C(Smear *smear, Vec3 *pos, SVECTOR *offset) {
+    POLY_G4 *poly;
+    s32 from;
+    s32 to;
+    s32 oldColor;
+    s32 first; /* a colour, then an old point */
+    s32 second;
+    s32 depth;
+
+    pushTranslateFar(pos);
+    depth = D_8009C010->t[2];
+    if (D_8009C084 / 2 >= depth) {
+        popMatrix();
+        return;
+    }
+    loadFarMatrix(D_8009C010, depth);
+    popMatrix();
+    poly = (POLY_G4 *) D_8009C08C;
+    gte_ldVXY0(0);
+    gte_ldVZ0(0);
+    gte_ldv1(offset);
+    first = smear->fromColor;
+    gte_nop();
+    gte_rtpt_b();
+    second = smear->toColor;
+    oldColor = D_8009BDA4;
+    *(s32 *) &poly->r0 = first;
+    *(s32 *) &poly->r1 = second;
+    *(s32 *) &poly->r2 = oldColor;
+    *(s32 *) &poly->r3 = oldColor;
+    gte_read(from, 12);
+    gte_read(to, 13);
+    if (smear->restart != 0) {
+        smear->from = from;
+        smear->to = to;
+        smear->restart = 0;
+    }
+    rejectPoint(from, goto fromHidden);
+    goto visible;
+fromHidden:
+    rejectPoint(to, goto hidden);
+    goto visible;
+hidden:
+    rejectOldPoint(smear->from, goto oldHidden);
+    goto visible;
+oldHidden:
+    rejectOldPoint(smear->to, goto allHidden);
+    goto visible;
+allHidden:
+    smear->restart = 1;
+    return;
+visible:
+    if (smear->from == from && smear->to == to) {
+        LineG2Packet *packet;
+        DR_TPAGE *mode;
+        s32 z;
+        u8 *ot;
+
+        *(s32 *) &poly->x0 = from;
+        *(s32 *) &poly->x1 = to;
+        smear->from = from;
+        smear->to = to;
+        poly->code = 0x52;
+        packet = (LineG2Packet *) D_8009C08C;
+        D_8009C08C = (u8 *) (packet + 1);
+        packet->mode.code[0] = 0xE1000220;
+        mode = &packet->mode;
+        z = toDepth(depth);
+        ot = D_8009C058 + (z * 4 + 0x90);
+        addPrimPair(ot, poly, 4, mode, 1);
+    } else {
+        SmearPacket *packet;
+        DR_TPAGE *mode;
+        s32 z;
+        u8 *ot;
+
+        first = smear->from;
+        second = smear->to;
+        *(s32 *) &poly->x0 = from;
+        *(s32 *) &poly->x1 = to;
+        *(s32 *) &poly->x2 = first;
+        *(s32 *) &poly->x3 = second;
+        smear->from = from;
+        smear->to = to;
+        packet = (SmearPacket *) D_8009C08C;
+        D_8009C08C = (u8 *) (packet + 1);
+        packet->mode.code[0] = 0xE1000220;
+        mode = &packet->mode;
+        z = toDepth(depth);
+        ot = D_8009C058 + (z * 4 + 0x90);
+        addPrimPair(ot, poly, 8, mode, 1);
+    }
+}
 
 void func_8005C090(Obj_8005C090 *arg0, s32 arg1, s32 arg2) {
     arg0->unkC = arg1;
@@ -11868,10 +12359,6 @@ void func_80065CE0(void) {
 #define gte_sqr0_b() GTE_CMD_B(0x4AA00428)
 
 #define gte_sqr12_b() GTE_CMD_B(0x4AA80428)
-
-#define startMul(a, b) __asm__ volatile("mult %0, %1" : : "r"(a), "r"(b))
-
-#define readMul(r) __asm__ volatile("mflo %0" : "=r"(r))
 
 /* squares of the IR vector and of a length at once */
 static __inline__ s32 squareLength(s32 *length) {

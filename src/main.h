@@ -2715,5 +2715,45 @@ void func_8002B678(void);
 void func_8002C13C(void);
 void func_8002CA8C(s32 arg0);
 void func_8002DC48(void);
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 fromColor;
+    /* 0x08 */ s32 from;
+    /* 0x0C */ s32 toColor;
+    /* 0x10 */ s32 to;
+} GradientLine; /* size 0x14 */
+typedef struct {
+    /* 0x00 */ GradientLine line;
+    /* 0x14 */ DR_TPAGE mode;
+} GradientLinePacket; /* size 0x1C */
+void func_8004B3D8(Vec3 *pos, SVECTOR *offset, s32 fromColor, s32 toColor);
+typedef struct {
+    /* 0x00 */ POLY_G4 poly;
+    /* 0x24 */ DR_TPAGE mode;
+} SmearPacket; /* size 0x2C */
+typedef struct {
+    /* 0x00 */ LINE_G2 line;
+    /* 0x14 */ DR_TPAGE mode;
+} LineG2Packet; /* size 0x1C */
+/* a line that leaves a smear between where it was and where it is */
+typedef struct {
+    /* 0x00 */ s32 from;
+    /* 0x04 */ s32 to;
+    /* 0x08 */ s32 restart;
+    /* 0x0C */ s32 fromColor;
+    /* 0x10 */ s32 toColor;
+} Smear; /* size 0x14 */
+void func_8005BA3C(Smear *smear, Vec3 *pos, SVECTOR *offset);
+/* work variables of the capsules, on the scratchpad */
+typedef struct {
+    /* 0x00 */ DVECTOR corners[4];
+    /* 0x10 */ DVECTOR end;
+    /* 0x14 */ s32 isRound;
+    /* 0x18 */ u32 radius;
+    /* 0x1C */ s32 z;
+    /* 0x20 */ s32 color;
+} CapsuleScratch;
+void func_8005A5A4(Vec3 *pos, SVECTOR *offset, s32 radius, s32 color);
+void func_8005AFD8(Vec3 *pos, SVECTOR *offset, s32 radius, s32 color);
 
 #endif /* MAIN_H */
