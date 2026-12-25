@@ -2021,7 +2021,36 @@ void *func_80049080(s32 arg0, s32 arg1, s32 arg2) {
 void func_80049118(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80049120);
+static __inline__ void rotateShort(SVec4 *out, SVec4 *in, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_ldv0(in);
+    gte_rtv0();
+    gte_stsv(out);
+}
+
+void func_80049120(void *arg0, Matrix *matrix, Vec3 *pos, s32 arg3) {
+    Obj_800492AC *spark = func_8007A198(arg0, sizeof(Obj_800492AC), func_800492AC, func_80049340, 0);
+    Matrix *inverse;
+    SVec4 *v;
+    s16 z;
+
+    spark->matrix = matrix;
+    z = pos->z - matrix->t[2];
+    ((Vec3 *) 0x1F800020)->x = ((pos->y - matrix->t[1]) << 16) | ((pos->x - matrix->t[0]) & 0xFFFF);
+    ((SVec4 *) 0x1F800024)->x = z;
+    v = (SVec4 *) 0x1F800020;
+    inverse = (Matrix *) 0x1F800000;
+    inverse->m[0] = (u16) matrix->m[0] | (matrix->m[1] & 0xFFFF0000);
+    ((Matrix *) 0x1F800004)->m[0] = (u16) matrix->m[3] | (matrix->m[0] & 0xFFFF0000);
+    ((Matrix *) 0x1F800008)->m[0] = (u16) matrix->m[2] | (matrix->m[3] & 0xFFFF0000);
+    ((Matrix *) 0x1F80000C)->m[0] = (u16) matrix->m[1] | (matrix->m[2] & 0xFFFF0000);
+    ((Matrix *) 0x1F800010)->m[0] = matrix->m[4];
+    rotateShort(&spark->offset, v, inverse);
+    spark->pos.x = pos->x;
+    spark->pos.y = pos->y;
+    spark->pos.z = pos->z;
+    spark->timer = arg3;
+}
 
 static __inline__ void transformPoint(Vec3 *out, SVec4 *in, Matrix *m) {
     gte_SetRotMatrix(m);
@@ -2449,7 +2478,37 @@ void *func_80055AD8(void *arg0) {
     return obj;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80055BBC);
+void func_80055BBC(FollowCamera *arg0) {
+    Vec3 drag;
+    s32 friction = 0x199;
+
+    arg0->accel.y += 0x143A27;
+    arg0->speed.x += arg0->accel.x;
+    arg0->speed.y += arg0->accel.y;
+    arg0->speed.z += arg0->accel.z;
+    drag.x = (arg0->speed.x >> 12) * friction;
+    drag.y = (arg0->speed.y >> 12) * friction;
+    drag.z = (arg0->speed.z >> 12) * friction;
+    arg0->speed.x -= drag.x;
+    arg0->speed.y -= drag.y;
+    arg0->speed.z -= drag.z;
+    arg0->angle.x += arg0->speed.x;
+    arg0->angle.y += arg0->speed.y;
+    arg0->angle.z += arg0->speed.z;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+    func_8007897C(&arg0->pos, arg0->distance, arg0->angle.x, arg0->angle.y);
+    arg0->pos.x += D_8009C064->unk34;
+    arg0->pos.y += D_8009C064->unk38;
+    arg0->pos.z += D_8009C064->unk3C;
+    D_800A7D18.unk0 = arg0->pos.x;
+    D_800A7D18.unk4 = arg0->pos.y;
+    D_800A7D18.unk8 = arg0->pos.z;
+    D_800A7D18.unkC = arg0->angle.x;
+    D_800A7D18.unk10 = arg0->angle.y;
+    D_800A7D18.unk14 = arg0->angle.z;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80055D74);
 
@@ -4176,7 +4235,35 @@ INCLUDE_ASM("asm/nonmatchings/main", func_800759CC);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80075AB4);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80075C6C);
+void func_80075C6C(void) {
+    if (D_80098064[D_800A7D90.stage][D_8010A188.index] == NULL) {
+        D_8010A188.state = 0;
+        D_8010A188.step++;
+        return;
+    }
+    switch (D_8010A188.state) {
+    case 0:
+        DsReadFile(D_80098064[D_800A7D90.stage][D_8010A188.index], (u_long *) D_8010A188.end, 0);
+        printf(D_8001812C, D_80098064[D_800A7D90.stage][D_8010A188.index]);
+        D_8010A188.name = D_80098064[D_800A7D90.stage][D_8010A188.index];
+        D_8010A188.state++;
+        D_8010A188.time = 0;
+        break;
+    case 1: {
+        s32 left = DsReadSync(D_8010A188.result);
+
+        if (left == 0) {
+            func_80076894((s32 *) D_8010A188.end);
+            D_8010A188.state = 0;
+            D_8010A188.step++;
+            printf(D_80018140, D_80098064[D_800A7D90.stage][D_8010A188.index]);
+        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+            D_8010A188.state = 0;
+        }
+        break;
+    }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80075E24);
 
@@ -4201,13 +4288,13 @@ s32 func_80076748(void) {
 }
 
 void func_80076750(s32 arg0, s32 arg1) {
-    D_8010A188.unk0 = arg0;
-    D_8010A188.unk4 = 4;
-    D_8010A188.unk8 = 0;
-    D_8010A188.unkC = 0;
-    D_8010A188.unk10 = arg1;
-    D_8010A188.unk14 = 0;
-    D_8010A188.unk24 = 0;
+    D_8010A188.index = arg0;
+    D_8010A188.step = 4;
+    D_8010A188.state = 0;
+    D_8010A188.buffer = 0;
+    D_8010A188.end = (void *) arg1;
+    D_8010A188.time = 0;
+    D_8010A188.name = 0;
     D_8010A188.unk28 = 0;
 }
 

@@ -126,16 +126,17 @@ typedef struct {
     /* 0x150 */ s32 timer;
 } Obj_8007445C;
 
+/* the file that is being read from the disc in the background */
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ void *unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
+    /* 0x00 */ s32 index;
+    /* 0x04 */ s32 step;
+    /* 0x08 */ s32 state;
+    /* 0x0C */ void *buffer;
+    /* 0x10 */ void *end;
+    /* 0x14 */ s32 time;
     /* 0x18 */ s32 unk18;
-    /* 0x1C */ u8 pad1C[0x8];
-    /* 0x24 */ s32 unk24;
+    /* 0x1C */ u8 result[8];
+    /* 0x24 */ char *name;
     /* 0x28 */ s32 unk28;
     /* 0x2C */ s32 unk2C;
 } LoadState;
@@ -1645,5 +1646,22 @@ typedef struct {
 } DustCloud; /* size 0x40C */
 void func_800555C0();
 void func_80063EF4();
+
+/* the camera that follows the player, on a spring */
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ u8 padC[0x8];
+    /* 0x14 */ s32 distance;
+    /* 0x18 */ Vec3 accel;
+    /* 0x24 */ Vec3 speed;
+    /* 0x30 */ Vec3 angle;
+} FollowCamera;
+extern char *D_80097FC0[];
+extern char *D_80098064[][41];
+extern u8 D_80120000[];
+extern u8 D_80120010[];
+extern char D_8001812C[];
+extern char D_80018140[];
+extern char D_80017294[];
 
 #endif /* MAIN_H */
