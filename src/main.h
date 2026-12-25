@@ -260,7 +260,7 @@ typedef struct {
 } Trigger; /* size 0xC */
 
 typedef struct {
-    /* 0x000 */ u8 pad0[0x1C];
+    /* 0x000 */ Glow glow;
     /* 0x01C */ Motion motion;
     /* 0x040 */ Matrix matrix;
     /* 0x060 */ Vec3 aim;
@@ -270,7 +270,8 @@ typedef struct {
     /* 0x0B8 */ s16 stickX;
     /* 0x0BA */ s16 stickY;
     /* 0x0BC */ Vec3 push;
-    /* 0x0C8 */ u8 padC8[0x18];
+    /* 0x0C8 */ Vec3 unkC8;
+    Vec3 unkD4;
     /* 0x0E0 */ Motion sway;
     /* 0x104 */ Motion turn;
     /* 0x128 */ s32 unk128;
@@ -287,6 +288,21 @@ typedef struct {
     /* 0x154 */ s32 unk154;
     /* 0x158 */ Button button;
     /* 0x168 */ Trigger trigger;
+    /* 0x174 */ s32 unk174;
+    /* 0x178 */ s32 unk178;
+    /* 0x17C */ s32 unk17C;
+    /* 0x180 */ s32 unk180;
+    /* 0x184 */ s32 unk184;
+    /* 0x188 */ s32 unk188;
+    /* 0x18C */ s32 unk18C;
+    /* 0x190 */ s32 unk190;
+    /* 0x194 */ s32 unk194;
+    /* 0x198 */ s32 unk198;
+    /* 0x19C */ s32 unk19C;
+    /* 0x1A0 */ s32 unk1A0;
+    /* 0x1A4 */ s32 unk1A4;
+    /* 0x1A8 */ s32 unk1A8;
+    /* 0x1AC */ s32 unk1AC;
 } Controls;
 
 typedef struct {
@@ -1553,7 +1569,6 @@ void func_80026380();
 void func_800265EC();
 void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3);
 void func_8003443C(void *arg0);
-void func_8007ABA4();
 void func_8007AF5C(DebugCamera *arg0);
 void func_8007AAC8(void *arg0);
 void func_8002AA88(s32 arg0, void (*arg1)());
@@ -2145,5 +2160,15 @@ typedef struct {
     /* 0x18 */ s32 unk18;
 } LevelStats; /* size 0x1C */
 extern const LevelStats D_80014404[];
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion turn;
+    /* 0x48 */ s32 state;
+    /* 0x4C */ s32 timer;
+} DebugShip;
+void func_8007ABA4(DebugShip *arg0);
+void func_80043698(void);
+void func_800302D4(Controls *arg0);
+void func_800424D8(CockpitPart *arg0);
 
 #endif /* MAIN_H */

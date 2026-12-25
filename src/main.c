@@ -1270,7 +1270,110 @@ void func_8002FE54(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002FF94);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800302D4);
+#define clearVec3(v) (v).x = 0; (v).y = 0; (v).z = 0
+
+#define setIdentityM(mtx) \
+    { \
+        (mtx).m[0] = 0x1000; \
+        (mtx).m[1] = 0; \
+        (mtx).m[2] = 0x1000; \
+        (mtx).m[3] = 0; \
+        (mtx).m[4] = 0x1000; \
+        (mtx).t[0] = 0; \
+        (mtx).t[1] = 0; \
+        (mtx).t[2] = 0; \
+    }
+
+static __inline__ void initGlow(Glow *glow, s32 strength, void *pos, s32 size) {
+    glow->type = 1;
+    glow->unk1 = 0;
+    glow->unk2 = 0;
+    glow->unk3 = 0;
+    glow->strength = strength;
+    glow->unk6 = 0;
+    glow->unk8 = 0;
+    glow->unkC = 0;
+    glow->pos = pos;
+    glow->size = size;
+    glow->unk18 = 1;
+}
+
+static __inline__ void setZ(Vec3 *v, s32 z) {
+    v->z = z;
+}
+
+/* the ship at the start of a stage */
+void func_800302D4(Controls *arg0) {
+    Matrix *matrix = &arg0->matrix;
+    Vec3 *aim = &arg0->aim;
+    Matrix *view = &arg0->view;
+    Vec3 *heading = &arg0->heading;
+
+    initGlow(&arg0->glow, 10, &arg0->motion.pos, 0x200);
+    clearVec3(arg0->motion.accel);
+    clearVec3(arg0->motion.speed);
+    setZ(&arg0->motion.speed, 0x100000);
+    clearVec3(arg0->motion.pos);
+    setIdentityM(arg0->matrix);
+    clearVec3(arg0->aim);
+    setIdentityM(arg0->view);
+    clearVec3(arg0->heading);
+    setIdentityM(arg0->inverse);
+    if (D_800A7C30.unk0 == 10 || D_800A7C30.unk0 == 0x13) {
+        arg0->aim.x = 0x40000000;
+        arg0->heading.x = 0x40000000;
+        func_80078014(matrix, aim);
+        func_80078014(view, heading);
+    }
+    arg0->stickX = 0;
+    arg0->stickY = 0;
+    clearVec3(arg0->push);
+    clearVec3(arg0->unkC8);
+    clearVec3(arg0->unkD4);
+    clearVec3(arg0->sway.accel);
+    clearVec3(arg0->sway.speed);
+    clearVec3(arg0->sway.pos);
+    clearVec3(arg0->turn.accel);
+    clearVec3(arg0->turn.speed);
+    clearVec3(arg0->turn.pos);
+    arg0->unk128 = 0;
+    arg0->step = 0;
+    arg0->unk130 = 0;
+    arg0->unk134 = 0;
+    arg0->unk138 = 1;
+    D_8009C064->unk230 = 1;
+    D_8009C064->unk220 = 0;
+    D_8009C064->unk224 = 0;
+    D_8009C064->unk228 = 0;
+    arg0->unk13C = 0;
+    arg0->unk140 = 0;
+    arg0->unk144 = 0;
+    arg0->unk148 = 0;
+    arg0->unk14C = 0;
+    arg0->unk150 = 0;
+    arg0->unk154 = 0;
+    arg0->button.held = 1;
+    arg0->button.pressed = 0;
+    arg0->button.released = 0;
+    arg0->trigger.held = 0;
+    arg0->trigger.last = 0;
+    arg0->trigger.pressed = 0;
+    arg0->unk174 = 0;
+    arg0->unk178 = 0;
+    arg0->unk17C = 0;
+    arg0->unk180 = 0;
+    arg0->unk184 = 0;
+    arg0->unk188 = 0;
+    arg0->unk18C = 0;
+    arg0->unk198 = D_800A7EB8.unk4 << 12;
+    arg0->unk190 = 0;
+    arg0->unk194 = 0;
+    arg0->unk19C = 0;
+    arg0->unk1A0 = 0;
+    arg0->unk1A4 = 0;
+    arg0->unk1A8 = 0;
+    arg0->unk1AC = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80030558);
 
@@ -3090,7 +3193,29 @@ void func_800423D8(CockpitPart *arg0) {
     arg0[24].unk4 += 0x3E80000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800424D8);
+static __inline__ void addTo2(s32 *value, s32 amount) {
+    *value += amount;
+}
+
+void func_800424D8(CockpitPart *arg0) {
+    addTo2(&arg0[3].unk4, 0x7800000);
+    addTo2(&arg0[3].unk8, 0);
+    addTo2(&arg0[3].unkC, 0);
+    addTo2(&arg0[5].unk4, 0xFE200000);
+    addTo2(&arg0[5].unk8, 0);
+    addTo2(&arg0[5].unkC, 0);
+    addTo2(&arg0[9].unk4, 0xFE700000);
+    arg0[7].unk4 += getStep(arg0[6].unk4 + 0xC0000000, arg0[8].unk4, 0x199);
+    addTo2(&arg0[9].unk8, 0);
+    addTo2(&arg0[9].unkC, 0);
+    arg0[7].unk8 += getStep(0x15555555, arg0[8].unk8, 0x199);
+    arg0[7].unkC += getStep(0xEEEEEEEF, arg0[8].unkC, 0x199);
+    arg0[9].unk4 += getStep(arg0[6].unk4 + 0xC71C71C8, arg0[10].unk4, 0x199);
+    arg0[9].unk8 += getStep(0xD5555556, arg0[10].unk8, 0x199);
+    arg0[9].unkC += getStep(0xE38E38E, arg0[10].unkC, 0x199);
+    arg0[23].unk4 += 0x1A40000;
+    arg0[24].unk4 += 0x3980000;
+}
 
 void func_80042644(CockpitPart *arg0) {
     arg0[3].unk4 += getStep(0x471C71C7, arg0[4].unk4, 0x666);
@@ -3315,7 +3440,63 @@ void func_80043468(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80043698);
+#define PUSH_X (((Vec3 *) 0x1F800034)->x)
+
+#define PUSH_Y (((Vec3 *) 0x1F800038)->x)
+
+#define PUSH_Z (((Vec3 *) 0x1F80003C)->x)
+
+static __inline__ s32 randomPush(void) {
+    return (nextRandom() >> 0x10) * 0x23 + (s32) 0xFFEE38E4;
+}
+
+static __inline__ s32 randomJolt(void) {
+    return (nextRandom() >> 0x10) * 0xFCD + (s32) 0xF81948B1;
+}
+
+void func_80043698(void) {
+    Obj7F4 *ship = D_8009C064;
+    Vec3 *push = (Vec3 *) 0x1F800034;
+
+    push->x = randomPush();
+    PUSH_Y = randomPush();
+    PUSH_Z = randomPush();
+    ship->accel.x += push->x;
+    ship->accel.y += PUSH_Y;
+    ship->accel.z += PUSH_Z;
+    push->x = -push->x;
+    PUSH_Y = -PUSH_Y;
+    PUSH_Z = -PUSH_Z;
+    if (D_8009C034 != NULL) {
+        D_8009C034->accel.x += push->x;
+        D_8009C034->accel.y += PUSH_Y;
+        D_8009C034->accel.z += PUSH_Z;
+    }
+    {
+        Vec3 *shake = (Vec3 *) 0x1F800028;
+
+        shake->x = randomJolt();
+    };
+    SHAKE_Y = randomJolt();
+    SHAKE_Z = randomJolt();
+    ship->unk104 += SHAKE_X;
+    ship->unk108 += SHAKE_Y;
+    ship->unk10C += SHAKE_Z;
+    ship->unk2A0 -= SHAKE_Z * 8;
+    SHAKE_X = -SHAKE_X * 4;
+    SHAKE_Y = -SHAKE_Y * 4;
+    SHAKE_Z = -SHAKE_Z * 4;
+    ship->unk2F8 += SHAKE_X;
+    ship->unk2FC += SHAKE_Y;
+    ship->unk300 += SHAKE_Z;
+    ship->unk328 += SHAKE_X;
+    ship->unk32C += SHAKE_Y;
+    ship->unk330 += SHAKE_Z;
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        D_8010A100.unk8[1] = 0x1E;
+        D_8010A100.active[1] = 0xA0;
+    }
+}
 
 void func_80043A5C(CockpitPart *arg0) {
     arg0[0].unk4 += 0x6A40000;
@@ -8688,7 +8869,32 @@ void func_8007AAC8(void *arg0) {
     obj->unk48.z = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007ABA4);
+void func_8007ABA4(DebugShip *arg0) {
+    s32 buttons;
+
+    buttons = D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1];
+    if (buttons & 0x8000) {
+        arg0->turn.accel.z += 0xA1D139;
+    } else if (buttons & 0x2000) {
+        arg0->turn.accel.z += 0xFF5E2EC7;
+    } else {
+        arg0->turn.accel.z += 0x205D0;
+    }
+    switch (arg0->state) {
+    case 0:
+        arg0->state = 1;
+        break;
+    case 1:
+        break;
+    case 2:
+        if (--arg0->timer < 0) {
+            TASK(arg0)->update = 0;
+        }
+        break;
+    }
+    updateMotion(&arg0->motion, 0x199);
+    updateSpin(&arg0->turn, 0x199);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8007AF5C);
 
