@@ -730,7 +730,26 @@ u8 func_8008714C(u8 arg0, u8 tone) {
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_800871E8);
+/* where a part of an effect is; it also selects the bank */
+u8 *func_800871E8(u8 bank, u8 group, u8 index) {
+    SoundDriver *driver = &D_80114448;
+    s32 table;
+    u8 *data;
+
+    driver->bank = D_80112288[bank].bank;
+    D_8009C0CC = driver->bank;
+    D_8009C0C8 = (u16 *) ((u8 *) driver->bank + D_8009C0CC->entries[0].unkC);
+    if (D_8009C0CC->unk20 != -1 && driver->unk3 != 0 && D_80112288[bank].unk0 == 1 && group <= D_8009C0C8[0] &&
+        D_8009C0C8[group + 1] != 0xFFFF && index <= D_8009C0C8[D_8009C0C8[group + 1] / 2]) {
+        D_8009C0B4 = (u8 *) driver->bank + D_8009C0CC->unk20;
+        D_8009C0BC = (u8 *) driver->bank + D_8009C0CC->entries[0].unk4;
+        table = D_8009C0C8[group + 1] / 2;
+        data = (u8 *) driver->bank + D_8009C0CC->entries[0].unkC + D_8009C0C8[index + table + 1];
+    } else {
+        data = NULL;
+    }
+    return data;
+}
 
 s16 func_800872E4(u8 bank, u8 group, u8 index) {
     u8 looking = 1;
