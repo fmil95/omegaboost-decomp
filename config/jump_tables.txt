@@ -15,3 +15,4 @@ main 0x8158 0x8170   # func_800759CC
 main 0x6e90 0x6ea8   # func_80071F70
 main 0x38c4 0x38d8   # func_80045ECC
 main 0x4688 0x46ac   # func_80056FCC
+main 0x2680 0x26a4   # func_80030558

@@ -884,7 +884,8 @@ typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
-    /* 0x0C */ u8 padC[0x8];
+    /* 0x0C */ s32 unkC; /* halvings of the time left */
+    /* 0x10 */ Lock *target;
     /* 0x14 */ Trail trail;
     /* 0x28 */ s32 unk28;
     /* 0x2C */ Trail parts[5];
@@ -1783,7 +1784,7 @@ typedef struct {
     /* 0x20 */ ShotGroup *groups[16];
 } ShotGroups;
 
-void func_80038230();
+void func_80038230(void *arg0, Lock *target, s32 arg2);
 
 /* the camera of the scene where the player goes down */
 typedef struct {
@@ -2562,7 +2563,10 @@ typedef struct {
     /* 0x184 */ s32 dodgeYaw;
     /* 0x188 */ s32 unk188;
     /* 0x18C */ s32 cooldown;
-    /* 0x190 */ u8 pad190[0x1C];
+    /* 0x190 */ u8 pad190[0xC];
+    /* 0x19C */ s32 unk19C;
+    /* 0x1A0 */ s32 unk1A0;
+    /* 0x1A4 */ u8 pad1A4[0x8];
     /* 0x1AC */ Lock locks[6];
     /* 0x32C */ u8 node[0x10];
 } Pilot;
@@ -2646,5 +2650,57 @@ typedef struct {
     /* 0x30 */ s32 depth;
 } TurnedScratch;
 void func_8004A26C(TurnedSprite *sprite, Vec3 *pos, u32 angle);
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ u8 shift;
+    /* 0x5 */ u8 pad5[0x3];
+} TrailLook; /* size 0x8 */
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Trail trail;
+    /* 0x38 */ Lock *target;
+    /* 0x3C */ s32 score;
+    /* 0x40 */ s32 launcher;
+    /* 0x44 */ s32 unk44;
+    /* 0x48 */ s32 beatShift;
+    /* 0x4C */ s32 time;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ s32 unk54;
+} LockShot; /* size 0x58 */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x30];
+    /* 0x30 */ Vec3 pos;
+    /* 0x3C */ Vec3 speed;
+} Launcher; /* size 0x48 */
+typedef struct {
+    /* 0x000 */ u8 pad0[0x22C];
+    /* 0x22C */ s32 nextLauncher;
+    /* 0x230 */ u8 pad230[0x2EC];
+    /* 0x51C */ Launcher launchers[4];
+} ShipLaunchers;
+
+s32 func_800613F8(ShotGroups *arg0);
+extern s32 D_800A7EF0;
+typedef struct {
+    /* 0x00 */ u8 pad0[0x30];
+    /* 0x30 */ Vec3 pos;
+    /* 0x3C */ Vec3 speed;
+} Pod; /* size 0x48 */
+typedef struct {
+    /* 0x000 */ u8 pad0[0x4D4];
+    /* 0x4D4 */ Pod main;
+    /* 0x51C */ Pod pods[4];
+} Guns;
+void func_8006105C(LockOn *arg0);
+extern const s32 D_80015524[];
+extern const s32 D_80015530[];
+void func_80061D00(Obj_80062EE4 *obj);
+void func_80042FB0(void);
+void func_800384B8(LockShot *shot);
+extern SVECTOR D_80012640;
+extern SVECTOR D_80012648;
+extern u8 D_80012634[];
+extern const u8 D_80011FE8[];
+void func_80030558(Pilot *obj);
 
 #endif /* MAIN_H */

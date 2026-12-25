@@ -1940,7 +1940,528 @@ void func_800302D4(Controls *arg0) {
     arg0->unk1AC = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80030558);
+#define PAD_NOW (*(PadState *) &D_8010A048)
+
+#define PAD_BUTTONS(pad) ((pad).buttons[0] << 8 | (pad).buttons[1])
+
+static __inline__ void setStick(Pilot *obj, s32 x, s32 y) {
+    obj->stickX = x;
+    obj->stickY = y;
+}
+
+/* takes health from the pilot */
+static __inline__ void takeHealth(Pilot *obj, s32 damage) {
+    if (obj->unk1A0 == 0 && D_800A7EB8.unk2C == 0) {
+        D_800A7EB8.unk4 -= damage;
+        if (D_800A7EB8.unk4 < 0) {
+            D_800A7EB8.unk4 = 0;
+        }
+    }
+}
+
+static __inline__ s32 isLow(s32 most, s32 health) {
+    return health < most / 4;
+}
+
+static __inline__ s32 randomTilt(void) {
+    return (nextRandom() >> 0x10) * 0x653 - 0x329161F;
+}
+
+/* the gun may only shoot when this is not set */
+static __inline__ void setBusy(Obj7F4 *ship, s32 busy) {
+    ship->unk230 = busy;
+    ship->unk220 = 0;
+    ship->unk224 = 0;
+    ship->unk228 = 0;
+}
+
+/* locked on to something else than the last time */
+static __inline__ s32 isNewTarget(GameState *game) {
+    s32 result = 0;
+
+    if (game->unk3C != 0) {
+        result = game->unk38 != game->unk3C;
+    }
+    return result;
+}
+
+static __inline__ s32 canDash(void) {
+    s32 result = 0;
+
+    if (D_800A7EB8.unkC > 0x400) {
+        result = D_800A7EB8.unk24 != 0;
+    }
+    return result;
+}
+
+static __inline__ void linkPilot(Pilot *obj) {
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        D_800A7EF8.unk0 = (s32) obj;
+    }
+}
+
+/* the more damage, the more often it gives off sparks */
+static __inline__ s32 hasSparks(void) {
+    s32 result = 0;
+
+    if (D_800A7EB8.unk4 <= 0x2D0) {
+        if (D_800A7EB8.unk4 > 0x168) {
+            result = isZero((nextRandom() >> 0x10) & 0xF);
+        } else if (((nextRandom() >> 0x10) & 3) == 0) {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+static __inline__ s16 sineOf(u32 index) {
+    return (*(s16 **) 0x1F80039C)[index];
+}
+
+static __inline__ void transformPointX(Vec3 *out, SVECTOR *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stlvnl(out);
+}
+
+/* throws a spark from one point away from another */
+static __inline__ void throwSpark(void *owner, Vec3 *from, Vec3 *center, void *effect) {
+    Vec3 dir;
+
+    dir.x = center->x - from->x;
+    dir.y = center->y - from->y;
+    dir.z = center->z - from->z;
+    func_80050244(owner, from, &dir, effect);
+}
+
+static __inline__ s32 randomSide(void) {
+    return ((nextRandom() >> 0x10) ^ 1) & 1;
+}
+
+static __inline__ void playDashSound(void) {
+    if (D_8009C064->unk7F0 == 0) {
+        playSoundAtB(&D_8009C064->unk34, 1, 0xA);
+    } else {
+        playSoundAtB(&D_8009C064->unk34, 6, 5);
+    }
+}
+
+void func_80030558(Pilot *obj) {
+    obj->force.x = 0;
+    obj->force.y = 0;
+    obj->force.z = 0;
+    obj->steer.x = 0;
+    obj->steer.y = 0;
+    obj->steer.z = 0;
+    if (obj->muted == 0) {
+        DVECTOR *stick = (DVECTOR *) &obj->stickX;
+
+        switch (PAD_NOW.type >> 4) {
+        case 4: {
+            s32 buttons = PAD_BUTTONS(PAD_NOW);
+
+            if (buttons & 0x1000) {
+                if (buttons & 0x8000) {
+                    setStick(obj, -0xB50, -0xB50);
+                } else if (buttons & 0x2000) {
+                    setStick(obj, 0xB50, -0xB50);
+                } else {
+                    setStick(obj, 0, -0x1000);
+                }
+            } else if (buttons & 0x4000) {
+                if (buttons & 0x8000) {
+                    setStick(obj, -0xB50, 0xB50);
+                } else if (buttons & 0x2000) {
+                    setStick(obj, 0xB50, 0xB50);
+                } else {
+                    setStick(obj, 0, 0x1000);
+                }
+            } else if (buttons & 0x8000) {
+                setStick(obj, -0x1000, 0);
+            } else if (buttons & 0x2000) {
+                setStick(obj, 0x1000, 0);
+            } else {
+                obj->stickX = obj->stickY = 0;
+            }
+            break;
+        }
+        case 7: {
+            s32 x = PAD_NOW.x << 5;
+            s32 y = PAD_NOW.y << 5;
+
+            if (x >= -0x400 && x <= 0x400 && y >= -0x400 && y <= 0x400) {
+                *(s32 *) &obj->stickX = 0;
+            } else {
+                stick->vx = x;
+                stick->vy = y;
+            }
+            break;
+        }
+        }
+        if (D_800A7960.unk0 != 0) {
+            stick->vy = -stick->vy;
+        }
+        obj->wasThrust = obj->thrust;
+        if (obj->hurtTime > 0) {
+            obj->thrust = 0;
+        } else if (D_800A7960.unk4 != 0) {
+            obj->thrust = PAD_BUTTONS(PAD_NOW) & D_800A7960.unk14;
+        } else {
+            obj->thrust = (PAD_BUTTONS(PAD_NOW) & D_800A7960.unk14) == 0;
+        }
+        if (obj->thrust != 0 && obj->wasThrust == 0) {
+            obj->boostStarted = 1;
+        } else {
+            obj->boostStarted = 0;
+        }
+        if (obj->thrust == 0 && obj->wasThrust != 0) {
+            obj->dashStarted = 1;
+        } else {
+            obj->dashStarted = 0;
+        }
+        obj->wasLocked = obj->isLocked;
+        obj->isLocked = PAD_BUTTONS(PAD_NOW) & D_800A7960.unk10;
+        if (obj->isLocked != 0 && obj->wasLocked == 0) {
+            obj->lockStarted = 1;
+        } else {
+            obj->lockStarted = 0;
+        }
+        if ((PAD_BUTTONS(PAD_NOW) & D_800A7960.unkC) && !(PAD_BUTTONS(D_8010A120[0]) & D_800A7960.unkC) && obj->boostTime <= 0 && D_8009C064->unk230 == 0 && D_8009C064->unk13C == 0) {
+            func_80032144((Controls *) obj);
+        }
+        if (obj->isLocked != 0) {
+            obj->tapStep = 0;
+            obj->dodgePitch = 0;
+            obj->dodgeYaw = 0;
+        }
+        if (PAD_NOW.type >> 4 == 4) {
+            switch (obj->tapStep) {
+            case 0:
+                if (obj->stickX > 0xCCC) {
+                    obj->tapButton = 0x2000;
+                    obj->tapTime = 0;
+                    obj->tapStep++;
+                } else if (obj->stickX < -0xCCC) {
+                    obj->tapButton = 0x8000;
+                    obj->tapTime = 0;
+                    obj->tapStep++;
+                } else if (obj->stickY > 0xCCC) {
+                    obj->tapButton = 0x4000;
+                    obj->tapTime = 0;
+                    obj->tapStep++;
+                } else if (obj->stickY < -0xCCC) {
+                    obj->tapButton = 0x1000;
+                    obj->tapTime = 0;
+                    obj->tapStep++;
+                }
+                break;
+            case 1:
+                if (++obj->tapTime >= 3) {
+                    obj->tapStep = 0x64;
+                } else if (obj->tapButton == 0x2000) {
+                    if (obj->stickX < 0x800) {
+                        obj->tapTime = 0;
+                        obj->tapStep++;
+                    }
+                } else if (obj->tapButton == 0x8000) {
+                    if (obj->stickX > -0x800) {
+                        obj->tapTime = 0;
+                        obj->tapStep++;
+                    }
+                } else if (obj->tapButton == 0x4000) {
+                    if (obj->stickY < 0x800) {
+                        obj->tapTime = 0;
+                        obj->tapStep++;
+                    }
+                } else if (obj->tapButton == 0x1000) {
+                    if (obj->stickY > -0x800) {
+                        obj->tapTime = 0;
+                        obj->tapStep++;
+                    }
+                }
+                break;
+            case 2:
+                if (++obj->tapTime >= 3) {
+                    obj->tapStep = 0;
+                } else {
+                    s32 dodged = 0;
+
+                    if (obj->tapButton == 0x2000) {
+                        if (obj->stickX > 0xCCC) {
+                            obj->tapStep = 0x65;
+                            obj->dodgeYaw = -9;
+                            dodged = 1;
+                        }
+                    } else if (obj->tapButton == 0x8000) {
+                        if (obj->stickX < -0xCCC) {
+                            obj->tapStep = 0x65;
+                            obj->dodgeYaw = 9;
+                            dodged = 1;
+                        }
+                    } else if (obj->tapButton == 0x4000) {
+                        if (obj->stickY > 0xCCC) {
+                            obj->tapStep = 0x65;
+                            obj->dodgePitch = -9;
+                            dodged = 1;
+                        }
+                    } else if (obj->tapButton == 0x1000) {
+                        if (obj->stickY < -0xCCC) {
+                            obj->tapStep = 0x65;
+                            obj->dodgePitch = 9;
+                            dodged = 1;
+                        }
+                    }
+                    if (dodged) {
+                        playDashSound();
+                    }
+                }
+                break;
+            case 0x64:
+                if (obj->tapButton == 0x2000) {
+                    if (obj->stickX < 0x800) {
+                        obj->tapStep = 0;
+                    }
+                } else if (obj->tapButton == 0x8000) {
+                    if (obj->stickX > -0x800) {
+                        obj->tapStep = 0;
+                    }
+                } else if (obj->tapButton == 0x4000) {
+                    if (obj->stickY < 0x800) {
+                        obj->tapStep = 0;
+                    }
+                } else if (obj->tapButton == 0x1000) {
+                    if (obj->stickY > -0x800) {
+                        obj->tapStep = 0;
+                    }
+                }
+                break;
+            case 0x65:
+                if (obj->dodgeYaw == 0 && obj->dodgePitch == 0) {
+                    obj->tapStep = 0;
+                }
+                break;
+            }
+        } else if (PAD_NOW.type >> 4 == 7) {
+            if ((PAD_BUTTONS(PAD_NOW) & 0x200) && !(PAD_BUTTONS(D_8010A120[0]) & 0x200) && obj->dodgePitch <= 0 && obj->dodgeYaw <= 0) {
+                s32 dodged = 0;
+
+                if (obj->stickX > 0xCCC) {
+                    obj->dodgeYaw = -9;
+                    dodged = 1;
+                } else if (obj->stickX < -0xCCC) {
+                    obj->dodgeYaw = 9;
+                    dodged = 1;
+                } else if (obj->stickY > 0xCCC) {
+                    obj->dodgePitch = -9;
+                    dodged = 1;
+                } else if (obj->stickY < -0xCCC) {
+                    obj->dodgePitch = 9;
+                    dodged = 1;
+                }
+                if (dodged) {
+                    playDashSound();
+                }
+            }
+        }
+        if (obj->dodgeYaw > 0) {
+            obj->dodgeYaw--;
+        } else if (obj->dodgeYaw < 0) {
+            obj->dodgeYaw++;
+        }
+        if (obj->dodgePitch > 0) {
+            obj->dodgePitch--;
+        } else if (obj->dodgePitch < 0) {
+            obj->dodgePitch++;
+        }
+    } else {
+        *(s32 *) &obj->stickX = 0;
+        obj->lockStarted = 0;
+        obj->boostStarted = 0;
+        obj->dashStarted = 0;
+    }
+    if (obj->cooldown > 0) {
+        obj->cooldown--;
+    }
+    switch (obj->mode) {
+    case 0:
+        func_80034344((Controls *) obj);
+        func_80032D50(obj);
+        if (--D_8009C064->unk784 < 0) {
+            obj->mode = 3;
+            obj->muted = 0;
+            setBusy(D_8009C064, 0);
+            D_800A7A10.unk8 = 0;
+        }
+        break;
+    case 1:
+        func_800343A4((Controls *) obj);
+        func_80032D50(obj);
+        if (--D_8009C064->unk784 < 0) {
+            obj->muted = 0;
+            obj->mode = 3;
+            setBusy(D_8009C064, 0);
+        }
+        break;
+    case 2:
+        func_800343E8((Controls *) obj);
+        if (obj->lockStarted != 0) {
+            func_80033C60((Obj7F4 *) obj);
+        }
+        func_800334D8(obj);
+        if (--D_8009C064->unk784 < 0) {
+            obj->muted = 0;
+            obj->mode = 3;
+            setBusy(D_8009C064, 0);
+        }
+        break;
+    case 3:
+        if (obj->glow.unk1 != 0) {
+            s32 damage = obj->glow.unk6;
+
+            if (damage > 0) {
+                takeHealth(obj, damage);
+                if (obj->unk188 == 0 && isLow(D_800A7EB8.unk0, D_800A7EB8.unk4)) {
+                    obj->unk188 = 1;
+                    playSoundB(4, 3);
+                }
+                if (damage < 6) {
+                    func_80043238();
+                } else if (damage < 0x19) {
+                    func_80043468();
+                } else {
+                    func_80043698();
+                }
+                D_8009C034->unk24.x += randomTilt();
+                if (damage >= 0x15 && obj->cooldown <= 0) {
+                    playSoundB(4, 6);
+                    obj->cooldown = 0x1E;
+                }
+                if (obj->unk19C <= 0) {
+                    obj->unk19C = 7;
+                }
+            }
+        }
+        if (D_800A7EB8.unk4 <= 0) {
+            func_80055698((u8 *) D_8009C064 + 0x788);
+            obj->mode = 5;
+            obj->muted = 1;
+            setBusy(D_8009C064, 1);
+            break;
+        }
+        if (obj->lockStarted != 0) {
+            if (isNewTarget(D_8009C030)) {
+                obj->unk154 = 1;
+            } else {
+                obj->unk154 = 0;
+            }
+            func_80033C60((Obj7F4 *) obj);
+        }
+        if (obj->boostTime > 0) {
+            func_80032414(obj);
+        } else if (obj->isLocked != 0) {
+            func_800334D8(obj);
+        } else {
+            if (obj->dodgeYaw > 0) {
+                obj->turning.accel.y += 0x38E38E3;
+            } else if (obj->dodgeYaw < 0) {
+                obj->turning.accel.y -= 0x38E38E3;
+            }
+            if (obj->dodgePitch > 0) {
+                obj->turning.accel.x += 0x38E38E3;
+            } else if (obj->dodgePitch < 0) {
+                obj->turning.accel.x -= 0x38E38E3;
+            }
+            func_80032D50(obj);
+        }
+        linkPilot(obj);
+        if ((PAD_BUTTONS(PAD_NOW) & D_800A7960.unk18) && !(PAD_BUTTONS(D_8010A120[0]) & D_800A7960.unk18)) {
+            if (canDash()) {
+                obj->mode = 4;
+                obj->muted = 1;
+                setBusy(D_8009C064, 1);
+                obj->hurtTime = 0;
+                obj->dodgePitch = 0;
+                obj->dodgeYaw = 0;
+                func_800342FC((Controls *) obj);
+                func_80061850(&((Player *) D_8009C064)->special);
+            }
+        }
+        break;
+    case 4:
+        if (D_8009C064->unk730 == 0) {
+            Vec3 *aim = &obj->aim;
+            s32 roll = obj->aim.z;
+
+            func_80078CBC(aim, &obj->motion.speed);
+            obj->aim.z += 0xFA4FA4F;
+            obj->aim.z += roll;
+            func_80078014(&obj->view, aim);
+        } else {
+            func_800343A4((Controls *) obj);
+            func_80032D50(obj);
+        }
+        func_80061D00(&((Player *) D_8009C064)->special);
+        break;
+    case 5:
+        func_800343A4((Controls *) obj);
+        func_80032D50(obj);
+        func_80055774((s32 *) ((u8 *) D_8009C064 + 0x788));
+        break;
+    case 6:
+        if (obj->lockStarted != 0) {
+            if (isNewTarget(D_8009C030)) {
+                obj->unk154 = 1;
+            } else {
+                obj->unk154 = 0;
+            }
+            func_80033C60((Obj7F4 *) obj);
+        }
+        if (obj->boostTime > 0) {
+            func_80032414(obj);
+        } else if (obj->isLocked != 0) {
+            func_800334D8(obj);
+        } else {
+            if (obj->dodgeYaw > 0) {
+                obj->turning.accel.y += 0x38E38E3;
+            } else if (obj->dodgeYaw < 0) {
+                obj->turning.accel.y -= 0x38E38E3;
+            }
+            if (obj->dodgePitch > 0) {
+                obj->turning.accel.x += 0x3F35BA7;
+            } else if (obj->dodgePitch < 0) {
+                obj->turning.accel.x -= 0x3F35BA7;
+            }
+            func_80032D50(obj);
+        }
+        break;
+    case 7:
+        func_80033EC4((Controls *) obj);
+        break;
+    case 8:
+        break;
+    }
+    if (hasSparks()) {
+        SVECTOR offset;
+        Vec3 nozzles[2];
+        Vec3 center;
+        u32 index = nextRandom() >> 0x13;
+
+        offset.vx = sineOf(index + 0x800) >> 4;
+        offset.vy = 0x140;
+        offset.vz = sineOf(index) >> 4;
+        applyMatrix(&center, &offset, (u8 *) D_8009C064 + 0x6C);
+        transformPointX(&nozzles[0], &D_80012640);
+        transformPointX(&nozzles[1], &D_80012648);
+        throwSpark(D_8009C064, &nozzles[0], &center, D_80012634);
+        throwSpark(D_8009C064, &nozzles[1], &center, D_80012634);
+    }
+    if (D_8009C064->unk13C != 0 && randomSide()) {
+        func_80026EC8(D_8009C064, (Vec3 *) D_80011FE8, (s32) &D_8009C064->unk34);
+    }
+}
+
+RODATA("asm/data", rodata_2EA4);
 
 static __inline__ void turnMatrix(Matrix *m, Vec3 *angle) {
     func_80078014(WORK_ROTATION, angle);
@@ -2224,15 +2745,6 @@ void func_80032144(Controls *arg0) {
     D_8009C064->unk220 = 0;
     D_8009C064->unk224 = 0;
     D_8009C064->unk228 = 0;
-}
-
-/* the sound of a dodge or a sudden burst, which is another one in the last stage */
-static __inline__ void playDashSound(void) {
-    if (D_8009C064->unk7F0 == 0) {
-        playSoundAtB(&D_8009C064->unk34, 1, 0xA);
-    } else {
-        playSoundAtB(&D_8009C064->unk34, 6, 5);
-    }
 }
 
 static __inline__ void addForce(Pilot *obj, Vec3 *force) {
@@ -3256,9 +3768,246 @@ void func_800381D8(void *arg0, s32 arg1) {
 void func_80038228(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80038230);
+static __inline__ void copyVec(Vec3 *dst, Vec3 *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800384B8);
+#define SHIP ((ShipLaunchers *) D_8009C064)
+
+static __inline__ void initMotion(Motion *motion, Launcher *launcher) {
+    motion->accel.x = 0;
+    motion->accel.y = 0;
+    motion->accel.z = 0;
+    motion->speed.x = 0;
+    motion->speed.y = 0;
+    motion->speed.z = 0;
+    motion->pos.x = launcher->pos.x;
+    motion->pos.y = launcher->pos.y;
+    motion->pos.z = launcher->pos.z;
+}
+
+static __inline__ void setSpeed(Motion *motion, Launcher *launcher) {
+    motion->speed.x = launcher->speed.x;
+    motion->speed.y = launcher->speed.y;
+    motion->speed.z = launcher->speed.z;
+}
+
+void func_80038230(void *arg0, Lock *target, s32 arg2) {
+    LockShot *shot = func_8007A198(arg0, sizeof(LockShot), func_800384B8, func_80038BAC, func_80038BD8);
+    Trail *trail;
+    Vec3 *at;
+    s32 i;
+    s32 power;
+    TrailLook *look;
+
+    SHIP->nextLauncher++;
+    SHIP->nextLauncher %= 4;
+    shot->launcher = SHIP->nextLauncher;
+    initMotion(&shot->motion, &SHIP->launchers[shot->launcher]);
+    look = (TrailLook *) D_80012F44 + D_800A7EE0.index;
+    shot->trail.style = (s32 *) look;
+    shot->trail.count = 0x10;
+    shot->trail.index = 0;
+    shot->trail.shift = look->shift;
+    shot->trail.age = 0;
+    trail = &shot->trail;
+    at = &shot->motion.pos;
+    shot->trail.points = func_8007A53C((0x10 << shot->trail.shift) * sizeof(Vec3));
+    i = 0;
+    if (i < shot->trail.count << shot->trail.shift) {
+        do {
+            copyVec(&trail->points[i], at);
+            i++;
+        } while (i < trail->count << trail->shift);
+    }
+    shot->target = target;
+    shot->score = 0;
+    setSpeed(&shot->motion, &SHIP->launchers[shot->launcher]);
+    shot->motion.speed.x <<= 12;
+    shot->motion.speed.y <<= 12;
+    shot->motion.speed.z <<= 12;
+    shot->motion.speed.x += (arg2 >> 2) << 19;
+    shot->unk44 = (1 << D_800A7EB8.unk10) + D_800A7EB8.unk14 + arg2;
+    shot->beatShift = D_800A7EB8.unk10;
+    shot->time = shot->unk44;
+    shot->unk50 = 4;
+    shot->unk54 = 0;
+    target->unk30++;
+    ((LockOn *) D_800A7EF8.unk4)->unk18++;
+}
+
+static __inline__ Vec3 *getTrailPoint(Trail *trail, s32 i) {
+    return (Vec3 *) (i * sizeof(Vec3) + (s32) trail->points);
+}
+
+static __inline__ s32 isLockValid(Lock *lock) {
+    if ((u32) lock->owner < 0x80120000) {
+        return 0;
+    }
+    if ((u32) lock->owner >= 0x801F7F00) {
+        return 0;
+    }
+    if ((u32) lock->pos < 0x80120000) {
+        return 0;
+    }
+    return (u32) lock->pos < 0x801F7F00;
+}
+
+static __inline__ void hitLock(Lock *lock, s32 damage) {
+    lock->unk2C = 1;
+    lock->damage = damage;
+    lock->unk24--;
+    lock->unk30--;
+    lock->unk1 |= 7;
+}
+
+static __inline__ void countShot(LockOn *lock) {
+    lock->unk14--;
+    lock->unk18--;
+}
+
+static __inline__ s16 playSoundC(s32 arg1, s32 arg2) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->banks[0], arg1, arg2);
+}
+
+static __inline__ void addEnergy(s32 amount) {
+    s32 last = D_800A7EB8.unkC;
+
+    D_800A7EB8.unkC = last + amount;
+    if (last < 0x400 && D_800A7EB8.unk24 != 0 && D_800A7EB8.unkC >= 0x400) {
+        playSoundC(4, 0xA);
+    }
+}
+
+static __inline__ void limitEnergy(void) {
+    if (D_800A7EB8.unkC > D_800A7EB8.unk8) {
+        D_800A7EB8.unkC = D_800A7EB8.unk8;
+        D_8009C048.unk0 = D_8009C048.unk0;
+    }
+}
+
+static __inline__ void addScore(s32 score) {
+    D_8009C048.unk0 += score;
+}
+
+/* a homing shot: leaves the launcher, then curves to its target */
+void func_800384B8(LockShot *shot) {
+    s32 i;
+    Vec3 *p;
+    Trail *trail;
+
+    if (shot->unk50 > 0) {
+        Vec3 step;
+        Vec3 *head;
+        Vec3 *tail;
+        Vec3 *points;
+
+        step.x = shot->motion.speed.x >> 12;
+        step.y = shot->motion.speed.y >> 12;
+        step.z = shot->motion.speed.z >> 12;
+        shot->motion.pos.x += step.x;
+        shot->motion.pos.y += step.y;
+        shot->motion.pos.z += step.z;
+        head = getTrailPoint(&shot->trail, 0);
+        head[0].x += step.x;
+        head[0].y += step.y;
+        head[0].z += step.z;
+        tail = getTrailPoint(&shot->trail, 0);
+        tail[15].x -= step.x;
+        tail[15].y -= step.y;
+        tail[15].z -= step.z;
+        points = shot->trail.points;
+        step.x = points[15].x - points[0].x;
+        step.y = points[15].y - points[0].y;
+        step.z = points[15].z - points[0].z;
+        step.x /= 15;
+        step.y /= 15;
+        step.z /= 15;
+        for (i = 1; i < 15; i++) {
+            s32 prev = i - 1;
+            Vec3 *from = &shot->trail.points[prev];
+            Vec3 *to = getTrailPoint(&shot->trail, i);
+
+            to->x = from->x + step.x;
+            to->y = from->y + step.y;
+            to->z = from->z + step.z;
+        }
+        shot->unk50--;
+        return;
+    }
+    if (shot->time > 0) {
+        if (shot->unk54 == 0) {
+            if (!isLockValid(shot->target) || TASK(shot->target->owner)->update == 0 || (shot->target->unk2 & 2)) {
+                countShot((LockOn *) D_800A7EF8.unk4);
+                shot->time = -1;
+            } else {
+                if (shot->time <= 0x20 && shot->time == (1 << shot->beatShift)) {
+                    Vec3 *target = shot->target->pos;
+                    s32 beat = shot->beatShift;
+                    s32 half = beat * 2 - 1;
+
+                    beat--;
+
+                    shot->motion.accel.x = (((target->x - shot->motion.pos.x) << 12) >> half) - (shot->motion.speed.x >> beat);
+                    shot->motion.accel.y = (((target->y - shot->motion.pos.y) << 12) >> half) - (shot->motion.speed.y >> beat);
+                    shot->motion.accel.z = (((target->z - shot->motion.pos.z) << 12) >> half) - (shot->motion.speed.z >> beat);
+                    shot->beatShift--;
+                }
+                shot->motion.speed.x += shot->motion.accel.x;
+                shot->motion.speed.y += shot->motion.accel.y;
+                shot->motion.speed.z += shot->motion.accel.z;
+                shot->motion.pos.x += shot->motion.speed.x >> 12;
+                shot->motion.pos.y += shot->motion.speed.y >> 12;
+                shot->motion.pos.z += shot->motion.speed.z >> 12;
+                if (--shot->time == 0) {
+                    if (!(shot->target->unk2 & 1)) {
+                        addEnergy(4);
+                        limitEnergy();
+                        hitLock(shot->target, D_800A7EB8.unk1C);
+                        countShot((LockOn *) D_800A7EF8.unk4);
+                        addScore(shot->score);
+                    } else {
+                        shot->unk54 = 1;
+                        shot->time = 0xF;
+                        hitLock(shot->target, D_800A7EB8.unk1C);
+                        countShot((LockOn *) D_800A7EF8.unk4);
+                        shot->motion.speed.y = -shot->motion.speed.y;
+                        shot->motion.speed.z = -shot->motion.speed.z;
+                    }
+                }
+            }
+        } else {
+            shot->time--;
+            shot->motion.speed.x += shot->motion.accel.x;
+            shot->motion.speed.y += shot->motion.accel.y;
+            shot->motion.speed.z += shot->motion.accel.z;
+            shot->motion.pos.x += shot->motion.speed.x >> 12;
+            shot->motion.pos.y += shot->motion.speed.y >> 12;
+            shot->motion.pos.z += shot->motion.speed.z >> 12;
+            shot->motion.accel.x = 0;
+            shot->motion.accel.y = 0;
+            shot->motion.accel.z = 0;
+        }
+    } else if (fadeTrail(&shot->trail)) {
+        TASK(shot)->update = 0;
+        return;
+    }
+    trail = &shot->trail;
+    if (--shot->trail.index < 0) {
+        shot->trail.index = (shot->trail.count << shot->trail.shift) - 1;
+    }
+    p = (Vec3 *) (trail->index * sizeof(Vec3) + (s32) trail->points);
+    p->x = shot->motion.pos.x;
+    p->y = shot->motion.pos.y;
+    p->z = shot->motion.pos.z;
+}
 
 void func_80038BAC(Obj_80038BAC *arg0) {
     func_8004B9D8(&arg0->unk24, 0x10, *arg0->unk24);
@@ -4454,12 +5203,6 @@ void func_80040F0C(CockpitPart *arg0) {
     popMatrix();
 }
 
-static __inline__ void copyVec(Vec3 *dst, Vec3 *src) {
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void func_800410C8(CockpitPart *arg0, Vec3 *angle) {
     copyVec((Vec3 *) 0x1F800028, angle);
     ((Vec3 *) 0x1F800028)->x = arg0->unkC;
@@ -4846,7 +5589,30 @@ void func_80042DB0(CockpitPart *arg0) {
     arg0[39].unkC += getStep(0x60000000, arg0[40].unkC, 0x199);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80042FB0);
+static __inline__ s32 randomSpread(void) {
+    return (nextRandom() >> 0x10) * 0xFCD - 0x7E6B74F;
+}
+
+static __inline__ void startMotor(s32 i, s32 time, s32 strength) {
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+        D_8010A100.unk8[i] = time;
+        D_8010A100.active[i] = strength;
+    }
+}
+
+static __inline__ void shakeShip(Obj7F4 *ship) {
+    ship->unk2C8 += randomSpread() / 2;
+    ship->unk2CC += randomSpread() / 2;
+    ship->unk2D0 += randomSpread() / 2;
+    ship->unk298 += randomSpread();
+    ship->unk29C += randomSpread();
+    ship->unk2A0 += randomSpread();
+}
+
+void func_80042FB0(void) {
+    shakeShip(D_8009C064);
+    startMotor(1, 3, 0xFF);
+}
 
 static __inline__ s32 randomShake(void) {
     return (nextRandom() >> 0x10) * 0x7E7 + (s32) 0xFC0CA459;
@@ -8756,7 +9522,101 @@ void func_80060FBC(LockOn *arg0) {
     D_8009C088 = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8006105C);
+#define GUNS ((Guns *) D_8009C064)
+
+static __inline__ void pushLock(LockOn *lock, s32 aiming) {
+    s32 i;
+
+    if (!(lock->unk2 & 2)) {
+        D_800A7EF8.unk4 = (s32) lock;
+        for (i = 15; i >= 0; i--) {
+            lock->targets[i] = 0;
+        }
+        lock->unk60 = 0;
+        lock->unk64 = aiming;
+        if (lock->unk1C > 0) {
+            lock->unk1C--;
+        }
+    }
+}
+
+static __inline__ void fireBoth(Pod *pod, Vec3 *pos) {
+    Vec3 speed;
+
+    speed.x = pod->speed.x;
+    speed.y = pod->speed.y;
+    speed.z = pod->speed.z;
+    speed.x *= 2;
+    speed.y *= 2;
+    speed.z *= 2;
+    func_80064934(pos, &speed);
+}
+
+/* the lock-on: what is held, what is shot */
+void func_8006105C(LockOn *arg0) {
+    s32 i;
+
+    if (arg0->unk84 != 0) {
+        arg0->unk84 = 0;
+    }
+    if (arg0->unk80 == 0) {
+        if (arg0->unk74 < 15) {
+            if (++arg0->unk74 == 15) {
+                arg0->unk70 = 1;
+            }
+        }
+        if (PAD_BUTTONS(*(PadState *) &D_8010A048) & D_800A7960.unk8 && !(PAD_BUTTONS(D_8010A120[0]) & D_800A7960.unk8)) {
+            s32 fired = 0;
+
+            if (arg0->unk70 != 0) {
+                if (D_800A7EF0 == 0) {
+                    fired = func_800613F8(arg0);
+                }
+                arg0->unk70 = 0;
+                arg0->unk74 = 0;
+            }
+            if (fired == 0) {
+                arg0->unk78 = 6;
+                arg0->unk74 = 0;
+            }
+        }
+    }
+    if (arg0->unk78 > 0) {
+        if (!(arg0->unk78 & 1)) {
+            if (D_8009C064->unk7F0 == 0) {
+                playSoundAtB(&D_8009C064->unk34, 1, 1);
+            } else {
+                playSoundAtB(&D_8009C064->unk34, 6, 1);
+            }
+            func_800647E4(&GUNS->main.pos, &GUNS->main.speed);
+            if (D_800A7EF0 != 0) {
+                for (i = 0; i < 4; i++) {
+                    fireBoth(&GUNS->pods[i], &GUNS->pods[i].pos);
+                }
+            }
+            arg0->unk84 = 1;
+        }
+        arg0->unk78--;
+    }
+    func_8007897C((Vec3 *) &arg0->unk88, 0x4000, D_8009C064->unk8C, D_8009C064->unk90);
+    arg0->unk88 += D_8009C064->unk34;
+    arg0->unk8C += D_8009C064->unk38;
+    arg0->unk90 += D_8009C064->unk3C;
+    if (arg0->unk98 <= 0) {
+        if (arg0->unk70 != 0) {
+            if (arg0->unk94 > 0) {
+                arg0->unk94--;
+                arg0->unk98 = 1;
+            }
+        } else if (arg0->unk94 < 3) {
+            arg0->unk94++;
+            arg0->unk98 = 1;
+        }
+    } else {
+        arg0->unk98--;
+    }
+    pushLock(arg0, arg0->unk70 != 0 && D_800A7EF0 == 0);
+}
 
 s32 func_800613F8(ShotGroups *arg0) {
     s32 total = 0;
@@ -8861,13 +9721,6 @@ static __inline__ void dropTargets(LockOn *lock) {
     lock->unk64 = 0;
 }
 
-static __inline__ void startMotor(s32 i, s32 time, s32 strength) {
-    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
-        D_8010A100.unk8[i] = time;
-        D_8010A100.active[i] = strength;
-    }
-}
-
 static __inline__ s32 isOpaque(RenderState *state) {
     return ((u32) state->triColor >> 25 & 1) == 0;
 }
@@ -8926,7 +9779,183 @@ void func_80061850(Obj_80062EE4 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80061D00);
+static __inline__ void getStepX(Vec3 *step, s32 length, Vec3 *angle) {
+    func_8007897C(step, length, angle->x, angle->y);
+}
+
+static __inline__ void shootTrail(Trail *trail, Obj7F4 *ship, Vec3 *step) {
+    s32 i;
+    Vec3 *first = trail->points;
+
+    first->x = ship->unk34;
+    first->y = ship->unk38;
+    first->z = ship->unk3C;
+    for (i = 1; i < (trail->count << trail->shift); i++) {
+        Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
+
+        p->x = p[-1].x + step->x;
+        p->y = p[-1].y + step->y;
+        p->z = p[-1].z + step->z;
+    }
+}
+
+static __inline__ s32 randomBend(void) {
+    return (s32) (nextRandom() >> 0x10) * 0x16C + 0x16C16C1;
+}
+
+static __inline__ void addSpeed(Obj7F4 *ship) {
+    ship->unk34 += ship->speed.x >> 12;
+    ship->unk38 += ship->speed.y >> 12;
+    ship->unk3C += ship->speed.z >> 12;
+}
+
+static __inline__ s32 getPull(s32 target, s32 pos, s32 speed, s32 shift) {
+    s32 way = target - pos;
+
+    return ((way << 12) >> (shift * 2 - 1)) - (speed >> (shift - 1));
+}
+
+static __inline__ void aimDash(Obj7F4 *ship, Vec3 *target, s32 shift) {
+    ship->accel.x = getPull(target->x, ship->unk34, ship->speed.x, shift);
+    ship->accel.y = getPull(target->y, ship->unk38, ship->speed.y, shift);
+    ship->accel.z = getPull(target->z, ship->unk3C, ship->speed.z, shift);
+}
+
+static __inline__ void setShipSpeed(Obj7F4 *ship, Vec3 *speed) {
+    ship->speed.x = speed->x;
+    ship->speed.y = speed->y;
+    ship->speed.z = speed->z;
+}
+
+static __inline__ void moveShip(Obj7F4 *ship) {
+    ship->speed.x += ship->accel.x;
+    ship->speed.y += ship->accel.y;
+    ship->speed.z += ship->accel.z;
+    ship->unk34 += ship->speed.x >> 12;
+    ship->unk38 += ship->speed.y >> 12;
+    ship->unk3C += ship->speed.z >> 12;
+}
+
+/* bounces off the ground */
+static __inline__ void bounce(Obj7F4 *ship) {
+    if (ship->speed.y < 0) {
+        ship->unk38 -= ship->speed.y >> 12;
+        ship->speed.y = -ship->speed.y;
+    }
+}
+
+static __inline__ void followShip(Obj_80062EE4 *obj, Obj7F4 *ship) {
+    Trail *trail = &obj->trail;
+    Vec3 *point;
+
+    if (--obj->trail.index < 0) {
+        obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
+    }
+    point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
+    point->x = ship->unk34;
+    point->y = ship->unk38;
+    point->z = ship->unk3C;
+}
+
+static __inline__ void hitTarget(Lock *target, s32 damage) {
+    target->unk1 |= 8;
+    target->damage = damage;
+}
+
+/* the lightning dash: from one target to the next */
+void func_80061D00(Obj_80062EE4 *obj) {
+    Vec3 step;
+    Vec3 dir;
+    Vec3 angle;
+    s32 i;
+
+    if (D_800A7EB8.unk30 == 0) {
+        D_800A7EB8.unkC -= 0xC;
+        if (D_800A7EB8.unkC < 0) {
+            D_800A7EB8.unkC = 0;
+        }
+    }
+    if (D_800A7EB8.unkC <= 0) {
+        obj->unk0 = 100;
+    }
+    if (D_8009C064->unk730 == 0 && (PAD_BUTTONS(*(PadState *) &D_8010A048) & D_800A7960.unk14) && !(PAD_BUTTONS(D_8010A120[0]) & D_800A7960.unk14)) {
+        func_80062598(obj);
+        return;
+    }
+    switch (obj->unk0) {
+    case 0:
+        for (i = 0; i < 5; i++) {
+            getStepX(&step, 0x200, &obj->angles[i]);
+            shootTrail(&obj->parts[i], D_8009C064, &step);
+            obj->angles[i].x += randomBend();
+            obj->angles[i].y += randomBend();
+        }
+        obj->unk28 += 0x22;
+        if (obj->unk4 >= 0x10) {
+            func_80026EC8(D_8009C064, (Vec3 *) D_80015524, (s32) &D_8009C064->unk34);
+        }
+        if (--obj->unk4 < 0) {
+            D_800A7EF8.unk24 = 1;
+            if (D_8009C030->unk48 == 0 && D_8009C030->unk50 == 0) {
+                D_8009C064->speed.y += 0x10AAAAA;
+            }
+            obj->unkD0 = 0;
+            obj->unk28 = 0x30;
+            obj->unk0++;
+            func_80062F9C((Obj_80062F9C *) &obj->unkD4);
+        }
+        break;
+    case 1:
+        obj->target = (Lock *) D_800A7EF8.unk28;
+        if (obj->target == NULL) {
+            obj->unk0 = 100;
+            break;
+        }
+        obj->unk4 = 0x10;
+        obj->unkC = 4;
+        obj->unk0++;
+        addSpeed(D_8009C064);
+        break;
+    case 2:
+        if (obj->unk4 == 1 << obj->unkC) {
+            aimDash(D_8009C064, obj->target->pos, obj->unkC);
+            obj->unkC--;
+        }
+        if (--obj->unk4 == 0) {
+            func_80078CBC(&angle, &D_8009C064->speed);
+            func_8007897C(&dir, 0x6AAAAA, angle.x, angle.y);
+            setShipSpeed(D_8009C064, &dir);
+            hitTarget(obj->target, 500);
+            playSoundAtB(&D_8009C064->unk34, 1, 8);
+            startMotor(1, 6, 0xFF);
+            D_800A7EF8.unk24 = 1;
+            obj->unk0 = 1;
+            if (--obj->unk8 <= 0) {
+                obj->unk0 = 100;
+            }
+        }
+        if (TASK(obj->target->owner)->update == 0) {
+            D_800A7EF8.unk24 = 1;
+            obj->unk0 = 1;
+        }
+        moveShip(D_8009C064);
+        if (D_8009C030->unk40 != 0 && D_8009C064->unk38 < 0x400) {
+            bounce(D_8009C064);
+            obj->unkC++;
+            obj->unk4 = 1 << obj->unkC;
+            aimDash(D_8009C064, obj->target->pos, obj->unkC);
+        }
+        func_80073CB0(D_8009C064, (Vec3 *) &D_8009C064->unk34, D_80015530);
+        break;
+    case 100:
+        func_80062598(obj);
+        return;
+    }
+    followShip(obj, D_8009C064);
+    if (D_800A7E90.unk4 == 0) {
+        func_80062874(&obj->unkD4);
+    }
+}
 
 static __inline__ void stopMotor(s32 i) {
     if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
@@ -9418,31 +10447,6 @@ void func_80064934(Vec3 *pos, Vec3 *speed) {
     obj->time = 0x18;
     obj->unk54 = 0;
     obj->unk58 = 1;
-}
-
-static __inline__ s16 playSoundC(s32 arg1, s32 arg2) {
-    SoundState *snd = &D_800A7C20;
-
-    if (snd->disabled != 0) {
-        return -1;
-    }
-    return func_8008B910(snd->banks[0], arg1, arg2);
-}
-
-static __inline__ void addEnergy(s32 amount) {
-    s32 last = D_800A7EB8.unkC;
-
-    D_800A7EB8.unkC = last + amount;
-    if (last < 0x400 && D_800A7EB8.unk24 != 0 && D_800A7EB8.unkC >= 0x400) {
-        playSoundC(4, 0xA);
-    }
-}
-
-static __inline__ void limitEnergy(void) {
-    if (D_800A7EB8.unkC > D_800A7EB8.unk8) {
-        D_800A7EB8.unkC = D_800A7EB8.unk8;
-        D_8009C048.unk0 = D_8009C048.unk0;
-    }
 }
 
 static __inline__ s32 getScroll(void) {

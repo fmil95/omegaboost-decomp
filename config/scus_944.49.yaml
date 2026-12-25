@@ -60,6 +60,8 @@ segments:
       - [0x2BE0, .rodata, main]
       - [0x2C88, .rodata, main]
       - { start: 0x2CC4, type: rodata, name: rodata_2CC4, linker_entry: False }
+      - [0x2E80, .rodata, main]
+      - { start: 0x2EA4, type: rodata, name: rodata_2EA4, linker_entry: False }
       - [0x2EA8, .rodata, main]
       - { start: 0x2EBC, type: rodata, name: rodata_2EBC, linker_entry: False }
       - [0x3BFC, .rodata, main]
