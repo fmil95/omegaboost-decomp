@@ -699,7 +699,8 @@ typedef struct {
 } Obj_800A79A8;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x14];
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ s32 cursor;
     /* 0x14 */ u32 angle;
     /* 0x18 */ s32 light;
 } Obj_80057418;
@@ -1540,7 +1541,7 @@ void func_800286EC(Obj_800A79A8 *arg0);
 void func_80029D98(Obj_800A79A8 *arg0);
 void func_8002A388(void);
 void func_80056340();
-void func_80056A30();
+void func_80056A30(Obj_80057418 *arg0);
 void func_80057418(Obj_80057418 *arg0);
 void func_80048A94(void *arg0);
 void func_80055324(Obj_800553BC *arg0);
@@ -2361,10 +2362,16 @@ typedef struct AimNode {
 } AimNode;
 void func_80040A90(Obj_80040A90 *arg0, s32 arg1, s32 pull, s32 friction);
 typedef struct {
-    /* 0x00 */ u8 pad0[0x24];
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ s32 x;
+    /* 0x0C */ u8 padC[0x8];
+    /* 0x14 */ s32 y;
+    /* 0x18 */ u8 pad18[0x8];
+    /* 0x20 */ s32 rank;
     /* 0x24 */ s32 state;
     /* 0x28 */ s32 timer;
-    /* 0x2C */ u8 pad2C[0x8];
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ u32 angle;
 } ScoreLine; /* size 0x34 */
 /* the screen with the best scores */
 typedef struct {
@@ -2374,6 +2381,7 @@ typedef struct {
     /* 0x210 */ s32 state;
     /* 0x214 */ s32 timer;
     /* 0x218 */ s32 unk218;
+    /* 0x21C */ u32 angle;
 } ScoreScreen;
 void func_80036724(ScoreScreen *arg0);
 typedef struct {
@@ -2435,5 +2443,19 @@ void func_800785F0(Vec3 *result, Vec3 *in, Vec3 *angle);
 extern s32 D_8009C050;
 extern StageSelection D_8009C7D0;
 void func_8002EFA0(void);
+extern char *D_80097098[];
+extern char *D_80097290[];
+extern char *D_8009715C[];
+extern char *D_800970B4[];
+void func_80029904(Obj_800A79A8 *arg0);
+extern char *D_80096FD4[];
+extern char *D_8009746C[];
+extern char *D_80096C1C[];
+extern char *D_80097488[];
+extern char *D_80097974[];
+extern char D_8009BB94[];
+extern char D_8009BB98[];
+extern char D_8009BB9C[];
+void func_800369FC(ScoreScreen *arg0);
 
 #endif /* MAIN_H */

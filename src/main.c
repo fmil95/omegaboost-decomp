@@ -722,7 +722,49 @@ INCLUDE_ASM("asm/nonmatchings/main", func_800286EC);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002938C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80029904);
+void func_80029904(Obj_800A79A8 *arg0) {
+    if (isPadPressed(0x1000) && arg0->leaving == 0) {
+        if (arg0->unk4 > 0) {
+            playSoundB(8, 0);
+            arg0->unk4--;
+        }
+    }
+    if (isPadPressed(0x4000) && arg0->leaving == 0) {
+        if (arg0->unk4 <= 0) {
+            playSoundB(8, 0);
+            arg0->unk4++;
+        }
+    }
+    if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x60) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x60) && !((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 2) && arg0->leaving == 0) {
+        playSoundB(8, 1);
+        if (arg0->unk4 == 0) {
+            func_80056184();
+            D_8009C048.unk0 = 0;
+            D_800A7940.unk6 = 1;
+        } else {
+            func_80057378(5);
+            arg0->leaving = 1;
+        }
+    }
+    func_8003D3B8();
+    func_8003D22C(1, 0);
+    func_8003D194(0xA0 - (u32) strlen(D_80097098[D_800A7D90.stage]) * 9 / 2, 0x80);
+    if (arg0->unk4 == 0) {
+        func_8003D2EC(func_80079AF4(0x808080, 0xC0FFFF, arg0->light));
+    } else {
+        func_8003D2EC(0x404040);
+    }
+    func_8003CAE0(D_80097098[D_800A7D90.stage]);
+    if (arg0->unk4 == 1) {
+        func_8003D2EC(func_80079AF4(0x808080, 0xC0FFFF, arg0->light));
+    } else {
+        func_8003D2EC(0x404040);
+    }
+    func_8003D194(0xA0 - (u32) strlen(D_80097290[D_800A7D90.stage]) * 9 / 2, 0x90);
+    func_8003CAE0(D_80097290[D_800A7D90.stage]);
+    func_8003D410();
+    func_80037178(2, 0x90, 0xA0, 1);
+}
 
 void func_80029D98(Obj_800A79A8 *arg0) {
     char text[0x20];
@@ -2427,7 +2469,86 @@ void func_80036724(ScoreScreen *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800369FC);
+static __inline__ void drawScoreLine(ScoreLine *line) {
+    s32 last = D_8010A058.last;
+    HighScore *entry = &D_8010A058.entries[line->rank];
+    s32 color;
+    s32 light;
+
+    if (line->x >> 12 > 0x140) {
+        return;
+    }
+    if (line->x >> 12 < -0x140) {
+        return;
+    }
+    if (line->y >> 12 > 0xE0) {
+        return;
+    }
+    if (line->y >> 12 < -0x10) {
+        return;
+    }
+    func_8003D3B8();
+    light = (getSine(line->angle) + 0x1000) / 2;
+    if (last != line->rank) {
+        color = func_80079AF4(0x806060, 0x608060, light);
+    } else {
+        color = func_80079AF4(0x80FFFF, 0xFF80FF, light);
+    }
+    func_8003D2EC(0x808080);
+    func_8003D2EC(color);
+    func_8003D22C(1, 0);
+    if (line->rank != 9) {
+        func_8003D194((line->x >> 12) + 0x30, line->y >> 12);
+    } else {
+        func_8003D194((line->x >> 12) + 0x28, line->y >> 12);
+    }
+    func_8003CAE0(D_8009BB94, line->rank + 1);
+    if (entry->result.unk0 == 9) {
+        func_8003D194((line->x >> 12) + 0x4C, line->y >> 12);
+        func_8003CAE0(D_80097974[D_800A7D90.stage]);
+    } else {
+        func_8003D194((line->x >> 12) + 0x5C, line->y >> 12);
+        func_8003CAE0(D_8009BB94, entry->result.unk0 + 1);
+    }
+    func_8003D194((line->x >> 12) + 0x78, line->y >> 12);
+    func_8003CAE0(D_8009BB98, entry->result.unk4 * 100 / 4096);
+    func_8003D22C(1, 0);
+    func_8003D194((line->x >> 12) + 0xA0, line->y >> 12);
+    func_8003CAE0(D_8009BB9C, entry->result.score);
+    func_8003D22C(1, 0);
+    func_8003D194((line->x >> 12) + 0x100, line->y >> 12);
+    func_8003CAE0(entry->name);
+    func_8003D410();
+}
+
+void func_800369FC(ScoreScreen *arg0) {
+    s32 color;
+    s32 i;
+
+    func_8003D3B8();
+    color = func_80079AF4(0xC0C080, 0x80C0C0, (getSine(arg0->angle) + 0x1000) / 2);
+    func_8003D2EC(0x808080);
+    func_8003D194(0x73, arg0->x);
+    func_8003D2EC(color);
+    func_8003D22C(2, 0);
+    func_8003CAE0(D_80096FD4[D_800A7D90.stage]);
+    func_8003D22C(0, 0);
+    func_8003D194(0x22, arg0->x + 0x1C);
+    func_8003CAE0(D_800971B0[D_800A7D90.stage]);
+    func_8003D194(0x50, arg0->x + 0x1C);
+    func_8003CAE0(D_80096C8C[D_800A7D90.stage]);
+    func_8003D194(0x80, arg0->x + 0x1C);
+    func_8003CAE0(D_8009746C[D_800A7D90.stage]);
+    func_8003D194(0xE6 - strlen(D_80096C1C[D_800A7D90.stage]) * 8, arg0->x + 0x1C);
+    func_8003CAE0(D_80096C1C[D_800A7D90.stage]);
+    func_8003D194(0x120 - strlen(D_80097488[D_800A7D90.stage]) * 8, arg0->x + 0x1C);
+    func_8003CAE0(D_80097488[D_800A7D90.stage]);
+    func_8003D410();
+    for (i = 0; i < 10; i++) {
+        drawScoreLine(&arg0->lines[i]);
+    }
+    func_80074B90(0x60000000);
+}
 
 s32 func_80036ED0(void) {
     s32 i;
@@ -5672,7 +5793,66 @@ void func_800562F4(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80056340);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80056A30);
+void func_80056A30(Obj_80057418 *arg0) {
+    if (isPadPressed(0x1000)) {
+        if (arg0->cursor > 0) {
+            playSoundB(8, 0);
+            arg0->cursor--;
+        }
+    }
+    if (isPadPressed(0x4000)) {
+        if (arg0->cursor < 2) {
+            playSoundB(8, 0);
+            arg0->cursor++;
+        }
+    }
+    if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x60) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x60) && !((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 2)) {
+        switch (arg0->cursor) {
+        case 0:
+            func_80056184();
+            D_8009C048.unk0 = 0;
+            D_800A7940.unk6 = 1;
+            break;
+        case 1:
+            func_80057378(4);
+            playSoundB(8, 1);
+            D_800A7940.unk8 = 0;
+            TASK(arg0)->update = 0;
+            return;
+        case 2:
+            func_80057378(5);
+            playSoundB(8, 1);
+            D_800A7940.unk8 = 0;
+            TASK(arg0)->update = 0;
+            return;
+        }
+    }
+    func_8003D3B8();
+    func_8003D22C(1, 0);
+    if (arg0->cursor == 0) {
+        func_8003D2EC(func_80079AF4(0xC0C0C0, 0xC0FFFF, arg0->light));
+    } else {
+        func_8003D2EC(0x808080);
+    }
+    func_8003D194(0x6A, 0x80);
+    func_8003CAE0(D_8009715C[D_800A7D90.stage]);
+    if (arg0->cursor == 1) {
+        func_8003D2EC(func_80079AF4(0xC0C0C0, 0xC0FFFF, arg0->light));
+    } else {
+        func_8003D2EC(0x808080);
+    }
+    func_8003D194(0x6A, 0x90);
+    func_8003CAE0(D_800970B4[D_800A7D90.stage]);
+    if (arg0->cursor == 2) {
+        func_8003D2EC(func_80079AF4(0xC0C0C0, 0xC0FFFF, arg0->light));
+    } else {
+        func_8003D2EC(0x808080);
+    }
+    func_8003D194(0x8E, 0xA0);
+    func_8003CAE0(D_80097290[D_800A7D90.stage]);
+    func_8003D410();
+    func_80037178(2, 0x90, 0xB0, 1);
+}
 
 static __inline__ void showText(char *font, s32 x, s32 y, char *text) {
     func_800477AC(func_8007A2A4(), font, (y << 16) | (x & 0xFFFF), text);
