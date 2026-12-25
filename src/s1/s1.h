@@ -579,9 +579,7 @@ typedef struct {
     /* 0x118 */ s32 unk118;
     /* 0x11C */ s32 model;
     /* 0x120 */ s32 unk120;
-    /* 0x124 */ s32 unk124;
-    /* 0x128 */ s32 unk128;
-    /* 0x12C */ s32 unk12C;
+    /* 0x124 */ Vec3 recoil; /* a spring */
     /* 0x130 */ Vec3 armPoints[2][16];
     /* 0x2B0 */ Motion armSpins[2];
     /* 0x2F8 */ Matrix armMatrices[2];

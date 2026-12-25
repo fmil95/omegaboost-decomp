@@ -2187,9 +2187,9 @@ void func_801297A0(void *arg0) {
     obj->unk118 = 0;
     obj->model = D_8012D20C[obj->frame] + (s32) D_8009C03C;
     obj->unk120 = 0;
-    obj->unk124 = 0;
-    obj->unk128 = 0;
-    obj->unk12C = 0;
+    obj->recoil.x = 0;
+    obj->recoil.y = 0;
+    obj->recoil.z = 0;
     for (i = 0; i < 2; i++) {
         resetSpin(&obj->armSpins[i]);
         obj->armSpins[i].pos.x = 0xC0000000;
@@ -2271,7 +2271,7 @@ void func_80129C68(S1Mothership *obj) {
         }
         break;
     case 2:
-        obj->unk124 += 0xE38E;
+        obj->recoil.x += 0xE38E;
         if (--obj->unk34C < 0) {
             obj->unk350 = 0;
             obj->unk348++;
@@ -2279,7 +2279,7 @@ void func_80129C68(S1Mothership *obj) {
         }
         break;
     case 3:
-        obj->unk124 += 0x38E38;
+        obj->recoil.x += 0x38E38;
         if (--obj->unk350 < 0) {
             if (D_800A7C34 != 0 && isInSight(obj, &probe)) {
                 func_80078A9C(&angle, &obj->points[2], &D_8009C064->unk34);
