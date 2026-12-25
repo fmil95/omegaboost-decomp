@@ -1019,6 +1019,16 @@ typedef struct {
     /* 0x1C */ s32 depth;
 } ScreenFade;
 
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ Vec3 unkC;
+    /* 0x18 */ Vec3 unk18;
+    /* 0x24 */ Vec3 unk24;
+    /* 0x30 */ s32 rx;
+    /* 0x34 */ s32 ry;
+    /* 0x38 */ s32 rz;
+} Obj_80055AD8; /* size 0x3C */
+
 /* globals */
 
 extern Obj_800A7BF0 D_800A7BF0;
@@ -1340,5 +1350,14 @@ void func_8002D1E8(void);
 void func_8002FD8C(void);
 void func_80057D64(ScreenFade *arg0);
 void func_80057E38(ScreenFade *arg0);
+void func_80040D44();
+void func_80040F0C();
+void func_800412B8();
+void func_800410C8();
+void func_80045078(CockpitPart *arg0);
+void func_80055BBC();
+void func_80055D74();
+void func_8004D4C8();
+void func_8004E270();
 
 #endif /* MAIN_H */

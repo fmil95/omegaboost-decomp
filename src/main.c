@@ -1157,7 +1157,28 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80043CA4);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80043DA8);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80045078);
+void func_80045078(CockpitPart *arg0) {
+    func_80040D44(&arg0[5], 0);
+    func_80040F0C(&arg0[7]);
+    func_80040F0C(&arg0[9]);
+    func_80040D44(&arg0[3], 7);
+    func_800412B8(&arg0[0]);
+    func_80040F0C(&arg0[11]);
+    func_80040F0C(&arg0[15]);
+    func_80040F0C(&arg0[19]);
+    func_80040F0C(&arg0[13]);
+    func_80040F0C(&arg0[17]);
+    func_80040F0C(&arg0[21]);
+    func_800410C8(&arg0[23], &arg0[8].unk4);
+    func_800410C8(&arg0[25], &arg0[8].unk4);
+    func_800410C8(&arg0[24], &arg0[10].unk4);
+    func_800410C8(&arg0[26], &arg0[10].unk4);
+    func_800412B8(&arg0[27]);
+    func_800412B8(&arg0[30]);
+    func_800412B8(&arg0[33]);
+    func_800412B8(&arg0[36]);
+    func_800412B8(&arg0[39]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80045160);
 
@@ -1300,7 +1321,17 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8004B9D8);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8004CBAC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004CD58);
+void func_8004CD58(Obj_8004CE7C *arg0, Obj_8004CE7C_2 *model, s32 arg2) {
+    s32 i;
+
+    arg0->parts = func_8007A53C(model->partCount * sizeof(Obj_8004D030));
+    arg0->model = model;
+    arg0->unk4 = model->unk4;
+    for (i = 0; i < arg0->model->partCount; i++) {
+        func_8004D030(&arg0->parts[i], &arg0->model->parts[i], arg2);
+    }
+    arg0->vectors = func_8007A53C(model->vectorCount * sizeof(Vec3));
+}
 
 void func_8004CE44(void *arg0) {
     Obj_8004CE44 *obj = arg0;
@@ -1320,7 +1351,21 @@ void func_8004CE7C(Obj_8004CE7C *arg0, void *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004CF44);
+static __inline__ void updateHit(Obj_8004D030 *part) {
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && part->unkA0 > 0) {
+        func_80065B0C(part->unk8C, &part->unkB0);
+    }
+}
+
+void func_8004CF44(Obj_8004CE7C *arg0, s32 arg1) {
+    s32 i;
+
+    for (i = 0; i < arg0->model->partCount; i++) {
+        func_8004D4C8(&arg0->parts[i], arg0->model->unkC, arg0->model->unk10, arg0->vectors);
+        updateHit(&arg0->parts[i]);
+    }
+    func_8004E270(arg0->model, arg0->vectors, arg1);
+}
 
 void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2) {
     arg0->unk48 = arg1->unk24;
@@ -1604,7 +1649,30 @@ void func_80055698(s32 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80055774);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80055AD8);
+void *func_80055AD8(void *arg0) {
+    Obj_80055AD8 *obj = func_8007A198(arg0, 0x3C, func_80055BBC, func_80055D74, func_80055F68);
+
+    obj->unk18.x = 0;
+    obj->unk18.y = 0;
+    obj->unk18.z = 0;
+    obj->unk24.x = 0;
+    obj->unk24.y = 0;
+    obj->unk24.z = 0;
+    obj->rx = 0;
+    obj->ry = 0;
+    obj->rz = 0;
+    func_8007897C(obj, -0x1000, obj->rx, obj->ry);
+    obj->pos.x += D_8009C064->unk34;
+    obj->pos.y += D_8009C064->unk38;
+    obj->pos.z += D_8009C064->unk3C;
+    obj->unkC.x = 0;
+    obj->unkC.y = 0;
+    obj->unkC.z = -0x1000;
+    if (D_8009C034 != NULL) {
+        D_8009C034->unk68 = 1;
+    }
+    return obj;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80055BBC);
 
@@ -2618,7 +2686,24 @@ void func_800723CC(Vec3 *pos, Vec3 *angle) {
     D_800A7D18.unk64 = pos->z;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80072438);
+static __inline__ void moveDamped(Vec3 *p, s32 rate) {
+    s32 speed = p->y + p->x;
+
+    speed -= (speed >> 12) * rate;
+    p->x = 0;
+    p->z += speed;
+    p->y = speed;
+}
+
+void func_80072438(Vec3 *arg0) {
+    if (((nextRandom() >> 16) & 0xF) == 0) {
+        s32 kick = (nextRandom() >> 16) * 0x329 + 0xFE6B74F1;
+
+        arg0->x += kick;
+    }
+    moveDamped(arg0, 0x28);
+    D_8009C090 = arg0->z;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80072520);
 
@@ -3284,7 +3369,39 @@ s32 func_8007A320(void) {
     return count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007A360);
+void func_8007A360(Task **link) {
+    Task *task = *link;
+    Task *child;
+    Task **children;
+
+    do {
+        void *data = task + 1;
+
+        if (task->update != NULL) {
+            task->update(data);
+            link = &task->next;
+        } else {
+            task->dying ^= 1;
+            if (task->dying) {
+                link = &task->next;
+                if (task->onDestroy != NULL) {
+                    task->onDestroy(data);
+                }
+                for (child = task->children; child != NULL; child = child->next) {
+                    child->update = NULL;
+                }
+            } else {
+                *link = task->next;
+                func_8007A6BC(task);
+            }
+        }
+        children = &task->children;
+        if (*children != NULL) {
+            func_8007A360(children);
+        }
+        task = *link;
+    } while (task != NULL);
+}
 
 void func_8007A440(Task **list) {
     Task *task = *list;
