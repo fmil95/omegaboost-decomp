@@ -1929,7 +1929,32 @@ s16 func_8008A778(s16 voices) {
     return voices;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_8008A81C);
+void func_8008A81C(s16 type) {
+    SpuRegs *spu = (SpuRegs *) 0x1F801C00;
+    u16 i;
+    u16 control;
+
+    D_80114448.reverbType = type;
+    if (type != 0) {
+        spu->reverbOnHigh = 0;
+        spu->reverbOnLow = 0;
+        spu->reverbStart = D_80099AA4[(s16) (type - 1) * 33];
+        for (i = 0; i < 0x20; i++) {
+            u16 *reg = &spu->reverb[i];
+            s32 next = i + 1;
+
+            *reg = D_80099AA4[(s16) (type - 1) * 33 + next];
+        }
+        spu->control |= 0x80;
+    } else {
+        control = spu->control;
+        spu->keyOnHigh = 0;
+        spu->keyOnLow = 0;
+        spu->reverbRight = 0;
+        spu->reverbLeft = 0;
+        spu->control = control & ~0x80;
+    }
+}
 
 void func_8008A8E0(s32 left, s32 right) {
     SoundDriver *driver = &D_80114448;
