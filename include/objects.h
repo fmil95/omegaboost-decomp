@@ -796,7 +796,9 @@ typedef struct {
     /* 0x328 */ s32 unk328;
     /* 0x32C */ s32 unk32C;
     /* 0x330 */ s32 unk330;
-    /* 0x334 */ u8 pad334[0x3F8];
+    /* 0x334 */ u8 pad334[0x320];
+    /* 0x654 */ Vec3 unk654;
+    /* 0x660 */ u8 pad660[0xCC];
     /* 0x72C */ s32 unk72C;
     /* 0x730 */ s32 unk730;
     /* 0x734 */ u8 pad734[0x50];

@@ -1620,7 +1620,7 @@ void func_80062780(DashCamera *arg0);
 void func_800630B4(ShipCamera *camera);
 void func_80079C58(Vec3 *out, Vec3 *in, Vec3 *angle);
 void func_80062FA8(void *arg0);
-void func_8003D53C();
+void func_8003D53C(void *arg0);
 void func_80040474(void *arg0);
 void func_8003D42C(void *arg0);
 void func_800748B8(void);
@@ -4240,5 +4240,21 @@ typedef struct {
     /* 0xCC */ PieceCorner corners[4];
     /* 0x10C */ PieceMiddles middles[3];
 } SplitScratch;
+/* the camera of the replays: changes from one mode to another */
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion turn;
+    /* 0x48 */ Vec3 zoom; /* a spring: z is the zoom */
+    /* 0x54 */ s32 zoomTarget;
+    /* 0x58 */ s32 distance;
+    /* 0x5C */ s32 orbit;
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ s32 isManual; /* the mode is changed with a button */
+    /* 0x68 */ s32 timer;
+    /* 0x6C */ s32 mode;
+    /* 0x70 */ s32 step;
+    /* 0x74 */ s32 delay;
+    /* 0x78 */ CameraCue *cue;
+} ReplayCamera; /* size 0x7C */
 
 #endif /* MAIN_H */
