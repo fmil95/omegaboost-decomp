@@ -2052,7 +2052,249 @@ void func_8012B6B4(S3Body_8012B6B4 *arg0) {
 
 
 
-INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012B9D0);
+static __inline__ void turnMatrix(void *m, Vec3 *angle) {
+    func_80078014(m, angle);
+}
+
+static __inline__ void placeArm(S3Arm *arm, s32 x, s32 y, s32 z) {
+    arm->matrix.t[0] = x;
+    arm->matrix.t[1] = y;
+    arm->matrix.t[2] = z;
+}
+
+static __inline__ void placeCarrier(S3Carrier *obj, s32 x, s32 y, s32 z) {
+    obj->matrix[5] = x;
+    obj->matrix[6] = y;
+    obj->matrix[7] = z;
+}
+
+static __inline__ void placeHull(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+static __inline__ void showGlow(Glow *glow, s32 on) {
+    glow->unk18 = on;
+}
+
+#define resetMatrix(matrix) \
+    { \
+        *(s32 *) &(matrix) = 0x1000; \
+        (matrix).m[1] = 0; \
+        (matrix).m[2] = 0x1000; \
+        (matrix).m[3] = 0; \
+        (matrix).m[4] = 0x1000; \
+        (matrix).t[0] = 0; \
+        (matrix).t[1] = 0; \
+        (matrix).t[2] = 0; \
+    }
+
+#define initEngine(obj, n, animation, modelOffset) \
+    { \
+        S3Engine *engine = &obj->engines[n]; \
+        Vec3 *mount = &obj->mounts[n]; \
+        Vec3 *angle = &obj->spin.pos; \
+        s32 i; \
+    \
+        func_8006730C(engine->anim, D_8009C03C + animation); \
+        obj->engines[n].model = (s32) D_8009C03C + modelOffset; \
+        obj->engines[n].motion.accel.x = 0; \
+        obj->engines[n].motion.accel.y = 0; \
+        obj->engines[n].motion.accel.z = 0; \
+        obj->engines[n].motion.speed.x = 0; \
+        obj->engines[n].motion.speed.y = 0; \
+        obj->engines[n].motion.speed.z = 0; \
+        obj->engines[n].motion.pos.x = obj->mounts[n].x; \
+        obj->engines[n].motion.pos.y = obj->mounts[n].y; \
+        obj->engines[n].motion.pos.z = obj->mounts[n].z; \
+        obj->engines[n].spin.accel.x = 0; \
+        obj->engines[n].spin.accel.y = 0; \
+        obj->engines[n].spin.accel.z = 0; \
+        obj->engines[n].spin.speed.x = 0; \
+        obj->engines[n].spin.speed.y = 0; \
+        obj->engines[n].spin.speed.z = 0; \
+        obj->engines[n].spin.pos.x = obj->spin.pos.x; \
+        obj->engines[n].spin.pos.y = obj->spin.pos.y; \
+        obj->engines[n].spin.pos.z = obj->spin.pos.z; \
+        resetMatrix(obj->engines[n].matrix); \
+        for (i = 0; i < 2; i++) { \
+            setupGlow(&engine->glows[i], &engine->points[i], D_80121C38[i], 0); \
+        } \
+        for (i = 0; i < 2; i++) { \
+            setupLock(&engine->locks[i], &engine->points[i + 2], 0xB400, 1, obj); \
+        } \
+        engine->mount = mount; \
+        engine->angle = angle; \
+        engine->owner = obj; \
+        engine->damage = 0; \
+        engine->damageTimer = 0; \
+        engine->unk178 = 0; \
+        engine->state = 1; \
+        engine->unk180 = 0; \
+        engine->health = 0xC8; \
+        engine->broken = 0; \
+    }
+
+#define initArm(obj, n, modelOffset, right) \
+    { \
+        S3Arm *arm = &obj->arms[n]; \
+        Vec3 *mount = &obj->mounts[n + 2]; \
+        Vec3 *angle = &obj->spin.pos; \
+        s32 i; \
+    \
+        obj->arms[n].model = (s32) D_8009C03C + modelOffset; \
+        obj->arms[n].motion.accel.x = 0; \
+        obj->arms[n].motion.accel.y = 0; \
+        obj->arms[n].motion.accel.z = 0; \
+        obj->arms[n].motion.speed.x = 0; \
+        obj->arms[n].motion.speed.y = 0; \
+        obj->arms[n].motion.speed.z = 0; \
+        obj->arms[n].motion.pos.x = obj->mounts[n + 2].x; \
+        obj->arms[n].motion.pos.y = obj->mounts[n + 2].y; \
+        obj->arms[n].motion.pos.z = obj->mounts[n + 2].z; \
+        obj->arms[n].spin.accel.x = 0; \
+        obj->arms[n].spin.accel.y = 0; \
+        obj->arms[n].spin.accel.z = 0; \
+        obj->arms[n].spin.speed.x = 0; \
+        obj->arms[n].spin.speed.y = 0; \
+        obj->arms[n].spin.speed.z = 0; \
+        obj->arms[n].spin.pos.x = obj->spin.pos.x; \
+        obj->arms[n].spin.pos.y = obj->spin.pos.y; \
+        obj->arms[n].spin.pos.z = obj->spin.pos.z; \
+        for (i = 0; i < 8; i++) { \
+            setupGlow(&arm->glows[i], &arm->points[i], D_80121C90[i], 0); \
+            showGlow(&arm->glows[i], 0); \
+        } \
+        arm->glows[0].unk18 = 1; \
+        for (i = 0; i < 6; i++) { \
+            setupLock(&arm->locks[i], &arm->points[i + 8], 0xB400, 1, obj); \
+        } \
+        arm->mount = mount; \
+        arm->angle = angle; \
+        arm->owner = obj; \
+        arm->isRight = right; \
+        arm->state = 0; \
+        arm->timer = 0; \
+        arm->unk38C = 0; \
+        arm->health = 0xC8; \
+        arm->broken = 0; \
+        arm->unk398 = 0; \
+        arm->unk39C = 0; \
+        arm->unk3A0 = 0; \
+        turnMatrix(&arm->matrix, &arm->spin.pos); \
+        placeArm(arm, arm->motion.pos.x, arm->motion.pos.y, arm->motion.pos.z); \
+        placeHull(arm->points, arm->locks, arm->isRight ? D_80121D20 : D_80121CB0, D_80121D90, 14, 6, &arm->matrix); \
+    }
+
+static __inline__ void initBeam(S3BeamGun *beam, S3Carrier *owner, s32 index, s32 health) {
+    beam->owner = owner;
+    beam->index = index;
+    beam->model = D_801377C8[index][0] + (s32) D_8009C03C;
+    beam->recoil = 0;
+    beam->recoilSpeed = 0;
+    beam->width = 0;
+    beam->health = health;
+    beam->broken = 0;
+    beam->state = 0;
+    beam->timer = 0;
+    beam->unk28 = 0;
+    beam->step = 0;
+}
+
+static __inline__ void initCore(S3Core *core, S3Carrier *owner, s32 index, s32 health) {
+    core->owner = owner;
+    core->index = index;
+    core->model = D_80137868[index][0] + (s32) D_8009C03C;
+    core->health = health;
+    core->broken = 0;
+    core->state = 0;
+    core->timer = 0;
+    core->unk1C = 0;
+    core->unk20 = 0;
+    core->unk24 = 0;
+    core->glow = 0;
+}
+
+void func_8012B9D0(void *arg0) {
+    S3Carrier *obj = func_8007A198(arg0, sizeof(S3Carrier), func_8012DCEC, func_80133F1C, func_80134564);
+    s32 i;
+
+    for (i = 0; i < 30; i++) {
+        setupGlow(&obj->glows[i], &obj->hull[i], D_80121720[i], 0);
+        showGlow(&obj->glows[i], 0);
+    }
+    obj->glows[0].unk18 = 1;
+    obj->glows[1].unk18 = 1;
+    obj->glows[2].unk18 = 1;
+    for (i = 0; i < 39; i++) {
+        setupLock(&obj->locks[i], &obj->points[i], 0xB400, 1, obj);
+    }
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = D_8009C064->unk34;
+    obj->motion.pos.y = D_8009C064->unk38;
+    obj->motion.pos.z = D_8009C064->unk3C + 0x10000;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = 0;
+    obj->spin.pos.y = 0;
+    obj->spin.pos.z = 0;
+    obj->spin.pos.y = 0x80000000;
+    turnMatrix(obj->matrix, &obj->spin.pos);
+    placeCarrier(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    placeHull(obj->hull, obj->locks, D_80121834, D_80121AD4, 0x54, 39, (Matrix *) obj->matrix);
+    func_8003B7A8(&obj->marks[0], &obj->mounts[4], 0x4C65);
+    func_8003B7A8(&obj->marks[1], &obj->mounts[5], 0x3E56);
+    obj->marks[1].unk8 = 0;
+    func_8003B7A8(&obj->marks[2], &obj->mounts[6], 0x3E56);
+    obj->marks[2].unk8 = 0;
+    obj->health = 0x2710;
+    obj->mode = 0;
+    obj->step = 0;
+    obj->timer = 0;
+    obj->elapsed = 0;
+    obj->nearTime = 0;
+    obj->startHealth = 0;
+    obj->unk1194 = 0;
+    obj->visible = 1;
+    initEngine(obj, 0, 0xA5D8, 0x16FB8);
+    initEngine(obj, 1, 0xBB78, 0x173E4);
+    initArm(obj, 0, 0x18C30, 0);
+    initArm(obj, 1, 0x191FC, 1);
+    for (i = 0; i < 4; i++) {
+        if (D_800A7C30.unk4 != 0) {
+            initBeam(&obj->beams[i], obj, i, 0x46);
+        } else {
+            initBeam(&obj->beams[i], obj, i, 0x23);
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        if (D_800A7C30.unk4 != 0) {
+            initCore(&obj->cores[i], obj, i, 0x190);
+        } else {
+            initCore(&obj->cores[i], obj, i, 0xC8);
+        }
+    }
+    func_80025BC8(obj, &obj->motion.pos, &obj->spin.pos, D_80121DF0);
+    obj->voice = playSound(2, 0xA);
+    obj->voiceTime = 0xB4;
+    setFlag1();
+    func_80049080(obj, obj->health, 0);
+    D_80137880 = obj;
+    countSpawn();
+}
 
 INCLUDE_ASM("asm/s3/nonmatchings/s3", func_8012C73C);
 

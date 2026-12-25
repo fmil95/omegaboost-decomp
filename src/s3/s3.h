@@ -430,7 +430,6 @@ void func_8012912C(void *arg0, Vec3 *arg1);
 void func_8012AF38(void *arg0);
 void func_8012B2C0(S3Body_8012B2C0 *arg0);
 void func_8012B6B4(S3Body_8012B6B4 *arg0);
-s32 func_8012B9D0();
 void func_801344F4(s32 arg0);
 void func_80134564(void *arg0);
 void func_801345DC(void *arg0);
@@ -780,5 +779,21 @@ void func_80125C88(S3Flyer *obj);
 typedef struct {
     s16 *sine;
 } S3SineTable;
+void func_8012B9D0(void *arg0);
+void func_8012DCEC();
+extern s32 D_80121720[];
+extern u8 D_80121834[];
+extern u8 D_80121AD4[];
+extern s32 D_80121C38[];
+extern s32 D_80121C90[];
+extern u8 D_80121CB0[];
+extern u8 D_80121D20[];
+extern u8 D_80121D90[];
+extern s32 D_801377C8[][10];
+extern s32 D_80137868[][2];
+extern u8 D_80121DF0[];
+void func_8006730C();
+void func_80065954();
+void func_80079BD0();
 
 #endif /* S3_H */

@@ -613,6 +613,5 @@ void func_801249D4(void *arg0);
 void func_80123898(S2Drone *obj);
 void func_8012E118(S2WormBody *obj, Vec3 *pos, Vec3 *angle);
 extern u8 D_80122EAC[];
-void func_8012E118(S2WormBody *obj, Vec3 *pos, Vec3 *angle);
 
 #endif /* S2_H */

@@ -680,6 +680,5 @@ extern u8 D_80121308[];
 void func_801242FC(S1Wing *obj);
 void func_8012AB28(S1Mothership *obj);
 extern u8 D_80121C28[];
-void func_8012AB28(S1Mothership *obj);
 
 #endif /* S1_H */
