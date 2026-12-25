@@ -13,7 +13,7 @@
 #include "inlines.h"
 
 extern const u8 D_80012F44[];
-extern const u8 D_80012FB4[];
+extern const s32 D_80012FB4[];
 extern const u8 D_80014DF4[];
 extern const u8 D_8001567C[];
 extern const u8 D_80015A24[];

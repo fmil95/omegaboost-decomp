@@ -1639,7 +1639,6 @@ void func_800743D0();
 void func_80073DEC(Burst *burst);
 void func_80076F88(void);
 void func_80064A84(FlyingTarget *arg0);
-void func_80064EBC();
 void func_800647E4(Vec3 *pos, Vec3 *speed);
 void func_80064934(Vec3 *pos, Vec3 *speed);
 void func_800766A8(void);
@@ -2307,7 +2306,7 @@ s16 func_8008A360();
 s32 func_800280B4(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 func_80028180(s16 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800562F4(void);
-extern s32 D_8009BD40[];
+extern s32 D_8009BD40[2];
 void func_80056138(s32 arg0);
 void func_80056088(void);
 s32 func_80025900(void);
@@ -2915,5 +2914,12 @@ void func_8003C0E4(u8 c);
 extern const char D_8001D338[];
 extern const char D_8001D344[];
 void func_8007A7D8(void);
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ Vec3 unk18;
+    /* 0x24 */ Vec3 unk24;
+} Obj_80064EBC;
+void func_80064EBC(Obj_80064EBC *arg0);
+void func_8005627C(void);
 
 #endif /* MAIN_H */

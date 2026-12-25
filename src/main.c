@@ -9728,7 +9728,8 @@ void func_80056088(void) {
 void func_80056138(s32 arg0) {
     Obj_800A7EB8 *now = &D_800A7EB8;
     Obj_800A7EB8 *music = now;
-    s32 value = D_8009BD40[arg0];
+    s32 *table = D_8009BD40;
+    s32 value = table[arg0];
 
     now->unk0 = value;
     now->unk4 = value;
@@ -9768,7 +9769,28 @@ void func_80056250(s32 arg0) {
     func_80055F98(&D_800A7EB8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005627C);
+static __inline__ void setMusic(s32 arg0) {
+    Obj_800A7EB8 *now = &D_800A7EB8;
+    Obj_800A7EB8 *music = now;
+    s32 value = D_8009BD40[arg0];
+
+    now->unk0 = value;
+    now->unk4 = value;
+    now->unk8 = 0x1000;
+    if (now->unk30 != 0) {
+        now->unkC = 0x1000;
+    } else {
+        music->unkC = 0;
+    }
+}
+
+void func_8005627C(void) {
+    Obj_800A7EB8 *music = &D_800A7EB8;
+
+    music->unk28 = 0;
+    func_80055F98(music);
+    setMusic(D_800A7D90.unk4[2]);
+}
 
 void func_800562F4(void) {
     Obj_800A7EB8 *now = &D_800A7EB8;
@@ -13159,7 +13181,9 @@ void func_80064A84(FlyingTarget *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80064EBC);
+void func_80064EBC(Obj_80064EBC *arg0) {
+    func_800493BC(&arg0->unk18, &arg0->unk24, 0x180, D_80012FB4[D_800A7EE0.index]);
+}
 
 void func_80064F04(void *arg0, Vec3 *pos, s32 arg2, s32 arg3) {
     Obj_80065094 *obj = func_8007A104(arg0, 0x1C, func_8006514C, func_80065240, 0);
