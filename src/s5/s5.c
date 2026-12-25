@@ -3439,7 +3439,7 @@ static __inline__ void clearPair(s32 *a, s32 *b) {
 }
 
 static __inline__ void initPod(S5Pod *obj) {
-    clearPair((s32 *) &obj->gun.pos.x, (s32 *) &obj->gun.pos.z);
+    clearPair(&obj->gun.pos.xy, (s32 *) &obj->gun.pos.z);
     obj->motion.accel.x = 0;
     obj->motion.accel.y = 0;
     obj->motion.accel.z = 0;
@@ -3449,20 +3449,20 @@ static __inline__ void initPod(S5Pod *obj) {
     obj->motion.pos.x = 0;
     obj->motion.pos.y = 0;
     obj->motion.pos.z = 0;
-    obj->gun.spinAccel.x = 0;
-    obj->gun.spinAccel.y = 0;
-    obj->gun.spinAccel.z = 0;
-    obj->gun.spinSpeed.x = 0;
-    obj->gun.spinSpeed.y = 0;
-    obj->gun.spinSpeed.z = 0;
-    obj->gun.unk24 = 0;
-    obj->gun.unk28 = 0;
-    obj->gun.unk2C = 0;
+    obj->gun.recoil.x = 0;
+    obj->gun.recoil.y = 0;
+    obj->gun.recoil.z = 0;
+    obj->gun.angle.x = 0;
+    obj->gun.angle.y = 0;
+    obj->gun.angle.z = 0;
+    obj->gun.muzzle.x = 0;
+    obj->gun.muzzle.y = 0;
+    obj->gun.muzzle.z = 0;
     initPodGlow(obj, &obj->gun.center, 0x600, 0xA);
     initPodLock(obj, &obj->gun.center, 0xA000, 1, D_80132984);
-    obj->gun.unk94 = 0;
-    obj->gun.unk98 = 0;
-    obj->gun.flare = 0;
+    obj->gun.flare.x = 0;
+    obj->gun.flare.y = 0;
+    obj->gun.flare.z = 0;
     obj->gun.health = 0x2710;
     obj->gun.unkA4 = 0;
     obj->gun.unkA8 = 0;
@@ -3519,14 +3519,14 @@ void func_8012C088(void *arg0) {
     obj->spin.pos.x = 0;
     obj->spin.pos.y = 0;
     obj->spin.pos.z = 0;
-    obj->scaleX = 0x1000;
-    obj->unk4C = 0;
-    obj->scaleY = 0x1000;
-    obj->unk54 = 0;
-    obj->scaleZ = 0x1000;
-    obj->unk5C = 0;
-    obj->unk60 = 0;
-    obj->unk64 = 0;
+    obj->matrix.m[0] = 0x1000;
+    obj->matrix.m[1] = 0;
+    obj->matrix.m[2] = 0x1000;
+    obj->matrix.m[3] = 0;
+    obj->matrix.m[4] = 0x1000;
+    obj->matrix.t[0] = 0;
+    obj->matrix.t[1] = 0;
+    obj->matrix.t[2] = 0;
     initHiveGlow(obj, &obj->motion.pos, 0xC00, 0);
     for (i = 0; i < 4; i++) {
         initHiveLock(&obj->locks[i], &obj->points[i], 0xA000, 4, obj);
@@ -3558,7 +3558,7 @@ void func_8012C088(void *arg0) {
 /* folds a pod out */
 static __inline__ void openPod(S5Pod *pod) {
     pod->motion.accel.x += 0x329161;
-    pod->gun.spinAccel.x += 0xCA4587;
+    pod->gun.recoil.x += 0xCA4587;
     pod->gun.unkA8 = 1;
 }
 
@@ -3604,7 +3604,418 @@ static __inline__ void swingPods(S5Hive *obj) {
     }
 }
 
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_8012C3E4);
+#define WORK_VECTOR ((Vec3 *) 0x1F800360)
+
+/* stores the last transformed point as a short vector */
+#define gte_stsvmac(r0) \
+    __asm__ volatile( \
+        "mfc2 $12, $25;mfc2 $13, $26;mfc2 $14, $27;sh $12, 0(%0);sh $13, 2(%0);sh $14, 4(%0)" \
+        : : "r"(r0) : "$12", "$13", "$14", "memory")
+
+/* turns the hive a bit when a shot hits it */
+static __inline__ void shakeHive(S5Hive *obj) {
+    Vec3 jolt;
+
+    jolt.x = (nextRandom() >> 0x10) * 0xA1 + 0xFFAF1764;
+    jolt.y = (nextRandom() >> 0x10) * 0xA1 + 0xFFAF1764;
+    jolt.z = (nextRandom() >> 0x10) * 0xA1 + 0xFFAF1764;
+    obj->spin.accel.x += jolt.x;
+    obj->spin.accel.y += jolt.y;
+    obj->spin.accel.z += jolt.z;
+}
+
+/* turns the hive more when a missile hits it */
+static __inline__ void kickHive(S5Hive *obj) {
+    Vec3 jolt;
+
+    jolt.x = (nextRandom() >> 0x10) * 0xCA5;
+    jolt.x += 0xF9ADD3C1;
+    jolt.y = (nextRandom() >> 0x10) * 0xCA5;
+    jolt.y += 0xF9ADD3C1;
+    jolt.z = (nextRandom() >> 0x10) * 0xCA5;
+    jolt.z += 0xF9ADD3C1;
+    obj->spin.accel.x += jolt.x;
+    obj->spin.accel.y += jolt.y;
+    obj->spin.accel.z += jolt.z;
+}
+
+static __inline__ void placeHive(S5Hive *obj, s32 x, s32 y, s32 z) {
+    obj->matrix.t[0] = x;
+    obj->matrix.t[1] = y;
+    obj->matrix.t[2] = z;
+}
+
+static __inline__ void turnPod(S5Pod *pod, Vec3 *angle, s32 factor) {
+    Vec3 turn;
+
+    turn.x = angle->x - pod->motion.pos.x;
+    turn.y = angle->y - pod->motion.pos.y;
+    turn.z = angle->z - pod->motion.pos.z;
+    turn.x = scaleFixed(turn.x, factor);
+    turn.y = scaleFixed(turn.y, factor);
+    turn.z = scaleFixed(turn.z, factor);
+    pod->motion.accel.x += turn.x;
+    pod->motion.accel.y += turn.y;
+    pod->motion.accel.z += turn.z;
+}
+
+static __inline__ void dampPod(S5Pod *pod, s32 factor) {
+    updateSpin(&pod->motion, factor);
+}
+
+static __inline__ void unlockGun(S5PodGun *gun) {
+    Obj20 *list = &D_800A7EF8;
+    s32 left = gun->lock.unk24 - gun->lock.unk30;
+
+    gun->lock.unk1 = 0;
+    ((Obj18 *) list->unk4)->unk14 -= left;
+    gun->lock.unk28 = 0;
+    gun->lock.unk24 = 0;
+    gun->lock.unk2C = 0;
+    gun->lock.unk30 = 0;
+    gun->lock.unk2 |= 2;
+}
+
+/* the muzzle of a gun that touches the wall is pushed back, with sparks */
+static __inline__ void touchWall(S5PodGun *gun) {
+    if (!isHit(D_8009C030, &gun->muzzle)) {
+        gun->recoil.x += 0xCA4587;
+        if (((nextRandom() >> 0x10) & 3) == 0) {
+            func_80073B30(D_80132984, &gun->muzzle, func_8007A858(gun->muzzle.y, gun->muzzle.x) + 0x40000000, D_80017058);
+            playSoundNearA(&gun->muzzle, 2, 3);
+        }
+    }
+}
+
+static __inline__ void moveRecoil(S5PodGun *gun, s32 rest) {
+    s32 speed;
+
+    gun->recoil.x += getTurn(rest, gun->recoil.z, 0x28);
+    speed = gun->recoil.y + gun->recoil.x;
+    gun->recoil.x = 0;
+    speed -= scaleFixed(speed, 0x199);
+    gun->recoil.y = speed;
+    gun->recoil.z += speed;
+    if (gun->recoil.z - rest < 0) {
+        gun->recoil.z = rest;
+    }
+}
+
+static __inline__ void linkGunGlow(S5PodGun *gun) {
+    Obj20 *list;
+    Glow *glow = &gun->glow;
+
+    gun->glow.unk1 = 0;
+    if (!(gun->glow.unk2 & 2)) {
+        list = &D_800A7EF8;
+        gun->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void linkGunLock(S5PodGun *gun) {
+    Lock *lock = &gun->lock;
+    s32 time;
+
+    gun->lock.unk1 = 0;
+    if (!(gun->lock.unk2 & 2)) {
+        gun->lock.unkC = D_800A7EF8.unk1C;
+        D_800A7EF8.unk1C = (s32) lock;
+        if (gun->lock.unk24 > 0 && gun->lock.unk30 <= 0 && --gun->lock.unk28 < 0) {
+            ((Obj18_2 *) D_800A7EF8.unk4)->unk14 -= gun->lock.unk24;
+            gun->lock.unk24 = 0;
+            gun->lock.unk2C = 0;
+        }
+        time = lock->unk2C;
+        if (time > 0) {
+            lock->unk2C = time - 1;
+        }
+    }
+}
+
+static __inline__ void updateGun(S5Pod *pod) {
+    S5PodGun *gun = &pod->gun;
+    s32 rest = pod->motion.pos.x;
+
+    if (pod->gun.health > 0) {
+        Glow *glow = &pod->gun.glow;
+
+        switch (pod->gun.glow.unk1) {
+        case 2:
+            func_800735E0(D_80132984, pod->gun.glow.unk8, D_80017058);
+            playSoundCycleB((void *) glow->unk8, 1, 4);
+            gun->health -= gun->glow.unk6;
+            func_80131B6C(gun->glow.unk6);
+            gun->recoil.x += (nextRandom() >> 0x10) * 0xCA;
+            break;
+        case 1:
+            hurtPlayer(0x3C);
+            playSoundNearA(&D_8009C064->unk34, 3, 1);
+            func_800735E0(D_80132984, &D_8009C064->unk34, D_80017058);
+            break;
+        }
+        switch (gun->lock.unk1) {
+        case 7:
+        case 8:
+            playSoundCycleB(&gun->center, 2, 3);
+            func_80064FCC(D_80132984, &gun->center, D_8001567C, 0x1A);
+            func_8005C0A4(D_80132984, &gun->center, D_80121568);
+            gun->health -= gun->lock.damage;
+            func_80131B6C(gun->lock.damage);
+            gun->recoil.x += (nextRandom() >> 0x10) * 0x7E6;
+            if (func_80131B8C() == 2 && gun->unkAC == 0 && gun->health < 0x24B8) {
+                func_8005C0A4(D_80132984, &gun->center, D_80121590);
+                func_8005C0A4(D_80132984, &gun->center, D_80121590);
+                func_8005E3F4(D_80132984, &gun->center, D_801215A4);
+                gun->unkAC = 1;
+            }
+            break;
+        }
+        if (gun->unkA4 != 0) {
+            gun->health = 0;
+        }
+        if (gun->health <= 0) {
+            unlockGun(gun);
+        }
+    }
+    touchWall(gun);
+    moveRecoil(gun, rest);
+    gun->flare.x -= gun->flare.z * 0x10;
+    springMove(gun->flare, 0x28);
+    springKeep(gun->flare, 0x400);
+    if (gun->health > 0) {
+        if (gun->unkA8 == 0) {
+            linkGunGlow(gun);
+        } else {
+            gun->unkA8 = 0;
+        }
+        linkGunLock(gun);
+    }
+}
+
+static __inline__ void unpackVec(Vec3 *pos, PackedVec *in) {
+    s32 xy = in->xy;
+
+    pos->x = (s16) xy;
+    pos->y = xy >> 0x10;
+    pos->z = in->z;
+}
+
+static __inline__ void placeJoint(PackedVec *in) {
+    unpackVec(WORK_VECTOR, in);
+    resetWorkRotation();
+    WORK_MATRIX->t[0] = WORK_VECTOR->x;
+    WORK_MATRIX->t[1] = WORK_VECTOR->y;
+    WORK_MATRIX->t[2] = WORK_VECTOR->z;
+}
+
+static __inline__ void transformJoint(SVec4 *out, Vec3 *angle, SVec4 *offset) {
+    func_80078014(WORK_ROTATION, angle);
+    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+    gte_SetRotMatrix(WORK_MATRIX);
+    gte_SetTransMatrix(WORK_MATRIX);
+    gte_ldv0(offset);
+    gte_rtv0tr();
+    gte_stsvmac(out);
+}
+
+static __inline__ void placeAtGun(S5Pod *pod) {
+    s32 xy = pod->gun.pos.xy;
+    Vec3 *pos = WORK_VECTOR;
+
+    pos->x = (s16) xy;
+    pos->y = xy >> 0x10;
+    pos->z = pod->gun.pos.z;
+    resetWorkRotation();
+    WORK_MATRIX->t[0] = WORK_VECTOR->x;
+    WORK_MATRIX->t[1] = WORK_VECTOR->y;
+    WORK_MATRIX->t[2] = WORK_VECTOR->z;
+}
+
+static __inline__ void turnGun(S5Pod *pod) {
+    pod->gun.angle.x = pod->motion.pos.x;
+    pod->gun.angle.y = pod->motion.pos.y;
+    pod->gun.angle.z = pod->motion.pos.z;
+    pod->gun.angle.x = pod->gun.recoil.z;
+}
+
+static __inline__ void placePod(S5Pod *pod, SVec4 *offset, Vec3 *angle) {
+    SVec4 point;
+
+    func_80079F98(&pod->gun.unkB0, offset, angle);
+    placeJoint((PackedVec *) offset);
+    transformJoint((SVec4 *) &pod->gun.pos, &pod->motion.pos, &D_80121520);
+    turnGun(pod);
+    placeAtGun(pod);
+    transformJoint(&point, &pod->gun.angle, &D_80121528);
+    applyMatrix(&pod->gun.muzzle, &point, (Matrix *) func_80131B5C());
+    placeAtGun(pod);
+    transformJoint(&point, &pod->gun.angle, &D_80121530);
+    applyMatrix(&pod->gun.center, &point, (Matrix *) func_80131B5C());
+}
+
+static __inline__ void placeLocks(Vec3 *points, Lock *locks, void *offsets, void *defs, s32 count, s32 lockCount, Matrix *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    func_80079BD0(points, offsets, count);
+    if (defs != NULL) {
+        func_80065954(locks, defs, lockCount, m);
+    }
+}
+
+static __inline__ void linkHiveGlow(S5Hive *obj) {
+    Obj20 *list;
+    Glow *glow = &obj->glow;
+
+    obj->glow.unk1 = 0;
+    if (!(obj->glow.unk2 & 2)) {
+        list = &D_800A7EF8;
+        obj->glow.unkC = list->unkC;
+        list->unkC = (s32) glow;
+    }
+}
+
+static __inline__ void addKill(void) {
+    D_800A7940.unkC++;
+}
+
+static __inline__ void breakPod(S5Pod *pod) {
+    pod->gun.unkA4 = 1;
+}
+
+static __inline__ void burst(S5Hive *obj, Vec3 *pos) {
+    func_80064FCC(obj, pos, D_8001567C, 0x1A);
+    func_8005C0A4(obj, pos, D_8012157C);
+}
+
+static __inline__ void addScore(s32 points) {
+    D_8009C048.unk0 += points;
+}
+
+static __inline__ void updatePod(S5Pod *pod, Vec3 *angle) {
+    turnPod(pod, angle, 0x28);
+    dampPod(pod, 0x199);
+    updateGun(pod);
+}
+
+static __inline__ void moveBy(S5Hive *obj, s32 speed) {
+    obj->motion.pos.z += speed;
+}
+
+RODATA("asm/s5/data", rodata_EFC);
+
+void func_8012C3E4(S5Hive *obj) {
+    Glow *glow;
+    s32 i;
+
+    if (obj->health > 0) {
+        glow = &obj->glow;
+        if (obj->glow.unk1 == 2) {
+            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            playSoundCycleB((void *) glow->unk8, 1, 4);
+            obj->health -= obj->glow.unk6;
+            setGauge(obj->health);
+            shakeHive(obj);
+            if (obj->health <= 0) {
+                for (i = 0; i < 4; i++) {
+                    scoreIfLocked(&obj->locks[i], obj->locks[i].unk30);
+                }
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            switch (obj->locks[i].unk1) {
+            case 7:
+            case 8: {
+                Vec3 *pos;
+
+                playSoundCycleB(&obj->points[i], 2, 3);
+                pos = &obj->points[i];
+                burst(obj, pos);
+                obj->health -= obj->locks[i].damage;
+                setGauge(obj->health);
+                kickHive(obj);
+                obj->unk74C += 0xA;
+                break;
+            }
+            }
+        }
+        obj->health -= obj->unk730;
+        obj->unk730 = 0;
+        if (obj->health <= 0) {
+            s32 j;
+
+            obj->mode = 5;
+            obj->step = 0;
+            for (i = 0; i < 4; i++) {
+                unlock(&obj->locks[i]);
+            }
+            for (j = 0; j < 6; j++) {
+                breakPod(&obj->pods[j]);
+            }
+            D_8009C064->unk1A0 = 1;
+            addKill();
+            addScore(0xC350);
+            if (D_8009C054 != NULL) {
+                D_8009C054->unk20 = 2;
+                D_8009C054->unk0 = 0;
+            }
+        }
+    }
+    if (obj->unk74C > 0) {
+        obj->unk74C--;
+    }
+    switch (obj->mode) {
+    case 0:
+        func_8012DDD8(obj);
+        break;
+    case 1:
+        func_8012E190(obj);
+        break;
+    case 2:
+        func_8012E948(obj);
+        break;
+    case 3:
+        func_8012F0D8(obj);
+        break;
+    case 4:
+        func_8012FBAC(obj);
+        break;
+    case 5:
+        func_8013042C(obj);
+        if (TASK(obj)->update == 0) {
+            return;
+        }
+        break;
+    }
+    if (((nextRandom() >> 0x10) & 7) == 0) {
+        if (randomSide()) {
+            playSoundAt(&obj->motion.pos, 2, 4);
+        } else {
+            playSoundAt(&obj->motion.pos, 2, 5);
+        }
+    }
+    obj->motion.accel.z += 0x38E38;
+    updateMotion(&obj->motion, 0x199);
+    updateSpin(&obj->spin, 0x199);
+    moveBy(obj, D_8009C030->unk4C);
+    func_80078014(&obj->matrix, &obj->spin.pos);
+    placeHive(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
+    for (i = 0; i < 6; i++) {
+        updatePod(&obj->pods[i], &D_801215BC[i]);
+    }
+    for (i = 0; i < 6; i++) {
+        placePod(&obj->pods[i], &D_80121538[i], &obj->spin.pos);
+    }
+    placeLocks(obj->points, obj->locks, D_80121604, D_8012162C, 5, 4, &obj->matrix);
+    if (obj->health > 0) {
+        linkHiveGlow(obj);
+        for (i = 0; i < 4; i++) {
+            linkLock(&obj->locks[i]);
+        }
+    }
+}
+
+RODATA("asm/s5/data", rodata_1664);
 
 /* how far a point is out of a circle around the z axis, in squared units */
 static __inline__ s32 getOverlap(Vec3 *pos, s32 radius) {
@@ -3687,15 +4098,13 @@ static __inline__ void updatePodGun(S5Pod *pod) {
         func_80078A9C(&angle, &gun->center, &player->unk34);
         func_8012BCBC(D_80132984, &gun->center, (u32 *) &angle);
         playBoltSoundAt(&gun->center, 2, 0);
-        gun->unk94 = 0;
-        gun->unk98 = 0;
-        gun->flare = 0x300;
+        gun->flare.x = 0;
+        gun->flare.y = 0;
+        gun->flare.z = 0x300;
     } else {
-        pod->gun.unk94 += 0xE38E;
+        pod->gun.flare.x += 0xE38E;
     }
 }
-
-RODATA("asm/s5/data", rodata_EFC);
 
 void func_8012E190(S5Hive *obj) {
     s32 i;
@@ -3875,7 +4284,7 @@ RODATA("asm/s5/data", rodata_16B4);
 
 static __inline__ void bendPod(S5Pod *pod) {
     pod->motion.accel.x += -0x329161;
-    pod->gun.spinAccel.x += 0x6522C3;
+    pod->gun.recoil.x += 0x6522C3;
 }
 
 /* shoots from a pod at the axis of the tunnel */
@@ -4036,19 +4445,19 @@ static __inline__ void circlePod(S5Pod *pod, s32 speed) {
     switch (pod->gun.unkB8) {
     case 0:
         pod->motion.accel.x -= 0x6522C3;
-        pod->gun.spinAccel.x -= 0x6522C3;
+        pod->gun.recoil.x -= 0x6522C3;
         break;
     case 1:
         pod->motion.accel.x += 0x6522C3;
-        pod->gun.spinAccel.x -= 0x6522C3;
+        pod->gun.recoil.x -= 0x6522C3;
         break;
     case 2:
         pod->motion.accel.x += 0x6522C3;
-        pod->gun.spinAccel.x += 0x6522C3;
+        pod->gun.recoil.x += 0x6522C3;
         break;
     case 3:
         pod->motion.accel.x -= 0x6522C3;
-        pod->gun.spinAccel.x += 0x6522C3;
+        pod->gun.recoil.x += 0x6522C3;
         break;
     }
     if (--pod->gun.unkBC < 0) {
@@ -4181,19 +4590,19 @@ static __inline__ void whirlPod(S5Pod *pod) {
     switch (pod->gun.unkB8) {
     case 0:
         pod->motion.accel.x -= 0x6522C3;
-        pod->gun.spinAccel.x -= 0x6522C3;
+        pod->gun.recoil.x -= 0x6522C3;
         break;
     case 1:
         pod->motion.accel.x += 0x6522C3;
-        pod->gun.spinAccel.x -= 0x6522C3;
+        pod->gun.recoil.x -= 0x6522C3;
         break;
     case 2:
         pod->motion.accel.x += 0x6522C3;
-        pod->gun.spinAccel.x += 0x6522C3;
+        pod->gun.recoil.x += 0x6522C3;
         break;
     case 3:
         pod->motion.accel.x -= 0x6522C3;
-        pod->gun.spinAccel.x += 0x6522C3;
+        pod->gun.recoil.x += 0x6522C3;
         break;
     }
     if (--pod->gun.unkBC < 0) {
@@ -4321,7 +4730,7 @@ RODATA("asm/s5/data", rodata_1760);
 
 static __inline__ void drawPodGun(S5PodGun *gun) {
     pushTranslate(&gun->pos);
-    rotateMatrix(&gun->spinSpeed);
+    rotateMatrix(&gun->angle);
     if (gun->unkAC == 0) {
         func_80068FEC(D_8009C03C + 0x107D0);
     } else {
@@ -4350,8 +4759,8 @@ static __inline__ void drawPodLock(S5Pod *pod) {
     if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && pod->gun.lock.unk24 > 0) {
         func_80065B0C(pod->gun.lock.pos, &pod->gun.lock.pad34);
     }
-    if (gun->flare > 0) {
-        func_8005D88C(&gun->center, 0x3A1010FF, 0x3A000000, gun->flare);
+    if (gun->flare.z > 0) {
+        func_8005D88C(&gun->center, 0x3A1010FF, 0x3A000000, gun->flare.z);
     }
 }
 
@@ -4362,7 +4771,7 @@ void func_80131160(S5Hive *obj) {
 
     pushTranslateFar(&obj->motion.pos);
     if (!isOutOfView(0x2000)) {
-        func_80077CE0(D_8009C010, &obj->scaleX);
+        func_80077CE0(D_8009C010, &obj->matrix);
         func_80068FEC(D_8009C03C + 0xF66C);
         for (i = 0; i < 6; i++) {
             drawPod(&obj->pods[i], &D_80121538[i]);
@@ -4381,7 +4790,7 @@ void func_80131160(S5Hive *obj) {
 }
 
 s32 func_80131B5C(void) {
-    return &D_80132984->scaleX;
+    return (s32) &D_80132984->matrix;
 }
 
 void func_80131B6C(s32 arg0) {

@@ -693,18 +693,14 @@ extern u8 D_80120C2C[];
 extern u8 D_80121058[];
 /* the gun that turns on top of a pod */
 typedef struct {
-    /* 0x00 */ Vec3 spinAccel;
-    /* 0x0C */ Vec3 spinSpeed;
+    /* 0x00 */ Vec3 recoil;     /* spring */
+    /* 0x0C */ Vec3 angle;
     /* 0x18 */ Vec3 center;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ SVec4 pos;
+    /* 0x24 */ Vec3 muzzle;
+    /* 0x30 */ PackedVec pos;
     /* 0x38 */ Glow glow;
     /* 0x54 */ Lock lock;
-    /* 0x94 */ s32 unk94;
-    /* 0x98 */ s32 unk98;
-    /* 0x9C */ s32 flare;
+    /* 0x94 */ Vec3 flare;      /* spring */
     /* 0xA0 */ s32 health;
     /* 0xA4 */ s32 unkA4;
     /* 0xA8 */ s32 unkA8;
@@ -722,14 +718,7 @@ typedef struct {
 typedef struct {
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
-    /* 0x048 */ s32 scaleX;
-    /* 0x04C */ s32 unk4C;
-    /* 0x050 */ s32 scaleY;
-    /* 0x054 */ s32 unk54;
-    /* 0x058 */ s32 scaleZ;
-    /* 0x05C */ s32 unk5C;
-    /* 0x060 */ s32 unk60;
-    /* 0x064 */ s32 unk64;
+    /* 0x048 */ Matrix matrix;
     /* 0x068 */ Vec3 points[5];
     /* 0x0A4 */ Glow glow;
     /* 0x0C0 */ Lock locks[4];
@@ -750,7 +739,6 @@ typedef struct {
     /* 0x768 */ s32 isAngry;
 } S5Hive;
 void func_8012C088(void *arg0);
-void func_8012C3E4();
 extern S5Hive *D_80132984;
 /* rocket at the back of the gate */
 typedef struct {
@@ -809,21 +797,16 @@ extern SVec4 D_80121538[];
 extern SVec4 D_80121614;
 extern SVec4 D_8012161C;
 void func_80131160(S5Hive *obj);
-void func_8012E190(S5Hive *obj);
 extern Vec3 D_80121664;
-void func_8012E948(S5Hive *obj);
 extern Vec3 D_8012168C;
-void func_8012FBAC(S5Hive *obj);
 extern Vec3 D_801216F0;
 extern u8 D_801216FC[];
 void func_80050A54();
 void func_8012DDD8(S5Hive *obj);
-void func_8012F0D8(S5Hive *obj);
 void func_80079C58();
 extern Vec3 D_801216B4;
 extern Vec3 D_801216C0;
 extern u8 D_801216CC[];
-void func_8013042C(S5Hive *obj);
 extern u8 D_80121720[];
 extern u8 D_80121738[];
 extern u8 D_80121740[];
@@ -976,5 +959,23 @@ extern s32 D_80121330[2];
 void func_8012B38C(RingBody *obj);
 void func_80125140(S5Core *obj);
 void func_80079BD0();
+void func_8012C3E4(S5Hive *obj);
+extern Vec3 D_801215BC[];    /* angles of the pods */
+extern SVec4 D_80121520;
+extern SVec4 D_80121528;
+extern SVec4 D_80121530;
+extern Vec3 D_80121568[];
+extern Vec3 D_8012157C[];
+extern Vec3 D_80121590[];
+extern Vec3 D_801215A4[];
+extern SVec4 D_80121604[];
+extern u8 D_8012162C[];
+void func_80064FCC();
+void func_80065954();
+void func_8012E190(S5Hive *obj);
+void func_8012E948(S5Hive *obj);
+void func_8012F0D8(S5Hive *obj);
+void func_8012FBAC(S5Hive *obj);
+void func_8013042C(S5Hive *obj);
 
 #endif /* S5_H */
