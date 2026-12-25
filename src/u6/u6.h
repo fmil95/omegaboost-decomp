@@ -33,22 +33,12 @@ typedef struct {
 } U6Obj_801208FC; /* size 0x5? */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x8];
-    /* 0x08 */ void *unk8;
-} U6Obj_80121000; /* size 0xC? */
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
     /* 0x0C */ u8 padC[0x4];
     /* 0x10 */ u16 unk10;
 } U6Obj_80122960; /* size 0x12? */
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x2C];
-    /* 0x2C */ s32 unk2C;
-} U6Obj_80121000_2; /* size 0x30? */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x2C];
@@ -105,6 +95,21 @@ typedef struct {
     /* 0x1D4 */ s32 unk1D4;
 } U6Obj_8012690C; /* size 0x1D8? */
 
+typedef struct {
+    /* 0x00 */ Motion motion;
+    /* 0x24 */ Motion spin;
+    /* 0x48 */ Vec3 target; /* where it flies to */
+    /* 0x54 */ ModelAnim anim;
+    /* 0x64 */ Glow glow;
+    /* 0x80 */ Lock lock;
+    /* 0xC0 */ u8 node[0x10]; /* list node: see func_8003B7A8 */
+    /* 0xD0 */ s32 flare;
+    /* 0xD4 */ s32 health;
+    /* 0xD8 */ s32 unkD8;
+    /* 0xDC */ s32 step;
+    /* 0xE0 */ s32 timer;
+} U6Drone; /* size 0xE4 */
+
 extern s32 D_801206C8;
 extern u8 D_80120834[];
 extern u8 D_80120840[];
@@ -116,9 +121,12 @@ extern U6Obj_8012690C *D_80126A6C;
 
 void func_80120DDC(void);
 void func_80120E3C(void *arg0, Vec3 *arg1, Vec3 *arg2);
-void func_80121000(ObjE4 *arg0);
-void func_80121350(void *arg0);
-void func_801222CC(ObjE4 *arg0);
+void func_80121000(U6Drone *obj);
+void func_80121350(U6Drone *obj);
+extern s32 D_800A7C34;
+extern Vec3 D_8012077C;
+extern Vec3 D_80120788;
+void func_801222CC(U6Drone *obj);
 void func_801226AC(void);
 s32 func_801226B8(void);
 void func_801226C8(void);

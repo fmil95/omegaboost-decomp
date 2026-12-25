@@ -35,145 +35,145 @@ void func_80120DDC(void) {
 void func_80120E3C(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     MainTask *task;
     void *temp_a1;
-    ObjE4 *temp_v0;
+    U6Drone *obj;
 
-    temp_v0 = func_8007A104(arg0, sizeof(ObjE4), func_80121000, func_801222CC, func_801226C8);
-    temp_v0->unk0 = 0;
-    temp_v0->unk4 = 0;
-    temp_v0->unk8 = 0;
-    temp_v0->unkC = 0;
-    temp_v0->unk10 = 0;
-    temp_v0->unk14 = 0;
-    temp_v0->unk18 = arg1->x;
-    temp_v0->unk1C = arg1->y;
-    temp_v0->unk20 = arg1->z;
-    temp_v0->unk24 = 0;
-    temp_v0->unk28 = 0;
-    temp_v0->unk2C = 0;
-    temp_v0->unk30 = 0;
-    temp_v0->unk34 = 0;
-    temp_v0->unk38 = 0;
-    temp_v0->unk3C = arg2->x;
-    temp_v0->unk40 = arg2->y;
-    temp_v0->unk44 = arg2->z;
-    temp_v0->unk48 = 0;
-    temp_v0->unk4C = 0;
-    temp_v0->unk50 = 0;
-    func_8006730C((u8 *) temp_v0 + 0x54, D_8009C03C + 0x30A8);
-    temp_a1 = &temp_v0->unk18;
-    temp_v0->unk64 = 1;
-    temp_v0->unk65 = 0;
-    temp_v0->unk66 = 0;
-    temp_v0->unk67 = 0;
-    temp_v0->unk68 = 0;
-    temp_v0->unk6A = 0;
-    temp_v0->unk6C = 0;
-    temp_v0->unk70 = 0;
-    temp_v0->unk74 = temp_a1;
-    temp_v0->unk78 = 0x400;
-    temp_v0->unk7C = 1;
-    temp_v0->unk80 = 4;
-    temp_v0->unk81 = 0;
-    temp_v0->unk82 = 0;
-    temp_v0->unk83 = 0;
-    temp_v0->unk8C = 0;
-    temp_v0->unk90 = temp_a1;
-    temp_v0->unk94 = 0x10E00;
-    temp_v0->unk98 = -0x424;
-    temp_v0->unk9C = 1;
-    temp_v0->unkA0 = temp_v0;
-    temp_v0->unkA8 = 0;
-    temp_v0->unkA4 = 0;
-    temp_v0->unkAC = 0;
-    temp_v0->unkB0 = 0;
-    temp_v0->unkB8 = 1;
-    temp_v0->unkBC = 1;
-    func_8003B7A8((u8 *) temp_v0 + 0xC0, (s32) temp_a1, 0x1000);
-    func_80072A3C((u8 *) temp_v0 + 0xD0);
-    temp_v0->unkD4 = 0x19;
-    temp_v0->unkD8 = 0;
-    temp_v0->unkDC = 0;
-    temp_v0->unkE0 = 0;
+    obj = func_8007A104(arg0, sizeof(U6Drone), func_80121000, func_801222CC, func_801226C8);
+    obj->motion.accel.x = 0;
+    obj->motion.accel.y = 0;
+    obj->motion.accel.z = 0;
+    obj->motion.speed.x = 0;
+    obj->motion.speed.y = 0;
+    obj->motion.speed.z = 0;
+    obj->motion.pos.x = arg1->x;
+    obj->motion.pos.y = arg1->y;
+    obj->motion.pos.z = arg1->z;
+    obj->spin.accel.x = 0;
+    obj->spin.accel.y = 0;
+    obj->spin.accel.z = 0;
+    obj->spin.speed.x = 0;
+    obj->spin.speed.y = 0;
+    obj->spin.speed.z = 0;
+    obj->spin.pos.x = arg2->x;
+    obj->spin.pos.y = arg2->y;
+    obj->spin.pos.z = arg2->z;
+    obj->target.x = 0;
+    obj->target.y = 0;
+    obj->target.z = 0;
+    func_8006730C(&obj->anim, D_8009C03C + 0x30A8);
+    temp_a1 = &obj->motion.pos;
+    obj->glow.type = 1;
+    obj->glow.unk1 = 0;
+    obj->glow.unk2 = 0;
+    obj->glow.unk3 = 0;
+    obj->glow.strength = 0;
+    obj->glow.unk6 = 0;
+    obj->glow.unk8 = 0;
+    obj->glow.unkC = 0;
+    obj->glow.pos = temp_a1;
+    obj->glow.size = 0x400;
+    obj->glow.unk18 = 1;
+    obj->lock.type = 4;
+    obj->lock.unk1 = 0;
+    obj->lock.unk2 = 0;
+    obj->lock.unk3 = 0;
+    obj->lock.unkC = 0;
+    obj->lock.pos = temp_a1;
+    obj->lock.size = 0x10E00;
+    obj->lock.unk18 = -0x424;
+    obj->lock.unk1C = 1;
+    obj->lock.owner = obj;
+    obj->lock.unk28 = 0;
+    obj->lock.unk24 = 0;
+    obj->lock.unk2C = 0;
+    obj->lock.unk30 = 0;
+    obj->lock.unk38 = 1;
+    obj->lock.unk3C = 1;
+    func_8003B7A8(obj->node, (s32) temp_a1, 0x1000);
+    func_80072A3C(&obj->flare);
+    obj->health = 0x19;
+    obj->unkD8 = 0;
+    obj->step = 0;
+    obj->timer = 0;
     task = &D_800A7940;
     task->unkA++;
     D_80126A68 += 1;
 }
 
-void func_80121000(ObjE4 *arg0) {
-    U6Obj_80121000 *hit;
+void func_80121000(U6Drone *obj) {
+    Glow *hit;
     s32 damage;
-    U6Obj_80121000_2 *box2;
+    Lock *box2;
     Obj20 *list2;
     void *box;
     Obj20 *list;
     s32 temp_v0_4;
     s32 temp_v1_2;
-    U6Obj_80121000_2 *temp_a1;
+    Lock *temp_a1;
     void *temp_s0_3;
 
-    if (arg0->unkD4 > 0) {
-        hit = &arg0->unk64;
-        switch (arg0->unk65) {
+    if (obj->health > 0) {
+        hit = &obj->glow;
+        switch (obj->glow.unk1) {
         case 1:
             break;
         case 2:
-            func_800735E0(arg0, arg0->unk6C, (s32) D_80017058);
+            func_800735E0(obj, obj->glow.unk8, (s32) D_80017058);
             playSoundCycleB(hit->unk8, 1, 4);
-            arg0->unkD4 -= arg0->unk6A;
+            obj->health -= obj->glow.unk6;
             break;
         }
-        temp_v1_2 = arg0->unk81;
+        temp_v1_2 = obj->lock.unk1;
         switch (temp_v1_2) {
         case 7:
         case 8:
-            playSoundCycleB(&arg0->unk18, 2, 3);
-            arg0->unkD4 -= arg0->unk86;
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            obj->health -= obj->lock.damage;
             break;
         }
-        if (arg0->unkD4 <= 0) {
-            temp_s0_3 = &arg0->unk18;
-            damage = arg0->unkA4 - arg0->unkB0;
-            arg0->unk81 = 0U;
+        if (obj->health <= 0) {
+            temp_s0_3 = &obj->motion.pos;
+            damage = obj->lock.unk24 - obj->lock.unk30;
+            obj->lock.unk1 = 0U;
             D_800A7EFC->unk14 -= damage;
-            arg0->unkA8 = 0;
-            arg0->unkA4 = 0;
-            arg0->unkAC = 0;
-            arg0->unkB0 = 0;
-            arg0->unk82 |= 2;
-            func_80064F04(arg0, (s32) temp_s0_3, (s32) D_8001567C, 0x1A);
-            func_8005E70C(arg0, (u8 *) arg0 + 0x54, temp_s0_3, (s32) (&arg0->unk3C), 0x1E);
-            func_8003B7D8((u8 *) arg0 + 0xC0);
+            obj->lock.unk28 = 0;
+            obj->lock.unk24 = 0;
+            obj->lock.unk2C = 0;
+            obj->lock.unk30 = 0;
+            obj->lock.unk2 |= 2;
+            func_80064F04(obj, (s32) temp_s0_3, (s32) D_8001567C, 0x1A);
+            func_8005E70C(obj, &obj->anim, temp_s0_3, (s32) (&obj->spin.pos), 0x1E);
+            func_8003B7D8(obj->node);
             countKill();
             D_8009C048.unk0 += 0x3E8;
-            TASK(arg0)->update = 0;
+            TASK(obj)->update = 0;
             return;
         }
         goto block_17;
     }
 block_17:
-    if (arg0->unkD8 == 0) {
-        func_80121350(arg0);
+    if (obj->unkD8 == 0) {
+        func_80121350(obj);
     }
-    if (arg0->unkD4 > 0) {
-        box = &arg0->unk64;
-        arg0->unk65 = 0U;
-        if (!(arg0->unk66 & 2)) {
+    if (obj->health > 0) {
+        box = &obj->glow;
+        obj->glow.unk1 = 0U;
+        if (!(obj->glow.unk2 & 2)) {
             list = &D_800A7EF8;
-            arg0->unk70 = list->unkC;
+            obj->glow.unkC = list->unkC;
             list->unkC = (s32) box;
         }
-        temp_a1 = &arg0->unk80;
+        temp_a1 = &obj->lock;
         box2 = temp_a1;
-        arg0->unk81 = 0U;
-        if (!(arg0->unk82 & 2)) {
+        obj->lock.unk1 = 0U;
+        if (!(obj->lock.unk2 & 2)) {
             list2 = &D_800A7EF8;
-            arg0->unk8C = list2->unk1C;
+            obj->lock.unkC = list2->unk1C;
             list2->unk1C = (s32) box2;
-            if (((arg0->unkA4 > 0) && (arg0->unkB0 <= 0)) && (--arg0->unkA8 < 0)) {
+            if (((obj->lock.unk24 > 0) && (obj->lock.unk30 <= 0)) && (--obj->lock.unk28 < 0)) {
                 {
-                    ((Obj18 *) D_800A7EF8.unk4)->unk14 -= arg0->unkA4;
-                    arg0->unkA4 = 0;
-                    arg0->unkAC = 0;
+                    ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
+                    obj->lock.unk24 = 0;
+                    obj->lock.unk2C = 0;
                 }
             }
             temp_v0_4 = temp_a1->unk2C;
@@ -186,21 +186,21 @@ block_17:
 
 INCLUDE_ASM("asm/u6/nonmatchings/u6", func_80121350);
 
-void func_801222CC(ObjE4 *arg0) {
-    pushTranslateFar((Vec3 *) (&arg0->unk18));
+void func_801222CC(U6Drone *obj) {
+    pushTranslateFar(&obj->motion.pos);
     if (isOutOfView(0x800)) {
         popMatrix();
         return;
     }
     if (D_8009C010->t[2] > 0x10000) {
-        func_80072520((u8 *) arg0 + 0xD0);
+        func_80072520(&obj->flare);
     } else {
-        rotateMatrix(&arg0->unk3C);
-        func_80066718((u8 *) arg0 + 0x54);
+        rotateMatrix(&obj->spin.pos);
+        func_80066718(&obj->anim);
     }
     popMatrix();
-    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unkA4 > 0)) {
-        func_80065B0C(arg0->unk90, (s32) ((u8 *) arg0 + 0xB4));
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (obj->lock.unk24 > 0)) {
+        func_80065B0C(obj->lock.pos, (s32) obj->lock.pad34);
     }
 }
 
