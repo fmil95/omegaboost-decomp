@@ -418,19 +418,30 @@ typedef struct {
 } Obj_8005E5F0;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x18];
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
     /* 0x18 */ s32 accuracy;
-    /* 0x1C */ u8 pad1C[0x8];
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
 } StageResult; /* size 0x24 */
 
 typedef struct {
+    /* 0x0 */ u8 name[4];
+    /* 0x4 */ s32 rank;
+    /* 0x8 */ s32 level;
+    /* 0xC */ s32 score;
+} BestScore; /* size 0x10 */
+
+typedef struct {
     /* 0x000 */ StageResult stages[9];
-    /* 0x144 */ u8 pad144[0x4];
+    /* 0x144 */ s32 unk144;
     /* 0x148 */ s32 unk148;
     /* 0x14C */ s32 unk14C;
-    /* 0x150 */ u8 pad150[0x4];
-    /* 0x154 */ s32 time;
-    /* 0x158 */ u8 pad158[0x8];
+    /* 0x150 */ BestScore best;
     /* 0x160 */ s32 unk160;
     /* 0x164 */ s32 unk164[5];
 } Obj_800A7AA8;
@@ -1617,7 +1628,7 @@ void func_80057AF8(ScreenFade *arg0);
 void func_800743D0();
 void func_80073DEC(void *arg0);
 void func_80076F88(void);
-void func_80064A84();
+void func_80064A84(FlyingTarget *arg0);
 void func_80064EBC();
 void func_800647E4(Vec3 *pos, Vec3 *speed);
 void func_80064934(Vec3 *pos, Vec3 *speed);
@@ -2220,8 +2231,8 @@ typedef struct {
     /* 0x20 */ s32 unk20;
     /* 0x24 */ s32 unk24;
 } HitLists;
-s32 func_80065E9C();
-s32 func_80065D18();
+s32 func_80065E9C(Speaker *a, Speaker *b);
+s32 func_80065D18(Speaker *a, Speaker *b);
 void func_8006607C(void);
 typedef struct {
     /* 0x0 */ u8 type;
@@ -2239,5 +2250,13 @@ typedef struct {
     /* 0x2C */ s32 flash;
     /* 0x30 */ s32 unk30;
 } PartLock;
+extern const char D_80016690[];
+/* scratchpad: two spheres that may touch */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ Vec3 rel;
+    /* 0x10 */ s32 range;
+    /* 0x14 */ s32 shift;
+} TouchWork;
 
 #endif /* MAIN_H */

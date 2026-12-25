@@ -572,7 +572,8 @@ typedef struct {
     /* 0x5A */ s16 unk5A;
     /* 0x5C */ s32 unk5C;
     /* 0x60 */ s32 unk60;
-    /* 0x64 */ u8 pad64[0x8];
+    /* 0x64 */ s32 unk64;
+    /* 0x68 */ s32 unk68;
 } Obj5C; /* size 0x6C */
 
 typedef struct {

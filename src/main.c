@@ -6470,7 +6470,122 @@ void func_80064934(Vec3 *pos, Vec3 *speed) {
     obj->unk58 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80064A84);
+static __inline__ s16 playSoundC(s32 arg1, s32 arg2) {
+    SoundState *snd = &D_800A7C20;
+
+    if (snd->disabled != 0) {
+        return -1;
+    }
+    return func_8008B910(snd->banks[0], arg1, arg2);
+}
+
+static __inline__ void addEnergy(s32 amount) {
+    s32 last = D_800A7EB8.unkC;
+
+    D_800A7EB8.unkC = last + amount;
+    if (last < 0x400 && D_800A7EB8.unk24 != 0 && D_800A7EB8.unkC >= 0x400) {
+        playSoundC(4, 0xA);
+    }
+}
+
+static __inline__ void limitEnergy(void) {
+    if (D_800A7EB8.unkC > D_800A7EB8.unk8) {
+        D_800A7EB8.unkC = D_800A7EB8.unk8;
+        D_8009C048.unk0 = D_8009C048.unk0;
+    }
+}
+
+static __inline__ s32 getScroll(void) {
+    return D_8009C030->unk4C;
+}
+
+void func_80064A84(FlyingTarget *arg0) {
+    if (arg0->unk54 == 0) {
+        switch (arg0->glow.unk1) {
+        case 9: {
+            Vec3 angle;
+
+            func_80078A9C(&angle, &arg0->pos, (Vec3 *) arg0->glow.unk8);
+            func_8007897C(&arg0->speed, 0x6AAAAA, angle.x, angle.y);
+            break;
+        }
+        case 3:
+            if (arg0->glow.unk8 & 1) {
+                arg0->unk54 = 1;
+                arg0->time = 0xF;
+                arg0->speed.x = arg0->speed.x >> 1;
+                arg0->speed.y = -(arg0->speed.y >> 1);
+                arg0->speed.z = -(arg0->speed.z >> 1);
+                break;
+            }
+            addEnergy(1);
+            limitEnergy();
+            D_8009C048.unk0 += 5;
+            TASK(arg0)->update = 0;
+            return;
+        case 5:
+            addEnergy(1);
+            if (D_800A7EB8.unkC > D_800A7EB8.unk8) {
+                D_800A7EB8.unkC = D_800A7EB8.unk8;
+                D_8009C048.unk0 = D_8009C048.unk0;
+            }
+            TASK(arg0)->update = 0;
+            return;
+        case 6:
+            func_800739AC(arg0, &arg0->pos, &arg0->lastPos, D_80016690);
+            playSoundAtB(&arg0->pos, 1, 5);
+            TASK(arg0)->update = 0;
+            return;
+        }
+    }
+    if (D_8009C078 != NULL) {
+        Vec3 *pos = &arg0->pos;
+
+        if (arg0->pos.y < 0) {
+            D_8009C078(arg0, pos);
+            TASK(arg0)->update = 0;
+            return;
+        }
+    }
+    if (D_8009C088 != NULL && D_8009C088(arg0) != 0) {
+        TASK(arg0)->update = 0;
+        return;
+    }
+    arg0->lastPos.x = arg0->pos.x;
+    arg0->lastPos.y = arg0->pos.y;
+    arg0->lastPos.z = arg0->pos.z;
+    if (arg0->unk58 != 0) {
+        arg0->pos.z -= getScroll();
+        arg0->unk58 = 0;
+    } else {
+        arg0->lastPos.z += D_8009C030->unk4C;
+    }
+    arg0->speed.x += arg0->accel.x;
+    arg0->speed.y += arg0->accel.y;
+    arg0->speed.z += arg0->accel.z;
+    arg0->pos.x += arg0->speed.x >> 12;
+    arg0->pos.y += arg0->speed.y >> 12;
+    arg0->pos.z += arg0->speed.z >> 12;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+    arg0->pos.z += getScroll();
+    if (--arg0->time < 0) {
+        TASK(arg0)->update = 0;
+        return;
+    }
+    if (arg0->unk54 == 0) {
+        Glow *glow = &arg0->glow;
+
+        arg0->glow.unk1 = 0;
+        if (!(arg0->glow.unk2 & 2)) {
+            Obj20 *list = &D_800A7EF8;
+
+            arg0->glow.unkC = list->unk8;
+            list->unk8 = (s32) glow;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80064EBC);
 
@@ -6684,9 +6799,137 @@ void func_80065CE0(void) {
     D_800A7F14.unk4 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80065D18);
+#define SPHERE_X (((Vec3 *) 0x1F800004)->x)
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80065E9C);
+#define SPHERE_Y (((Vec3 *) 0x1F800008)->x)
+
+#define SPHERE_Z (((Vec3 *) 0x1F80000C)->x)
+
+#define SPHERE_RANGE (((Vec3 *) 0x1F800010)->x)
+
+#define TOUCH_WORK ((TouchWork *) 0x1F800000)
+
+/* a multiplication that runs beside a GTE command */
+#define gte_sqr0_b() GTE_CMD_B(0x4AA00428)
+
+#define gte_sqr12_b() GTE_CMD_B(0x4AA80428)
+
+#define startMul(a, b) __asm__ volatile("mult %0, %1" : : "r"(a), "r"(b))
+
+#define readMul(r) __asm__ volatile("mflo %0" : "=r"(r))
+
+/* squares of the IR vector and of a length at once */
+static __inline__ s32 squareLength(s32 *length) {
+    s32 square;
+
+    startMul(*length, *length);
+    gte_sqr0_b();
+    readMul(square);
+    return square;
+}
+
+static __inline__ s32 getRangeShift(s32 range) {
+    gte_ldlzc(range);
+    return getFarShift(readZeros());
+}
+
+/* do two spheres touch? */
+s32 func_80065D18(Speaker *a, Speaker *b) {
+    TouchWork *work;
+    s32 range;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 shift;
+    s32 square;
+
+    x = a->pos->x;
+    x -= b->pos->x;
+    SPHERE_X = x;
+    y = a->pos->y;
+    y -= b->pos->y;
+    x = ABS2(x);
+    SPHERE_Y = y;
+    z = a->pos->z;
+    z -= b->pos->z;
+    y = ABS2(y);
+    SPHERE_Z = z;
+    range = a->radius + b->radius;
+    SPHERE_RANGE = range;
+    work = TOUCH_WORK;
+    if (x < y) {
+        x = y;
+    }
+    y = ABS2(z);
+    if (x < y) {
+        x = y;
+    }
+    if (range < x) {
+        return 0;
+    }
+    shift = getRangeShift(x);
+    work->shift = shift;
+    y = work->rel.x >> shift;
+    gte_ldir1(y);
+    y = work->rel.y >> shift;
+    gte_ldir2(y);
+    y = work->rel.z >> shift;
+    gte_ldir3(y);
+    work->range >>= shift;
+    square = squareLength(&work->range);
+    work->range = square;
+    y = readMac1();
+    y += readMac2();
+    y += readMac3();
+    return y < square;
+}
+
+/* does a shot touch it? with a second radius for what is solid */
+s32 func_80065E9C(Speaker *a, Speaker *b) {
+    TouchWork *work;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 shift;
+    s32 square;
+
+    SPHERE_X = a->pos->x - b->pos->x;
+    SPHERE_Y = a->pos->y - b->pos->y;
+    SPHERE_Z = a->pos->z - b->pos->z;
+    work = TOUCH_WORK;
+    if (a->maxHits != 0 && b->unk18 != 0) {
+        SPHERE_RANGE = a->unk18 + b->radius;
+    } else {
+        work->range = a->radius + b->radius;
+    }
+    x = ABS2(work->rel.x);
+    y = ABS2(work->rel.y);
+    if (x < y) {
+        x = y;
+    }
+    y = ABS2(work->rel.z);
+    if (x < y) {
+        x = y;
+    }
+    if (work->range < x) {
+        return 0;
+    }
+    shift = getRangeShift(x);
+    work->shift = shift;
+    y = work->rel.x >> shift;
+    gte_ldir1(y);
+    y = work->rel.y >> shift;
+    gte_ldir2(y);
+    y = work->rel.z >> shift;
+    gte_ldir3(y);
+    work->range >>= shift;
+    square = squareLength(&work->range);
+    work->range = square;
+    y = readMac1();
+    y += readMac2();
+    y += readMac3();
+    return y < square;
+}
 
 #define HIT_LISTS ((HitLists *) &D_800A7EF8)
 
