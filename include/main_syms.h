@@ -96,7 +96,7 @@ void func_80034104(void *arg0);
 void func_80036F18(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80037080(s32 pos, s32 size, s32 color, s32 depth);
 void func_80037114(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80037178(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80037178(s32 i, s32 x, s32 y, s32 depth);
 void func_8003AB8C(void);
 void func_8003ACC8(void);
 void func_8003AE00(void);

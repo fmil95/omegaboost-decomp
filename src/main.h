@@ -323,7 +323,8 @@ typedef struct {
     /* 0x08 */ u8 pad8[0x14];
     /* 0x1C */ u8 unk1C[4];
     /* 0x20 */ u8 mode;
-    /* 0x21 */ u8 pad21[0x7];
+    /* 0x21 */ u8 pad21[0x3];
+    /* 0x24 */ s32 unk24;
     /* 0x28 */ s32 unk28;
     /* 0x2C */ s32 unk2C;
     /* 0x30 */ s32 unk30;
@@ -632,9 +633,18 @@ typedef struct {
     /* 0x28 */ s32 unk28;
 } Obj_80049080; /* size 0x2C */
 
+/* one file of an archive on the disc */
+typedef struct {
+    /* 0x0 */ s32 offset;
+    /* 0x4 */ u32 size : 24;
+    u32 type : 8;
+    /* 0x8 */ s32 fullSize;
+} ArchiveItem; /* size 0xC */
+
 typedef struct {
     /* 0x00 */ u8 pad0[0x14];
     /* 0x14 */ s16 count;
+    /* 0x18 */ ArchiveItem items[1];
 } ArchiveHeader;
 
 /* an archive: what to copy where */
@@ -647,7 +657,7 @@ typedef struct {
 } ArchiveEntry; /* size 0x10 */
 
 typedef struct {
-    /* 0x0 */ s32 unk0;
+    /* 0x0 */ s16 count;
     /* 0x4 */ ArchiveEntry entries[1];
 } Archive;
 
@@ -671,6 +681,82 @@ typedef struct {
     /* 0x280 */ u8 pad280[0x8];
     /* 0x288 */ s32 timer;
 } SparkGroup;
+
+/* what the player's shots are locked on to */
+typedef struct {
+    /* 0x00 */ u8 type;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u8 pad4[0x8];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 targets[16];
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ s32 unk64;
+    /* 0x68 */ s32 unk68;
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ s32 unk70;
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ s32 unk78;
+    /* 0x7C */ s32 unk7C;
+    /* 0x80 */ s32 unk80;
+    /* 0x84 */ s32 unk84;
+    /* 0x88 */ s32 unk88;
+    /* 0x8C */ s32 unk8C;
+    /* 0x90 */ s32 unk90;
+    /* 0x94 */ s32 unk94;
+    /* 0x98 */ s32 unk98;
+} LockOn;
+
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+} Obj_800A7ED0;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ Vec3 *pos;
+} Obj_80071314;
+
+typedef struct {
+    /* 0x0 */ s16 x;
+    /* 0x2 */ s16 y;
+    /* 0x4 */ s32 unk4;
+} GridCell; /* size 0x8 */
+
+/* text that stands in the world */
+typedef struct {
+    /* 0x00 */ char *text;
+    /* 0x04 */ s16 x;
+    /* 0x06 */ s16 y;
+    /* 0x08 */ s32 fade;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ Vec3 pos;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+} WorldText; /* size 0x24 */
+
+/* a model file: its pointers are offsets until it is loaded */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ u8 pad10[0x20];
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 unk38;
+} ModelFile;
+
+typedef struct {
+    /* 0x0 */ s32 count;
+    /* 0x4 */ SVec4 *vertices;
+} VertexList;
 
 /* globals */
 
@@ -714,6 +800,9 @@ extern RECT D_800170E0[2];
 extern char D_800181A0[];
 extern Obj_800A79A8 D_800A79A8;
 extern char D_80014DE4[];
+extern char D_8001461C[];
+extern Obj_800A7ED0 D_800A7ED0;
+extern char D_800169B8[];
 /* functions */
 void func_80024CDC(void);
 void func_80027C44(s32* arg0);
@@ -929,5 +1018,20 @@ void func_8008A778(s16 arg0);
 void func_80027F94(void);
 void func_80053ABC(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8005D7F4(SparkGroup *arg0);
+void func_80038F68(void);
+void func_80071EC0();
+void func_800571B8(void *arg0);
+void func_80060FBC(LockOn *arg0);
+s32 func_80071314(Obj_800714DC *arg0, Obj_80071314 *arg1);
+void func_80027D5C(void *arg0);
+void func_80027E68(void *arg0);
+void func_8003B9C4(void *arg0);
+void func_8003BBD8(WorldText *arg0);
+void func_8003BB34(Vec3 *pos, char *text, s32 x, s32 y);
+void func_8006738C(ModelFile *arg0, s32 base);
+void func_80076D90(u8 arg0, u8 *arg1);
+void func_80076C28(void);
+void func_8007480C(FrameBuffer *arg0);
+s32 func_80067430(VertexList *arg0);
 
 #endif /* MAIN_H */

@@ -23,7 +23,10 @@ typedef struct {
     s32 unk0;
     s32 unk4;
     s32 unk8;
-    u8 padC[0x28];
+    Vec3 unkC;
+    Vec3 unk18;
+    Vec3 unk24;
+    s32 unk30;
     ListNode *unk34;
     void *unk38;
     void **unk3C; /* what the player aims at: starts with a pointer to its position */
