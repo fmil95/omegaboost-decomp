@@ -5400,8 +5400,8 @@ void func_80135734(S6Obj_80135734 *arg0) {
 static __inline__ void addFlag2(s32 flag) {
     Obj14 *stage = &D_800A7DC0;
 
-    stage->unk4 |= flag;
-    stage->unk10 = 0;
+    stage->flags |= flag;
+    stage->target = 0;
 }
 
 static __inline__ void initHead(S6Snake *obj, void *next) {

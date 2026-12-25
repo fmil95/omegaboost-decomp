@@ -2792,8 +2792,8 @@ static __inline__ void placePoints(Vec3 *points, void *offsets, s32 count, Matri
 static __inline__ void addFlagP(s32 flag, void *pos) {
     Obj14 *p = &D_800A7DC0;
 
-    p->unk10 = (s32) pos;
-    p->unk4 |= flag;
+    p->target = pos;
+    p->flags |= flag;
 }
 
 static __inline__ void setupLock(Lock *lock, Vec3 *pos, s32 size, s32 kind, void *owner) {
