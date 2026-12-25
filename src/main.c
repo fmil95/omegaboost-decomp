@@ -5185,7 +5185,52 @@ void func_8003BF58(u8 c) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003C0E4);
+/* like getClut() of the SDK */
+static __inline__ s16 getClutId(s32 x, s32 y) {
+    return (y << 6) | (x >> 4);
+}
+
+void func_8003C0E4(u8 c) {
+    Glyph glyph;
+
+    if (c == '\n') {
+        TextPos *pos = (TextPos *) &D_8009C490.states[D_8009C490.depth].pos;
+
+        pos->x = 0x10;
+        pos->y += 0x20;
+        return;
+    }
+    if (func_800578BC(&glyph, c) != 0) {
+        POLY_FT4 *poly = (POLY_FT4 *) D_8009C08C;
+        u8 *ot;
+
+        *(s32 *) &poly->r0 = 0x2C808080;
+        poly->x0 = ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x;
+        poly->y0 = ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->y;
+        poly->x1 = ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x + glyph.w * 2;
+        poly->y1 = ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->y;
+        poly->x2 = ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x;
+        poly->y2 = ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->y + glyph.h * 2;
+        poly->x3 = ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x + glyph.w * 2;
+        poly->y3 = ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->y + glyph.h * 2;
+        poly->u0 = ((GlyphPos *) &glyph)->u;
+        poly->v0 = ((GlyphPos *) &glyph)->v;
+        poly->clut = getClutId(0x3C0, D_8009C490.states[D_8009C490.depth].unk4 + 0xE8);
+        poly->u1 = ((GlyphPos *) &glyph)->u + glyph.w - 1;
+        poly->v1 = ((GlyphPos *) &glyph)->v;
+        poly->tpage = 0x3F;
+        poly->u2 = ((GlyphPos *) &glyph)->u;
+        poly->v2 = ((GlyphPos *) &glyph)->v + glyph.h - 1;
+        poly->u3 = ((GlyphPos *) &glyph)->u + glyph.w - 1;
+        poly->v3 = ((GlyphPos *) &glyph)->v + glyph.h - 1;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x74, poly, 9);
+        D_8009C08C = (u8 *) (poly + 1);
+        ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x += glyph.w * 2;
+    } else {
+        ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x += 0x10;
+    }
+}
 
 void func_8003C3F8(u8 c) {
     Glyph glyph;
@@ -16728,7 +16773,38 @@ s32 func_8007A7A8(void) {
     return total;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007A7D8);
+static __inline__ s32 countBlocks(HeapBlock *block) {
+    s32 count = 0;
+
+    HeapBlock *next;
+
+    if (block != NULL) {
+        do {
+            next = block->next;
+            count++;
+            block = next;
+        } while (next != NULL);
+    }
+    return count;
+}
+
+static __inline__ s32 getHeapUsed(void) {
+    HeapBlock *block;
+    HeapBlock *next = D_8010F220.first;
+    s32 total = 0;
+
+    while ((block = next) != NULL) {
+        total += next->size;
+        next = block->next;
+    }
+    return total;
+}
+
+/* prints how much of the heap is in use */
+void func_8007A7D8(void) {
+    func_8003CAE0(D_8001D338, countBlocks(D_8010F220.first));
+    func_8003CAE0(D_8001D344, getHeapUsed(), D_8010F220.free);
+}
 
 /* the angle of a vector: its octant, and the angle inside of it from a table */
 s32 func_8007A858(s32 x, s32 y) {

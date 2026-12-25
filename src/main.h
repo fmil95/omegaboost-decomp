@@ -2907,5 +2907,13 @@ typedef struct {
     /* 0x54 */ MeshFace *face;
 } FaceScratch;
 void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color);
+typedef struct {
+    /* 0x0 */ u8 u;
+    /* 0x1 */ u8 v;
+} GlyphPos;
+void func_8003C0E4(u8 c);
+extern const char D_8001D338[];
+extern const char D_8001D344[];
+void func_8007A7D8(void);
 
 #endif /* MAIN_H */
