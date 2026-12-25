@@ -190,9 +190,22 @@ typedef struct {
     /* 0x18 */ s32 unk18;
 } Obj_80065208;
 
+/* one line of the table with the results of each stage */
+typedef struct {
+    /* 0x00 */ s32 time;
+    /* 0x04 */ s32 minutes;
+    /* 0x08 */ s32 seconds;
+    /* 0x0C */ s32 hundredths;
+    /* 0x10 */ s32 percent;
+    /* 0x14 */ s32 rank;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 stage;
+} ResultLine; /* size 0x20 */
+
 /* the state behind the pause menu and the briefing */
 typedef struct {
-    /* 0x000 */ u8 unk0[0x140];
+    /* 0x000 */ ResultLine lines[9];
+    /* 0x120 */ ResultLine total;
     /* 0x140 */ s32 titleState;
     /* 0x144 */ s32 titleTimer;
     /* 0x148 */ s32 unk148;
@@ -596,8 +609,8 @@ typedef struct {
     /* 0x010 */ s32 unk10;
     /* 0x014 */ s32 y;
     /* 0x018 */ s32 unk18;
-    /* 0x01C */ u8 r, g, b, pad;
-    /* 0x020 */ s32 unk20;
+    /* 0x01C */ u8 name[4];
+    /* 0x020 */ s32 length;
     /* 0x024 */ s32 unk24;
     /* 0x028 */ s32 unk28;
     /* 0x02C */ Vec3 points[37];
@@ -1267,7 +1280,7 @@ typedef struct {
 /* changes of the camera at set times of a stage */
 typedef struct {
     /* 0x0 */ s32 time;
-    /* 0x4 */ s32 unk4[3];
+    /* 0x4 */ Vec3 pos;
 } CameraCue; /* size 0x10 */
 typedef struct {
     /* 0x00 */ s32 index;
@@ -1451,7 +1464,7 @@ void func_80045D30(void);
 void func_8007A254(void);
 char *func_80025A84(void);
 void func_8002538C(Obj_8009C148 *arg0);
-void func_80035404(void *arg0);
+void func_80035404(MapCursor *arg0);
 void func_80026328(void);
 s32 func_800251C4(Obj_8009C148 *arg0);
 void func_80034CD8(void *arg0);
@@ -1477,7 +1490,6 @@ void func_8003BC7C(u8 c);
 void func_8003D0F4(void);
 void func_8005E2D8(void *arg0, void *pos, AnimFrame *frames, s32 count);
 void func_80060460();
-void func_80060A60();
 void func_80060F54(Obj_80060F54_2 *arg0);
 void func_80076BBC(void);
 void func_80077994(s32 arg0);
@@ -1705,7 +1717,7 @@ typedef struct {
     /* 0x1C */ Vec3 pos;
 } Pulled;
 void func_80050BC4(Cloud *arg0);
-void func_80050D44();
+void func_80050D44(Cloud *cloud);
 
 /* sets the drawing mask, linked in front of or behind what it is for */
 typedef struct {
@@ -2204,13 +2216,19 @@ typedef struct {
     /* 0x0 */ s32 kind;
     /* 0x4 */ u8 shift;
 } TrailStyle;
+/* where the exhaust leaves the ship */
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ Vec3 pos;
+    /* 0x18 */ u8 pad18[0x30];
+} Nozzle; /* size 0x48 */
 typedef struct {
     /* 0x000 */ Controls controls;
     /* 0x1B0 */ LockOn lock;
-    /* 0x24C */ u8 cockpit[0x4E0];
-    /* 0x72C */ s32 unk72C;
-    /* 0x730 */ s32 unk730;
-    /* 0x734 */ u8 pad734[0x58];
+    /* 0x24C */ u8 cockpit[0x2F4];
+    /* 0x540 */ Nozzle nozzles[4];
+    /* 0x660 */ Obj_80062EE4 special;
+    /* 0x784 */ u8 pad784[0x8];
     /* 0x78C */ Trail trails[5];
     /* 0x7F0 */ s32 unk7F0;
 } Player; /* size 0x7F4 */
@@ -2463,5 +2481,31 @@ typedef struct {
 void func_80047214(FailMenu *arg0);
 extern s32 D_800A7950;
 void func_80061850(Obj_80062EE4 *arg0);
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ s32 tpage;
+    /* 0x08 */ s32 color;
+    /* 0x0C */ s32 from;
+    /* 0x10 */ s32 code;
+    /* 0x14 */ s32 to;
+} StreakPacket; /* size 0x18 */
+extern char *D_80096F2C[];
+extern char *D_80096F48[];
+extern char *D_80096F64[];
+extern char *D_80096F80[];
+extern char *D_80097DFC[];
+extern char D_8009BAE4[];
+extern char D_8009BAEC[];
+extern char D_8009BAF0[];
+extern const char D_80011E54[];
+extern const Pair97E20 D_80011E48;
+extern const s32 D_800153BC[];
+void func_80060A60(Player *player);
+extern char *D_80096F9C[];
+extern char *D_80096FB8[];
+extern char *D_8009793C[];
+extern char D_8009BB80[];
+extern char D_8009BB88[];
+extern const Pair97E20 D_80012980;
 
 #endif /* MAIN_H */

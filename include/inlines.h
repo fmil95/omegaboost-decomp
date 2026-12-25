@@ -278,6 +278,52 @@ static __inline__ void pushShifted(s32 shift) {
 
 #define pushTranslateFar(pos) pushTranslateFarXYZ((pos)->x, (pos)->y, (pos)->z)
 
+/* gives the current matrix to the GTE, shifted right so that the translation fits; returns the shift */
+static __inline__ s32 loadShiftedMatrix(Matrix *m) {
+    s32 zeros;
+    s32 shift;
+
+    gte_ldlzc(m->t[2]);
+    gte_nop();
+    gte_nop();
+    gte_read(zeros, 31);
+    shift = getFarShift(zeros);
+    gte_ldcontrol(((((s16 *) m)[1] >> shift) << 0x10) | ((((s16 *) m)[0] >> shift) & 0xFFFF), 0);
+    gte_ldcontrol(((((s16 *) m)[3] >> shift) << 0x10) | ((((s16 *) m)[2] >> shift) & 0xFFFF), 1);
+    gte_ldcontrol(((((s16 *) m)[5] >> shift) << 0x10) | ((((s16 *) m)[4] >> shift) & 0xFFFF), 2);
+    gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
+    gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
+    gte_ldcontrol(m->t[0] >> shift, 5);
+    gte_ldcontrol(m->t[1] >> shift, 6);
+    gte_ldcontrol(m->t[2] >> shift, 7);
+    return shift;
+}
+
+static __inline__ s32 toBurstDepth(s32 z) {
+    s32 depth = z >> 5;
+
+    if (z >= 0x4000) {
+        depth = ((z - 0x4000) >> 8) + 0x200;
+    }
+    depth++;
+    if (depth >= 0x400) {
+        depth = 0x3FF;
+    }
+    return depth;
+}
+
+/* turns a distance into an entry of the ordering table: fine steps up close, coarse ones far away */
+#define toLineDepth(z) \
+    if ((z) < 0x4000) { \
+        (z) >>= 5; \
+    } else { \
+        (z) = (((z) - 0x4000) >> 8) + 0x200; \
+    } \
+    (z)++; \
+    if ((z) >= 0x400) { \
+        (z) = 0x3FF; \
+    }
+
 /* whether a sphere at the current matrix position is outside of the screen */
 
 static __inline__ s32 isOutOfView(s32 radius) {

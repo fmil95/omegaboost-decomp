@@ -178,7 +178,112 @@ s32 func_800251C4(Obj_8009C148 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002538C);
+static __inline__ s32 countStages(void) {
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        if (D_800A7AA8.stages[i].unk0 < 0) {
+            break;
+        }
+    }
+    return i;
+}
+
+static __inline__ void drawImageAt(s32 x, s32 y, s32 width, s32 height, const Pair97E20 *image) {
+    func_80037114(image, (y << 16) | x, (height << 16) | width, image->unk4);
+}
+
+static __inline__ s32 getLastRow(void) {
+    s32 best = -1;
+    s32 i;
+
+    for (i = 4; i >= 0; i--) {
+        if (D_800A7AA8.unk164[i] >= 0) {
+            best = D_800A7AA8.unk164[i];
+        }
+    }
+    return best;
+}
+
+void func_8002538C(Obj_8009C148 *arg0) {
+    char **names;
+    s32 y;
+    s32 i;
+
+    func_8003D3B8();
+    func_8003D22C(0, 0);
+    func_8003D194(0x24, arg0->titleOffset + arg0->unk150 - 0xA);
+    func_8003CAE0(D_80096C8C[D_800A7D90.stage]);
+    func_8003D194(0x6C, arg0->titleOffset + arg0->unk150 - 0xA);
+    func_8003CAE0(D_80096F2C[D_800A7D90.stage]);
+    func_8003D194(0xB8, arg0->titleOffset + arg0->unk150 - 0xA);
+    func_8003CAE0(D_80096F48[D_800A7D90.stage]);
+    func_8003D194(0xFC, arg0->titleOffset + arg0->unk150 - 0xA);
+    func_8003CAE0(D_80096F64[D_800A7D90.stage]);
+    names = D_80097DFC;
+    for (i = 0; i < 9; i++) {
+        ResultLine *row = &arg0->lines[i];
+        s32 top = arg0->titleOffset + arg0->unk150;
+
+        if (row->time >= 0) {
+            func_8003D22C(1, 0);
+            if (row->unk18 == 0) {
+                func_8003D2EC(0x48C9);
+            } else if (row->stage < getLastRow()) {
+                func_8003D2EC(0x404040);
+            } else {
+                func_8003D2EC(0x808080);
+            }
+            func_8003D194(0x30, row->stage * 16 + top);
+            func_8003CAE0(names[row->stage]);
+            func_8003D194(0x58, row->stage * 16 + top);
+            func_8003D22C(1, 0);
+            func_8003CAE0(D_80011E54, row->minutes, row->seconds, row->hundredths);
+            func_8003D22C(1, 0);
+            if (row->unk18 == 0) {
+                drawImageAt(0xC0, row->stage * 16 + top + 6, 0x30, 3, &D_80011E48);
+                drawImageAt(0x110, row->stage * 16 + top + 6, 0x10, 3, &D_80011E48);
+            } else {
+                func_8003D194(0xC0, row->stage * 16 + top);
+                func_8003D22C(1, 0);
+                func_8003CAE0(D_8009BAE4, row->percent);
+                func_8003D22C(1, 0);
+                func_8003D194(0x110, row->stage * 16 + top);
+                func_8003CAE0(D_8009BAEC, func_80025B9C(row->rank) & 0xFF);
+            }
+        }
+    }
+    func_8003D22C(1, 0);
+    func_8003D2EC(0xE0E0E0);
+    func_8003D2EC(arg0->total.stage != 0 ? 0x808080 : 0x48C9);
+    y = countStages() * 16 + (arg0->titleOffset + arg0->unk150);
+    func_8003D194(0x1C, y);
+    func_8003CAE0(D_80096F80[D_800A7D90.stage]);
+    func_8003D194(0x58, y);
+    func_8003D22C(1, 0);
+    func_8003CAE0(D_80011E54, arg0->total.minutes, arg0->total.seconds, arg0->total.hundredths);
+    func_8003D22C(1, 0);
+    if (arg0->total.stage == 0) {
+        drawImageAt(0xC0, y + 6, 0x30, 3, &D_80011E48);
+    } else {
+        func_8003D194(0xC0, y);
+        func_8003D22C(1, 0);
+        func_8003CAE0(D_8009BAE4, arg0->total.percent);
+        func_8003D22C(1, 0);
+    }
+    func_8003D22C(1, 0);
+    func_8003D2EC(0xE0E0E0);
+    func_8003D194(0xA0 - func_80025900() * 9 / 2, arg0->titleOffset + 0xBC);
+    if (D_800A7AA8.unk160 > 0) {
+        func_8003CAE0(func_80025A84());
+    }
+    func_8003CAE0(func_80025A4C());
+    func_8003D1C4(0, 7);
+    func_8003D22C(0, 0);
+    func_8003CAE0(D_8009BAF0, arg0->total.unk18 * 100 / 4096);
+    func_8003D410();
+    func_80074B90(0x60000000);
+}
 
 static __inline__ char *getLabel(s32 i, s32 stage) {
     return (char *) D_80097DB8[i][stage];
@@ -2292,7 +2397,96 @@ void func_80034CB8(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80034CD8);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80035404);
+static __inline__ s32 getGlowColor(s32 from, s32 to, u32 angle) {
+    return func_80079AF4(from, to, (getSine(angle) + 0x1000) / 2);
+}
+
+static __inline__ s32 countDigits(s32 value) {
+    s32 count = 0;
+
+    while (value > 0) {
+        value /= 10;
+        count++;
+    }
+    return count;
+}
+
+static __inline__ void drawMarker(const Pair97E20 *image, s16 x, s32 y, s32 width, s32 height) {
+    func_80037114(image, (y << 16) | (x & 0xFFFF), (height << 16) | (width & 0xFFFF), image->unk4);
+}
+
+static __inline__ void drawOutline(s16 x, s32 y, s32 width, s32 height, s32 color, s32 depth) {
+    func_80037080((y << 16) | (x & 0xFFFF), (height << 16) | (width & 0xFFFF), color, depth);
+}
+
+static __inline__ void drawPoint(Vec3 *point, s32 i) {
+    func_8003D2EC(func_80079AF4(0xC08080, 0x40C0FF, point->z));
+    func_8003D194(D_800127C4[i].x - 8, D_800127C4[i].y - 8);
+    func_8003CAE0(D_8009BB88, D_800127C4[i].unk0);
+}
+
+void func_80035404(MapCursor *arg0) {
+    s32 color;
+    s32 i;
+
+    func_8003D3B8();
+    func_8003D22C(2, 0);
+    func_8003D2EC(0x808080);
+    func_8003D2EC(getGlowColor(0x80FF80, 0xFF8080, arg0->unk24));
+    func_8003D194(0xA0 - (u32) strlen(D_80096F9C[D_800A7D90.stage]) * 13 / 2, 0x10);
+    func_8003CAE0(D_80096F9C[D_800A7D90.stage]);
+    func_8003D22C(1, 0);
+    func_8003D2EC(0x808080);
+    color = getGlowColor(0x80FFFF, 0x80C0C0, arg0->unk24);
+    func_8003D2EC(color);
+    func_8003D194(0xA0 - (strlen(D_80096C1C[D_800A7D90.stage]) + countDigits(D_800A7AA8.best.score)) * 5, 0x28);
+    func_8003CAE0(D_8009BB80, D_80096C1C[D_800A7D90.stage], D_800A7AA8.best.score);
+    func_8003D22C(1, 0);
+    func_8003D2EC(0x808080);
+    func_8003D2EC(color);
+    func_8003D194(0xA0 - func_80025900() * 9 / 2, 0x3C);
+    if (D_800A7AA8.unk160 > 0) {
+        func_8003CAE0(func_80025A84());
+    }
+    func_8003CAE0(func_80025A4C());
+    func_8003D22C(1, 0);
+    func_8003D2EC(0x808080);
+    for (i = 0; i < 37; i++) {
+        drawPoint(&arg0->points[i], i);
+    }
+    func_8003D22C(1, 0);
+    func_8003D2EC(0x808080);
+    func_8003D2EC(getGlowColor(0xC080FF, 0xFF80C0, arg0->unk28));
+    func_8003D194(0x58, 0xB8);
+    func_8003CAE0(D_80096FB8[D_800A7D90.stage]);
+    func_8003D22C(1, 0);
+    func_8003D2EC(0x808080);
+    func_8003D2EC(0x40C0FF);
+    func_8003D194(0xC8, 0xB8);
+    func_8003CAE0(D_8009BB88, arg0->name[0]);
+    func_8003D194(0xDA, 0xB8);
+    func_8003CAE0(D_8009BB88, arg0->name[1]);
+    func_8003D194(0xEC, 0xB8);
+    func_8003CAE0(D_8009BB88, arg0->name[2]);
+    if (arg0->length == 3) {
+        func_8003D22C(0, 0);
+        func_8003D2EC(0x808080);
+        func_8003D2EC(0x40C0FF);
+        func_8003D194(0xFE, 0xBC);
+        func_8003CAE0(D_8009793C[D_800A7D90.stage]);
+    }
+    func_8003D410();
+    if (arg0->length != 3) {
+        drawMarker(&D_80012980, (arg0->x >> 12) - 11, (arg0->y >> 12) - 8, 0x11, 0x10);
+        drawOutline((arg0->x >> 12) - 12, (arg0->y >> 12) - 9, 0x12, 0x11, 0x4C808080, 2);
+    }
+    color = getGlowColor(0x4C80FF80, 0x4CFF8080, arg0->unk24);
+    if (arg0->length != 3) {
+        drawOutline(arg0->length * 18 + 0xC6, 0xC6, 0x10, 1, color, 2);
+    } else {
+        drawOutline(0xFC, 0xC6, 0x1C, 1, color, 2);
+    }
+}
 
 static __inline__ void clearVector(Vec3 *v) {
     v->x = 0;
@@ -2304,9 +2498,9 @@ void func_80035994(MapCursor *arg0) {
     s32 i;
     s32 x, y;
 
-    arg0->r = 0x20;
-    arg0->g = 0x20;
-    arg0->b = 0x20;
+    arg0->name[0] = 0x20;
+    arg0->name[1] = 0x20;
+    arg0->name[2] = 0x20;
     x = D_800127C4[0].x;
     y = D_800127C4[0].y;
     arg0->unk0 = 0;
@@ -2314,8 +2508,8 @@ void func_80035994(MapCursor *arg0) {
     arg0->unkC = 0;
     arg0->unk10 = 0;
     arg0->unk18 = 0;
-    arg0->pad = 0;
-    arg0->unk20 = 0;
+    arg0->name[3] = 0;
+    arg0->length = 0;
     arg0->unk24 = 0;
     arg0->unk28 = 0;
     arg0->x = x << 12;
@@ -5228,7 +5422,71 @@ void func_80050BC4(Cloud *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80050D44);
+void func_80050D44(Cloud *cloud) {
+    Vec3 *pos;
+    CloudPoint *point;
+    u8 *next;
+    s32 color;
+    s32 tpage;
+    s32 shift;
+    s32 i;
+
+    pos = cloud->unk400;
+    pushTranslateFar(pos);
+    if (isFarOutOfView(cloud->size)) {
+        cloud->unk414 = 1;
+        popMatrix();
+        return;
+    }
+    shift = loadShiftedMatrix(D_8009C010);
+    popMatrix();
+    i = 0;
+    tpage = 0xE1000220;
+    point = cloud->points;
+    next = D_8009C08C;
+    color = cloud->unk404;
+loop:
+    {
+        StreakPacket *line = (StreakPacket *) next;
+        s32 restart = cloud->unk414;
+        s32 screen;
+        s32 last;
+        s32 far;
+        s32 z;
+
+        gte_ldv0(point);
+        gte_nop();
+        gte_rtps_b();
+        line->color = color;
+        last = 0x52000000;
+        line->code = last;
+        last = point->unk8;
+        gte_read(screen, 14);
+        line->from = screen;
+        if (restart != 0 || point->unkC != 0) {
+            point->unkC = 0;
+            line->to = screen;
+        } else {
+            line->to = last;
+        }
+        point->unk8 = screen;
+        gte_read(far, 19);
+        z = far << shift;
+        line->tpage = tpage;
+        toLineDepth(z);
+        next = D_8009C058;
+        next += z * 4 + 0x90;
+        addPrimFast(next, line, 5);
+        next = (u8 *) (line + 1);
+        i++;
+        point++;
+        if (i < 64) {
+            goto loop;
+        }
+    }
+    D_8009C08C = next;
+    cloud->unk414 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800512B4);
 
@@ -7069,8 +7327,8 @@ void *func_8006000C(void *arg0) {
     func_800302D4(&player->controls);
     func_80060FBC(&player->lock);
     func_800417E8(player->cockpit);
-    player->unk72C = 0;
-    player->unk730 = 0;
+    player->special.unkCC = 0;
+    player->special.unkD0 = 0;
     startTrail(player, 0, D_8009BDCC);
     startTrail(player, 1, D_8009BDCC);
     startTrail(player, 2, D_8009BDCC);
@@ -7083,7 +7341,58 @@ void *func_8006000C(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80060460);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80060A60);
+static __inline__ s32 isSpinning(Obj7F4 *player) {
+    return player->unk180 != 0 || player->unk184 != 0;
+}
+
+static __inline__ void drawTrails(Player *player) {
+    Obj_80062EE4 *special = &((Player *) D_8009C064)->special;
+
+    if (((Player *) D_8009C064)->special.unkCC != 0) {
+        func_80062EE4(special);
+        return;
+    }
+    if (D_8009C064->unk128 == 4) {
+        return;
+    }
+    if (D_8009C064->unk128 == 5) {
+        return;
+    }
+    if (player->controls.unk13C != 0) {
+        return;
+    }
+    if (D_8009C064->unk140 != 0) {
+        func_8004B9D8(&player->trails[0], 0xC, (s32) D_800153BC);
+        func_8004B9D8(&player->trails[1], 0xC, (s32) D_800153BC);
+        func_8004B9D8(&player->trails[2], 0xC, (s32) D_800153BC);
+        func_8004B9D8(&player->trails[3], 0xC, (s32) D_800153BC);
+        if (D_8009C030->unk4C == 0) {
+            func_8004B9D8(&player->trails[4], 0x10, (s32) D_800153BC);
+        }
+    } else {
+        if (D_8009C064->unk168 != 0 || isSpinning(D_8009C064)) {
+            func_8004B9D8(&player->trails[0], 0xC, *player->trails[0].style);
+            func_8004B9D8(&player->trails[1], 0xC, *player->trails[1].style);
+            func_8004B9D8(&player->trails[2], 0xC, *player->trails[2].style);
+            func_8004B9D8(&player->trails[3], 0xC, *player->trails[3].style);
+        }
+        if (D_8009C064->unk158 != 0 && D_8009C030->unk4C == 0) {
+            func_8004B9D8(&player->trails[4], 0x10, *player->trails[4].style);
+        }
+    }
+}
+
+void func_80060A60(Player *player) {
+    drawTrails(player);
+    pushTranslateFar((Vec3 *) &D_8009C064->unk34);
+    if (!isOutOfView(0x500)) {
+        func_80077CE0(D_8009C010, &((Player *) D_8009C064)->controls.view);
+        func_80045078((CockpitPart *) player->cockpit);
+    }
+    popMatrix();
+    func_8002709C(player);
+    func_80061798((Obj_80061798 *) &player->lock);
+}
 
 void func_80060F54(Obj_80060F54_2 *arg0) {
     D_8009C064->unk7F0 = 0;

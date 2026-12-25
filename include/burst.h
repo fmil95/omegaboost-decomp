@@ -65,17 +65,4 @@ static __inline__ s32 pickBurstUv(s32 *uvs, u32 variant) {
     return uvs[(variant & 3) * 3];
 }
 
-static __inline__ s32 toBurstDepth(s32 z) {
-    s32 depth = z >> 5;
-
-    if (z >= 0x4000) {
-        depth = ((z - 0x4000) >> 8) + 0x200;
-    }
-    depth++;
-    if (depth >= 0x400) {
-        depth = 0x3FF;
-    }
-    return depth;
-}
-
 #endif /* BURST_H */
