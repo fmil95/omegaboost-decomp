@@ -3627,7 +3627,52 @@ void *func_80058104(void *arg0, void *arg1, s32 arg2, s32 arg3, void *arg4) {
     return mesh;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80058300);
+static __inline__ void turnMesh(MeshEffect *mesh, MeshFrame *frame) {
+    mesh->angle.x += frame->turn.x;
+    mesh->angle.y += frame->turn.y;
+    mesh->angle.z += frame->turn.z;
+}
+
+void func_80058300(MeshEffect *mesh) {
+    Vec3 step;
+    Vec3 *angle;
+
+    if (mesh->unk10 != 0) {
+        if (--mesh->unk20 < 0) {
+            if (++mesh->frame >= mesh->unk18) {
+                mesh->frame--;
+                func_8003B7D8(&mesh->pad40);
+                TASK(mesh)->update = 0;
+                return;
+            }
+            mesh->unk20 = mesh->frames[mesh->frame].unk10;
+            mesh->flags = mesh->frames[mesh->frame].flags;
+            if (mesh->flags & 0x8000) {
+                mesh->unk4A = 1;
+            }
+        }
+        turnMesh(mesh, &mesh->frames[mesh->frame]);
+        angle = &mesh->angle;
+        func_8007897C(&step, mesh->frames[mesh->frame].speed, mesh->angle.x, mesh->angle.y);
+        mesh->pos.x += step.x;
+        mesh->pos.y += step.y;
+        mesh->pos.z += step.z;
+        func_80078014(WORK_ROTATION, angle);
+        ((Vec3 *) 0x1F800334)->x = mesh->pos.x;
+        ((Vec3 *) 0x1F800338)->x = mesh->pos.y;
+        ((Vec3 *) 0x1F80033C)->x = mesh->pos.z;
+        gte_SetRotMatrix(WORK_ROTATION);
+        gte_SetTransMatrix(WORK_ROTATION);
+        func_80079BD0(mesh->worldPoints, mesh->points, mesh->count);
+        if (mesh->unkC <= 0) {
+            func_8003B7D8(&mesh->pad40);
+            mesh->unk10 = 0;
+        }
+    }
+    if (TASK(mesh)->children == NULL) {
+        TASK(mesh)->update = 0;
+    }
+}
 
 void func_80058534(Obj_80058534 *arg0) {
     func_8007A6BC(arg0->unk4);
@@ -3651,7 +3696,35 @@ void func_8005C090(Obj_8005C090 *arg0, s32 arg1, s32 arg2) {
     arg0->unk8 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8005C0A4);
+static __inline__ void startSpark(Spark *spark, Vec3 *pos, s32 speed) {
+    spark->x = pos->x;
+    spark->y = pos->y;
+    spark->z = pos->z;
+    func_8007A030((SVec4 *) &spark->vx, speed, ((nextRandom() >> 16) << 15) + 0xC0000000, (nextRandom() >> 16) << 16);
+    spark->unk14 = 0;
+    spark->unk18 = 0;
+    spark->unk1C = 0;
+    spark->unk20 = (nextRandom() >> 16) * 0x2F69 + 0xE84BDA13;
+    spark->unk24 = (nextRandom() >> 16) * 0x2F69 + 0xE84BDA13;
+}
+
+void func_8005C0A4(void *arg0, Vec3 *pos, SparkConfig *config) {
+    SparkGroup *group = func_8007A104(arg0, sizeof(SparkGroup), func_8005D7F4, func_8005C9AC, NULL);
+    s32 i;
+
+    for (i = 15; i >= 0; i--) {
+        startSpark(&group->sparks[i], pos, config->speed);
+    }
+    group->unk280 = config->unk0;
+    group->unk284 = config->unk8;
+    group->timer = config->time;
+    group->kind = config->kind;
+    if (group->kind == 0) {
+        TASK(group)->draw = func_8005C2F0;
+    } else if (group->kind == 1) {
+        TASK(group)->draw = func_8005D080;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8005C2F0);
 
@@ -4170,7 +4243,53 @@ void func_80062FA8(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800630B4);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8006398C);
+void func_8006398C(s32 count, s32 extra, s32 stages) {
+    Obj5C *save = &D_800A7E20;
+    s32 percent;
+    s32 i;
+
+    for (i = 0; i < stages; i++) {
+        D_800A7E20.rankFlags[i] = 1;
+    }
+    for (i = 0; i < stages; i++) {
+        D_800A7E20.stageFlags[i] = 1;
+    }
+    if (save->unk60 >= 0x13C680) {
+        for (i = 0; i < 15; i++) {
+            if (i != 10) {
+                save->rankFlags[i] = 1;
+            }
+        }
+        for (i = 0; i < 20; i++) {
+            if (i != 9) {
+                save->stageFlags[i] = 1;
+            }
+        }
+    }
+    percent = count * 100 / 0x1000;
+    for (i = 0; i < sizeof(D_80097E98) / sizeof(D_80097E98[0]); i++) {
+        UnlockRule *rule = &D_80097EB0[i];
+
+        if ((rule->mode == 0 && save->unk28 != 0) || (rule->mode == 1 && save->unk2C != 0) || rule->mode == 3) {
+            if ((rule->side == 2 && extra == 0) || rule->side == 3) {
+                if (percent >= rule->percent) {
+                    save->rankFlags[D_80097E98[i]] = 1;
+                }
+            }
+        }
+    }
+    for (i = 0; i < sizeof(D_80097EC8) / sizeof(D_80097EC8[0]); i++) {
+        UnlockRule *rule = &D_80097EF4[i];
+
+        if ((rule->mode == 0 && save->unk28 != 0) || (rule->mode == 1 && save->unk2C != 0) || rule->mode == 3) {
+            if ((rule->side == 2 && extra == 0) || rule->side == 3) {
+                if (percent >= rule->percent) {
+                    save->stageFlags[D_80097EC8[i]] = 1;
+                }
+            }
+        }
+    }
+}
 
 s32 func_80063BE0(void) {
     Obj5C *settings = &D_800A7E20;

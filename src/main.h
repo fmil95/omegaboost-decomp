@@ -704,8 +704,10 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ Spark sparks[16];
-    /* 0x280 */ u8 pad280[0x8];
+    /* 0x280 */ s32 unk280;
+    /* 0x284 */ s32 unk284;
     /* 0x288 */ s32 timer;
+    /* 0x28C */ s32 kind;
 } SparkGroup;
 
 /* what the player's shots are locked on to */
@@ -1765,7 +1767,8 @@ void func_8004EC40(OrbitCamera *arg0);
 
 /* one frame of an animated model */
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
+    /* 0x00 */ Vec3 turn;
+    /* 0x0C */ s32 speed;
     /* 0x10 */ u16 unk10;
     /* 0x12 */ u16 flags;
 } MeshFrame; /* size 0x14 */
@@ -1872,5 +1875,47 @@ typedef struct {
 void func_8005F2DC();
 void func_8005F60C();
 void func_8005FAF8();
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 speed;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 time;
+    /* 0x10 */ s32 kind;
+} SparkConfig;
+
+/* what has to be done before an extra stage or rank opens */
+typedef struct {
+    /* 0x00 */ u8 mode; /* 0 or 1: one of the two modes finished, 3: any */
+    /* 0x01 */ u8 side; /* 2: only without the extra, 3: always */
+    /* 0x02 */ u8 percent;
+    /* 0x03 */ u8 pad3;
+} UnlockRule;
+
+typedef struct {
+    /* 0x00 */ s32 color;
+    /* 0x04 */ s32 spread;
+    /* 0x08 */ s32 fadeSpeed;
+} BoltConfig;
+
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ SVec4 points[8];
+    /* 0x4C */ SVec4 end;
+    /* 0x54 */ u8 pad54[0x28];
+    /* 0x7C */ s32 color;
+    /* 0x80 */ s32 fade;
+    /* 0x84 */ s32 fadeSpeed;
+    /* 0x88 */ s32 moved;
+} Bolt; /* size 0x8C */
+
+extern s32 D_80097E98[6];
+extern UnlockRule D_80097EB0[6];
+extern s32 D_80097EC8[11];
+extern UnlockRule D_80097EF4[11];
+void func_8005C2F0();
+void func_8005D080();
+void func_8005C9AC();
+void func_80050918();
 
 #endif /* MAIN_H */

@@ -570,7 +570,9 @@ typedef struct {
     /* 0x54 */ s32 soundVolume;
     /* 0x58 */ s16 unk58;
     /* 0x5A */ s16 unk5A;
-    /* 0x5C */ u8 pad5C[0x10];
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ u8 pad64[0x8];
 } Obj5C; /* size 0x6C */
 
 typedef struct {
