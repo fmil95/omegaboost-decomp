@@ -1793,7 +1793,12 @@ void func_80040BC8(Pulled *arg0, s32 pull, s32 friction) {
     arg0->accel.z = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80040D44);
+void func_80040D44(CockpitPart *arg0, s32 arg1) {
+    pushTranslate(&D_8001357C[arg1]);
+    rotateMatrix(&arg0[1].unk4);
+    func_8006ACD4(arg0->unk0, 1);
+    popMatrix();
+}
 
 void func_80040F0C(CockpitPart *arg0) {
     pushTranslate(&arg0[1].unk10);
@@ -1939,11 +1944,118 @@ void func_80042940(CockpitPart *arg0) {
     arg0[27].unk4 += 0xE7500000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80042A04);
+static __inline__ void addTo(s32 *value, s32 amount) {
+    *value += amount;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80042BFC);
+static __inline__ void subFrom(s32 *value, s32 amount) {
+    *value -= amount;
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80042DB0);
+void func_80042A04(CockpitPart *arg0) {
+    subFrom(&arg0[7].unk4, 0xC80000);
+    addTo(&arg0[7].unk8, 0);
+    addTo(&arg0[7].unkC, 0xC80000);
+    subFrom(&arg0[9].unk4, 0xC80000);
+    addTo(&arg0[9].unk8, 0);
+    subFrom(&arg0[9].unkC, 0xC80000);
+    arg0[23].unk4 += 0x1900000;
+    arg0[24].unk4 += 0x1900000;
+    arg0[25].unk4 += 0x1900000;
+    arg0[26].unk4 += 0x1900000;
+    addTo(&arg0[11].unk4, 0);
+    addTo(&arg0[11].unk8, 0);
+    addTo(&arg0[11].unkC, 0x2580000);
+    addTo(&arg0[13].unk4, 0);
+    addTo(&arg0[13].unk8, 0);
+    subFrom(&arg0[13].unkC, 0x2580000);
+    addTo(&arg0[15].unk4, 0);
+    addTo(&arg0[15].unk8, 0);
+    addTo(&arg0[15].unkC, 0x4B00000);
+    addTo(&arg0[17].unk4, 0);
+    addTo(&arg0[17].unk8, 0);
+    subFrom(&arg0[17].unkC, 0x4B00000);
+    addTo(&arg0[27].unk4, 0);
+    addTo(&arg0[27].unk8, 0);
+    addTo(&arg0[27].unkC, 0xF8300000);
+    arg0[30].unk4 += 0x3840000;
+    arg0[30].unk8 += 0xFCE00000;
+    arg0[33].unk4 += 0x3840000;
+    arg0[33].unk8 += 0x3200000;
+    arg0[36].unk4 -= 0x3840000;
+    arg0[36].unk8 -= 0x3200000;
+    arg0[39].unk4 -= 0x3840000;
+    arg0[39].unk8 += 0x3200000;
+    arg0[30].unkC += getStep(0x638E38E3, arg0[31].unkC, 0x199);
+    arg0[33].unkC += getStep(0x9C71C71D, arg0[34].unkC, 0x199);
+    arg0[36].unkC += getStep(0x1C71C71C, arg0[37].unkC, 0x199);
+    arg0[39].unkC += getStep(0xE38E38E4, arg0[40].unkC, 0x199);
+}
+
+void func_80042BFC(CockpitPart *arg0) {
+    if (D_8009C064->unk168 == 0) {
+        arg0[30].unk4 += 0x3840000;
+        arg0[30].unk8 += 0xFCE00000;
+        arg0[33].unk4 += 0x3840000;
+        arg0[33].unk8 += 0x3200000;
+        arg0[36].unk4 -= 0x3840000;
+        arg0[36].unk8 -= 0x3200000;
+        arg0[39].unk4 -= 0x3840000;
+        arg0[39].unk8 += 0x3200000;
+    } else {
+        arg0[30].unk4 += 0x1F40000;
+        arg0[30].unk8 += 0xFCE00000;
+        arg0[33].unk4 += 0x1F40000;
+        arg0[33].unk8 += 0x3200000;
+        arg0[36].unk4 -= 0x1F40000;
+        arg0[36].unk8 -= 0x3200000;
+        arg0[39].unk4 -= 0x1F40000;
+        arg0[39].unk8 += 0x3200000;
+    }
+    if (D_8009C064->unk158 != 0 && arg0[42].unk10 == 0) {
+        arg0[30].unkC += getStep(0xE0000000, arg0[31].unkC, 0x199);
+        arg0[33].unkC += getStep(0x20000000, arg0[34].unkC, 0x199);
+        arg0[36].unkC += getStep(0xA0000000, arg0[37].unkC, 0x199);
+        arg0[39].unkC += getStep(0x60000000, arg0[40].unkC, 0x199);
+    } else {
+        arg0[30].unkC += getStep(0x638E38E3, arg0[31].unkC, 0x199);
+        arg0[33].unkC += getStep(0x9C71C71D, arg0[34].unkC, 0x199);
+        arg0[36].unkC += getStep(0x1C71C71C, arg0[37].unkC, 0x199);
+        arg0[39].unkC += getStep(0xE38E38E4, arg0[40].unkC, 0x199);
+    }
+}
+
+void func_80042DB0(CockpitPart *arg0) {
+    arg0[5].unk4 += 0x5A00000;
+    arg0[7].unk8 += 0xFF740000;
+    arg0[9].unk8 += 0x8C0000;
+    arg0[23].unk4 += 0x500000;
+    arg0[24].unk4 += 0x500000;
+    arg0[25].unk4 += 0x2A80000;
+    arg0[26].unk4 += 0x2A80000;
+    arg0[11].unk4 += 0x9B00000;
+    arg0[11].unk8 += 0xFE480000;
+    arg0[11].unkC += 0x1B80000;
+    arg0[13].unk4 += 0x9B00000;
+    arg0[13].unk8 += 0x1B80000;
+    arg0[13].unkC -= 0x1B80000;
+    arg0[15].unk8 += 0xFCE00000;
+    arg0[17].unk8 += 0x3200000;
+    arg0[27].unk4 += 0x18880000;
+    arg0[27].unk8 += 0x4B00000;
+    arg0[30].unk4 += 0x1C20000;
+    arg0[30].unk8 += 0xFE700000;
+    arg0[33].unk4 += 0x1C20000;
+    arg0[33].unk8 += 0x1900000;
+    arg0[36].unk4 -= 0x1C20000;
+    arg0[36].unk8 -= 0x1900000;
+    arg0[39].unk4 -= 0x1C20000;
+    arg0[39].unk8 += 0x1900000;
+    arg0[30].unkC += getStep(0xE0000000, arg0[31].unkC, 0x199);
+    arg0[33].unkC += getStep(0x20000000, arg0[34].unkC, 0x199);
+    arg0[36].unkC += getStep(0xA0000000, arg0[37].unkC, 0x199);
+    arg0[39].unkC += getStep(0x60000000, arg0[40].unkC, 0x199);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80042FB0);
 

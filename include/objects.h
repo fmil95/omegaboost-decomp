@@ -733,7 +733,8 @@ typedef struct {
     /* 0x100 */ s32 unk100;
     /* 0x104 */ s32 unk104; /* push that a hit gives to the view */
     /* 0x108 */ s32 unk108;
-    /* 0x10C */ u8 pad10C[0x28];
+    /* 0x10C */ s32 unk10C;
+    /* 0x110 */ u8 pad110[0x24];
     /* 0x134 */ s32 unk134;
     /* 0x138 */ s32 unk138;
     /* 0x13C */ s32 unk13C;
@@ -759,13 +760,19 @@ typedef struct {
     /* 0x228 */ s32 unk228;
     /* 0x22C */ u8 pad22C[0x4];
     /* 0x230 */ s32 unk230;
-    /* 0x234 */ u8 pad234[0x94];
+    /* 0x234 */ u8 pad234[0x6C];
+    /* 0x2A0 */ s32 unk2A0;
+    /* 0x2A4 */ u8 pad2A4[0x24];
     /* 0x2C8 */ s32 unk2C8;
     /* 0x2CC */ u8 pad2CC[0x2C];
     /* 0x2F8 */ s32 unk2F8;
-    /* 0x2FC */ u8 pad2FC[0x2C];
+    /* 0x2FC */ s32 unk2FC;
+    /* 0x300 */ s32 unk300;
+    /* 0x304 */ u8 pad304[0x24];
     /* 0x328 */ s32 unk328;
-    /* 0x32C */ u8 pad32C[0x400];
+    /* 0x32C */ s32 unk32C;
+    /* 0x330 */ s32 unk330;
+    /* 0x334 */ u8 pad334[0x3F8];
     /* 0x72C */ s32 unk72C;
     /* 0x730 */ u8 pad730[0x54];
     /* 0x784 */ s32 unk784;
