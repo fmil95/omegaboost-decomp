@@ -590,7 +590,47 @@ INCLUDE_ASM("asm/nonmatchings/sound", func_800862E4);
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_80086374);
 
-INCLUDE_ASM("asm/nonmatchings/sound", func_80086510);
+/* chooses a voice for a new note: a free one, or else the longest used one that is no longer active */
+u8 func_80086510(void) {
+    u8 oldest = 24;
+    SoundDriver *driver = &D_80114448;
+    u8 i;
+    s32 next;
+
+    for (i = 0; i < 24; i++) {
+        next = driver->unkC < 23 ? driver->unkC + 1 : 0;
+        driver->unkC = next;
+        if (D_801118F8[driver->unkC].used == 0) {
+            goto end;
+        }
+    }
+    for (i = 0; i < 24; i++) {
+        if (D_801118F8[i].active == 0 && D_801118F8[i].stopping == 1 && D_801118F8[i].unkA < oldest) {
+            oldest = D_801118F8[i].unkA;
+            driver->unkC = i;
+        }
+    }
+    if (oldest == 24) {
+        for (i = 0; i < 24; i++) {
+            if (D_801118F8[i].active == 0 && D_801118F8[i].unkA < oldest) {
+                oldest = D_801118F8[i].unkA;
+                driver->unkC = i;
+                goto found;
+            }
+        }
+        driver->unkC = 0xFF;
+        goto end;
+    }
+found:
+    for (i = 0; i < 24; i++) {
+        if (D_801118F8[i].unkA > oldest) {
+            D_801118F8[i].unkA--;
+        }
+    }
+    driver->unk0--;
+end:
+    return driver->unkC;
+}
 
 INCLUDE_ASM("asm/nonmatchings/sound", func_800866F4);
 
