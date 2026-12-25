@@ -1282,7 +1282,212 @@ void func_80028658(Obj_80028658 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800286EC);
+#define stopMotion(m) \
+    { \
+        (m).accel.x = 0; \
+        (m).accel.y = 0; \
+        (m).accel.z = 0; \
+        (m).speed.x = 0; \
+        (m).speed.y = 0; \
+        (m).speed.z = 0; \
+        (m).pos.x = 0; \
+        (m).pos.y = 0; \
+        (m).pos.z = 0; \
+    }
+
+#define VIEW_ANGLES ((Vec3 *) D_800A7D24)
+
+/* the angles after a turn, one that is made after the other */
+static __inline__ void addAngles(s32 *x, s32 *y, s32 *z, Vec3 *angles, Vec3 *turn) {
+    MATRIX matrix;
+    Vec3 unused; /* takes up stack space in the original */
+
+    func_80078014(&matrix, angles);
+    func_80078014(0x1F800320, turn);
+    func_80077CE0(&matrix, 0x1F800320);
+    *x = -func_8007A938(matrix.m[1][2]);
+    *y = func_8007A858(matrix.m[0][2], matrix.m[2][2]);
+    *z = func_8007A858(matrix.m[1][0], matrix.m[1][1]);
+}
+
+static __inline__ s32 multiply(s32 v, s32 factor) {
+    return v * factor;
+}
+
+/* as applyDrag; drag is a work vector */
+#define applyDragWith(m, drag, factor) \
+    { \
+        Motion *_m = (m); \
+    \
+        scaleFar(&(drag), &_m->speed, factor); \
+        _m->speed.x -= (drag).x; \
+        _m->speed.y -= (drag).y; \
+        _m->speed.z -= (drag).z; \
+        _m->pos.x += _m->speed.x >> 12; \
+        _m->pos.y += _m->speed.y >> 12; \
+        _m->pos.z += _m->speed.z >> 12; \
+        _m->accel.x = 0; \
+        _m->accel.y = 0; \
+        _m->accel.z = 0; \
+    }
+
+/* adds a move to the position that is kept before a set of angles */
+static __inline__ void addMove(Vec3 *angles, s32 *x, s32 *y, s32 *z) {
+    *x += angles[-1].x;
+    *y += angles[-1].y;
+    *z += angles[-1].z;
+    angles[-1].x = *x;
+    angles[-1].y = *y;
+    angles[-1].z = *z;
+}
+
+/* the pause screen with a camera that looks around */
+void func_800286EC(Obj_800A79A8 *arg0) {
+    Vec3 v;
+
+    func_8003D3B8();
+    func_8003D194(0xA0 - (u32) strlen(D_80096BAC[D_800A7D90.stage]) * 13 / 2, 0x63);
+    func_8003D22C(2, 0);
+    func_8003D2EC(func_80079AF4(0x808080, 0xC0FFFF, arg0->light));
+    func_8003CAE0(D_80096BAC[D_800A7D90.stage]);
+    func_8003D410();
+    switch (arg0->unk8) {
+    case 0:
+        arg0->unk8 = 1;
+        stopMotion(arg0->motion);
+        stopMotion(arg0->turn);
+        arg0->leaving = 0;
+        /* fallthrough */
+    case 1:
+        if (D_800A7D90.unk4[5] != 0 && (D_8009C590[0].buttons[1] & 4)) {
+            func_80079C58(&v, &arg0->motion.pos, VIEW_ANGLES);
+            addMove(VIEW_ANGLES, &v.x, &v.y, &v.z);
+        }
+        {
+            Vec3 *turn = &arg0->turn.pos;
+
+            if (turn->x != 0 || arg0->turn.pos.y != 0) {
+                addAngles(&v.x, &v.y, &v.z, VIEW_ANGLES, turn);
+                VIEW_ANGLES->x = v.x;
+                VIEW_ANGLES->y = v.y;
+                VIEW_ANGLES->z = v.z;
+            }
+        }
+        if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 4) {
+            if (D_800A7D90.unk4[5] != 0) {
+                s32 speed = 0xE38E;
+
+                if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 1) {
+                    speed = 0x471C7;
+                }
+                if (isPadHeld(0x8000)) {
+                    arg0->motion.accel.x += speed;
+                }
+                if (isPadHeld(0x2000)) {
+                    arg0->motion.accel.x -= speed;
+                }
+                if (isPadHeld(0x1000)) {
+                    arg0->motion.accel.y -= speed;
+                }
+                if (isPadHeld(0x4000)) {
+                    arg0->motion.accel.y += speed;
+                }
+                if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 8) {
+                    arg0->motion.accel.z += speed;
+                }
+                if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 2) {
+                    arg0->motion.accel.z -= speed;
+                }
+            }
+        } else {
+            if (isPadHeld(0x8000)) {
+                arg0->turn.accel.y += 0x6522C3;
+            } else if (isPadHeld(0x2000)) {
+                arg0->turn.accel.y -= 0x6522C3;
+            }
+            if (D_800A7D90.unk4[5] != 0) {
+                if (isPadHeld(0x1000)) {
+                    arg0->turn.accel.x += 0x6522C3;
+                } else if (isPadHeld(0x4000)) {
+                    arg0->turn.accel.x -= 0x6522C3;
+                }
+            }
+        }
+        if (D_800A7D90.unk4[5] != 0) {
+            if (D_8009C590[0].buttons[1] & 4) {
+                v.x = -arg0->motion.pos.x;
+                v.y = -arg0->motion.pos.y;
+                v.z = -arg0->motion.pos.z;
+                v.x = multiply(v.x, 0x199);
+                v.y = multiply(v.y, 0x199);
+                v.z = multiply(v.z, 0x199);
+                arg0->motion.accel.x += v.x;
+                arg0->motion.accel.y += v.y;
+                arg0->motion.accel.z += v.z;
+                arg0->motion.speed.x += arg0->motion.accel.x;
+                arg0->motion.speed.y += arg0->motion.accel.y;
+                arg0->motion.speed.z += arg0->motion.accel.z;
+                applyDragWith(&arg0->motion, v, 0x666);
+            } else {
+                stopMotion(arg0->motion);
+            }
+        }
+        v.x = -arg0->turn.pos.x;
+        v.y = -arg0->turn.pos.y;
+        v.z = -arg0->turn.pos.z;
+        v.x = scaleFixed(v.x, 0x333);
+        v.y = scaleFixed(v.y, 0x333);
+        v.z = scaleFixed(v.z, 0x333);
+        arg0->turn.accel.x += v.x;
+        arg0->turn.accel.y += v.y;
+        arg0->turn.accel.z += v.z;
+        arg0->turn.speed.x += arg0->turn.accel.x;
+        arg0->turn.speed.y += arg0->turn.accel.y;
+        arg0->turn.speed.z += arg0->turn.accel.z;
+        v.x = scaleFixed(arg0->turn.speed.x, 0x666);
+        v.y = scaleFixed(arg0->turn.speed.y, 0x666);
+        v.z = scaleFixed(arg0->turn.speed.z, 0x666);
+        arg0->turn.speed.x -= v.x;
+        arg0->turn.speed.y -= v.y;
+        arg0->turn.speed.z -= v.z;
+        arg0->turn.pos.x += arg0->turn.speed.x;
+        arg0->turn.pos.y += arg0->turn.speed.y;
+        arg0->turn.pos.z += arg0->turn.speed.z;
+        arg0->turn.accel.x = 0;
+        arg0->turn.accel.y = 0;
+        arg0->turn.accel.z = 0;
+        if (arg0->turn.pos.x > 0 ? arg0->turn.pos.x <= 0x1D207 : -arg0->turn.pos.x <= 0x1D207) {
+            arg0->turn.pos.x = 0;
+            arg0->turn.speed.x = 0;
+        }
+        if (arg0->turn.pos.y > 0 ? arg0->turn.pos.y <= 0x1D207 : -arg0->turn.pos.y <= 0x1D207) {
+            arg0->turn.pos.y = 0;
+            arg0->turn.speed.y = 0;
+        }
+        break;
+    }
+    switch ((u32) D_800A7940.unk10) {
+    case 0:
+        if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x100) {
+            arg0->state = 1;
+            arg0->unk8 = 0;
+        }
+        break;
+    case 1:
+        func_8002938C(arg0);
+        break;
+    case 2:
+        func_80029904(arg0);
+        break;
+    default:
+        if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x100) {
+            arg0->state = 1;
+            arg0->unk8 = 0;
+        }
+        break;
+    }
+    func_80029F88((VolumeMenu *) arg0);
+}
 
 void func_8002938C(Obj_800A79A8 *arg0) {
     if (isPadPressed(0x1000) && arg0->leaving == 0) {
@@ -2686,24 +2891,24 @@ static __inline__ void resetPause(void) {
     D_800A79A8.unk8 = 0;
     D_800A79A8.angle = 0;
     D_800A79A8.light = 0;
-    D_800A79A8.unk14 = 0;
-    D_800A79A8.unk18 = 0;
-    D_800A79A8.unk1C = 0;
-    D_800A79A8.unk20 = 0;
-    D_800A79A8.unk24 = 0;
-    D_800A79A8.unk28 = 0;
-    D_800A79A8.unk2C = 0;
-    D_800A79A8.unk30 = 0;
-    D_800A79A8.unk34 = 0;
-    D_800A79A8.unk38 = 0;
-    D_800A79A8.unk3C = 0;
-    D_800A79A8.unk40 = 0;
-    D_800A79A8.unk44 = 0;
-    D_800A79A8.unk48 = 0;
-    D_800A79A8.unk4C = 0;
-    D_800A79A8.unk50 = 0;
-    D_800A79A8.unk54 = 0;
-    D_800A79A8.unk58 = 0;
+    D_800A79A8.motion.accel.x = 0;
+    D_800A79A8.motion.accel.y = 0;
+    D_800A79A8.motion.accel.z = 0;
+    D_800A79A8.motion.speed.x = 0;
+    D_800A79A8.motion.speed.y = 0;
+    D_800A79A8.motion.speed.z = 0;
+    D_800A79A8.motion.pos.x = 0;
+    D_800A79A8.motion.pos.y = 0;
+    D_800A79A8.motion.pos.z = 0;
+    D_800A79A8.turn.accel.x = 0;
+    D_800A79A8.turn.accel.y = 0;
+    D_800A79A8.turn.accel.z = 0;
+    D_800A79A8.turn.speed.x = 0;
+    D_800A79A8.turn.speed.y = 0;
+    D_800A79A8.turn.speed.z = 0;
+    D_800A79A8.turn.pos.x = 0;
+    D_800A79A8.turn.pos.y = 0;
+    D_800A79A8.turn.pos.z = 0;
     D_800A79A8.unk5C = 0;
     D_800A79A8.leaving = 0;
 }
