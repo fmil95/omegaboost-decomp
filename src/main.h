@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "overlay.h"
+#include "sprites.h"
 #include "main_syms.h"
 
 /* types */
@@ -1758,5 +1759,40 @@ void func_8004EC40(OrbitCamera *arg0);
 #define SHAKE_X (((Vec3 *) 0x1F800028)->x)
 #define SHAKE_Y (((Vec3 *) 0x1F80002C)->x)
 #define SHAKE_Z (((Vec3 *) 0x1F800030)->x)
+
+/* one frame of an animated model */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ u16 unk10;
+    /* 0x12 */ u16 flags;
+} MeshFrame; /* size 0x14 */
+typedef struct {
+    /* 0x00 */ MeshFrame *frames;
+    /* 0x04 */ SVec4 *points;
+    /* 0x08 */ Vec3 offset;
+    /* 0x14 */ Vec3 angle;
+} MeshConfig;
+typedef struct {
+    /* 0x00 */ SVec4 *points;
+    /* 0x04 */ Vec3 *worldPoints;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ MeshFrame *frames;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 frame;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 flags;
+    /* 0x28 */ Vec3 pos;
+    /* 0x34 */ Vec3 angle;
+    /* 0x40 */ u8 pad40[0x8];
+    /* 0x48 */ s16 unk48;
+    /* 0x4A */ s16 unk4A;
+    /* 0x4C */ s32 unk4C;
+} MeshEffect; /* size 0x50 */
+void func_80058300();
+#define WORK_SHORTS ((MATRIX *) WORK_ROTATION)
+void func_80078E8C(Vec3 *out, Vec3 *from, Vec3 *to);
+void func_800790A4(Vec3 *out, Vec3 *dir);
 
 #endif /* MAIN_H */

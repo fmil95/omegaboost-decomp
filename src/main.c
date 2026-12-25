@@ -2169,7 +2169,42 @@ void func_80045D80(Obj7F4 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80045ECC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800460DC);
+void func_800460DC(EndCamera *arg0) {
+    if (D_800A7E90.unk4 == 0) {
+        Vec3 drag;
+        s32 friction = 0x199;
+
+        arg0->accel.y += 0x50E89C;
+        arg0->speed.x += arg0->accel.x;
+        arg0->speed.y += arg0->accel.y;
+        arg0->speed.z += arg0->accel.z;
+        drag.x = (arg0->speed.x >> 12) * friction;
+        drag.y = (arg0->speed.y >> 12) * friction;
+        drag.z = (arg0->speed.z >> 12) * friction;
+        arg0->speed.x -= drag.x;
+        arg0->speed.y -= drag.y;
+        arg0->speed.z -= drag.z;
+        arg0->angle.x += arg0->speed.x;
+        arg0->angle.y += arg0->speed.y;
+        arg0->angle.z += arg0->speed.z;
+        arg0->accel.x = 0;
+        arg0->accel.y = 0;
+        arg0->accel.z = 0;
+        func_8007897C(&arg0->pos, arg0->unk38, arg0->angle.x, arg0->angle.y);
+        arg0->pos.x += D_8009C064->unk34;
+        arg0->pos.y += D_8009C064->unk38;
+        arg0->pos.z += D_8009C064->unk3C;
+        arg0->pos.z += D_8009C030->unk4C;
+        if (D_800A7DC0.unk0 == 0) {
+            D_800A7D18.unk0 = arg0->pos.x;
+            D_800A7D18.unk4 = arg0->pos.y;
+            D_800A7D18.unk8 = arg0->pos.z;
+            D_800A7D18.unkC = arg0->angle.x;
+            D_800A7D18.unk10 = arg0->angle.y;
+            D_800A7D18.unk14 = arg0->angle.z;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800462C8);
 
@@ -3207,9 +3242,84 @@ void func_80057E38(ScreenFade *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80057F0C);
+void *func_80057F0C(void *arg0, void *arg1, s32 arg2, s32 arg3) {
+    MeshConfig *config = arg1;
+    MeshEffect *mesh = func_8007A198(arg0, sizeof(MeshEffect), func_80058300, NULL, func_80058534);
+    Vec3 *pos;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80058104);
+    mesh->points = config->points;
+    mesh->worldPoints = func_8007A53C(arg3 * sizeof(Vec3));
+    mesh->count = arg3;
+    mesh->unkC = arg3;
+    mesh->frames = config->frames;
+    mesh->unk18 = arg2;
+    mesh->frame = 0;
+    mesh->unk20 = mesh->frames->unk10;
+    mesh->flags = mesh->frames[mesh->frame].flags;
+    mesh->pos.x = config->offset.x + D_8009C064->unk34;
+    mesh->pos.y = config->offset.y + D_8009C064->unk38;
+    mesh->pos.z = config->offset.z + D_8009C064->unk3C;
+    mesh->angle.x = config->angle.x;
+    mesh->angle.y = config->angle.y;
+    mesh->angle.z = config->angle.z;
+    func_80078014(WORK_ROTATION, &mesh->angle);
+    ((Vec3 *) 0x1F800334)->x = mesh->pos.x;
+    ((Vec3 *) 0x1F800338)->x = mesh->pos.y;
+    ((Vec3 *) 0x1F80033C)->x = mesh->pos.z;
+    pos = &mesh->pos;
+    gte_SetRotMatrix(WORK_ROTATION);
+    gte_SetTransMatrix(WORK_ROTATION);
+    func_80079BD0(mesh->worldPoints, mesh->points, mesh->count);
+    func_8003B7A8(&mesh->pad40, (s32) pos, 0);
+    mesh->unk10 = 1;
+    if (mesh->flags & 0x8000) {
+        mesh->unk4A = 1;
+    }
+    if (mesh->flags & 0x4000) {
+        mesh->unk48 = 0;
+    }
+    return mesh;
+}
+
+void *func_80058104(void *arg0, void *arg1, s32 arg2, s32 arg3, void *arg4) {
+    MeshConfig *config = arg1;
+    Vec3 *origin = arg4;
+    MeshEffect *mesh = func_8007A198(arg0, sizeof(MeshEffect), func_80058300, NULL, func_80058534);
+    Vec3 *pos;
+
+    mesh->points = config->points;
+    mesh->worldPoints = func_8007A53C(arg3 * sizeof(Vec3));
+    mesh->count = arg3;
+    mesh->unkC = arg3;
+    mesh->frames = config->frames;
+    mesh->unk18 = arg2;
+    mesh->frame = 0;
+    mesh->unk20 = mesh->frames->unk10;
+    mesh->flags = mesh->frames[mesh->frame].flags;
+    mesh->pos.x = config->offset.x + origin->x;
+    mesh->pos.y = config->offset.y + origin->y;
+    mesh->pos.z = config->offset.z + origin->z;
+    mesh->angle.x = config->angle.x;
+    mesh->angle.y = config->angle.y;
+    mesh->angle.z = config->angle.z;
+    func_80078014(WORK_ROTATION, &mesh->angle);
+    ((Vec3 *) 0x1F800334)->x = mesh->pos.x;
+    ((Vec3 *) 0x1F800338)->x = mesh->pos.y;
+    ((Vec3 *) 0x1F80033C)->x = mesh->pos.z;
+    pos = &mesh->pos;
+    gte_SetRotMatrix(WORK_ROTATION);
+    gte_SetTransMatrix(WORK_ROTATION);
+    func_80079BD0(mesh->worldPoints, mesh->points, mesh->count);
+    func_8003B7A8(&mesh->pad40, (s32) pos, 0);
+    mesh->unk10 = 1;
+    if (mesh->flags & 0x8000) {
+        mesh->unk4A = 1;
+    }
+    if (mesh->flags & 0x4000) {
+        mesh->unk48 = 0;
+    }
+    return mesh;
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80058300);
 
@@ -5140,13 +5250,114 @@ INCLUDE_ASM("asm/nonmatchings/main", func_800785F0);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8007897C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80078A9C);
+static __inline__ s32 getShift(s32 x, s32 y, s32 z) {
+    s32 zeros;
+
+    if (x < 0) {
+        x = -x;
+    }
+    if (y < 0) {
+        y = -y;
+    }
+    x |= y;
+    y = z;
+    if (y < 0) {
+        y = -y;
+    }
+    x |= y;
+    gte_ldlzc(x);
+    zeros = readZeros();
+    if (zeros < 0x13) {
+        return 0x13 - zeros;
+    }
+    return 0;
+}
+
+static __inline__ void rotateRel(void) {
+    s32 shift;
+
+    gte_SetRotMatrix(WORK_ROTATION);
+    shift = getShift(SPRITE_REL_X, SPRITE_REL_Y, SPRITE_REL_Z);
+    gte_ldVXY0(((SPRITE_REL_Y >> shift) << 16) | ((SPRITE_REL_X >> shift) & 0xFFFF));
+    gte_ldVZ0(SPRITE_REL_Z >> shift);
+    gte_rtv0();
+}
+
+static __inline__ s16 lookUpSine(u32 i) {
+    return (*(s16 **) 0x1F80039C)[i];
+}
+
+static __inline__ void setRotationY(s32 angle) {
+    u32 i = (u32) angle >> 19;
+    s16 s = lookUpSine(i);
+    s16 c = lookUpSine(i + 0x800);
+
+    WORK_SHORTS->m[0][0] = c;
+    WORK_SHORTS->m[0][1] = 0;
+    WORK_SHORTS->m[0][2] = s;
+    WORK_SHORTS->m[1][0] = 0;
+    WORK_SHORTS->m[1][1] = 0x1000;
+    WORK_SHORTS->m[1][2] = 0;
+    WORK_SHORTS->m[2][0] = -s;
+    WORK_SHORTS->m[2][1] = 0;
+    WORK_SHORTS->m[2][2] = c;
+    WORK_SHORTS->t[0] = WORK_SHORTS->t[1] = WORK_SHORTS->t[2] = 0;
+}
+
+void func_80078A9C(Vec3 *out, Vec3 *from, Vec3 *to) {
+    SPRITE_REL_X = to->x - from->x;
+    SPRITE_REL_Y = to->y - from->y;
+    SPRITE_REL_Z = to->z - from->z;
+    out->y = func_8007A858(SPRITE_REL_X, SPRITE_REL_Z);
+    setRotationY(-out->y);
+    rotateRel();
+    out->z = 0;
+    out->x = -func_8007A858(readMac2(), readMac3());
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80078CBC);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80078E8C);
+static __inline__ void setRotationX(s32 angle) {
+    u32 i = (u32) angle >> 19;
+    s16 s = lookUpSine(i);
+    s16 c = lookUpSine(i + 0x800);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800790A4);
+    WORK_SHORTS->m[0][0] = 0x1000;
+    WORK_SHORTS->m[0][1] = 0;
+    WORK_SHORTS->m[0][2] = 0;
+    WORK_SHORTS->m[1][0] = 0;
+    WORK_SHORTS->m[1][1] = c;
+    WORK_SHORTS->m[1][2] = -s;
+    WORK_SHORTS->m[2][0] = 0;
+    WORK_SHORTS->m[2][1] = s;
+    WORK_SHORTS->m[2][2] = c;
+    WORK_SHORTS->t[0] = WORK_SHORTS->t[1] = WORK_SHORTS->t[2] = 0;
+}
+
+void func_80078E8C(Vec3 *out, Vec3 *from, Vec3 *to) {
+    SPRITE_REL_X = to->x - from->x;
+    SPRITE_REL_Y = to->y - from->y;
+    SPRITE_REL_Z = to->z - from->z;
+    out->x = func_8007A858(-SPRITE_REL_Y, SPRITE_REL_Z);
+    setRotationX(-out->x);
+    rotateRel();
+    out->z = 0;
+    out->y = func_8007A858(readMac1(), readMac3());
+}
+
+void func_800790A4(Vec3 *out, Vec3 *dir) {
+    s32 shift;
+
+    out->x = func_8007A858(-dir->y, dir->z);
+    setRotationX(-out->x);
+    gte_SetRotMatrix(WORK_ROTATION);
+    shift = getShift(dir->x, dir->y, dir->z);
+    gte_ldVXY0(((dir->y >> shift) << 16) | ((dir->x >> shift) & 0xFFFF));
+    gte_ldVZ0(dir->z >> shift);
+    gte_rtv0();
+    out->z = 0;
+    out->y = func_8007A858(readMac1(), readMac3());
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80079270);
 
