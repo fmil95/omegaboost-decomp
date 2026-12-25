@@ -2698,7 +2698,208 @@ void func_8012A208(void) {
     func_8012D4C8(func_80123B80(), (u8 *) temp_v0 + 0x794, (u8 *) temp_v0 + 0x7B8);
 }
 
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_8012A338);
+/* pulls a cover towards the leg it is on; its angle only turns in one plane: x is the acceleration, y the speed */
+static __inline__ s32 getCoverPull(s32 target, s32 value, s32 factor) {
+    s32 pull = target - value;
+
+    pull = (pull >> 12) * factor;
+    return pull;
+}
+
+static __inline__ void stepTurn(s32 *accel, s32 *speed, s32 *angle, s32 drag) {
+    *speed += *accel;
+    *speed -= scaleFixed(*speed, drag);
+    *angle += *speed;
+    *accel = 0;
+}
+
+#define pullCover(cover, target, factor, drag) \
+    { \
+        (cover).angle.x += getCoverPull(target, (cover).angle.z, factor); \
+        stepTurn(&(cover).angle.x, &(cover).angle.y, &(cover).angle.z, drag); \
+    }
+
+static __inline__ void setTurn(Vec3 *angle, Vec3 *from) {
+    angle->z = from->z;
+}
+
+static __inline__ void setAngleX(Vec3 *angle, s32 x) {
+    angle->x = x;
+}
+
+static __inline__ void setAngleY(Vec3 *angle, s32 y) {
+    angle->y = y;
+}
+
+static __inline__ void setAngleZ(Vec3 *angle, s32 z) {
+    angle->z = z;
+}
+
+static __inline__ void unpackPair(Vec3 *pos, s32 xy) {
+    pos->x = (s16) xy;
+    pos->y = xy >> 0x10;
+}
+
+static __inline__ void setDepth(Vec3 *pos, s32 z) {
+    pos->z = z;
+}
+
+static __inline__ s32 getShort(s16 *v) {
+    return *v;
+}
+
+static __inline__ void setWorkRotation(Vec3 *angle) {
+    func_80078014(WORK_ROTATION, angle);
+}
+
+static __inline__ void rotateWork(Vec3 *angle) {
+    setWorkRotation(angle);
+    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+}
+
+static __inline__ void loadRotation(Matrix *m) {
+    gte_SetRotMatrix(m);
+}
+
+static __inline__ void loadTranslation(Matrix *m) {
+    gte_SetTransMatrix(m);
+}
+
+static __inline__ void loadMatrix(Matrix *m) {
+    loadRotation(m);
+    loadTranslation(m);
+}
+
+static __inline__ void transformJointPoint(SVec4 *out, SVec4 *in) {
+    gte_ldv0(in);
+    gte_rtv0tr();
+    gte_stsvmac(out);
+}
+
+static __inline__ void resetWork(void) {
+    resetWorkRotation();
+}
+
+static __inline__ void setTranslation(Matrix *m, s32 x, s32 y, s32 z) {
+    m->t[0] = x;
+    m->t[1] = y;
+    m->t[2] = z;
+}
+
+static __inline__ void moveWork(s32 x, s32 y, s32 z) {
+    setTranslation(WORK_MATRIX, x, y, z);
+}
+
+static __inline__ void placeWorkAt(Vec3 *pos) {
+    resetWork();
+    moveWork(pos->x, pos->y, pos->z);
+}
+
+static __inline__ void turnJoint(SVec4 *out, Vec3 *angle, SVec4 *offset) {
+    rotateWork(angle);
+    loadMatrix(WORK_MATRIX);
+    transformJointPoint(out, offset);
+}
+
+/* places the joint at the end of a bone */
+static __inline__ void placeNext(PackedVec *from, Vec3 *angle, SVec4 *out, s32 joint) {
+    SVec4 *offsets = (SVec4 *) D_80121870;
+
+    unpackPair(WORK_VECTOR, from->xy);
+    setDepth(WORK_VECTOR, getShort(&from->z));
+    placeWorkAt(WORK_VECTOR);
+    turnJoint(out, angle, &offsets[joint]);
+}
+
+/* moves the pilot: every bone follows its parent, then each joint is placed at the end of the one before */
+void func_8012A338(U7PilotBody *body) {
+    s32 distance;
+
+    if (body->unk404 != 0) {
+        return;
+    }
+    if (D_800A7EB0 == 0) {
+        func_8012B6F0(body);
+    }
+    func_801276B0(&body->head, 0x333, 0x666);
+    func_801273FC(&body->joints[0], 0x333, 0x666);
+    func_801273FC(&body->joints[1], 0x1EB, 0x666);
+    func_80127278(&body->joints[2], &body->joints[1].motion.pos, 0x199, 0x733);
+    if (body->joints[1].motion.pos.z - body->joints[2].motion.pos.z > 0x15555555) {
+        setTurn(&body->joints[2].motion.pos, &body->joints[1].motion.pos);
+    }
+    func_80127278(&body->joints[3], &body->joints[1].motion.pos, 0x199, 0x733);
+    if (body->joints[1].motion.pos.z - body->joints[3].motion.pos.z < (s32) 0xEAAAAAAB) {
+        setTurn(&body->joints[3].motion.pos, &body->joints[1].motion.pos);
+    }
+    func_801273FC(&body->joints[4], 0x333, 0x666);
+    func_801273FC(&body->joints[5], 0x333, 0x666);
+    func_80127278(&body->joints[6], &body->joints[4].motion.pos, 0x333, 0x666);
+    func_80127278(&body->joints[7], &body->joints[5].motion.pos, 0x333, 0x666);
+    func_80127278(&body->joints[8], &body->joints[6].motion.pos, 0x666, 0xCCC);
+    func_80127278(&body->joints[9], &body->joints[7].motion.pos, 0x666, 0xCCC);
+    pullCover(body->covers[0], body->joints[2].motion.pos.x, 0xF5, 0x733);
+    distance = body->joints[2].motion.pos.x - body->covers[0].angle.z;
+    if (distance < (s32) 0x95555556) {
+        body->covers[0].angle.z = body->joints[2].motion.pos.x + 0x6AAAAAAA;
+    } else if (distance > 0) {
+        body->covers[0].angle.z = body->joints[2].motion.pos.x;
+    }
+    pullCover(body->covers[1], body->joints[3].motion.pos.x, 0xF5, 0x733);
+    distance = body->joints[3].motion.pos.x - body->covers[1].angle.z;
+    if (distance < (s32) 0x95555556) {
+        body->covers[1].angle.z = body->joints[3].motion.pos.x + 0x6AAAAAAA;
+    } else if (distance > 0) {
+        body->covers[1].angle.z = body->joints[3].motion.pos.x;
+    }
+    pullCover(body->covers[2], body->covers[0].angle.z, 0x147, 0x266);
+    if (body->covers[0].angle.z - body->covers[2].angle.z > 0) {
+        body->covers[2].angle.z = body->covers[0].angle.z;
+    }
+    pullCover(body->covers[3], body->covers[1].angle.z, 0x147, 0x266);
+    if (body->covers[1].angle.z - body->covers[3].angle.z > 0) {
+        body->covers[3].angle.z = body->covers[1].angle.z;
+    }
+    func_801276B0(&body->limbs[0], 0x666, 0xCCC);
+    func_80127578(&body->limbs[1], &body->joints[0].motion.pos, 0x199, 0x666);
+    func_80127578(&body->limbs[2], &body->joints[0].motion.pos, 0x199, 0x666);
+    func_80127578(&body->limbs[3], &body->joints[0].motion.pos, 0x199, 0x666);
+    func_80127578(&body->limbs[4], &body->joints[0].motion.pos, 0x199, 0x666);
+    placeNext((PackedVec *) &body->joints[1].offset, &body->joints[1].motion.pos, (SVec4 *) &body->joints[3].offset, 2);
+    placeNext((PackedVec *) &body->joints[1].offset, &body->joints[1].motion.pos, (SVec4 *) &body->joints[2].offset, 1);
+    placeNext((PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, (SVec4 *) &body->joints[4].offset, 9);
+    placeNext((PackedVec *) &body->joints[4].offset, &body->joints[4].motion.pos, (SVec4 *) &body->joints[6].offset, 11);
+    placeNext((PackedVec *) &body->joints[6].offset, &body->joints[6].motion.pos, (SVec4 *) &body->joints[8].offset, 13);
+    placeNext((PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, (SVec4 *) &body->joints[5].offset, 10);
+    placeNext((PackedVec *) &body->joints[5].offset, &body->joints[5].motion.pos, (SVec4 *) &body->joints[7].offset, 12);
+    placeNext((PackedVec *) &body->joints[7].offset, &body->joints[7].motion.pos, (SVec4 *) &body->joints[9].offset, 14);
+    setAngleX(POSE_ANGLE, body->joints[2].motion.pos.x);
+    setAngleY(POSE_ANGLE, body->joints[2].motion.pos.y);
+    setAngleZ(POSE_ANGLE, body->joints[2].motion.pos.z);
+    placeNext((PackedVec *) &body->joints[2].offset, POSE_ANGLE, (SVec4 *) &body->covers[0].offset, 3);
+    setAngleX(POSE_ANGLE, body->covers[0].angle.z);
+    placeNext((PackedVec *) &body->covers[0].offset, POSE_ANGLE, (SVec4 *) &body->covers[2].offset, 5);
+    setAngleX(POSE_ANGLE, body->covers[2].angle.z);
+    setAngleX(POSE_ANGLE, body->joints[3].motion.pos.x);
+    setAngleY(POSE_ANGLE, body->joints[3].motion.pos.y);
+    setAngleZ(POSE_ANGLE, body->joints[3].motion.pos.z);
+    placeNext((PackedVec *) &body->joints[3].offset, POSE_ANGLE, (SVec4 *) &body->covers[1].offset, 4);
+    setAngleX(POSE_ANGLE, body->covers[1].angle.z);
+    placeNext((PackedVec *) &body->covers[1].offset, POSE_ANGLE, (SVec4 *) &body->covers[3].offset, 6);
+    setAngleX(POSE_ANGLE, body->covers[3].angle.z);
+    placeNext((PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, (SVec4 *) &body->head.offset, 8);
+    func_80079F98((s32) POSE_DIR, (s32) &body->head.offset, (s32) &body->head.motion.pos);
+    applyMatrix(&body->head.hand, POSE_DIR, (u8 *) func_80123B80() + 0x6C);
+    func_80127EEC((U7Arm *) &body->limbs[1], (PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, 0x10, 0);
+    func_80127EEC((U7Arm *) &body->limbs[2], (PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, 0x11, 0);
+    func_80127EEC((U7Arm *) &body->limbs[3], (PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, 0x12, 0);
+    func_80127EEC((U7Arm *) &body->limbs[4], (PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos, 0x13, 0);
+    func_80127EEC((U7Arm *) &body->limbs[0], (PackedVec *) &body->joints[9].offset, &body->joints[9].motion.pos, 0xF, 1);
+    func_80079F48((s32) &body->unk408, (s32) D_80121930, (s32) ((u8 *) func_80123B80() + 0x6C));
+    body->unk408 += body->head.hand.x;
+    body->unk40C += body->head.hand.y;
+    body->unk410 += body->head.hand.z;
+}
 
 void func_8012B608(void *arg0) {
     s32 *temp_s1;
@@ -2727,22 +2928,6 @@ void func_8012B608(void *arg0) {
     func_80127D4C(arg0 + 0x360);
     func_80127D4C(arg0 + 0x3A8);
 }
-
-/* scratchpad: working values of the pose */
-#define POSE_ANGLE ((Vec3 *) 0x1F800028)
-#define POSE_OFFSET ((Vec3 *) 0x1F800034)
-#define POSE_DIR ((SVec4 *) 0x1F800040)
-#define POSE_STICK ((DVECTOR *) 0x1F800050)
-
-/* one component of it at a time */
-#define POSE_X (((Vec3 *) 0x1F800034)->x)
-#define POSE_Y (((Vec3 *) 0x1F800038)->x)
-#define POSE_Z (((Vec3 *) 0x1F80003C)->x)
-#define POSE_DIR_X (((SVec4 *) 0x1F800040)->x)
-#define POSE_DIR_Y (((SVec4 *) 0x1F800042)->x)
-#define POSE_DIR_Z (((SVec4 *) 0x1F800044)->x)
-#define POSE_PITCH (((Vec3 *) 0x1F800028)->x)
-#define POSE_YAW (((Vec3 *) 0x1F80002C)->x)
 
 static __inline__ void getHeading(SVec4 *out, s32 length, U7Boss *boss) {
     func_8007A030(out, length, boss->unk8C, boss->unk90);

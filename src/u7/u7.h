@@ -673,7 +673,6 @@ s32 func_8007A938(s32 arg0);
 void func_801254A4(U7Pilot *obj);
 void func_80123BEC(U7Pilot *obj);
 void func_801220F8();
-void func_8012A338();
 extern SVECTOR D_80121700;
 extern u8 D_80121708[];
 void func_80123248(U7Rig *obj);
@@ -748,6 +747,22 @@ typedef struct {
     /* 0x48 */ u8 pad48[0x8];
     /* 0x50 */ DVECTOR stick;
 } PoseScratch;
+/* scratchpad: working values of the pose */
+#define POSE_ANGLE ((Vec3 *) 0x1F800028)
+#define POSE_OFFSET ((Vec3 *) 0x1F800034)
+#define POSE_DIR ((SVec4 *) 0x1F800040)
+#define POSE_STICK ((DVECTOR *) 0x1F800050)
+
+/* one component of it at a time */
+#define POSE_X (((Vec3 *) 0x1F800034)->x)
+#define POSE_Y (((Vec3 *) 0x1F800038)->x)
+#define POSE_Z (((Vec3 *) 0x1F80003C)->x)
+#define POSE_DIR_X (((SVec4 *) 0x1F800040)->x)
+#define POSE_DIR_Y (((SVec4 *) 0x1F800042)->x)
+#define POSE_DIR_Z (((SVec4 *) 0x1F800044)->x)
+#define POSE_PITCH (((Vec3 *) 0x1F800028)->x)
+#define POSE_YAW (((Vec3 *) 0x1F80002C)->x)
+
 #define POSE_SCRATCH ((PoseScratch *) 0x1F800000)
 void func_8012B6F0(U7PilotBody *body);
 void func_8012401C(U7Pilot *obj);
@@ -755,5 +770,8 @@ extern SVECTOR D_801217AC;
 extern SVECTOR D_801217B4;
 extern u8 D_801217A0[];
 extern u8 D_80011FE8[];
+void func_8012A338(U7PilotBody *body);
+extern s32 D_80121930[];
+extern s32 D_800A7EB0;
 
 #endif /* U7_H */
