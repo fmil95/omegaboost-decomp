@@ -909,25 +909,30 @@ typedef struct {
     /* 0x340 */ s32 unk340;
     /* 0x344 */ ModelAnim bodyAnim;
     /* 0x354 */ ModelAnim ringAnim;
-    /* 0x364 */ s32 unk364;
-    /* 0x368 */ s32 unk368;
-    /* 0x36C */ s32 unk36C;
+    /* 0x364 */ Vec3 swing; /* spring: accel, speed, position */
     /* 0x370 */ S5Eye eye;
-    /* 0x3F8 */ u8 arms[2][0xA0];
-    /* 0x538 */ u8 beam[0xE8];
-    /* 0x620 */ s32 unk620;
-    /* 0x624 */ s32 unk624;
+    /* 0x3F8 */ S5Rocket arms[2];
+    /* 0x538 */ S5Beam beam;
+    /* 0x620 */ s32 mode;
+    /* 0x624 */ s32 step;
     /* 0x628 */ s32 unk628;
     /* 0x62C */ s32 unk62C;
-    /* 0x630 */ s32 unk630;
+    /* 0x630 */ s32 touchTime; /* until it can hurt the player again by touch */
     /* 0x634 */ s32 unk634;
     /* 0x638 */ s32 health;
-    /* 0x63C */ s32 unk63C;
+    /* 0x63C */ s32 followsView;
     /* 0x640 */ s32 unk640;
-    /* 0x644 */ s32 unk644;
+    /* 0x644 */ s32 lightFrame;
 } S5Core;
 void func_80124D58(void *arg0);
 void func_80125140();
+typedef struct {
+    s32 pos;
+    s32 size;
+} S5PageArea; /* a part of VRAM, packed as the GPU takes it */
+extern S5PageArea D_80120E34[];
+extern SVec4 D_80120E1C[];
+extern u8 D_80120DA4[];
 void func_80126E98();
 void func_80127588();
 typedef struct {

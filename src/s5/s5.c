@@ -1068,9 +1068,9 @@ void func_80124D58(void *arg0) {
     obj->spin.pos.x = 0;
     obj->spin.pos.y = 0;
     obj->spin.pos.z = 0;
-    obj->unk364 = 0;
-    obj->unk368 = 0;
-    obj->unk36C = 0;
+    obj->swing.x = 0;
+    obj->swing.y = 0;
+    obj->swing.z = 0;
     for (i = 0; i < 6; i++) {
         setupGlow(&obj->boxes[i], &obj->points[i], 0x1800, 0xA);
     }
@@ -1091,20 +1091,20 @@ void func_80124D58(void *arg0) {
     obj->unk340 = 0;
     func_8006730C(&obj->bodyAnim, D_8009C03C + 0x28B0);
     func_8006730C(&obj->ringAnim, D_8009C03C + 0x4738);
-    func_80123D64(obj->arms[0], &obj->center, obj);
-    func_80123D64(obj->arms[1], &obj->center, obj);
-    func_80123C10(obj->beam, &obj->beamFrom, &obj->beamTo, obj);
+    func_80123D64((S5Obj_80123D64_2 *) &obj->arms[0], &obj->center, (s32) obj);
+    func_80123D64((S5Obj_80123D64_2 *) &obj->arms[1], &obj->center, (s32) obj);
+    func_80123C10(&obj->beam, &obj->beamFrom, &obj->beamTo, obj);
     initEye(obj, D_8009C03C + 0xB48, &obj->center, &obj->spin.pos, obj);
-    obj->unk620 = 0;
-    obj->unk624 = 0;
+    obj->mode = 0;
+    obj->step = 0;
     obj->unk628 = 0;
     obj->unk62C = 0;
-    obj->unk630 = 0;
+    obj->touchTime = 0;
     obj->unk634 = 0;
     obj->health = 0xFA0;
-    obj->unk63C = 0;
+    obj->followsView = 0;
     obj->unk640 = 1;
-    obj->unk644 = 0;
+    obj->lightFrame = 0;
     flags = (Flags7DC0 *) &D_800A7DC0;
     flags->bit0 = 1;
     flags->unk10 = (s32) &obj->motion.pos;
