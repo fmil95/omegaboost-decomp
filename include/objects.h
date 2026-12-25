@@ -151,7 +151,8 @@ typedef struct {
     /* 0x30 */ s32 unk30;
     /* 0x34 */ s32 unk34;
     /* 0x38 */ s32 unk38;
-} StageSelection; /* size 0x3C? */
+    /* 0x3C */ s32 unk3C;
+} StageSelection; /* size 0x40 */
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x4];

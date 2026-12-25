@@ -737,16 +737,18 @@ typedef struct {
     /* 0x4 */ s32 unk4;
 } GridCell; /* size 0x8 */
 
-/* text that stands in the world */
+/* text that fades in, stays for a while and fades out again */
 typedef struct {
     /* 0x00 */ char *text;
     /* 0x04 */ s16 x;
     /* 0x06 */ s16 y;
     /* 0x08 */ s32 fade;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ Vec3 pos;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
+    /* 0x0C */ s32 speed;
+    /* 0x10 */ s32 fadeIn;
+    /* 0x14 */ s32 hold;
+    /* 0x18 */ s32 fadeOut;
+    /* 0x1C */ s32 state;
+    /* 0x20 */ s32 timer;
 } WorldText; /* size 0x24 */
 
 /* a model file: its pointers are offsets until it is loaded */
@@ -1133,11 +1135,6 @@ typedef struct {
     /* 0x58 */ s32 unk58;
 } FlyingTarget; /* size 0x5C */
 
-typedef struct {
-    /* 0x000 */ u8 pad0[0x200];
-    /* 0x200 */ s32 unk200;
-} MenuObj;
-
 /* globals */
 
 extern Obj_800A7BF0 D_800A7BF0;
@@ -1163,6 +1160,36 @@ extern char D_8009BB0C[];
 extern CdMusic D_8010F1B8;
 extern char D_80014678[];
 extern Obj_800A7AA8 D_800A7AA8;
+/* where a character is in the font texture, and its size */
+typedef struct {
+    /* 0x0 */ u16 uv;
+    /* 0x2 */ u8 w;
+    /* 0x3 */ u8 h;
+} Glyph;
+typedef struct {
+    s32 words[0x21];
+} Obj_800A7A20;
+typedef struct {
+    u8 data[0x5800];
+} ReplayData;
+/* what is kept of a recorded game */
+typedef struct {
+    /* 0x0000 */ u8 pad0[0x200];
+    /* 0x0200 */ StageSelection selection;
+    /* 0x0240 */ Obj_800A7A20 unk240;
+    /* 0x02C4 */ ReplayData replay;
+    /* 0x5AC4 */ PadRecord record;
+} SavedReplay;
+
+extern Obj_800A7A20 D_800A7A20;
+extern SavedReplay D_8009C5D0;
+void func_8007C6C4();
+s32 func_800577F8(Glyph *glyph, s32 c);
+s32 func_800578BC(Glyph *glyph, s32 c);
+s32 func_8005776C(Glyph *glyph, s32 c);
+s32 func_80057690(Glyph *glyph, s32 c);
+void func_800766EC(s32 arg0);
+
 extern PadRecord D_800A7980;
 extern u8 D_800A2140[];
 extern Obj_8009C034 *D_8009C034;
@@ -1200,7 +1227,6 @@ extern s32 D_80400010;
 extern s32 D_8009C070;
 extern s32 D_80400000;
 extern Matrix D_800A7C70[3];
-extern MenuObj D_8009C5D0;
 extern void *D_80012310[];
 /* functions */
 void func_80024CDC(void);
@@ -1424,7 +1450,7 @@ void func_80060FBC(LockOn *arg0);
 s32 func_80071314(Obj_800714DC *arg0, Obj_80071314 *arg1);
 void func_80027D5C(Obj_80027D5C *arg0);
 void func_80027E68(void *arg0);
-void func_8003B9C4(void *arg0);
+void func_8003B9C4(WorldText *arg0);
 void func_8003BBD8(WorldText *arg0);
 void func_8003BB34(Vec3 *pos, char *text, s32 x, s32 y);
 void func_8006738C(ModelFile *arg0, s32 base);
@@ -1515,9 +1541,9 @@ void func_80064934(Vec3 *pos, Vec3 *speed);
 void func_800766A8(void);
 void func_8002A67C(void);
 void func_8002A944(void);
-void func_8007C1F0();
+void func_8007C1F0(SavedReplay *arg0);
 void func_8002ABF8();
-void func_8007C370();
+void func_8007C370(SavedReplay *arg0);
 void func_8002E6BC(void);
 void func_8002F604(void);
 

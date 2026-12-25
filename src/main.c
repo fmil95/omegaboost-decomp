@@ -442,7 +442,36 @@ void func_8002A944(void) {
     func_8002A67C();
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8002AA88);
+void func_8002AA88(s32 arg0, void (*arg1)()) {
+    void *task;
+    s32 i;
+
+    setDisplayDelay(1);
+    SetDispMask(0);
+    func_80074484(4);
+    func_800749D8();
+    func_8007A518((void *) 0x801D7F00, 0x801F7F00);
+    task = func_8007A22C();
+    *(s16 **) 0x1F80039C = D_80018338;
+    for (i = 0; i < 3; i++) {
+        setIdentity((Matrix *) 0x1F8003A0 + i);
+    }
+    for (i = 0; i < 3; i++) {
+        setIdentity(&D_800A7C70[i]);
+    }
+    setMatrixDepth(0);
+    func_800766EC(arg0);
+    if (arg1 != NULL) {
+        arg1(task);
+        SetDispMask(1);
+    }
+    func_8002A67C();
+    func_8002AD70(arg0);
+    SetDispMask(0);
+    func_80074484(4);
+    func_800748B8();
+    SetDispMask(1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002ABF8);
 
@@ -493,7 +522,7 @@ void func_8002F604(void) {
         }
     }
     func_8007C370(&D_8009C5D0);
-    D_8009C5D0.unk200 = 0x29;
+    D_8009C5D0.selection.unk0 = 0x29;
     last = D_8009C5B0.unk0;
     D_8009C5B0.unk0 = 3;
     D_8009C5B0.unk8 = -1;
@@ -567,7 +596,7 @@ void func_8002FE54(void) {
     setMenuState(1);
     D_800A7940.unk10 = 7;
     func_8007C370(&D_8009C5D0);
-    D_8009C5D0.unk200 = 0x29;
+    D_8009C5D0.selection.unk0 = 0x29;
 }
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8002FF94);
@@ -1191,20 +1220,55 @@ void func_8003B964(Vec3 *out) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003B9C4);
+static __inline__ void startFade(WorldText *obj, s32 state, s32 time) {
+    obj->state = state;
+    obj->timer = time;
+    obj->speed = 0x1000 / time;
+}
 
-void func_8003BB34(Vec3 *pos, char *text, s32 x, s32 y) {
+void func_8003B9C4(WorldText *arg0) {
+    switch (arg0->state) {
+    case 0:
+        startFade(arg0, 1, arg0->fadeIn);
+    case 1:
+        arg0->fade -= arg0->speed;
+        if (arg0->fade <= 0) {
+            arg0->fade = 0;
+        }
+        if (--arg0->timer < 0) {
+            arg0->state++;
+            arg0->timer = arg0->hold;
+        }
+        break;
+    case 2:
+        if (--arg0->timer < 0) {
+            startFade(arg0, arg0->state + 1, arg0->fadeOut);
+        }
+        break;
+    case 3:
+        arg0->fade += arg0->speed;
+        if (arg0->fade >= 0x1000) {
+            arg0->fade = 0x1000;
+        }
+        if (--arg0->timer < 0) {
+            TASK(arg0)->update = 0;
+        }
+        break;
+    }
+}
+
+void func_8003BB34(Vec3 *times, char *text, s32 x, s32 y) {
     WorldText *obj = func_8007A198(func_8007A2A4(), 0x24, func_8003B9C4, func_8003BBD8, 0);
 
     obj->text = text;
     obj->x = x;
     obj->y = y;
     obj->fade = 0x1000;
-    obj->pos.x = pos->x;
-    obj->pos.y = pos->y;
-    obj->pos.z = pos->z;
-    obj->unk1C = 0;
-    obj->unk20 = 0;
+    obj->fadeIn = times->x;
+    obj->hold = times->y;
+    obj->fadeOut = times->z;
+    obj->state = 0;
+    obj->timer = 0;
 }
 
 void func_8003BBD8(WorldText *arg0) {
@@ -1245,15 +1309,121 @@ void func_8003BC7C(u8 c) {
     ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x += 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003BDCC);
+void func_8003BDCC(u8 c) {
+    Glyph glyph;
+    s32 size;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003BF58);
+    if (c == '\n') {
+        TextPos *pos = (TextPos *) &D_8009C490.states[D_8009C490.depth].pos;
+
+        size = 0x10;
+        pos->x = size;
+        pos->y += size;
+        return;
+    }
+    if (func_800577F8(&glyph, c) != 0) {
+        SPRT *sprite = (SPRT *) D_8009C08C;
+        u8 *ot;
+
+        *(s32 *) &sprite->u0 = ((D_8009C490.states[D_8009C490.depth].unk4 + 0xE8) << 6 | 0x3C) << 16 | glyph.uv;
+        *(s32 *) &sprite->r0 = D_8009C490.states[D_8009C490.depth].color;
+        *(s32 *) &sprite->x0 = D_8009C490.states[D_8009C490.depth].pos;
+        *(s32 *) &sprite->w = glyph.h << 16 | glyph.w;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x74, sprite, 4);
+        D_8009C08C = (u8 *) (sprite + 1);
+        ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x += glyph.w;
+    } else {
+        ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x += 0xA;
+    }
+}
+
+void func_8003BF58(u8 c) {
+    Glyph glyph;
+
+    if (c == '\n') {
+        TextPos *pos = (TextPos *) &D_8009C490.states[D_8009C490.depth].pos;
+
+        pos->x = 0x10;
+        pos->y += 0x18;
+        return;
+    }
+    if (func_800578BC(&glyph, c) != 0) {
+        SPRT *sprite = (SPRT *) D_8009C08C;
+        u8 *ot;
+
+        *(s32 *) &sprite->u0 = ((D_8009C490.states[D_8009C490.depth].unk4 + 0xE8) << 6 | 0x3C) << 16 | glyph.uv;
+        *(s32 *) &sprite->r0 = D_8009C490.states[D_8009C490.depth].color;
+        *(s32 *) &sprite->x0 = D_8009C490.states[D_8009C490.depth].pos;
+        *(s32 *) &sprite->w = glyph.h << 16 | glyph.w;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x74, sprite, 4);
+        D_8009C08C = (u8 *) (sprite + 1);
+        ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x += glyph.w;
+    } else {
+        ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x += 0xA;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003C0E4);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003C3F8);
+void func_8003C3F8(u8 c) {
+    Glyph glyph;
+    s32 size;
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8003C584);
+    if (c == '\n') {
+        TextPos *pos = (TextPos *) &D_8009C490.states[D_8009C490.depth].pos;
+
+        size = 0x10;
+        pos->x = size;
+        pos->y += size;
+        return;
+    }
+    if (func_8005776C(&glyph, c) != 0) {
+        SPRT *sprite = (SPRT *) D_8009C08C;
+        u8 *ot;
+
+        *(s32 *) &sprite->u0 = ((D_8009C490.states[D_8009C490.depth].unk4 + 0xE8) << 6 | 0x3C) << 16 | glyph.uv;
+        *(s32 *) &sprite->r0 = D_8009C490.states[D_8009C490.depth].color;
+        *(s32 *) &sprite->x0 = D_8009C490.states[D_8009C490.depth].pos;
+        *(s32 *) &sprite->w = glyph.h << 16 | glyph.w;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x74, sprite, 4);
+        D_8009C08C = (u8 *) (sprite + 1);
+        ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x += glyph.w;
+    } else {
+        ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x += 0xA;
+    }
+}
+
+void func_8003C584(u8 c) {
+    Glyph glyph;
+    s32 size;
+
+    if (c == '\n') {
+        TextPos *pos = (TextPos *) &D_8009C490.states[D_8009C490.depth].pos;
+
+        size = 0x10;
+        pos->x = size;
+        pos->y += size;
+        return;
+    }
+    if (func_80057690(&glyph, c) != 0) {
+        SPRT *sprite = (SPRT *) D_8009C08C;
+        u8 *ot;
+
+        *(s32 *) &sprite->u0 = ((D_8009C490.states[D_8009C490.depth].unk4 + 0xE8) << 6 | 0x3C) << 16 | glyph.uv;
+        *(s32 *) &sprite->r0 = D_8009C490.states[D_8009C490.depth].color;
+        *(s32 *) &sprite->x0 = D_8009C490.states[D_8009C490.depth].pos;
+        *(s32 *) &sprite->w = glyph.h << 16 | glyph.w;
+        ot = D_8009C058;
+        addPrimFast(ot + 0x74, sprite, 4);
+        D_8009C08C = (u8 *) (sprite + 1);
+        ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x += glyph.w;
+    } else {
+        ((TextPos *) &D_8009C490.states[D_8009C490.depth].pos)->x += 0xA;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8003C710);
 
@@ -4693,9 +4863,20 @@ s32 func_8007C1E8(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007C1F0);
+void func_8007C1F0(SavedReplay *arg0) {
+    arg0->selection = D_800A7C30;
+    arg0->unk240 = D_800A7A20;
+    arg0->replay = *(ReplayData *) D_800A2140;
+    arg0->record = D_800A7980;
+    func_8007C6C4(arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8007C370);
+void func_8007C370(SavedReplay *arg0) {
+    D_800A7C30 = arg0->selection;
+    D_800A7A20 = arg0->unk240;
+    *(ReplayData *) D_800A2140 = arg0->replay;
+    D_800A7980 = arg0->record;
+}
 
 void func_8007C4D8(SaveHeader *arg0) {
     arg0->unk200.data.settings = D_800A7E20;
