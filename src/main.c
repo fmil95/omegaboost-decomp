@@ -13861,7 +13861,26 @@ void func_80067064(void *arg0) {
     } while (part != NULL);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80067244);
+void func_80067244(s32 *arg0, s32 count, s32 base) {
+    s32 i;
+    s32 unused[2]; /* only takes up room on the stack */
+
+    for (i = 0; i < count; i++) {
+        ModelGroup *group = (ModelGroup *) (arg0[i] + base);
+        ModelFile *model;
+
+        if (group->unk0 >= 0) {
+            group->unk0 += base;
+            if (group->unkC != 0) {
+                group->unkC += base;
+            }
+            func_8006738C(&group->model, base);
+            for (model = (ModelFile *) group->model.unk38; model != NULL; model = (ModelFile *) model->unk38) {
+                func_8006738C(model, base);
+            }
+        }
+    }
+}
 
 /* start an animation at its first frame */
 void func_8006730C(ModelAnim *anim, AnimModel *model) {

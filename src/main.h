@@ -1379,7 +1379,7 @@ void func_8003D390(void);
 void func_80053A88(Obj_80053A88 *arg0);
 void func_80054878(Obj_80054878 *arg0);
 void func_80058534(Obj_80058534 *arg0);
-void func_8005C090(Obj_8005C090 *arg0, s32 arg1, s32 arg2);
+void func_8002AA88(s32 arg0, void (*arg1)());
 void func_8005E488(Obj_80054878 *arg0);
 void func_8005FFE8(Obj_8005FFE8 *arg0);
 void func_80062F9C(DashCamera *arg0);
@@ -2927,5 +2927,14 @@ typedef struct {
     /* 0x39C */ s16 *sines;
 } SineScratch;
 void func_80079270(Vec3 *angle, Vec3 *dir, Vec3 *side);
+extern s32 D_8009C0A0;
+/* a file with several models, chained by their last pointer */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ ModelFile model;
+} ModelGroup;
 
 #endif /* MAIN_H */
