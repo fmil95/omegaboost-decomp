@@ -1669,7 +1669,7 @@ typedef struct {
     /* 0x40 */ TextPos unk40[4];
 } Obj_8003443C; /* size 0x50 */
 
-s32 func_80057538(u16 *uv, s32 c);
+s32 func_80057538(u16 *uv, u8 c);
 void func_8003459C();
 void func_80034970();
 

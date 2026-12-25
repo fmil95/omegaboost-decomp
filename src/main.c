@@ -10068,7 +10068,76 @@ void func_8005751C(Obj_800574C0 *arg0) {
     endTask(arg0->unk4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80057538);
+s32 func_80057538(u16 *uv, u8 c) {
+    s32 u;
+    s32 v;
+
+    if ((u8) (c - 'A') < 26) {
+        u = (u8) c * 8 + 0xD00;
+        v = 0x98;
+    } else if ((u8) (c - 'a') < 26) {
+        u = (u8) c * 8 + 0xC00;
+        v = 0xA0;
+    } else if ((u8) (c - '0') < 10) {
+        u = (u8) c * 8 + 0xD80;
+        v = 0x90;
+    } else {
+        switch ((u8) c) {
+        case ':':
+            u = 0xF50;
+            v = 0x90;
+            break;
+        case '"':
+            u = 0xF58;
+            v = 0x90;
+            break;
+        case '\'':
+            u = 0xF60;
+            v = 0x90;
+            break;
+        case '(':
+            u = 0xF68;
+            v = 0x90;
+            break;
+        case ')':
+            u = 0xF70;
+            v = 0x90;
+            break;
+        case '?':
+            u = 0xF78;
+            v = 0x90;
+            break;
+        case '%':
+            u = 0xFD8;
+            v = 0x98;
+            break;
+        case '-':
+            u = 0xFE0;
+            v = 0x98;
+            break;
+        case '/':
+            u = 0xFE8;
+            v = 0x98;
+            break;
+        case ',':
+            u = 0xFF0;
+            v = 0x98;
+            break;
+        case '.':
+            u = 0xFF8;
+            v = 0x98;
+            break;
+        case ' ':
+            u = 0xF00;
+            v = 0x98;
+            break;
+        default:
+            return 0;
+        }
+    }
+    *(u32 *) uv = 0x8080000 | (v << 8) | (u & 0xFF);
+    return 1;
+}
 
 s32 func_80057690(Glyph *glyph, u8 c) {
     s32 index;

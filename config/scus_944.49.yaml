@@ -74,6 +74,7 @@ segments:
       - { start: 0x4AAC, type: rodata, name: rodata_4AAC, linker_entry: False }
       - [0x4E88, .rodata, main]
       - { start: 0x4EAC, type: rodata, name: rodata_4EAC, linker_entry: False }
+      - [0x524C, .rodata, main]
       - [0x52CC, .rodata, main]
       - { start: 0x5350, type: rodata, name: rodata_5350, linker_entry: False }
       - [0x5354, .rodata, main]
