@@ -557,7 +557,6 @@ void func_801275AC(s32 arg0);
 void func_801278A0(S4Obj_801278A0 *arg0);
 void func_80128624(S4Obj_80128624 *arg0);
 void func_80128C0C(void *arg0, Vec3 *arg1);
-extern void func_80128DA0();
 void func_8012D2D8(s32 arg0);
 void func_8012D324(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_8012FEA0(S4Obj_8012D524 *arg0);
@@ -994,5 +993,6 @@ extern u8 D_80122808[];
 extern Vec3 D_80122938;
 extern Vec3 D_80122944;
 void func_80079E34();
+void func_80128DA0(S4Pod *obj);
 
 #endif /* S4_H */
