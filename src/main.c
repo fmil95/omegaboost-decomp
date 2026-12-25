@@ -2174,7 +2174,44 @@ void func_800423D8(CockpitPart *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_800424D8);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80042644);
+void func_80042644(CockpitPart *arg0) {
+    arg0[3].unk4 += getStep(0x471C71C7, arg0[4].unk4, 0x666);
+    arg0[5].unk4 += getStep(0x471C71C7, arg0[6].unk4, 0x666);
+    arg0[7].unk4 += getStep(arg0[6].unk4, arg0[8].unk4, 0x333);
+    arg0[9].unk4 += getStep(arg0[6].unk4, arg0[10].unk4, 0x333);
+    arg0[11].unk4 += getStep(0x55555555, arg0[12].unk4, 0x666);
+    arg0[13].unk4 += getStep(0x55555555, arg0[14].unk4, 0x666);
+    arg0[7].unkC += 0xFF380000;
+    arg0[9].unkC += 0xC80000;
+    arg0[23].unk4 += 0x1400000;
+    arg0[24].unk4 += 0x1A40000;
+    arg0[25].unk4 += 0x2580000;
+    arg0[9].unk4 += 0xFC180000;
+    arg0[26].unk4 += 0x2580000;
+    arg0[11].unk8 += 0x6400000;
+    arg0[13].unk8 -= 0x6400000;
+    arg0[15].unk8 += 0xFB500000;
+    arg0[17].unk8 += 0x4B00000;
+    arg0[19].unk8 += 0xFC180000;
+    arg0[21].unk8 += 0x3E80000;
+    arg0[19].unk4 += 0x7D00000;
+    arg0[21].unk4 += 0x7D00000;
+    arg0[27].unk4 += getStep(0x40000000, arg0[28].unk4, 0x666);
+    arg0[27].unk4 += 0x17700000;
+    arg0[27].unk8 += 0x3E80000;
+    arg0[30].unk4 += 0x3840000;
+    arg0[30].unk8 += 0xFCE00000;
+    arg0[33].unk4 += 0x3840000;
+    arg0[33].unk8 += 0x3200000;
+    arg0[36].unk4 -= 0x3840000;
+    arg0[36].unk8 -= 0x3200000;
+    arg0[39].unk4 -= 0x3840000;
+    arg0[39].unk8 += 0x3200000;
+    arg0[30].unkC += getStep(0xE0000000, arg0[31].unkC, 0x199);
+    arg0[33].unkC += getStep(0x20000000, arg0[34].unkC, 0x199);
+    arg0[36].unkC += getStep(0xA0000000, arg0[37].unkC, 0x199);
+    arg0[39].unkC += getStep(0x60000000, arg0[40].unkC, 0x199);
+}
 
 void func_80042940(CockpitPart *arg0) {
     arg0[3].unk8 += 0xFE480000;
@@ -2312,7 +2349,42 @@ INCLUDE_ASM("asm/nonmatchings/main", func_80043468);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80043698);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80043A5C);
+void func_80043A5C(CockpitPart *arg0) {
+    arg0[0].unk4 += 0x6A40000;
+    arg0[3].unk4 += 0x7D00000;
+    arg0[5].unk4 += 0xFEFC0000;
+    arg0[7].unk4 += 0xFD800000;
+    arg0[7].unk8 += 0x500000;
+    addTo(&arg0[7].unkC, 0);
+    arg0[9].unk4 += 0xFFD80000;
+    arg0[9].unk8 += 0xFE0C0000;
+    arg0[9].unkC -= 0x500000;
+    arg0[23].unk4 += 0x5780000;
+    arg0[24].unk4 += 0x3700000;
+    arg0[11].unk4 += 0xFA600000;
+    addTo(&arg0[11].unk8, 0);
+    arg0[11].unkC += 0xFE0C0000;
+    arg0[13].unk4 += 0xF8440000;
+    addTo(&arg0[13].unk8, 0);
+    arg0[13].unkC += 0x1F40000;
+    arg0[15].unkC += 0xFDF80000;
+    arg0[17].unkC += 0x2080000;
+    arg0[19].unkC += 0xFA240000;
+    arg0[21].unkC += 0x6400000;
+    arg0[27].unkC += 0x17700000;
+    arg0[30].unk4 += 0x3840000;
+    arg0[30].unk8 += 0xFCE00000;
+    arg0[33].unk4 += 0x3840000;
+    arg0[33].unk8 += 0x3200000;
+    arg0[36].unk4 -= 0x3840000;
+    arg0[36].unk8 -= 0x3200000;
+    arg0[39].unk4 -= 0x3840000;
+    arg0[39].unk8 += 0x3200000;
+    arg0[30].unkC += getStep(0x638E38E3, arg0[31].unkC, 0x199);
+    arg0[33].unkC += getStep(0x9C71C71D, arg0[34].unkC, 0x199);
+    arg0[36].unkC += getStep(0x1C71C71C, arg0[37].unkC, 0x199);
+    arg0[39].unkC += getStep(0xE38E38E4, arg0[40].unkC, 0x199);
+}
 
 void func_80043CA4(void) {
     u8 *player = (u8 *) D_8009C064;
