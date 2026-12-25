@@ -1516,7 +1516,7 @@ void func_80040D44(CockpitPart *arg0, s32 arg1);
 extern SVec4 D_8001357C[];
 void func_80040F0C(CockpitPart *arg0);
 void func_800412B8(CockpitPart *arg0);
-void func_800410C8();
+void func_800410C8(CockpitPart *arg0, Vec3 *angle);
 void func_80045078(CockpitPart *arg0);
 void func_80055BBC();
 void func_80055D74();
@@ -1732,5 +1732,31 @@ void func_800668F4(void *arg0);
 void func_80066CAC(void *arg0);
 void func_80066E88(void *arg0);
 void func_80067064(void *arg0);
+
+/* how a camera circles around something */
+typedef struct {
+    /* 0x00 */ Vec3 angle;
+    /* 0x0C */ s32 distance;
+    /* 0x10 */ Vec3 accel;
+    /* 0x1C */ s32 drag;
+    /* 0x20 */ s16 time;
+    /* 0x22 */ s16 hidePlayer;
+} OrbitConfig;
+typedef struct {
+    /* 0x00 */ Vec3 pos;
+    /* 0x0C */ Vec3 accel;
+    /* 0x18 */ Vec3 speed;
+    /* 0x24 */ Vec3 angle;
+    /* 0x30 */ Vec3 view;
+    /* 0x3C */ Vec3 *target;
+    /* 0x40 */ OrbitConfig *config;
+    /* 0x44 */ s32 timer;
+    /* 0x48 */ s32 zoom;
+} OrbitCamera; /* size 0x4C */
+void func_8004EC40(OrbitCamera *arg0);
+
+#define SHAKE_X (((Vec3 *) 0x1F800028)->x)
+#define SHAKE_Y (((Vec3 *) 0x1F80002C)->x)
+#define SHAKE_Z (((Vec3 *) 0x1F800030)->x)
 
 #endif /* MAIN_H */

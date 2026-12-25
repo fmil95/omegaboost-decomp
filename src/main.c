@@ -1807,7 +1807,20 @@ void func_80040F0C(CockpitPart *arg0) {
     popMatrix();
 }
 
-INCLUDE_ASM("asm/nonmatchings/main", func_800410C8);
+static __inline__ void copyVec(Vec3 *dst, Vec3 *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+void func_800410C8(CockpitPart *arg0, Vec3 *angle) {
+    copyVec((Vec3 *) 0x1F800028, angle);
+    ((Vec3 *) 0x1F800028)->x = arg0->unkC;
+    pushTranslate(&arg0->unk10);
+    rotateMatrix((void *) 0x1F800028);
+    func_8006ACD4(arg0->unk0, 1);
+    popMatrix();
+}
 
 void func_800412B8(CockpitPart *arg0) {
     pushTranslate(&arg0[1].unk10);
@@ -2439,9 +2452,92 @@ INCLUDE_ASM("asm/nonmatchings/main", func_8004DBF8);
 
 INCLUDE_ASM("asm/nonmatchings/main", func_8004E270);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004EA58);
+void *func_8004EA58(void *arg0, void *target, void *arg2) {
+    OrbitConfig *config = arg2;
+    OrbitCamera *camera = func_8007A198(arg0, sizeof(OrbitCamera), func_8004EC40, func_8004EE14, func_8004EE5C);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_8004EC40);
+    camera->accel.x = 0;
+    camera->accel.y = 0;
+    camera->accel.z = 0;
+    camera->speed.x = 0;
+    camera->speed.y = 0;
+    camera->speed.z = 0;
+    camera->angle.x = config->angle.x;
+    camera->angle.y = config->angle.y;
+    camera->angle.z = config->angle.z;
+    func_8007897C(&camera->pos, config->distance, camera->angle.x, camera->angle.y);
+    camera->pos.x += ((Vec3 *) target)->x;
+    camera->pos.y += ((Vec3 *) target)->y;
+    camera->pos.z += ((Vec3 *) target)->z;
+    camera->target = target;
+    if (config->time < 0) {
+        camera->timer = 0x1A5E0;
+    } else {
+        camera->timer = config->time;
+    }
+    func_80078A9C(&camera->view, &camera->pos, camera->target);
+    D_800A7D18.unk0 = camera->pos.x;
+    D_800A7D18.unk4 = camera->pos.y;
+    D_800A7D18.unk8 = camera->pos.z;
+    D_800A7D18.unkC = camera->view.x;
+    D_800A7D18.unk10 = camera->view.y;
+    D_800A7D18.unk14 = camera->view.z;
+    camera->config = config;
+    if (config->hidePlayer != 0) {
+        func_800341C0((Controls *) D_8009C064, config->time);
+    }
+    if (D_800A7E90.unk4 == 0) {
+        if (D_8009C034 != NULL) {
+            D_8009C034->unk68 = 1;
+        }
+        D_800A7E90.unkC[0] = 0;
+        D_800A7E90.unk8 = 0;
+        D_800A7E90.unkC[1] = 0;
+    } else {
+        D_800A7DC0.unk0 = 1;
+        camera->zoom = D_8009C084;
+        D_8009C084 = 0x100;
+    }
+    return camera;
+}
+
+void func_8004EC40(OrbitCamera *arg0) {
+    Vec3 drag;
+    OrbitConfig *config = arg0->config;
+    Vec3 *target;
+    s32 friction;
+
+    arg0->accel.x += config->accel.x;
+    arg0->accel.y += config->accel.y;
+    arg0->accel.z += config->accel.z;
+    friction = config->drag;
+    arg0->speed.x += arg0->accel.x;
+    arg0->speed.y += arg0->accel.y;
+    arg0->speed.z += arg0->accel.z;
+    drag.x = (arg0->speed.x >> 12) * friction;
+    drag.y = (arg0->speed.y >> 12) * friction;
+    drag.z = (arg0->speed.z >> 12) * friction;
+    arg0->speed.x -= drag.x;
+    arg0->speed.y -= drag.y;
+    arg0->speed.z -= drag.z;
+    arg0->angle.x += arg0->speed.x;
+    arg0->angle.y += arg0->speed.y;
+    arg0->angle.z += arg0->speed.z;
+    arg0->accel.x = 0;
+    arg0->accel.y = 0;
+    arg0->accel.z = 0;
+    func_8007897C(&arg0->pos, arg0->config->distance, arg0->angle.x, arg0->angle.y);
+    target = arg0->target;
+    arg0->pos.x += target->x;
+    arg0->pos.y += target->y;
+    arg0->pos.z += target->z;
+    func_80078A9C(&arg0->view, &arg0->pos, target);
+    if (--arg0->timer < 0) {
+        TASK(arg0)->update = 0;
+    } else {
+        D_8009C064->unk784 = 0x12C;
+    }
+}
 
 void func_8004EE14(Obj_8004EE14 *arg0) {
     D_800A7D18.unk0 = arg0->pos.x;
