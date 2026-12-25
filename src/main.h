@@ -381,10 +381,19 @@ typedef struct {
 } Obj_8005E5F0;
 
 typedef struct {
-    /* 0x000 */ u8 pad0[0x148];
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ s32 accuracy;
+    /* 0x1C */ u8 pad1C[0x8];
+} StageResult; /* size 0x24 */
+
+typedef struct {
+    /* 0x000 */ StageResult stages[9];
+    /* 0x144 */ u8 pad144[0x4];
     /* 0x148 */ s32 unk148;
     /* 0x14C */ s32 unk14C;
-    /* 0x150 */ u8 pad150[0x10];
+    /* 0x150 */ u8 pad150[0x4];
+    /* 0x154 */ s32 time;
+    /* 0x158 */ u8 pad158[0x8];
     /* 0x160 */ s32 unk160;
     /* 0x164 */ s32 unk164[5];
 } Obj_800A7AA8;

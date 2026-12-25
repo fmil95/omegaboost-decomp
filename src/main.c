@@ -2133,7 +2133,40 @@ void func_80050A4C(void) {
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80050A54);
 
-INCLUDE_ASM("asm/nonmatchings/main", func_80050BC4);
+static __inline__ s32 randomBelow(s32 range) {
+    return (s32) ((nextRandom() >> 16) * range) >> 16;
+}
+
+static __inline__ s32 randomAround(s32 size) {
+    return randomBelow(size * 2) - size;
+}
+
+void func_80050BC4(Cloud *arg0) {
+    s32 i;
+
+    for (i = 0; i < 64; i++) {
+        CloudPoint *point = &arg0->points[i];
+        s32 shift = arg0->shift;
+        s32 size = arg0->size;
+        s32 x = point->x >> shift;
+        s32 y = point->y >> shift;
+        s32 z = point->z >> shift;
+
+        if (x < 13 && y < 13 && z < 13) {
+            point->x = randomAround(size);
+            point->y = randomAround(size);
+            point->z = randomAround(size);
+            point->unkC = 1;
+        } else {
+            point->x -= x;
+            point->y -= y;
+            point->z -= z;
+        }
+    }
+    if (--arg0->time < 0) {
+        TASK(arg0)->update = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", func_80050D44);
 
