@@ -303,6 +303,11 @@ typedef struct {
     /* 0x8 */ u32 spu;
 } Transfer; /* size 0xC */
 
+/* the queue of transfers as an array, to move it */
+typedef struct {
+    /* 0x0 */ u32 words[32][3];
+} TransferWords;
+
 /* the notes that a tone is used for, and how it sounds */
 typedef struct {
     /* 0x0 */ u8 low;
@@ -403,7 +408,7 @@ s16 func_80089390(u8 id, u8 side);
 s16 func_8008A19C(u32 ram, SoundBankHeader *bank, u32 spu);
 void func_8008767C(u8 id);
 void func_80087850(u8 id);
-s16 func_80087088(u8 id, u8 volume, u8 side);
+u16 func_80087088(u8 id, u8 volume, u8 side);
 void func_80087C2C(u8 id);
 void func_80087F60(u8 id);
 void func_8008B33C(s16 id, s16 mode);
@@ -412,5 +417,8 @@ void func_80088E34(void);
 s16 func_8008A508(s16 bank, SongHeader *data);
 u8 *func_800871E8(u8 bank, u8 group, u8 index);
 void func_80088B5C(u8 id);
+s16 func_8008B978(u8 bank, u8 program, u8 note, s16 left, s16 right, s16 arg5);
+void func_8008924C(u8 id);
+s16 func_8008B5F8(s16 id, s16 time, s16 volume);
 
 #endif /* SOUND_H */
