@@ -26,7 +26,7 @@ options:
   use_legacy_include_asm: False
   include_asm_macro_style: maspsx_hack
 
-  section_order: [".rodata", ".text", ".data", ".bss"]
+  section_order: [".rodata", ".text", ".data", ".sdata", ".bss"]
   auto_link_sections: [".rodata"]
 
   symbol_addrs_path:
@@ -53,11 +53,30 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, .rodata, s9]
-      - [0x5D4, .rodata, s9]
-      - [0x1598, .rodata, s9]
-      - [0x15B0, .rodata, s9]
-      - [0x4408, .rodata, s9]
-      - [0x4528, c, s9]
-      - [0x175C8, .data, s9]
+      - [0x0, .rodata, stage]
+      - [0x170, .rodata, snake]
+      - [0x428, .rodata, spark]
+      - [0x4DC, .rodata, finale]
+      - [0x5E8, .rodata, missile]
+      - [0x6DC, .rodata, spread]
+      - [0x7A8, .rodata, bullet]
+      - [0x848, .rodata, node_trail]
+      - [0x8D8, .rodata, trail_line]
+      - [0x998, .rodata, boss]
+      - [0x1660, .rodata, segment]
+      - [0x4444, .rodata, countdown]
+      - [0x4528, c, stage]
+      - [0x4768, c, snake]
+      - [0x6168, c, spark]
+      - [0x68BC, c, finale]
+      - [0x6E68, c, missile]
+      - [0x7880, c, spread]
+      - [0x7CFC, c, bullet]
+      - [0x80CC, c, node_trail]
+      - [0x9204, c, trail_line]
+      - [0x9678, c, boss]
+      - [0x14A6C, c, segment]
+      - [0x16608, c, countdown]
+      - [0x175C8, .data, boss]
+      - [0x175CC, .data, countdown]
   - [0x175D0]

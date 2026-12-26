@@ -486,7 +486,7 @@ typedef struct {
     /* 0x64 */ s32 unk64;
 } S8Homing; /* size 0x68 */
 extern S8TrailDef D_80120A64;
-extern MATRIX D_80120A90;
+extern Vec3 D_80120A90;
 void func_80124EEC();
 void func_80124F18();
 void func_80124860(void *arg0, Vec3 *pos, Vec3 *dir);
@@ -603,7 +603,7 @@ typedef struct {
 } S8Strider;
 void func_80129DB0(S8Strider *obj);
 extern Vec3 D_80120E28[4];
-extern Vec3 D_80120E58[];
+extern SVec4 D_80120E58;
 void func_80079DA8();
 typedef struct {
     /* 0x000 */ Motion motion;

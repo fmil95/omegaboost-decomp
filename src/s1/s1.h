@@ -531,7 +531,7 @@ void func_80124B0C();
 extern s32 D_801210C0[];
 extern u8 D_801210DC[];
 extern u8 D_801211E4[];
-extern Vec3 D_801212AC;
+extern SVec4 D_801212AC;
 extern s32 D_8012D1E8[];
 void func_80079BD0();
 void func_80079DA8();
@@ -673,7 +673,7 @@ typedef struct {
     /* 0x20 */ u8 r3, g3, b3, pad3;
     /* 0x24 */ s16 x3, y3;
 } ModeQuad;
-extern SVECTOR D_80120D94[6][17];
+extern SVECTOR D_80120D94[5][17];
 void func_80122CAC(S1Ring *obj);
 extern u8 D_801212F4[];
 extern u8 D_80121308[];

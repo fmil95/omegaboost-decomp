@@ -26,7 +26,7 @@ options:
   use_legacy_include_asm: False
   include_asm_macro_style: maspsx_hack
 
-  section_order: [".rodata", ".text", ".data", ".bss"]
+  section_order: [".rodata", ".text", ".data", ".sdata", ".bss"]
   auto_link_sections: [".rodata"]
 
   symbol_addrs_path:
@@ -53,10 +53,33 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, .rodata, s3]
-      - [0x1DFC, .rodata, s3]
-      - [0x1E14, .rodata, s3]
-      - [0x1E54, .rodata, s3]
-      - [0x2DC8, c, s3]
-      - [0x177C8, .data, s3]
+      - [0x0, .rodata, stage]
+      - [0x7E0, .rodata, missile]
+      - [0x908, .rodata, seeker]
+      - [0x9BC, .rodata, rocket]
+      - [0xA70, .rodata, gunner]
+      - [0xB4C, .rodata, homing_missile]
+      - [0xBF8, .rodata, bullet]
+      - [0xC98, .rodata, fighter]
+      - [0xD3C, .rodata, boss]
+      - [0x1E68, .rodata, stars]
+      - [0x1EF4, .rodata, raider]
+      - [0x1FBC, .rodata, shell]
+      - [0x204C, .rodata, ground]
+      - [0x20DC, .rodata, waves]
+      - [0x2DC8, c, stage]
+      - [0x2FF4, c, missile]
+      - [0x4534, c, seeker]
+      - [0x4FB0, c, rocket]
+      - [0x56EC, c, gunner]
+      - [0x80DC, c, homing_missile]
+      - [0x8E60, c, bullet]
+      - [0x912C, c, fighter]
+      - [0xB2C0, c, boss]
+      - [0x145DC, c, stars]
+      - [0x14F38, c, raider]
+      - [0x16C48, c, shell]
+      - [0x16F5C, c, ground]
+      - [0x1716C, c, waves]
+      - [0x177C8, .data, boss]
   - [0x17884]

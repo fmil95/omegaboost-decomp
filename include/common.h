@@ -25,6 +25,11 @@ typedef float f32;
 #define IN_DATA __attribute__((section(".data")))
 /* for .bss defined in C: keeps the variables in the order they are written */
 #define BSS __attribute__((section(".bss")))
+/*
+ * The .bss of an overlay: its .BIN has the zeros, after the .data of all its files. In .sdata, which the
+ * overlays do not use, the linker writes them there.
+ */
+#define FILE_BSS __attribute__((section(".sdata")))
 #define SBSS __attribute__((section(".sbss")))
 
 /*

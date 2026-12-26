@@ -73,7 +73,7 @@ options:
   use_legacy_include_asm: False
   include_asm_macro_style: maspsx_hack
 
-  section_order: [".rodata", ".text", ".data", ".bss"]
+  section_order: [".rodata", ".text", ".data", ".sdata", ".bss"]
   auto_link_sections: [".rodata"]
 
   symbol_addrs_path:
@@ -100,34 +100,26 @@ segments:
     start: 0x0
     vram: 0x{vram:08X}
     subsegments:
-{rodata}      - [0x{ts:X}, c, {name}]
-{extra}{data}  - [0x{size:X}]
+{pieces}  - [0x{size:X}]
 """
 
-# Source files of an overlay after the first one: {overlay: [(text offset, name)]}
-EXTRA_C = {
-    "logo": [(0x1874, "cdcheck")],
-}
-
-
-def load_jump_tables():
-    """Jump tables that come from C: {overlay: [(start, end)]} from config/overlays/jump_tables.txt"""
-    tables = {}
-    for line in open(os.path.join(ROOT, "config", "overlays", "jump_tables.txt")):
+def load_files():
+    """Source files of the overlays: {overlay: [(name, text, rodata, data, bss)]} from config/overlays/files.txt"""
+    files = {}
+    for line in open(os.path.join(ROOT, "config", "overlays", "files.txt")):
         line = line.split("#")[0].split()
         if line:
-            tables.setdefault(line[0], []).append((int(line[1], 0), int(line[2], 0)))
-    return {name: sorted(ranges) for name, ranges in tables.items()}
+            offsets = [None if word == "-" else int(word, 0) for word in line[2:]]
+            files.setdefault(line[0], []).append((line[1], *offsets))
+    return files
 
 
-def rodata_segments(name, ts, tables):
-    """
-    .rodata is written in C, in address order, in src/<name>/<name>.c. The compiler puts each jump table
-    where its function is, so the data between two tables is between the functions that have them.
-    """
-    out = f"      - [0x0, .rodata, {name}]\n"
-    for i, (start, end) in enumerate(tables):
-        out += f"      - [0x{start:X}, .rodata, {name}]\n"
+def subsegments(files):
+    """All the .rodata, then the code, the .data and the .bss, which is .sdata for the linker (see FILE_BSS)."""
+    out = ""
+    for column, kind in ((2, ".rodata"), (1, "c"), (3, ".data"), (4, ".sdata")):
+        for start, name in sorted((f[column], f[0]) for f in files if f[column] is not None):
+            out += f"      - [0x{start:X}, {kind}, {name}]\n"
     return out
 
 
@@ -135,17 +127,14 @@ def main():
     out_dir = os.path.join(ROOT, "config", "overlays")
     os.makedirs(out_dir, exist_ok=True)
     names = []
-    tables = load_jump_tables()
+    files = load_files()
     for fname, (ts, te) in OVERLAYS.items():
         name = fname.rsplit(".", 1)[0].lower()
         path = os.path.join(ROOT, "disks", fname)
         blob = open(path, "rb").read()
-        data = f"      - [0x{te:X}, .data, {name}]\n" if te < len(blob) else ""
-        extra = "".join(f"      - [0x{off:X}, c, {c}]\n" for off, c in EXTRA_C.get(name, []))
         with open(os.path.join(out_dir, f"{name}.yaml"), "w") as f:
             f.write(TEMPLATE.format(fname=fname, name=name, sha1=hashlib.sha1(blob).hexdigest(),
-                                    vram=VRAM, rodata=rodata_segments(name, ts, tables.get(name, [])),
-                                    ts=ts, size=len(blob), extra=extra, data=data))
+                                    vram=VRAM, pieces=subsegments(files[name]), size=len(blob)))
         sym = os.path.join(out_dir, f"{name}.symbol_addrs.txt")
         if not os.path.exists(sym):
             open(sym, "w").close()

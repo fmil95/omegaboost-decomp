@@ -631,7 +631,7 @@ typedef struct {
     /* 0x68 */ s32 unk68;
 } S10Homing; /* size 0x6C */
 extern S10TrailDef D_80122570;
-extern MATRIX D_80122578;
+extern Vec3 D_80122578;
 void func_8012FFD0();
 void func_801302E4();
 void func_80130310();

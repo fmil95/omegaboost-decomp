@@ -26,7 +26,7 @@ options:
   use_legacy_include_asm: False
   include_asm_macro_style: maspsx_hack
 
-  section_order: [".rodata", ".text", ".data", ".bss"]
+  section_order: [".rodata", ".text", ".data", ".sdata", ".bss"]
   auto_link_sections: [".rodata"]
 
   symbol_addrs_path:
@@ -53,12 +53,30 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, .rodata, s1]
-      - [0x1324, .rodata, s1]
-      - [0x17D8, .rodata, s1]
-      - [0x18A0, .rodata, s1]
-      - [0x1BBC, .rodata, s1]
-      - [0x1C14, .rodata, s1]
-      - [0x2144, c, s1]
-      - [0xD1E8, .data, s1]
+      - [0x0, .rodata, stage]
+      - [0x750, .rodata, formation]
+      - [0xD10, .rodata, drum]
+      - [0x103C, .rodata, wing]
+      - [0x1338, .rodata, boss]
+      - [0x1818, .rodata, fighter]
+      - [0x18B4, .rodata, target]
+      - [0x19CC, .rodata, mothership]
+      - [0x1C34, .rodata, bullet]
+      - [0x1CC4, .rodata, drone]
+      - [0x1D5C, .rodata, waves]
+      - [0x2144, c, stage]
+      - [0x2370, c, formation]
+      - [0x2658, c, drum]
+      - [0x3438, c, wing]
+      - [0x4F5C, c, boss]
+      - [0x6D1C, c, fighter]
+      - [0x7FC8, c, target]
+      - [0x8304, c, mothership]
+      - [0xBD74, c, bullet]
+      - [0xC05C, c, drone]
+      - [0xCFBC, c, waves]
+      - [0xD1E8, .data, wing]
+      - [0xD20C, .data, mothership]
+      - [0xD230, .sdata, boss]
+      - [0xD234, .sdata, mothership]
   - [0xD238]

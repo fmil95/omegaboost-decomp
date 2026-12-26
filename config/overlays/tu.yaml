@@ -26,7 +26,7 @@ options:
   use_legacy_include_asm: False
   include_asm_macro_style: maspsx_hack
 
-  section_order: [".rodata", ".text", ".data", ".bss"]
+  section_order: [".rodata", ".text", ".data", ".sdata", ".bss"]
   auto_link_sections: [".rodata"]
 
   symbol_addrs_path:
@@ -53,9 +53,32 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, .rodata, tu]
-      - [0xB60, .rodata, tu]
-      - [0xB78, .rodata, tu]
-      - [0xC10, c, tu]
-      - [0x7638, .data, tu]
+      - [0x0, .rodata, stage]
+      - [0x98, .rodata, draw2d]
+      - [0x1C4, .rodata, marker]
+      - [0x25C, .rodata, lesson_start]
+      - [0x2F4, .rodata, lesson]
+      - [0x5B0, .rodata, lesson_end]
+      - [0x654, .rodata, boss]
+      - [0x70C, .rodata, drone]
+      - [0x854, .rodata, target]
+      - [0x94C, .rodata, screen]
+      - [0xA10, .rodata, menu]
+      - [0xC10, c, stage]
+      - [0xF70, c, draw2d]
+      - [0x13DC, c, marker]
+      - [0x1830, c, lesson_start]
+      - [0x1910, c, lesson]
+      - [0x217C, c, lesson_end]
+      - [0x2264, c, boss]
+      - [0x3514, c, drone]
+      - [0x4AB4, c, target]
+      - [0x5BB8, c, screen]
+      - [0x5C3C, c, menu]
+      - [0x7638, .data, menu]
+      - [0x764C, .sdata, lesson]
+      - [0x7650, .sdata, boss]
+      - [0x7654, .sdata, drone]
+      - [0x7658, .sdata, target]
+      - [0x765C, .sdata, menu]
   - [0x7664]

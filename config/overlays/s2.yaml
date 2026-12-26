@@ -26,7 +26,7 @@ options:
   use_legacy_include_asm: False
   include_asm_macro_style: maspsx_hack
 
-  section_order: [".rodata", ".text", ".data", ".bss"]
+  section_order: [".rodata", ".text", ".data", ".sdata", ".bss"]
   auto_link_sections: [".rodata"]
 
   symbol_addrs_path:
@@ -53,9 +53,26 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, .rodata, s2]
-      - [0x7A8, .rodata, s2]
-      - [0x2C78, .rodata, s2]
-      - [0x3474, c, s2]
-      - [0x12CA4, .data, s2]
+      - [0x0, .rodata, stage]
+      - [0x720, .rodata, guard]
+      - [0x7BC, .rodata, boss]
+      - [0x1518, .rodata, bullet]
+      - [0x15B8, .rodata, walker]
+      - [0x2D10, .rodata, glider]
+      - [0x2F50, .rodata, ring]
+      - [0x2FF8, .rodata, drone]
+      - [0x3114, .rodata, waves]
+      - [0x3474, c, stage]
+      - [0x36A0, c, guard]
+      - [0x4678, c, boss]
+      - [0x874C, c, bullet]
+      - [0x8A2C, c, walker]
+      - [0xBC44, c, glider]
+      - [0x10D00, c, ring]
+      - [0x11A84, c, drone]
+      - [0x12A64, c, waves]
+      - [0x12CA4, .data, boss]
+      - [0x12CF4, .sdata, guard]
+      - [0x12CF8, .sdata, boss]
+      - [0x12CFC, .sdata, walker]
   - [0x12D08]

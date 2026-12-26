@@ -26,7 +26,7 @@ options:
   use_legacy_include_asm: False
   include_asm_macro_style: maspsx_hack
 
-  section_order: [".rodata", ".text", ".data", ".bss"]
+  section_order: [".rodata", ".text", ".data", ".sdata", ".bss"]
   auto_link_sections: [".rodata"]
 
   symbol_addrs_path:
@@ -53,9 +53,12 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, .rodata, logo]
-      - [0x208, .rodata, logo]
-      - [0x370, c, logo]
+      - [0x0, .rodata, language_menu]
+      - [0x1A0, .rodata, menu_draw]
+      - [0x268, .rodata, logo]
+      - [0x370, c, language_menu]
+      - [0x900, c, menu_draw]
+      - [0x13FC, c, logo]
       - [0x1874, c, cdcheck]
       - [0x20D0, .data, logo]
   - [0x2164]

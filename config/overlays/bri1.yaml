@@ -26,7 +26,7 @@ options:
   use_legacy_include_asm: False
   include_asm_macro_style: maspsx_hack
 
-  section_order: [".rodata", ".text", ".data", ".bss"]
+  section_order: [".rodata", ".text", ".data", ".sdata", ".bss"]
   auto_link_sections: [".rodata"]
 
   symbol_addrs_path:
@@ -53,14 +53,28 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, .rodata, bri1]
-      - [0x124, .rodata, bri1]
-      - [0x16C, .rodata, bri1]
-      - [0x350, .rodata, bri1]
-      - [0x378, .rodata, bri1]
-      - [0x734, .rodata, bri1]
-      - [0x7F4, .rodata, bri1]
-      - [0x9C0, .rodata, bri1]
-      - [0xE4C, c, bri1]
-      - [0x7CE0, .data, bri1]
+      - [0x0, .rodata, stage]
+      - [0x9C, .rodata, briefing]
+      - [0x290, .rodata, opening]
+      - [0x4A4, .rodata, results]
+      - [0x6AC, .rodata, bars]
+      - [0x76C, .rodata, gauges]
+      - [0x938, .rodata, text_page]
+      - [0xBB0, .rodata, callout]
+      - [0xC54, .rodata, callout2]
+      - [0xCF0, .rodata, result_panel]
+      - [0xDBC, .rodata, sequence]
+      - [0xE4C, c, stage]
+      - [0xF24, c, briefing]
+      - [0x1F54, c, opening]
+      - [0x560C, c, results]
+      - [0x612C, c, bars]
+      - [0x6468, c, gauges]
+      - [0x6CFC, c, text_page]
+      - [0x7230, c, callout]
+      - [0x7428, c, callout2]
+      - [0x7620, c, result_panel]
+      - [0x7BE0, c, sequence]
+      - [0x7CE0, .data, opening]
+      - [0x7CE4, .data, gauges]
   - [0x7CE8]

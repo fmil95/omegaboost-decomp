@@ -1,0 +1,75 @@
+#include "common.h"
+#include "bri1.h"
+#include "debug.h"
+#include "debug_matrix.h"
+
+void func_80127428(Callout *arg0) {
+    LINE_F2 *prim;
+    u8 *ot;
+    s32 x;
+    s32 y;
+
+    if (arg0->state == 1 && func_800799AC(D_80120CD8, &arg0->x0) != 0) {
+        arg0->x1 = arg0->x0 + 50;
+        arg0->y1 = arg0->y0 - 50;
+        func_8003D3B8();
+        func_8003D22C(5, 0);
+        x = arg0->x1 + 16;
+        y = arg0->y1 - 18;
+        func_8003D2EC(0x2020E0);
+        func_8003D194(x, y);
+        func_8003CAE0(D_80120CE4);
+        func_8003D410();
+        prim = (LINE_F2 *) D_8009C08C;
+        prim->x0 = arg0->x0;
+        prim->y0 = arg0->y0;
+        prim->x1 = arg0->x1;
+        prim->y1 = arg0->y1;
+        *(s32 *) &prim->r0 = 0x40208020;
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x74, prim, 3);
+        }
+        prim++;
+        prim->x0 = arg0->x1;
+        prim->y0 = arg0->y1;
+        prim->x1 = arg0->x1 + 155;
+        D_8009C08C = (u8 *) prim;
+        prim->y1 = arg0->y1;
+        *(s32 *) &prim->r0 = 0x40208020;
+        {
+            u8 *ot = D_8009C058;
+            addPrimFast(ot + 0x74, prim, 3);
+        }
+        D_8009C08C = (u8 *) (prim + 1);
+    }
+}
+
+void *func_80127590(Obj28_4 *arg0, s32 arg1) {
+    CalloutTimer *temp_v0;
+
+    temp_v0 = func_8007A198(arg0, sizeof(CalloutTimer), func_801275E4, func_80127428, 0);
+    temp_v0->state = 0;
+    temp_v0->delay = arg1;
+    temp_v0->x1 = 0;
+    temp_v0->y1 = 0;
+    temp_v0->x0 = 0;
+    temp_v0->y0 = 0;
+    return temp_v0;
+}
+
+void func_801275E4(Obj10_4 *arg0) {
+    s32 temp_v0;
+
+    if (arg0->unk8 == 0) {
+        temp_v0 = arg0->unkC - 1;
+        arg0->unkC = temp_v0;
+        if (temp_v0 <= 0) {
+            arg0->unk8 = (s32) (arg0->unk8 + 1);
+        }
+    }
+}
+
+u8 D_80120CD8[12] IN_RODATA = { 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0 };
+
+u8 D_80120CE4[12] IN_RODATA = "DESTINATION";

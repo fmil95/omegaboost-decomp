@@ -1,0 +1,149 @@
+#include "common.h"
+#include "u9.h"
+#include "debug.h"
+#include "debug_matrix.h"
+
+u8 D_801217F4[24] IN_RODATA = {
+    88, 81, 18, 128, 0, 128, 2, 0, 96, 81, 18, 128, 255, 255, 255, 255, 0, 0, 0, 0, 156, 255, 255, 255,
+};
+
+const char D_8012180C[] IN_RODATA = "(%4d)\n";
+
+const char D_80121814[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80121824[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80121838[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80121850[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80121864[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80121878[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_80121890[16] IN_RODATA = { 0, 32, 0, 0, 156, 109, 0, 0, 0, 0, 0, 0, 128, 128, 128, 0 };
+
+u8 D_801218A0[16] IN_RODATA = { 0, 0, 0, 0, 85, 0, 0, 0, 0, 255, 128, 82, 0, 0, 0, 0 };
+
+Obj4C_2 *D_8012556C = 0;
+
+void func_80125180(void *arg0) {
+    s32 distance;
+    void *temp_s1;
+    Obj4C_2 *temp_v0;
+
+    temp_v0 = func_8007A198(arg0, sizeof(Obj4C_2), func_80125278, func_80125440, 0);
+    D_8012556C = temp_v0;
+    temp_s1 = (u8 *) temp_v0 + 0x14;
+    func_8007129C(temp_s1, D_80121890, 1, (s32) D_801218A0, 1);
+    temp_v0->unk0 = 3;
+    temp_v0->unk1 = 0;
+    temp_v0->unk2 = 0;
+    temp_v0->unk24 = D_801217F4;
+    temp_v0->unk3 = 0;
+    temp_v0->unk4 = 0;
+    temp_v0->unk6 = 0;
+    temp_v0->unk8 = 0;
+    temp_v0->unkC = 0;
+    temp_v0->unk10 = temp_s1;
+    temp_v0->unk28 = 1;
+    distance = temp_v0->unk24->distance;
+    temp_v0->unk30 = 0;
+    temp_v0->unk34 = 0;
+    temp_v0->unk38 = 0;
+    temp_v0->unk2C = distance;
+    temp_v0->unk3C = 0;
+    D_8009C030->unk4C = 0x400;
+    D_8009C030->unk48 = temp_s1;
+    temp_v0->unk44 = 0x62081616;
+    temp_v0->unk40 = 0;
+    temp_v0->unk48 = 0;
+}
+
+void func_80125278(Obj4C_2 *arg0) {
+    s32 (*temp_v0_2)(void *);
+    s32 temp_v0;
+    s32 temp_v0_3;
+    s32 temp_v1;
+    s32 temp_v1_2;
+    ScriptEntry *temp_s1;
+    if (arg0->unk34 == 0) {
+        temp_v0 = arg0->unk30;
+        if (temp_v0 == 0) {
+            temp_v1 = arg0->unk2C;
+            if (((temp_v1 > 0) && (D_8009C064->unk3C >= temp_v1)) || ((temp_v1 < 0) && (TASK(arg0)->children == 0))) {
+                temp_s1 = (ScriptEntry *) ((arg0->unk28 * 8) + (s32) arg0->unk24);
+                temp_v0_2 = temp_s1->func;
+                if (temp_v0_2 == NULL) {
+                    arg0->unk30 = 0x5A;
+                } else {
+                    temp_v0_2(arg0);
+                    temp_v1_2 = temp_s1->distance;
+                    if (temp_v1_2 < 0) {
+                        arg0->unk2C = temp_v1_2;
+                    } else {
+                        arg0->unk2C = (s32) (arg0->unk2C + temp_v1_2);
+                    }
+                    arg0->unk28 = (s32) (arg0->unk28 + 1);
+                }
+            }
+        } else {
+            temp_v0_3 = temp_v0 - 1;
+            arg0->unk30 = temp_v0_3;
+            if (temp_v0_3 == 0) {
+                func_80034104(D_8009C064);
+                arg0->unk34 = 1;
+            }
+        }
+        if (arg0->unk38 == 0) {
+            arg0->unk1 = 0;
+            if (!(arg0->unk2 & 2)) {
+                D_800A7F10 = arg0;
+            }
+        }
+    }
+}
+
+void func_801253C4(void) {
+    TASK(D_8012556C)->draw = func_80125530;
+}
+
+void func_801253DC(void) {
+    TASK(D_8012556C)->draw = func_80125468;
+    D_8009C030->unk4C = 0;
+    D_8009C030->unk48 = 0;
+    D_8012556C->unk38 = 1;
+    func_80063D70(D_8009C064);
+}
+
+void func_8012542C(void) {
+    D_8012556C->unk48 = 1;
+}
+
+void func_80125440(s32 arg0) {
+    func_80070EA8(arg0 + 0x14);
+    func_80074B90(0x60000000);
+}
+
+void func_80125468(Obj4C_3 *arg0) {
+    u8 *ot;
+    ModeTile *prim;
+
+    if (arg0->unk48 != 0) {
+        arg0->unk44 = func_80079AF4(0x62304040, 0x62403040U, (*(s16 **) 0x1F80039C)[((u32) arg0->unk40 >> 0x13)]);
+        arg0->unk40 = (u32) (arg0->unk40 + 0x02222222);
+    }
+    prim = (ModeTile *) D_8009C08C;
+    *(s32 *) &prim->r0 = arg0->unk44;
+    *(s32 *) &prim->x0 = 0;
+    *(s32 *) &prim->w = 0xE00140;
+    prim->tpage = 0xE1000240;
+    ot = D_8009C058;
+    addPrimFast(ot + 0x8C, prim, 4);
+    D_8009C08C = (u8 *) (prim + 1);
+}
+
+void func_80125530(Obj4C_3 *arg0) {
+    func_80070EA8((u8 *) arg0 + 0x14);
+    func_80125468(arg0);
+}
