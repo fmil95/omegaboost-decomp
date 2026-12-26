@@ -27646,8 +27646,6 @@ void func_800795A8(Vec3 *angle, SVec4 *dir) {
     angle->x = -func_8007A858(v.y, v.z);
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: registers of the angles differ */
 /* scratchpad: a word at an address */
 #define TURN_WORD(address) (((Vec3 *) (address))->x)
 
@@ -27691,13 +27689,14 @@ static __inline__ void getDirection(Vec3 *out, Vec3 *angle) {
     gte_stlvnl(out);
 }
 
-static __inline__ s32 turnBetween(s32 to, s32 from, s32 rate) {
+static __inline__ void turnTo(s32 *out, s32 to, s32 from, s32 rate) {
     s32 turn = to - from;
 
     if (ABS(turn) > 0x80000) {
-        return (turn >> 12) * rate + from;
+        *out = (turn >> 12) * rate + from;
+    } else {
+        *out = (turn * rate >> 12) + from;
     }
-    return (turn * rate >> 12) + from;
 }
 
 /* turn an angle part of the way to another one */
@@ -27724,17 +27723,14 @@ void func_800796BC(Vec3 *angle, Vec3 *target, s32 rate) {
         TURN_DIR_Z += TURN_FROM_Z;
         func_80078CBC(&work->angle, &work->dir);
         if (TURN_ANGLE_X == 0x40000000 || TURN_ANGLE_X == 0xC0000000) {
-            TURN_ANGLE_Y = turnBetween(target->y, angle->y, rate);
+            turnTo(&TURN_ANGLE_Y, target->y, angle->y, rate);
         }
-        TURN_ANGLE_Z = turnBetween(target->z, angle->z, rate);
+        turnTo(&work->angle.z, target->z, angle->z, rate);
         angle->x = work->angle.x;
         angle->y = work->angle.y;
         angle->z = work->angle.z;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/main", func_800796BC);
-#endif
 
 s32 func_800799AC(Vec3 *pos, s32 *out) {
     Vec3 *rel = SCREEN_REL;
