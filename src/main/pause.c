@@ -23,8 +23,8 @@ static __inline__ void addAngles(s32 *x, s32 *y, s32 *z, Vec3 *angles, Vec3 *tur
     Vec3 unused; /* takes up stack space in the original */
 
     func_80078014(&matrix, angles);
-    func_80078014((MATRIX *) 0x1F800320, turn);
-    func_80077CE0(&matrix, (MATRIX *) 0x1F800320);
+    func_80078014((MATRIX *) PSX_SPAD(0x1F800320), turn);
+    func_80077CE0(&matrix, (MATRIX *) PSX_SPAD(0x1F800320));
     *x = -func_8007A938(matrix.m[1][2]);
     *y = func_8007A858(matrix.m[0][2], matrix.m[2][2]);
     *z = func_8007A858(matrix.m[1][0], matrix.m[1][1]);

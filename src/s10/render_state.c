@@ -82,7 +82,7 @@ void func_801342A4(S10Obj_801342A4 *arg0)
             DsMix((DslATV *) color);
             {
                 RenderStack *p = &D_800A7CD0;
-                __typeof__(p->states[0]) *slot = &p->states[p->top];
+                RenderState *slot = &p->states[p->top];
 
                 slot->triColor = 0x26004040;
                 slot->quadColor = 0x2E004040;

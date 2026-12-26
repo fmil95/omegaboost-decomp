@@ -265,6 +265,9 @@ void func_8012D640(TitleCardCheck *check)
 
 void func_8012D9E8(TitleMainMenu *menu)
 {
+#ifdef PLATFORM_PC
+    psx_menu_quit(); /* Escape twice closes the game */
+#endif
     if (isPadPressed(0xF00F))
     {
         if (isPadPressed(D_80138134[menu->codeStep]))
@@ -564,7 +567,7 @@ s32 D_80120FB8 IN_RODATA = 0;
 void func_8012EE4C(TitleObj_8012E61C *arg0)
 {
     arg0->unk30 =
-        func_80079AF4(0x808080, 0x404040, ((*(s16 **) 0x1F80039C)[arg0->unk2C >> 0x13] + 0x1000) / 2);
+        func_80079AF4(0x808080, 0x404040, ((*(s16 **) PSX_SPAD(0x1F80039C))[arg0->unk2C >> 0x13] + 0x1000) / 2);
     arg0->unk2C += 0x11111111;
     switch (arg0->unk0)
     {

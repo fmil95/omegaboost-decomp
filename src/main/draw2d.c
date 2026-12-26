@@ -69,13 +69,13 @@ static __inline__ void setStrip(StripPrim *prim, s32 color, s32 pos, s32 texture
     setWord((s32 *) &prim->size, size);
 }
 
-#define STRIP_LEFT ((StripLeft *) 0x1F800008)
+#define STRIP_LEFT ((StripLeft *) PSX_SPAD(0x1F800008))
 
 /* draws an image in columns of the width of the texture window */
 void func_80036F18(const void *arg0, s32 pos, s32 depth, s32 color)
 {
     const StripImage *image = arg0;
-    StripWork *work = (StripWork *) 0x1F800000;
+    StripWork *work = (StripWork *) PSX_SPAD(0x1F800000);
     s32 offset;
     StripPrim *prim;
     u8 *code;
@@ -202,17 +202,17 @@ void func_80037178(s32 i, s32 x, s32 y, s32 depth)
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and two copies are missing */
-#define WIRE_POINTS (((WireScratch *) 0x1F800000)->points)
+#define WIRE_POINTS (((WireScratch *) PSX_SPAD(0x1F800000))->points)
 
-#define WIRE_COUNTS (((Vec3 *) 0x1F800008)->x)
+#define WIRE_COUNTS (((Vec3 *) PSX_SPAD(0x1F800008))->x)
 
-#define WIRE_UV_COUNTS (((Vec3 *) 0x1F80000C)->x)
+#define WIRE_UV_COUNTS (((Vec3 *) PSX_SPAD(0x1F80000C))->x)
 
-#define WIRE_SHIFT (*(u16 *) 0x1F800010)
+#define WIRE_SHIFT (*(u16 *) PSX_SPAD(0x1F800010))
 
-#define WIRE_WIDTH (*(u16 *) 0x1F800028)
+#define WIRE_WIDTH (*(u16 *) PSX_SPAD(0x1F800028))
 
-#define WIRE_HEIGHT (*(u16 *) 0x1F80002A)
+#define WIRE_HEIGHT (*(u16 *) PSX_SPAD(0x1F80002A))
 
 #define skipOff3(next, axis, size) \
     { \
@@ -345,7 +345,7 @@ static __inline__ s32 toWireDepth(s32 z)
     return depth;
 }
 
-#define WIRE_FOURTH ((SVECTOR *) 0x1F800048)
+#define WIRE_FOURTH ((SVECTOR *) PSX_SPAD(0x1F800048))
 
 #define addWire(prim, z, words) \
     { \
@@ -383,7 +383,7 @@ void func_8003721C(void *arg0, u16 width, u16 height)
         WIRE_UV_COUNTS = uvCounts;
         prim = (WireLine3 *) D_8009C08C;
         count = *(u16 *) counts;
-        s = (WireScratch *) 0x1F800000;
+        s = (WireScratch *) PSX_SPAD(0x1F800000);
         for (; count != 0; face++)
         {
             u32 corners = face->corners;
@@ -436,8 +436,8 @@ void func_8003721C(void *arg0, u16 width, u16 height)
         {
             WireQuad *quad = (WireQuad *) face;
             WireLine4 *line = (WireLine4 *) prim;
-            s32 count = *(u16 *) 0x1F80000A;
-            WireScratch *s = (WireScratch *) 0x1F800000;
+            s32 count = *(u16 *) PSX_SPAD(0x1F80000A);
+            WireScratch *s = (WireScratch *) PSX_SPAD(0x1F800000);
 
             D_8009C08C = (u8 *) line;
             for (; count != 0; quad++)
@@ -521,8 +521,8 @@ void func_8003721C(void *arg0, u16 width, u16 height)
             {
                 WireUvTri *tri = (WireUvTri *) quad;
                 WireLine3 *prim = (WireLine3 *) line;
-                s32 count = *(u16 *) 0x1F80000C;
-                WireScratch *s = (WireScratch *) 0x1F800000;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000C);
+                WireScratch *s = (WireScratch *) PSX_SPAD(0x1F800000);
 
                 D_8009C08C = (u8 *) prim;
                 for (; count != 0; tri++)
@@ -584,8 +584,8 @@ void func_8003721C(void *arg0, u16 width, u16 height)
                 {
                     WireUvQuad *quad = (WireUvQuad *) tri;
                     WireLine4 *line = (WireLine4 *) prim;
-                    s32 count = *(u16 *) 0x1F80000E;
-                    WireScratch *s = (WireScratch *) 0x1F800000;
+                    s32 count = *(u16 *) PSX_SPAD(0x1F80000E);
+                    WireScratch *s = (WireScratch *) PSX_SPAD(0x1F800000);
 
                     D_8009C08C = (u8 *) line;
                     if (count != 0)
@@ -687,7 +687,7 @@ INCLUDE_ASM("asm/nonmatchings/main/draw2d", func_8003721C);
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers and the order of the loads differ */
-#define FLASH_XY ((TextPos *) 0x1F800000)
+#define FLASH_XY ((TextPos *) PSX_SPAD(0x1F800000))
 
 void func_8003802C(LockFlash *arg0)
 {
@@ -706,8 +706,8 @@ void func_8003802C(LockFlash *arg0)
         TASK(arg0)->update = 0;
         return;
     }
-    *(s32 *) 0x1F800010 = 0x5EC0A0A0;
-    *(s32 *) 0x1F800014 = 0x5E200000;
+    *(s32 *) PSX_SPAD(0x1F800010) = 0x5EC0A0A0;
+    *(s32 *) PSX_SPAD(0x1F800014) = 0x5E200000;
     sc[0] = D_80018338[(u32) arg0->angle >> 19];
     sc[1] = D_80018338[((u32) arg0->angle >> 19) + 0x800];
     a = (sc[0] + sc[1]) * arg0->size >> 12;
@@ -723,15 +723,15 @@ void func_8003802C(LockFlash *arg0)
     FLASH_XY[3].x = x + b;
     FLASH_XY[3].y = y + a;
     packet = (FlashPacket *) D_8009C08C;
-    packet->color0 = *(s32 *) 0x1F800010;
-    packet->color1 = *(s32 *) 0x1F800014;
+    packet->color0 = *(s32 *) PSX_SPAD(0x1F800010);
+    packet->color1 = *(s32 *) PSX_SPAD(0x1F800014);
     packet->xy0 = *(s32 *) &FLASH_XY[0];
     packet->xy1 = *(s32 *) &FLASH_XY[1];
-    packet->color2 = *(s32 *) 0x1F800010;
-    packet->color3 = *(s32 *) 0x1F800014;
+    packet->color2 = *(s32 *) PSX_SPAD(0x1F800010);
+    packet->color3 = *(s32 *) PSX_SPAD(0x1F800014);
     packet->xy3 = *(s32 *) &FLASH_XY[3];
     packet->xy2 = *(s32 *) &FLASH_XY[2];
-    packet->color4 = *(s32 *) 0x1F800010;
+    packet->color4 = *(s32 *) PSX_SPAD(0x1F800010);
     packet->xy4 = *(s32 *) &FLASH_XY[0];
     packet->end = 0x55555555;
     packet->tpage = 0xE1000220;

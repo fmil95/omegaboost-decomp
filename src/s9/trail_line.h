@@ -15,7 +15,7 @@ typedef struct
     /* 0x34 */ s32 farDepth;
 } LineScratch;
 
-#define LINE_SCRATCH ((LineScratch *) 0x1F800000)
+#define LINE_SCRATCH ((LineScratch *) PSX_SPAD(0x1F800000))
 
 typedef struct
 {

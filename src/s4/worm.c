@@ -202,7 +202,7 @@ static __inline__ void hurtPlayer(s32 time)
 
 static __inline__ s16 waveAt(u32 index)
 {
-    return ((S4SineTable *) 0x1F80039C)->sine[index];
+    return ((S4SineTable *) PSX_SPAD(0x1F80039C))->sine[index];
 }
 
 /* one of the two cries of the worm, at most every half a second */

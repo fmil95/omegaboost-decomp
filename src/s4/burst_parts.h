@@ -28,7 +28,7 @@ typedef struct
     /* 0x54 */ s32 uv2;
 } BurstScratch;
 
-#define BURST_SCRATCH ((BurstScratch *) 0x1F800000)
+#define BURST_SCRATCH ((BurstScratch *) PSX_SPAD(0x1F800000))
 
 /* does `reject` when the box around three points is off the screen in one axis */
 #define rejectTriangleOutside(p, axis, size, reject) \

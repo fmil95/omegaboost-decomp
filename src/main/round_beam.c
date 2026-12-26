@@ -15,10 +15,10 @@ const u32 D_80014FD8[16] = {
     0x0D0C0A00, 0x00020002, 0x0B090D0C, 0x01020002, 0x070B0605, 0x02010202, 0x07080B09, 0x02020102,
 };
 
-#define BEAM_START_COLOR (((Vec3 *) 0x1F800068)->x)
-#define BEAM_END_COLOR (((Vec3 *) 0x1F80006C)->x)
-#define BEAM_OFFSET (*(SVECTOR **) &((Vec3 *) 0x1F800078)->x)
-#define BEAM_RADII (((Vec3 *) 0x1F80007C)->x)
+#define BEAM_START_COLOR (((Vec3 *) PSX_SPAD(0x1F800068))->x)
+#define BEAM_END_COLOR (((Vec3 *) PSX_SPAD(0x1F80006C))->x)
+#define BEAM_OFFSET (*(SVECTOR **) &((Vec3 *) PSX_SPAD(0x1F800078))->x)
+#define BEAM_RADII (((Vec3 *) PSX_SPAD(0x1F80007C))->x)
 
 static __inline__ void loadV0(SVECTOR **v)
 {
@@ -43,7 +43,7 @@ void func_8005911C(s32 *colors, Vec3 *pos, void *offset, s32 radii)
     BEAM_RADII = radii;
     BEAM_START_COLOR = colors[0];
     BEAM_END_COLOR = colors[1];
-    s = (BeamScratch *) 0x1F800000;
+    s = (BeamScratch *) PSX_SPAD(0x1F800000);
     pushTranslateFar(pos);
     s->z = D_8009C010->t[2];
     if (s->z < D_8009C084 / 2)
@@ -172,10 +172,10 @@ void func_8005911C(s32 *colors, Vec3 *pos, void *offset, s32 radii)
     D_8009C08C = (u8 *) (mode + 1);
 }
 
-#define WIDE_BEAM_START_COLOR (((Vec3 *) 0x1F800074)->x)
-#define WIDE_BEAM_END_COLOR (((Vec3 *) 0x1F800078)->x)
-#define WIDE_BEAM_OFFSET (*(SVECTOR **) &((Vec3 *) 0x1F800084)->x)
-#define WIDE_BEAM_RADII (((Vec3 *) 0x1F800088)->x)
+#define WIDE_BEAM_START_COLOR (((Vec3 *) PSX_SPAD(0x1F800074))->x)
+#define WIDE_BEAM_END_COLOR (((Vec3 *) PSX_SPAD(0x1F800078))->x)
+#define WIDE_BEAM_OFFSET (*(SVECTOR **) &((Vec3 *) PSX_SPAD(0x1F800084))->x)
+#define WIDE_BEAM_RADII (((Vec3 *) PSX_SPAD(0x1F800088))->x)
 
 /* the same with quads along both sides, for wider beams */
 void func_80059ADC(s32 *colors, Vec3 *pos, void *offset, s32 radii)
@@ -195,7 +195,7 @@ void func_80059ADC(s32 *colors, Vec3 *pos, void *offset, s32 radii)
     WIDE_BEAM_RADII = radii;
     WIDE_BEAM_START_COLOR = colors[0];
     WIDE_BEAM_END_COLOR = colors[1];
-    s = (WideBeamScratch *) 0x1F800000;
+    s = (WideBeamScratch *) PSX_SPAD(0x1F800000);
     pushTranslateFar(pos);
     s->z = D_8009C010->t[2];
     if (s->z < D_8009C084 / 2)

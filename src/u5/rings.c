@@ -42,7 +42,7 @@ static __inline__ U5RingType *getRingType(s32 kind)
 static __inline__ void setRotZ(U5Matrix *m, u32 angle)
 {
     u32 index = angle >> 0x13;
-    s16 *table = *(s16 **) 0x1F80039C;
+    s16 *table = *(s16 **) PSX_SPAD(0x1F80039C);
     s16 s = table[index];
     s16 neg = -table[index];
     s16 c;
@@ -185,7 +185,7 @@ static __inline__ void setTrans(U5Matrix *m, s32 x, s32 y, s32 z)
 
 static __inline__ s16 sineAt(u32 index)
 {
-    return (*(s16 **) 0x1F80039C)[index];
+    return (*(s16 **) PSX_SPAD(0x1F80039C))[index];
 }
 
 static __inline__ void clearTrans(U5Matrix *m)

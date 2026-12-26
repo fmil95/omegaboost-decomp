@@ -9,27 +9,27 @@ const u8 D_80016FD0[12] = { 128, 128, 128, 58, 0, 3, 0, 12, 3, 0, 0, 0 };
 
 s32 D_8009BED8 = 0x3A000000;
 
-#define RING_MATRIX ((Matrix *) 0x1F800320)
+#define RING_MATRIX ((Matrix *) PSX_SPAD(0x1F800320))
 
 /* position of the ring, seen from the camera */
-#define RING_REL_X (((Vec3 *) 0x1F800360)->x)
+#define RING_REL_X (((Vec3 *) PSX_SPAD(0x1F800360))->x)
 
-#define RING_REL_Y (((Vec3 *) 0x1F800364)->x)
-#define RING_REL_Z (((Vec3 *) 0x1F800368)->x)
+#define RING_REL_Y (((Vec3 *) PSX_SPAD(0x1F800364))->x)
+#define RING_REL_Z (((Vec3 *) PSX_SPAD(0x1F800368))->x)
 
 static __inline__ void placeRing(Matrix *m, s32 shift)
 {
-    ((SVECTOR *) 0x1F80036C)->vx = RING_REL_X >> shift;
-    ((SVECTOR *) 0x1F80036C)->vy = RING_REL_Y >> shift;
-    ((SVECTOR *) 0x1F80036C)->vz = RING_REL_Z >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vx = RING_REL_X >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vy = RING_REL_Y >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vz = RING_REL_Z >> shift;
     gte_SetRotMatrix(D_8009C010);
-    gte_ldv0(0x1F80036C);
+    gte_ldv0(PSX_SPAD(0x1F80036C));
     gte_rtv0();
     m->m[0] = 0x1000;
-    ((Vec3 *) 0x1F800324)->x = 0;
-    ((Vec3 *) 0x1F800328)->x = 0x1000;
-    ((Vec3 *) 0x1F80032C)->x = 0;
-    ((Vec3 *) 0x1F800330)->x = 0x1000;
+    ((Vec3 *) PSX_SPAD(0x1F800324))->x = 0;
+    ((Vec3 *) PSX_SPAD(0x1F800328))->x = 0x1000;
+    ((Vec3 *) PSX_SPAD(0x1F80032C))->x = 0;
+    ((Vec3 *) PSX_SPAD(0x1F800330))->x = 0x1000;
     gte_stlvnl(m->t);
     m->t[0] <<= shift;
     m->t[1] <<= shift;
@@ -129,7 +129,7 @@ static __inline__ void setRing(RingScratch *s, s32 size, s32 width, s32 color, s
 /* draws a ring of light that grows */
 void func_80072A88(Obj_80073478 *arg0)
 {
-    RingScratch *s = (RingScratch *) 0x1F800000;
+    RingScratch *s = (RingScratch *) PSX_SPAD(0x1F800000);
     POLY_G4 *prim;
     DR_MODE *mode;
     s32 i;

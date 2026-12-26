@@ -33,7 +33,7 @@ static __inline__ s32 toBeamDepth(s32 z)
 
 static __inline__ s16 sineOf(u32 index)
 {
-    return (*(s16 **) 0x1F80039C)[index];
+    return (*(s16 **) PSX_SPAD(0x1F80039C))[index];
 }
 
 /* turns a matrix around its z axis */

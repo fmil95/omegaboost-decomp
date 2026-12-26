@@ -381,15 +381,15 @@ void func_8012AF38(void *arg0)
 {
     s32 var_s0;
 
-    pushTranslateFar((Vec3 *) (arg0 + 0x28));
+    pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x28));
     if (!isOutOfView(0x1000))
     {
-        func_80077CE0(D_8009C010, arg0 + 0x58);
+        func_80077CE0(D_8009C010, (u8 *) arg0 + 0x58);
         func_80066718(arg0);
     }
     popMatrix();
     for (var_s0 = 0; var_s0 < 3; var_s0++)
     {
-        drawShadow(arg0 + var_s0 * 0x40 + 0xB8);
+        drawShadow((u8 *) arg0 + var_s0 * 0x40 + 0xB8);
     }
 }

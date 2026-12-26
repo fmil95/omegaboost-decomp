@@ -299,7 +299,7 @@ static __inline__ void initLinked2(S10RingPart *prev, S10RingPart *part, void *d
 
 static __inline__ s16 lookSine(s32 index)
 {
-    return ((S10SinTab *) 0x1F80039C)->sine[index];
+    return ((S10SinTab *) PSX_SPAD(0x1F80039C))->sine[index];
 }
 
 s32 func_80130598(void *arg0)

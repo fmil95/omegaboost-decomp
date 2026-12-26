@@ -678,7 +678,7 @@ void func_80120190(void)
         char name[16];
     } sp10;
 
-    func_8007A518(D_8009C07C, 0x801F7F00);
+    func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
     ptr = &D_80122D1C;
     DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
@@ -698,7 +698,7 @@ void func_80120214(void)
         char name[16];
     } sp10;
 
-    func_8007A518(D_8009C07C, 0x801F7F00);
+    func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
     ptr = &D_80122D34;
     DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
@@ -718,7 +718,7 @@ void func_80120298(void)
         char name[16];
     } sp10;
 
-    func_8007A518(D_8009C07C, 0x801F7F00);
+    func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
     ptr = &D_80122DAC;
     DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
@@ -738,7 +738,7 @@ void func_80120310(void)
         char name[16];
     } sp10;
 
-    func_8007A518(D_8009C07C, 0x801F7F00);
+    func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
     ptr = &D_80122D4C;
     DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
@@ -758,7 +758,7 @@ void func_80120390(void)
         char name[16];
     } sp10;
 
-    func_8007A518(D_8009C07C, 0x801F7F00);
+    func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
     ptr = &D_80122D64;
     DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
@@ -778,7 +778,7 @@ void func_80120410(void)
         char name[16];
     } sp10;
 
-    func_8007A518(D_8009C07C, 0x801F7F00);
+    func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
     ptr = &D_80122D7C;
     DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
@@ -798,7 +798,7 @@ void func_80120490(void)
         char name[16];
     } sp10;
 
-    func_8007A518(D_8009C07C, 0x801F7F00);
+    func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
     ptr = &D_80122D94;
     DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
@@ -1893,7 +1893,7 @@ s32 func_801229A0(void)
 s32 func_80122A04(void)
 {
     MovieObj_801229A0 *ptr = &D_80134634;
-    s32 *e = (s32 *) (ptr->unk8 + ptr->unk6 * 8);
+    s32 *e = (s32 *) ((u8 *) ptr->unk8 + ptr->unk6 * 8);
     s32 t = ptr->unk0;
 
     if (t < e[0])
@@ -1915,7 +1915,7 @@ void func_80122A58(void)
 static __inline__ s32 getState(void)
 {
     MovieObj_801229A0 *p = &D_80134634;
-    MovieObj_80122AB4 *q = p->unk8 + p->unk6 * 8;
+    MovieObj_80122AB4 *q = (void *) ((u8 *) p->unk8 + p->unk6 * 8);
 
     if (p->unk0 < q->unk0)
     {

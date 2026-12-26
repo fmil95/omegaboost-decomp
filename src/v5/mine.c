@@ -9,7 +9,7 @@ s32 D_80120900[4] IN_RODATA = { 204, 1024, 30, 0xE1000220 };
 
 static __inline__ s16 sineAt(u32 index)
 {
-    return (*(s16 **) 0x1F80039C)[index];
+    return (*(s16 **) PSX_SPAD(0x1F80039C))[index];
 }
 
 static __inline__ void initGlow(V5Obj_801212C0_3 *obj, s32 size, s32 strength)

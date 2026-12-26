@@ -118,7 +118,7 @@ static __inline__ void setWord(s32 *to, s32 word)
 
 static __inline__ u32 packCorner(s32 corner, s16 x, s16 y)
 {
-    ScratchXY *xy = &((ScratchXY *) 0x1F800000)[corner];
+    ScratchXY *xy = &((ScratchXY *) PSX_SPAD(0x1F800000))[corner];
 
     xy->pos.x = x;
     xy->pos.y = y;

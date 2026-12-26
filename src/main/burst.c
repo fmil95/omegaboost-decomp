@@ -167,11 +167,11 @@ void func_80073CB0(void *arg0, Vec3 *pos, void *arg2)
     burst->unk154 = 1;
 }
 
-#define SPARK_WORK ((SparkWork *) 0x1F800000)
-#define SPARK_CODE (((Vec3 *) 0x1F800004)->x)
-#define SPARK_COLOR (((Vec3 *) 0x1F800008)->x)
-#define SPARK_SHIFT (((Vec3 *) 0x1F80000C)->x)
-#define SPARK_RESTART (((Vec3 *) 0x1F800010)->x)
+#define SPARK_WORK ((SparkWork *) PSX_SPAD(0x1F800000))
+#define SPARK_CODE (((Vec3 *) PSX_SPAD(0x1F800004))->x)
+#define SPARK_COLOR (((Vec3 *) PSX_SPAD(0x1F800008))->x)
+#define SPARK_SHIFT (((Vec3 *) PSX_SPAD(0x1F80000C))->x)
+#define SPARK_RESTART (((Vec3 *) PSX_SPAD(0x1F800010))->x)
 
 void func_80073DEC(Burst *burst)
 {

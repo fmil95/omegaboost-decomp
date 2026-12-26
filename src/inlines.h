@@ -192,10 +192,12 @@ typedef struct
 } Settings;
 extern Settings D_800A7E90;
 /* GTE register moves missing from inline_c.h */
+#ifndef PLATFORM_PC
 #define gte_ldVXY0(r0) __asm__ volatile("mtc2 %0, $0" : : "r"(r0))
 #define gte_ldVZ0(r0) __asm__ volatile("mtc2 %0, $1" : : "r"(r0))
 #define gte_read(r0, reg) __asm__ volatile("mfc2 %0, $" #reg : "=r"(r0) : "r"(0) : "memory")
 #define gte_nop() __asm__ volatile("nop")
+#endif
 
 /* how far a vector has to be shifted right to fit in 16 bits, from the leading zeros of its components */
 
@@ -233,9 +235,9 @@ static __inline__ s32 readMac3(void)
 }
 
 /* object position relative to the current matrix, in the scratchpad */
-#define REL_X (((Vec3 *) 0x1F80036C)->x)
-#define REL_Y (((Vec3 *) 0x1F800370)->x)
-#define REL_Z (((Vec3 *) 0x1F800374)->x)
+#define REL_X (((Vec3 *) PSX_SPAD(0x1F80036C))->x)
+#define REL_Y (((Vec3 *) PSX_SPAD(0x1F800370))->x)
+#define REL_Z (((Vec3 *) PSX_SPAD(0x1F800374))->x)
 
 /* translateMatrix without the old translation, for a vector shifted right by shift */
 
@@ -584,9 +586,11 @@ typedef struct
     Vec3 pos;
 } Motion;
 
+#ifndef PLATFORM_PC
 #define gte_ldIR1(r0) __asm__ volatile("mtc2 %0, $9" : : "r"(r0))
 #define gte_ldIR2(r0) __asm__ volatile("mtc2 %0, $10" : : "r"(r0))
 #define gte_ldIR3(r0) __asm__ volatile("mtc2 %0, $11" : : "r"(r0))
+#endif
 
 static __inline__ s32 countZeros(s32 v)
 {
@@ -740,12 +744,12 @@ void func_8007A030(void *out, s16 length, s32 rx, s32 ry);
 
 static __inline__ s16 getSine(u32 angle)
 {
-    return (*(s16 **) 0x1F80039C)[angle >> 0x13];
+    return (*(s16 **) PSX_SPAD(0x1F80039C))[angle >> 0x13];
 }
 
 static __inline__ s16 getCosine(u32 angle)
 {
-    return (*(s16 **) 0x1F80039C)[(angle >> 0x13) + 0x800];
+    return (*(s16 **) PSX_SPAD(0x1F80039C))[(angle >> 0x13) + 0x800];
 }
 
 /* vector of the given length that points backwards along a direction */

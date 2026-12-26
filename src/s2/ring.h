@@ -32,12 +32,12 @@ typedef struct
     /* 0x56 */ u16 height;
 } RingScratch;
 
-#define RING_SCRATCH ((RingScratch *) 0x1F800000)
-#define RING_INNER (((Vec3 *) 0x1F80000C)->x)
-#define RING_OUTER (((Vec3 *) 0x1F800010)->x)
-#define RING_DISTANCE (((Vec3 *) 0x1F800014)->x)
-#define RING_Y (((Vec3 *) 0x1F800004)->x)
-#define RING_Z (((Vec3 *) 0x1F800008)->x)
+#define RING_SCRATCH ((RingScratch *) PSX_SPAD(0x1F800000))
+#define RING_INNER (((Vec3 *) PSX_SPAD(0x1F80000C))->x)
+#define RING_OUTER (((Vec3 *) PSX_SPAD(0x1F800010))->x)
+#define RING_DISTANCE (((Vec3 *) PSX_SPAD(0x1F800014))->x)
+#define RING_Y (((Vec3 *) PSX_SPAD(0x1F800004))->x)
+#define RING_Z (((Vec3 *) PSX_SPAD(0x1F800008))->x)
 
 extern u8 D_80122FD4[];
 extern u8 D_80122FE0[];

@@ -20,7 +20,7 @@ SplashUv D_80121ABC[4] IN_RODATA = {
 
 static __inline__ s16 sineOf(u32 index)
 {
-    return (*(s16 **) 0x1F80039C)[index];
+    return (*(s16 **) PSX_SPAD(0x1F80039C))[index];
 }
 
 /* turns a matrix around its y axis */

@@ -79,7 +79,9 @@ u32 D_80127CE0 = 0;
     }
 
 /* how far a position has to be shifted right to fit in 16 bits */
+#ifndef PLATFORM_PC
 #define gte_ldmem(reg, p) __asm__ volatile("lwc2 $" #reg ", 0(%0)" : : "r"(p))
+#endif
 
 #define toDiscDepth(z) \
     if ((z) < 0x4000) \
@@ -176,17 +178,17 @@ static __inline__ void shiftBy(s32 *v, s32 shift)
 
 static __inline__ void placeDisc(Matrix *m, s32 shift)
 {
-    ((SVECTOR *) 0x1F80036C)->vx = DISC_REL_X >> shift;
-    ((SVECTOR *) 0x1F80036C)->vy = DISC_REL_Y >> shift;
-    ((SVECTOR *) 0x1F80036C)->vz = DISC_REL_Z >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vx = DISC_REL_X >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vy = DISC_REL_Y >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vz = DISC_REL_Z >> shift;
     gte_SetRotMatrix(D_8009C010);
-    gte_ldv0(0x1F80036C);
+    gte_ldv0(PSX_SPAD(0x1F80036C));
     gte_rtv0();
     m->m[0] = 0x1000;
-    ((Vec3 *) 0x1F800324)->x = 0x0;
-    ((Vec3 *) 0x1F800328)->x = 0x1000;
-    ((Vec3 *) 0x1F80032C)->x = 0x0;
-    ((Vec3 *) 0x1F800330)->x = 0x1000;
+    ((Vec3 *) PSX_SPAD(0x1F800324))->x = 0x0;
+    ((Vec3 *) PSX_SPAD(0x1F800328))->x = 0x1000;
+    ((Vec3 *) PSX_SPAD(0x1F80032C))->x = 0x0;
+    ((Vec3 *) PSX_SPAD(0x1F800330))->x = 0x1000;
     gte_stlvnl(m->t);
 }
 
@@ -913,20 +915,20 @@ static __inline__ void setWord(s32 *to, s32 word)
 #define drawCorner(ax, ay, bx, by, cx, cy) \
     { \
         x0->word = ax; \
-        ((Bri1Scratch *) 0x1F80000C)->word = ay; \
-        ((Bri1Scratch *) 0x1F800004)->word = bx; \
-        ((Bri1Scratch *) 0x1F800010)->word = by; \
-        ((Bri1Scratch *) 0x1F800008)->word = cx; \
-        ((Bri1Scratch *) 0x1F800014)->word = cy; \
+        ((Bri1Scratch *) PSX_SPAD(0x1F80000C))->word = ay; \
+        ((Bri1Scratch *) PSX_SPAD(0x1F800004))->word = bx; \
+        ((Bri1Scratch *) PSX_SPAD(0x1F800010))->word = by; \
+        ((Bri1Scratch *) PSX_SPAD(0x1F800008))->word = cx; \
+        ((Bri1Scratch *) PSX_SPAD(0x1F800014))->word = cy; \
         prim->x0 = x0->half; \
-        prim->y0 = ((Bri1Scratch *) 0x1F80000C)->half; \
-        prim->x1 = ((Bri1Scratch *) 0x1F800004)->half; \
-        prim->y1 = ((Bri1Scratch *) 0x1F800010)->half; \
-        prim->x2 = ((Bri1Scratch *) 0x1F800008)->half; \
-        prim->y2 = ((Bri1Scratch *) 0x1F800014)->half; \
-        setWord(&prim->color, 0x20000000 | ((((Bri1Scratch *) 0x1F80001A)->byte << 0x10) & 0xFF0000) | \
-                                  (((Bri1Scratch *) 0x1F800019)->byte << 8) | \
-                                  ((Bri1Scratch *) 0x1F800018)->byte); \
+        prim->y0 = ((Bri1Scratch *) PSX_SPAD(0x1F80000C))->half; \
+        prim->x1 = ((Bri1Scratch *) PSX_SPAD(0x1F800004))->half; \
+        prim->y1 = ((Bri1Scratch *) PSX_SPAD(0x1F800010))->half; \
+        prim->x2 = ((Bri1Scratch *) PSX_SPAD(0x1F800008))->half; \
+        prim->y2 = ((Bri1Scratch *) PSX_SPAD(0x1F800014))->half; \
+        setWord(&prim->color, 0x20000000 | ((((Bri1Scratch *) PSX_SPAD(0x1F80001A))->byte << 0x10) & 0xFF0000) | \
+                                  (((Bri1Scratch *) PSX_SPAD(0x1F800019))->byte << 8) | \
+                                  ((Bri1Scratch *) PSX_SPAD(0x1F800018))->byte); \
         { \
             u8 *ot = D_8009C058; \
 \
@@ -937,12 +939,12 @@ static __inline__ void setWord(s32 *to, s32 word)
 
 void func_801251A0(OpeningFrame *arg0)
 {
-    Bri1Scratch *x0 = (Bri1Scratch *) 0x1F800000;
+    Bri1Scratch *x0 = (Bri1Scratch *) PSX_SPAD(0x1F800000);
     TriF3 *prim = (TriF3 *) D_8009C08C;
 
-    ((Bri1Scratch *) 0x1F800018)->byte = arg0->r;
-    ((Bri1Scratch *) 0x1F800019)->byte = arg0->g;
-    ((Bri1Scratch *) 0x1F80001A)->byte = arg0->b;
+    ((Bri1Scratch *) PSX_SPAD(0x1F800018))->byte = arg0->r;
+    ((Bri1Scratch *) PSX_SPAD(0x1F800019))->byte = arg0->g;
+    ((Bri1Scratch *) PSX_SPAD(0x1F80001A))->byte = arg0->b;
     if (arg0->state < 3)
     {
         if (arg0->state > 0)

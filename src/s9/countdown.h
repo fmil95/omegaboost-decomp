@@ -60,6 +60,7 @@ typedef struct
 } S9Mover;
 
 /* starts a division, with the checks that ASPSX adds to one; the results stay in LO and HI until they are read */
+#ifndef PLATFORM_PC
 #define startDivide(a, b) \
     __asm__ volatile("div $0,%0,%1\n\t" \
                      ".set noat; bnez %1,1f; nop; break 7; 1: " \
@@ -71,6 +72,7 @@ typedef struct
 
 #define readQuotient(q) __asm__ volatile("mflo %0" : "=r"(q))
 #define readRemainder(r) __asm__ volatile("mfhi %0" : "=r"(r))
+#endif
 
 extern Vec3 D_801244C8[];
 extern S9Obj_80137508 *D_801375CC;

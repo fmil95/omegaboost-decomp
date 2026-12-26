@@ -94,8 +94,8 @@ void func_8012675C(Bri1Body_8012675C *arg0)
     s32 color;
     u8 *ot;
 
-    ((Bri1ScratchY *) 0x1F800000)->y = arg0->y;
-    ((Bri1ScratchY *) 0x1F800004)->y = arg0->y + 0x8C;
+    ((Bri1ScratchY *) PSX_SPAD(0x1F800000))->y = arg0->y;
+    ((Bri1ScratchY *) PSX_SPAD(0x1F800004))->y = arg0->y + 0x8C;
     switch (arg0->state)
     {
     case 0:
@@ -112,10 +112,10 @@ void func_8012675C(Bri1Body_8012675C *arg0)
         prim->x1 = 0x280;
         prim->x2 = 0;
         prim->x3 = 0x280;
-        prim->y0 = ((Bri1ScratchY *) 0x1F800000)->y;
-        prim->y1 = ((Bri1ScratchY *) 0x1F800000)->y;
-        prim->y2 = ((Bri1ScratchY *) 0x1F800004)->y;
-        prim->y3 = ((Bri1ScratchY *) 0x1F800004)->y;
+        prim->y0 = ((Bri1ScratchY *) PSX_SPAD(0x1F800000))->y;
+        prim->y1 = ((Bri1ScratchY *) PSX_SPAD(0x1F800000))->y;
+        prim->y2 = ((Bri1ScratchY *) PSX_SPAD(0x1F800004))->y;
+        prim->y3 = ((Bri1ScratchY *) PSX_SPAD(0x1F800004))->y;
         ot = D_8009C058;
         addPrimFast(ot + 0x74, prim, 9);
         D_8009C08C = (u8 *) (prim + 1);
@@ -219,7 +219,7 @@ static __inline__ s32 packTriangle(s32 r, s32 g, s32 b)
 
 void func_80126A38(Bri1Body_80126C64 *obj)
 {
-    TriangleScratch *tri = (TriangleScratch *) 0x1F800000;
+    TriangleScratch *tri = (TriangleScratch *) PSX_SPAD(0x1F800000);
     POLY_F3 *prim;
     s32 i;
     s32 j;

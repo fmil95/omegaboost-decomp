@@ -297,7 +297,7 @@ static __inline__ void setReplayView(ReplayCamera *camera)
         dir.z = dir.y;
         dir.y = y;
         func_80078CBC(&look, &dir);
-        sines = *(s16 **) 0x1F80039C;
+        sines = *(s16 **) PSX_SPAD(0x1F80039C);
         sine = sines[0x1800];
         cosine = sines[0x2000];
         turned.m[0][0] = 0x1000;

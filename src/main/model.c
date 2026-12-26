@@ -26,7 +26,7 @@ char D_8009BE9C[] = "(%4d)\n";
 static __inline__ void selectMatrix(s32 depth)
 {
     D_8009C02C = depth;
-    D_8009C010 = depth < 3 ? (Matrix *) 0x1F8003A0 + depth : D_800A7C10 + depth;
+    D_8009C010 = depth < 3 ? (Matrix *) PSX_SPAD(0x1F8003A0) + depth : D_800A7C10 + depth;
 }
 
 static __inline__ void pushPose(PartPose *pose)
@@ -46,8 +46,8 @@ static __inline__ s32 rotatePose(s32 angles)
         return 0;
     }
     m = D_8009C010;
-    func_80078220((MATRIX *) 0x1F800320, angles);
-    func_80077CE0(m, (MATRIX *) 0x1F800320);
+    func_80078220((MATRIX *) PSX_SPAD(0x1F800320), angles);
+    func_80077CE0(m, (MATRIX *) PSX_SPAD(0x1F800320));
     return 1;
 }
 
@@ -201,7 +201,11 @@ void func_80067244(s32 *arg0, s32 count, s32 base)
         ModelGroup *group = (ModelGroup *) (arg0[i] + base);
         ModelFile *model;
 
+#ifdef PLATFORM_PC
+        if (!OB_IS_LOADED(group->unk0)) /* still an offset */
+#else
         if (group->unk0 >= 0)
+#endif
         {
             group->unk0 += base;
             if (group->unkC != 0)
@@ -495,7 +499,7 @@ void func_800674D0(void *arg0, u16 width, u16 height)
             {
                 MeshF4 *face = faces;
                 MeshF4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000A;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000A);
                 PartScratch *s = PART;
 
                 D_8009C08C = (u8 *) prim;
@@ -535,7 +539,7 @@ void func_800674D0(void *arg0, u16 width, u16 height)
                     {
                         MeshFT3 *face = faces;
                         MeshFT3Packet *prim = packet;
-                        s32 count = *(u16 *) 0x1F80000C;
+                        s32 count = *(u16 *) PSX_SPAD(0x1F80000C);
                         PartScratch *s = PART;
 
                         D_8009C08C = (u8 *) prim;
@@ -573,7 +577,7 @@ void func_800674D0(void *arg0, u16 width, u16 height)
                             {
                                 MeshFT4 *face = faces;
                                 MeshFT4Packet *prim = packet;
-                                s32 count = *(u16 *) 0x1F80000E;
+                                s32 count = *(u16 *) PSX_SPAD(0x1F80000E);
                                 PartScratch *s = PART;
 
                                 D_8009C08C = (u8 *) prim;
@@ -675,7 +679,7 @@ void func_800674D0(void *arg0, u16 width, u16 height)
             {
                 MeshG4 *face = faces;
                 MeshG4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000A;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000A);
                 PartScratch *s = PART;
 
                 D_8009C08C = (u8 *) prim;
@@ -722,7 +726,7 @@ void func_800674D0(void *arg0, u16 width, u16 height)
                     {
                         MeshGT3 *face = faces;
                         MeshGT3Packet *prim = packet;
-                        s32 count = *(u16 *) 0x1F80000C;
+                        s32 count = *(u16 *) PSX_SPAD(0x1F80000C);
                         PartScratch *s = PART;
 
                         D_8009C08C = (u8 *) prim;
@@ -763,7 +767,7 @@ void func_800674D0(void *arg0, u16 width, u16 height)
                             {
                                 MeshGT4 *face = faces;
                                 MeshGT4Packet *prim = packet;
-                                s32 count = *(u16 *) 0x1F80000E;
+                                s32 count = *(u16 *) PSX_SPAD(0x1F80000E);
                                 PartScratch *s = PART;
 
                                 D_8009C08C = (u8 *) prim;
@@ -881,7 +885,7 @@ void func_80068FEC(void *arg0)
             {
                 MeshF4 *face = faces;
                 MeshF4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000A;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000A);
                 PartScratch *s = PART;
 
                 D_8009C08C = (u8 *) prim;
@@ -981,7 +985,7 @@ void func_80068FEC(void *arg0)
             {
                 MeshFT4 *face = faces;
                 MeshFT4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000E;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000E);
                 PartScratch *s = PART;
 
                 D_8009C08C = (u8 *) prim;
@@ -1082,7 +1086,7 @@ void func_80068FEC(void *arg0)
             {
                 MeshG4 *face = faces;
                 MeshG4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000A;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000A);
                 PartScratch *s = PART;
 
                 D_8009C08C = (u8 *) prim;
@@ -1187,7 +1191,7 @@ void func_80068FEC(void *arg0)
             {
                 MeshGT4 *face = faces;
                 MeshGT4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000E;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000E);
                 PartScratch *s = PART;
 
                 D_8009C08C = (u8 *) prim;
@@ -1252,19 +1256,19 @@ INCLUDE_ASM("asm/nonmatchings/main/model", func_80068FEC);
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and the faces are read in another order */
-#define MIRROR ((MirrorScratch *) 0x1F800000)
+#define MIRROR ((MirrorScratch *) PSX_SPAD(0x1F800000))
 
-#define MIRROR_POINTS (((MirrorScratch *) 0x1F800000)->points)
+#define MIRROR_POINTS (((MirrorScratch *) PSX_SPAD(0x1F800000))->points)
 
-#define MIRROR_COUNTS (((Vec3 *) 0x1F800008)->x)
+#define MIRROR_COUNTS (((Vec3 *) PSX_SPAD(0x1F800008))->x)
 
-#define MIRROR_SHIFT (*(u16 *) 0x1F800010)
+#define MIRROR_SHIFT (*(u16 *) PSX_SPAD(0x1F800010))
 
-#define MIRROR_WIDTH (*(u16 *) 0x1F800028)
+#define MIRROR_WIDTH (*(u16 *) PSX_SPAD(0x1F800028))
 
-#define MIRROR_HEIGHT (*(u16 *) 0x1F80002A)
+#define MIRROR_HEIGHT (*(u16 *) PSX_SPAD(0x1F80002A))
 
-#define MIRROR_FOURTH ((SVECTOR *) 0x1F800048)
+#define MIRROR_FOURTH ((SVECTOR *) PSX_SPAD(0x1F800048))
 
 static __inline__ s32 toMirrorDepth(s32 z)
 {
@@ -1349,9 +1353,9 @@ static __inline__ s32 toMirrorDepth(s32 z)
         skipFaceOff4(next, vy, s->height); \
     }
 
-#define MIRROR_NORMALS (((MirrorScratch *) 0x1F800000)->normals)
+#define MIRROR_NORMALS (((MirrorScratch *) PSX_SPAD(0x1F800000))->normals)
 
-#define MIRROR_LIGHT ((Matrix *) 0x1F800024)
+#define MIRROR_LIGHT ((Matrix *) PSX_SPAD(0x1F800024))
 
 /* flags of a face */
 #define FACE_TWO_SIDED 2
@@ -1384,10 +1388,10 @@ static __inline__ s32 toMirrorDepth(s32 z)
 \
         ((u8 *) (first))[3] = (words); \
         ((u8 *) (second))[3] = (words); \
-        _first = (u32) (first) << 8; \
+        _first = PRIM_ADDR(first) << 8; \
         LWL(_old, ((u8 *) (ot))[2]); \
         SWL(_first, ((u8 *) (ot))[2]); \
-        _second = (u32) (second) << 8; \
+        _second = PRIM_ADDR(second) << 8; \
         SWL(_second, ((u8 *) (first))[2]); \
         SWL(_old, ((u8 *) (second))[2]); \
     }
@@ -1474,7 +1478,7 @@ void func_8006ACD4(void *arg0, s32 arg1)
             {
                 MeshF4 *face = faces;
                 MeshF4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000A;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000A);
                 MirrorScratch *s = MIRROR;
 
                 D_8009C08C = (u8 *) prim;
@@ -1564,7 +1568,7 @@ void func_8006ACD4(void *arg0, s32 arg1)
             {
                 MeshFT4 *face = faces;
                 MeshFT4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000E;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000E);
                 MirrorScratch *s = MIRROR;
 
                 D_8009C08C = (u8 *) prim;
@@ -1610,12 +1614,12 @@ void func_8006ACD4(void *arg0, s32 arg1)
         }
     }
     state = &D_800A7CD0.states[D_800A7CD0.top];
-    ((MirrorScratch *) 0x1F800000)->triangleColor = state->triColor;
-    ((MirrorScratch *) 0x1F800000)->quadColor = state->quadColor;
-    ((MirrorScratch *) 0x1F800000)->clut = (u16) state->unk2 << 16;
-    ((MirrorScratch *) 0x1F800000)->tpage = (u16) state->mode << 16;
-    ((MirrorScratch *) 0x1F800000)->u = state->unk4;
-    ((MirrorScratch *) 0x1F800000)->v = state->unk6;
+    ((MirrorScratch *) PSX_SPAD(0x1F800000))->triangleColor = state->triColor;
+    ((MirrorScratch *) PSX_SPAD(0x1F800000))->quadColor = state->quadColor;
+    ((MirrorScratch *) PSX_SPAD(0x1F800000))->clut = (u16) state->unk2 << 16;
+    ((MirrorScratch *) PSX_SPAD(0x1F800000))->tpage = (u16) state->mode << 16;
+    ((MirrorScratch *) PSX_SPAD(0x1F800000))->u = state->unk4;
+    ((MirrorScratch *) PSX_SPAD(0x1F800000))->v = state->unk6;
     if (part->reflectCounts != 0)
     {
         MeshRF3 *face = faces;
@@ -1688,7 +1692,7 @@ void func_8006ACD4(void *arg0, s32 arg1)
             {
                 MeshRF4 *face = faces;
                 MeshRF4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000A;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000A);
                 MirrorScratch *s = MIRROR;
 
                 D_8009C08C = (u8 *) prim;
@@ -1842,7 +1846,7 @@ void func_8006ACD4(void *arg0, s32 arg1)
             {
                 MeshRFT4 *face = faces;
                 MeshRFT4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000E;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000E);
                 MirrorScratch *s = MIRROR;
 
                 D_8009C08C = (u8 *) prim;
@@ -2006,7 +2010,7 @@ void func_8006D0BC(void *arg0, s32 arg1)
             {
                 MeshF4 *face = faces;
                 MeshF4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000A;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000A);
                 MirrorScratch *s = MIRROR;
 
                 D_8009C08C = (u8 *) prim;
@@ -2096,7 +2100,7 @@ void func_8006D0BC(void *arg0, s32 arg1)
             {
                 MeshFT4 *face = faces;
                 MeshFT4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000E;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000E);
                 MirrorScratch *s = MIRROR;
 
                 D_8009C08C = (u8 *) prim;
@@ -2142,12 +2146,12 @@ void func_8006D0BC(void *arg0, s32 arg1)
         }
     }
     state = &D_800A7CD0.states[D_800A7CD0.top];
-    ((MirrorScratch *) 0x1F800000)->triangleColor = state->triColor;
-    ((MirrorScratch *) 0x1F800000)->quadColor = state->quadColor;
-    ((MirrorScratch *) 0x1F800000)->clut = (u16) state->unk2 << 16;
-    ((MirrorScratch *) 0x1F800000)->tpage = (u16) state->mode << 16;
-    ((MirrorScratch *) 0x1F800000)->u = state->unk4;
-    ((MirrorScratch *) 0x1F800000)->v = state->unk6;
+    ((MirrorScratch *) PSX_SPAD(0x1F800000))->triangleColor = state->triColor;
+    ((MirrorScratch *) PSX_SPAD(0x1F800000))->quadColor = state->quadColor;
+    ((MirrorScratch *) PSX_SPAD(0x1F800000))->clut = (u16) state->unk2 << 16;
+    ((MirrorScratch *) PSX_SPAD(0x1F800000))->tpage = (u16) state->mode << 16;
+    ((MirrorScratch *) PSX_SPAD(0x1F800000))->u = state->unk4;
+    ((MirrorScratch *) PSX_SPAD(0x1F800000))->v = state->unk6;
     if (part->reflectCounts != 0)
     {
         MeshRF3 *face = faces;
@@ -2219,7 +2223,7 @@ void func_8006D0BC(void *arg0, s32 arg1)
             {
                 MeshRF4 *face = faces;
                 MeshRF4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000A;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000A);
                 MirrorScratch *s = MIRROR;
 
                 D_8009C08C = (u8 *) prim;
@@ -2372,7 +2376,7 @@ void func_8006D0BC(void *arg0, s32 arg1)
             {
                 MeshRFT4 *face = faces;
                 MeshRFT4Packet *prim = packet;
-                s32 count = *(u16 *) 0x1F80000E;
+                s32 count = *(u16 *) PSX_SPAD(0x1F80000E);
                 MirrorScratch *s = MIRROR;
 
                 D_8009C08C = (u8 *) prim;
@@ -2509,7 +2513,7 @@ INCLUDE_ASM("asm/nonmatchings/main/model", func_8006D0BC);
     }
 
 /* scratchpad: the entry of the ordering table for all of the faces */
-#define PART_INDEX (*(u16 *) 0x1F800012)
+#define PART_INDEX (*(u16 *) PSX_SPAD(0x1F800012))
 
 /* draws a part of a model without fog: at a place from the camera, or with the current matrix */
 void func_8006F448(s32 arg0, s32 arg1, s32 arg2, s32 radius)
@@ -2523,7 +2527,7 @@ void func_8006F448(s32 arg0, s32 arg1, s32 arg2, s32 radius)
 
     if (pos != NULL && angle != NULL)
     {
-        Vec3 *place = (Vec3 *) 0x1F800050;
+        Vec3 *place = (Vec3 *) PSX_SPAD(0x1F800050);
 
         place->x = pos->x + D_800A7D18.unk0;
         place->y = pos->y + D_800A7D18.unk4;
@@ -2585,7 +2589,7 @@ void func_8006F448(s32 arg0, s32 arg1, s32 arg2, s32 radius)
         {
             MeshF4 *face = faces;
             MeshF4Packet *prim = (MeshF4Packet *) D_8009C08C;
-            s32 count = *(u16 *) 0x1F80000A;
+            s32 count = *(u16 *) PSX_SPAD(0x1F80000A);
             PartScratch *s = PART;
 
             for (; count != 0; face++)
@@ -2614,7 +2618,7 @@ void func_8006F448(s32 arg0, s32 arg1, s32 arg2, s32 radius)
         {
             MeshFT3 *face = faces;
             MeshFT3Packet *prim = (MeshFT3Packet *) D_8009C08C;
-            s32 count = *(u16 *) 0x1F80000C;
+            s32 count = *(u16 *) PSX_SPAD(0x1F80000C);
             PartScratch *s = PART;
 
             for (; count != 0; face++)
@@ -2644,7 +2648,7 @@ void func_8006F448(s32 arg0, s32 arg1, s32 arg2, s32 radius)
         {
             MeshFT4 *face = faces;
             MeshFT4Packet *prim = (MeshFT4Packet *) D_8009C08C;
-            s32 count = *(u16 *) 0x1F80000E;
+            s32 count = *(u16 *) PSX_SPAD(0x1F80000E);
             PartScratch *s = PART;
 
             for (; count != 0; face++)
@@ -2715,7 +2719,7 @@ void func_8006F448(s32 arg0, s32 arg1, s32 arg2, s32 radius)
         {
             MeshG4 *face = faces;
             MeshG4Packet *prim = (MeshG4Packet *) D_8009C08C;
-            s32 count = *(u16 *) 0x1F80000A;
+            s32 count = *(u16 *) PSX_SPAD(0x1F80000A);
             PartScratch *s = PART;
 
             for (; count != 0; face++)
@@ -2745,7 +2749,7 @@ void func_8006F448(s32 arg0, s32 arg1, s32 arg2, s32 radius)
         {
             MeshGT3 *face = faces;
             MeshGT3Packet *prim = (MeshGT3Packet *) D_8009C08C;
-            s32 count = *(u16 *) 0x1F80000C;
+            s32 count = *(u16 *) PSX_SPAD(0x1F80000C);
             PartScratch *s = PART;
 
             for (; count != 0; face++)
@@ -2771,7 +2775,7 @@ void func_8006F448(s32 arg0, s32 arg1, s32 arg2, s32 radius)
         {
             MeshGT4 *face = faces;
             MeshGT4Packet *prim = (MeshGT4Packet *) D_8009C08C;
-            s32 count = *(u16 *) 0x1F80000E;
+            s32 count = *(u16 *) PSX_SPAD(0x1F80000E);
             PartScratch *s = PART;
 
             for (; count != 0; face++)
@@ -2873,7 +2877,11 @@ void func_8007129C(void *arg0, s32 items, s32 count, s32 arg3, s32 arg4)
     obj->unk8 = arg4;
     for (i = count - 1; i >= 0; i--)
     {
+#ifdef PLATFORM_PC
+        if (!OB_IS_LOADED(item[i].unk4)) /* still an offset */
+#else
         if (!(item[i].unk4 & 0x80000000))
+#endif
         {
             item[i].unk4 += D_8009C03C;
             if (item[i].unk8 != 0)

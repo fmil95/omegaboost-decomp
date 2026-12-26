@@ -208,9 +208,11 @@ static __inline__ void applyCurrent(void *out, void *in)
 }
 
 /* loads one component of the vector to be squared */
+#ifndef PLATFORM_PC
 #define gte_lwIR1(r0) __asm__ volatile("lwc2 $9, 0(%0)" : : "r"(r0))
 
 #define gte_lwIR2(r0) __asm__ volatile("lwc2 $10, 0(%0)" : : "r"(r0))
+#endif
 
 static __inline__ s32 isSparkTurn(void)
 {

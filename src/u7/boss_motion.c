@@ -26,7 +26,7 @@ Vec3 D_801217E0 IN_RODATA = { 0, 0x00155553, 0 };
 
 static __inline__ s16 sineOf(u32 index)
 {
-    return (*(s16 **) 0x1F80039C)[index];
+    return (*(s16 **) PSX_SPAD(0x1F80039C))[index];
 }
 
 /* throws a spark from one point away from another */
@@ -621,8 +621,8 @@ void func_8012505C(U7Obj_8012505C *arg0)
     if (arg0->unkF8 != 0 || arg0->unkFC != 0)
     {
         mat = (u8 *) arg0 + 0x40;
-        func_80078014(0x1F800320, &arg0->unkF8);
-        func_80077CE0(mat, 0x1F800320);
+        func_80078014(PSX_SPAD(0x1F800320), &arg0->unkF8);
+        func_80077CE0(mat, PSX_SPAD(0x1F800320));
         func_80078580(mat, (u8 *) arg0 + 0x60);
     }
 }
@@ -768,8 +768,8 @@ static __inline__ void copyMatrix(U7Pilot *obj)
 
 static __inline__ void rotateBy(U7Matrix *m, Vec3 *angle)
 {
-    func_80078014(0x1F800320, angle);
-    func_80077CE0(m, 0x1F800320);
+    func_80078014(PSX_SPAD(0x1F800320), angle);
+    func_80077CE0(m, PSX_SPAD(0x1F800320));
 }
 
 void func_801254A4(U7Pilot *obj)

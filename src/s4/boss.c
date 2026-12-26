@@ -201,10 +201,10 @@ void func_80131C2C(S4Obj_80131C2C *arg0, Vec3 *arg1, s32 arg2)
 
 void func_80131DD8(void *arg0)
 {
-    pushTranslateFar((Vec3 *) (arg0 + 0x18));
+    pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x18));
     if (!isOutOfView(0x2000))
     {
-        func_80077CE0(D_8009C010, arg0 + 0x48);
+        func_80077CE0(D_8009C010, (u8 *) arg0 + 0x48);
         func_800512B4(D_8009C03C + 0xD5AC);
     }
     popMatrix();
@@ -328,7 +328,7 @@ static __inline__ void setupTail(S4Tail *tail, S4Boss *owner)
 }
 
 /* one word of the work matrix */
-#define WORK_WORD(offset) (((Vec3 *) (0x1F800340 + (offset)))->x)
+#define WORK_WORD(offset) (((Vec3 *) (PSX_SPAD(0x1F800340) + (offset)))->x)
 
 #define placeWork(at, angle) \
     { \

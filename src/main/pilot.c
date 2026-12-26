@@ -160,10 +160,10 @@ void func_80040F0C(CockpitPart *arg0)
 
 void func_800410C8(CockpitPart *arg0, Vec3 *angle)
 {
-    copyVec((Vec3 *) 0x1F800028, angle);
-    ((Vec3 *) 0x1F800028)->x = arg0->unkC;
+    copyVec((Vec3 *) PSX_SPAD(0x1F800028), angle);
+    ((Vec3 *) PSX_SPAD(0x1F800028))->x = arg0->unkC;
     pushTranslate(&arg0->unk10);
-    rotateMatrix((void *) 0x1F800028);
+    rotateMatrix((void *) PSX_SPAD(0x1F800028));
     func_8006ACD4(arg0->unk0, 1);
     popMatrix();
 }
@@ -176,7 +176,7 @@ void func_800412B8(CockpitPart *arg0)
     popMatrix();
 }
 
-#define WORK_VECTOR ((Vec3 *) 0x1F800360)
+#define WORK_VECTOR ((Vec3 *) PSX_SPAD(0x1F800360))
 
 static __inline__ void unpackVec(Vec3 *pos, PackedVec *in)
 {
@@ -200,11 +200,13 @@ static __inline__ void placeJoint(PackedVec *in)
 }
 
 /* stores the last transformed point as a short vector */
+#ifndef PLATFORM_PC
 #define gte_stsvmac(r0) \
     __asm__ volatile("mfc2 $12, $25;mfc2 $13, $26;mfc2 $14, $27;sh $12, 0(%0);sh $13, 2(%0);sh $14, 4(%0)" \
                      : \
                      : "r"(r0) \
                      : "$12", "$13", "$14", "memory")
+#endif
 
 static __inline__ void transformJoint(SVec4 *out, Vec3 *angle, SVec4 *offset)
 {
@@ -231,8 +233,8 @@ static __inline__ void placeAtElbow(Arm *obj)
     WORK_MATRIX->t[2] = WORK_VECTOR->z;
 }
 
-#define WORK_POINT ((SVec4 *) 0x1F800040)
-#define WORK_NORMAL ((SVec4 *) 0x1F800048)
+#define WORK_POINT ((SVec4 *) PSX_SPAD(0x1F800040))
+#define WORK_NORMAL ((SVec4 *) PSX_SPAD(0x1F800048))
 
 static __inline__ void rotateCurrent(Vec3 *out, SVec4 *in)
 {
@@ -693,7 +695,7 @@ static __inline__ s32 randomShake(void)
 
 void func_80043238(void)
 {
-    Vec3 *shake = (Vec3 *) 0x1F800028;
+    Vec3 *shake = (Vec3 *) PSX_SPAD(0x1F800028);
 
     shake->x = randomShake();
     SHAKE_Y = randomShake();
@@ -720,7 +722,7 @@ void func_80043238(void)
 
 void func_80043468(void)
 {
-    Vec3 *shake = (Vec3 *) 0x1F800028;
+    Vec3 *shake = (Vec3 *) PSX_SPAD(0x1F800028);
 
     shake->x = randomShake();
     SHAKE_Y = randomShake();
@@ -745,8 +747,8 @@ void func_80043468(void)
     }
 }
 
-#define PUSH_Y (((Vec3 *) 0x1F800038)->x)
-#define PUSH_Z (((Vec3 *) 0x1F80003C)->x)
+#define PUSH_Y (((Vec3 *) PSX_SPAD(0x1F800038))->x)
+#define PUSH_Z (((Vec3 *) PSX_SPAD(0x1F80003C))->x)
 
 static __inline__ s32 randomPush(void)
 {
@@ -761,7 +763,7 @@ static __inline__ s32 randomJolt(void)
 void func_80043698(void)
 {
     Obj7F4 *ship = D_8009C064;
-    Vec3 *push = (Vec3 *) 0x1F800034;
+    Vec3 *push = (Vec3 *) PSX_SPAD(0x1F800034);
 
     push->x = randomPush();
     PUSH_Y = randomPush();
@@ -779,7 +781,7 @@ void func_80043698(void)
         D_8009C034->motion.accel.z += PUSH_Z;
     }
     {
-        Vec3 *shake = (Vec3 *) 0x1F800028;
+        Vec3 *shake = (Vec3 *) PSX_SPAD(0x1F800028);
 
         shake->x = randomJolt();
     };
@@ -986,7 +988,7 @@ static __inline__ void setAngleX(Vec3 *angle, s32 x)
 }
 
 /* scratchpad: working values of the pose */
-#define POSE_ANGLE ((Vec3 *) 0x1F800028)
+#define POSE_ANGLE ((Vec3 *) PSX_SPAD(0x1F800028))
 
 static __inline__ void setAngleY(Vec3 *angle, s32 y)
 {
@@ -998,7 +1000,7 @@ static __inline__ void setAngleZ(Vec3 *angle, s32 z)
     angle->z = z;
 }
 
-#define POSE_DIR ((SVec4 *) 0x1F800040)
+#define POSE_DIR ((SVec4 *) PSX_SPAD(0x1F800040))
 
 /* moves the pilot: every bone follows its parent, then each joint is placed at the end of the one before */
 void func_80043DA8(PilotBody *body)
@@ -1141,7 +1143,7 @@ void func_80045078(CockpitPart *arg0)
     func_800412B8(&arg0[39]);
 }
 
-#define POSE_STICK ((DVECTOR *) 0x1F800050)
+#define POSE_STICK ((DVECTOR *) PSX_SPAD(0x1F800050))
 
 static __inline__ void getHeading(SVec4 *out, s32 length, Obj7F4 *ship)
 {
@@ -1171,7 +1173,7 @@ static __inline__ s32 getForwardSpeed(void)
     return sum;
 }
 
-#define POSE_DIR_Z (((SVec4 *) 0x1F800044)->x)
+#define POSE_DIR_Z (((SVec4 *) PSX_SPAD(0x1F800044))->x)
 
 /* the pose while the ship leans to one side of its target */
 static __inline__ void spreadLegs(PilotBody *body)
@@ -1216,10 +1218,10 @@ static __inline__ Vec3 *getTarget(void)
 }
 
 /* one component of it at a time */
-#define POSE_X (((Vec3 *) 0x1F800034)->x)
+#define POSE_X (((Vec3 *) PSX_SPAD(0x1F800034))->x)
 
-#define POSE_Y (((Vec3 *) 0x1F800038)->x)
-#define POSE_Z (((Vec3 *) 0x1F80003C)->x)
+#define POSE_Y (((Vec3 *) PSX_SPAD(0x1F800038))->x)
+#define POSE_Z (((Vec3 *) PSX_SPAD(0x1F80003C))->x)
 
 static __inline__ s32 absOf(s32 v)
 {
@@ -1240,10 +1242,10 @@ static __inline__ s32 fitShift(s32 x, s32 y, s32 z)
     return getFarShift(countZeros(bits));
 }
 
-#define POSE_SCRATCH ((PoseScratch *) 0x1F800000)
-#define POSE_DIR_X (((SVec4 *) 0x1F800040)->x)
-#define POSE_DIR_Y (((SVec4 *) 0x1F800042)->x)
-#define POSE_OFFSET ((Vec3 *) 0x1F800034)
+#define POSE_SCRATCH ((PoseScratch *) PSX_SPAD(0x1F800000))
+#define POSE_DIR_X (((SVec4 *) PSX_SPAD(0x1F800040))->x)
+#define POSE_DIR_Y (((SVec4 *) PSX_SPAD(0x1F800042))->x)
+#define POSE_OFFSET ((Vec3 *) PSX_SPAD(0x1F800034))
 
 void func_80045160(PilotBody *body)
 {

@@ -1215,6 +1215,9 @@ void func_80075AB4(void)
             D_8010A188.end = (void *) end;
             D_8009C03C = end;
             D_8010A188.step++;
+#ifdef PLATFORM_PC
+            ob_overlay_load(D_80097FC0[D_8010A188.index]);
+#endif
             printf(D_80018140, D_80097FC0[D_8010A188.index]);
         }
         else if (left < 0 || D_8010A188.time >= 0xE10)

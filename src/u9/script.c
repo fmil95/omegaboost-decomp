@@ -154,7 +154,7 @@ void func_80125468(Obj4C_3 *arg0)
     if (arg0->unk48 != 0)
     {
         arg0->unk44 =
-            func_80079AF4(0x62304040, 0x62403040U, (*(s16 **) 0x1F80039C)[((u32) arg0->unk40 >> 0x13)]);
+            func_80079AF4(0x62304040, 0x62403040U, (*(s16 **) PSX_SPAD(0x1F80039C))[((u32) arg0->unk40 >> 0x13)]);
         arg0->unk40 = (u32) (arg0->unk40 + 0x02222222);
     }
     prim = (ModeTile *) D_8009C08C;

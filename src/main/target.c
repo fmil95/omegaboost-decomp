@@ -163,7 +163,9 @@ void func_8006557C(void)
 }
 
 /* a multiplication that runs beside a GTE command */
+#ifndef PLATFORM_PC
 #define gte_sqr0_b() GTE_CMD_B(0x4AA00428)
+#endif
 
 /* squares of the IR vector and of a length at once */
 static __inline__ s32 squareLength(s32 *length)
@@ -182,8 +184,10 @@ static __inline__ s32 getRangeShift(s32 range)
     return getFarShift(readZeros());
 }
 
-#define AHEAD_WORK ((AheadWork *) 0x1F800000)
+#define AHEAD_WORK ((AheadWork *) PSX_SPAD(0x1F800000))
+#ifndef PLATFORM_PC
 #define gte_sqr12_b() GTE_CMD_B(0x4AA80428)
+#endif
 
 static __inline__ Vec3 *getPlayerPos(void)
 {
@@ -224,7 +228,7 @@ s32 func_80065708(void *arg0, Speaker *target)
     s32 y;
     s32 z;
 
-    ((Vec3 *) 0x1F80000C)->x = target->radius;
+    ((Vec3 *) PSX_SPAD(0x1F80000C))->x = target->radius;
     if (target->unk18 >= -0x423)
     {
         return 0;
@@ -286,8 +290,10 @@ s32 func_80065708(void *arg0, Speaker *target)
 }
 
 #define PLAYER ((PlayerX *) D_8009C064)
+#ifndef PLATFORM_PC
 #define gte_stmac3(p) __asm__ volatile("swc2 $27, 0(%0)" : : "r"(p))
 #define gte_CR(v, reg) __asm__ volatile("ctc2 %0, $" #reg : : "r"(v))
+#endif
 #define PACK(lo, hi, shift) ((((hi) >> (shift)) << 16) | (((lo) >> (shift)) & 0xFFFF))
 
 static __inline__ void setMatrixNear(MATRIX *matrix)
@@ -334,13 +340,13 @@ static __inline__ void setMarker(MarkerPacket *marker, s32 tpage, s32 color, s32
 /* finds where a target is on the screen and marks it there, in another color while the lock is complete */
 void func_80065B0C(Vec3 *target, ScreenXY *out)
 {
-    s32 *xy = (s32 *) 0x1F800014;
-    ScreenWork *work = (ScreenWork *) 0x1F800000;
+    s32 *xy = (s32 *) PSX_SPAD(0x1F800014);
+    ScreenWork *work = (ScreenWork *) PSX_SPAD(0x1F800000);
     MarkerPacket *marker;
     u8 *ot;
     s32 pos;
 
-    if (func_800799AC(target, (s32 *) 0x1F800014) == 0)
+    if (func_800799AC(target, (s32 *) PSX_SPAD(0x1F800014)) == 0)
     {
         out->word = *xy;
         return;
@@ -355,16 +361,16 @@ void func_80065B0C(Vec3 *target, ScreenXY *out)
     {
         if (D_800A7EE0.unk1C->unk10 == D_800A7EE0.unk1C->unk14)
         {
-            *(s32 *) 0x1F80001C = 0x7CFFFF80;
+            *(s32 *) PSX_SPAD(0x1F80001C) = 0x7CFFFF80;
         }
         else
         {
-            *(s32 *) 0x1F80001C = 0x7C808000;
+            *(s32 *) PSX_SPAD(0x1F80001C) = 0x7C808000;
         }
     }
     else
     {
-        *(s32 *) 0x1F80001C = 0x7CC0C000;
+        *(s32 *) PSX_SPAD(0x1F80001C) = 0x7CC0C000;
     }
     work->corner.x = ((TextPos *) &work->xy)->x - 8;
     work->corner.y = ((TextPos *) &work->xy)->y - 8;
@@ -441,11 +447,11 @@ void func_80065CE0(void)
     D_800A7F14.unk4 = 0;
 }
 
-#define SPHERE_X (((Vec3 *) 0x1F800004)->x)
-#define SPHERE_Y (((Vec3 *) 0x1F800008)->x)
-#define SPHERE_Z (((Vec3 *) 0x1F80000C)->x)
-#define SPHERE_RANGE (((Vec3 *) 0x1F800010)->x)
-#define TOUCH_WORK ((TouchWork *) 0x1F800000)
+#define SPHERE_X (((Vec3 *) PSX_SPAD(0x1F800004))->x)
+#define SPHERE_Y (((Vec3 *) PSX_SPAD(0x1F800008))->x)
+#define SPHERE_Z (((Vec3 *) PSX_SPAD(0x1F80000C))->x)
+#define SPHERE_RANGE (((Vec3 *) PSX_SPAD(0x1F800010))->x)
+#define TOUCH_WORK ((TouchWork *) PSX_SPAD(0x1F800000))
 
 /* do two spheres touch? */
 s32 func_80065D18(Speaker *a, Speaker *b)

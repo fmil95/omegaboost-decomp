@@ -2068,10 +2068,10 @@ void func_801344F4(s32 arg0)
 
 void func_80134564(void *arg0)
 {
-    if (isLinked(arg0 + 0x10F8))
+    if (isLinked((u8 *) arg0 + 0x10F8))
     {
-        func_8003B7D8(arg0 + 0x1118);
-        func_8003B7D8(arg0 + 0x1108);
-        func_8003B7D8(arg0 + 0x10F8);
+        func_8003B7D8((u8 *) arg0 + 0x1118);
+        func_8003B7D8((u8 *) arg0 + 0x1108);
+        func_8003B7D8((u8 *) arg0 + 0x10F8);
     }
 }

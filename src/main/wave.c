@@ -74,18 +74,18 @@ s32 D_8009BD18 = 0x3A000000;
         } \
     }
 
-#define SHOCK_MATRIX ((Matrix *) 0x1F800024)
-#define SHOCK_WORD(n) (((Vec3 *) (0x1F800024 + (n) * 4))->x)
-#define SHOCK_CORNER(n) ((DVECTOR *) (0x1F800044 + (n) * 4))
-#define SHOCK_CORNER_Y(n) (((SVec4 *) (0x1F800046 + (n) * 4))->x)
+#define SHOCK_MATRIX ((Matrix *) PSX_SPAD(0x1F800024))
+#define SHOCK_WORD(n) (((Vec3 *) (PSX_SPAD(0x1F800024) + (n) * 4))->x)
+#define SHOCK_CORNER(n) ((DVECTOR *) (PSX_SPAD(0x1F800044) + (n) * 4))
+#define SHOCK_CORNER_Y(n) (((SVec4 *) (PSX_SPAD(0x1F800046) + (n) * 4))->x)
 
 /* x and y of the points of the wave */
-#define SHOCK_PART(n) (((SVec4 *) (0x1F800054 + (n) * 2))->x)
+#define SHOCK_PART(n) (((SVec4 *) (PSX_SPAD(0x1F800054) + (n) * 2))->x)
 
-#define SHOCK_OUTER ((DVECTOR *) 0x1F800054)
-#define SHOCK_INNER ((DVECTOR *) 0x1F800058)
-#define SHOCK_FIRST_OUTER ((DVECTOR *) 0x1F80005C)
-#define SHOCK_FIRST_INNER ((DVECTOR *) 0x1F800060)
+#define SHOCK_OUTER ((DVECTOR *) PSX_SPAD(0x1F800054))
+#define SHOCK_INNER ((DVECTOR *) PSX_SPAD(0x1F800058))
+#define SHOCK_FIRST_OUTER ((DVECTOR *) PSX_SPAD(0x1F80005C))
+#define SHOCK_FIRST_INNER ((DVECTOR *) PSX_SPAD(0x1F800060))
 
 static __inline__ s32 readScreenZ(void)
 {
@@ -338,17 +338,17 @@ void func_80053A88(Obj_80053A88 *arg0)
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: two address calculations are swapped */
-#define BALL_X (((Vec3 *) 0x1F800000)->x)
+#define BALL_X (((Vec3 *) PSX_SPAD(0x1F800000))->x)
 
-#define BALL_Y (((Vec3 *) 0x1F800004)->x)
+#define BALL_Y (((Vec3 *) PSX_SPAD(0x1F800004))->x)
 
-#define BALL_Z (((Vec3 *) 0x1F800008)->x)
+#define BALL_Z (((Vec3 *) PSX_SPAD(0x1F800008))->x)
 
-#define BALL_COLOR (((Vec3 *) 0x1F80005C)->x)
+#define BALL_COLOR (((Vec3 *) PSX_SPAD(0x1F80005C))->x)
 
-#define BALL_EDGE_COLOR (((Vec3 *) 0x1F800060)->x)
+#define BALL_EDGE_COLOR (((Vec3 *) PSX_SPAD(0x1F800060))->x)
 
-#define BALL_SIZE (((Vec3 *) 0x1F800064)->x)
+#define BALL_SIZE (((Vec3 *) PSX_SPAD(0x1F800064))->x)
 
 /* the matrix of a point that may be far away */
 static __inline__ void placeModel(Matrix *out, s32 x, s32 y, s32 z)
@@ -559,7 +559,7 @@ static __inline__ s32 isBallOutOfView(BallScratch *s, s32 radius)
 void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size)
 {
     Vec3 *pos = arg0;
-    BallScratch *s = (BallScratch *) 0x1F800000;
+    BallScratch *s = (BallScratch *) PSX_SPAD(0x1F800000);
     GlowQuad *prim;
     s32 i;
     s32 j;

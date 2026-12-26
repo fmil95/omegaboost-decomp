@@ -150,7 +150,7 @@ char D_8009BCFC[] = "(%4d)\n";
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and some copies are missing */
-#define TRAIL_SCRATCH ((TrailScratch *) 0x1F800000)
+#define TRAIL_SCRATCH ((TrailScratch *) PSX_SPAD(0x1F800000))
 
 #define XY_WORD(p) (*(s32 *) &(p))
 
@@ -380,7 +380,9 @@ static __inline__ void setupRibbon(Ribbon *strip, s32 size, s32 *colors)
     TRAIL_SCRATCH->points = strip->points;
 }
 
+#ifndef PLATFORM_PC
 #define gte_readClean(r0, reg) __asm__ volatile("mfc2 %0, $" #reg : "=r"(r0) : "r"(0))
+#endif
 
 static __inline__ s32 getRelShift(s32 x, s32 y, s32 z)
 {
@@ -873,18 +875,20 @@ void func_8004D0F0(Obj_8004D030 *arg0, void *arg1)
     }
 }
 
-#define MESH_POINTS (((MeshScratch *) 0x1F800000)->points)
-#define MESH_NORMALS (((MeshScratch *) 0x1F800000)->normals)
-#define MESH_OUT (((MeshScratch *) 0x1F800000)->out)
-#define MESH_FIRST (((Vec3 *) 0x1F800030)->x)
-#define MESH_END (((Vec3 *) 0x1F800034)->x)
-#define MESH_U (((Vec3 *) 0x1F80003C)->x)
-#define MESH_V (((Vec3 *) 0x1F800040)->x)
+#define MESH_POINTS (((MeshScratch *) PSX_SPAD(0x1F800000))->points)
+#define MESH_NORMALS (((MeshScratch *) PSX_SPAD(0x1F800000))->normals)
+#define MESH_OUT (((MeshScratch *) PSX_SPAD(0x1F800000))->out)
+#define MESH_FIRST (((Vec3 *) PSX_SPAD(0x1F800030))->x)
+#define MESH_END (((Vec3 *) PSX_SPAD(0x1F800034))->x)
+#define MESH_U (((Vec3 *) PSX_SPAD(0x1F80003C))->x)
+#define MESH_V (((Vec3 *) PSX_SPAD(0x1F800040))->x)
+#ifndef PLATFORM_PC
 #define gte_ldv3(r0) \
     __asm__ volatile( \
         "lwc2 $0, 0(%0);lwc2 $1, 4(%0);lwc2 $2, 8(%0);lwc2 $3, 12(%0);lwc2 $4, 16(%0);lwc2 $5, 20(%0)" \
         : \
         : "r"(r0))
+#endif
 
 /* texture coordinates of a point in a sphere map, from its normal */
 #define setSphereUv(out, uv, normal) \
@@ -919,7 +923,7 @@ void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPo
     MESH_END = part->unk5C;
     MESH_U = (u16) D_8009C040 + 0x40;
     MESH_V = ((u16) D_8009C042 + 0x40) << 8;
-    s = (MeshScratch *) 0x1F800000;
+    s = (MeshScratch *) PSX_SPAD(0x1F800000);
     pushTranslateFar(&part->pos);
     rotateMatrix(&part->angle);
     s->shift = loadShiftedMatrix(D_8009C010);
@@ -1022,7 +1026,7 @@ void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPo
 /* pulls and turns two parts of a model that hang together */
 void func_8004DBF8(Joint *joint, Obj_8004D030 *parts)
 {
-    JointScratch *s = (JointScratch *) 0x1F800000;
+    JointScratch *s = (JointScratch *) PSX_SPAD(0x1F800000);
     Obj_8004D030 *child = &parts[joint->child];
     Obj_8004D030 *parent = &parts[joint->parent];
 
@@ -1058,16 +1062,16 @@ void func_8004DBF8(Joint *joint, Obj_8004D030 *parts)
 }
 
 /* cells of the FaceScratch */
-#define FACE_COLOR (((Vec3 *) 0x1F800038)->x)
+#define FACE_COLOR (((Vec3 *) PSX_SPAD(0x1F800038))->x)
 
-#define FACE_TPAGE (((Vec3 *) 0x1F80003C)->x)
-#define FACE_CLUT (((Vec3 *) 0x1F800040)->x)
-#define FACE_TRIANGLES (((Vec3 *) 0x1F800044)->x)
-#define FACE_QUADS (((Vec3 *) 0x1F800048)->x)
-#define FACE_WIDTH (((Vec3 *) 0x1F80004C)->x)
-#define FACE_HEIGHT (((Vec3 *) 0x1F800050)->x)
-#define FACE_NEXT (((Vec3 *) 0x1F800054)->x)
-#define FACE_CODE (((CVECTOR *) 0x1F80003B)->r)
+#define FACE_TPAGE (((Vec3 *) PSX_SPAD(0x1F80003C))->x)
+#define FACE_CLUT (((Vec3 *) PSX_SPAD(0x1F800040))->x)
+#define FACE_TRIANGLES (((Vec3 *) PSX_SPAD(0x1F800044))->x)
+#define FACE_QUADS (((Vec3 *) PSX_SPAD(0x1F800048))->x)
+#define FACE_WIDTH (((Vec3 *) PSX_SPAD(0x1F80004C))->x)
+#define FACE_HEIGHT (((Vec3 *) PSX_SPAD(0x1F800050))->x)
+#define FACE_NEXT (((Vec3 *) PSX_SPAD(0x1F800054))->x)
+#define FACE_CODE (((CVECTOR *) PSX_SPAD(0x1F80003B))->r)
 
 /* skips a face that is out of the screen, or too large for the GPU, in one direction */
 #define skipOutside3(first, second, third, limit, maxSize) \
@@ -1158,9 +1162,11 @@ void func_8004DBF8(Joint *joint, Obj_8004D030 *parts)
         } \
     }
 
+#ifndef PLATFORM_PC
 #define gte_ldsxy0m(r0) __asm__ volatile("lwc2 $12, 0(%0)" : : "r"(r0))
 #define gte_ldsxy1m(r0) __asm__ volatile("lwc2 $13, 0(%0)" : : "r"(r0))
 #define gte_ldsxy2m(r0) __asm__ volatile("lwc2 $14, 0(%0)" : : "r"(r0))
+#endif
 
 /* draws the faces of a model, with a sphere map as texture */
 void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color)
@@ -1171,7 +1177,7 @@ void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color)
     POLY_FT4 *quad;
 
     triangle = (POLY_FT3 *) D_8009C08C;
-    s = (FaceScratch *) 0x1F800000;
+    s = (FaceScratch *) PSX_SPAD(0x1F800000);
     s->points = points;
     FACE_CLUT = D_8009C060;
     FACE_TPAGE = D_8009C06C;
@@ -1490,15 +1496,17 @@ void func_8004EE5C(Obj_8004EE5C *arg0)
 }
 
 #ifdef NON_MATCHING
-#define GROUND_WORK ((GroundWork *) 0x1F800000)
+#define GROUND_WORK ((GroundWork *) PSX_SPAD(0x1F800000))
 
 #define GROUND_TILE 0x1000
 
+#ifndef PLATFORM_PC
 #define gte_stv0(r0) __asm__ volatile("swc2 $0, 0(%0);swc2 $1, 4(%0)" : : "r"(r0) : "memory")
 
 #define gte_stv1(r0) __asm__ volatile("swc2 $2, 0(%0);swc2 $3, 4(%0)" : : "r"(r0) : "memory")
 
 #define gte_stv2(r0) __asm__ volatile("swc2 $4, 0(%0);swc2 $5, 4(%0)" : : "r"(r0) : "memory")
+#endif
 
 /* the sides of the screen that a point is out of */
 static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height)
@@ -2202,11 +2210,11 @@ loop:
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and the loops are laid out in another way */
-#define SPLIT ((SplitScratch *) 0x1F800000)
+#define SPLIT ((SplitScratch *) PSX_SPAD(0x1F800000))
 
-#define SPLIT_AREA (((Vec3 *) 0x1F80007C)->x)
+#define SPLIT_AREA (((Vec3 *) PSX_SPAD(0x1F80007C))->x)
 
-#define SPLIT_LEVELS (((Vec3 *) 0x1F800080)->x)
+#define SPLIT_LEVELS (((Vec3 *) PSX_SPAD(0x1F800080))->x)
 
 #define SPLIT_WIDTH 0x400
 
@@ -2684,7 +2692,7 @@ void func_800512B4(void *arg0)
         {
             MeshF4 *face = faces;
             MeshF4Packet *prim = (MeshF4Packet *) D_8009C08C;
-            s32 count = *(u16 *) 0x1F80000A;
+            s32 count = *(u16 *) PSX_SPAD(0x1F80000A);
             SplitScratch *s = SPLIT;
 
             for (; count != 0; face++)
@@ -2720,7 +2728,7 @@ void func_800512B4(void *arg0)
         {
             MeshFT3 *face = faces;
             MeshFT3Packet *prim = (MeshFT3Packet *) D_8009C08C;
-            s32 count = *(u16 *) 0x1F80000C;
+            s32 count = *(u16 *) PSX_SPAD(0x1F80000C);
             SplitScratch *s = SPLIT;
 
             for (; count != 0; face++)
@@ -2784,7 +2792,7 @@ void func_800512B4(void *arg0)
         {
             MeshFT4 *face = faces;
             MeshFT4Packet *prim = (MeshFT4Packet *) D_8009C08C;
-            s32 count = *(u16 *) 0x1F80000E;
+            s32 count = *(u16 *) PSX_SPAD(0x1F80000E);
             SplitScratch *s = SPLIT;
 
             for (; count != 0; face++)

@@ -118,11 +118,11 @@ typedef struct
     /* 0x24 */ s32 timer;
 } S9Shatter;
 
-#define SHARD_MATRIX ((Matrix *) 0x1F800000)
-#define SHARD_POINT ((Vec3 *) 0x1F800000)
-#define SHARD_X (((Vec3 *) 0x1F800014)->x)
-#define SHARD_Y (((Vec3 *) 0x1F800018)->x)
-#define SHARD_Z (((Vec3 *) 0x1F80001C)->x)
+#define SHARD_MATRIX ((Matrix *) PSX_SPAD(0x1F800000))
+#define SHARD_POINT ((Vec3 *) PSX_SPAD(0x1F800000))
+#define SHARD_X (((Vec3 *) PSX_SPAD(0x1F800014))->x)
+#define SHARD_Y (((Vec3 *) PSX_SPAD(0x1F800018))->x)
+#define SHARD_Z (((Vec3 *) PSX_SPAD(0x1F80001C))->x)
 
 typedef struct
 {

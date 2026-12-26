@@ -33,7 +33,7 @@ typedef struct
     /* 0x50 */ s32 row;
 } DrumScratch;
 
-#define DRUM_SCRATCH ((DrumScratch *) 0x1F800000)
+#define DRUM_SCRATCH ((DrumScratch *) PSX_SPAD(0x1F800000))
 
 /* quad of four colours with its own draw mode */
 typedef struct

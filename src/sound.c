@@ -27,17 +27,17 @@ Transfer D_80112888[16] BSS = { 0 };
 Song D_80112948[24] BSS = { 0 };
 SoundDriver D_80114448 BSS = { 0 };
 
-u32 *D_8009BFEC = (void *) 0x1F8010C0;
+u32 *D_8009BFEC = (void *) PSX_IO(0x1F8010C0);
 
-u32 *D_8009BFF0 = (void *) 0x1F8010C4;
+u32 *D_8009BFF0 = (void *) PSX_IO(0x1F8010C4);
 
-u32 *D_8009BFF4 = (void *) 0x1F8010C8;
+u32 *D_8009BFF4 = (void *) PSX_IO(0x1F8010C8);
 
-u32 *D_8009BFF8 = (void *) 0x1F8010F0;
+u32 *D_8009BFF8 = (void *) PSX_IO(0x1F8010F0);
 
-u32 *D_8009BFFC = (void *) 0x1F801014;
+u32 *D_8009BFFC = (void *) PSX_IO(0x1F801014);
 
-volatile SpuRegs *D_8009C000 = (void *) 0x1F801C00;
+volatile SpuRegs *D_8009C000 = (void *) PSX_IO(0x1F801C00);
 
 u8 D_8009C004 = 0;
 
@@ -772,10 +772,14 @@ void func_800859F4(void)
 
 void func_800862B8(s32 time)
 {
+#ifdef PLATFORM_PC
+    psx_spu_sync(); /* the chip sees what was written up to now */
+#else
     time *= 0x300;
     while (--time != -1)
     {
     }
+#endif
 }
 
 SoundBankHeader *func_800862E4(u8 id)
@@ -2246,7 +2250,14 @@ s16 func_80089AF4(s32 pitch, s32 bend)
     return result;
 }
 
-#ifdef NON_MATCHING
+#ifdef PLATFORM_PC
+s16 func_80089B44(u8 toRam, u32 ram, u32 size, u32 spu)
+{
+    D_80114448.unk1C = 1;
+    psx_spu_transfer(toRam, (void *) ram, size, spu);
+    return ((size & 0x3F) != 0) + (size >> 6);
+}
+#elif defined(NON_MATCHING)
 /* Equivalent, but not matching: the first value isn't kept in a register of its own */
 s16 func_80089B44(u8 toRam, u32 ram, u32 size, u32 spu)
 {
@@ -2682,7 +2693,7 @@ s16 func_8008A778(s16 voices)
 
 void func_8008A81C(s16 type)
 {
-    SpuRegs *spu = (SpuRegs *) 0x1F801C00;
+    SpuRegs *spu = (SpuRegs *) PSX_IO(0x1F801C00);
     u16 i;
     u16 control;
 
@@ -2715,7 +2726,7 @@ void func_8008A81C(s16 type)
 void func_8008A8E0(s32 left, s32 right)
 {
     SoundDriver *driver = &D_80114448;
-    SpuRegs *spu = (SpuRegs *) 0x1F801C00;
+    SpuRegs *spu = (SpuRegs *) PSX_IO(0x1F801C00);
     s16 l, r;
 
     if (driver->reverbType != 0 && (s16) left < 0x80 && (s16) right < 0x80)
@@ -2734,7 +2745,7 @@ void func_8008A8E0(s32 left, s32 right)
 
 void func_8008A970(s16 delay)
 {
-    SpuRegs *spu = (SpuRegs *) 0x1F801C00;
+    SpuRegs *spu = (SpuRegs *) PSX_IO(0x1F801C00);
     s32 value;
 
     if ((D_80114448.reverbType == 7 || D_80114448.reverbType == 8) && delay < 0x80)
@@ -2751,7 +2762,7 @@ void func_8008A970(s16 delay)
 
 void func_8008AA18(s16 feedback)
 {
-    SpuRegs *spu = (SpuRegs *) 0x1F801C00;
+    SpuRegs *spu = (SpuRegs *) PSX_IO(0x1F801C00);
 
     if ((D_80114448.reverbType == 7 || D_80114448.reverbType == 8) && feedback < 0x80)
     {

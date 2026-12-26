@@ -806,7 +806,7 @@ static __inline__ void updateCore(S6Wreck *obj, S6WreckCore *core, Vec3 *pos)
 
 static __inline__ s16 sineOf(u32 index)
 {
-    return ((SineScratch *) 0x1F800000)->sines[index];
+    return ((SineScratch *) PSX_SPAD(0x1F800000))->sines[index];
 }
 
 /* turn a pod around one of its axes */
@@ -1020,8 +1020,8 @@ static __inline__ void turnPodTo(S6Pod *pod, Vec3 *to, s32 factor)
 #define rotatePod(pod, wreck) \
     { \
         copyMatrix(&(pod)->matrix, wreck); \
-        func_80078014((Matrix *) 0x1F800320, &(pod)->spin.pos); \
-        func_80077CE0(&(pod)->matrix, (Matrix *) 0x1F800320); \
+        func_80078014((Matrix *) PSX_SPAD(0x1F800320), &(pod)->spin.pos); \
+        func_80077CE0(&(pod)->matrix, (Matrix *) PSX_SPAD(0x1F800320)); \
         placePod(pod, (pod)->pos.x, (pod)->pos.y, (pod)->pos.z); \
     }
 
@@ -2299,9 +2299,9 @@ void func_8013386C(void *arg0)
 {
     Obj14 *ptr;
 
-    if (isLinked(arg0 + 0x724))
+    if (isLinked((u8 *) arg0 + 0x724))
     {
-        func_8003B7D8(arg0 + 0x724);
+        func_8003B7D8((u8 *) arg0 + 0x724);
     }
     ptr = &D_800A7DC0;
     ptr->target = 0;

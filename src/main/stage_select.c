@@ -112,10 +112,10 @@ static __inline__ void initMatrices(void)
 {
     s32 i;
 
-    *(const s16 **) 0x1F80039C = D_80018338;
+    *(const s16 **) PSX_SPAD(0x1F80039C) = D_80018338;
     for (i = 0; i < 3; i++)
     {
-        setIdentity((Matrix *) 0x1F8003A0 + i);
+        setIdentity((Matrix *) PSX_SPAD(0x1F8003A0) + i);
     }
     for (i = 0; i < 3; i++)
     {
@@ -128,7 +128,7 @@ s32 func_80074D84(void)
 {
     s32 result;
 
-    func_8007A518(&D_80120000, 0x801F7F00);
+    func_8007A518(&D_80120000, PSX_RAM(0x801F7F00));
     func_8007A22C();
     initMatrices();
     func_80074484(4);

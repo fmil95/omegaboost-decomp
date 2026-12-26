@@ -16,10 +16,10 @@ typedef struct
     /* 0x28 */ Vec3 pos;
 } GlowScratch;
 
-#define GLOW_SCRATCH ((GlowScratch *) 0x1F800000)
-#define GLOW_X (((Vec3 *) 0x1F800028)->x)
-#define GLOW_Y (((Vec3 *) 0x1F80002C)->x)
-#define GLOW_Z (((Vec3 *) 0x1F800030)->x)
+#define GLOW_SCRATCH ((GlowScratch *) PSX_SPAD(0x1F800000))
+#define GLOW_X (((Vec3 *) PSX_SPAD(0x1F800028))->x)
+#define GLOW_Y (((Vec3 *) PSX_SPAD(0x1F80002C))->x)
+#define GLOW_Z (((Vec3 *) PSX_SPAD(0x1F800030))->x)
 
 /* quad of four colours with its own draw mode */
 typedef struct

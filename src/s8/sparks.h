@@ -32,11 +32,11 @@ typedef struct
 } S8Sparks; /* size 0x164 */
 
 /* scratchpad */
-#define SPARK_FAR_COLOR (*(s32 *) 0x1F800004)
+#define SPARK_FAR_COLOR (*(s32 *) PSX_SPAD(0x1F800004))
 
-#define SPARK_COLOR (*(s32 *) 0x1F800008)
-#define SPARK_SHIFT (*(s32 *) 0x1F80000C)
-#define SPARK_IS_NEW (*(s32 *) 0x1F800010)
+#define SPARK_COLOR (*(s32 *) PSX_SPAD(0x1F800008))
+#define SPARK_SHIFT (*(s32 *) PSX_SPAD(0x1F80000C))
+#define SPARK_IS_NEW (*(s32 *) PSX_SPAD(0x1F800010))
 
 typedef struct
 {
@@ -47,7 +47,7 @@ typedef struct
     /* 0x10 */ s32 isNew;
 } SparkScratch;
 
-#define SPARK_SCRATCH ((SparkScratch *) 0x1F800000)
+#define SPARK_SCRATCH ((SparkScratch *) PSX_SPAD(0x1F800000))
 
 typedef struct
 {

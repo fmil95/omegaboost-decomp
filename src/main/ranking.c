@@ -147,7 +147,7 @@ void func_80035C9C(IntroCamera *arg0)
 
 static __inline__ s16 getTableSine(u32 index)
 {
-    return ((SineTable *) 0x1F80039C)->sine[index];
+    return ((SineTable *) PSX_SPAD(0x1F80039C))->sine[index];
 }
 
 static __inline__ s32 randomHeight(void)

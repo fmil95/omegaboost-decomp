@@ -114,8 +114,8 @@ S8Turret *func_801336EC(void *arg0, Vec3 *pos, void *owner)
     }
     scale = 0x1000;
     placeScaled(WORK_MATRIX, scale, obj);
-    func_80078014(0x1F800320, &obj->spin.pos);
-    func_80077CE0(WORK_MATRIX, 0x1F800320);
+    func_80078014(PSX_SPAD(0x1F800320), &obj->spin.pos);
+    func_80077CE0(WORK_MATRIX, PSX_SPAD(0x1F800320));
     applyMatrix(&obj->beamStart, &D_80122E00, WORK_MATRIX);
     applyCurrent(&obj->beamEnd, &D_80122E08);
     obj->beamPhase = 0;

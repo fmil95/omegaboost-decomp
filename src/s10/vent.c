@@ -1323,7 +1323,7 @@ static __inline__ s32 isOpen(S10Anim *anim)
 
 static __inline__ s16 getWave(u32 index)
 {
-    s16 *table = *(s16 **) 0x1F80039C;
+    s16 *table = *(s16 **) PSX_SPAD(0x1F80039C);
 
     return table[index];
 }

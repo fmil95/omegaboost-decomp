@@ -301,10 +301,10 @@ static __inline__ void getTurns(Vec3 *out, S4Drone *obj, Vec3 *a, s32 k)
 
 static __inline__ void moveToPlayer(Vec3 *out, void *in, s32 scale, Obj7F4 *player)
 {
-    placeAtPlayer((Matrix *) 0x1F800340, scale, player);
-    func_80078014(0x1F800320, &player->unk8C);
-    func_80077CE0(0x1F800340, 0x1F800320);
-    applyMatrix(out, in, (Matrix *) 0x1F800340);
+    placeAtPlayer((Matrix *) PSX_SPAD(0x1F800340), scale, player);
+    func_80078014(PSX_SPAD(0x1F800320), &player->unk8C);
+    func_80077CE0(PSX_SPAD(0x1F800340), PSX_SPAD(0x1F800320));
+    applyMatrix(out, in, (Matrix *) PSX_SPAD(0x1F800340));
 }
 
 void func_801257BC(S4Drone *obj)

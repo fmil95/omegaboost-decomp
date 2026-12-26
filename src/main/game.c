@@ -162,17 +162,17 @@ void func_8002A944(void)
     SetDispMask(0);
     func_80074484(1);
     func_800749D8();
-    func_8007A518((void *) 0x801D7F00, 0x801F7F00);
+    func_8007A518((void *) PSX_RAM(0x801D7F00), PSX_RAM(0x801F7F00));
     func_8007A22C();
     D_8009C020 = 1000;
     D_80400010 = 1000;
     D_8009C05C = 0;
     D_8009C070 = 0;
     D_80400000 = 0x11111111;
-    *(const s16 **) 0x1F80039C = D_80018338;
+    *(const s16 **) PSX_SPAD(0x1F80039C) = D_80018338;
     for (i = 0; i < 3; i++)
     {
-        setIdentity((Matrix *) 0x1F8003A0 + i);
+        setIdentity((Matrix *) PSX_SPAD(0x1F8003A0) + i);
     }
     for (i = 0; i < 3; i++)
     {
@@ -192,12 +192,12 @@ void func_8002AA88(s32 arg0, void (*arg1)())
     SetDispMask(0);
     func_80074484(4);
     func_800749D8();
-    func_8007A518((void *) 0x801D7F00, 0x801F7F00);
+    func_8007A518((void *) PSX_RAM(0x801D7F00), PSX_RAM(0x801F7F00));
     task = func_8007A22C();
-    *(const s16 **) 0x1F80039C = D_80018338;
+    *(const s16 **) PSX_SPAD(0x1F80039C) = D_80018338;
     for (i = 0; i < 3; i++)
     {
-        setIdentity((Matrix *) 0x1F8003A0 + i);
+        setIdentity((Matrix *) PSX_SPAD(0x1F8003A0) + i);
     }
     for (i = 0; i < 3; i++)
     {
@@ -227,12 +227,12 @@ void func_8002ABF8(s32 arg0, void (*arg1)(), void *arg2)
     SetDispMask(0);
     func_80074484(4);
     func_800749D8();
-    func_8007A518((void *) 0x801D7F00, 0x801F7F00);
+    func_8007A518((void *) PSX_RAM(0x801D7F00), PSX_RAM(0x801F7F00));
     task = func_8007A22C();
-    *(const s16 **) 0x1F80039C = D_80018338;
+    *(const s16 **) PSX_SPAD(0x1F80039C) = D_80018338;
     for (i = 0; i < 3; i++)
     {
-        setIdentity((Matrix *) 0x1F8003A0 + i);
+        setIdentity((Matrix *) PSX_SPAD(0x1F8003A0) + i);
     }
     for (i = 0; i < 3; i++)
     {
@@ -395,7 +395,7 @@ static __inline__ void resetSeeds(u32 seed)
 
 static __inline__ void resetScratchMatrix(s32 i)
 {
-    setIdentity((Matrix *) 0x1F8003A0 + i);
+    setIdentity((Matrix *) PSX_SPAD(0x1F8003A0) + i);
 }
 
 static __inline__ void resetMatrices(void)
@@ -532,6 +532,10 @@ static __inline__ void clearCues(CameraCues *cues)
 static __inline__ s32 isPaused(void)
 {
     s32 paused;
+#ifdef PLATFORM_PC
+
+    psx_playing();
+#endif
 
     if (D_800A7A10.unk4 != 0)
     {
@@ -647,7 +651,7 @@ void func_8002AFB8(void)
     resetClock();
     setDisplayDelay(2);
     D_8009C008 = 0;
-    func_8007A518(D_8009C07C, 0x801F7F00);
+    func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
     task = func_8007A22C();
     resetSeeds(0x11111111);
     resetMatrices();
@@ -692,7 +696,7 @@ void func_8002B678(void)
         {
             break;
         }
-        func_8007A518(D_8009C07C, 0x801F7F00);
+        func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
         task = func_8007A22C();
         resetSeeds(0x11111111);
         resetMatrices();
@@ -785,7 +789,7 @@ void func_8002C13C(void)
     D_8009C008 = 0;
     while (isLooping())
     {
-        func_8007A518(D_8009C07C, 0x801F7F00);
+        func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
         task = func_8007A22C();
         resetSeeds(0x11111111);
         resetMatrices();
@@ -862,7 +866,7 @@ void func_8002CA8C(s32 arg0)
     setDisplayDelay(2);
     D_8009C008 = 0;
     setDisplayDelay(1);
-    func_8007A518(D_8009C07C, 0x801F7F00);
+    func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
     func_8007A22C();
     resetSeeds(0x11111111);
     resetMatrices();
@@ -918,7 +922,7 @@ void func_8002D1E8(void)
             break;
         }
         skipped = 0;
-        func_8007A518(D_8009C07C, 0x801F7F00);
+        func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
         task = func_8007A22C();
         resetReplaySeeds();
         resetMatrices();
@@ -1063,7 +1067,7 @@ void func_8002DC48(void)
     func_8002628C();
     while (isLooping())
     {
-        func_8007A518(D_8009C07C, 0x801F7F00);
+        func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
         task = func_8007A22C();
         resetReplaySeeds();
         resetMatrices();
@@ -1139,7 +1143,7 @@ void func_8002E6BC(void)
     resetClock();
     setDisplayDelay(2);
     D_8009C008 = 0;
-    func_8007A518(D_8009C07C, 0x801F7F00);
+    func_8007A518(D_8009C07C, PSX_RAM(0x801F7F00));
     task = func_8007A22C();
     resetReplaySeeds();
     resetMatrices();
@@ -1376,7 +1380,7 @@ void func_8002EFA0(void)
     MemCardStart();
     PadInitDirect((u8 *) &D_800A7DD8[0], (u8 *) &D_800A7DD8[1]);
     PadStartCom();
-    *(const s16 **) 0x1F80039C = D_80018338;
+    *(const s16 **) PSX_SPAD(0x1F80039C) = D_80018338;
     resetSettings();
     resetStage();
     resetPause();
@@ -1387,7 +1391,7 @@ void func_8002EFA0(void)
     func_80035AA4();
     func_80076F88();
     resetC5B0();
-    D_8009C024 = *(u32 *) 0x1F800000;
+    D_8009C024 = *(u32 *) PSX_SPAD(0x1F800000);
     func_8003D0F4();
     func_8003D158();
     D_8009C050 = 0;
@@ -1399,6 +1403,10 @@ void func_8002EFA0(void)
     func_80056138(0);
 }
 
+#ifdef PLATFORM_PC
+static s32 skipTo; /* the step of the campaign that it starts at, the first time */
+
+#endif
 void func_8002F42C(void)
 {
     PadState *pad;
@@ -1406,6 +1414,17 @@ void func_8002F42C(void)
     func_8002EFA0();
     func_8002A944();
     func_80067244((s32 *) D_8001226C, 0x11, (s32) &D_801164F8);
+#ifdef PLATFORM_PC
+    if (psx_setting("skip_intros", 0) == 1)
+    {
+        setMenuState(-1);
+    }
+    else if (psx_setting("skip_intros", 0) == 2)
+    {
+        skipTo = psx_setting("first_step", 0);
+        setMode(8);
+    }
+#endif
     while (1)
     {
         switch (D_8009C5B0.unk0)
@@ -1582,7 +1601,15 @@ void func_8002F814(void)
     copyConfig(&D_800A7E50, &D_800A7C30.start.config);
     copyConfig(&D_800A7E50, &D_800A7960);
     clearResults(&D_800A7AA8);
+#ifdef PLATFORM_PC
+    /* the first time, from the zone chosen in the launcher; for tests, with another stage in place of the first zone's */
+    D_8001232C[1].stage = psx_setting("first_stage", D_8001232C[1].stage);
+    i = skipTo;
+    skipTo = 0;
+    for (; i < 17; i++)
+#else
     for (i = 0; i < 17; i++)
+#endif
     {
         switch (D_8001232C[i].kind)
         {

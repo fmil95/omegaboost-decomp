@@ -23,10 +23,12 @@ const char D_80013BAC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
 char D_8009BC98[] = "(%4d)\n";
 
+#ifndef PLATFORM_PC
 #define gte_stSZ3(r0) __asm__ volatile("swc2 $19, 0(%0)" : : "r"(r0) : "memory")
-#define LASER_OFFSET_XY WORD(((SVECTOR *) 0x1F800040)->vx)
-#define LASER_OFFSET_Z (((SVec4 *) 0x1F800044)->x)
-#define LASER_COLOR (((Vec3 *) 0x1F80004C)->x)
+#endif
+#define LASER_OFFSET_XY WORD(((SVECTOR *) PSX_SPAD(0x1F800040))->vx)
+#define LASER_OFFSET_Z (((SVec4 *) PSX_SPAD(0x1F800044))->x)
+#define LASER_COLOR (((Vec3 *) PSX_SPAD(0x1F80004C))->x)
 
 static __inline__ void ldControl27(s32 *p)
 {
@@ -51,7 +53,7 @@ void func_800493BC(Vec3 *from, Vec3 *to, s32 radius, s32 color)
     LASER_OFFSET_XY = ((to->y - from->y) << 16) | ((to->x - from->x) & 0xFFFF);
     LASER_OFFSET_Z = to->z - from->z;
     LASER_COLOR = color;
-    s = (LaserScratch *) 0x1F800000;
+    s = (LaserScratch *) PSX_SPAD(0x1F800000);
     pushTranslateFar(from);
     s->z = D_8009C010->t[2];
     if (s->z < D_8009C084 >> 1)
@@ -151,17 +153,17 @@ static __inline__ void loadShifted(Matrix *m)
 
 static __inline__ void rotateSpritePos(s32 shift)
 {
-    ((SVECTOR *) 0x1F80036C)->vx = SPRITE_REL_X >> shift;
-    ((SVECTOR *) 0x1F80036C)->vy = SPRITE_REL_Y >> shift;
-    ((SVECTOR *) 0x1F80036C)->vz = SPRITE_REL_Z >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vx = SPRITE_REL_X >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vy = SPRITE_REL_Y >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vz = SPRITE_REL_Z >> shift;
     gte_SetRotMatrix(D_8009C010);
-    gte_ldv0(0x1F80036C);
+    gte_ldv0(PSX_SPAD(0x1F80036C));
     gte_rtv0();
 }
 
 void func_80049D14(FlatSprite *sprite, Vec3 *pos)
 {
-    SpriteScratch *s = (SpriteScratch *) 0x1F800000;
+    SpriteScratch *s = (SpriteScratch *) PSX_SPAD(0x1F800000);
     Matrix *m = D_8009C010;
     POLY_FT4 *prim;
     s32 a, b;
@@ -267,7 +269,7 @@ void func_80049D14(FlatSprite *sprite, Vec3 *pos)
 
 void func_8004A26C(TurnedSprite *sprite, Vec3 *pos, u32 angle)
 {
-    TurnedScratch *s = (TurnedScratch *) 0x1F800000;
+    TurnedScratch *s = (TurnedScratch *) PSX_SPAD(0x1F800000);
     Matrix *m = D_8009C010;
     POLY_FT4 *prim;
     s32 a, b;
@@ -384,7 +386,7 @@ void func_8004A26C(TurnedSprite *sprite, Vec3 *pos, u32 angle)
 
 void func_8004A828(FlatSprite *sprite, Vec3 *pos)
 {
-    SpriteScratch *s = (SpriteScratch *) 0x1F800000;
+    SpriteScratch *s = (SpriteScratch *) PSX_SPAD(0x1F800000);
     Matrix *m = D_8009C010;
     POLY_FT4 *prim;
     s32 a, b;
@@ -518,16 +520,16 @@ static __inline__ s32 loadFarPosition(Matrix *m)
     return shift;
 }
 
-#define STRETCH_MATRIX (*(Matrix *) 0x1F80002C)
-#define STRETCH_DEPTH (((Vec3 *) 0x1F800028)->x)
-#define STRETCH_FROM (*(Vec3 **) 0x1F80004C)
-#define STRETCH_TO (*(Vec3 **) 0x1F800050)
-#define STRETCH_SPRITE (*(FlatSprite **) 0x1F800058)
+#define STRETCH_MATRIX (*(Matrix *) PSX_SPAD(0x1F80002C))
+#define STRETCH_DEPTH (((Vec3 *) PSX_SPAD(0x1F800028))->x)
+#define STRETCH_FROM (*(Vec3 **) PSX_SPAD(0x1F80004C))
+#define STRETCH_TO (*(Vec3 **) PSX_SPAD(0x1F800050))
+#define STRETCH_SPRITE (*(FlatSprite **) PSX_SPAD(0x1F800058))
 
 /* a picture stretched between two points of the world */
 void func_8004ADB0(FlatSprite *sprite, Vec3 *from, Vec3 *to, s32 size)
 {
-    StretchScratch *s = (StretchScratch *) 0x1F800000;
+    StretchScratch *s = (StretchScratch *) PSX_SPAD(0x1F800000);
     Matrix *old = D_8009C010;
     FlatSprite *picture;
     POLY_FT4 *prim;
@@ -734,23 +736,23 @@ static __inline__ void setMarkSprite(ModeSprite16 *prim, s32 tpage, s32 color, s
 /* draws the marker of a target, in one of 16 colours */
 void func_8004B8CC(void *arg0, s32 arg1)
 {
-    s32 *uvClut = (s32 *) 0x1F800018;
+    s32 *uvClut = (s32 *) PSX_SPAD(0x1F800018);
     s32 *xy;
     s32 pos;
     ModeSprite16 *prim;
     u8 *ot;
 
     *uvClut = ((arg1 * 4 + 0x2E0) & 0x3F) << 2 | 0x3DB4F000;
-    xy = (s32 *) 0x1F800014;
-    if (func_800799AC(arg0, (void *) 0x1F800014) == 0)
+    xy = (s32 *) PSX_SPAD(0x1F800014);
+    if (func_800799AC(arg0, (void *) PSX_SPAD(0x1F800014)) == 0)
     {
         return;
     }
     pos = *xy;
     if ((u32) (pos >> 16) <= 0xE0 && (s16) pos >= 0 && (s16) pos <= 0x140)
     {
-        TextPos *left = (TextPos *) 0x1F800014;
-        TextPos *top = (TextPos *) 0x1F800016;
+        TextPos *left = (TextPos *) PSX_SPAD(0x1F800014);
+        TextPos *top = (TextPos *) PSX_SPAD(0x1F800016);
 
         left->x -= 8;
         top->x -= 8;

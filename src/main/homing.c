@@ -168,19 +168,19 @@ static __inline__ Vec3 *getTrailPoint(Trail *trail, s32 i)
 
 static __inline__ s32 isLockValid(Lock *lock)
 {
-    if ((u32) lock->owner < 0x80120000)
+    if ((u32) lock->owner < PSX_RAM(0x80120000))
     {
         return 0;
     }
-    if ((u32) lock->owner >= 0x801F7F00)
+    if ((u32) lock->owner >= PSX_RAM(0x801F7F00))
     {
         return 0;
     }
-    if ((u32) lock->pos < 0x80120000)
+    if ((u32) lock->pos < PSX_RAM(0x80120000))
     {
         return 0;
     }
-    return (u32) lock->pos < 0x801F7F00;
+    return (u32) lock->pos < PSX_RAM(0x801F7F00);
 }
 
 static __inline__ void hitLock(Lock *lock, s32 damage)

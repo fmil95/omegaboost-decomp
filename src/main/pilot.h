@@ -46,9 +46,9 @@ typedef struct
     /* 0x1C */ Vec3 pos;
 } Pulled;
 
-#define SHAKE_X (((Vec3 *) 0x1F800028)->x)
-#define SHAKE_Y (((Vec3 *) 0x1F80002C)->x)
-#define SHAKE_Z (((Vec3 *) 0x1F800030)->x)
+#define SHAKE_X (((Vec3 *) PSX_SPAD(0x1F800028))->x)
+#define SHAKE_Y (((Vec3 *) PSX_SPAD(0x1F80002C))->x)
+#define SHAKE_Z (((Vec3 *) PSX_SPAD(0x1F800030))->x)
 
 typedef struct
 {

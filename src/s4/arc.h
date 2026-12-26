@@ -28,7 +28,7 @@ typedef struct
 } ArcLine; /* size 0x34 */
 
 /* its points on the screen, while they are being transformed (in the scratchpad) */
-#define ARC_SCREEN ((s32 *) 0x1F800000)
+#define ARC_SCREEN ((s32 *) PSX_SPAD(0x1F800000))
 
 extern CVECTOR D_80122BD8;
 

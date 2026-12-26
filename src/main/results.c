@@ -909,8 +909,10 @@ void func_80026380(Obj_80026FD0 *obj)
 INCLUDE_ASM("asm/nonmatchings/main/results", func_80026380);
 #endif
 
+#ifndef PLATFORM_PC
 #define gte_stsz3c(r0) \
     __asm__ volatile("swc2 $17, 0(%0);swc2 $18, 4(%0);swc2 $19, 8(%0)" : : "r"(r0) : "memory")
+#endif
 
 /* notes whether a point is out of the screen */
 #define checkPoint(i) \
@@ -932,7 +934,7 @@ void func_800265EC(Obj_80026FD0 *arg0)
     Vec3 *pos = (Vec3 *) arg0->unk0;
 
     pushTranslateFar(pos);
-    s = (TailScratch *) 0x1F800000;
+    s = (TailScratch *) PSX_SPAD(0x1F800000);
     s->shift = loadShiftedMatrix(D_8009C010);
     gte_ldv0(&arg0->items[0]);
     gte_ldv1(&arg0->items[1]);
@@ -1058,18 +1060,18 @@ void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3)
 }
 
 /* the members of GaugeScratch, one by one */
-#define FRAME_CORNER(i) (((Vec3 *) (0x1F800000 + (i) * 4))->x)
+#define FRAME_CORNER(i) (((Vec3 *) (PSX_SPAD(0x1F800000) + (i) * 4))->x)
 
-#define BAR_CORNER(i) (((Vec3 *) (0x1F800010 + (i) * 4))->x)
-#define BAR_X(i) (((ShortPair *) (0x1F800010 + (i) * 4))->x)
-#define BAR_Y(i) (((ShortPair *) (0x1F800012 + (i) * 4))->x)
-#define GAUGE_VALUE (((Vec3 *) 0x1F800020)->x)
-#define GAUGE_MAX (((Vec3 *) 0x1F800024)->x)
-#define GAUGE_SHOWN (((Vec3 *) 0x1F800028)->x)
-#define SWEEP_COLOR(i) (((Vec3 *) (0x1F80002C + (i) * 4))->x)
-#define SWEEP_CORNER(i) (((Vec3 *) (0x1F80003C + (i) * 4))->x)
-#define SWEEP_X(i) (((ShortPair *) (0x1F80003C + (i) * 4))->x)
-#define SWEEP_Y(i) (((ShortPair *) (0x1F80003E + (i) * 4))->x)
+#define BAR_CORNER(i) (((Vec3 *) (PSX_SPAD(0x1F800010) + (i) * 4))->x)
+#define BAR_X(i) (((ShortPair *) (PSX_SPAD(0x1F800010) + (i) * 4))->x)
+#define BAR_Y(i) (((ShortPair *) (PSX_SPAD(0x1F800012) + (i) * 4))->x)
+#define GAUGE_VALUE (((Vec3 *) PSX_SPAD(0x1F800020))->x)
+#define GAUGE_MAX (((Vec3 *) PSX_SPAD(0x1F800024))->x)
+#define GAUGE_SHOWN (((Vec3 *) PSX_SPAD(0x1F800028))->x)
+#define SWEEP_COLOR(i) (((Vec3 *) (PSX_SPAD(0x1F80002C) + (i) * 4))->x)
+#define SWEEP_CORNER(i) (((Vec3 *) (PSX_SPAD(0x1F80003C) + (i) * 4))->x)
+#define SWEEP_X(i) (((ShortPair *) (PSX_SPAD(0x1F80003C) + (i) * 4))->x)
+#define SWEEP_Y(i) (((ShortPair *) (PSX_SPAD(0x1F80003E) + (i) * 4))->x)
 
 #define addGaugePrim(prim, words) \
     { \
@@ -1197,7 +1199,7 @@ void func_8002709C(Controls *arg0)
         s32 width = D_800A7EB8.unk4 * 0x60 / D_800A7EB8.unk0;
         s32 shown;
 
-        s = (GaugeScratch *) 0x1F800000;
+        s = (GaugeScratch *) PSX_SPAD(0x1F800000);
         GAUGE_VALUE = D_800A7EB8.unk4;
         GAUGE_MAX = D_800A7EB8.unk0;
         GAUGE_SHOWN = arg0->unk198 >> 12;
@@ -1364,7 +1366,7 @@ void func_8002709C(Controls *arg0)
         s32 width = D_800A7EB8.unkC * 0x60 / D_800A7EB8.unk8;
         GaugeScratch *s;
 
-        s = (GaugeScratch *) 0x1F800000;
+        s = (GaugeScratch *) PSX_SPAD(0x1F800000);
         GAUGE_VALUE = D_800A7EB8.unkC;
         GAUGE_MAX = D_800A7EB8.unk8;
         BAR_X(0) = 0xB;
@@ -1425,7 +1427,7 @@ static __inline__ void setGaugeBar(GaugeBar *bar, s32 a, s32 b, s32 c, s32 d)
 void func_800279F8(void *arg0)
 {
     BossGauge *gauge = arg0;
-    GaugeBarWork *work = (GaugeBarWork *) 0x1F800000;
+    GaugeBarWork *work = (GaugeBarWork *) PSX_SPAD(0x1F800000);
 
     if (D_800A7E90.unkC[0] != 0 && D_800A7D90.unk0 != 0)
     {
@@ -1438,22 +1440,22 @@ void func_800279F8(void *arg0)
             s32 width = D_800A7EB8.unk4 * 0x60 / D_800A7EB8.unk0;
 
             *(s32 *) &work->corner = 0x110011;
-            GAUGE_CORNER(0x1F80000C) = 0x150016;
-            GAUGE_POS(0x1F800012) = 0x10;
-            GAUGE_POS(0x1F800016) = 0x15;
-            GAUGE_POS(0x1F800010) = width + 0xF;
-            GAUGE_POS(0x1F800014) = width + 0x14;
+            GAUGE_CORNER(PSX_SPAD(0x1F80000C)) = 0x150016;
+            GAUGE_POS(PSX_SPAD(0x1F800012)) = 0x10;
+            GAUGE_POS(PSX_SPAD(0x1F800016)) = 0x15;
+            GAUGE_POS(PSX_SPAD(0x1F800010)) = width + 0xF;
+            GAUGE_POS(PSX_SPAD(0x1F800014)) = width + 0x14;
         }
         else
         {
             s32 width = D_800A7EB8.unkC * 0x60 / D_800A7EB8.unk8;
 
             *(s32 *) &work->corner = 0xC000C;
-            GAUGE_CORNER(0x1F80000C) = 0xE0011;
-            GAUGE_POS(0x1F800012) = 0xB;
-            GAUGE_POS(0x1F800016) = 0xE;
-            GAUGE_POS(0x1F800010) = width + 0xB;
-            GAUGE_POS(0x1F800014) = width + 0x10;
+            GAUGE_CORNER(PSX_SPAD(0x1F80000C)) = 0xE0011;
+            GAUGE_POS(PSX_SPAD(0x1F800012)) = 0xB;
+            GAUGE_POS(PSX_SPAD(0x1F800016)) = 0xE;
+            GAUGE_POS(PSX_SPAD(0x1F800010)) = width + 0xB;
+            GAUGE_POS(PSX_SPAD(0x1F800014)) = width + 0x10;
         }
         color = func_80079AF4(0x2A000000, 0x2AFFFFFF, gauge->glow);
         bar = (GaugeBar *) D_8009C08C;

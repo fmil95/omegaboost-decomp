@@ -418,8 +418,10 @@ void func_80125600(S6Chain *chain, Vec3 *from, Vec3 *to)
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 7 instructions are in another order or use other registers */
+#ifndef PLATFORM_PC
 #define gte_ldVXY1(r0) __asm__ volatile("mtc2 %0, $2" : : "r"(r0))
 #define gte_ldVZ1(r0) __asm__ volatile("mtc2 %0, $3" : : "r"(r0))
+#endif
 
 static __inline__ s32 toTrailDepth(s32 z)
 {

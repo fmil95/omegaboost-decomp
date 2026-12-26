@@ -134,5 +134,5 @@ static __inline__ void drawPlainCapsule(CapsuleScratch *s, Vec3 *pos, SVec4 *off
 
 void func_8005A5A4(Vec3 *pos, SVec4 *offset, s32 radius, s32 color)
 {
-    drawPlainCapsule((CapsuleScratch *) 0x1F800000, pos, offset, radius, color);
+    drawPlainCapsule((CapsuleScratch *) PSX_SPAD(0x1F800000), pos, offset, radius, color);
 }

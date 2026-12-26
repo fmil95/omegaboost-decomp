@@ -133,7 +133,7 @@ void func_80134FFC(S10Body_80134ED0 *obj)
     obj->length.x -= obj->length.z * 4;
     moveLength(obj, 0x199);
     springKeep(obj->length, 0x1F00);
-    s = (TailScratch *) 0x1F800000;
+    s = (TailScratch *) PSX_SPAD(0x1F800000);
     index = (u32) obj->angle >> 0x13;
     sine = sineAt(index);
     cosine = sineAt(index + 0x800);

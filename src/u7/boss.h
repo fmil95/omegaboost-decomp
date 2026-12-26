@@ -162,21 +162,21 @@ typedef struct
 } PoseScratch;
 
 /* scratchpad: working values of the pose */
-#define POSE_ANGLE ((Vec3 *) 0x1F800028)
+#define POSE_ANGLE ((Vec3 *) PSX_SPAD(0x1F800028))
 
-#define POSE_OFFSET ((Vec3 *) 0x1F800034)
-#define POSE_DIR ((SVec4 *) 0x1F800040)
-#define POSE_STICK ((DVECTOR *) 0x1F800050)
+#define POSE_OFFSET ((Vec3 *) PSX_SPAD(0x1F800034))
+#define POSE_DIR ((SVec4 *) PSX_SPAD(0x1F800040))
+#define POSE_STICK ((DVECTOR *) PSX_SPAD(0x1F800050))
 
 /* one component of it at a time */
-#define POSE_X (((Vec3 *) 0x1F800034)->x)
+#define POSE_X (((Vec3 *) PSX_SPAD(0x1F800034))->x)
 
-#define POSE_Y (((Vec3 *) 0x1F800038)->x)
-#define POSE_Z (((Vec3 *) 0x1F80003C)->x)
-#define POSE_DIR_X (((SVec4 *) 0x1F800040)->x)
-#define POSE_DIR_Y (((SVec4 *) 0x1F800042)->x)
-#define POSE_DIR_Z (((SVec4 *) 0x1F800044)->x)
-#define POSE_SCRATCH ((PoseScratch *) 0x1F800000)
+#define POSE_Y (((Vec3 *) PSX_SPAD(0x1F800038))->x)
+#define POSE_Z (((Vec3 *) PSX_SPAD(0x1F80003C))->x)
+#define POSE_DIR_X (((SVec4 *) PSX_SPAD(0x1F800040))->x)
+#define POSE_DIR_Y (((SVec4 *) PSX_SPAD(0x1F800042))->x)
+#define POSE_DIR_Z (((SVec4 *) PSX_SPAD(0x1F800044))->x)
+#define POSE_SCRATCH ((PoseScratch *) PSX_SPAD(0x1F800000))
 
 extern u8 D_80121870[];
 extern SVec4 D_80121910[];

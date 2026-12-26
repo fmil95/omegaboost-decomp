@@ -16,6 +16,7 @@ s32 D_80098A54[8] = { 0, -1, -1, 0, -1, 0, 0, -1 };
 
 s32 D_80098A74[8] = { 0, 0x40000001, 0x80000001, 0x40000000, 1, 0xC0000000, 0x80000000, 0xC0000001 };
 
+#ifndef PLATFORM_PC
 #define gte_ldvxy1r(xy) __asm__ volatile("mtc2 %0, $2" : : "r"(xy))
 #define gte_ldvz1r(z) __asm__ volatile("mtc2 %0, $3" : : "r"(z))
 #define gte_ldir0(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
@@ -23,10 +24,11 @@ s32 D_80098A74[8] = { 0, 0x40000001, 0x80000001, 0x40000000, 1, 0xC0000000, 0x80
 
 /* R11 and R12, R13 and R21, R22 and R23, R31 and R32, R33 */
 #define gte_ldrot(r0, reg) __asm__ volatile("ctc2 %0, $" #reg : : "r"(r0))
+#endif
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the sines are copied through other registers */
-#define ROTATION_WORK ((RotationWork *) 0x1F800378)
+#define ROTATION_WORK ((RotationWork *) PSX_SPAD(0x1F800378))
 
 /* sets a rotation from three angles */
 void func_80078014(MATRIX *m, Vec3 *angles)
@@ -260,17 +262,17 @@ static __inline__ s32 getShift(s32 x, s32 y, s32 z)
     return 0;
 }
 
-#define WORK_CELL0 (*(s32 *) 0x1F800320)
+#define WORK_CELL0 (*(s32 *) PSX_SPAD(0x1F800320))
 
 static __inline__ void resetWork(void)
 {
-    ((Vec3 *) 0x1F800324)->x = 0;
-    ((Vec3 *) 0x1F800328)->x = 0x1000;
-    ((Vec3 *) 0x1F80032C)->x = 0;
-    ((Vec3 *) 0x1F800330)->x = 0x1000;
-    ((Vec3 *) 0x1F800334)->x = 0;
-    ((Vec3 *) 0x1F800338)->x = 0;
-    ((Vec3 *) 0x1F80033C)->x = 0;
+    ((Vec3 *) PSX_SPAD(0x1F800324))->x = 0;
+    ((Vec3 *) PSX_SPAD(0x1F800328))->x = 0x1000;
+    ((Vec3 *) PSX_SPAD(0x1F80032C))->x = 0;
+    ((Vec3 *) PSX_SPAD(0x1F800330))->x = 0x1000;
+    ((Vec3 *) PSX_SPAD(0x1F800334))->x = 0;
+    ((Vec3 *) PSX_SPAD(0x1F800338))->x = 0;
+    ((Vec3 *) PSX_SPAD(0x1F80033C))->x = 0;
     WORK_CELL0 = 0x1000;
 }
 
@@ -555,7 +557,7 @@ void func_800795A8(Vec3 *angle, SVec4 *dir)
 
     angle->y = func_8007A858(dir->x, dir->z);
     i = (u32) -angle->y >> 19;
-    table = *(s16 **) 0x1F80039C;
+    table = *(s16 **) PSX_SPAD(0x1F80039C);
     s = table[i];
     n = table[i];
     j = i + 0x800;
@@ -581,15 +583,15 @@ void func_800795A8(Vec3 *angle, SVec4 *dir)
 /* scratchpad: a word at an address */
 #define TURN_WORD(address) (((Vec3 *) (address))->x)
 
-#define TURN_FROM_Y TURN_WORD(0x1F800004)
-#define TURN_FROM_Z TURN_WORD(0x1F800008)
-#define TURN_TO_Y TURN_WORD(0x1F800010)
-#define TURN_TO_Z TURN_WORD(0x1F800014)
-#define TURN_DIR_X TURN_WORD(0x1F800018)
-#define TURN_DIR_Y TURN_WORD(0x1F80001C)
-#define TURN_DIR_Z TURN_WORD(0x1F800020)
-#define TURN_ANGLE_X TURN_WORD(0x1F800024)
-#define TURN_ANGLE_Y TURN_WORD(0x1F800028)
+#define TURN_FROM_Y TURN_WORD(PSX_SPAD(0x1F800004))
+#define TURN_FROM_Z TURN_WORD(PSX_SPAD(0x1F800008))
+#define TURN_TO_Y TURN_WORD(PSX_SPAD(0x1F800010))
+#define TURN_TO_Z TURN_WORD(PSX_SPAD(0x1F800014))
+#define TURN_DIR_X TURN_WORD(PSX_SPAD(0x1F800018))
+#define TURN_DIR_Y TURN_WORD(PSX_SPAD(0x1F80001C))
+#define TURN_DIR_Z TURN_WORD(PSX_SPAD(0x1F800020))
+#define TURN_ANGLE_X TURN_WORD(PSX_SPAD(0x1F800024))
+#define TURN_ANGLE_Y TURN_WORD(PSX_SPAD(0x1F800028))
 
 static __inline__ void getDirection(Vec3 *out, Vec3 *angle)
 {
@@ -625,7 +627,7 @@ void func_800796BC(Vec3 *angle, Vec3 *target, s32 rate)
     }
     else
     {
-        TurnWork *work = (TurnWork *) 0x1F800000;
+        TurnWork *work = (TurnWork *) PSX_SPAD(0x1F800000);
         Vec3 *to;
 
         getDirection(&work->from, angle);
@@ -680,7 +682,9 @@ s32 func_800799AC(Vec3 *pos, void *out)
     return flag == 0;
 }
 
+#ifndef PLATFORM_PC
 #define gte_ldrgbc_r(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
+#endif
 
 /* a colour on its way to another */
 s32 func_80079AF4(s32 color, u32 far, s32 amount)
@@ -737,7 +741,7 @@ void func_80079BD0(Vec3 *out, SVec4 *in, s32 count)
 /* rotates a vector that may be too long for the GTE by a set of angles */
 void func_80079C58(Vec3 *out, const Vec3 *in, Vec3 *angle)
 {
-    Matrix *m = (Matrix *) 0x1F800320;
+    Matrix *m = (Matrix *) PSX_SPAD(0x1F800320);
     SVec4 v;
     s32 shift;
 
@@ -757,7 +761,7 @@ void func_80079C58(Vec3 *out, const Vec3 *in, Vec3 *angle)
 
 void func_80079DA8(Vec3 *out, SVec4 *in, Vec3 *angle)
 {
-    Matrix *m = (Matrix *) 0x1F800320;
+    Matrix *m = (Matrix *) PSX_SPAD(0x1F800320);
 
     func_80078014((MATRIX *) m, angle);
     gte_SetRotMatrix(m);
@@ -795,7 +799,7 @@ void func_80079F48(void *out, void *v, void *m)
 
 void func_80079F98(void *arg0, void *in, void *angle)
 {
-    Matrix *m = (Matrix *) 0x1F800320;
+    Matrix *m = (Matrix *) PSX_SPAD(0x1F800320);
 
     func_80078014((MATRIX *) m, angle);
     gte_SetRotMatrix(m);

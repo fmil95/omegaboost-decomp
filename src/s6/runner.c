@@ -57,10 +57,10 @@ void func_80122C94(void *arg0, void *arg1, S6Obj_80122C94 *arg2, s32 arg3)
     case 0:
         break;
     case 1:
-        func_80067358(temp_s1, (s32) ((*(void **) &D_8009C03C) + 0x10734), 0x5B);
+        func_80067358(temp_s1, (s32) ((*(u8 **) &D_8009C03C) + 0x10734), 0x5B);
         break;
     case 2:
-        func_80067358(temp_s1, (s32) ((*(void **) &D_8009C03C) + 0x13620), 0x5B);
+        func_80067358(temp_s1, (s32) ((*(u8 **) &D_8009C03C) + 0x13620), 0x5B);
         break;
     }
     func_80072A3C((s32 *) ((u8 *) temp_v0 + 0x14));

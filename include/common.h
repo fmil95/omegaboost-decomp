@@ -17,6 +17,17 @@ typedef float f32;
 #endif
 
 /*
+ * Fixed addresses of the PS1. The PC build has objects of its own in their place
+ * (PLATFORM_PC: port/include/game/ob_pc.h of omegaboost-pc).
+ */
+#ifndef PLATFORM_PC
+#define PSX_RAM(addr) addr  /* a place in RAM */
+#define PSX_SPAD(addr) addr /* the scratchpad, 1 KB of fast memory */
+#define PSX_IO(addr) addr   /* hardware registers */
+#define PRIM_ADDR(prim) (u32) (prim) /* what the link of a GPU packet holds: 24 bits are kept */
+#endif
+
+/*
  * .rodata that is still assembly but sits between the jump tables of functions written in C.
  * See config/overlays/jump_tables.txt.
  */
@@ -36,6 +47,7 @@ typedef float f32;
  * The jump table of a function that is still INCLUDE_ASM, in the middle of .rodata written in C. The
  * compiler is left in the section it thinks it is in.
  */
+#ifndef PLATFORM_PC
 #define JTBL(NAME) \
     __asm__( \
         ".pushsection .rodata # maspsx-keep\n" \
@@ -49,6 +61,10 @@ typedef float f32;
         "    .include \"" FOLDER "/" #NAME ".rodata.s\" # maspsx-keep\n" \
         ".section .text # maspsx-keep\n" \
     )
+#else
+#define JTBL(NAME)
+#define RODATA(FOLDER, NAME)
+#endif
 
 /* the game has its own printf, which does nothing: the debug output is compiled out */
 void printf();

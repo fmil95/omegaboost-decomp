@@ -8,7 +8,7 @@
 
 static __inline__ s16 sineS(u32 index)
 {
-    return ((S10SinTab *) 0x1F80039C)->sine[index];
+    return ((S10SinTab *) PSX_SPAD(0x1F80039C))->sine[index];
 }
 
 static __inline__ void initGlow(S10Orb *obj, s32 size, s32 strength)

@@ -94,8 +94,8 @@ void func_80126A84(Bri2Body_80126A84 *arg0)
     s32 color;
     u8 *ot;
 
-    ((Bri2ScratchY *) 0x1F800000)->y = arg0->y;
-    ((Bri2ScratchY *) 0x1F800004)->y = arg0->y + 0x8C;
+    ((Bri2ScratchY *) PSX_SPAD(0x1F800000))->y = arg0->y;
+    ((Bri2ScratchY *) PSX_SPAD(0x1F800004))->y = arg0->y + 0x8C;
     switch (arg0->state)
     {
     case 0:
@@ -112,10 +112,10 @@ void func_80126A84(Bri2Body_80126A84 *arg0)
         prim->x1 = 0x280;
         prim->x2 = 0;
         prim->x3 = 0x280;
-        prim->y0 = ((Bri2ScratchY *) 0x1F800000)->y;
-        prim->y1 = ((Bri2ScratchY *) 0x1F800000)->y;
-        prim->y2 = ((Bri2ScratchY *) 0x1F800004)->y;
-        prim->y3 = ((Bri2ScratchY *) 0x1F800004)->y;
+        prim->y0 = ((Bri2ScratchY *) PSX_SPAD(0x1F800000))->y;
+        prim->y1 = ((Bri2ScratchY *) PSX_SPAD(0x1F800000))->y;
+        prim->y2 = ((Bri2ScratchY *) PSX_SPAD(0x1F800004))->y;
+        prim->y3 = ((Bri2ScratchY *) PSX_SPAD(0x1F800004))->y;
         ot = D_8009C058;
         addPrimFast(ot + 0x74, prim, 9);
         D_8009C08C = (u8 *) (prim + 1);
@@ -167,7 +167,7 @@ void func_80126BA4(ObjC_10 *arg0)
 
 static __inline__ u16 sineAt(u32 angle)
 {
-    return ((Bri2SineTable *) 0x1F80039C)->sine[angle >> 0x13];
+    return ((Bri2SineTable *) PSX_SPAD(0x1F80039C))->sine[angle >> 0x13];
 }
 
 void func_80126C14(Bri2Body_80126C14 *arg0)
@@ -209,7 +209,7 @@ static __inline__ s32 packTriangle(s32 r, s32 g, s32 b)
 
 void func_80126CEC(Bri2Body_80126F18 *obj)
 {
-    TriangleScratch *tri = (TriangleScratch *) 0x1F800000;
+    TriangleScratch *tri = (TriangleScratch *) PSX_SPAD(0x1F800000);
     POLY_F3 *prim;
     s32 i;
     s32 j;

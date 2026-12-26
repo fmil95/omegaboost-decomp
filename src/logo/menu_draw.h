@@ -31,16 +31,16 @@ typedef struct
     /* 0x1C */ s32 strip; /* largest width of a strip */
 } StripScratch; /* size 0x20 */
 
-#define STRIP_SCRATCH ((StripScratch *) 0x1F800000)
-#define STRIP_POS (((struct { s32 value; } *) 0x1F800000)->value)
-#define STRIP_U (((struct { u16 value; } *) 0x1F800004)->value)
-#define STRIP_V (((struct { u16 value; } *) 0x1F800006)->value)
-#define STRIP_LEFT (((struct { s16 value; } *) 0x1F800008)->value)
-#define STRIP_HEIGHT (((struct { s16 value; } *) 0x1F80000A)->value)
-#define STRIP_TPAGE (((struct { u16 value; } *) 0x1F800010)->value)
-#define STRIP_CLUT (((struct { u16 value; } *) 0x1F800012)->value)
-#define STRIP_COLOR (((struct { u32 value; } *) 0x1F800014)->value)
-#define STRIP_CODE (((struct { u8 value; } *) 0x1F800017)->value)
+#define STRIP_SCRATCH ((StripScratch *) PSX_SPAD(0x1F800000))
+#define STRIP_POS (((struct { s32 value; } *) PSX_SPAD(0x1F800000))->value)
+#define STRIP_U (((struct { u16 value; } *) PSX_SPAD(0x1F800004))->value)
+#define STRIP_V (((struct { u16 value; } *) PSX_SPAD(0x1F800006))->value)
+#define STRIP_LEFT (((struct { s16 value; } *) PSX_SPAD(0x1F800008))->value)
+#define STRIP_HEIGHT (((struct { s16 value; } *) PSX_SPAD(0x1F80000A))->value)
+#define STRIP_TPAGE (((struct { u16 value; } *) PSX_SPAD(0x1F800010))->value)
+#define STRIP_CLUT (((struct { u16 value; } *) PSX_SPAD(0x1F800012))->value)
+#define STRIP_COLOR (((struct { u32 value; } *) PSX_SPAD(0x1F800014))->value)
+#define STRIP_CODE (((struct { u8 value; } *) PSX_SPAD(0x1F800017))->value)
 
 extern LogoSprite D_8012021C[5];
 extern char D_80120258[];

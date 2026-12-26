@@ -208,7 +208,7 @@ void func_80123E14(S4Body_80123CBC *obj)
     obj->length.x += getPull(0, obj->length.z, 0x28);
     moveLength(obj, 0x199);
     springKeep(obj->length, 0x3000);
-    s = (TailScratch *) 0x1F800000;
+    s = (TailScratch *) PSX_SPAD(0x1F800000);
     func_80078014(&s->matrix, &obj->spin.pos);
     TAIL_CENTER_X = obj->motion.pos.x;
     TAIL_CENTER_Y = obj->motion.pos.y;

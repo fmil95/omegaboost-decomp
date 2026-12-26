@@ -10,8 +10,10 @@ u32 D_8012095C[15] IN_RODATA = {
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 78 instructions are in another order or use other registers */
+#ifndef PLATFORM_PC
 #define gte_ldVXY1(r0) __asm__ volatile("mtc2 %0, $2" : : "r"(r0))
 #define gte_ldVZ1(r0) __asm__ volatile("mtc2 %0, $3" : : "r"(r0))
+#endif
 
 /* moves the current matrix to a point; the vector goes to the GTE shifted right so that it fits */
 static __inline__ void translateToPoint(Matrix *dst, Vec3 *pos)

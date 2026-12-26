@@ -34,11 +34,11 @@ typedef struct
     /* 0x34 */ s32 height;
 } SmallStarScratch;
 
-#define SMALL_STAR_SCRATCH ((SmallStarScratch *) 0x1F800000)
-#define SMALL_STAR_SIZE (((Vec3 *) 0x1F800020)->x)
-#define SMALL_STAR_LIMIT (((Vec3 *) 0x1F800024)->x)
-#define SMALL_STAR_WIDTH (((Vec3 *) 0x1F800030)->x)
-#define SMALL_STAR_HEIGHT (((Vec3 *) 0x1F800034)->x)
+#define SMALL_STAR_SCRATCH ((SmallStarScratch *) PSX_SPAD(0x1F800000))
+#define SMALL_STAR_SIZE (((Vec3 *) PSX_SPAD(0x1F800020))->x)
+#define SMALL_STAR_LIMIT (((Vec3 *) PSX_SPAD(0x1F800024))->x)
+#define SMALL_STAR_WIDTH (((Vec3 *) PSX_SPAD(0x1F800030))->x)
+#define SMALL_STAR_HEIGHT (((Vec3 *) PSX_SPAD(0x1F800034))->x)
 
 extern StarColors D_80120770;
 

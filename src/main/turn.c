@@ -67,12 +67,14 @@ void func_80077B04(Placed *arg0, Vec3 *angle, s32 factor)
     func_80079270(&arg0->angle, old, &oldUp);
 }
 
+#ifndef PLATFORM_PC
 #define gte_stir1(p) __asm__ volatile("swc2 $9, 0(%0)" : : "r"(p))
 #define gte_stir2(p) __asm__ volatile("swc2 $10, 0(%0)" : : "r"(p))
 #define gte_stir3(p) __asm__ volatile("swc2 $11, 0(%0)" : : "r"(p))
+#endif
 
 /* one component of a column */
-#define WORK_CELL(i, j) (*(s32 *) (0x1F800378 + (i) * 12 + (j) * 4))
+#define WORK_CELL(i, j) (*(s32 *) (PSX_SPAD(0x1F800378) + (i) * 12 + (j) * 4))
 
 static __inline__ s32 packPair(s16 low, s16 high)
 {
@@ -120,8 +122,8 @@ void func_80077CE0(void *m, MATRIX *by)
     ((Matrix *) m)->m[4] = WORK_CELL(2, 2);
 }
 
-#define TURN_CELL(i, j) (*(s32 *) (0x1F800020 + (i) * 12 + (j) * 4))
-#define TURN_MATRIX(i) (*(s32 *) (0x1F800000 + (i) * 4))
+#define TURN_CELL(i, j) (*(s32 *) (PSX_SPAD(0x1F800020) + (i) * 12 + (j) * 4))
+#define TURN_MATRIX(i) (*(s32 *) (PSX_SPAD(0x1F800000) + (i) * 4))
 
 /* turns the rotation that the GTE has */
 void func_80077E68(MATRIX *by)

@@ -20,7 +20,7 @@ void *func_80134500(S10Obj_801342A4 *arg0)
     for (i = 0; i < 0x40; i++)
     {
         entry = (void *) (i * 0x10 + (s32) temp_v0);
-        entry = (void *) entry + 0xC;
+        entry = (void *) ((u8 *) entry + 0xC);
         entry->x = ((nextRandom() >> 0x10) * 0x3000) >> 0x10;
         entry->y = ((nextRandom() >> 0x10) * 0x3000) >> 0x10;
         entry->z = ((nextRandom() >> 0x10) * 0x3000) >> 0x10;
@@ -143,7 +143,7 @@ static __inline__ void drawStars(Star *stars)
 
 void func_80134604(RainField *field)
 {
-    RainScratch *s = (RainScratch *) 0x1F800000;
+    RainScratch *s = (RainScratch *) PSX_SPAD(0x1F800000);
     s32 x, y, z;
     s32 i;
     Vec3 *angle = (Vec3 *) D_800A7D24;

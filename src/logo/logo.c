@@ -35,13 +35,13 @@ CdCommand D_801220DC[10] = {
     { 25, 1, 4, 3 }, { 11, 0, 1, 3 }, { 3, 0, 1, 3 }, { 25, 1, 2, 3 }, { 9, 0, 1, 5 },
 };
 
-volatile u8 *D_80122104 = (void *) 0x1F801800;
+volatile u8 *D_80122104 = (void *) PSX_IO(0x1F801800);
 
-volatile u8 *D_80122108 = (void *) 0x1F801801;
+volatile u8 *D_80122108 = (void *) PSX_IO(0x1F801801);
 
-volatile u8 *D_8012210C = (void *) 0x1F801802;
+volatile u8 *D_8012210C = (void *) PSX_IO(0x1F801802);
 
-volatile u8 *D_80122110 = (void *) 0x1F801803;
+volatile u8 *D_80122110 = (void *) PSX_IO(0x1F801803);
 
 u8 D_80122114[8] = { 0 };
 

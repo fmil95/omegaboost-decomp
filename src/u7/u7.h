@@ -163,8 +163,8 @@ typedef struct
     /* 0x32C */ u8 node[0x10];
 } U7Pilot;
 
-#define POSE_PITCH (((Vec3 *) 0x1F800028)->x)
-#define POSE_YAW (((Vec3 *) 0x1F80002C)->x)
+#define POSE_PITCH (((Vec3 *) PSX_SPAD(0x1F800028))->x)
+#define POSE_YAW (((Vec3 *) PSX_SPAD(0x1F80002C))->x)
 
 extern U7Controls D_800A7960;
 extern const u8 D_80014DD4[];

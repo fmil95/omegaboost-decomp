@@ -41,7 +41,7 @@ static __inline__ void setMenuState(s32 state)
 
 static __inline__ s16 lookUpSine(u32 i)
 {
-    return (*(s16 **) 0x1F80039C)[i];
+    return (*(s16 **) PSX_SPAD(0x1F80039C))[i];
 }
 
 static __inline__ void setWord(s32 *to, s32 word)
@@ -273,7 +273,9 @@ static __inline__ s32 getSpring(s32 angle, s32 factor)
     return pull;
 }
 
+#ifndef PLATFORM_PC
 #define gte_readflag(r0) __asm__ volatile("cfc2 %0, $31" : "=r"(r0) : "r"(0) : "memory")
+#endif
 
 static __inline__ void copyVec(Vec3 *dst, Vec3 *src)
 {
@@ -381,6 +383,7 @@ static __inline__ void turnWorkX(s32 angle)
     WORK_SHORTS->m[2][2] = out.z;
 }
 
+#ifndef PLATFORM_PC
 #define startDivide(a, b) \
     __asm__ volatile("div $0,%0,%1\n\t" \
                      ".set noat; bnez %1,1f; nop; break 7; 1: " \
@@ -391,6 +394,7 @@ static __inline__ void turnWorkX(s32 angle)
                      : "$1")
 
 #define readQuotient(q) __asm__ volatile("mflo %0" : "=r"(q))
+#endif
 
 #define ABS2(x) (((x) >= 0) ? (x) : -(x))
 
@@ -428,6 +432,7 @@ static __inline__ void showText(const TypeStyle *style, s32 x, s32 y, char *text
 }
 
 /* a multiplication that runs while the GTE works on something else */
+#ifndef PLATFORM_PC
 #define startMul(a, b) __asm__ volatile("mult %0, %1" : : "r"(a), "r"(b))
 
 #define readMul(r) __asm__ volatile("mflo %0" : "=r"(r))
@@ -443,6 +448,7 @@ static __inline__ void showText(const TypeStyle *style, s32 x, s32 y, char *text
 #define gte_gpl12_b() GTE_CMD_B(0x4BA8003E)
 
 #define gte_stIR0(r0) __asm__ volatile("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+#endif
 
 /* work variables read through a pointer */
 static __inline__ s32 subtract(s16 *a, s16 *b)
@@ -533,8 +539,8 @@ static __inline__ s32 toDepth(s32 z)
         u32 _new, _next, _old; \
         ((u8 *) (first))[3] = (firstWords); \
         ((u8 *) (prim))[3] = (words); \
-        _new = (u32) (first) << 8; \
-        _next = (u32) (prim) << 8; \
+        _new = PRIM_ADDR(first) << 8; \
+        _next = PRIM_ADDR(prim) << 8; \
         LWL(_old, ((u8 *) (ot))[2]); \
         SWL(_new, ((u8 *) (ot))[2]); \
         SWL(_next, ((u8 *) (first))[2]); \
@@ -592,6 +598,7 @@ static __inline__ s32 loadFarMatrix(Matrix *m, s32 z)
     return shift;
 }
 
+#ifndef PLATFORM_PC
 #define gte_stsxy3(r0, r1, r2) \
     __asm__ volatile("swc2 $12, 0(%0);swc2 $13, 0(%1);swc2 $14, 0(%2)" \
                      : \
@@ -609,6 +616,7 @@ static __inline__ s32 loadFarMatrix(Matrix *m, s32 z)
 #define gte_ldVZ1(r0) __asm__ volatile("mtc2 %0, $3" : : "r"(r0))
 
 #define gte_llv0() GTE_CMD(0x4A4A6012) /* light matrix * V0 */
+#endif
 
 static __inline__ void getRingAngle(s32 *sine, s32 *cosine, u32 angle)
 {
@@ -653,11 +661,13 @@ static __inline__ void stopSpin(void)
     }
 }
 
+#ifndef PLATFORM_PC
 #define gte_ldIR1m(r0) __asm__ volatile("lwc2 $9, 0(%0)" : : "r"(r0))
 
 #define gte_ldIR2m(r0) __asm__ volatile("lwc2 $10, 0(%0)" : : "r"(r0))
+#endif
 
-#define CAPSULE_IS_ROUND (((Vec3 *) 0x1F800014)->x)
+#define CAPSULE_IS_ROUND (((Vec3 *) PSX_SPAD(0x1F800014))->x)
 
 /* the trail keeps the newest point at its index */
 #define addTrailPoint(trail, pos) \
@@ -677,7 +687,7 @@ static __inline__ void stopSpin(void)
 
 static __inline__ s16 sineAt(u32 i)
 {
-    return ((SineScratch *) 0x1F800000)->sines[i];
+    return ((SineScratch *) PSX_SPAD(0x1F800000))->sines[i];
 }
 
 static __inline__ s32 pulse(u32 *phase, s32 speed)
@@ -694,25 +704,29 @@ static __inline__ s32 times(s32 v, s32 factor)
 #define VIEW ((View *) &D_800A7D18)
 
 /* the far colour, the scales of the average depths, and the depth cue */
+#ifndef PLATFORM_PC
 #define gte_ldcontrol_r(r0, reg) __asm__ volatile("ctc2 %0, $" #reg : : "r"(r0))
+#endif
 
 /* Equivalent, but not matching: registers differ and five copies are missing */
-#define PART ((PartScratch *) 0x1F800000)
+#define PART ((PartScratch *) PSX_SPAD(0x1F800000))
 
 /* Equivalent, but not matching: registers differ and the loops are laid out in another way */
+#ifndef PLATFORM_PC
 #define gte_ldVXY2(r0) __asm__ volatile("mtc2 %0, $4" : : "r"(r0))
 
 /* Equivalent, but not matching: registers differ and one copy is extra */
 #define gte_ldVXY1(r0) __asm__ volatile("mtc2 %0, $2" : : "r"(r0))
+#endif
 
-#define PART_POINTS (((PartScratch *) 0x1F800000)->points)
-#define PART_COUNTS (((Vec3 *) 0x1F800008)->x)
-#define MESH_UV_COUNTS (((Vec3 *) 0x1F80000C)->x)
-#define PART_SHIFT (*(u16 *) 0x1F800010)
-#define PART_WIDTH (*(u16 *) 0x1F800028)
-#define PART_HEIGHT (*(u16 *) 0x1F80002A)
-#define PART_FOURTH ((SVECTOR *) 0x1F800048)
-#define MESH_FOG_SHIFT (*(u16 *) 0x1F800012)
+#define PART_POINTS (((PartScratch *) PSX_SPAD(0x1F800000))->points)
+#define PART_COUNTS (((Vec3 *) PSX_SPAD(0x1F800008))->x)
+#define MESH_UV_COUNTS (((Vec3 *) PSX_SPAD(0x1F80000C))->x)
+#define PART_SHIFT (*(u16 *) PSX_SPAD(0x1F800010))
+#define PART_WIDTH (*(u16 *) PSX_SPAD(0x1F800028))
+#define PART_HEIGHT (*(u16 *) PSX_SPAD(0x1F80002A))
+#define PART_FOURTH ((SVECTOR *) PSX_SPAD(0x1F800048))
+#define MESH_FOG_SHIFT (*(u16 *) PSX_SPAD(0x1F800012))
 
 #define copyWords3(out0, out1, out2, in0, in1, in2) \
     { \

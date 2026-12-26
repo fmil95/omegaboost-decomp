@@ -174,14 +174,14 @@ static __inline__ s32 isPointOutOfView(PieceScratch *s)
     return (u32) readMac1() >> 31;
 }
 
-#define PIECE_WIDTH (((SVec4 *) 0x1F800058)->x)
-#define PIECE_HEIGHT (((SVec4 *) 0x1F80005A)->x)
-#define PIECE_COLOR (((Vec3 *) 0x1F80005C)->x)
-#define PIECE_SPARK (*(Spark **) 0x1F800060)
-#define PIECE_KIND (((Vec3 *) 0x1F800064)->x)
-#define PIECE_UV(n) (((Vec3 *) (0x1F800064 + (n) * 4))->x)
-#define PIECE_BACK_COLOR (((Vec3 *) 0x1F80007C)->x)
-#define PIECE_SHAPE(n) (((Vec3 *) (0x1F800048 + (n) * 4))->x)
+#define PIECE_WIDTH (((SVec4 *) PSX_SPAD(0x1F800058))->x)
+#define PIECE_HEIGHT (((SVec4 *) PSX_SPAD(0x1F80005A))->x)
+#define PIECE_COLOR (((Vec3 *) PSX_SPAD(0x1F80005C))->x)
+#define PIECE_SPARK (*(Spark **) PSX_SPAD(0x1F800060))
+#define PIECE_KIND (((Vec3 *) PSX_SPAD(0x1F800064))->x)
+#define PIECE_UV(n) (((Vec3 *) (PSX_SPAD(0x1F800064) + (n) * 4))->x)
+#define PIECE_BACK_COLOR (((Vec3 *) PSX_SPAD(0x1F80007C))->x)
+#define PIECE_SHAPE(n) (((Vec3 *) (PSX_SPAD(0x1F800048) + (n) * 4))->x)
 
 /* a triangle around the middle of the piece */
 static __inline__ void setPieceShape(s32 size)
@@ -234,7 +234,7 @@ static __inline__ void setPieceShape(s32 size)
 /* draws the pieces of an explosion */
 void func_8005C2F0(SparkGroup *arg0)
 {
-    PieceScratch *s = (PieceScratch *) 0x1F800000;
+    PieceScratch *s = (PieceScratch *) PSX_SPAD(0x1F800000);
     PieceF3 *prim;
     s32 i;
 
@@ -261,8 +261,8 @@ void func_8005C2F0(SparkGroup *arg0)
         {
             continue;
         }
-        func_80078014((MATRIX *) 0x1F800320, (Vec3 *) &s->spark->unk14);
-        func_80077CE0(&s->matrix, (MATRIX *) 0x1F800320);
+        func_80078014((MATRIX *) PSX_SPAD(0x1F800320), (Vec3 *) &s->spark->unk14);
+        func_80077CE0(&s->matrix, (MATRIX *) PSX_SPAD(0x1F800320));
         s->shift = loadShiftedMatrix(&s->matrix);
         s->depth = s->matrix.t[2];
         gte_ldvxy0(&s->shape[0]);
@@ -313,7 +313,7 @@ static __inline__ s32 setPieces(SparkGroup *group)
 /* draws the pieces of an explosion, with a drawing mode */
 void func_8005C9AC(SparkGroup *arg0)
 {
-    KindScratch *s = (KindScratch *) 0x1F800000;
+    KindScratch *s = (KindScratch *) PSX_SPAD(0x1F800000);
     PieceModeF3 *prim;
     s32 i;
 
@@ -333,8 +333,8 @@ void func_8005C9AC(SparkGroup *arg0)
         {
             continue;
         }
-        func_80078014((MATRIX *) 0x1F800320, (Vec3 *) &s->spark->unk14);
-        func_80077CE0(&s->matrix, (MATRIX *) 0x1F800320);
+        func_80078014((MATRIX *) PSX_SPAD(0x1F800320), (Vec3 *) &s->spark->unk14);
+        func_80077CE0(&s->matrix, (MATRIX *) PSX_SPAD(0x1F800320));
         s->shift = loadShiftedMatrix(&s->matrix);
         s->depth = s->matrix.t[2];
         gte_ldvxy0(&s->shape[0]);
@@ -372,7 +372,7 @@ void func_8005C9AC(SparkGroup *arg0)
 /* draws the pieces of an explosion, with a texture */
 void func_8005D080(SparkGroup *arg0)
 {
-    TexturedScratch *s = (TexturedScratch *) 0x1F800000;
+    TexturedScratch *s = (TexturedScratch *) PSX_SPAD(0x1F800000);
     PieceFT3 *prim;
     s32 i;
 
@@ -397,8 +397,8 @@ void func_8005D080(SparkGroup *arg0)
         {
             continue;
         }
-        func_80078014((MATRIX *) 0x1F800320, (Vec3 *) &s->spark->unk14);
-        func_80077CE0(&s->matrix, (MATRIX *) 0x1F800320);
+        func_80078014((MATRIX *) PSX_SPAD(0x1F800320), (Vec3 *) &s->spark->unk14);
+        func_80077CE0(&s->matrix, (MATRIX *) PSX_SPAD(0x1F800320));
         s->shift = loadShiftedMatrix(&s->matrix);
         s->depth = s->matrix.t[2];
         gte_ldvxy0(&s->shape[0]);

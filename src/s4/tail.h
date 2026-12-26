@@ -12,19 +12,19 @@ typedef struct
     /* 0x24 */ SVec4 point;
     /* 0x2C */ MATRIX matrix;
 } TailScratch;
-#define TAIL_Z (((Vec3 *) 0x1F800028)->x)
-#define TAIL_CENTER_X (((Vec3 *) 0x1F800040)->x)
-#define TAIL_CENTER_Y (((Vec3 *) 0x1F800044)->x)
-#define TAIL_CENTER_Z (((Vec3 *) 0x1F800048)->x)
-#define TAIL_M00 (((SVec4 *) 0x1F80002C)->x)
-#define TAIL_M01 (((SVec4 *) 0x1F80002E)->x)
-#define TAIL_M02 (((SVec4 *) 0x1F800030)->x)
-#define TAIL_M10 (((SVec4 *) 0x1F800032)->x)
-#define TAIL_M11 (((SVec4 *) 0x1F800034)->x)
-#define TAIL_M12 (((SVec4 *) 0x1F800036)->x)
-#define TAIL_M20 (((SVec4 *) 0x1F800038)->x)
-#define TAIL_M21 (((SVec4 *) 0x1F80003A)->x)
-#define TAIL_M22 (((SVec4 *) 0x1F80003C)->x)
+#define TAIL_Z (((Vec3 *) PSX_SPAD(0x1F800028))->x)
+#define TAIL_CENTER_X (((Vec3 *) PSX_SPAD(0x1F800040))->x)
+#define TAIL_CENTER_Y (((Vec3 *) PSX_SPAD(0x1F800044))->x)
+#define TAIL_CENTER_Z (((Vec3 *) PSX_SPAD(0x1F800048))->x)
+#define TAIL_M00 (((SVec4 *) PSX_SPAD(0x1F80002C))->x)
+#define TAIL_M01 (((SVec4 *) PSX_SPAD(0x1F80002E))->x)
+#define TAIL_M02 (((SVec4 *) PSX_SPAD(0x1F800030))->x)
+#define TAIL_M10 (((SVec4 *) PSX_SPAD(0x1F800032))->x)
+#define TAIL_M11 (((SVec4 *) PSX_SPAD(0x1F800034))->x)
+#define TAIL_M12 (((SVec4 *) PSX_SPAD(0x1F800036))->x)
+#define TAIL_M20 (((SVec4 *) PSX_SPAD(0x1F800038))->x)
+#define TAIL_M21 (((SVec4 *) PSX_SPAD(0x1F80003A))->x)
+#define TAIL_M22 (((SVec4 *) PSX_SPAD(0x1F80003C))->x)
 
 static __inline__ void loadMatrix(MATRIX *matrix)
 {

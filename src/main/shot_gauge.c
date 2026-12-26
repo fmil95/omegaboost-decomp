@@ -12,9 +12,9 @@ s32 D_8009BDEC = 0x280000C0;
 
 s32 D_8009BDF0 = 0x28C00000;
 
-#define BAR_HIGH (((Vec3 *) 0x1F800004)->x)
-#define BAR_FULL (((Vec3 *) 0x1F800008)->x)
-#define BAR_COUNT (((Vec3 *) 0x1F80000C)->x)
+#define BAR_HIGH (((Vec3 *) PSX_SPAD(0x1F800004))->x)
+#define BAR_FULL (((Vec3 *) PSX_SPAD(0x1F800008))->x)
+#define BAR_COUNT (((Vec3 *) PSX_SPAD(0x1F80000C))->x)
 #define BAR_S16(address) (((TextPos *) (address))->x)
 
 static __inline__ void setCorners(BarPacket *bar, s32 a, s32 b, s32 c, s32 d)
@@ -28,7 +28,7 @@ static __inline__ void setCorners(BarPacket *bar, s32 a, s32 b, s32 c, s32 d)
 /* draws a bar for each shot that is left; the ones that just got ready are brighter */
 void func_80061598(ShotGauge *arg0)
 {
-    BarWork *work = (BarWork *) 0x1F800000;
+    BarWork *work = (BarWork *) PSX_SPAD(0x1F800000);
     s32 i;
     s32 count;
 
@@ -42,14 +42,14 @@ void func_80061598(ShotGauge *arg0)
     BAR_FULL = count - arg0->unk18;
     arg0->glow = pulse(&arg0->phase, 0x11111111);
     work->color = func_80079AF4(0x28C0C000, 0x2880FF00, arg0->glow);
-    BAR_S16(0x1F800010) = 0x15;
-    BAR_S16(0x1F800012) = 0x18;
-    BAR_S16(0x1F800014) = BAR_S16(0x1F800010) + 4;
-    BAR_S16(0x1F800016) = BAR_S16(0x1F800012);
-    BAR_S16(0x1F800018) = BAR_S16(0x1F800010) - 6;
-    BAR_S16(0x1F80001A) = BAR_S16(0x1F800012) + 6;
-    BAR_S16(0x1F80001C) = BAR_S16(0x1F800014) - 6;
-    BAR_S16(0x1F80001E) = BAR_S16(0x1F80001A);
+    BAR_S16(PSX_SPAD(0x1F800010)) = 0x15;
+    BAR_S16(PSX_SPAD(0x1F800012)) = 0x18;
+    BAR_S16(PSX_SPAD(0x1F800014)) = BAR_S16(PSX_SPAD(0x1F800010)) + 4;
+    BAR_S16(PSX_SPAD(0x1F800016)) = BAR_S16(PSX_SPAD(0x1F800012));
+    BAR_S16(PSX_SPAD(0x1F800018)) = BAR_S16(PSX_SPAD(0x1F800010)) - 6;
+    BAR_S16(PSX_SPAD(0x1F80001A)) = BAR_S16(PSX_SPAD(0x1F800012)) + 6;
+    BAR_S16(PSX_SPAD(0x1F80001C)) = BAR_S16(PSX_SPAD(0x1F800014)) - 6;
+    BAR_S16(PSX_SPAD(0x1F80001E)) = BAR_S16(PSX_SPAD(0x1F80001A));
     for (i = 0; i < arg0->count; i++)
     {
         BarPacket *bar;

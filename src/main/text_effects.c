@@ -48,6 +48,14 @@ void func_800477AC(void *parent, const TypeStyle *style, s32 pos, u8 *text)
     TextPos at;
     TypedChar *c = NULL;
 
+#ifdef PLATFORM_PC
+    TypedChar start;
+
+    /* mode 2 reads both before anything has set them: whatever was on the stack, and address 0xC */
+    *(s32 *) &at = pos;
+    start.pos = at;
+    c = &start;
+#endif
     if (D_800A7D90.unk0 == 0)
     {
         return;
@@ -161,7 +169,7 @@ void func_80047990(TypedChar *arg0)
 }
 
 /* the texture page of the characters, in both kinds of scratch */
-#define CHAR_PAGE (((ShortPair *) 0x1F800002)->x)
+#define CHAR_PAGE (((ShortPair *) PSX_SPAD(0x1F800002))->x)
 
 /* a part of a character */
 #define drawCharPart(quad, color_, left, top, right, bottom, leftU, topV, rightU, bottomV) \
@@ -224,7 +232,7 @@ void func_80047B10(TypedChar *arg0)
 {
     CharQuad *quad;
     CharSprite *sprite;
-    RowScratch *s = (RowScratch *) 0x1F800000;
+    RowScratch *s = (RowScratch *) PSX_SPAD(0x1F800000);
 
     if (*arg0->text == ' ')
     {
@@ -316,7 +324,7 @@ void func_80048340(TypedChar *arg0)
 {
     CharQuad *quad;
     CharSprite *sprite;
-    CharScratch *s = (CharScratch *) 0x1F800000;
+    CharScratch *s = (CharScratch *) PSX_SPAD(0x1F800000);
 
     s->clut = 0x3A3C;
     switch (arg0->style->font)
@@ -371,7 +379,7 @@ void func_80048340(TypedChar *arg0)
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and some addresses are shared */
-#define GAUGE_WORK ((GaugeWork *) 0x1F800000)
+#define GAUGE_WORK ((GaugeWork *) PSX_SPAD(0x1F800000))
 
 #define packXY(x, y) (((y) << 16) | ((x) & 0xFFFF))
 
@@ -577,15 +585,15 @@ void func_80049120(void *arg0, Matrix *matrix, Vec3 *pos, s32 arg3)
 
     spark->matrix = matrix;
     z = pos->z - matrix->t[2];
-    ((Vec3 *) 0x1F800020)->x = ((pos->y - matrix->t[1]) << 16) | ((pos->x - matrix->t[0]) & 0xFFFF);
-    ((SVec4 *) 0x1F800024)->x = z;
-    v = (SVec4 *) 0x1F800020;
-    inverse = (Matrix *) 0x1F800000;
+    ((Vec3 *) PSX_SPAD(0x1F800020))->x = ((pos->y - matrix->t[1]) << 16) | ((pos->x - matrix->t[0]) & 0xFFFF);
+    ((SVec4 *) PSX_SPAD(0x1F800024))->x = z;
+    v = (SVec4 *) PSX_SPAD(0x1F800020);
+    inverse = (Matrix *) PSX_SPAD(0x1F800000);
     inverse->m[0] = (u16) matrix->m[0] | (matrix->m[1] & 0xFFFF0000);
-    ((Matrix *) 0x1F800004)->m[0] = (u16) matrix->m[3] | (matrix->m[0] & 0xFFFF0000);
-    ((Matrix *) 0x1F800008)->m[0] = (u16) matrix->m[2] | (matrix->m[3] & 0xFFFF0000);
-    ((Matrix *) 0x1F80000C)->m[0] = (u16) matrix->m[1] | (matrix->m[2] & 0xFFFF0000);
-    ((Matrix *) 0x1F800010)->m[0] = matrix->m[4];
+    ((Matrix *) PSX_SPAD(0x1F800004))->m[0] = (u16) matrix->m[3] | (matrix->m[0] & 0xFFFF0000);
+    ((Matrix *) PSX_SPAD(0x1F800008))->m[0] = (u16) matrix->m[2] | (matrix->m[3] & 0xFFFF0000);
+    ((Matrix *) PSX_SPAD(0x1F80000C))->m[0] = (u16) matrix->m[1] | (matrix->m[2] & 0xFFFF0000);
+    ((Matrix *) PSX_SPAD(0x1F800010))->m[0] = matrix->m[4];
     rotateShort(&spark->offset, v, inverse);
     spark->pos.x = pos->x;
     spark->pos.y = pos->y;

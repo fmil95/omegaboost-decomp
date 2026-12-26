@@ -416,9 +416,9 @@ void func_801249B8(Obj7F4 *arg0)
 
 void func_80124A10(void *arg0)
 {
-    if (isLinked(arg0 + 0x74))
+    if (isLinked((u8 *) arg0 + 0x74))
     {
-        func_8003B7D8(arg0 + 0x74);
+        func_8003B7D8((u8 *) arg0 + 0x74);
     }
 }
 

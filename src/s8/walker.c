@@ -382,20 +382,20 @@ void func_8012B754(void *arg0)
 {
     s32 i;
 
-    pushTranslateFar((Vec3 *) (arg0 + 0x38));
+    pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x38));
     if (!isOutOfView(0x1000))
     {
-        func_80077CE0(D_8009C010, arg0 + 0x74);
+        func_80077CE0(D_8009C010, (u8 *) arg0 + 0x74);
         pushRenderState();
         setRenderColorSemi(0x80, 0x80, 0x80);
         func_80066AD0(arg0);
-        func_80066AD0(arg0 + 0x10);
+        func_80066AD0((u8 *) arg0 + 0x10);
         popRenderState();
     }
     popMatrix();
     for (i = 0; i < 5; i++)
     {
-        drawShadow(arg0 + i * 0x40 + 0xB0);
+        drawShadow((u8 *) arg0 + i * 0x40 + 0xB0);
     }
     func_8012F7A4(arg0);
 }
@@ -443,7 +443,7 @@ static __inline__ void linkTankGlow(S8Tank *obj)
 
 static __inline__ s16 sineAt(u32 index)
 {
-    return (*(s16 **) 0x1F80039C)[index];
+    return (*(s16 **) PSX_SPAD(0x1F80039C))[index];
 }
 
 void func_8012BB7C(S8Tank *obj)

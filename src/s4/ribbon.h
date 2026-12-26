@@ -41,7 +41,7 @@ typedef struct
     /* 0x1E2 */ s16 start;
 } RibbonScratch;
 
-#define RIBBON ((RibbonScratch *) 0x1F800000)
+#define RIBBON ((RibbonScratch *) PSX_SPAD(0x1F800000))
 
 extern s32 D_80120AA0;
 

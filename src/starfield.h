@@ -52,16 +52,16 @@ typedef struct
     /* 0x38 */ s32 height;
     /* 0x3C */ s32 mode; /* texture page word that goes with each line */
 } StarScratch;
-#define STAR_SCRATCH ((StarScratch *) 0x1F800000)
-#define STAR_CENTER_X (((Vec3 *) 0x1F800000)->x)
-#define STAR_CENTER_Y (((Vec3 *) 0x1F800004)->x)
-#define STAR_CENTER_Z (((Vec3 *) 0x1F800008)->x)
-#define STAR_FALL (((Vec3 *) 0x1F800020)->x)
-#define STAR_SIZE (((Vec3 *) 0x1F800024)->x)
-#define STAR_LIMIT (((Vec3 *) 0x1F800028)->x)
-#define STAR_SCREEN_WIDTH (((Vec3 *) 0x1F800034)->x)
-#define STAR_SCREEN_HEIGHT (((Vec3 *) 0x1F800038)->x)
-#define STAR_MODE (((Vec3 *) 0x1F80003C)->x)
+#define STAR_SCRATCH ((StarScratch *) PSX_SPAD(0x1F800000))
+#define STAR_CENTER_X (((Vec3 *) PSX_SPAD(0x1F800000))->x)
+#define STAR_CENTER_Y (((Vec3 *) PSX_SPAD(0x1F800004))->x)
+#define STAR_CENTER_Z (((Vec3 *) PSX_SPAD(0x1F800008))->x)
+#define STAR_FALL (((Vec3 *) PSX_SPAD(0x1F800020))->x)
+#define STAR_SIZE (((Vec3 *) PSX_SPAD(0x1F800024))->x)
+#define STAR_LIMIT (((Vec3 *) PSX_SPAD(0x1F800028))->x)
+#define STAR_SCREEN_WIDTH (((Vec3 *) PSX_SPAD(0x1F800034))->x)
+#define STAR_SCREEN_HEIGHT (((Vec3 *) PSX_SPAD(0x1F800038))->x)
+#define STAR_MODE (((Vec3 *) PSX_SPAD(0x1F80003C))->x)
 
 static __inline__ void getStarCenter(Vec3 *center, s32 distance, Vec3 *angle)
 {
@@ -122,7 +122,7 @@ typedef struct
     /* 0x3C */ s32 height;
     /* 0x40 */ s32 code;
 } RainScratch;
-#define RAIN_SCRATCH ((RainScratch *) 0x1F800000)
+#define RAIN_SCRATCH ((RainScratch *) PSX_SPAD(0x1F800000))
 
 typedef struct
 {

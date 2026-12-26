@@ -1085,9 +1085,9 @@ void *func_80057F0C(void *arg0, void *arg1, s32 arg2, s32 arg3)
     mesh->angle.y = config->angle.y;
     mesh->angle.z = config->angle.z;
     func_80078014((MATRIX *) WORK_ROTATION, &mesh->angle);
-    ((Vec3 *) 0x1F800334)->x = mesh->pos.x;
-    ((Vec3 *) 0x1F800338)->x = mesh->pos.y;
-    ((Vec3 *) 0x1F80033C)->x = mesh->pos.z;
+    ((Vec3 *) PSX_SPAD(0x1F800334))->x = mesh->pos.x;
+    ((Vec3 *) PSX_SPAD(0x1F800338))->x = mesh->pos.y;
+    ((Vec3 *) PSX_SPAD(0x1F80033C))->x = mesh->pos.z;
     pos = &mesh->pos;
     gte_SetRotMatrix(WORK_ROTATION);
     gte_SetTransMatrix(WORK_ROTATION);
@@ -1128,9 +1128,9 @@ void *func_80058104(void *arg0, void *arg1, s32 arg2, s32 arg3, void *arg4)
     mesh->angle.y = config->angle.y;
     mesh->angle.z = config->angle.z;
     func_80078014((MATRIX *) WORK_ROTATION, &mesh->angle);
-    ((Vec3 *) 0x1F800334)->x = mesh->pos.x;
-    ((Vec3 *) 0x1F800338)->x = mesh->pos.y;
-    ((Vec3 *) 0x1F80033C)->x = mesh->pos.z;
+    ((Vec3 *) PSX_SPAD(0x1F800334))->x = mesh->pos.x;
+    ((Vec3 *) PSX_SPAD(0x1F800338))->x = mesh->pos.y;
+    ((Vec3 *) PSX_SPAD(0x1F80033C))->x = mesh->pos.z;
     pos = &mesh->pos;
     gte_SetRotMatrix(WORK_ROTATION);
     gte_SetTransMatrix(WORK_ROTATION);
@@ -1185,9 +1185,9 @@ void func_80058300(MeshEffect *mesh)
         mesh->pos.y += step.y;
         mesh->pos.z += step.z;
         func_80078014((MATRIX *) WORK_ROTATION, angle);
-        ((Vec3 *) 0x1F800334)->x = mesh->pos.x;
-        ((Vec3 *) 0x1F800338)->x = mesh->pos.y;
-        ((Vec3 *) 0x1F80033C)->x = mesh->pos.z;
+        ((Vec3 *) PSX_SPAD(0x1F800334))->x = mesh->pos.x;
+        ((Vec3 *) PSX_SPAD(0x1F800338))->x = mesh->pos.y;
+        ((Vec3 *) PSX_SPAD(0x1F80033C))->x = mesh->pos.z;
         gte_SetRotMatrix(WORK_ROTATION);
         gte_SetTransMatrix(WORK_ROTATION);
         func_80079BD0(mesh->worldPoints, mesh->points, mesh->count);

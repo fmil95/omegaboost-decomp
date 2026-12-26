@@ -250,7 +250,7 @@ static __inline__ void hurtPlayer(s32 time)
 
 static __inline__ s16 sineAt(u32 index)
 {
-    return ((S3SineTable *) 0x1F80039C)->sine[index];
+    return ((S3SineTable *) PSX_SPAD(0x1F80039C))->sine[index];
 }
 
 static __inline__ void emptyGauge(Obj24_2 *g)

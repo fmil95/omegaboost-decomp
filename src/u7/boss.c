@@ -47,107 +47,109 @@ void func_80127278(void *arg0, Vec3 *target, s32 k, s32 drag)
 {
     {
         Vec3 v;
-        v.x = target->x - ((Motion *) (arg0 + 4))->pos.x;
-        v.y = target->y - ((Motion *) (arg0 + 4))->pos.y;
-        v.z = target->z - ((Motion *) (arg0 + 4))->pos.z;
+        v.x = target->x - ((Motion *) ((u8 *) arg0 + 4))->pos.x;
+        v.y = target->y - ((Motion *) ((u8 *) arg0 + 4))->pos.y;
+        v.z = target->z - ((Motion *) ((u8 *) arg0 + 4))->pos.z;
         v.x = (v.x >> 12) * k;
         v.y = (v.y >> 12) * k;
         v.z = (v.z >> 12) * k;
-        ((Motion *) (arg0 + 4))->accel.x += v.x;
-        ((Motion *) (arg0 + 4))->accel.y += v.y;
-        ((Motion *) (arg0 + 4))->accel.z += v.z;
+        ((Motion *) ((u8 *) arg0 + 4))->accel.x += v.x;
+        ((Motion *) ((u8 *) arg0 + 4))->accel.y += v.y;
+        ((Motion *) ((u8 *) arg0 + 4))->accel.z += v.z;
     }
-    updateSpin((Motion *) (arg0 + 4), drag);
+    updateSpin((Motion *) ((u8 *) arg0 + 4), drag);
 }
 
 void func_801273FC(void *arg0, s32 k, s32 drag)
 {
     {
         Vec3 v;
-        v.x = -((Motion *) (arg0 + 4))->pos.x;
-        v.y = -((Motion *) (arg0 + 4))->pos.y;
-        v.z = -((Motion *) (arg0 + 4))->pos.z;
+        v.x = -((Motion *) ((u8 *) arg0 + 4))->pos.x;
+        v.y = -((Motion *) ((u8 *) arg0 + 4))->pos.y;
+        v.z = -((Motion *) ((u8 *) arg0 + 4))->pos.z;
         v.x = (v.x >> 12) * k;
         v.y = (v.y >> 12) * k;
         v.z = (v.z >> 12) * k;
-        ((Motion *) (arg0 + 4))->accel.x += v.x;
-        ((Motion *) (arg0 + 4))->accel.y += v.y;
-        ((Motion *) (arg0 + 4))->accel.z += v.z;
+        ((Motion *) ((u8 *) arg0 + 4))->accel.x += v.x;
+        ((Motion *) ((u8 *) arg0 + 4))->accel.y += v.y;
+        ((Motion *) ((u8 *) arg0 + 4))->accel.z += v.z;
     }
-    updateSpin((Motion *) (arg0 + 4), drag);
+    updateSpin((Motion *) ((u8 *) arg0 + 4), drag);
 }
 
 void func_80127578(void *arg0, Vec3 *arg1, s32 k, s32 drag)
 {
-    s32 x = pull(((Motion *) (arg0 + 4))->pos.x, k);
-    s32 y = pull(((Motion *) (arg0 + 4))->pos.y, k);
+    s32 x = pull(((Motion *) ((u8 *) arg0 + 4))->pos.x, k);
+    s32 y = pull(((Motion *) ((u8 *) arg0 + 4))->pos.y, k);
 
-    ((Motion *) (arg0 + 4))->accel.x += x;
-    ((Motion *) (arg0 + 4))->accel.y += y;
-    updateSpin((Motion *) (arg0 + 4), drag);
+    ((Motion *) ((u8 *) arg0 + 4))->accel.x += x;
+    ((Motion *) ((u8 *) arg0 + 4))->accel.y += y;
+    updateSpin((Motion *) ((u8 *) arg0 + 4), drag);
 }
 
 void func_801276B0(void *arg0, s32 k, s32 drag)
 {
     {
         Vec3 v;
-        v.x = -((Motion *) (arg0 + 4))->pos.x;
-        v.y = -((Motion *) (arg0 + 4))->pos.y;
-        v.z = -((Motion *) (arg0 + 4))->pos.z;
+        v.x = -((Motion *) ((u8 *) arg0 + 4))->pos.x;
+        v.y = -((Motion *) ((u8 *) arg0 + 4))->pos.y;
+        v.z = -((Motion *) ((u8 *) arg0 + 4))->pos.z;
         v.x = (v.x >> 12) * k;
         v.y = (v.y >> 12) * k;
         v.z = (v.z >> 12) * k;
-        ((Motion *) (arg0 + 4))->accel.x += v.x;
-        ((Motion *) (arg0 + 4))->accel.y += v.y;
-        ((Motion *) (arg0 + 4))->accel.z += v.z;
+        ((Motion *) ((u8 *) arg0 + 4))->accel.x += v.x;
+        ((Motion *) ((u8 *) arg0 + 4))->accel.y += v.y;
+        ((Motion *) ((u8 *) arg0 + 4))->accel.z += v.z;
     }
-    updateSpin((Motion *) (arg0 + 4), drag);
+    updateSpin((Motion *) ((u8 *) arg0 + 4), drag);
 }
 
 void func_8012782C(void *arg0, s32 arg1)
 {
     pushTranslate((arg1 * 8) + D_80121870);
-    rotateMatrix(arg0 + 0x1C);
+    rotateMatrix((u8 *) arg0 + 0x1C);
     func_8006ACD4(*(s32 *) arg0, 1);
     popMatrix();
 }
 
 void func_801279D8(void *arg0)
 {
-    pushTranslate(arg0 + 0x28);
-    rotateMatrix(arg0 + 0x1C);
+    pushTranslate((u8 *) arg0 + 0x28);
+    rotateMatrix((u8 *) arg0 + 0x1C);
     func_8006ACD4(*(s32 *) arg0, 1);
     popMatrix();
 }
 
 void func_80127B78(U7Obj_80127B78 *arg0, Vec3 *arg1)
 {
-    copyVec(((Vec3 *) 0x1F800028), arg1);
-    ((Vec3 *) 0x1F800028)->x = arg0->unkC;
+    copyVec(((Vec3 *) PSX_SPAD(0x1F800028)), arg1);
+    ((Vec3 *) PSX_SPAD(0x1F800028))->x = arg0->unkC;
     pushTranslate((u8 *) arg0 + 0x10);
-    rotateMatrix((void *) 0x1F800028);
+    rotateMatrix((void *) PSX_SPAD(0x1F800028));
     func_8006ACD4(arg0->unk0, 1);
     popMatrix();
 }
 
 void func_80127D4C(void *arg0)
 {
-    pushTranslate(arg0 + 0x28);
-    rotateMatrix(arg0 + 0x1C);
+    pushTranslate((u8 *) arg0 + 0x28);
+    rotateMatrix((u8 *) arg0 + 0x1C);
     func_8006ACD4(*(s32 *) arg0, 1);
     popMatrix();
 }
 
-#define WORK_VECTOR ((Vec3 *) 0x1F800360)
-#define WORK_POINT ((SVec4 *) 0x1F800040)
-#define WORK_NORMAL ((SVec4 *) 0x1F800048)
+#define WORK_VECTOR ((Vec3 *) PSX_SPAD(0x1F800360))
+#define WORK_POINT ((SVec4 *) PSX_SPAD(0x1F800040))
+#define WORK_NORMAL ((SVec4 *) PSX_SPAD(0x1F800048))
 
 /* stores the last transformed point as a short vector */
+#ifndef PLATFORM_PC
 #define gte_stsvmac(r0) \
     __asm__ volatile("mfc2 $12, $25;mfc2 $13, $26;mfc2 $14, $27;sh $12, 0(%0);sh $13, 2(%0);sh $14, 4(%0)" \
                      : \
                      : "r"(r0) \
                      : "$12", "$13", "$14", "memory")
+#endif
 
 static __inline__ void unpackVec(Vec3 *pos, PackedVec *in)
 {
@@ -1104,28 +1106,28 @@ void func_8012B608(void *arg0)
     Vec3 *temp_s1;
     Vec3 *temp_s1_2;
 
-    func_8012782C(arg0 + 0x78, 0);
-    func_801279D8(arg0 + 0xA8);
-    func_801279D8(arg0 + 0xD8);
-    func_8012782C(arg0 + 0x48, 7);
+    func_8012782C((u8 *) arg0 + 0x78, 0);
+    func_801279D8((u8 *) arg0 + 0xA8);
+    func_801279D8((u8 *) arg0 + 0xD8);
+    func_8012782C((u8 *) arg0 + 0x48, 7);
     func_80127D4C(arg0);
-    func_801279D8(arg0 + 0x108);
-    func_801279D8(arg0 + 0x168);
-    func_801279D8(arg0 + 0x1C8);
-    func_801279D8(arg0 + 0x138);
-    func_801279D8(arg0 + 0x198);
-    func_801279D8(arg0 + 0x1F8);
-    temp_s1 = arg0 + 0xC4;
-    func_80127B78(arg0 + 0x228, temp_s1);
-    func_80127B78(arg0 + 0x258, temp_s1);
-    temp_s1_2 = arg0 + 0xF4;
-    func_80127B78(arg0 + 0x240, temp_s1_2);
-    func_80127B78(arg0 + 0x270, temp_s1_2);
-    func_80127D4C(arg0 + 0x288);
-    func_80127D4C(arg0 + 0x2D0);
-    func_80127D4C(arg0 + 0x318);
-    func_80127D4C(arg0 + 0x360);
-    func_80127D4C(arg0 + 0x3A8);
+    func_801279D8((u8 *) arg0 + 0x108);
+    func_801279D8((u8 *) arg0 + 0x168);
+    func_801279D8((u8 *) arg0 + 0x1C8);
+    func_801279D8((u8 *) arg0 + 0x138);
+    func_801279D8((u8 *) arg0 + 0x198);
+    func_801279D8((u8 *) arg0 + 0x1F8);
+    temp_s1 = (u8 *) arg0 + 0xC4;
+    func_80127B78((u8 *) arg0 + 0x228, temp_s1);
+    func_80127B78((u8 *) arg0 + 0x258, temp_s1);
+    temp_s1_2 = (u8 *) arg0 + 0xF4;
+    func_80127B78((u8 *) arg0 + 0x240, temp_s1_2);
+    func_80127B78((u8 *) arg0 + 0x270, temp_s1_2);
+    func_80127D4C((u8 *) arg0 + 0x288);
+    func_80127D4C((u8 *) arg0 + 0x2D0);
+    func_80127D4C((u8 *) arg0 + 0x318);
+    func_80127D4C((u8 *) arg0 + 0x360);
+    func_80127D4C((u8 *) arg0 + 0x3A8);
 }
 
 static __inline__ void getHeading(SVec4 *out, s32 length, U7Boss *boss)

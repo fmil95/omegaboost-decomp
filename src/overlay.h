@@ -75,13 +75,15 @@ extern u8 *D_8009C08C;
  * Links a GPU primitive into an ordering table entry: sets its length, then swaps the 24-bit
  * addresses with single unaligned accesses instead of masking.
  */
+#ifndef PLATFORM_PC
 #define LWL(dst, mem) __asm__ volatile("lwl %0,%1" : "=r"(dst) : "m"(mem))
 #define SWL(src, mem) __asm__ volatile("swl %1,%0" : "=m"(mem) : "r"(src))
+#endif
 #define addPrimFast(ot, prim, words) \
     { \
         u32 _new, _old; \
         ((u8 *) (prim))[3] = (words); \
-        _new = (u32) (prim) << 8; \
+        _new = PRIM_ADDR(prim) << 8; \
         LWL(_old, ((u8 *) (ot))[2]); \
         SWL(_new, ((u8 *) (ot))[2]); \
         SWL(_old, ((u8 *) (prim))[2]); \
@@ -118,8 +120,8 @@ typedef struct
 
 extern s32 D_8009C02C;     /* current depth */
 /* the scratchpad holds two matrices for temporary use */
-#define WORK_ROTATION ((Matrix *) 0x1F800320)
-#define WORK_MATRIX ((Matrix *) 0x1F800340)
+#define WORK_ROTATION ((Matrix *) PSX_SPAD(0x1F800320))
+#define WORK_MATRIX ((Matrix *) PSX_SPAD(0x1F800340))
 
 /* the rotation of a matrix as words, with two elements in each */
 typedef struct
@@ -139,7 +141,11 @@ typedef struct
     }
 
 extern Matrix *D_8009C010; /* current matrix */
+#ifdef PLATFORM_PC
+extern Matrix D_800A7C70[3]; /* D_800A7C10 is a place before it, defined by ob_pc.h */
+#else
 extern Matrix D_800A7C10[];
+#endif
 void func_80078014();
 void func_80077CE0();
 
@@ -148,7 +154,7 @@ static __inline__ void setMatrixDepth(s32 depth)
     D_8009C02C = depth;
     if (depth < 3)
     {
-        D_8009C010 = (Matrix *) 0x1F8003A0 + depth;
+        D_8009C010 = (Matrix *) PSX_SPAD(0x1F8003A0) + depth;
     }
     else
     {
@@ -184,8 +190,8 @@ static __inline__ void rotateMatrix(void *angles)
 {
     Matrix *m = D_8009C010;
 
-    func_80078014(0x1F800320, angles);
-    func_80077CE0(m, 0x1F800320);
+    func_80078014(PSX_SPAD(0x1F800320), angles);
+    func_80077CE0(m, PSX_SPAD(0x1F800320));
 }
 
 static __inline__ void popMatrix(void)

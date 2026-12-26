@@ -263,14 +263,16 @@ static __inline__ void swingPods(S5Hive *obj)
     }
 }
 
-#define WORK_VECTOR ((Vec3 *) 0x1F800360)
+#define WORK_VECTOR ((Vec3 *) PSX_SPAD(0x1F800360))
 
 /* stores the last transformed point as a short vector */
+#ifndef PLATFORM_PC
 #define gte_stsvmac(r0) \
     __asm__ volatile("mfc2 $12, $25;mfc2 $13, $26;mfc2 $14, $27;sh $12, 0(%0);sh $13, 2(%0);sh $14, 4(%0)" \
                      : \
                      : "r"(r0) \
                      : "$12", "$13", "$14", "memory")
+#endif
 
 /* turns the hive a bit when a shot hits it */
 static __inline__ void shakeHive(S5Hive *obj)
@@ -806,7 +808,7 @@ static __inline__ s32 getOverlap(Vec3 *pos, s32 radius)
 
 static __inline__ s16 cosineOf(u32 angle)
 {
-    s16 *table = *(s16 **) 0x1F80039C;
+    s16 *table = *(s16 **) PSX_SPAD(0x1F80039C);
     u32 i = (angle >> 19) + 0x800;
 
     return table[i];

@@ -69,7 +69,7 @@ static __inline__ void linkHitBox(Glow *box)
 
 static __inline__ s16 sineAt(u32 index)
 {
-    return ((S5Scratch *) 0x1F800000)->sines[index];
+    return ((S5Scratch *) PSX_SPAD(0x1F800000))->sines[index];
 }
 
 static __inline__ void linkBox(Glow *box)

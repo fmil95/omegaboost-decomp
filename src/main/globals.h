@@ -119,7 +119,9 @@ extern PadState D_8010A120[2];
 extern s32 D_8009C038;
 extern s32 D_8009C070;
 extern Matrix D_800A7C70[3];
+#ifndef PLATFORM_PC
 extern s32 D_80120000;
+#endif
 extern PadBuffer D_800A7DD8[2];
 extern s32 D_8009C050;
 extern u8 D_8010A1B8[0x1000];

@@ -104,10 +104,10 @@ typedef struct
     /* 0x40 */ s32 nextDepth;
 } TrailScratch;
 
-#define TRAIL_PLAIN_COLOR (*(s32 *) 0x1F800004)
-#define TRAIL_MODE (*(s32 *) 0x1F80002C)
-#define TRAIL_IS_PLAIN (*(s32 *) 0x1F800038)
-#define TRAIL_SCRATCH ((TrailScratch *) 0x1F800000)
+#define TRAIL_PLAIN_COLOR (*(s32 *) PSX_SPAD(0x1F800004))
+#define TRAIL_MODE (*(s32 *) PSX_SPAD(0x1F80002C))
+#define TRAIL_IS_PLAIN (*(s32 *) PSX_SPAD(0x1F800038))
+#define TRAIL_SCRATCH ((TrailScratch *) PSX_SPAD(0x1F800000))
 
 extern u8 D_80120A00[];
 extern s32 D_80120A0C[];

@@ -25,8 +25,8 @@ typedef struct
 } SpriteScratch;
 
 /* position of the sprite, seen from the camera */
-#define SPRITE_REL_X (((Vec3 *) 0x1F800360)->x)
-#define SPRITE_REL_Y (((Vec3 *) 0x1F800364)->x)
-#define SPRITE_REL_Z (((Vec3 *) 0x1F800368)->x)
+#define SPRITE_REL_X (((Vec3 *) PSX_SPAD(0x1F800360))->x)
+#define SPRITE_REL_Y (((Vec3 *) PSX_SPAD(0x1F800364))->x)
+#define SPRITE_REL_Z (((Vec3 *) PSX_SPAD(0x1F800368))->x)
 
 #endif /* SPRITES_H */

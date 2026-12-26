@@ -145,17 +145,17 @@ INCLUDE_ASM("asm/nonmatchings/main/frame", func_8003459C);
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: two stores to the scratchpad are in another order */
-#define BOX_WORK ((BoxWork *) 0x1F800000)
+#define BOX_WORK ((BoxWork *) PSX_SPAD(0x1F800000))
 
-#define BOX_X(i) (((TextPos *) (0x1F800000 + (i) * 4))->x)
+#define BOX_X(i) (((TextPos *) (PSX_SPAD(0x1F800000) + (i) * 4))->x)
 
-#define BOX_Y(i) (((TextPos *) (0x1F800002 + (i) * 4))->x)
+#define BOX_Y(i) (((TextPos *) (PSX_SPAD(0x1F800002) + (i) * 4))->x)
 
-#define BOX_COLOR (((WordPair *) 0x1F800020)->a)
+#define BOX_COLOR (((WordPair *) PSX_SPAD(0x1F800020))->a)
 
-#define BOX_EDGE (((WordPair *) 0x1F800024)->a)
+#define BOX_EDGE (((WordPair *) PSX_SPAD(0x1F800024))->a)
 
-#define BOX_TPAGE (((WordPair *) 0x1F800028)->a)
+#define BOX_TPAGE (((WordPair *) PSX_SPAD(0x1F800028))->a)
 
 static __inline__ s32 getCorner(BoxWork *work, s32 i)
 {

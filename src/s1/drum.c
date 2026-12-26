@@ -104,7 +104,7 @@ SVECTOR D_80120D94[5][17] IN_RODATA = {
 
 static __inline__ s32 sineAt(u32 index)
 {
-    return ((S1Scratch *) 0x1F800000)->sines[index];
+    return ((S1Scratch *) PSX_SPAD(0x1F800000))->sines[index];
 }
 
 void func_80122658(void *arg0, Vec3 *pos)

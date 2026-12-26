@@ -29,7 +29,7 @@ void func_80058558(s32 *colors, Vec3 *pos, SVec4 *offset, u32 radii)
     s32 w3;
     u8 *ot;
 
-    s = (RibbonScratch *) 0x1F800000;
+    s = (RibbonScratch *) PSX_SPAD(0x1F800000);
     pushTranslateFar(pos);
     s->z = D_8009C010->t[2];
     if (s->z < D_8009C084 / 2)

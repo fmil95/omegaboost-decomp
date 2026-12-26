@@ -691,13 +691,17 @@ extern Obj_800A7ED0 D_800A7ED0;
 extern const char D_800169B8[];
 extern char D_8009BB00[];
 extern char D_8009BB08[];
+#ifndef PLATFORM_PC
 extern s32 D_80400010;
 extern s32 D_80400000;
+#endif
 extern u8 D_80120010[];
 extern const char D_800136B8[];
 extern const char D_80013318[];
 extern const char D_8001332C[];
+#ifndef PLATFORM_PC
 extern s32 D_801164F8;
+#endif
 extern char D_8009BC10[];
 extern char D_8009BC14[];
 extern char D_8009BC18[];
@@ -745,6 +749,7 @@ extern const char D_80016E00[];
 extern Unlocks D_800A7E40;
 extern s16 D_800A7948;
 extern Matrix D_800A7D30;
+#ifndef PLATFORM_PC /* in a file loaded at D_801164F8 */
 extern u8 D_80116508[];
 extern u8 D_80116B98[];
 extern u8 D_801177CC[];
@@ -762,6 +767,7 @@ extern u8 D_8011A678[];
 extern u8 D_8011A7DC[];
 extern u8 D_8011AFA8[];
 extern u8 D_8011B654[];
+#endif
 
 s32 func_8008A384(s16 arg0);
 void func_80089E1C();

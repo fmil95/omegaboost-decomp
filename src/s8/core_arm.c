@@ -659,20 +659,20 @@ void func_8012A8EC(void *arg0)
 {
     s32 var_s0;
 
-    pushTranslateFar((Vec3 *) (arg0 + 0x18));
-    func_80028658(arg0 + 0x5D4);
+    pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x18));
+    func_80028658((u8 *) arg0 + 0x5D4);
     if (!isOutOfView(0x1000))
     {
-        func_80077CE0(D_8009C010, arg0 + 0x34C);
+        func_80077CE0(D_8009C010, (u8 *) arg0 + 0x34C);
         func_80068FEC(D_8009C03C + 0x163BC);
     }
     popMatrix();
     for (var_s0 = 0; var_s0 < 9; var_s0++)
     {
-        drawShadow(arg0 + var_s0 * 0x40 + 0x64);
+        drawShadow((u8 *) arg0 + var_s0 * 0x40 + 0x64);
     }
-    func_801287AC(arg0 + 0x38C);
-    func_801287AC(arg0 + 0x45C);
-    func_80127B98(arg0 + 0x52C, arg0 + 0x334);
-    func_80127B98(arg0 + 0x580, arg0 + 0x340);
+    func_801287AC((u8 *) arg0 + 0x38C);
+    func_801287AC((u8 *) arg0 + 0x45C);
+    func_80127B98((u8 *) arg0 + 0x52C, (u8 *) arg0 + 0x334);
+    func_80127B98((u8 *) arg0 + 0x580, (u8 *) arg0 + 0x340);
 }

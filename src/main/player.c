@@ -33,31 +33,31 @@ SVec4 D_8009BDDC = { 0, 512, -512, 0 };
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and a few copies are extra */
-#define DISC_SCRATCH ((DiscScratch *) 0x1F800000)
+#define DISC_SCRATCH ((DiscScratch *) PSX_SPAD(0x1F800000))
 
-#define DISC_REL_X (((Vec3 *) 0x1F800360)->x)
+#define DISC_REL_X (((Vec3 *) PSX_SPAD(0x1F800360))->x)
 
-#define DISC_REL_Y (((Vec3 *) 0x1F800364)->x)
+#define DISC_REL_Y (((Vec3 *) PSX_SPAD(0x1F800364))->x)
 
-#define DISC_REL_Z (((Vec3 *) 0x1F800368)->x)
+#define DISC_REL_Z (((Vec3 *) PSX_SPAD(0x1F800368))->x)
 
 static __inline__ void placeDisc(Matrix *m, s32 shift)
 {
-    ((SVECTOR *) 0x1F80036C)->vx = DISC_REL_X >> shift;
-    ((SVECTOR *) 0x1F80036C)->vy = DISC_REL_Y >> shift;
-    ((SVECTOR *) 0x1F80036C)->vz = DISC_REL_Z >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vx = DISC_REL_X >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vy = DISC_REL_Y >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vz = DISC_REL_Z >> shift;
     gte_SetRotMatrix(D_8009C010);
-    gte_ldv0(0x1F80036C);
+    gte_ldv0(PSX_SPAD(0x1F80036C));
     gte_rtv0();
     m->m[0] = 0x1000;
-    ((Vec3 *) 0x1F800324)->x = 0x0;
-    ((Vec3 *) 0x1F800328)->x = 0x1000;
-    ((Vec3 *) 0x1F80032C)->x = 0x0;
-    ((Vec3 *) 0x1F800330)->x = 0x1000;
+    ((Vec3 *) PSX_SPAD(0x1F800324))->x = 0x0;
+    ((Vec3 *) PSX_SPAD(0x1F800328))->x = 0x1000;
+    ((Vec3 *) PSX_SPAD(0x1F80032C))->x = 0x0;
+    ((Vec3 *) PSX_SPAD(0x1F800330))->x = 0x1000;
     gte_stlvnl(m->t);
 }
 
-#define DISC_MATRIX ((Matrix *) 0x1F800320)
+#define DISC_MATRIX ((Matrix *) PSX_SPAD(0x1F800320))
 
 static __inline__ void shiftBy(s32 *v, s32 shift)
 {
@@ -169,7 +169,9 @@ static __inline__ s32 loadDiscMatrix(Matrix *m)
     (z) = depth;
 
 /* how far a position has to be shifted right to fit in 16 bits */
+#ifndef PLATFORM_PC
 #define gte_ldmem(reg, p) __asm__ volatile("lwc2 $" #reg ", 0(%0)" : : "r"(p))
+#endif
 
 /* next point of the rim: the angle goes on by a sixteenth of a turn */
 #define nextRimPoint(s, point) \
@@ -728,15 +730,15 @@ static __inline__ void turnShard(Shard *shard)
     shard->angle = (angle & 0x3FF00000) | ((y & 0x3FF) << 0xA) | (x & 0x3FF);
 }
 
-#define SHARD_MATRIX ((Matrix *) 0x1F800000)
+#define SHARD_MATRIX ((Matrix *) PSX_SPAD(0x1F800000))
 
-#define SHARD_X (((Vec3 *) 0x1F800014)->x)
+#define SHARD_X (((Vec3 *) PSX_SPAD(0x1F800014))->x)
 
-#define SHARD_Y (((Vec3 *) 0x1F800018)->x)
+#define SHARD_Y (((Vec3 *) PSX_SPAD(0x1F800018))->x)
 
-#define SHARD_Z (((Vec3 *) 0x1F80001C)->x)
+#define SHARD_Z (((Vec3 *) PSX_SPAD(0x1F80001C))->x)
 
-#define SHARD_POINT ((Vec3 *) 0x1F800000)
+#define SHARD_POINT ((Vec3 *) PSX_SPAD(0x1F800000))
 
 void func_8005F2DC(ShardCloud *arg0)
 {
@@ -797,8 +799,8 @@ static __inline__ void rotatePacked(s32 angles)
 {
     Matrix *m = D_8009C010;
 
-    func_80078220((MATRIX *) 0x1F800320, angles);
-    func_80077CE0(m, (MATRIX *) 0x1F800320);
+    func_80078220((MATRIX *) PSX_SPAD(0x1F800320), angles);
+    func_80077CE0(m, (MATRIX *) PSX_SPAD(0x1F800320));
 }
 
 void func_8005F60C(ShardCloud *cloud)

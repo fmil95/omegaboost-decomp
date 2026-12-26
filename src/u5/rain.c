@@ -147,7 +147,7 @@ static __inline__ void drawStars(Star *stars)
 
 void func_801217EC(RainField *field)
 {
-    RainScratch *s = (RainScratch *) 0x1F800000;
+    RainScratch *s = (RainScratch *) PSX_SPAD(0x1F800000);
     s32 x, y, z;
     s32 i;
     Vec3 *angle = (Vec3 *) D_800A7D24;

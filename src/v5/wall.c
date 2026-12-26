@@ -32,7 +32,7 @@ u8 D_80120BFC[20] IN_RODATA = { 88, 96, 112, 36, 51, 1, 0, 0, 0, 2, 0, 0, 30, 0,
 /* Equivalent, but not matching: about 8 instructions are in another order or use other registers */
 static __inline__ s16 sineAt2(u32 index)
 {
-    return ((V5Scratch *) 0x1F800000)->sines[index];
+    return ((V5Scratch *) PSX_SPAD(0x1F800000))->sines[index];
 }
 
 static __inline__ void setRotZ(MATRIX *m, u32 angle)

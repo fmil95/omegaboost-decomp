@@ -80,11 +80,11 @@ typedef struct
     /* 0x28 */ s32 radius;
 } DiscScratch;
 
-#define DISC_SCRATCH ((DiscScratch *) 0x1F800000)
-#define DISC_MATRIX ((Matrix *) 0x1F800320)
-#define DISC_REL_X (((Vec3 *) 0x1F800360)->x)
-#define DISC_REL_Y (((Vec3 *) 0x1F800364)->x)
-#define DISC_REL_Z (((Vec3 *) 0x1F800368)->x)
+#define DISC_SCRATCH ((DiscScratch *) PSX_SPAD(0x1F800000))
+#define DISC_MATRIX ((Matrix *) PSX_SPAD(0x1F800320))
+#define DISC_REL_X (((Vec3 *) PSX_SPAD(0x1F800360))->x)
+#define DISC_REL_Y (((Vec3 *) PSX_SPAD(0x1F800364))->x)
+#define DISC_REL_Z (((Vec3 *) PSX_SPAD(0x1F800368))->x)
 
 extern Vec3 D_80120410;
 extern Vec3 D_8012041C;

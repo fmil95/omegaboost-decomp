@@ -100,17 +100,17 @@ static __inline__ void loadShifted(Matrix *m)
 
 static __inline__ void rotateSpritePos(s32 shift)
 {
-    ((SVECTOR *) 0x1F80036C)->vx = SPRITE_REL_X >> shift;
-    ((SVECTOR *) 0x1F80036C)->vy = SPRITE_REL_Y >> shift;
-    ((SVECTOR *) 0x1F80036C)->vz = SPRITE_REL_Z >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vx = SPRITE_REL_X >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vy = SPRITE_REL_Y >> shift;
+    ((SVECTOR *) PSX_SPAD(0x1F80036C))->vz = SPRITE_REL_Z >> shift;
     gte_SetRotMatrix(D_8009C010);
-    gte_ldv0(0x1F80036C);
+    gte_ldv0(PSX_SPAD(0x1F80036C));
     gte_rtv0();
 }
 
 void func_801240A0(FlatSprite *sprite, Vec3 *pos)
 {
-    SpriteScratch *s = (SpriteScratch *) 0x1F800000;
+    SpriteScratch *s = (SpriteScratch *) PSX_SPAD(0x1F800000);
     Matrix *m = D_8009C010;
     POLY_FT4 *prim;
     s32 a, b;

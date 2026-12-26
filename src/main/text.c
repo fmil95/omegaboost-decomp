@@ -301,7 +301,9 @@ void func_8003C584(u8 c)
     }
 }
 
+#ifndef PLATFORM_PC
 #define readRemainder(r) __asm__ volatile("mfhi %0" : "=r"(r))
+#endif
 
 void func_8003C710(s32 value, s32 isSigned, NumberFormat format)
 {

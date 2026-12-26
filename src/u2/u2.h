@@ -8,7 +8,7 @@
 
 /* U2.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-#define RING_X (((Vec3 *) 0x1F800000)->x)
+#define RING_X (((Vec3 *) PSX_SPAD(0x1F800000))->x)
 
 extern const u8 D_80014DD4[];
 extern const u8 D_80015208[];

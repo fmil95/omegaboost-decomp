@@ -68,7 +68,7 @@ void func_80124F3C(S8BossShot *obj, Vec3 *pos, s32 owner)
 
 static __inline__ s16 shotSine(u32 index)
 {
-    return ((S8SineTable *) 0x1F80039C)->sine[index];
+    return ((S8SineTable *) PSX_SPAD(0x1F80039C))->sine[index];
 }
 
 static __inline__ u32 getHeadingFrom(Vec3 *pos)

@@ -218,7 +218,7 @@ static __inline__ s32 hasSparks(void)
 
 static __inline__ s16 sineOf(u32 index)
 {
-    return (*(s16 **) 0x1F80039C)[index];
+    return (*(s16 **) PSX_SPAD(0x1F80039C))[index];
 }
 
 /* throws a spark from one point away from another */
@@ -975,8 +975,8 @@ static __inline__ void copyMatrix(Pilot *obj)
 
 static __inline__ void rotateBy(ShortMatrix *m, Vec3 *angle)
 {
-    func_80078014((MATRIX *) 0x1F800320, angle);
-    func_80077CE0(m, (MATRIX *) 0x1F800320);
+    func_80078014((MATRIX *) PSX_SPAD(0x1F800320), angle);
+    func_80077CE0(m, (MATRIX *) PSX_SPAD(0x1F800320));
 }
 
 /* the transpose of a rotation is its inverse */

@@ -24,10 +24,10 @@ typedef struct
     /* 0x1C */ s32 color;
 } ScreenWork;
 
-#define SCREEN_WORK ((ScreenWork *) 0x1F800000)
-#define SCREEN_REL ((Vec3 *) 0x1F800008)
-#define SCREEN_REL_Y (((Vec3 *) 0x1F80000C)->x)
-#define SCREEN_REL_Z (((Vec3 *) 0x1F800010)->x)
+#define SCREEN_WORK ((ScreenWork *) PSX_SPAD(0x1F800000))
+#define SCREEN_REL ((Vec3 *) PSX_SPAD(0x1F800008))
+#define SCREEN_REL_Y (((Vec3 *) PSX_SPAD(0x1F80000C))->x)
+#define SCREEN_REL_Z (((Vec3 *) PSX_SPAD(0x1F800010))->x)
 
 /* the sine and the cosine of the angle around each axis */
 typedef struct

@@ -49,7 +49,7 @@ typedef struct
     /* 0x44 */ s32 outer;
 } HaloScratch;
 
-#define HALO_SCRATCH ((HaloScratch *) 0x1F800000)
+#define HALO_SCRATCH ((HaloScratch *) PSX_SPAD(0x1F800000))
 
 /* quad that brings its own texture page word */
 typedef struct

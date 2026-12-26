@@ -10,7 +10,7 @@ u8 D_80120248[20] IN_RODATA = {
 
 static __inline__ s16 sineAt(u32 index)
 {
-    return (*(s16 **) 0x1F80039C)[index];
+    return (*(s16 **) PSX_SPAD(0x1F80039C))[index];
 }
 
 void func_801213DC(void *arg0, Vec3 *arg1)

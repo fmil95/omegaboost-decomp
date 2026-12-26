@@ -58,13 +58,13 @@ char D_8009BBF8[] = "(%4d)\n";
 /* square of the distance to the player */
 s32 func_80039008(Vec3 *pos)
 {
-    Vec3 *rel = (Vec3 *) 0x1F800000;
+    Vec3 *rel = (Vec3 *) PSX_SPAD(0x1F800000);
     s32 shift;
     s32 sum;
 
     rel->x = pos->x - D_8009C064->pos.x;
-    ((Vec3 *) 0x1F800004)->x = pos->y - D_8009C064->pos.y;
-    ((Vec3 *) 0x1F800008)->x = pos->z - D_8009C064->pos.z;
+    ((Vec3 *) PSX_SPAD(0x1F800004))->x = pos->y - D_8009C064->pos.y;
+    ((Vec3 *) PSX_SPAD(0x1F800008))->x = pos->z - D_8009C064->pos.z;
     shift = getVectorShift(rel);
     gte_ldir1(rel->x >> shift);
     gte_ldir2(rel->y >> shift);
@@ -131,11 +131,11 @@ void func_80039128(s32 arg0)
 }
 
 /* what the player aims at, seen from the player */
-#define AIM_DIR (*(Vec3 *) 0x1F800360)
+#define AIM_DIR (*(Vec3 *) PSX_SPAD(0x1F800360))
 
-#define AIM_X (((Vec3 *) 0x1F800360)->x)
-#define AIM_Y (((Vec3 *) 0x1F800364)->x)
-#define AIM_Z (((Vec3 *) 0x1F800368)->x)
+#define AIM_X (((Vec3 *) PSX_SPAD(0x1F800360))->x)
+#define AIM_Y (((Vec3 *) PSX_SPAD(0x1F800364))->x)
+#define AIM_Z (((Vec3 *) PSX_SPAD(0x1F800368))->x)
 
 /* the transpose of a rotation is its inverse */
 static __inline__ void invertAim(void)
@@ -396,7 +396,7 @@ void func_80039228(Aim *arg0)
 
 s32 func_8003A0E0(Vec3 *arg0)
 {
-    Vec3 *rel = (Vec3 *) 0x1F800000;
+    Vec3 *rel = (Vec3 *) PSX_SPAD(0x1F800000);
 
     if (D_8009C030->unk4C == 0 && D_8009C030->unk38 != 0)
     {
@@ -409,8 +409,8 @@ s32 func_8003A0E0(Vec3 *arg0)
             s32 distance;
 
             rel->x = D_8009C064->pos.x - target->x;
-            ((Vec3 *) 0x1F800004)->x = D_8009C064->pos.y - target->y;
-            ((Vec3 *) 0x1F800008)->x = D_8009C064->pos.z - target->z;
+            ((Vec3 *) PSX_SPAD(0x1F800004))->x = D_8009C064->pos.y - target->y;
+            ((Vec3 *) PSX_SPAD(0x1F800008))->x = D_8009C064->pos.z - target->z;
             shift = getVectorShift(rel);
             gte_ldir1(rel->x >> shift);
             gte_ldir2(rel->y >> shift);
@@ -435,7 +435,7 @@ void func_8003A2CC(ListNode *node, Vec3 *out)
 {
     Pull *pull = (Pull *) node;
     s32 radius = pull->radius;
-    PullWork *work = (PullWork *) 0x1F800000;
+    PullWork *work = (PullWork *) PSX_SPAD(0x1F800000);
     Vec3 *pos = pull->pos;
     Obj7F4 *player = D_8009C064;
     s32 shift;
@@ -804,23 +804,23 @@ void func_8003AE00(void)
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and three copies are missing */
-#define ARROW_SIDE_COLOR (((Vec3 *) 0x1F800054)->x)
+#define ARROW_SIDE_COLOR (((Vec3 *) PSX_SPAD(0x1F800054))->x)
 
-#define ARROW_BASE_COLOR (((Vec3 *) 0x1F800058)->x)
+#define ARROW_BASE_COLOR (((Vec3 *) PSX_SPAD(0x1F800058))->x)
 
-#define ARROW_LIGHT_COLOR (((Vec3 *) 0x1F80005C)->x)
+#define ARROW_LIGHT_COLOR (((Vec3 *) PSX_SPAD(0x1F80005C))->x)
 
-#define ARROW_LIGHT (((Vec3 *) 0x1F800060)->x)
+#define ARROW_LIGHT (((Vec3 *) PSX_SPAD(0x1F800060))->x)
 
-#define BRACKET_COLOR (((Vec3 *) 0x1F800000)->x)
+#define BRACKET_COLOR (((Vec3 *) PSX_SPAD(0x1F800000))->x)
 
-#define BRACKET_SHADE (((Vec3 *) 0x1F800004)->x)
+#define BRACKET_SHADE (((Vec3 *) PSX_SPAD(0x1F800004))->x)
 
-#define BRACKET_X (((SVec4 *) 0x1F800018)->x)
+#define BRACKET_X (((SVec4 *) PSX_SPAD(0x1F800018))->x)
 
-#define BRACKET_Y (((SVec4 *) 0x1F80001A)->x)
+#define BRACKET_Y (((SVec4 *) PSX_SPAD(0x1F80001A))->x)
 
-#define BRACKET_OFFSET (((Vec3 *) 0x1F80001C)->x)
+#define BRACKET_OFFSET (((Vec3 *) PSX_SPAD(0x1F80001C))->x)
 
 /* adds a primitive to the front of the ordering table */
 #define addPrimTop(prim, words) \
@@ -900,7 +900,7 @@ void func_8003AEF0(GameState *arg0)
     {
         return;
     }
-    s = (ArrowScratch *) 0x1F800000;
+    s = (ArrowScratch *) PSX_SPAD(0x1F800000);
     if (arg0->unk3C != NULL && arg0->unk38 != arg0->unk3C)
     {
         arg0->unkA4 += 0x19999999;
@@ -1014,7 +1014,7 @@ void func_8003AEF0(GameState *arg0)
         {
             color = func_80079AF4(0x2880C000, 0x28C08000, s->light);
         }
-        b = (BracketScratch *) 0x1F800000;
+        b = (BracketScratch *) PSX_SPAD(0x1F800000);
         BRACKET_COLOR = color;
         BRACKET_OFFSET = arg0->unkB0 >> 12;
         BRACKET_SHADE = func_80079AF4(color, 0x28000000, 0x800);

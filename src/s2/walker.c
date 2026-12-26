@@ -350,7 +350,7 @@ static __inline__ void hurtPlayer(s32 time)
 
 static __inline__ s16 sineAt(u32 index)
 {
-    return (*(s16 **) 0x1F80039C)[index];
+    return (*(s16 **) PSX_SPAD(0x1F80039C))[index];
 }
 
 static __inline__ void linkTankGlow(S2Tank *obj)

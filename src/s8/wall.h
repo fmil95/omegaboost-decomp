@@ -33,7 +33,7 @@ typedef struct
     /* 0x8C */ s32 depth;
 } WallScratch;
 
-#define WALL_SCRATCH ((WallScratch *) 0x1F800000)
+#define WALL_SCRATCH ((WallScratch *) PSX_SPAD(0x1F800000))
 
 /* quad of four colours that brings its own texture page word */
 typedef struct

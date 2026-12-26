@@ -166,7 +166,7 @@ void func_8012745C(TitleBody_8012745C *arg0)
     setItem(&arg0->unk30[j], -1, 0);
     arg0->unk7C = 0;
     arg0->unk78 =
-        func_80079AF4(0x480050E8, 0x48002880, (((TitleSineTable *) 0x1F80039C)->sine[0] + 0x1000) / 2);
+        func_80079AF4(0x480050E8, 0x48002880, (((TitleSineTable *) PSX_SPAD(0x1F80039C))->sine[0] + 0x1000) / 2);
 }
 
 void func_801275D0(TitleObj_801275D0 *arg0)

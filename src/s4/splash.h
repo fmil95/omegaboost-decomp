@@ -30,7 +30,7 @@ typedef struct
     /* 0x70 */ s32 uv3;
 } SplashScratch;
 
-#define SPLASH_SCRATCH ((SplashScratch *) 0x1F800000)
+#define SPLASH_SCRATCH ((SplashScratch *) PSX_SPAD(0x1F800000))
 
 typedef struct
 {
@@ -58,8 +58,10 @@ typedef struct
     s32 uv3;
 } SplashQuad;
 
+#ifndef PLATFORM_PC
 #define gte_lwVZ2(r0) __asm__ volatile("lwc2 $5, 0(%0)" : : "r"(r0))
 #define gte_lwVZ0(r0) __asm__ volatile("lwc2 $1, 0(%0)" : : "r"(r0))
+#endif
 #define SPLASH_UV(uv, index) (&D_80121ABC[0].uv)[((index) & 3) * 4]
 
 extern s32 D_80121594[][5]; /* x, y */
