@@ -99,7 +99,7 @@ build at a different SDK include folder.
 | VRAM                    | File offset | Contents |
 |-------------------------|-------------|----------|
 | 0x80010000 – 0x800243E4 | 0x800       | .rodata |
-| 0x800243E4 – 0x8007C724 | 0x14BE4     | .text, game code (`src/main.c`) |
+| 0x800243E4 – 0x8007C724 | 0x14BE4     | .text, game code (`src/main/`) |
 | 0x8007C724 – 0x80096A24 | 0x6CF24     | .text, PsyQ libraries + sound driver (`src/sound.c`) |
 | 0x80096A24 – 0x8009C008 | 0x87224     | .data / .sdata (`_gp = 0x8009B2D4`) |
 | 0x8009C008 – 0x80120800 | 0x8C808     | zero-filled image; .sbss/.bss cleared by crt0 up to 0x801164F8 |
@@ -162,14 +162,28 @@ functions as unmatched. `make check-nonmatching` checks that their C compiles. T
 tested by running both versions in an emulator with thousands of random inputs and comparing memory,
 calls and results. That is strong evidence, not a proof.
 
+## Source files of the main EXE
+
+The names of the original files are not known, but where they begin is: the compiler keeps the strings of a
+header's inline functions in every file that includes it (`src/debug.h`), so each file left a copy in
+`.rodata` and another in `.sdata`. There are 96, and the functions, `.data` and small variables between two
+copies agree on the order.
+
+`src/main/` has the 48 files whose functions can be told from the data they use, and `messages.c`, which only
+has data. The others had no data of their own, so their code is in the file before or after, and their copies
+of the strings are at the end of the data of the file before. Where one file ends and the next begins is a guess
+when none of the functions in between uses data. The names of the files are ours.
+
+`src/main/main.h` has the types and prototypes, and `src/main/helpers.h` the inline functions and macros that
+several files use.
+
 ## Data
 
-The variables and constants are in the `.c` file of the code that owns them (`src/main.c`, `src/sound.c`,
+The variables and constants are in the `.c` file of the code that owns them (`src/main/*.c`, `src/sound.c`,
 `src/<name>/<name>.c`), in address order in each section. The compiler puts strings and jump tables where
 their function is, so the `.rodata` around them is written between the functions.
 
-`src/bss.c` has the small variables of the main EXE without an initial value: the shared ones are in the
-middle of others that belong to parts of `main.c`. `config/sections.ld` places the rest of the `.bss`.
+`src/main/globals.c` has the variables that the whole game shares. `config/sections.ld` places the `.bss`.
 
 A string that still has a name is one that no C function uses, that an `INCLUDE_ASM` function also needs, or
 that doesn't come out in the original place as a literal.
@@ -185,9 +199,9 @@ What is not C: the PsyQ libraries' data and `.bss` (their addresses are in `conf
 `make` also runs `tools/check_data.py`, which checks that each `D_XXXXXXXX` defined in C is at that
 address. The checksums alone would not show it, because the linker scripts assign many addresses.
 
-When a function with a jump table is matched, add the table to `jump_tables.txt` and re-run the
-generator as before, then remove its `JTBL()` line and move the `.rodata` that comes after the table to
-after the function.
+When a function with a jump table is matched, remove its `JTBL()` line and move the `.rodata` that comes
+after the table to after the function. In an overlay, also add the table to `config/overlays/jump_tables.txt`
+and run `tools/gen_overlay_configs.py`.
 
 ## Workflow
 
@@ -195,8 +209,8 @@ Asm for functions still to do is in `asm/**/nonmatchings/`; matched ones stay in
 
 ```bash
 make diff FUNC=func_80024CDC      # or: .venv/bin/python tools/asm-differ/diff.py -mw func_XXXXXXXX
-.venv/bin/python tools/decomp-permuter/import.py src/main.c asm/nonmatchings/main/func_XXXXXXXX.s
+.venv/bin/python tools/decomp-permuter/import.py src/main/<file>.c asm/nonmatchings/main/<file>/func_XXXXXXXX.s
 .venv/bin/python tools/decomp-permuter/permuter.py nonmatchings/func_XXXXXXXX
 ```
 
-Replace an `INCLUDE_ASM(...)` line in `src/main.c` with C, run `make`, and confirm `OK`.
+Replace an `INCLUDE_ASM(...)` line in `src/main/` with C, run `make`, and confirm `OK`.

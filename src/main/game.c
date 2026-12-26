@@ -15,32 +15,6 @@ const u8 D_8001226C[68] = {
 
 const char D_800122B0[] IN_RODATA = "%xh\n%xh\n%xh\n%xh\n%xh\n%xh\n%xh\n";
 
-const char D_800122D0[12] = "/%d:%02d";
-
-const char D_800122DC[12] = "ACT:%3d ";
-
-const char D_800122E8[12] = "COL:%3d ";
-
-const char D_800122F4[12] = "DSP:%3d\n";
-
-const char D_80012300[16] = "\\OBBGM3.XA;1";
-
-void * const D_80012310[7] IN_RODATA = {
-    (void *)0x00000001, (void *)0x00000002, (void *)0x00000003, (void *)0x00000004, (void *)0x00000005,
-    (void *)0x00000006, (void *)0x0000000A,
-};
-
-const GameStep D_8001232C[17] = {
-    { 1, 24 }, { 2, 3 }, { 3, 4 }, { 4, 31 }, { 5, 5 }, { 6, 6 }, { 7, 32 }, { 8, 7 }, { 9, 25 },
-    { 10, 8 }, { 11, 33 }, { 12, 9 }, { 13, 10 }, { 14, 34 }, { 15, 11 }, { 16, 29 }, { 17, 30 },
-};
-
-const char D_800123B4[16] = "stage clear\n";
-
-const char D_800123C4[12] = "movie end\n";
-
-const char D_800123D0[16] = "game over\n";
-
 Pair97E20 D_80097E20 = { 0xE1000220, 0x60808080, 0 };
 
 static __inline__ void drawGauge(s16 width, s32 height) {
@@ -67,7 +41,7 @@ void func_8002A420(void) {
             func_8003D194(0x78, 0xA8);
             func_8003CAE0("%d:%02d", minutes, seconds);
         }
-        func_8003CAE0(D_800122D0, D_800A7C30.unk3C / 1800, D_800A7C30.unk3C % 1800 / 30);
+        func_8003CAE0("/%d:%02d", D_800A7C30.unk3C / 1800, D_800A7C30.unk3C % 1800 / 30);
         func_8003D410();
         func_80037080(0xB80030, 0xC00E0, 0x4C808080, 0);
         if (D_800A7C30.unk3C <= 0) {
@@ -81,6 +55,30 @@ void func_8002A420(void) {
         drawGauge(width, 0xC);
     }
 }
+
+const char D_800122DC[12] = "ACT:%3d ";
+
+const char D_800122E8[12] = "COL:%3d ";
+
+const char D_800122F4[12] = "DSP:%3d\n";
+
+const char D_80012300[16] = "\\OBBGM3.XA;1";
+
+void * const D_80012310[7] IN_RODATA = {
+    (void *)0x00000001, (void *)0x00000002, (void *)0x00000003, (void *)0x00000004, (void *)0x00000005,
+    (void *)0x00000006, (void *)0x0000000A,
+};
+
+const GameStep D_8001232C[17] = {
+    { 1, 24 }, { 2, 3 }, { 3, 4 }, { 4, 31 }, { 5, 5 }, { 6, 6 }, { 7, 32 }, { 8, 7 }, { 9, 25 },
+    { 10, 8 }, { 11, 33 }, { 12, 9 }, { 13, 10 }, { 14, 34 }, { 15, 11 }, { 16, 29 }, { 17, 30 },
+};
+
+const char D_800123B4[16] = "stage clear\n";
+
+const char D_800123C4[12] = "movie end\n";
+
+const char D_800123D0[16] = "game over\n";
 
 static __inline__ void startFrame(void) {
     FrameBuffer *buffer;
