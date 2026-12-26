@@ -1,6 +1,9 @@
 #ifndef S4_HELPERS_H
 #define S4_HELPERS_H
 
+#include "s4.h"
+#include "splash.h"
+
 /* What more than one file of this overlay uses. */
 
 static __inline__ void killTask(void *obj)

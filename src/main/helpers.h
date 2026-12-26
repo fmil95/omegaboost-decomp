@@ -1,9 +1,12 @@
 #ifndef HELPERS_H
 #define HELPERS_H
 
-/* What more than one file of the main EXE uses. */
-
 #include "main.h"
+#include "globals.h"
+#include "math.h"
+#include "text_effects.h"
+
+/* What more than one file of the main EXE uses. */
 
 static __inline__ u32 randomNumber(void)
 {

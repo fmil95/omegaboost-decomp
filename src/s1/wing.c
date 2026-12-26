@@ -1,5 +1,7 @@
 #include "common.h"
-#include "s1.h"
+#include "wing.h"
+#include "boss.h"
+#include "formation.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

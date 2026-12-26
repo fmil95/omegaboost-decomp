@@ -1,5 +1,11 @@
 #include "common.h"
-#include "title.h"
+#include "card_menu.h"
+#include "card.h"
+#include "card_files.h"
+#include "card_request.h"
+#include "globals.h"
+#include "save_menu.h"
+#include "text_menu.h"
 #include "helpers.h"
 #include "debug.h"
 

@@ -1,5 +1,7 @@
 #include "common.h"
-#include "s5.h"
+#include "fog.h"
+#include "rain.h"
+#include "waves.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

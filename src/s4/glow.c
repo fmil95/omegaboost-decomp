@@ -1,5 +1,5 @@
 #include "common.h"
-#include "s4.h"
+#include "glow.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

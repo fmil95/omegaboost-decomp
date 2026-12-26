@@ -1,5 +1,7 @@
 #include "common.h"
-#include "title.h"
+#include "background.h"
+#include "border.h"
+#include "box.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

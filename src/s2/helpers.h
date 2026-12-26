@@ -1,6 +1,8 @@
 #ifndef S2_HELPERS_H
 #define S2_HELPERS_H
 
+#include "s2.h"
+
 /* What more than one file of this overlay uses. */
 
 static __inline__ void linkLock(Lock *lock)

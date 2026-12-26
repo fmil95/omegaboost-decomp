@@ -1,5 +1,8 @@
 #include "common.h"
-#include "main.h"
+#include "homing.h"
+#include "globals.h"
+#include "math.h"
+#include "trail.h"
 #include "helpers.h"
 #include "debug.h"
 

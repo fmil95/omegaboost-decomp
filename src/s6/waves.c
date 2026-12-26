@@ -1,5 +1,10 @@
 #include "common.h"
-#include "s6.h"
+#include "waves.h"
+#include "bullet.h"
+#include "drone.h"
+#include "flyer.h"
+#include "pods.h"
+#include "runner.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

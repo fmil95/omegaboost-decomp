@@ -1,5 +1,5 @@
 #include "common.h"
-#include "u1.h"
+#include "stage.h"
 
 s32 D_80120000 IN_RODATA = 14;
 

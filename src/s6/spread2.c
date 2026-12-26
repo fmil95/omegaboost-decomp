@@ -1,5 +1,5 @@
 #include "common.h"
-#include "s6.h"
+#include "spread2.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

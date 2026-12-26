@@ -1,5 +1,5 @@
 #include "common.h"
-#include "main.h"
+#include "smear.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

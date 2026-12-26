@@ -1,5 +1,7 @@
 #include "common.h"
-#include "s4.h"
+#include "worm.h"
+#include "burst.h"
+#include "circle.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

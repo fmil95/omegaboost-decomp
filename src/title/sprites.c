@@ -1,5 +1,5 @@
 #include "common.h"
-#include "title.h"
+#include "sprites.h"
 #include "debug.h"
 
 u8 D_80121640[52] IN_RODATA = "CardMenuFileGetCurrentPos( %x );\tillegal input !\n";

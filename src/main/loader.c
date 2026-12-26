@@ -1,5 +1,9 @@
 #include "common.h"
-#include "main.h"
+#include "loader.h"
+#include "globals.h"
+#include "math.h"
+#include "results.h"
+#include "text.h"
 #include "helpers.h"
 #include "debug.h"
 

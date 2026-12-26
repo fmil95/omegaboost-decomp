@@ -1,5 +1,9 @@
 #include "common.h"
-#include "main.h"
+#include "status.h"
+#include "final_camera.h"
+#include "messages.h"
+#include "ship_breakup.h"
+#include "text.h"
 #include "helpers.h"
 #include "debug.h"
 

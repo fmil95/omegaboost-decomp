@@ -1,5 +1,6 @@
 #include "common.h"
-#include "title.h"
+#include "save.h"
+#include "box.h"
 #include "helpers.h"
 #include "debug.h"
 

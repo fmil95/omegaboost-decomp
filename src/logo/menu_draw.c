@@ -1,5 +1,6 @@
 #include "common.h"
-#include "logo.h"
+#include "menu_draw.h"
+#include "language_menu.h"
 #include "debug.h"
 
 u8 D_801201E4[16] IN_RODATA = { 18, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136, 0, 0, 0 };

@@ -1,5 +1,12 @@
 #include "common.h"
-#include "s8.h"
+#include "waves.h"
+#include "core_arm.h"
+#include "debris.h"
+#include "flyer.h"
+#include "gunner.h"
+#include "turrets.h"
+#include "walker.h"
+#include "wall.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

@@ -1,6 +1,8 @@
 #ifndef S3_HELPERS_H
 #define S3_HELPERS_H
 
+#include "s3.h"
+
 /* What more than one file of this overlay uses. */
 
 static __inline__ void transformPoint(Vec3 *out, void *in)

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "bri2.h"
+#include "zoom.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

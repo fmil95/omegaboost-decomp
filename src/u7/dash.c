@@ -1,5 +1,6 @@
 #include "common.h"
-#include "u7.h"
+#include "dash.h"
+#include "trail.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

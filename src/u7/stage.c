@@ -1,5 +1,7 @@
 #include "common.h"
-#include "u7.h"
+#include "stage.h"
+#include "clear.h"
+#include "ground.h"
 
 s32 D_80120000 IN_RODATA = 20;
 

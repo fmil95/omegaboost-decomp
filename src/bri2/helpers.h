@@ -1,6 +1,8 @@
 #ifndef BRI2_HELPERS_H
 #define BRI2_HELPERS_H
 
+#include "bri2.h"
+
 /* What more than one file of this overlay uses. */
 
 static __inline__ void killTask(void *obj)

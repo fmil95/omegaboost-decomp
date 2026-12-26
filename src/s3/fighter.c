@@ -1,5 +1,6 @@
 #include "common.h"
-#include "s3.h"
+#include "fighter.h"
+#include "bullet.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

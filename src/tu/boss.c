@@ -1,5 +1,6 @@
 #include "common.h"
-#include "tu.h"
+#include "boss.h"
+#include "menu.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

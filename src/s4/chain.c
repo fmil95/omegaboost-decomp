@@ -1,5 +1,7 @@
 #include "common.h"
-#include "s4.h"
+#include "chain.h"
+#include "glow.h"
+#include "ribbon.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

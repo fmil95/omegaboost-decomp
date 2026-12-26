@@ -1,5 +1,6 @@
 #include "common.h"
-#include "s5.h"
+#include "turret.h"
+#include "wall_shot.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

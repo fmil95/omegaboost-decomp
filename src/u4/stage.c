@@ -1,5 +1,7 @@
 #include "common.h"
-#include "u4.h"
+#include "stage.h"
+#include "ground.h"
+#include "stars.h"
 
 s32 D_80120000 IN_RODATA = 17;
 

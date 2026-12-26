@@ -1,5 +1,11 @@
 #include "common.h"
-#include "tu.h"
+#include "menu.h"
+#include "boss.h"
+#include "draw2d.h"
+#include "drone.h"
+#include "lesson.h"
+#include "stage.h"
+#include "target.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

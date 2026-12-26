@@ -1,5 +1,9 @@
 #include "common.h"
-#include "s3.h"
+#include "waves.h"
+#include "boss.h"
+#include "fighter.h"
+#include "gunner.h"
+#include "raider.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

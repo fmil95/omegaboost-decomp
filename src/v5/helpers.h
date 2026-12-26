@@ -1,6 +1,8 @@
 #ifndef V5_HELPERS_H
 #define V5_HELPERS_H
 
+#include "v5.h"
+
 /* What more than one file of this overlay uses. */
 
 static __inline__ void copyVec(Vec3 *p, Vec3 *v)

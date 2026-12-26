@@ -1,5 +1,7 @@
 #include "common.h"
-#include "s10.h"
+#include "render_state.h"
+#include "rain.h"
+#include "script.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

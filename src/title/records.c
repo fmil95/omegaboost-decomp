@@ -1,5 +1,8 @@
 #include "common.h"
-#include "title.h"
+#include "records.h"
+#include "border.h"
+#include "box.h"
+#include "main_menu.h"
 
 s32 D_80120000 IN_RODATA = 30;
 

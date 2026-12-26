@@ -1,5 +1,7 @@
 #include "common.h"
-#include "s1.h"
+#include "mothership.h"
+#include "fighter.h"
+#include "target.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

@@ -1,5 +1,7 @@
 #include "common.h"
-#include "u5.h"
+#include "stage.h"
+#include "beam.h"
+#include "fog.h"
 
 s32 D_80120000 IN_RODATA = 18;
 

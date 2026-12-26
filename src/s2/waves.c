@@ -1,5 +1,9 @@
 #include "common.h"
-#include "s2.h"
+#include "waves.h"
+#include "boss.h"
+#include "drone.h"
+#include "glider.h"
+#include "walker.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

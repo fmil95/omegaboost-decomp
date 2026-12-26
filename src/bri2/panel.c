@@ -1,5 +1,7 @@
 #include "common.h"
-#include "bri2.h"
+#include "panel.h"
+#include "info.h"
+#include "labels.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

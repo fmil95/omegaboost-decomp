@@ -1,6 +1,8 @@
 #ifndef TITLE_HELPERS_H
 #define TITLE_HELPERS_H
 
+#include "title.h"
+
 /* What more than one file of this overlay uses. */
 
 static __inline__ u8 **getWord(u8 **words)

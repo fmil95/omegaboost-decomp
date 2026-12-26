@@ -1,5 +1,7 @@
 #include "common.h"
-#include "title.h"
+#include "cursor.h"
+#include "globals.h"
+#include "save.h"
 #include "helpers.h"
 #include "debug.h"
 

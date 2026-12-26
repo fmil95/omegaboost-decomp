@@ -1,5 +1,5 @@
 #include "common.h"
-#include "s6.h"
+#include "bolt.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

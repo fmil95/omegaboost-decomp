@@ -1,5 +1,5 @@
 #include "common.h"
-#include "logo.h"
+#include "language_menu.h"
 
 s32 D_80120000 IN_RODATA = 31;
 

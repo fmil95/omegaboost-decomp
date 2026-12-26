@@ -1,5 +1,6 @@
 #include "common.h"
-#include "u2.h"
+#include "walker.h"
+#include "bullet.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

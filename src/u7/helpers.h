@@ -1,6 +1,8 @@
 #ifndef U7_HELPERS_H
 #define U7_HELPERS_H
 
+#include "u7.h"
+
 /* What more than one file of this overlay uses. */
 
 static __inline__ void transformPoint(Vec3 *out, SVECTOR *in)

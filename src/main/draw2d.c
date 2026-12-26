@@ -1,5 +1,6 @@
 #include "common.h"
-#include "main.h"
+#include "draw2d.h"
+#include "math.h"
 #include "helpers.h"
 #include "debug.h"
 

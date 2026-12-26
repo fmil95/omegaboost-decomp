@@ -1,5 +1,6 @@
 #include "common.h"
-#include "v5.h"
+#include "wall.h"
+#include "mine.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

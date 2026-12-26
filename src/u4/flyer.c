@@ -1,5 +1,8 @@
 #include "common.h"
-#include "u4.h"
+#include "flyer.h"
+#include "burst.h"
+#include "circle.h"
+#include "crawler.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "bri1.h"
+#include "text_page.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

@@ -1,5 +1,11 @@
 #include "common.h"
-#include "title.h"
+#include "text_menu.h"
+#include "box.h"
+#include "card_files.h"
+#include "card_menu.h"
+#include "cursor.h"
+#include "globals.h"
+#include "save_menu.h"
 #include "debug.h"
 
 char D_80121BC0[40] IN_RODATA = "illegal cursor !\tcursor %x, x %d, y %d\n";

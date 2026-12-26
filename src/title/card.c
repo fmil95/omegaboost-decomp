@@ -1,5 +1,7 @@
 #include "common.h"
-#include "title.h"
+#include "card.h"
+#include "card_request.h"
+#include "globals.h"
 #include "debug.h"
 
 u8 D_80121260[56] IN_RODATA = "PushCardStatusStack();\tstack depth is over flow -> %d\n";

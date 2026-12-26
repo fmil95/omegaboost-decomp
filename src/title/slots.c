@@ -1,5 +1,9 @@
 #include "common.h"
-#include "title.h"
+#include "slots.h"
+#include "box.h"
+#include "card_menu.h"
+#include "cursor.h"
+#include "save.h"
 #include "debug.h"
 
 static __inline__ void setColor(s32 *dst, s32 color)

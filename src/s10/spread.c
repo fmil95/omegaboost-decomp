@@ -1,5 +1,6 @@
 #include "common.h"
-#include "s10.h"
+#include "spread.h"
+#include "boss.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

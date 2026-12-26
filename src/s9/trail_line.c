@@ -1,5 +1,5 @@
 #include "common.h"
-#include "s9.h"
+#include "trail_line.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

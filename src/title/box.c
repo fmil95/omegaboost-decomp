@@ -1,5 +1,5 @@
 #include "common.h"
-#include "title.h"
+#include "box.h"
 #include "debug.h"
 
 void func_8012F4CC(s32 arg0, s32 arg1, s32 arg2, s32 arg3)

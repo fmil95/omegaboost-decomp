@@ -1,5 +1,7 @@
 #include "common.h"
-#include "bri2.h"
+#include "text_page.h"
+#include "callout.h"
+#include "callout2.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

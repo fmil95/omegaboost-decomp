@@ -1,5 +1,5 @@
 #include "common.h"
-#include "title.h"
+#include "globals.h"
 
 CardRequest D_80138E98 FILE_BSS = { 0 };
 

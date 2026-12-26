@@ -1,5 +1,7 @@
 #include "common.h"
-#include "s6.h"
+#include "drone.h"
+#include "homing_missile.h"
+#include "shell.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

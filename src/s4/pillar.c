@@ -1,5 +1,6 @@
 #include "common.h"
-#include "s4.h"
+#include "pillar.h"
+#include "splash.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

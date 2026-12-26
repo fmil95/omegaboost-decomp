@@ -1,5 +1,10 @@
 #include "common.h"
-#include "main.h"
+#include "letters.h"
+#include "loader.h"
+#include "math.h"
+#include "render.h"
+#include "ship_camera.h"
+#include "text.h"
 #include "helpers.h"
 #include "debug.h"
 

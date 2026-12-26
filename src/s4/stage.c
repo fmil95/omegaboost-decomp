@@ -1,5 +1,8 @@
 #include "common.h"
-#include "s4.h"
+#include "stage.h"
+#include "backdrop.h"
+#include "stars.h"
+#include "waves.h"
 
 s32 D_80120000 IN_RODATA = 8;
 

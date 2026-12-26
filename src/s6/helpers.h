@@ -1,6 +1,8 @@
 #ifndef S6_HELPERS_H
 #define S6_HELPERS_H
 
+#include "s6.h"
+
 /* What more than one file of this overlay uses. */
 
 static __inline__ void scaleTurn(Vec3 *v, s32 k)

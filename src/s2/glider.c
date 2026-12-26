@@ -1,5 +1,6 @@
 #include "common.h"
-#include "s2.h"
+#include "glider.h"
+#include "ring.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

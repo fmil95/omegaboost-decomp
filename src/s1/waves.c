@@ -1,5 +1,8 @@
 #include "common.h"
-#include "s1.h"
+#include "waves.h"
+#include "boss.h"
+#include "drone.h"
+#include "mothership.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

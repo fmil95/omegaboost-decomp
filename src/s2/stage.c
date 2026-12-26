@@ -1,5 +1,7 @@
 #include "common.h"
-#include "s2.h"
+#include "stage.h"
+#include "drone.h"
+#include "waves.h"
 
 s32 D_80120000 IN_RODATA = 6;
 

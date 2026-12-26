@@ -1,5 +1,9 @@
 #include "common.h"
-#include "title.h"
+#include "name_entry.h"
+#include "box.h"
+#include "card_menu.h"
+#include "cursor.h"
+#include "globals.h"
 #include "helpers.h"
 #include "debug.h"
 

@@ -1,5 +1,7 @@
 #include "common.h"
-#include "main.h"
+#include "view.h"
+#include "math.h"
+#include "turn.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

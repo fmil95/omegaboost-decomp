@@ -1,5 +1,5 @@
 #include "common.h"
-#include "s4.h"
+#include "homing_shot.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

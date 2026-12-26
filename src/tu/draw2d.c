@@ -1,5 +1,5 @@
 #include "common.h"
-#include "tu.h"
+#include "draw2d.h"
 #include "debug.h"
 
 const u16 D_801200DC[4][6] = {

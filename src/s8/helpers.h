@@ -1,6 +1,8 @@
 #ifndef S8_HELPERS_H
 #define S8_HELPERS_H
 
+#include "s8.h"
+
 /* What more than one file of this overlay uses. */
 
 static __inline__ s32 scale(s32 v, s32 k)

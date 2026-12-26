@@ -1,5 +1,6 @@
 #include "common.h"
-#include "main.h"
+#include "plain_capsule.h"
+#include "math.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

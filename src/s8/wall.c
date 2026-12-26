@@ -1,5 +1,6 @@
 #include "common.h"
-#include "s8.h"
+#include "wall.h"
+#include "debris.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

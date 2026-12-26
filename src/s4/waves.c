@@ -1,5 +1,11 @@
 #include "common.h"
-#include "s4.h"
+#include "waves.h"
+#include "backdrop.h"
+#include "bomber.h"
+#include "boss.h"
+#include "chain.h"
+#include "walker.h"
+#include "worm.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

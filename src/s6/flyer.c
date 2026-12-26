@@ -1,5 +1,7 @@
 #include "common.h"
-#include "s6.h"
+#include "flyer.h"
+#include "pods.h"
+#include "shot.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

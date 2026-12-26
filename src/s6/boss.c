@@ -1,5 +1,7 @@
 #include "common.h"
-#include "s6.h"
+#include "boss.h"
+#include "shell.h"
+#include "spread2.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

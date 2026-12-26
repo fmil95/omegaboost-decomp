@@ -1,5 +1,5 @@
 #include "common.h"
-#include "main.h"
+#include "messages.h"
 #include "helpers.h"
 
 const char D_80010000[] IN_RODATA = "PUSH START BUTTON";

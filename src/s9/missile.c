@@ -1,5 +1,6 @@
 #include "common.h"
-#include "s9.h"
+#include "missile.h"
+#include "boss.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

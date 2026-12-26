@@ -1,5 +1,6 @@
 #include "common.h"
-#include "tu.h"
+#include "lesson_start.h"
+#include "lesson.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

@@ -1,5 +1,6 @@
 #include "common.h"
-#include "bri2.h"
+#include "camera.h"
+#include "shaky_line.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

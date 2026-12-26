@@ -1,5 +1,5 @@
 #include "common.h"
-#include "tu.h"
+#include "screen.h"
 #include "debug.h"
 
 u8 D_80120990[128] IN_RODATA = {

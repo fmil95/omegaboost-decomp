@@ -1,5 +1,5 @@
 #include "common.h"
-#include "title.h"
+#include "border.h"
 #include "debug.h"
 
 void func_8012F244(s32 arg0, s32 arg1, s16 arg2, s32 arg3)

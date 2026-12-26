@@ -1,5 +1,11 @@
 #include "common.h"
-#include "s5.h"
+#include "waves.h"
+#include "core.h"
+#include "hive.h"
+#include "laser.h"
+#include "raider.h"
+#include "turret.h"
+#include "wall.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

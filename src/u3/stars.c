@@ -1,5 +1,5 @@
 #include "common.h"
-#include "u3.h"
+#include "stars.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

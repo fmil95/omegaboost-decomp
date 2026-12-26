@@ -1,5 +1,6 @@
 #include "common.h"
-#include "tu.h"
+#include "stage.h"
+#include "menu.h"
 
 s32 D_80120000 IN_RODATA = 24;
 

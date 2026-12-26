@@ -1,5 +1,9 @@
 #include "common.h"
-#include "title.h"
+#include "card_files.h"
+#include "card.h"
+#include "card_request.h"
+#include "globals.h"
+#include "text_menu.h"
 #include "debug.h"
 
 SaveMagic D_80121700 IN_RODATA = { { 83, 67 } };

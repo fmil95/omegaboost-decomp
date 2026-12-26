@@ -1,6 +1,6 @@
 /* The variables that the whole game shares, in address order: no function is in this file. */
 #include "common.h"
-#include "main.h"
+#include "globals.h"
 
 Matrix *D_8009C010 SBSS = 0;
 s32 D_8009C014 SBSS = 0;

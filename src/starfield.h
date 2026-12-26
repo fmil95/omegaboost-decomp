@@ -1,5 +1,5 @@
-#ifndef STARS_H
-#define STARS_H
+#ifndef STARFIELD_H
+#define STARFIELD_H
 
 #include "screen.h"
 
@@ -130,4 +130,4 @@ typedef struct
     /* 0x00C */ Star stars[0x40];
 } RainField;
 
-#endif /* STARS_H */
+#endif /* STARFIELD_H */

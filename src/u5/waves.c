@@ -1,5 +1,6 @@
 #include "common.h"
-#include "u5.h"
+#include "waves.h"
+#include "rings.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

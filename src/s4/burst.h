@@ -1,76 +1,15 @@
-#ifndef BURST_H
-#define BURST_H
+#ifndef S4_BURST_H
+#define S4_BURST_H
 
-#include "overlay.h"
+#include "s4.h"
 
-/* triangle texture: coordinates of the three corners with the palette and the page */
-typedef struct
-{
-    /* 0x0 */ s32 uv0;
-    /* 0x4 */ s32 uv1;
-    /* 0x8 */ s32 uv2;
-} BurstUv; /* size 0xC */
+extern CVECTOR D_801214DC;
+extern SVECTOR D_80120E94[];
+extern SVECTOR D_80120EDC[][8];
+extern BurstUv D_801214E0[];
 
-/* scratchpad */
-typedef struct
-{
-    /* 0x00 */ u8 pad0[0x24];
-    /* 0x24 */ DVECTOR corners[3];
-    /* 0x30 */ s32 shift;
-    /* 0x34 */ s32 frame;
-    /* 0x38 */ s32 width;
-    /* 0x3C */ s32 height;
-    /* 0x40 */ s32 depthShift;
-    /* 0x44 */ s32 depth;
-    /* 0x48 */ s32 color;
-    /* 0x4C */ s32 uv0;
-    /* 0x50 */ s32 uv1;
-    /* 0x54 */ s32 uv2;
-} BurstScratch;
+void func_8013097C(void *arg0, Vec3 *arg1);
+void func_80130A10(Obj14_4 *arg0);
+void func_80130204(void *arg0);
 
-#define BURST_SCRATCH ((BurstScratch *) 0x1F800000)
-
-/* does `reject` when the box around three points is off the screen in one axis */
-#define rejectTriangleOutside(p, axis, size, reject) \
-    { \
-        s32 min, max; \
-        s32 v1, v2; \
-        s32 less, more; \
-        s32 limit; \
-\
-        min = max = (p)[0].axis; \
-        less = (p)[1].axis < min; \
-        v1 = (p)[1].axis; \
-        more = max < v1; \
-        if (less) \
-        { \
-            min = v1; \
-        } \
-        less = (p)[2].axis < min; \
-        if (more) \
-        { \
-            max = v1; \
-        } \
-        v2 = (p)[2].axis; \
-        more = max < v2; \
-        if (less) \
-        { \
-            min = v2; \
-        } \
-        limit = (size); \
-        if (more) \
-        { \
-            max = v2; \
-        } \
-        if (max <= 0 || min >= limit) \
-        { \
-            reject; \
-        } \
-    }
-/* `uvs` is the entry of one corner in the first variant of the texture */
-static __inline__ s32 pickBurstUv(s32 *uvs, u32 variant)
-{
-    return uvs[(variant & 3) * 3];
-}
-
-#endif /* BURST_H */
+#endif /* S4_BURST_H */

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "s3.h"
+#include "homing_missile.h"
 #include "debug.h"
 #include "debug_matrix.h"
 

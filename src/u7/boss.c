@@ -1,5 +1,7 @@
 #include "common.h"
-#include "u7.h"
+#include "boss.h"
+#include "breakup.h"
+#include "trail.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

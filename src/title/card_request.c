@@ -1,5 +1,6 @@
 #include "common.h"
-#include "title.h"
+#include "card_request.h"
+#include "globals.h"
 
 const char D_801213A4[] IN_RODATA = "(%4d)\n";
 

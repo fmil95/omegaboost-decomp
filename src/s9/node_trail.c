@@ -1,5 +1,5 @@
 #include "common.h"
-#include "s9.h"
+#include "node_trail.h"
 #include "helpers.h"
 #include "debug.h"
 #include "debug_matrix.h"

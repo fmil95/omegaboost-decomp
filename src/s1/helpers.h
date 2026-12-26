@@ -1,6 +1,8 @@
 #ifndef S1_HELPERS_H
 #define S1_HELPERS_H
 
+#include "s1.h"
+
 /* What more than one file of this overlay uses. */
 
 static __inline__ SoundState *getSound(void)

@@ -1,5 +1,7 @@
 #include "common.h"
-#include "s9.h"
+#include "stage.h"
+#include "boss.h"
+#include "countdown.h"
 
 s32 D_80120000 IN_RODATA = 12;
 

@@ -1,5 +1,7 @@
 #include "common.h"
-#include "main.h"
+#include "text.h"
+#include "math.h"
+#include "stage_flow.h"
 #include "helpers.h"
 #include "debug.h"
 
