@@ -1,0 +1,3 @@
+# git config blame.ignoreRevsFile .git-blame-ignore-revs
+# Use Allman braces in all the C code
+af41e7932b51a581481d4d9e72e0b02a9dc4379e
