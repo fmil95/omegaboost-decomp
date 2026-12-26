@@ -12745,41 +12745,44 @@ visible:
     addPrimPair(ot, line, 4, mode, 1);
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: registers and the order of the constants differ */
-static __inline__ void centerSprite(u16 *x, u16 *y) {
-    *x -= 8;
-    *y -= 8;
+static __inline__ void setWord(s32 *to, s32 word) {
+    *to = word;
+}
+
+static __inline__ void setMarkSprite(ModeSprite16 *prim, s32 tpage, s32 color, s32 xy, s32 uvClut) {
+    prim->tpage = tpage;
+    prim->color = color;
+    setWord(&prim->xy, xy);
+    setWord(&prim->uvClut, uvClut);
 }
 
 /* draws the marker of a target, in one of 16 colours */
 void func_8004B8CC(void *arg0, s32 arg1) {
     s32 *uvClut = (s32 *) 0x1F800018;
-    s32 *xy = (s32 *) 0x1F800014;
+    s32 *xy;
     s32 pos;
     ModeSprite16 *prim;
     u8 *ot;
 
     *uvClut = ((arg1 * 4 + 0x2E0) & 0x3F) << 2 | 0x3DB4F000;
+    xy = (s32 *) 0x1F800014;
     if (func_800799AC(arg0, 0x1F800014) == 0) {
         return;
     }
     pos = *xy;
     if ((u32) (pos >> 16) <= 0xE0 && (s16) pos >= 0 && (s16) pos <= 0x140) {
-        centerSprite((u16 *) xy, (u16 *) 0x1F800016);
+        TextPos *left = (TextPos *) 0x1F800014;
+        TextPos *top = (TextPos *) 0x1F800016;
+
+        left->x -= 8;
+        top->x -= 8;
         prim = (ModeSprite16 *) D_8009C08C;
-        prim->tpage = 0xE100023B;
-        prim->color = 0x7C40C0C0;
-        prim->xy = *xy;
-        prim->uvClut = *uvClut;
+        setMarkSprite(prim, 0xE100023B, 0x7C40C0C0, *xy, *uvClut);
         ot = D_8009C058;
         addPrimFast(ot + 0x78, prim, 4);
         D_8009C08C = (u8 *) (prim + 1);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/main", func_8004B8CC);
-#endif
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and some copies are missing */
