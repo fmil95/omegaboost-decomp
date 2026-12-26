@@ -1166,8 +1166,10 @@ void func_80124E7C(OpeningFrame *obj) {
     }
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: about 27 instructions are in another order or use other registers */
+static __inline__ void setWord(s32 *to, s32 word) {
+    *to = word;
+}
+
 /* flat triangle, the corners go through the scratchpad */
 #define drawCorner(ax, ay, bx, by, cx, cy) \
     { \
@@ -1183,16 +1185,11 @@ void func_80124E7C(OpeningFrame *obj) {
         prim->y1 = ((Bri1Scratch *) 0x1F800010)->half; \
         prim->x2 = ((Bri1Scratch *) 0x1F800008)->half; \
         prim->y2 = ((Bri1Scratch *) 0x1F800014)->half; \
-        prim->color = 0x20000000 | ((((Bri1Scratch *) 0x1F80001A)->byte << 0x10) & 0xFF0000) | (((Bri1Scratch *) 0x1F800019)->byte << 8) | ((Bri1Scratch *) 0x1F800018)->byte; \
+        setWord(&prim->color, 0x20000000 | ((((Bri1Scratch *) 0x1F80001A)->byte << 0x10) & 0xFF0000) | (((Bri1Scratch *) 0x1F800019)->byte << 8) | ((Bri1Scratch *) 0x1F800018)->byte); \
         { \
-            u32 _new, _old; \
-            u8 *_ot = D_8009C058; \
+            u8 *ot = D_8009C058; \
 \
-            LWL(_old, ((u8 *) (_ot + 0x74))[2]); \
-            ((u8 *) prim)[3] = 4; \
-            _new = (u32) prim << 8; \
-            SWL(_new, ((u8 *) (_ot + 0x74))[2]); \
-            SWL(_old, ((u8 *) prim)[2]); \
+            addPrimFast(ot + 0x74, prim, 4); \
         } \
         prim++; \
     }
@@ -1214,9 +1211,6 @@ void func_801251A0(OpeningFrame *arg0) {
     }
     }
 }
-#else
-INCLUDE_ASM("asm/bri1/nonmatchings/bri1", func_801251A0);
-#endif
 
 void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     OpeningFrame *temp_v0;
