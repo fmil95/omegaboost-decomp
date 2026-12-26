@@ -1419,8 +1419,6 @@ static __inline__ void linkGlow(Glow *box) {
     }
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: about 29 instructions are in another order or use other registers */
 static __inline__ void pullNode(Motion *other, Motion *node) {
     Vec3 pull;
 
@@ -1433,8 +1431,28 @@ static __inline__ void pullNode(Motion *other, Motion *node) {
     node->accel.z += pull.z;
 }
 
-static __inline__ void moveNode(Motion *node) {
-    updateMotion(node, 0x147);
+static __inline__ Vec3 *accelerate(Motion *node) {
+    Vec3 *speed = &node->speed;
+
+    node->speed.x += node->accel.x;
+    node->speed.y += node->accel.y;
+    node->speed.z += node->accel.z;
+    return speed;
+}
+
+static __inline__ void moveNode(Motion *node, s32 factor) {
+    Vec3 drag;
+
+    scaleFar(&drag, accelerate(node), factor);
+    node->speed.x -= drag.x;
+    node->speed.y -= drag.y;
+    node->speed.z -= drag.z;
+    node->pos.x += node->speed.x >> 12;
+    node->pos.y += node->speed.y >> 12;
+    node->pos.z += node->speed.z >> 12;
+    node->accel.x = 0;
+    node->accel.y = 0;
+    node->accel.z = 0;
 }
 
 void func_8012718C(S4Whip *obj) {
@@ -1458,7 +1476,7 @@ void func_8012718C(S4Whip *obj) {
         pullNode(&obj->nodes[i - 1], &obj->nodes[i]);
     }
     for (i = 15; i >= 0; i--) {
-        moveNode(&obj->nodes[i]);
+        moveNode(&obj->nodes[i], 0x147);
     }
     if (obj->active != 0) {
         for (i = 15; i >= 0; i--) {
@@ -1466,9 +1484,6 @@ void func_8012718C(S4Whip *obj) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/s4/nonmatchings/s4", func_8012718C);
-#endif
 
 void func_801275AC(S4Trail *trail) {
     S4Strip *strip;
