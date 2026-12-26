@@ -2,6 +2,91 @@
 #include "logo.h"
 #include "cdcheck.h"
 
+s32 D_80120000 IN_RODATA = 31;
+
+const char D_80120004[] IN_RODATA = "(%4d)\n";
+
+const char D_8012000C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8012001C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120030[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120048[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8012005C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120070[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80120088[] IN_RODATA = "(%4d)\n";
+
+const char D_80120090[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_801200A0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_801200B4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_801200CC[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_801200E0[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_801200F4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const u32 D_8012010C[20] = {
+    0xA65BDF7A, 0xCEBD8765, 0xFABCE5CA, 0xB65D765B, 0xA76DF876, 0xAB76DF5A, 0xE7ECA7B7, 0x4FACBE65,
+    0x4ACBE6A5, 0xBDF6A5B4, 0xEFCB6D54, 0xFACBEF6B, 0xAD5F46CB, 0xA5EBA6D5, 0xA65BDF7A, 0xCEBD8765,
+    0xFABCE5CA, 0xB65D765B, 0xA76DF876, 0xAB76DF5A,
+};
+
+const char D_8012015C[] IN_RODATA = "(%4d)\n";
+
+const char D_80120164[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120174[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120188[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_801201A0[] IN_RODATA = "(%4d)\n";
+
+const char D_801201A8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_801201B8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_801201CC[] IN_RODATA = "primitive : %d, %xh\n";
+
+u8 D_801201E4[16] IN_RODATA = { 18, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136, 0, 0, 0 };
+
+u8 D_801201F4[20] IN_RODATA = { 19, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136, 0, 0, 0, 0, 0, 0, 0 };
+
+s32 D_801220D0[3] = { 0, 0x001C7350, 0x01100000 };
+
+CdCommand D_801220DC[10] = {
+    { 1, 0, 1, 3 }, { 7, 0, 1, 5 }, { 2, 3, 1, 3 }, { 22, 0, 1, 5 }, { 14, 1, 1, 3 }, { 25, 1, 4, 3 },
+    { 11, 0, 1, 3 }, { 3, 0, 1, 3 }, { 25, 1, 2, 3 }, { 9, 0, 1, 5 },
+};
+
+volatile u8 *D_80122104 = (void *)0x1F801800;
+
+volatile u8 *D_80122108 = (void *)0x1F801801;
+
+volatile u8 *D_8012210C = (void *)0x1F801802;
+
+volatile u8 *D_80122110 = (void *)0x1F801803;
+
+u8 D_80122114[8] = { 0 };
+
+u8 D_8012211C[8] = { 0 };
+
+u8 D_80122124[8][2] = { { 0 }, { 6, 5 }, { 12, 10 }, { 18, 15 }, { 24, 20 }, { 30, 25 }, { 35, 30 }, { 40, 34 } };
+
+char D_80122134[] = "-&1)5,8/;1=3>4?5@6";
+
+s32 D_80122148[3] = { 0 };
+
+s32 D_80122154 = 0;
+
+s32 D_80122158[3] = { 0 };
+
 void func_80120370(void) {
     setMainTask(func_801203A4);
 }
@@ -324,7 +409,46 @@ void func_80120BA4(LogoLanguageMenu *menu) {
     }
 }
 
-#include "rodata_21C.inc.c"
+LogoSprite D_8012021C[5] IN_RODATA = {
+    { 0xE100029D, 0, 44, 30824, 100, 23 }, { 0xE100029D, 0, 67, 30888, 100, 23 },
+    { 0xE100029D, 0, 90, 30952, 100, 23 }, { 0xE100029D, 0, 113, 31016, 100, 23 },
+    { 0xE100029D, 0, 136, 31080, 100, 23 },
+};
+
+char D_80120258[16] IN_RODATA = "SELECT LANGUAGE";
+
+const char D_80120268[] IN_RODATA = "(%4d)\n";
+
+const char D_80120270[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120280[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120294[] IN_RODATA = "primitive : %d, %xh\n";
+
+u8 D_801202AC[16] IN_RODATA = { 18, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136, 0, 0, 0 };
+
+u8 D_801202BC[16] IN_RODATA = { 19, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136, 0, 0, 0 };
+
+u8 D_801202CC[36] IN_RODATA = {
+    12, 2, 0, 225, 0, 0, 176, 49, 0, 1, 66, 0, 12, 2, 0, 225, 0, 66, 240, 49, 0, 1, 66, 0, 12, 2, 0, 225,
+    0, 132, 48, 50, 52, 0, 66, 0,
+};
+
+u8 D_801202F0[48] IN_RODATA = {
+    141, 2, 0, 225, 0, 0, 44, 120, 128, 0, 0, 1, 142, 2, 0, 225, 0, 0, 44, 120, 112, 0, 0, 1, 157, 2, 0,
+    225, 0, 0, 44, 120, 128, 0, 44, 0, 158, 2, 0, 225, 0, 0, 44, 120, 112, 0, 44, 0,
+};
+
+char D_80120320[60] IN_RODATA = {
+    -117, -83, -112, -89, -113, 73, -105, -71, -126, -75, -126, -36, -126, -75, -126, -67, -127, 66, 10,
+    -106, 123, -111, -52, -126, -86, -119, -4, -111, -94, -126, -77, -126, -22, -126, -60, -126, -94,
+    -126, -23, 10, -126, -88, -126, -69, -126, -22, -126, -86, -126, -96, -126, -24, -126, -36, -126, -73,
+    -127, 66, 0, 0,
+};
+
+Dirs D_8012035C IN_RODATA = { { { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } } };
+
+s32 D_80120364[3] IN_RODATA = { 0 };
 
 static __inline__ u32 getItemColor(s32 *selected, s32 item) {
     u32 color = 0x202020;

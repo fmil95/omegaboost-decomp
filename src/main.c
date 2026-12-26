@@ -1,23 +1,3360 @@
 #include "common.h"
 #include "main.h"
 
-s32 D_8009BCA8;
-s32 D_8009BECC;
-s32 D_8009BEC8;
-s32 D_8009BEC4;
-u8 D_8009BFD8;
-s32 D_8009BD0C;
-s32 D_8009BDF0;
-s32 D_8009BDEC;
-s32 D_8009BD8C;
-s32 D_8009BD98;
-s32 D_8009BDA4;
-TrailStyle D_8009BDD4;
-TrailStyle D_8009BDCC;
-TrailStyle D_8009BDFC;
-s32 D_8009BEE4;
-s32 D_8009BED8; /* the colour in the middle of a ring of light */
-TrailStyle D_8009BE04;
+extern const char D_80017184[];
+extern const char D_80017190[];
+extern const char D_8001719C[];
+extern const char D_800171A8[];
+extern const char D_800171B4[];
+extern const char D_800171C4[];
+extern const char D_800171D4[];
+extern const char D_800171E4[];
+extern const char D_800171F0[];
+extern const char D_800171FC[];
+extern const char D_80017208[];
+extern const char D_80017214[];
+extern const char D_800172A4[];
+extern const char D_800172B4[];
+extern void *D_800172E4[];
+extern const char D_800172F0[];
+extern const char D_800172FC[];
+extern const char D_80017308[];
+extern const char D_80017318[];
+extern const char D_80017324[];
+extern const char D_80017330[];
+extern const char D_8001736C[];
+extern const char D_8001737C[];
+extern const char D_8001738C[];
+extern void *D_800173BC[];
+extern const char D_800173C8[];
+extern const char D_800173D8[];
+extern const char D_800173E8[];
+extern void *D_80017418[];
+extern const char D_80017424[];
+extern const char D_80017434[];
+extern const char D_80017444[];
+extern void *D_80017474[];
+extern const char D_80017480[];
+extern const char D_80017490[];
+extern const char D_800174A0[];
+extern void *D_800174D0[];
+extern const char D_800174DC[];
+extern const char D_800174EC[];
+extern const char D_800174FC[];
+extern void *D_8001752C[];
+extern const char D_80017538[];
+extern const char D_80017548[];
+extern const char D_80017558[];
+extern void *D_80017588[];
+extern const char D_80017594[];
+extern const char D_800175A4[];
+extern const char D_800175B4[];
+extern void *D_800175E4[];
+extern const char D_800175F0[];
+extern const char D_80017600[];
+extern const char D_80017610[];
+extern void *D_80017640[];
+extern const char D_8001764C[];
+extern const char D_8001765C[];
+extern const char D_8001766C[];
+extern void *D_800176A4[];
+extern const char D_800176B0[];
+extern const char D_800176C0[];
+extern const char D_800176D0[];
+extern const char D_800176E0[];
+extern const char D_800176F0[];
+extern const char D_80017700[];
+extern const char D_80017710[];
+extern const char D_80017720[];
+extern const char D_80017730[];
+extern const char D_80017740[];
+extern const char D_80017750[];
+extern const char D_80017760[];
+extern const char D_80017770[];
+extern const char D_80017780[];
+extern const char D_80017790[];
+extern const char D_800177A0[];
+extern const char D_800177B0[];
+extern const char D_800177C0[];
+extern const char D_800177D0[];
+extern const char D_800177E0[];
+extern const char D_800177F0[];
+extern const char D_80017800[];
+extern const char D_80017810[];
+extern const char D_80017820[];
+extern const char D_80017830[];
+extern const char D_80017840[];
+extern const char D_80017850[];
+extern const char D_80017860[];
+extern const char D_80017870[];
+extern const char D_80017880[];
+extern const char D_800178A0[];
+extern const char D_800178B8[];
+extern const char D_800178D0[];
+extern const char D_800178E4[];
+extern const char D_800178F8[];
+extern const char D_8001790C[];
+extern const char D_80017924[];
+extern const char D_8001793C[];
+extern const char D_8001794C[];
+extern void *D_80017980[];
+extern const char D_8001798C[];
+extern const char D_8001799C[];
+extern const char D_800179AC[];
+extern void *D_800179DC[];
+extern const char D_800179E8[];
+extern const char D_800179FC[];
+extern const char D_80017A10[];
+extern void *D_80017A4C[];
+extern const char D_80017A58[];
+extern const char D_80017A6C[];
+extern const char D_80017A80[];
+extern void *D_80017ABC[];
+extern const char D_80017AE0[];
+extern const char D_80017AF8[];
+extern const char D_80017B08[];
+extern const char D_80017B18[];
+extern const char D_80017B28[];
+extern const char D_80017B44[];
+extern const char D_80017B60[];
+extern const char D_80017B7C[];
+extern const char D_80017B98[];
+extern const char D_80017BB0[];
+extern const char D_80017BCC[];
+extern const char D_80017BE8[];
+extern const char D_80017C04[];
+extern const char D_80017C20[];
+extern const char D_80017C38[];
+extern const char D_80017C50[];
+extern const char D_80017C68[];
+extern const char D_80017C84[];
+extern const char D_80017CA0[];
+extern const char D_80017CB4[];
+extern const char D_80017CCC[];
+extern const char D_80017CE4[];
+extern const char D_80017CFC[];
+extern const char D_80017D10[];
+extern const char D_80017D24[];
+extern const char D_80017D30[];
+extern const char D_80017D3C[];
+extern const char D_80017D50[];
+extern const char D_80017D60[];
+extern const char D_80017D70[];
+extern void *D_80017D98[];
+extern const char D_80017DA4[];
+extern void *D_80017DE4[];
+extern const char D_80017E04[];
+extern const char D_80017E20[];
+extern const char D_80017E3C[];
+extern const char D_80017E58[];
+extern const char D_80017E74[];
+extern const char D_80017E90[];
+extern const char D_80017EAC[];
+extern const char D_80017EC8[];
+extern void *D_80017F04[];
+extern const char D_80017F10[];
+extern const char D_80017F24[];
+extern const char D_80017F38[];
+extern const char D_80017F50[];
+extern const char D_80017F68[];
+extern const char D_80017F80[];
+extern const char D_80017F98[];
+extern const char D_80017FB0[];
+extern const char D_80017FC8[];
+extern const char D_80017FE0[];
+extern const char D_80017FF8[];
+extern const char D_80018010[];
+extern const char D_80018028[];
+extern const char D_80018040[];
+extern const char D_80018058[];
+extern const char D_80018070[];
+extern const char D_80018088[];
+extern const char D_800180A0[];
+extern const char D_800180B8[];
+extern const char D_800180D0[];
+extern const char D_800180E8[];
+extern char D_8009B2D4[];
+extern char D_8009B2DC[];
+extern char D_8009B2E4[];
+extern s32 D_8009B2EC;
+extern s32 D_8009B2F4;
+extern s32 D_8009B2FC;
+extern s32 D_8009B304;
+extern char D_8009B30C[];
+extern char D_8009B314[];
+extern char D_8009B31C[];
+extern char D_8009B324[];
+extern char D_8009B32C[];
+extern char D_8009B334[];
+extern char D_8009B33C[];
+extern char D_8009B344[];
+extern char D_8009B34C[];
+extern char D_8009B354[];
+extern char D_8009B35C[];
+extern char D_8009B364[];
+extern char D_8009B36C[];
+extern char D_8009B374[];
+extern char D_8009B37C[];
+extern char D_8009B384[];
+extern char D_8009B38C[];
+extern char D_8009B394[];
+extern char D_8009B39C[];
+extern char D_8009B3A4[];
+extern char D_8009B3AC[];
+extern char D_8009B3B4[];
+extern char D_8009B3BC[];
+extern char D_8009B3C4[];
+extern s32 D_8009B3CC[];
+extern char D_8009B3D4[];
+extern char D_8009B3DC[];
+extern char D_8009B3E4[];
+extern char D_8009B3EC[];
+extern s32 D_8009B3F0;
+extern s32 D_8009B3F4;
+extern s32 D_8009B3F8;
+extern s32 D_8009B3FC;
+extern char D_8009B400[];
+extern s32 D_8009B404;
+extern s32 D_8009B408;
+extern s32 D_8009B40C;
+extern s32 D_8009B410;
+extern char D_8009B414[];
+extern s32 D_8009B418;
+extern s32 D_8009B41C;
+extern s32 D_8009B420;
+extern s32 D_8009B424;
+extern char D_8009B428[];
+extern s32 D_8009B42C;
+extern s32 D_8009B430;
+extern s32 D_8009B434;
+extern s32 D_8009B438;
+extern char D_8009B43C[];
+extern s32 D_8009B440;
+extern s32 D_8009B444;
+extern s32 D_8009B448;
+extern s32 D_8009B44C;
+extern char D_8009B450[];
+extern s32 D_8009B454;
+extern s32 D_8009B458;
+extern s32 D_8009B45C;
+extern s32 D_8009B460;
+extern char D_8009B464[];
+extern s32 D_8009B468;
+extern s32 D_8009B46C;
+extern s32 D_8009B470;
+extern s32 D_8009B474;
+extern char D_8009B478[];
+extern s32 D_8009B47C;
+extern s32 D_8009B480;
+extern s32 D_8009B484;
+extern s32 D_8009B488;
+extern char D_8009B48C[];
+extern s32 D_8009B494;
+extern char D_8009B498[];
+extern char D_8009B4A0[];
+extern s32 D_8009B4A8[];
+extern s32 D_8009B4B0;
+extern s32 D_8009B4B4;
+extern s32 D_8009B4B8;
+extern s32 D_8009B4BC;
+extern s32 D_8009B4C0;
+extern s32 D_8009B4C4;
+extern s32 D_8009B4C8;
+extern s32 D_8009B4CC;
+extern s32 D_8009B4D0;
+extern s32 D_8009B4D4;
+extern char D_8009B4D8[];
+extern s32 D_8009B4E0;
+extern char D_8009B4E8[];
+extern char D_8009B4F0[];
+extern char D_8009B4F8[];
+extern char D_8009B500[];
+extern char D_8009B508[];
+extern char D_8009B510[];
+extern char D_8009B518[];
+extern char D_8009B520[];
+extern char D_8009B528[];
+extern char D_8009B52C[];
+extern char D_8009B534[];
+extern s32 D_8009B53C[];
+extern char D_8009B544[];
+extern char D_8009B54C[];
+extern char D_8009B554[];
+extern s32 D_8009B55C;
+extern s32 D_8009B564[];
+extern char D_8009B56C[];
+extern char D_8009B574[];
+extern char D_8009B57C[];
+extern char D_8009B584[];
+extern char D_8009B58C[];
+extern char D_8009B594[];
+extern char D_8009B59C[];
+extern char D_8009B5A4[];
+extern char D_8009B5AC[];
+extern char D_8009B5B4[];
+extern char D_8009B5BC[];
+extern char D_8009B5C4[];
+extern char D_8009B5CC[];
+extern char D_8009B5D4[];
+extern char D_8009B5DC[];
+extern char D_8009B5E4[];
+extern s32 D_8009B5EC;
+extern char D_8009B5F0[];
+extern char D_8009B5F8[];
+extern char D_8009B600[];
+extern char D_8009B608[];
+extern char D_8009B60C[];
+extern s32 D_8009B610;
+extern s32 D_8009B614;
+extern s32 D_8009B618;
+extern s32 D_8009B61C;
+extern char D_8009B620[];
+extern char D_8009B624[];
+extern char D_8009B62C[];
+extern char D_8009B634[];
+extern char D_8009B63C[];
+extern char D_8009B644[];
+extern char D_8009B64C[];
+extern char D_8009B654[];
+extern char D_8009B65C[];
+extern char D_8009B664[];
+extern char D_8009B66C[];
+extern char D_8009B674[];
+extern char D_8009B67C[];
+extern char D_8009B684[];
+extern char D_8009B68C[];
+extern char D_8009B694[];
+extern char D_8009B69C[];
+extern char D_8009B6A4[];
+extern char D_8009B6AC[];
+extern char D_8009B6B4[];
+extern char D_8009B6BC[];
+extern char D_8009B6C4[];
+extern char D_8009B6CC[];
+extern char D_8009B6D4[];
+extern char D_8009B6DC[];
+extern char D_8009B6E4[];
+extern char D_8009B6EC[];
+extern char D_8009B6F4[];
+extern char D_8009B6FC[];
+extern char D_8009B704[];
+extern char D_8009B70C[];
+extern char D_8009B714[];
+extern char D_8009B71C[];
+extern char D_8009B724[];
+extern char D_8009B72C[];
+extern char D_8009B734[];
+extern char D_8009B73C[];
+extern char D_8009B744[];
+extern char D_8009B74C[];
+extern s32 D_8009B754;
+extern s32 D_8009B758;
+extern s32 D_8009B75C;
+extern char D_8009B760[];
+extern char D_8009B768[];
+extern char D_8009B76C[];
+extern char D_8009B774[];
+extern char D_8009B77C[];
+extern char D_8009B784[];
+extern char D_8009B78C[];
+extern char D_8009B794[];
+extern char D_8009B79C[];
+extern char D_8009B7A4[];
+extern char D_8009B7AC[];
+extern s32 D_8009B7B4[];
+extern char D_8009B7BC[];
+extern char D_8009B7C4[];
+extern char D_8009B7CC[];
+extern char D_8009B7D4[];
+extern char D_8009B7DC[];
+extern char D_8009B7E4[];
+extern char D_8009B7EC[];
+extern char D_8009B7F4[];
+extern char D_8009B7FC[];
+extern char D_8009B804[];
+extern char D_8009B80C[];
+extern char D_8009B810[];
+extern char D_8009B818[];
+extern char D_8009B820[];
+extern char D_8009B824[];
+extern char D_8009B82C[];
+extern char D_8009B834[];
+extern char D_8009B83C[];
+extern char D_8009B844[];
+extern char D_8009B84C[];
+extern char D_8009B854[];
+extern char D_8009B85C[];
+extern char D_8009B864[];
+extern char D_8009B86C[];
+extern char D_8009B874[];
+extern char D_8009B878[];
+extern char D_8009B880[];
+extern s32 D_8009B888;
+extern s32 D_8009B88C;
+extern s32 D_8009B890;
+extern char D_8009B894[];
+extern char D_8009B898[];
+extern s32 D_8009B89C;
+extern char D_8009B8A0[];
+extern char D_8009B8A8[];
+extern char D_8009B8B0[];
+extern char D_8009B8B8[];
+extern char D_8009B8BC[];
+extern s32 D_8009B8C4;
+extern char D_8009B8C8[];
+extern s32 D_8009B8D0;
+extern char D_8009B8D4[];
+extern s32 D_8009B8DC;
+extern s32 D_8009B8E0;
+extern s32 D_8009B8E4;
+extern char D_8009B8E8[];
+extern char D_8009B8F0[];
+extern char D_8009B8F8[];
+extern char D_8009B900[];
+extern char D_8009B908[];
+extern char D_8009B910[];
+extern char D_8009B918[];
+extern char D_8009B920[];
+extern char D_8009B928[];
+extern char D_8009B930[];
+extern char D_8009B938[];
+extern char D_8009B940[];
+extern char D_8009B948[];
+extern char D_8009B950[];
+extern char D_8009B958[];
+extern char D_8009B960[];
+extern char D_8009B968[];
+extern char D_8009B970[];
+extern char D_8009B978[];
+extern char D_8009B97C[];
+extern char D_8009B980[];
+extern char D_8009B988[];
+extern char D_8009B990[];
+extern s32 D_8009B994;
+extern s32 D_8009B998;
+extern s32 D_8009B99C;
+extern s32 D_8009B9A0;
+extern char D_8009B9A4[];
+extern char D_8009B9A8[];
+extern char D_8009B9AC[];
+extern char D_8009B9B4[];
+extern char D_8009B9BC[];
+extern s32 D_8009B9C4;
+extern s32 D_8009B9C8;
+extern s32 D_8009B9CC;
+extern s32 D_8009B9D0;
+extern s32 D_8009B9D4;
+extern s32 D_8009B9D8;
+extern char D_8009B9DC[];
+extern char D_8009B9E4[];
+extern char D_8009B9EC[];
+extern char D_8009B9F4[];
+extern s32 D_8009B9FC;
+extern s32 D_8009BA00;
+extern s32 D_8009BA04;
+extern s32 D_8009BA08;
+extern char D_8009BA0C[];
+extern char D_8009BA14[];
+extern char D_8009BA1C[];
+extern char D_8009BA24[];
+extern char D_8009BA2C[];
+extern char D_8009BA34[];
+extern char D_8009BA3C[];
+extern char D_8009BA44[];
+extern char D_8009BA4C[];
+extern char D_8009BA54[];
+extern char D_8009BA5C[];
+extern char D_8009BA60[];
+extern char D_8009BA68[];
+extern char D_8009BA70[];
+extern s32 D_8009BA78;
+extern char D_8009BA7C[];
+extern char D_8009BA84[];
+extern char D_8009BA8C[];
+extern char D_8009BA94[];
+extern s32 D_8009BAC0;
+extern s32 D_8009BAC4;
+extern s32 D_8009BAC8;
+extern s32 D_8009BACC;
+extern s32 D_8009BAD0;
+extern s32 D_8009BAD4;
+extern s32 D_8009BAD8;
+extern s32 D_8009BADC;
+extern s32 D_8009BAE0;
+extern s32 D_8009BEF8;
+extern s32 D_8009BEFC;
+extern s32 D_8009BF00;
+extern s32 D_8009BF04;
+extern s32 D_8009BF08;
+extern s32 D_8009BF0C;
+extern s32 D_8009BF10;
+extern s32 D_8009BF14;
+extern s32 D_8009BF18;
+extern s32 D_8009BF1C;
+extern s32 D_8009BF20;
+extern s32 D_8009BF24;
+extern s32 D_8009BF28;
+extern s32 D_8009BF2C;
+extern s32 D_8009BF30;
+extern s32 D_8009BF34;
+extern s32 D_8009BF38;
+extern s32 D_8009BF3C;
+extern s32 D_8009BF40;
+extern s32 D_8009BF44;
+extern s32 D_8009BF48;
+extern s32 D_8009BF4C;
+extern s32 D_8009BF50;
+extern char D_8009BF54[];
+extern s32 D_8009BF5C;
+extern char D_8009BF60[];
+extern char D_8009BF68[];
+extern char D_8009BF70[];
+extern s32 D_800153A8[];
+extern s32 D_800154D4[];
+extern s32 D_800154FC[];
+extern s32 D_800233DC[];
+
+const char D_80010000[] IN_RODATA = "PUSH START BUTTON";
+
+const char D_80010014[] IN_RODATA = "APPUIE SUR START";
+
+s32 D_80010028[4] IN_RODATA = { 0x52415453, 0x41542D54, 0x20455453, 0x43DC5244 };
+
+const char D_80010038[] IN_RODATA = "KEN";
+
+const char D_8001003C[] IN_RODATA = "PREMI IL TASTO START";
+
+s32 D_80010054[4] IN_RODATA = { 0x534C5550, 0x4C452041, 0x544F4220, 0x53204ED3 };
+
+const char D_80010064[] IN_RODATA = "TART";
+
+const char D_8001006C[] IN_RODATA = "PLAY TIME";
+
+const char D_80010078[] IN_RODATA = "SPIELZEIT";
+
+const char D_80010084[] IN_RODATA = "LESSON 1";
+
+const char D_80010090[] IN_RODATA = "LEKTION 1";
+
+const char D_8001009C[] IN_RODATA = "LEZIONE 1";
+
+s32 D_800100A8[3] IN_RODATA = { 0x4343454C, 0x204ED349, 49 };
+
+const char D_800100B4[] IN_RODATA = "SCAN SEARCH MISSION";
+
+const char D_800100C8[] IN_RODATA = "MISSION : SCAN";
+
+const char D_800100D8[] IN_RODATA = "MISSION: SCANNERSUCHE";
+
+const char D_800100F0[] IN_RODATA = "MISSIONE DI RICERCA";
+
+s32 D_80010104[7] IN_RODATA = { 0x4953494D, 0x4F204ED3, 0x4E454452, 0x20454420, 0x4C505845, 0x4341524F, 0x004ED349 };
+
+const char D_80010120[] IN_RODATA = "LESSON 2";
+
+const char D_8001012C[] IN_RODATA = "LEKTION 2";
+
+const char D_80010138[] IN_RODATA = "LEZIONE 2";
+
+s32 D_80010144[3] IN_RODATA = { 0x4343454C, 0x204ED349, 50 };
+
+const char D_80010150[] IN_RODATA = "CIRCULAR FLIGHT MISSION";
+
+const char D_80010168[] IN_RODATA = "MISSION : VOL CIRCULAIRE";
+
+const char D_80010184[] IN_RODATA = "MISSION: RUNDFLUG";
+
+const char D_80010198[] IN_RODATA = "MISSIONE DI VOLO CIRCOLARE";
+
+s32 D_800101B4[2] IN_RODATA = { 0x4953494D, 0x44204ED3 };
+
+const char D_800101BC[] IN_RODATA = "E VUELO CIRCULAR";
+
+const char D_800101D0[] IN_RODATA = "LESSON 3";
+
+const char D_800101DC[] IN_RODATA = "LEKTION 3";
+
+const char D_800101E8[] IN_RODATA = "LEZIONE 3";
+
+s32 D_800101F4[3] IN_RODATA = { 0x4343454C, 0x204ED349, 51 };
+
+const char D_80010200[] IN_RODATA = "LOCK-ON LASER MISSION";
+
+const char D_80010218[] IN_RODATA = "MISSION : LASER VERROUILLE";
+
+const char D_80010234[] IN_RODATA = "MISSION: LASER EINSTELLEN";
+
+const char D_80010250[] IN_RODATA = "MISSIONE AGGANCIO LASER";
+
+s32 D_80010268[3] IN_RODATA = { 0x4953494D, 0x44204ED3, 0xC14C2045 };
+
+const char D_80010274[] IN_RODATA = "SER FIJADO";
+
+const char D_80010280[] IN_RODATA = "LESSON 4";
+
+const char D_8001028C[] IN_RODATA = "LEKTION 4";
+
+const char D_80010298[] IN_RODATA = "LEZIONE 4";
+
+s32 D_800102A4[3] IN_RODATA = { 0x4343454C, 0x204ED349, 52 };
+
+const char D_800102B0[] IN_RODATA = "PSEUDO TIMESHAFT MISSION";
+
+const char D_800102CC[] IN_RODATA = "MISSION : PSEUDO TUNNEL";
+
+const char D_800102E4[] IN_RODATA = "MISSION: PSEUDO-ZEITSCHACHT";
+
+const char D_80010300[] IN_RODATA = "MISS. PSEUDOTUNNEL TEMPORALE";
+
+s32 D_80010320[4] IN_RODATA = { 0x4953494D, 0x50204ED3, 0x44554553, 0x4EDA544F };
+
+const char D_80010330[] IN_RODATA = "EL TIEMPO";
+
+const char D_8001033C[] IN_RODATA = "TRAINING READY";
+
+const char D_8001034C[] IN_RODATA = "ENTRAINEMENT";
+
+const char D_8001035C[] IN_RODATA = "TRAINING FERTIG";
+
+const char D_8001036C[] IN_RODATA = "ALLENAMENTO PRONTO";
+
+const char D_80010380[] IN_RODATA = "ENTRENAMIENTO PREPARADO";
+
+const char D_80010398[] IN_RODATA = "LESSON START";
+
+s32 D_800103A8[4] IN_RODATA = { 0x55424544, 0x45442054, 0xC7454C20, 20047 };
+
+const char D_800103B8[] IN_RODATA = "LEKTION STARTEN";
+
+const char D_800103C8[] IN_RODATA = "INIZIO LEZIONE";
+
+s32 D_800103D8[5] IN_RODATA = { 0x454D4F43, 0x52415A4E, 0x43454C20, 0x4ED34943, 0 };
+
+const char D_800103EC[] IN_RODATA = "SUSPENDED";
+
+const char D_800103F8[] IN_RODATA = "UNTERBROCHEN";
+
+const char D_80010408[] IN_RODATA = "SUSPENDIDO";
+
+const char D_80010414[] IN_RODATA = "TRAINING";
+
+const char D_80010420[] IN_RODATA = "ENTRAINEMENT";
+
+const char D_80010430[] IN_RODATA = "ALLENAMENTO";
+
+const char D_8001043C[] IN_RODATA = "ENTRENAMIENTO";
+
+const char D_8001044C[] IN_RODATA = "LESSON CLEAR";
+
+s32 D_8001045C IN_RODATA = 0x4FC7454C;
+
+const char D_80010460[] IN_RODATA = "N TERMINEE";
+
+const char D_8001046C[] IN_RODATA = "LEKTION GESCHAFFT";
+
+const char D_80010480[] IN_RODATA = "LEZIONE COMPLETATA";
+
+s32 D_80010494[2] IN_RODATA = { 0x4343454C, 0x204ED349 };
+
+const char D_8001049C[] IN_RODATA = "COMPLETA";
+
+const char D_800104A8[] IN_RODATA = "CLEAR TIME";
+
+const char D_800104B4[] IN_RODATA = "TEMPO TOTALE";
+
+const char D_800104C4[] IN_RODATA = "TIEMPO TOTAL";
+
+const char D_800104D4[] IN_RODATA = "PUNTEGG.";
+
+s32 D_800104E0[3] IN_RODATA = { 0x544E5550, 0x49434155, 20179 };
+
+const char D_800104EC[] IN_RODATA = "QUIT GAME";
+
+const char D_800104F8[] IN_RODATA = "QUITTER PARTIE";
+
+const char D_80010508[] IN_RODATA = "ESCI PART";
+
+const char D_80010514[] IN_RODATA = "SUR(E) ?";
+
+s32 D_80010520 IN_RODATA = 0x474553BF;
+
+const char D_80010524[] IN_RODATA = "URO?";
+
+const char D_8001052C[] IN_RODATA = "ARE YOU SURE?";
+
+const char D_8001053C[] IN_RODATA = "GAME OVER";
+
+const char D_80010548[] IN_RODATA = "FIN PARTIE";
+
+const char D_80010554[] IN_RODATA = "SPIELENDE";
+
+const char D_80010560[] IN_RODATA = "FINE PART";
+
+const char D_8001056C[] IN_RODATA = "FIN JUEGO";
+
+const char D_80010578[] IN_RODATA = "CONTINUE";
+
+const char D_80010584[] IN_RODATA = "CONTINUER";
+
+const char D_80010590[] IN_RODATA = "CONTINUA";
+
+const char D_8001059C[] IN_RODATA = "DETRUIRE";
+
+const char D_800105A8[] IN_RODATA = "PERFORMANCE";
+
+const char D_800105B4[] IN_RODATA = "NAME ENTRY";
+
+const char D_800105C0[] IN_RODATA = "ENTRER NOM";
+
+const char D_800105CC[] IN_RODATA = "NAMENEINGABE";
+
+const char D_800105DC[] IN_RODATA = "INSER. NOME";
+
+const char D_800105E8[] IN_RODATA = "INTRO NOMBRE";
+
+const char D_800105F8[] IN_RODATA = "YOUR NAME";
+
+const char D_80010604[] IN_RODATA = "DEIN NAME";
+
+const char D_80010610[] IN_RODATA = "TUO NOME";
+
+const char D_8001061C[] IN_RODATA = "TU NOMBRE";
+
+const char D_80010628[] IN_RODATA = "CLASSIFICA";
+
+const char D_80010634[] IN_RODATA = "SELECT OK";
+
+const char D_80010640[] IN_RODATA = "SELEC. OK";
+
+s32 D_8001064C[3] IN_RODATA = { 0x57204B4F, 0x454C48C4, 78 };
+
+const char D_80010658[] IN_RODATA = "SELEZ. OK";
+
+const char D_80010664[] IN_RODATA = "SELEC. OK";
+
+const char D_80010670[] IN_RODATA = "DESACTIVE";
+
+const char D_8001067C[] IN_RODATA = "ABSTELLEN";
+
+const char D_80010688[] IN_RODATA = "DISATTIV.";
+
+const char D_80010694[] IN_RODATA = "DESACTIVAR";
+
+const char D_800106A0[] IN_RODATA = "RECOMMENCER";
+
+const char D_800106AC[] IN_RODATA = "NEU STARTEN";
+
+const char D_800106B8[] IN_RODATA = "RICOMINCIA";
+
+const char D_800106C4[] IN_RODATA = "REINICIAR";
+
+const char D_800106D0[] IN_RODATA = "REPLAY START";
+
+const char D_800106E0[] IN_RODATA = "WDHG. STARTEN";
+
+const char D_800106F0[] IN_RODATA = "REPLAY INIZ.";
+
+const char D_80010700[] IN_RODATA = "INIC. REPLAY";
+
+const char D_80010710[] IN_RODATA = "MEMORY CARD CHECKING";
+
+const char D_80010728[] IN_RODATA = "VERIF. MEMORY CARD";
+
+s32 D_8001073C[5] IN_RODATA = { 0x4F4D454D, 0x43205952, 0x20445241, 0x46DC5250, 20037 };
+
+const char D_80010750[] IN_RODATA = "CONTR. MEMORY CARD";
+
+const char D_80010764[] IN_RODATA = "COMPROB. MEMORY CARD";
+
+const char D_8001077C[] IN_RODATA = "CHECKING MEMORY CARD";
+
+const char D_80010794[] IN_RODATA = "PUSH ANY BUTTON";
+
+const char D_800107A4[] IN_RODATA = "APP. SUR TOUCHE";
+
+s32 D_800107B4[4] IN_RODATA = { 0x54534154, 0x52442045, 0x454B43DC, 78 };
+
+const char D_800107C4[] IN_RODATA = "PREMI UN TASTO";
+
+s32 D_800107D4[4] IN_RODATA = { 0x534C5550, 0x4E552041, 0x544F4220, 20179 };
+
+const char D_800107E4[] IN_RODATA = "COMPLETED";
+
+const char D_800107F0[] IN_RODATA = "COMPLETATO";
+
+const char D_800107FC[] IN_RODATA = "COMPLETADO";
+
+const char D_80010808[] IN_RODATA = "DESTROY RATIO";
+
+const char D_80010818[] IN_RODATA = "TAUX DE DESTR.";
+
+s32 D_80010828[2] IN_RODATA = { 0x5352455A, 0x4552D654 };
+
+const char D_80010830[] IN_RODATA = "RQUOTE";
+
+const char D_80010838[] IN_RODATA = "INDICE DISTR.";
+
+s32 D_80010848 IN_RODATA = 0x49444ECD;
+
+const char D_8001084C[] IN_RODATA = "CE DESTR.";
+
+const char D_80010858[] IN_RODATA = "PILOT ABILITY";
+
+const char D_80010868[] IN_RODATA = "PERF. PILOTE";
+
+s32 D_80010878[4] IN_RODATA = { 0x4F4C4950, 0x464E4554, 0x474948C4, 11851 };
+
+s32 D_80010888[2] IN_RODATA = { 0x4C494241, 0x20C05449 };
+
+const char D_80010890[] IN_RODATA = "PILOTA";
+
+const char D_80010898[] IN_RODATA = "CAPAC. PILOTO";
+
+const char D_800108A8[] IN_RODATA = "GAME RESTART";
+
+const char D_800108B8[] IN_RODATA = "RECOMMENCER";
+
+const char D_800108C4[] IN_RODATA = "SPIEL NEUSTART";
+
+const char D_800108D4[] IN_RODATA = "RICOM. PARTITA";
+
+const char D_800108E4[] IN_RODATA = "REINIC. JUEGO";
+
+const char D_800108F4[] IN_RODATA = "SCORE BONUS";
+
+const char D_80010900[] IN_RODATA = "BONUS SCORE";
+
+const char D_8001090C[] IN_RODATA = "PUNKTEBONUS";
+
+const char D_80010918[] IN_RODATA = "BONUS PUNT.";
+
+const char D_80010924[] IN_RODATA = "BONIF. PUNT.";
+
+const char D_80010934[] IN_RODATA = "START REPLAY";
+
+const char D_80010944[] IN_RODATA = "RECOMMENCER";
+
+const char D_80010950[] IN_RODATA = "WDHG. STARTEN";
+
+const char D_80010960[] IN_RODATA = "INIZ. REPLAY";
+
+const char D_80010970[] IN_RODATA = "INIC. REPLAY";
+
+const char D_80010980[] IN_RODATA = "SAVE REPLAY";
+
+const char D_8001098C[] IN_RODATA = "SAUVEG. RALENTI";
+
+const char D_8001099C[] IN_RODATA = "WDHG. SP.";
+
+const char D_800109A8[] IN_RODATA = "SALVA REPLAY";
+
+const char D_800109B8[] IN_RODATA = "GUARDAR REP.";
+
+const char D_800109C8[] IN_RODATA = "LOAD REPLAY";
+
+const char D_800109D4[] IN_RODATA = "CHARG. RALENTI";
+
+const char D_800109E4[] IN_RODATA = "WDHG. LADEN";
+
+const char D_800109F0[] IN_RODATA = "CARICA REPLAY";
+
+const char D_80010A00[] IN_RODATA = "CARGAR REP.";
+
+const char D_80010A0C[] IN_RODATA = "DEMONSTRATION";
+
+const char D_80010A1C[] IN_RODATA = "DIMOSTRAZIONE";
+
+s32 D_80010A2C[4] IN_RODATA = { 0x4F4D4544, 0x41525453, 0x4ED34943, 0 };
+
+const char D_80010A3C[] IN_RODATA = "LOAD REPLAY FROM MEMORY CARD";
+
+const char D_80010A5C[] IN_RODATA = "CHARGER RALENTI";
+
+const char D_80010A6C[] IN_RODATA = "WDHG. VON MEMORY CARD LADEN ";
+
+const char D_80010A8C[] IN_RODATA = "REPLAY DA MEMORY CARD";
+
+const char D_80010AA4[] IN_RODATA = "CARGAR DE LA MEMORY CARD";
+
+const char D_80010AC0[] IN_RODATA = "DEMONSTRATION VIEW";
+
+const char D_80010AD4[] IN_RODATA = "VOIR DEMONSTR.";
+
+const char D_80010AE4[] IN_RODATA = "DEMONSTRATIONSANSICHT";
+
+const char D_80010AFC[] IN_RODATA = "VISUALIZZA DIMOSTRAZIONE";
+
+s32 D_80010B18[5] IN_RODATA = { 0x20524556, 0x4F4D4544, 0x41525453, 0x4ED34943, 0 };
+
+const char D_80010B2C[] IN_RODATA = "AUCUNE DONNEE";
+
+const char D_80010B3C[] IN_RODATA = "NESSUN DATO";
+
+const char D_80010B48[] IN_RODATA = "NO HAY DATOS";
+
+const char D_80010B58[] IN_RODATA = "SAVE DATA";
+
+const char D_80010B64[] IN_RODATA = "DATEN SPEI.";
+
+const char D_80010B70[] IN_RODATA = "LOAD DATA";
+
+const char D_80010B7C[] IN_RODATA = "DATEN LADEN";
+
+const char D_80010B88[] IN_RODATA = "LOAD SLOT1";
+
+const char D_80010B94[] IN_RODATA = "CHARGEMENT";
+
+const char D_80010BA0[] IN_RODATA = "CARICA SPAZIO 1";
+
+const char D_80010BB0[] IN_RODATA = "CARGAR RAN1";
+
+const char D_80010BBC[] IN_RODATA = "LOAD SLOT2";
+
+const char D_80010BC8[] IN_RODATA = "CHARGEMENT";
+
+const char D_80010BD4[] IN_RODATA = "CARICA SPAZIO 2";
+
+const char D_80010BE4[] IN_RODATA = "CARGAR RAN2";
+
+const char D_80010BF0[] IN_RODATA = "SAVE SLOT1";
+
+const char D_80010BFC[] IN_RODATA = "SAUVEG. DONNEES";
+
+const char D_80010C0C[] IN_RODATA = "SPEICHERN";
+
+const char D_80010C18[] IN_RODATA = "SALVA SPAZIO 1";
+
+const char D_80010C28[] IN_RODATA = "GUARDAR RAN1";
+
+const char D_80010C38[] IN_RODATA = "SAVE SLOT2";
+
+const char D_80010C44[] IN_RODATA = "SAUVEG. DONNEES";
+
+const char D_80010C54[] IN_RODATA = "SPEICHERN";
+
+const char D_80010C60[] IN_RODATA = "SALVA SPAZIO 2";
+
+const char D_80010C70[] IN_RODATA = "GUARDAR RAN2";
+
+const char D_80010C80[] IN_RODATA = "SAVE REPLAY DATA SLOT 1 DATA";
+
+const char D_80010CA0[] IN_RODATA = "SAUVEG. DONNEES RALENTI";
+
+const char D_80010CB8[] IN_RODATA = "WDHG-DATEN SPEICHERN";
+
+const char D_80010CD0[] IN_RODATA = "SALVA DATI REPLAY";
+
+const char D_80010CE4[] IN_RODATA = "GUARDAR DATOS REPLAY";
+
+const char D_80010CFC[] IN_RODATA = "SAVE REPLAY DATA TO SLOT 1";
+
+const char D_80010D18[] IN_RODATA = "SAVE REPLAY DATA SLOT 2 DATA";
+
+const char D_80010D38[] IN_RODATA = "SAUVEG. DONNEES RALENTI";
+
+const char D_80010D50[] IN_RODATA = "WDHG-DATEN SPEICHERN";
+
+const char D_80010D68[] IN_RODATA = "SALVA DATI REPLAY";
+
+const char D_80010D7C[] IN_RODATA = "GUARDAR DATOS REPLAY";
+
+const char D_80010D94[] IN_RODATA = "SAVE REPLAY DATA TO SLOT 2";
+
+const char D_80010DB0[] IN_RODATA = "LOAD REPLAY DATA SLOT 1 DATA";
+
+const char D_80010DD0[] IN_RODATA = "CHARG. DONNEES RALENTI";
+
+const char D_80010DE8[] IN_RODATA = "WDHG-DATEN LADEN";
+
+const char D_80010DFC[] IN_RODATA = "CARICA DATI REPLAY";
+
+const char D_80010E10[] IN_RODATA = "CARGAR DATOS REPLAY";
+
+const char D_80010E24[] IN_RODATA = "LOAD REPLAY DATA FROM SLOT 1";
+
+const char D_80010E44[] IN_RODATA = "LOAD REPLAY DATA SLOT 2 DATA";
+
+const char D_80010E64[] IN_RODATA = "CHARG. DONNEES RALENTI";
+
+const char D_80010E7C[] IN_RODATA = "WDHG-DATEN LADEN";
+
+const char D_80010E90[] IN_RODATA = "CARICA DATI REPLAY";
+
+const char D_80010EA4[] IN_RODATA = "CARGAR DATOS REPLAY";
+
+const char D_80010EB8[] IN_RODATA = "LOAD REPLAY DATA FROM SLOT 2";
+
+const char D_80010ED8[] IN_RODATA = "SAVE ENVIRONMENT SLOT 1 DATA";
+
+const char D_80010EF8[] IN_RODATA = "SAUVEG. DONNEES ENVIRONN.";
+
+const char D_80010F14[] IN_RODATA = "UMGEBUNG SPEICHERN";
+
+const char D_80010F28[] IN_RODATA = "SALVA DATI AMBIENTE";
+
+const char D_80010F3C[] IN_RODATA = "GUARDAR DATOS ENTORNO";
+
+const char D_80010F54[] IN_RODATA = "SAVE SLOT 1 ENVIRONMENT DATA";
+
+const char D_80010F74[] IN_RODATA = "SAVE ENVIRONMENT SLOT 2 DATA";
+
+const char D_80010F94[] IN_RODATA = "SAUVEG. DONNEES ENVIRONN.";
+
+const char D_80010FB0[] IN_RODATA = "UMGEBUNG SPEICHERN";
+
+const char D_80010FC4[] IN_RODATA = "SALVA DATI AMBIENTE";
+
+const char D_80010FD8[] IN_RODATA = "GUARDAR DATOS ENTORNO";
+
+const char D_80010FF0[] IN_RODATA = "SAVE SLOT 2 ENVIRONMENT DATA";
+
+const char D_80011010[] IN_RODATA = "LOAD ENVIRONMENT SLOT 1 DATA";
+
+const char D_80011030[] IN_RODATA = "CHARG. DONNEES ENVIRONN.";
+
+const char D_8001104C[] IN_RODATA = "UMGEBUNG LADEN";
+
+const char D_8001105C[] IN_RODATA = "CARICA DATI AMBIENTE";
+
+const char D_80011074[] IN_RODATA = "CARGAR DATOS ENTORNO";
+
+const char D_8001108C[] IN_RODATA = "LOAD SLOT 1 ENVIRONMENT DATA";
+
+const char D_800110AC[] IN_RODATA = "LOAD ENVIRONMENT SLOT 2 DATA";
+
+const char D_800110CC[] IN_RODATA = "CHARG. DONNEES ENVIRONN.";
+
+const char D_800110E8[] IN_RODATA = "UMGEBUNG LADEN";
+
+const char D_800110F8[] IN_RODATA = "CARICA DATI AMBIENTE";
+
+const char D_80011110[] IN_RODATA = "CARGAR DATOS ENTORNO";
+
+const char D_80011128[] IN_RODATA = "LOAD SLOT 2 ENVIRONMENT DATA";
+
+const char D_80011148[] IN_RODATA = "STEUERUNG";
+
+const char D_80011154[] IN_RODATA = "CONTROLLO";
+
+const char D_80011160[] IN_RODATA = "CONTROL SETUPS";
+
+const char D_80011170[] IN_RODATA = "CONFIG. MANETTE";
+
+const char D_80011180[] IN_RODATA = "STRG EINSTELLEN";
+
+const char D_80011190[] IN_RODATA = "IMPOSTAZIONE COMANDI";
+
+const char D_800111A8[] IN_RODATA = "CONF. MANDO";
+
+const char D_800111B4[] IN_RODATA = "SELECT BGM";
+
+const char D_800111C0[] IN_RODATA = "SELECT. MUSIQUE";
+
+s32 D_800111D0[3] IN_RODATA = { 0x204D4748, 0x4C48C457, 20037 };
+
+const char D_800111DC[] IN_RODATA = "MUS SOTTOFON";
+
+s32 D_800111EC IN_RODATA = 0x4953DA4D;
+
+const char D_800111F0[] IN_RODATA = "CA FONDO";
+
+const char D_800111FC[] IN_RODATA = "MUSIC TEST PLAY";
+
+const char D_8001120C[] IN_RODATA = "TEST MUSIQUE";
+
+const char D_8001121C[] IN_RODATA = "MUSIKWIEDERGABE TESTEN";
+
+const char D_80011234[] IN_RODATA = "AZIONA PROVA MUSICA";
+
+s32 D_80011248[3] IN_RODATA = { 0x45555250, 0x44204142, 0xDA4D2045 };
+
+const char D_80011254[] IN_RODATA = "SICA";
+
+const char D_8001125C[] IN_RODATA = "APERTURA";
+
+const char D_80011268[] IN_RODATA = "BGM VOLUME";
+
+const char D_80011274[] IN_RODATA = "VOL. MUSIQUE";
+
+const char D_80011284[] IN_RODATA = "LAUTST. HGM";
+
+const char D_80011290[] IN_RODATA = "VOL. MUSICA";
+
+s32 D_8001129C[2] IN_RODATA = { 0x2E4C4F56, 0x53DA4D20 };
+
+const char D_800112A4[] IN_RODATA = "ICA";
+
+const char D_800112A8[] IN_RODATA = "MUSIC VOLUME SETUPS";
+
+const char D_800112BC[] IN_RODATA = "CONFIG. VOL. MUSIQUE";
+
+const char D_800112D4[] IN_RODATA = "LAUTST. MUSIK EINSTELLEN";
+
+const char D_800112F0[] IN_RODATA = "IMPOSTAZIONE VOLUME MUSICA";
+
+s32 D_8001130C[6] IN_RODATA = { 0x464E4F43, 0x202E4749, 0x554C4F56, 0x204E454D, 0x4953DA4D, 16707 };
+
+const char D_80011324[] IN_RODATA = "SE VOLUME";
+
+const char D_80011330[] IN_RODATA = "VOLUME ES";
+
+const char D_8001133C[] IN_RODATA = "LAUTST. SE";
+
+const char D_80011348[] IN_RODATA = "VOL EFF SPEC";
+
+const char D_80011358[] IN_RODATA = "VOLUMEN ES";
+
+const char D_80011364[] IN_RODATA = "FX VOLUME SETUPS";
+
+const char D_80011378[] IN_RODATA = "CONFIG. VOL. ES";
+
+const char D_80011388[] IN_RODATA = "LAUTST. FX EINSTELLEN";
+
+const char D_800113A0[] IN_RODATA = "IMPOST. VOLUME EFFETTI AUDIO";
+
+const char D_800113C0[] IN_RODATA = "CONFIG. VOLUMEN EFECTOS";
+
+const char D_800113D8[] IN_RODATA = "DIFFICULTY";
+
+const char D_800113E4[] IN_RODATA = "DIFFICULTE";
+
+s32 D_800113F0 IN_RODATA = 0x5452C448;
+
+const char D_800113F4[] IN_RODATA = "EGRAD";
+
+s32 D_800113FC[3] IN_RODATA = { 0x46464944, 0x4C4F4349, 49236 };
+
+const char D_80011408[] IN_RODATA = "DIFICULTAD";
+
+const char D_80011414[] IN_RODATA = "GAME DIFFICULTY SETUPS";
+
+const char D_8001142C[] IN_RODATA = "CONFIG. DIFFICULTE";
+
+s32 D_80011440[2] IN_RODATA = { 0x45495053, 0x52C4484C };
+
+const char D_80011448[] IN_RODATA = "TE EINSTELLEN";
+
+s32 D_80011458[5] IN_RODATA = { 0x4F504D49, 0x202E5453, 0x46464944, 0x4C4F4349, 0x5020C054 };
+
+const char D_8001146C[] IN_RODATA = "ARTITA";
+
+const char D_80011474[] IN_RODATA = "CONFIG. DIFICULTAD JUEGO";
+
+const char D_80011490[] IN_RODATA = "INFORMATION";
+
+const char D_8001149C[] IN_RODATA = "INFORMAZIONI";
+
+s32 D_800114AC[3] IN_RODATA = { 0x4F464E49, 0x43414D52, 0x004ED349 };
+
+const char D_800114B8[] IN_RODATA = "INFORMATION DISPLAY";
+
+const char D_800114CC[] IN_RODATA = "AFFICHER INFOS";
+
+const char D_800114DC[] IN_RODATA = "INFORMATIONSANZEIGE";
+
+const char D_800114F0[] IN_RODATA = "VISUALIZZAZIONE INFORMAZIONI";
+
+s32 D_80011510[4] IN_RODATA = { 0x20524556, 0x4F464E49, 0x43414D52, 0x004ED349 };
+
+const char D_80011520[] IN_RODATA = "ADJUST SCREEN";
+
+const char D_80011530[] IN_RODATA = "REGLAGE ECRAN";
+
+const char D_80011540[] IN_RODATA = "BILD ANPASSEN";
+
+const char D_80011550[] IN_RODATA = "REGOLA SCHERMO";
+
+const char D_80011560[] IN_RODATA = "AJUSTAR PANTALLA";
+
+const char D_80011574[] IN_RODATA = "SCREEN LOCATION SETUPS";
+
+const char D_8001158C[] IN_RODATA = "CONFIG. REGL. ECRAN";
+
+const char D_800115A0[] IN_RODATA = "BILDLOKATIONSEINSTELLUNG";
+
+const char D_800115BC[] IN_RODATA = "IMPOST. POSIZIONE SCHERMO";
+
+s32 D_800115D8[4] IN_RODATA = { 0x464E4F43, 0x4255202E, 0x43414349, 0x204ED349 };
+
+const char D_800115E8[] IN_RODATA = "PANTALLA";
+
+const char D_800115F4[] IN_RODATA = "SELECT button for DEFAULT position";
+
+s32 D_80011618[5] IN_RODATA = { 0x63756F54, 0x53206568, 0x43454C45, 0x203A2054, 0x6C67E952 };
+
+const char D_8001162C[] IN_RODATA = "age initial";
+
+s32 D_80011638[4] IN_RODATA = { 0x454C4553, 0x542D5443, 0x45545341, 0x52DC4620 };
+
+const char D_80011648[] IN_RODATA = " STANDARDKONFIG.";
+
+const char D_8001165C[] IN_RODATA = "SELEZ. tasto per impost. PREDEF.";
+
+const char D_80011680[] IN_RODATA = "PULSA SELECT PARA CONF. PREDET.";
+
+const char D_800116A0[] IN_RODATA = "SELECT button to DEFAULT config.";
+
+const char D_800116C4[] IN_RODATA = "CUSTOMIZE";
+
+const char D_800116D0[] IN_RODATA = "CONFIG. PERSO.";
+
+const char D_800116E0[] IN_RODATA = "TASTATUR EINR.";
+
+const char D_800116F0[] IN_RODATA = "PERSON. TASTI";
+
+const char D_80011700[] IN_RODATA = "PERS. BOTONES";
+
+const char D_80011710[] IN_RODATA = "KEY CUSTOMIZE";
+
+const char D_80011720[] IN_RODATA = "VIBRATION";
+
+const char D_8001172C[] IN_RODATA = "VIBRAZIONE";
+
+s32 D_80011738[3] IN_RODATA = { 0x52424956, 0xD3494341, 78 };
+
+const char D_80011744[] IN_RODATA = "VIPER B.";
+
+const char D_80011750[] IN_RODATA = "INDIVIDUA";
+
+const char D_8001175C[] IN_RODATA = "VIEW CHANGE";
+
+const char D_80011768[] IN_RODATA = "CHANGER VUE";
+
+s32 D_80011774[3] IN_RODATA = { 0x48434953, 0x4EC42054, 11844 };
+
+const char D_80011780[] IN_RODATA = "CAMB VISTA";
+
+const char D_8001178C[] IN_RODATA = "CAMB. VTA.";
+
+const char D_80011798[] IN_RODATA = "BACK VIEW";
+
+const char D_800117A4[] IN_RODATA = "VUE ARR.";
+
+s32 D_800117B0 IN_RODATA = 0x4B43DC52;
+
+const char D_800117B4[] IN_RODATA = "ANS.";
+
+const char D_800117BC[] IN_RODATA = "VISTA POST.";
+
+const char D_800117C8[] IN_RODATA = "VTA TRAS";
+
+const char D_800117D4[] IN_RODATA = "PAR DEFAUT";
+
+const char D_800117E0[] IN_RODATA = "SLOT1 AUTOLOAD DONE";
+
+const char D_800117F4[] IN_RODATA = "CHARG. AUTO FENTE 1 OK";
+
+const char D_8001180C[] IN_RODATA = "AUTOLADEN FTG.";
+
+const char D_8001181C[] IN_RODATA = "AUTOCARIC. SPAZIO 1 ESEG.";
+
+const char D_80011838[] IN_RODATA = "CARGA AUTO RAN1 HECHA";
+
+const char D_80011850[] IN_RODATA = "MEMORY CARD SLOT 1 AUTOLOAD DONE";
+
+const char D_80011874[] IN_RODATA = "SLOT2 AUTOLOAD DONE";
+
+const char D_80011888[] IN_RODATA = "CHARG. AUTO FENTE 2 OK";
+
+const char D_800118A0[] IN_RODATA = "AUTOLADEN FTG.";
+
+const char D_800118B0[] IN_RODATA = "AUTOCARIC. SPAZIO 2 ESEG.";
+
+const char D_800118CC[] IN_RODATA = "CARGA AUTO RAN2 HECHA";
+
+const char D_800118E4[] IN_RODATA = "MEMORY CARD SLOT 2 AUTOLOAD DONE";
+
+const char D_80011908[] IN_RODATA = "NOT PLAY";
+
+const char D_80011914[] IN_RODATA = "PAS DE JEU";
+
+const char D_80011920[] IN_RODATA = "KN SPIEL";
+
+const char D_8001192C[] IN_RODATA = "NES GIOCO";
+
+const char D_80011938[] IN_RODATA = "SIN JUGAR";
+
+const char D_80011944[] IN_RODATA = "NO PLAY DATA";
+
+const char D_80011954[] IN_RODATA = "NO REPLAY DATA";
+
+const char D_80011964[] IN_RODATA = "PAS DE DONN. RALENTI";
+
+s32 D_8001197C[3] IN_RODATA = { 0x41442030, 0x204E4554, 0x2052DC46 };
+
+const char D_80011988[] IN_RODATA = "WDHG";
+
+const char D_80011990[] IN_RODATA = "SENZA DATI REPLAY";
+
+const char D_800119A4[] IN_RODATA = "SIN DATOS REP.";
+
+const char D_800119B4[] IN_RODATA = "AVERTISSEMENT";
+
+const char D_800119C4[] IN_RODATA = "ATTENZIONE";
+
+const char D_800119D0[] IN_RODATA = "BOOST LEVEL UP";
+
+const char D_800119E0[] IN_RODATA = "BOOST NIVEAU SUP.";
+
+const char D_800119F4[] IN_RODATA = "BOOST LEVEL HOCH";
+
+const char D_80011A08[] IN_RODATA = "LIVELLO SPINTA +";
+
+const char D_80011A1C[] IN_RODATA = "N. IMPULSO AUM.";
+
+const char D_80011A2C[] IN_RODATA = "OMEGA ZEUS";
+
+const char D_80011A38[] IN_RODATA = "OMEGA HADES";
+
+const char D_80011A44[] IN_RODATA = "ENIAC MANIA";
+
+const char D_80011A50[] IN_RODATA = "GALACTIC MAESTRO";
+
+const char D_80011A64[] IN_RODATA = "GALACTIC REVOLUTIONARY";
+
+const char D_80011A7C[] IN_RODATA = "GALACTIC WARRIOR";
+
+const char D_80011A90[] IN_RODATA = "GALACTIC MAGICIAN";
+
+const char D_80011AA4[] IN_RODATA = "KING ABYSS";
+
+const char D_80011AB0[] IN_RODATA = "QUEEN ABYSS";
+
+const char D_80011ABC[] IN_RODATA = "ROOK ABYSS";
+
+const char D_80011AC8[] IN_RODATA = "PAWN ABYSS";
+
+const char D_80011AD4[] IN_RODATA = "MODEL PILOT";
+
+const char D_80011AE0[] IN_RODATA = "COUNTRY VIP";
+
+const char D_80011AEC[] IN_RODATA = "GREEN DECORATION";
+
+const char D_80011B00[] IN_RODATA = "DRUNKARD MARCH";
+
+const char D_80011B10[] IN_RODATA = "STAGGERING MARCH";
+
+const char D_80011B24[] IN_RODATA = "ART GALLERY";
+
+const char D_80011B30[] IN_RODATA = "GAMESHOW VERSION";
+
+const char D_80011B44[] IN_RODATA = "PILOT VERSION";
+
+const char D_80011B54[] IN_RODATA = "PILOTVERSION";
+
+const char D_80011B64[] IN_RODATA = "COMING SOON";
+
+s32 D_80011B70[5] IN_RODATA = { 0x43535245, 0x4E494548, 0x4E492054, 0x52DC4B20, 17754 };
+
+const char D_80011B84[] IN_RODATA = "PLEASE GO TO EXIT";
+
+const char D_80011B98[] IN_RODATA = "GEHEN SIE ZUM AUSGANG";
+
+const char D_80011BB0[] IN_RODATA = "REPLAY CAPTURED ON BUFFER";
+
+const char D_80011BCC[] IN_RODATA = "DONNEES RALENTI SAUVEG.";
+
+const char D_80011BE4[] IN_RODATA = "WIEDERHOLUNG GESPEICHERT";
+
+const char D_80011C00[] IN_RODATA = "REPLAY CON DATI SALVATI";
+
+s32 D_80011C18[7] IN_RODATA = { 0x4C504552, 0x47205941, 0x44524155, 0x204F4441, 0x42204E45, 0x524546DA, 0 };
+
+const char D_80011C34[] IN_RODATA = "REPLAY CAPTURED";
+
+const char D_80011C44[] IN_RODATA = "TOTAL TIME";
+
+const char D_80011C50[] IN_RODATA = "TEMPS TOT.";
+
+const char D_80011C5C[] IN_RODATA = "GESAMTZEIT";
+
+const char D_80011C68[] IN_RODATA = "TEMPO TOT.";
+
+const char D_80011C74[] IN_RODATA = "TPO. TOTAL";
+
+const char D_80011C80[] IN_RODATA = "CANCELAR";
+
+const char D_80011C8C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80011C9C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80011CB0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80011CC8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80011CD8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80011CEC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80011D04[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80011D18[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80011D2C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const u8 D_80011D44[12] = "VirusAlpha";
+
+const char D_80011D50[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80011D60[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80011D74[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80011D8C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80011DA0[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80011DB4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80011DCC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80011DDC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80011DF0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80011E08[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80011E1C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80011E30[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const Pair97E20 D_80011E48 = { 0xE1000220, 0x600048C9, 1 };
+
+const char D_80011E54[16] = "%2d:%02d.%02d";
+
+char D_80011E64[16] IN_RODATA = "\\OBBGM3.XA;1";
+
+const char D_80011E74[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80011E84[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80011E98[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80011EB0[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80011EC4[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80011ED8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80011EF0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80011F00[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80011F14[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80011F2C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80011F40[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80011F54[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80011F6C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80011F7C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80011F90[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80011FA8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80011FBC[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80011FD0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const u8 D_80011FE8[12] = { 0, 64, 128, 66, 25, 0, 0, 0, 45, 0, 0, 0 };
+
+const char D_80011FF4[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80012004[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80012018[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80012030[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80012044[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80012058[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80012070[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80012080[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80012094[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800120AC[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800120C0[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800120D4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_800120EC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800120FC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80012110[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80012128[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001213C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80012150[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80012168[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80012178[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_8001218C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800121A4[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800121B8[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800121CC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_800121E4 IN_RODATA = 0xE1000220;
+
+s32 D_800121E8[2] IN_RODATA = { 0x60808080, 1 };
+
+const char D_800121F0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80012200[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80012214[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8001222C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80012240[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80012254[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const u8 D_8001226C[68] = {
+    0, 0, 0, 0, 144, 6, 0, 0, 196, 18, 0, 0, 188, 22, 0, 0, 132, 25, 0, 0, 36, 30, 0, 0, 152, 31, 0, 0,
+    68, 35, 0, 0, 184, 36, 0, 0, 108, 40, 0, 0, 208, 41, 0, 0, 248, 50, 0, 0, 196, 58, 0, 0, 112, 65, 0,
+    0, 212, 66, 0, 0, 160, 74, 0, 0, 76, 81, 0, 0,
+};
+
+const char D_800122B0[] IN_RODATA = "%xh\n%xh\n%xh\n%xh\n%xh\n%xh\n%xh\n";
+
+const char D_800122D0[12] = "/%d:%02d";
+
+const char D_800122DC[12] = "ACT:%3d ";
+
+const char D_800122E8[12] = "COL:%3d ";
+
+const char D_800122F4[12] = "DSP:%3d\n";
+
+const char D_80012300[16] = "\\OBBGM3.XA;1";
+
+void * const D_80012310[7] IN_RODATA = {
+    (void *)0x00000001, (void *)0x00000002, (void *)0x00000003, (void *)0x00000004, (void *)0x00000005,
+    (void *)0x00000006, (void *)0x0000000A,
+};
+
+const GameStep D_8001232C[17] = {
+    { 1, 24 }, { 2, 3 }, { 3, 4 }, { 4, 31 }, { 5, 5 }, { 6, 6 }, { 7, 32 }, { 8, 7 }, { 9, 25 },
+    { 10, 8 }, { 11, 33 }, { 12, 9 }, { 13, 10 }, { 14, 34 }, { 15, 11 }, { 16, 29 }, { 17, 30 },
+};
+
+const char D_800123B4[16] = "stage clear\n";
+
+const char D_800123C4[12] = "movie end\n";
+
+const char D_800123D0[16] = "game over\n";
+
+void *D_80096A24[7] = { &D_80010000, &D_80010000, &D_80010014, &D_80010028, &D_8001003C, &D_80010054, &D_80010000 };
+
+u8 *D_80096A40[84] = {
+    (void *)&D_8001006C, (void *)&D_8001006C, (void *)&D_8009B2D4, (void *)&D_80010078,
+    (void *)&D_8009B2DC, (void *)&D_8009B2E4, (void *)&D_8001006C, (void *)&D_80010084,
+    (void *)&D_80010084, (void *)&D_8009B2EC, (void *)&D_80010090, (void *)&D_8001009C,
+    (void *)&D_800100A8, (void *)&D_80010084, (void *)&D_800100B4, (void *)&D_800100B4,
+    (void *)&D_800100C8, (void *)&D_800100D8, (void *)&D_800100F0, (void *)&D_80010104,
+    (void *)&D_800100B4, (void *)&D_80010120, (void *)&D_80010120, (void *)&D_8009B2F4,
+    (void *)&D_8001012C, (void *)&D_80010138, (void *)&D_80010144, (void *)&D_80010120,
+    (void *)&D_80010150, (void *)&D_80010150, (void *)&D_80010168, (void *)&D_80010184,
+    (void *)&D_80010198, (void *)&D_800101B4, (void *)&D_80010150, (void *)&D_800101D0,
+    (void *)&D_800101D0, (void *)&D_8009B2FC, (void *)&D_800101DC, (void *)&D_800101E8,
+    (void *)&D_800101F4, (void *)&D_800101D0, (void *)&D_80010200, (void *)&D_80010200,
+    (void *)&D_80010218, (void *)&D_80010234, (void *)&D_80010250, (void *)&D_80010268,
+    (void *)&D_80010200, (void *)&D_80010280, (void *)&D_80010280, (void *)&D_8009B304,
+    (void *)&D_8001028C, (void *)&D_80010298, (void *)&D_800102A4, (void *)&D_80010280,
+    (void *)&D_800102B0, (void *)&D_800102B0, (void *)&D_800102CC, (void *)&D_800102E4,
+    (void *)&D_80010300, (void *)&D_80010320, (void *)&D_800102B0, (void *)&D_8001033C,
+    (void *)&D_8001033C, (void *)&D_8001034C, (void *)&D_8001035C, (void *)&D_8001036C,
+    (void *)&D_80010380, (void *)&D_8001033C, (void *)&D_80010398, (void *)&D_80010398,
+    (void *)&D_800103A8, (void *)&D_800103B8, (void *)&D_800103C8, (void *)&D_800103D8,
+    (void *)&D_80010398, (void *)&D_800103EC, (void *)&D_800103EC, (void *)&D_8009B30C,
+    (void *)&D_800103F8, (void *)&D_8009B314, (void *)&D_80010408, (void *)&D_800103EC,
+};
+
+void *D_80096B90[7] = { &D_80010414, &D_80010414, &D_80010420, &D_80010414, &D_80010430, &D_8001043C, &D_80010414 };
+
+char *D_80096BAC[7] = {
+    (void *)&D_8009B31C, (void *)&D_8009B31C, (void *)&D_8009B31C, (void *)&D_8009B31C,
+    (void *)&D_8009B324, (void *)&D_8009B32C, (void *)&D_8009B31C,
+};
+
+u8 *D_80096BC8[7] = {
+    (void *)&D_8001044C, (void *)&D_8001044C, (void *)&D_8001045C, (void *)&D_8001046C,
+    (void *)&D_80010480, (void *)&D_80010494, (void *)&D_8001044C,
+};
+
+char *D_80096BE4[7] = {
+    (void *)&D_800104A8, (void *)&D_800104A8, (void *)&D_8009B334, (void *)&D_8009B33C,
+    (void *)&D_800104B4, (void *)&D_800104C4, (void *)&D_800104A8,
+};
+
+s32 D_80096C00[7] = {
+    (s32)&D_8009B344, (s32)&D_8009B344, (s32)&D_8009B34C, (s32)&D_8009B354, (s32)&D_8009B35C,
+    (s32)&D_8009B364, (s32)&D_8009B344,
+};
+
+char *D_80096C1C[7] = {
+    (void *)&D_8009B36C, (void *)&D_8009B36C, (void *)&D_8009B36C, (void *)&D_8009B374,
+    (void *)&D_800104D4, (void *)&D_800104E0, (void *)&D_8009B36C,
+};
+
+char *D_80096C38[7] = {
+    (void *)&D_8009B37C, (void *)&D_8009B37C, (void *)&D_8009B384, (void *)&D_8009B37C,
+    (void *)&D_8009B38C, (void *)&D_8009B394, (void *)&D_8009B37C,
+};
+
+s32 *D_80096C54[7] = {
+    (void *)&D_8009B39C, (void *)&D_8009B39C, (void *)&D_8009B39C, (void *)&D_8009B39C,
+    (void *)&D_8009B3A4, (void *)&D_8009B39C, (void *)&D_8009B39C,
+};
+
+s32 *D_80096C70[7] = {
+    (void *)&D_8009B3AC, (void *)&D_8009B3AC, (void *)&D_8009B3B4, (void *)&D_8009B3BC,
+    (void *)&D_8009B3C4, (void *)&D_8009B3CC, (void *)&D_8009B3AC,
+};
+
+char *D_80096C8C[7] = {
+    (void *)&D_8009B3D4, (void *)&D_8009B3D4, (void *)&D_8009B3D4, (void *)&D_8009B3D4,
+    (void *)&D_8009B3DC, (void *)&D_8009B3E4, (void *)&D_8009B3D4,
+};
+
+void *D_80096CA8[7] = { &D_8009B3EC, &D_8009B3EC, &D_8009B3F0, &D_8009B3F4, &D_8009B3F8, &D_8009B3FC, &D_8009B3EC };
+
+void *D_80096CC4[7] = { &D_8009B400, &D_8009B400, &D_8009B404, &D_8009B408, &D_8009B40C, &D_8009B410, &D_8009B400 };
+
+void *D_80096CE0[7] = { &D_8009B414, &D_8009B414, &D_8009B418, &D_8009B41C, &D_8009B420, &D_8009B424, &D_8009B414 };
+
+void *D_80096CFC[7] = { &D_8009B428, &D_8009B428, &D_8009B42C, &D_8009B430, &D_8009B434, &D_8009B438, &D_8009B428 };
+
+void *D_80096D18[7] = { &D_8009B43C, &D_8009B43C, &D_8009B440, &D_8009B444, &D_8009B448, &D_8009B44C, &D_8009B43C };
+
+void *D_80096D34[7] = { &D_8009B450, &D_8009B450, &D_8009B454, &D_8009B458, &D_8009B45C, &D_8009B460, &D_8009B450 };
+
+void *D_80096D50[7] = { &D_8009B464, &D_8009B464, &D_8009B468, &D_8009B46C, &D_8009B470, &D_8009B474, &D_8009B464 };
+
+void *D_80096D6C[7] = { &D_8009B478, &D_8009B478, &D_8009B47C, &D_8009B480, &D_8009B484, &D_8009B488, &D_8009B478 };
+
+void *D_80096D88[7] = { &D_8009B48C, &D_8009B48C, &D_8009B494, &D_8009B498, &D_8009B4A0, &D_8009B4A8, &D_8009B48C };
+
+void *D_80096DA4[7] = { &D_8009B4B0, &D_8009B4B0, &D_8009B4B0, &D_8009B4B0, &D_8009B4B0, &D_8009B4B0, &D_8009B4B0 };
+
+void *D_80096DC0[7] = { &D_8009B4B4, &D_8009B4B4, &D_8009B4B4, &D_8009B4B4, &D_8009B4B4, &D_8009B4B4, &D_8009B4B4 };
+
+void *D_80096DDC[7] = { &D_8009B4B8, &D_8009B4B8, &D_8009B4B8, &D_8009B4B8, &D_8009B4B8, &D_8009B4B8, &D_8009B4B8 };
+
+void *D_80096DF8[7] = { &D_8009B4BC, &D_8009B4BC, &D_8009B4BC, &D_8009B4BC, &D_8009B4BC, &D_8009B4BC, &D_8009B4BC };
+
+void *D_80096E14[7] = { &D_8009B4C0, &D_8009B4C0, &D_8009B4C0, &D_8009B4C0, &D_8009B4C0, &D_8009B4C0, &D_8009B4C0 };
+
+void *D_80096E30[7] = { &D_8009B4C4, &D_8009B4C4, &D_8009B4C4, &D_8009B4C4, &D_8009B4C4, &D_8009B4C4, &D_8009B4C4 };
+
+void *D_80096E4C[7] = { &D_8009B4C8, &D_8009B4C8, &D_8009B4C8, &D_8009B4C8, &D_8009B4C8, &D_8009B4C8, &D_8009B4C8 };
+
+void *D_80096E68[7] = { &D_8009B4CC, &D_8009B4CC, &D_8009B4CC, &D_8009B4CC, &D_8009B4CC, &D_8009B4CC, &D_8009B4CC };
+
+void *D_80096E84[7] = { &D_8009B4D0, &D_8009B4D0, &D_8009B4D0, &D_8009B4D0, &D_8009B4D0, &D_8009B4D0, &D_8009B4D0 };
+
+void *D_80096EA0[7] = { &D_8009B4D4, &D_8009B4D4, &D_8009B4D4, &D_8009B4D4, &D_8009B4D4, &D_8009B4D4, &D_8009B4D4 };
+
+char *D_80096EBC[7] = {
+    (void *)&D_800104EC, (void *)&D_800104EC, (void *)&D_800104F8, (void *)&D_8009B4D8,
+    (void *)&D_80010508, (void *)&D_8009B4E0, (void *)&D_800104EC,
+};
+
+char *D_80096ED8[7] = {
+    (void *)&D_8009B4E8, (void *)&D_8009B4E8, (void *)&D_80010514, (void *)&D_8009B4F0,
+    (void *)&D_8009B4F8, (void *)&D_80010520, (void *)&D_8001052C,
+};
+
+char *D_80096EF4[7] = {
+    (void *)&D_8001053C, (void *)&D_8001053C, (void *)&D_80010548, (void *)&D_80010554,
+    (void *)&D_80010560, (void *)&D_8001056C, (void *)&D_8001053C,
+};
+
+char *D_80096F10[7] = {
+    (void *)&D_80010578, (void *)&D_80010578, (void *)&D_80010584, (void *)&D_8009B500,
+    (void *)&D_80010590, (void *)&D_8009B508, (void *)&D_80010578,
+};
+
+char *D_80096F2C[7] = {
+    (void *)&D_8009B510, (void *)&D_8009B510, (void *)&D_8009B518, (void *)&D_8009B520,
+    (void *)&D_8009B528, (void *)&D_8009B52C, (void *)&D_8009B510,
+};
+
+char *D_80096F48[7] = {
+    (void *)&D_8009B534, (void *)&D_8009B534, (void *)&D_8001059C, (void *)&D_8009B53C,
+    (void *)&D_8009B544, (void *)&D_8009B54C, (void *)&D_8009B534,
+};
+
+char *D_80096F64[7] = {
+    (void *)&D_8009B554, (void *)&D_8009B554, (void *)&D_800105A8, (void *)&D_8009B55C,
+    (void *)&D_8009B564, (void *)&D_8009B56C, (void *)&D_8009B554,
+};
+
+char *D_80096F80[7] = {
+    (void *)&D_8009B574, (void *)&D_8009B574, (void *)&D_8009B574, (void *)&D_8009B57C,
+    (void *)&D_8009B584, (void *)&D_8009B574, (void *)&D_8009B574,
+};
+
+char *D_80096F9C[7] = {
+    (void *)&D_800105B4, (void *)&D_800105B4, (void *)&D_800105C0, (void *)&D_800105CC,
+    (void *)&D_800105DC, (void *)&D_800105E8, (void *)&D_800105B4,
+};
+
+char *D_80096FB8[7] = {
+    (void *)&D_800105F8, (void *)&D_800105F8, (void *)&D_8009B58C, (void *)&D_80010604,
+    (void *)&D_80010610, (void *)&D_8001061C, (void *)&D_800105F8,
+};
+
+char *D_80096FD4[49] = {
+    (void *)&D_8009B594, (void *)&D_8009B594, (void *)&D_8009B59C, (void *)&D_8009B5A4,
+    (void *)&D_80010628, (void *)&D_8009B5AC, (void *)&D_8009B594, (void *)&D_80010634,
+    (void *)&D_80010634, (void *)&D_80010640, (void *)&D_8001064C, (void *)&D_80010658,
+    (void *)&D_80010664, (void *)&D_80010634, (void *)&D_8009B5B4, (void *)&D_8009B5B4,
+    (void *)&D_8009B5BC, (void *)&D_8009B5C4, (void *)&D_8009B5CC, (void *)&D_8009B5D4,
+    (void *)&D_8009B5B4, (void *)&D_8009B5DC, (void *)&D_8009B5DC, (void *)&D_8009B5E4,
+    (void *)&D_8009B5EC, (void *)&D_8009B5F0, (void *)&D_8009B5F8, (void *)&D_8009B5DC,
+    (void *)&D_8009B600, (void *)&D_8009B600, (void *)&D_80010670, (void *)&D_8001067C,
+    (void *)&D_80010688, (void *)&D_80010694, (void *)&D_8009B600, (void *)&D_8009B608,
+    (void *)&D_8009B608, (void *)&D_8009B60C, (void *)&D_8009B610, (void *)&D_8009B614,
+    (void *)&D_8009B618, (void *)&D_8009B608, (void *)&D_8009B61C, (void *)&D_8009B61C,
+    (void *)&D_8009B620, (void *)&D_8009B624, (void *)&D_8009B61C, (void *)&D_8009B61C,
+    (void *)&D_8009B61C,
+};
+
+char *D_80097098[7] = {
+    (void *)&D_8009B62C, (void *)&D_8009B62C, (void *)&D_800106A0, (void *)&D_800106AC,
+    (void *)&D_800106B8, (void *)&D_800106C4, (void *)&D_8009B62C,
+};
+
+char *D_800970B4[14] = {
+    (void *)&D_800106D0, (void *)&D_800106D0, (void *)&D_8009B634, (void *)&D_800106E0,
+    (void *)&D_800106F0, (void *)&D_80010700, (void *)&D_800106D0, (void *)&D_80010710,
+    (void *)&D_80010710, (void *)&D_80010728, (void *)&D_8001073C, (void *)&D_80010750,
+    (void *)&D_80010764, (void *)&D_8001077C,
+};
+
+char *D_800970EC[7] = {
+    (void *)&D_80010794, (void *)&D_80010794, (void *)&D_800107A4, (void *)&D_800107B4,
+    (void *)&D_800107C4, (void *)&D_800107D4, (void *)&D_80010794,
+};
+
+char *D_80097108[7] = {
+    (void *)&D_800107E4, (void *)&D_800107E4, (void *)&D_8009B63C, (void *)&D_8009B644,
+    (void *)&D_800107F0, (void *)&D_800107FC, (void *)&D_800107E4,
+};
+
+char *D_80097124[7] = {
+    (void *)&D_80010808, (void *)&D_80010808, (void *)&D_80010818, (void *)&D_80010828,
+    (void *)&D_80010838, (void *)&D_80010848, (void *)&D_80010808,
+};
+
+char *D_80097140[7] = {
+    (void *)&D_80010858, (void *)&D_80010858, (void *)&D_80010868, (void *)&D_80010878,
+    (void *)&D_80010888, (void *)&D_80010898, (void *)&D_80010858,
+};
+
+char *D_8009715C[7] = {
+    (void *)&D_800108A8, (void *)&D_800108A8, (void *)&D_800108B8, (void *)&D_800108C4,
+    (void *)&D_800108D4, (void *)&D_800108E4, (void *)&D_800108A8,
+};
+
+char *D_80097178[7] = {
+    (void *)&D_8009B64C, (void *)&D_8009B64C, (void *)&D_8009B654, (void *)&D_8009B65C,
+    (void *)&D_8009B664, (void *)&D_8009B66C, (void *)&D_8009B64C,
+};
+
+char *D_80097194[7] = {
+    (void *)&D_800108F4, (void *)&D_800108F4, (void *)&D_80010900, (void *)&D_8001090C,
+    (void *)&D_80010918, (void *)&D_80010924, (void *)&D_800108F4,
+};
+
+char *D_800971B0[49] = {
+    (void *)&D_8009B674, (void *)&D_8009B674, (void *)&D_8009B67C, (void *)&D_8009B684,
+    (void *)&D_8009B68C, (void *)&D_8009B694, (void *)&D_8009B674, (void *)&D_80010934,
+    (void *)&D_80010934, (void *)&D_80010944, (void *)&D_80010950, (void *)&D_80010960,
+    (void *)&D_80010970, (void *)&D_80010934, (void *)&D_80010980, (void *)&D_80010980,
+    (void *)&D_8001098C, (void *)&D_8001099C, (void *)&D_800109A8, (void *)&D_800109B8,
+    (void *)&D_80010980, (void *)&D_800109C8, (void *)&D_800109C8, (void *)&D_800109D4,
+    (void *)&D_800109E4, (void *)&D_800109F0, (void *)&D_80010A00, (void *)&D_800109C8,
+    (void *)&D_80010A0C, (void *)&D_80010A0C, (void *)&D_80010A0C, (void *)&D_80010A0C,
+    (void *)&D_80010A1C, (void *)&D_80010A2C, (void *)&D_80010A0C, (void *)&D_80010A3C,
+    (void *)&D_80010A3C, (void *)&D_80010A5C, (void *)&D_80010A6C, (void *)&D_80010A8C,
+    (void *)&D_80010AA4, (void *)&D_80010A3C, (void *)&D_80010AC0, (void *)&D_80010AC0,
+    (void *)&D_80010AD4, (void *)&D_80010AE4, (void *)&D_80010AFC, (void *)&D_80010B18,
+    (void *)&D_80010AC0,
+};
+
+char *D_80097274[7] = {
+    (void *)&D_8009B69C, (void *)&D_8009B69C, (void *)&D_8009B6A4, (void *)&D_8009B6AC,
+    (void *)&D_8009B69C, (void *)&D_8009B69C, (void *)&D_8009B69C,
+};
+
+char *D_80097290[35] = {
+    (void *)&D_8009B6B4, (void *)&D_8009B6B4, (void *)&D_8009B6BC, (void *)&D_8009B6C4,
+    (void *)&D_8009B6CC, (void *)&D_8009B6D4, (void *)&D_8009B6B4, (void *)&D_8009B6DC,
+    (void *)&D_8009B6DC, (void *)&D_80010B2C, (void *)&D_8009B6E4, (void *)&D_80010B3C,
+    (void *)&D_80010B48, (void *)&D_8009B6DC, (void *)&D_80010B58, (void *)&D_80010B58,
+    (void *)&D_8009B6EC, (void *)&D_80010B64, (void *)&D_8009B6F4, (void *)&D_8009B6FC,
+    (void *)&D_80010B58, (void *)&D_8009B704, (void *)&D_8009B704, (void *)&D_8009B70C,
+    (void *)&D_8009B714, (void *)&D_8009B71C, (void *)&D_8009B724, (void *)&D_8009B704,
+    (void *)&D_80010B70, (void *)&D_80010B70, (void *)&D_8009B72C, (void *)&D_80010B7C,
+    (void *)&D_8009B734, (void *)&D_8009B73C, (void *)&D_80010B70,
+};
+
+char *D_8009731C[7] = {
+    (void *)&D_80010B88, (void *)&D_80010B88, (void *)&D_80010B94, (void *)&D_8009B744,
+    (void *)&D_80010BA0, (void *)&D_80010BB0, (void *)&D_80010B88,
+};
+
+char *D_80097338[7] = {
+    (void *)&D_80010BBC, (void *)&D_80010BBC, (void *)&D_80010BC8, (void *)&D_8009B74C,
+    (void *)&D_80010BD4, (void *)&D_80010BE4, (void *)&D_80010BBC,
+};
+
+char *D_80097354[7] = {
+    (void *)&D_80010BF0, (void *)&D_80010BF0, (void *)&D_80010BFC, (void *)&D_80010C0C,
+    (void *)&D_80010C18, (void *)&D_80010C28, (void *)&D_80010BF0,
+};
+
+char *D_80097370[7] = {
+    (void *)&D_80010C38, (void *)&D_80010C38, (void *)&D_80010C44, (void *)&D_80010C54,
+    (void *)&D_80010C60, (void *)&D_80010C70, (void *)&D_80010C38,
+};
+
+char *D_8009738C[7] = {
+    (void *)&D_80010C80, (void *)&D_80010C80, (void *)&D_80010CA0, (void *)&D_80010CB8,
+    (void *)&D_80010CD0, (void *)&D_80010CE4, (void *)&D_80010CFC,
+};
+
+char *D_800973A8[7] = {
+    (void *)&D_80010D18, (void *)&D_80010D18, (void *)&D_80010D38, (void *)&D_80010D50,
+    (void *)&D_80010D68, (void *)&D_80010D7C, (void *)&D_80010D94,
+};
+
+char *D_800973C4[7] = {
+    (void *)&D_80010DB0, (void *)&D_80010DB0, (void *)&D_80010DD0, (void *)&D_80010DE8,
+    (void *)&D_80010DFC, (void *)&D_80010E10, (void *)&D_80010E24,
+};
+
+char *D_800973E0[7] = {
+    (void *)&D_80010E44, (void *)&D_80010E44, (void *)&D_80010E64, (void *)&D_80010E7C,
+    (void *)&D_80010E90, (void *)&D_80010EA4, (void *)&D_80010EB8,
+};
+
+char *D_800973FC[7] = {
+    (void *)&D_80010ED8, (void *)&D_80010ED8, (void *)&D_80010EF8, (void *)&D_80010F14,
+    (void *)&D_80010F28, (void *)&D_80010F3C, (void *)&D_80010F54,
+};
+
+char *D_80097418[7] = {
+    (void *)&D_80010F74, (void *)&D_80010F74, (void *)&D_80010F94, (void *)&D_80010FB0,
+    (void *)&D_80010FC4, (void *)&D_80010FD8, (void *)&D_80010FF0,
+};
+
+char *D_80097434[7] = {
+    (void *)&D_80011010, (void *)&D_80011010, (void *)&D_80011030, (void *)&D_8001104C,
+    (void *)&D_8001105C, (void *)&D_80011074, (void *)&D_8001108C,
+};
+
+char *D_80097450[7] = {
+    (void *)&D_800110AC, (void *)&D_800110AC, (void *)&D_800110CC, (void *)&D_800110E8,
+    (void *)&D_800110F8, (void *)&D_80011110, (void *)&D_80011128,
+};
+
+char *D_8009746C[7] = {
+    (void *)&D_8009B754, (void *)&D_8009B754, (void *)&D_8009B754, (void *)&D_8009B758,
+    (void *)&D_8009B75C, (void *)&D_8009B754, (void *)&D_8009B754,
+};
+
+char *D_80097488[273] = {
+    (void *)&D_8009B760, (void *)&D_8009B760, (void *)&D_8009B768, (void *)&D_8009B760,
+    (void *)&D_8009B76C, (void *)&D_8009B774, (void *)&D_8009B760, (void *)&D_8009B77C,
+    (void *)&D_8009B77C, (void *)&D_8009B784, (void *)&D_8009B78C, (void *)&D_8009B794,
+    (void *)&D_8009B79C, (void *)&D_8009B77C, (void *)&D_8009B7A4, (void *)&D_8009B7A4,
+    (void *)&D_8009B7AC, (void *)&D_8009B7B4, (void *)&D_8009B7BC, (void *)&D_8009B7C4,
+    (void *)&D_8009B7A4, (void *)&D_8009B7CC, (void *)&D_8009B7CC, (void *)&D_8009B7D4,
+    (void *)&D_80011148, (void *)&D_80011154, (void *)&D_8009B7DC, (void *)&D_8009B7CC,
+    (void *)&D_80011160, (void *)&D_80011160, (void *)&D_80011170, (void *)&D_80011180,
+    (void *)&D_80011190, (void *)&D_800111A8, (void *)&D_80011160, (void *)&D_800111B4,
+    (void *)&D_800111B4, (void *)&D_800111C0, (void *)&D_800111D0, (void *)&D_800111DC,
+    (void *)&D_800111EC, (void *)&D_800111B4, (void *)&D_800111FC, (void *)&D_800111FC,
+    (void *)&D_8001120C, (void *)&D_8001121C, (void *)&D_80011234, (void *)&D_80011248,
+    (void *)&D_800111FC, (void *)&D_8009B7E4, (void *)&D_8009B7E4, (void *)&D_8009B7EC,
+    (void *)&D_8009B7F4, (void *)&D_8001125C, (void *)&D_8009B7FC, (void *)&D_8009B7E4,
+    (void *)&D_8009B804, (void *)&D_8009B804, (void *)&D_8009B80C, (void *)&D_8009B810,
+    (void *)&D_8009B818, (void *)&D_8009B820, (void *)&D_8009B804, (void *)&D_8009B824,
+    (void *)&D_8009B824, (void *)&D_8009B82C, (void *)&D_8009B834, (void *)&D_8009B83C,
+    (void *)&D_8009B844, (void *)&D_8009B824, (void *)&D_8009B84C, (void *)&D_8009B84C,
+    (void *)&D_8009B84C, (void *)&D_8009B84C, (void *)&D_8009B854, (void *)&D_8009B85C,
+    (void *)&D_8009B84C, (void *)&D_80011268, (void *)&D_80011268, (void *)&D_80011274,
+    (void *)&D_80011284, (void *)&D_80011290, (void *)&D_8001129C, (void *)&D_80011268,
+    (void *)&D_800112A8, (void *)&D_800112A8, (void *)&D_800112BC, (void *)&D_800112D4,
+    (void *)&D_800112F0, (void *)&D_8001130C, (void *)&D_800112A8, (void *)&D_80011324,
+    (void *)&D_80011324, (void *)&D_80011330, (void *)&D_8001133C, (void *)&D_80011348,
+    (void *)&D_80011358, (void *)&D_80011324, (void *)&D_80011364, (void *)&D_80011364,
+    (void *)&D_80011378, (void *)&D_80011388, (void *)&D_800113A0, (void *)&D_800113C0,
+    (void *)&D_80011364, (void *)&D_800113D8, (void *)&D_800113D8, (void *)&D_800113E4,
+    (void *)&D_800113F0, (void *)&D_800113FC, (void *)&D_80011408, (void *)&D_800113D8,
+    (void *)&D_80011414, (void *)&D_80011414, (void *)&D_8001142C, (void *)&D_80011440,
+    (void *)&D_80011458, (void *)&D_80011474, (void *)&D_80011414, (void *)&D_80011490,
+    (void *)&D_80011490, (void *)&D_8009B864, (void *)&D_80011490, (void *)&D_8001149C,
+    (void *)&D_800114AC, (void *)&D_80011490, (void *)&D_800114B8, (void *)&D_800114B8,
+    (void *)&D_800114CC, (void *)&D_800114DC, (void *)&D_800114F0, (void *)&D_80011510,
+    (void *)&D_800114B8, (void *)&D_80011520, (void *)&D_80011520, (void *)&D_80011530,
+    (void *)&D_80011540, (void *)&D_80011550, (void *)&D_80011560, (void *)&D_80011520,
+    (void *)&D_80011574, (void *)&D_80011574, (void *)&D_8001158C, (void *)&D_800115A0,
+    (void *)&D_800115BC, (void *)&D_800115D8, (void *)&D_80011574, (void *)&D_800115F4,
+    (void *)&D_800115F4, (void *)&D_80011618, (void *)&D_80011638, (void *)&D_8001165C,
+    (void *)&D_80011680, (void *)&D_800116A0, (void *)&D_800116C4, (void *)&D_800116C4,
+    (void *)&D_800116D0, (void *)&D_800116E0, (void *)&D_800116F0, (void *)&D_80011700,
+    (void *)&D_80011710, (void *)&D_8009B86C, (void *)&D_8009B86C, (void *)&D_8009B86C,
+    (void *)&D_8009B874, (void *)&D_8009B878, (void *)&D_8009B880, (void *)&D_8009B86C,
+    (void *)&D_80011720, (void *)&D_80011720, (void *)&D_80011720, (void *)&D_80011720,
+    (void *)&D_8001172C, (void *)&D_80011738, (void *)&D_80011720, (void *)&D_8009B888,
+    (void *)&D_8009B888, (void *)&D_8009B888, (void *)&D_8009B88C, (void *)&D_8009B888,
+    (void *)&D_8009B890, (void *)&D_8009B888, (void *)&D_8009B894, (void *)&D_8009B894,
+    (void *)&D_8009B894, (void *)&D_8009B898, (void *)&D_8009B894, (void *)&D_8009B89C,
+    (void *)&D_8009B894, (void *)&D_80011744, (void *)&D_80011744, (void *)&D_80011744,
+    (void *)&D_80011744, (void *)&D_80011744, (void *)&D_80011744, (void *)&D_80011744,
+    (void *)&D_8009B8A0, (void *)&D_8009B8A0, (void *)&D_8009B8A0, (void *)&D_8009B8A0,
+    (void *)&D_80011750, (void *)&D_8009B8A8, (void *)&D_8009B8A0, (void *)&D_8009B8B0,
+    (void *)&D_8009B8B0, (void *)&D_8009B8B8, (void *)&D_8009B8BC, (void *)&D_8009B8C4,
+    (void *)&D_8009B8C8, (void *)&D_8009B8B0, (void *)&D_8009B8D0, (void *)&D_8009B8D0,
+    (void *)&D_8009B8D4, (void *)&D_8009B8DC, (void *)&D_8009B8E0, (void *)&D_8009B8E4,
+    (void *)&D_8009B8D0, (void *)&D_8001175C, (void *)&D_8001175C, (void *)&D_80011768,
+    (void *)&D_80011774, (void *)&D_80011780, (void *)&D_8001178C, (void *)&D_8001175C,
+    (void *)&D_80011798, (void *)&D_80011798, (void *)&D_800117A4, (void *)&D_800117B0,
+    (void *)&D_800117BC, (void *)&D_800117C8, (void *)&D_80011798, (void *)&D_8009B8E8,
+    (void *)&D_8009B8E8, (void *)&D_8009B8F0, (void *)&D_8009B8E8, (void *)&D_8009B8E8,
+    (void *)&D_8009B8F8, (void *)&D_8009B8E8, (void *)&D_8009B900, (void *)&D_8009B900,
+    (void *)&D_8009B900, (void *)&D_8009B900, (void *)&D_8009B908, (void *)&D_8009B910,
+    (void *)&D_8009B900, (void *)&D_8009B918, (void *)&D_8009B918, (void *)&D_8009B920,
+    (void *)&D_8009B928, (void *)&D_8009B930, (void *)&D_8009B938, (void *)&D_8009B918,
+    (void *)&D_8009B940, (void *)&D_8009B940, (void *)&D_800117D4, (void *)&D_8009B948,
+    (void *)&D_8009B950, (void *)&D_8009B958, (void *)&D_8009B940, (void *)&D_800117E0,
+    (void *)&D_800117E0, (void *)&D_800117F4, (void *)&D_8001180C, (void *)&D_8001181C,
+    (void *)&D_80011838, (void *)&D_80011850, (void *)&D_80011874, (void *)&D_80011874,
+    (void *)&D_80011888, (void *)&D_800118A0, (void *)&D_800118B0, (void *)&D_800118CC,
+    (void *)&D_800118E4,
+};
+
+s32 D_800978CC[14] = {
+    (s32)&D_80011908, (s32)&D_80011908, (s32)&D_80011914, (s32)&D_80011920, (s32)&D_8001192C,
+    (s32)&D_80011938, (s32)&D_80011944, (s32)&D_80011954, (s32)&D_80011954, (s32)&D_80011964,
+    (s32)&D_8001197C, (s32)&D_80011990, (s32)&D_800119A4, (s32)&D_80011954,
+};
+
+char *D_80097904[7] = {
+    (void *)&D_8009B960, (void *)&D_8009B960, (void *)&D_800119B4, (void *)&D_8009B968,
+    (void *)&D_800119C4, (void *)&D_8009B970, (void *)&D_8009B960,
+};
+
+char *D_80097920[7] = {
+    (void *)&D_800119D0, (void *)&D_800119D0, (void *)&D_800119E0, (void *)&D_800119F4,
+    (void *)&D_80011A08, (void *)&D_80011A1C, (void *)&D_800119D0,
+};
+
+char *D_8009793C[7] = {
+    (void *)&D_8009B978, (void *)&D_8009B978, (void *)&D_8009B97C, (void *)&D_8009B980,
+    (void *)&D_8009B988, (void *)&D_8009B990, (void *)&D_8009B978,
+};
+
+const char *D_80097958[7] IN_DATA = {
+    (void *)&D_8009B994, (void *)&D_8009B994, (void *)&D_8009B998, (void *)&D_8009B994,
+    (void *)&D_8009B99C, (void *)&D_8009B9A0, (void *)&D_8009B994,
+};
+
+char *D_80097974[49] = {
+    (void *)&D_8009B9A4, (void *)&D_8009B9A4, (void *)&D_8009B9A8, (void *)&D_8009B9AC,
+    (void *)&D_8009B9B4, (void *)&D_8009B9BC, (void *)&D_8009B9A4, (void *)&D_8009B9C4,
+    (void *)&D_8009B9C4, (void *)&D_8009B9C4, (void *)&D_8009B9C4, (void *)&D_8009B9C4,
+    (void *)&D_8009B9C4, (void *)&D_8009B9C4, (void *)&D_8009B9C8, (void *)&D_8009B9C8,
+    (void *)&D_8009B9C8, (void *)&D_8009B9C8, (void *)&D_8009B9C8, (void *)&D_8009B9C8,
+    (void *)&D_8009B9C8, (void *)&D_8009B9CC, (void *)&D_8009B9CC, (void *)&D_8009B9CC,
+    (void *)&D_8009B9CC, (void *)&D_8009B9CC, (void *)&D_8009B9CC, (void *)&D_8009B9CC,
+    (void *)&D_8009B9D0, (void *)&D_8009B9D0, (void *)&D_8009B9D0, (void *)&D_8009B9D0,
+    (void *)&D_8009B9D0, (void *)&D_8009B9D0, (void *)&D_8009B9D0, (void *)&D_8009B9D4,
+    (void *)&D_8009B9D4, (void *)&D_8009B9D4, (void *)&D_8009B9D4, (void *)&D_8009B9D4,
+    (void *)&D_8009B9D4, (void *)&D_8009B9D4, (void *)&D_8009B9D8, (void *)&D_8009B9D8,
+    (void *)&D_8009B9D8, (void *)&D_8009B9D8, (void *)&D_8009B9D8, (void *)&D_8009B9D8,
+    (void *)&D_8009B9D8,
+};
+
+char *D_80097A38[7] = {
+    (void *)&D_8009B9DC, (void *)&D_8009B9DC, (void *)&D_8009B9E4, (void *)&D_8009B9EC,
+    (void *)&D_8009B9DC, (void *)&D_8009B9DC, (void *)&D_8009B9DC,
+};
+
+char *D_80097A54[7] = {
+    (void *)&D_8009B9F4, (void *)&D_8009B9F4, (void *)&D_8009B9F4, (void *)&D_8009B9F4,
+    (void *)&D_8009B9F4, (void *)&D_8009B9F4, (void *)&D_8009B9F4,
+};
+
+char *D_80097A70[7] = {
+    (void *)&D_8009B9FC, (void *)&D_8009B9FC, (void *)&D_8009B9FC, (void *)&D_8009B9FC,
+    (void *)&D_8009BA00, (void *)&D_8009B9FC, (void *)&D_8009B9FC,
+};
+
+char *D_80097A8C[7] = {
+    (void *)&D_8009BA04, (void *)&D_8009BA04, (void *)&D_8009BA04, (void *)&D_8009BA04,
+    (void *)&D_8009BA08, (void *)&D_8009BA04, (void *)&D_8009BA04,
+};
+
+void *D_80097AA8[7] = { &D_8009BA0C, &D_8009BA0C, &D_8009BA0C, &D_8009BA0C, &D_8009BA0C, &D_8009BA0C, &D_8009BA0C };
+
+void *D_80097AC4[7] = { &D_80011A2C, &D_80011A2C, &D_80011A2C, &D_80011A2C, &D_80011A2C, &D_80011A2C, &D_80011A2C };
+
+void *D_80097AE0[7] = { &D_80011A38, &D_80011A38, &D_80011A38, &D_80011A38, &D_80011A38, &D_80011A38, &D_80011A38 };
+
+void *D_80097AFC[7] = { &D_80011A44, &D_80011A44, &D_80011A44, &D_80011A44, &D_80011A44, &D_80011A44, &D_80011A44 };
+
+void *D_80097B18[7] = { &D_80011A50, &D_80011A50, &D_80011A50, &D_80011A50, &D_80011A50, &D_80011A50, &D_80011A50 };
+
+void *D_80097B34[7] = { &D_80011A64, &D_80011A64, &D_80011A64, &D_80011A64, &D_80011A64, &D_80011A64, &D_80011A64 };
+
+void *D_80097B50[7] = { &D_80011A7C, &D_80011A7C, &D_80011A7C, &D_80011A7C, &D_80011A7C, &D_80011A7C, &D_80011A7C };
+
+void *D_80097B6C[7] = { &D_80011A90, &D_80011A90, &D_80011A90, &D_80011A90, &D_80011A90, &D_80011A90, &D_80011A90 };
+
+void *D_80097B88[7] = { &D_80011AA4, &D_80011AA4, &D_80011AA4, &D_80011AA4, &D_80011AA4, &D_80011AA4, &D_80011AA4 };
+
+void *D_80097BA4[7] = { &D_80011AB0, &D_80011AB0, &D_80011AB0, &D_80011AB0, &D_80011AB0, &D_80011AB0, &D_80011AB0 };
+
+void *D_80097BC0[7] = { &D_80011ABC, &D_80011ABC, &D_80011ABC, &D_80011ABC, &D_80011ABC, &D_80011ABC, &D_80011ABC };
+
+void *D_80097BDC[7] = { &D_80011AC8, &D_80011AC8, &D_80011AC8, &D_80011AC8, &D_80011AC8, &D_80011AC8, &D_80011AC8 };
+
+void *D_80097BF8[7] = { &D_80011AD4, &D_80011AD4, &D_80011AD4, &D_80011AD4, &D_80011AD4, &D_80011AD4, &D_80011AD4 };
+
+void *D_80097C14[7] = { &D_80011AE0, &D_80011AE0, &D_80011AE0, &D_80011AE0, &D_80011AE0, &D_80011AE0, &D_80011AE0 };
+
+void *D_80097C30[7] = { &D_80011AEC, &D_80011AEC, &D_80011AEC, &D_80011AEC, &D_80011AEC, &D_80011AEC, &D_80011AEC };
+
+void *D_80097C4C[7] = { &D_80011B00, &D_80011B00, &D_80011B00, &D_80011B00, &D_80011B00, &D_80011B00, &D_80011B10 };
+
+char *D_80097C68[56] = {
+    (void *)&D_8009BA14, (void *)&D_8009BA14, (void *)&D_8009BA14, (void *)&D_8009BA14,
+    (void *)&D_8009BA14, (void *)&D_8009BA14, (void *)&D_8009BA14, (void *)&D_80011B24,
+    (void *)&D_80011B24, (void *)&D_80011B24, (void *)&D_80011B24, (void *)&D_80011B24,
+    (void *)&D_80011B24, (void *)&D_80011B24, (void *)&D_80011B30, (void *)&D_80011B30,
+    (void *)&D_80011B30, (void *)&D_80011B30, (void *)&D_80011B30, (void *)&D_80011B30,
+    (void *)&D_80011B30, (void *)&D_80011B44, (void *)&D_80011B44, (void *)&D_80011B44,
+    (void *)&D_80011B54, (void *)&D_80011B44, (void *)&D_80011B44, (void *)&D_80011B44,
+    (void *)&D_80011B64, (void *)&D_80011B64, (void *)&D_80011B64, (void *)&D_80011B70,
+    (void *)&D_80011B64, (void *)&D_80011B64, (void *)&D_80011B64, (void *)&D_80011B84,
+    (void *)&D_80011B84, (void *)&D_80011B84, (void *)&D_80011B98, (void *)&D_80011B84,
+    (void *)&D_80011B84, (void *)&D_80011B84, (void *)&D_8009BA1C, (void *)&D_8009BA1C,
+    (void *)&D_8009BA24, (void *)&D_8009BA2C, (void *)&D_8009BA34, (void *)&D_8009BA3C,
+    (void *)&D_8009BA44, (void *)&D_8009BA4C, (void *)&D_8009BA4C, (void *)&D_8009BA54,
+    (void *)&D_8009BA5C, (void *)&D_8009BA60, (void *)&D_8009BA68, (void *)&D_8009BA70,
+};
+
+char *D_80097D48[14] = {
+    (void *)&D_80011BB0, (void *)&D_80011BB0, (void *)&D_80011BCC, (void *)&D_80011BE4,
+    (void *)&D_80011C00, (void *)&D_80011C18, (void *)&D_80011C34, (void *)&D_80011C44,
+    (void *)&D_80011C44, (void *)&D_80011C50, (void *)&D_80011C5C, (void *)&D_80011C68,
+    (void *)&D_80011C74, (void *)&D_80011C44,
+};
+
+char *D_80097D80[7] = {
+    (void *)&D_8009BA78, (void *)&D_8009BA78, (void *)&D_8009BA78, (void *)&D_8009BA78,
+    (void *)&D_8009BA78, (void *)&D_8009BA78, (void *)&D_8009BA78,
+};
+
+char *D_80097D9C[7] = {
+    (void *)&D_8009BA7C, (void *)&D_8009BA7C, (void *)&D_8009BA84, (void *)&D_8009BA8C,
+    (void *)&D_8009BA94, (void *)&D_80011C80, (void *)&D_8009BA7C,
+};
+
+s32 *D_80097DB8[17] = {
+    (void *)&D_80097C4C, (void *)&D_80097C30, (void *)&D_80097C14, (void *)&D_80097BF8,
+    (void *)&D_80097BDC, (void *)&D_80097BC0, (void *)&D_80097BA4, (void *)&D_80097B88,
+    (void *)&D_80097B6C, (void *)&D_80097B50, (void *)&D_80097B34, (void *)&D_80097B18,
+    (void *)&D_80097AFC, (void *)&D_80097AE0, (void *)&D_80097AC4, (void *)&D_80097AA8,
+    (void *)&D_80097C68,
+};
+
+char *D_80097DFC[9] = {
+    (void *)&D_8009BAC0, (void *)&D_8009BAC4, (void *)&D_8009BAC8, (void *)&D_8009BACC,
+    (void *)&D_8009BAD0, (void *)&D_8009BAD4, (void *)&D_8009BAD8, (void *)&D_8009BADC,
+    (void *)&D_8009BAE0,
+};
+
+Pair97E20 D_80097E20 = { 0xE1000220, 0x60808080, 0 };
+
+s32 D_80097E2C[7] = { 0, 1, 2, 3, 4, 5, 9 };
+
+char **D_80097E48[19] = {
+    (void *)&D_80096CA8, (void *)&D_80096CC4, (void *)&D_80096CE0, (void *)&D_80096CFC,
+    (void *)&D_80096D18, (void *)&D_80096D34, (void *)&D_80096D50, (void *)&D_80096D6C,
+    (void *)&D_80096D88, (void *)&D_80096DA4, (void *)&D_80096DC0, (void *)&D_80096DDC,
+    (void *)&D_80096DF8, (void *)&D_80096E14, (void *)&D_80096E4C, (void *)&D_80096E68,
+    (void *)&D_80096E84, (void *)&D_80096EA0, (void *)&D_80096E30,
+};
+
+void *D_80097E94 IN_DATA = &D_80096B90;
+
+s32 D_80097E98[6] = { 9, 11, 12, 13, 10, 0 };
+
+UnlockRule D_80097EB0[6] = { { 3, 3, 60, 3 }, { 0, 3, 0, 3 }, { 0, 3, 90, 3 }, { 1, 3, 0, 3 }, { 1, 3, 90, 3 }, { 0 } };
+
+s32 D_80097EC8[11] = { 11, 10, 13, 18, 16, 17, 12, 14, 15, 9, 0 };
+
+UnlockRule D_80097EF4[11] = {
+    { 3, 3, 50, 3 }, { 3, 3, 60, 3 }, { 3, 3, 60, 3 }, { 3, 3, 60, 3 }, { 0, 3, 0, 3 }, { 0, 2, 0, 3 },
+    { 0, 2, 90, 3 }, { 1, 3, 0, 3 }, { 1, 2, 0, 3 }, { 1, 2, 90, 3 }, { 0 },
+};
+
+char *D_80097F20[40] = {
+    (void *)&D_8009BEF8, (void *)&D_8009BEFC, (void *)&D_8009BF00, (void *)&D_8009BF04,
+    (void *)&D_8009BF08, (void *)&D_8009BF0C, (void *)&D_8009BF10, (void *)&D_8009BF14,
+    (void *)&D_8009BF18, (void *)&D_8009BF1C, (void *)&D_8009BF20, (void *)&D_8009BF24,
+    (void *)&D_8009BF28, (void *)&D_8009BF2C, (void *)&D_8009BF30, (void *)&D_8009BF34,
+    (void *)&D_8009BF38, (void *)&D_8009BF3C, (void *)&D_8009BF40, (void *)&D_8009BF44,
+    (void *)&D_8009BF48, (void *)&D_80017184, (void *)&D_8009BF4C, (void *)&D_80017190,
+    (void *)&D_8001719C, (void *)&D_800171A8, (void *)&D_8009BF50, (void *)&D_800171B4,
+    (void *)&D_800171C4, (void *)&D_800171D4, (void *)&D_800171E4, (void *)&D_800171F0,
+    (void *)&D_800171FC, (void *)&D_80017208, (void *)&D_8009BF54, (void *)&D_80017214,
+    (void *)&D_8009BF5C, (void *)&D_8009BF60, (void *)&D_8009BF68, (void *)&D_8009BF70,
+};
+
+char *D_80097FC0[41] = {
+    0, (void *)&D_80017308, (void *)&D_80017330, (void *)&D_8001738C, (void *)&D_800173E8,
+    (void *)&D_80017444, (void *)&D_800174A0, (void *)&D_800174FC, (void *)&D_80017558,
+    (void *)&D_800175B4, (void *)&D_80017610, (void *)&D_8001766C, (void *)&D_800176D0,
+    (void *)&D_80017700, (void *)&D_80017730, (void *)&D_80017760, (void *)&D_80017790,
+    (void *)&D_800177C0, (void *)&D_800177F0, (void *)&D_80017820, (void *)&D_80017850,
+    (void *)&D_80017880, (void *)&D_8001794C, (void *)&D_800179AC, (void *)&D_80017A10,
+    (void *)&D_80017A80, (void *)&D_80017AE0, (void *)&D_80017B18, (void *)&D_80017CA0,
+    (void *)&D_80017CA0, (void *)&D_80017CA0, (void *)&D_80017CA0, (void *)&D_80017CA0,
+    (void *)&D_80017CA0, (void *)&D_80017CA0, (void *)&D_80017CFC, (void *)&D_80017D3C,
+    (void *)&D_80017D70, (void *)&D_80017DA4, (void *)&D_80017EC8, (void *)&D_80017F24,
+};
+
+char *D_80098064[7][41] = {
+    {
+        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
+        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
+        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
+        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
+        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
+        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_800178A0, (void *)&D_8001798C,
+        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CB4, 0, 0, 0,
+        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017E04,
+        (void *)&D_80017F10,
+    },
+    {
+        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
+        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
+        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
+        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
+        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
+        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_800178B8, (void *)&D_8001798C,
+        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CE4, 0, 0, 0,
+        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017E20,
+        (void *)&D_80017F10,
+    },
+    {
+        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
+        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
+        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
+        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
+        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
+        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_800178D0, (void *)&D_8001798C,
+        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CE4, 0, 0, 0,
+        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017E3C,
+        (void *)&D_80017F10,
+    },
+    {
+        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
+        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
+        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
+        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
+        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
+        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_800178E4, (void *)&D_8001798C,
+        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CE4, 0, 0, 0,
+        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017E58,
+        (void *)&D_80017F10,
+    },
+    {
+        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
+        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
+        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
+        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
+        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
+        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_800178F8, (void *)&D_8001798C,
+        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CE4, 0, 0, 0,
+        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017E74,
+        (void *)&D_80017F10,
+    },
+    {
+        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
+        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
+        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
+        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
+        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
+        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_8001790C, (void *)&D_8001798C,
+        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CE4, 0, 0, 0,
+        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017E90,
+        (void *)&D_80017F10,
+    },
+    {
+        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
+        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
+        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
+        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
+        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
+        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_80017924, (void *)&D_8001798C,
+        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CCC, 0, 0, 0,
+        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017EAC,
+        (void *)&D_80017F10,
+    },
+};
+
+SoundFiles *D_800984E0[41] = {
+    (void *)&D_800172E4, 0, 0, (void *)&D_800173BC, (void *)&D_80017418, (void *)&D_80017474,
+    (void *)&D_800174D0, (void *)&D_8001752C, (void *)&D_80017588, (void *)&D_800175E4,
+    (void *)&D_80017640, (void *)&D_800176A4, (void *)&D_800173BC, (void *)&D_80017418,
+    (void *)&D_80017474, (void *)&D_800174D0, (void *)&D_8001752C, (void *)&D_80017588,
+    (void *)&D_800175E4, (void *)&D_80017640, (void *)&D_800176A4, (void *)&D_8001752C,
+    (void *)&D_80017980, (void *)&D_800179DC, (void *)&D_80017A4C, (void *)&D_80017ABC, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, (void *)&D_80017D98, (void *)&D_80017DE4, (void *)&D_80017F04, 0,
+};
+
+char *D_80098584[7][41] = {
+    {
+        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
+        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
+        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
+        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
+        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
+        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
+        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017B28,
+        (void *)&D_80017BE8, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
+        0, 0,
+    },
+    {
+        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
+        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
+        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
+        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
+        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
+        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
+        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017B44,
+        (void *)&D_80017C04, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
+        0, 0,
+    },
+    {
+        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
+        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
+        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
+        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
+        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
+        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
+        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017B60,
+        (void *)&D_80017C20, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
+        0, 0,
+    },
+    {
+        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
+        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
+        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
+        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
+        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
+        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
+        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017B7C,
+        (void *)&D_80017C38, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
+        0, 0,
+    },
+    {
+        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
+        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
+        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
+        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
+        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
+        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
+        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017B98,
+        (void *)&D_80017C50, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
+        0, 0,
+    },
+    {
+        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
+        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
+        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
+        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
+        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
+        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
+        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017BB0,
+        (void *)&D_80017C68, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
+        0, 0,
+    },
+    {
+        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
+        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
+        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
+        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
+        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
+        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
+        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017BCC,
+        (void *)&D_80017C84, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
+        0, 0,
+    },
+};
+
+char *D_80098A00[19] = {
+    (void *)&D_80017F38, (void *)&D_80017F50, (void *)&D_80017F68, (void *)&D_80017F80,
+    (void *)&D_80017F98, (void *)&D_80017FB0, (void *)&D_80017FC8, (void *)&D_80017FE0,
+    (void *)&D_80017FF8, (void *)&D_80018010, (void *)&D_80018028, (void *)&D_80018040,
+    (void *)&D_80018058, (void *)&D_80018070, (void *)&D_80018088, (void *)&D_800180A0,
+    (void *)&D_800180B8, (void *)&D_800180D0, (void *)&D_800180E8,
+};
+
+u_char D_80098A4C[8] IN_DATA = { 0, 1, 255, 255, 255, 255, 0, 0 };
+
+s32 D_80098A54[8] = { 0, -1, -1, 0, -1, 0, 0, -1 };
+
+s32 D_80098A74[8] = { 0, 0x40000001, 0x80000001, 0x40000000, 1, 0xC0000000, 0x80000000, 0xC0000001 };
+
+char D_8009B2D4[] = "TEMPS";
+
+char D_8009B2DC[] = "TEMPO";
+
+char D_8009B2E4[] = "TIEMPO";
+
+s32 D_8009B2EC = 0x4FC7454C;
+
+char D_8009B2F0[] = "N 1";
+
+s32 D_8009B2F4 = 0x4FC7454C;
+
+char D_8009B2F8[] = "N 2";
+
+s32 D_8009B2FC = 0x4FC7454C;
+
+char D_8009B300[] = "N 3";
+
+s32 D_8009B304 = 0x4FC7454C;
+
+char D_8009B308[] = "N 4";
+
+char D_8009B30C[] = "PAUSE";
+
+char D_8009B314[] = "SOSPESA";
+
+char D_8009B31C[] = "PAUSE";
+
+char D_8009B324[] = "PAUSA";
+
+char D_8009B32C[] = "PAUSA";
+
+char D_8009B334[] = "TEMPS";
+
+char D_8009B33C[] = "ZEIT";
+
+char D_8009B344[] = "MARK";
+
+char D_8009B34C[] = "NOTE";
+
+char D_8009B354[] = "NOTE";
+
+char D_8009B35C[] = "PUNTI";
+
+char D_8009B364[] = "MARCA";
+
+char D_8009B36C[] = "SCORE";
+
+char D_8009B374[] = "WERTUNG";
+
+char D_8009B37C[] = "LEVEL";
+
+char D_8009B384[] = "NIVEAU";
+
+char D_8009B38C[] = "LIVE.";
+
+char D_8009B394[] = "NIVEL";
+
+char D_8009B39C[] = "NORMAL";
+
+char D_8009B3A4[] = "NORM.";
+
+char D_8009B3AC[] = "HARD";
+
+char D_8009B3B4[] = "DIFFIC.";
+
+char D_8009B3BC[] = "SCHWER";
+
+char D_8009B3C4[] = "DIFF.";
+
+s32 D_8009B3CC[2] = { 0xCD464944, 11843 };
+
+char D_8009B3D4[] = "ZONE";
+
+char D_8009B3DC[] = "ZONA";
+
+char D_8009B3E4[] = "ZONA";
+
+char D_8009B3EC[] = "1ST";
+
+s32 D_8009B3F0 = 49;
+
+s32 D_8009B3F4 = 11825;
+
+s32 D_8009B3F8 = 45105;
+
+s32 D_8009B3FC = 47665;
+
+char D_8009B400[] = "2ND";
+
+s32 D_8009B404 = 50;
+
+s32 D_8009B408 = 11826;
+
+s32 D_8009B40C = 45106;
+
+s32 D_8009B410 = 47666;
+
+char D_8009B414[] = "3RD";
+
+s32 D_8009B418 = 51;
+
+s32 D_8009B41C = 11827;
+
+s32 D_8009B420 = 45107;
+
+s32 D_8009B424 = 47667;
+
+char D_8009B428[] = "4TH";
+
+s32 D_8009B42C = 52;
+
+s32 D_8009B430 = 11828;
+
+s32 D_8009B434 = 45108;
+
+s32 D_8009B438 = 47668;
+
+char D_8009B43C[] = "5TH";
+
+s32 D_8009B440 = 53;
+
+s32 D_8009B444 = 11829;
+
+s32 D_8009B448 = 45109;
+
+s32 D_8009B44C = 47669;
+
+char D_8009B450[] = "6TH";
+
+s32 D_8009B454 = 54;
+
+s32 D_8009B458 = 11830;
+
+s32 D_8009B45C = 45110;
+
+s32 D_8009B460 = 47670;
+
+char D_8009B464[] = "7TH";
+
+s32 D_8009B468 = 55;
+
+s32 D_8009B46C = 11831;
+
+s32 D_8009B470 = 45111;
+
+s32 D_8009B474 = 47671;
+
+char D_8009B478[] = "8TH";
+
+s32 D_8009B47C = 56;
+
+s32 D_8009B480 = 11832;
+
+s32 D_8009B484 = 45112;
+
+s32 D_8009B488 = 47672;
+
+char D_8009B48C[] = "LAST";
+
+s32 D_8009B494 = 57;
+
+char D_8009B498[] = "ENDE";
+
+char D_8009B4A0[] = "ULT.";
+
+s32 D_8009B4A8[2] = { 0x49544CDA, 16717 };
+
+s32 D_8009B4B0 = 12629;
+
+s32 D_8009B4B4 = 12885;
+
+s32 D_8009B4B8 = 13141;
+
+s32 D_8009B4BC = 13397;
+
+s32 D_8009B4C0 = 13653;
+
+s32 D_8009B4C4 = 13654;
+
+s32 D_8009B4C8 = 13909;
+
+s32 D_8009B4CC = 14165;
+
+s32 D_8009B4D0 = 14421;
+
+s32 D_8009B4D4 = 14677;
+
+char D_8009B4D8[] = "BEENDEN";
+
+s32 D_8009B4E0 = 0x4C4153BF;
+
+char D_8009B4E4[] = "IR?";
+
+char D_8009B4E8[] = "SURE?";
+
+char D_8009B4F0[] = "SICHER?";
+
+char D_8009B4F8[] = "SICURO?";
+
+char D_8009B500[] = "WEITER";
+
+char D_8009B508[] = "SEGUIR";
+
+char D_8009B510[] = "TIME";
+
+char D_8009B518[] = "TEMPS";
+
+char D_8009B520[] = "ZEIT";
+
+char D_8009B528[] = "ORA";
+
+char D_8009B52C[] = "HORA";
+
+char D_8009B534[] = "DESTROY";
+
+s32 D_8009B53C[2] = { 0x5352455A, 0x0052D654 };
+
+char D_8009B544[] = "DISTR.";
+
+char D_8009B54C[] = "DESTR.";
+
+char D_8009B554[] = "ABILITY";
+
+s32 D_8009B55C = 0x4948C446;
+
+char D_8009B560[] = "GK.";
+
+s32 D_8009B564[2] = { 0x4C494241, 0x00C05449 };
+
+char D_8009B56C[] = "CAPAC.";
+
+char D_8009B574[] = "TOTAL";
+
+char D_8009B57C[] = "SUMME";
+
+char D_8009B584[] = "TOT.";
+
+char D_8009B58C[] = "TON NOM";
+
+char D_8009B594[] = "RANKING";
+
+char D_8009B59C[] = "RANG";
+
+char D_8009B5A4[] = "RANGL.";
+
+char D_8009B5AC[] = "CLASIF.";
+
+char D_8009B5B4[] = "OPENED";
+
+char D_8009B5BC[] = "OUVERT";
+
+char D_8009B5C4[] = "OFFEN";
+
+char D_8009B5CC[] = "APERTO";
+
+char D_8009B5D4[] = "ABIERTO";
+
+char D_8009B5DC[] = "CLOSED";
+
+char D_8009B5E4[] = "FERME";
+
+s32 D_8009B5EC = 21850;
+
+char D_8009B5F0[] = "CHIUSO";
+
+char D_8009B5F8[] = "CERRADO";
+
+char D_8009B600[] = "DISABLE";
+
+char D_8009B608[] = "YES";
+
+char D_8009B60C[] = "OUI";
+
+s32 D_8009B610 = 16714;
+
+s32 D_8009B614 = 52307;
+
+s32 D_8009B618 = 52563;
+
+s32 D_8009B61C = 20302;
+
+char D_8009B620[] = "NON";
+
+char D_8009B624[] = "NEIN";
+
+char D_8009B62C[] = "RESTART";
+
+char D_8009B634[] = "RALENTI";
+
+char D_8009B63C[] = "TERMINE";
+
+char D_8009B644[] = "FERTIG";
+
+char D_8009B64C[] = "EXIT";
+
+char D_8009B654[] = "QUITTER";
+
+char D_8009B65C[] = "ZUR.";
+
+char D_8009B664[] = "ESCI";
+
+char D_8009B66C[] = "SALIR";
+
+char D_8009B674[] = "RANK";
+
+char D_8009B67C[] = "RANG";
+
+char D_8009B684[] = "RANG";
+
+char D_8009B68C[] = "CLAS";
+
+char D_8009B694[] = "CAT.";
+
+char D_8009B69C[] = "REPLAY";
+
+char D_8009B6A4[] = "RALENTI";
+
+char D_8009B6AC[] = "WDHG.";
+
+char D_8009B6B4[] = "QUIT";
+
+char D_8009B6BC[] = "QUITTER";
+
+char D_8009B6C4[] = "ENDE";
+
+char D_8009B6CC[] = "ESCI";
+
+char D_8009B6D4[] = "SALIR";
+
+char D_8009B6DC[] = "NO DATA";
+
+char D_8009B6E4[] = "0 DATEN";
+
+char D_8009B6EC[] = "DONNEES";
+
+char D_8009B6F4[] = "DATI";
+
+char D_8009B6FC[] = "DATOS";
+
+char D_8009B704[] = "TARGET";
+
+char D_8009B70C[] = "CIBLE";
+
+char D_8009B714[] = "ZIEL";
+
+char D_8009B71C[] = "OBIETT.";
+
+char D_8009B724[] = "OBJET.";
+
+char D_8009B72C[] = "DONNEES";
+
+char D_8009B734[] = "DATI";
+
+char D_8009B73C[] = "CARGAR";
+
+char D_8009B744[] = "LADEN";
+
+char D_8009B74C[] = "LADEN";
+
+s32 D_8009B754 = 20545;
+
+s32 D_8009B758 = 20550;
+
+s32 D_8009B75C = 16961;
+
+char D_8009B760[] = "NAME";
+
+char D_8009B768[] = "NOM";
+
+char D_8009B76C[] = "NOME";
+
+char D_8009B774[] = "NOMBRE";
+
+char D_8009B77C[] = "PREV";
+
+char D_8009B784[] = "PRECED.";
+
+char D_8009B78C[] = "VORH";
+
+char D_8009B794[] = "PREC";
+
+char D_8009B79C[] = "ATR.";
+
+char D_8009B7A4[] = "NEXT";
+
+char D_8009B7AC[] = "SUIV.";
+
+s32 D_8009B7B4[2] = { 0x4843C44E, 0 };
+
+char D_8009B7BC[] = "SUCC";
+
+char D_8009B7C4[] = "SIG.";
+
+char D_8009B7CC[] = "CONTROL";
+
+char D_8009B7D4[] = "MANETTE";
+
+char D_8009B7DC[] = "MANDO";
+
+char D_8009B7E4[] = "OPENING";
+
+char D_8009B7EC[] = "INTRO";
+
+char D_8009B7F4[] = "ANFANG";
+
+char D_8009B7FC[] = "ABRIR";
+
+char D_8009B804[] = "OVER";
+
+char D_8009B80C[] = "FIN";
+
+char D_8009B810[] = "ENDE";
+
+char D_8009B818[] = "FINE";
+
+char D_8009B820[] = "FIN";
+
+char D_8009B824[] = "CLEAR";
+
+char D_8009B82C[] = "CLOTURE";
+
+char D_8009B834[] = "FTG.";
+
+char D_8009B83C[] = "ELIMINA";
+
+char D_8009B844[] = "HECHO";
+
+char D_8009B84C[] = "BOSS";
+
+char D_8009B854[] = "CAPO";
+
+char D_8009B85C[] = "JEFE";
+
+char D_8009B864[] = "INFOS";
+
+char D_8009B86C[] = "TYPE";
+
+char D_8009B874[] = "TYP";
+
+char D_8009B878[] = "TIPO";
+
+char D_8009B880[] = "TIPO";
+
+s32 D_8009B888 = 20047;
+
+s32 D_8009B88C = 20033;
+
+s32 D_8009B890 = 52563;
+
+char D_8009B894[] = "OFF";
+
+char D_8009B898[] = "AUS";
+
+s32 D_8009B89C = 20302;
+
+char D_8009B8A0[] = "SCAN";
+
+char D_8009B8A8[] = "EXP.";
+
+char D_8009B8B0[] = "DOWN";
+
+char D_8009B8B8[] = "BAS";
+
+char D_8009B8BC[] = "TIEF";
+
+s32 D_8009B8C4 = 0x00D94947;
+
+char D_8009B8C8[] = "ABAJ";
+
+s32 D_8009B8D0 = 20565;
+
+char D_8009B8D4[] = "HAUT";
+
+s32 D_8009B8DC = 20296;
+
+s32 D_8009B8E0 = 21843;
+
+s32 D_8009B8E4 = 21057;
+
+char D_8009B8E8[] = "STOP";
+
+char D_8009B8F0[] = "ARRET";
+
+char D_8009B8F8[] = "DET.";
+
+char D_8009B900[] = "BOOST";
+
+char D_8009B908[] = "SPINTA";
+
+char D_8009B910[] = "IMPUL";
+
+char D_8009B918[] = "ATTACK";
+
+char D_8009B920[] = "ATTAQUE";
+
+char D_8009B928[] = "ANGR.";
+
+char D_8009B930[] = "ATTACCO";
+
+char D_8009B938[] = "ATAQUE";
+
+char D_8009B940[] = "DEFAULT";
+
+char D_8009B948[] = "STDRD";
+
+char D_8009B950[] = "PREDEF.";
+
+char D_8009B958[] = "PREDET.";
+
+char D_8009B960[] = "WARNING";
+
+char D_8009B968[] = "WARNUNG";
+
+char D_8009B970[] = "AVISO";
+
+char D_8009B978[] = "end";
+
+char D_8009B97C[] = "fin";
+
+char D_8009B980[] = "ENDE";
+
+char D_8009B988[] = "fine";
+
+char D_8009B990[] = "fin";
+
+s32 D_8009B994 = 17747;
+
+s32 D_8009B998 = 21317;
+
+s32 D_8009B99C = 21317;
+
+s32 D_8009B9A0 = 21317;
+
+char D_8009B9A4[] = "CLR";
+
+char D_8009B9A8[] = "FIN";
+
+char D_8009B9AC[] = "ENTF";
+
+char D_8009B9B4[] = "ELIM";
+
+char D_8009B9BC[] = "HECH";
+
+s32 D_8009B9C4 = 12611;
+
+s32 D_8009B9C8 = 12867;
+
+s32 D_8009B9CC = 13123;
+
+s32 D_8009B9D0 = 13379;
+
+s32 D_8009B9D4 = 13635;
+
+s32 D_8009B9D8 = 13891;
+
+char D_8009B9DC[] = "MANUAL";
+
+char D_8009B9E4[] = "MANUEL";
+
+char D_8009B9EC[] = "MAN.";
+
+char D_8009B9F4[] = "AUTO";
+
+s32 D_8009B9FC = 83;
+
+s32 D_8009BA00 = 73;
+
+s32 D_8009BA04 = 69;
+
+s32 D_8009BA08 = 70;
+
+char D_8009BA0C[] = "BERRY";
+
+char D_8009BA14[] = "PIXY";
+
+char D_8009BA1C[] = "NO USE";
+
+char D_8009BA24[] = "INUTIL.";
+
+char D_8009BA2C[] = "UNBEN.";
+
+char D_8009BA34[] = "INUTIL.";
+
+char D_8009BA3C[] = "LIBRE";
+
+char D_8009BA44[] = "UNUSED";
+
+char D_8009BA4C[] = "ADVANCE";
+
+char D_8009BA54[] = "AVANCER";
+
+char D_8009BA5C[] = "VOR";
+
+char D_8009BA60[] = "AVANZA";
+
+char D_8009BA68[] = "AVANZAR";
+
+char D_8009BA70[] = "THRUST";
+
+s32 D_8009BA78 = 19279;
+
+char D_8009BA7C[] = "CANCEL";
+
+char D_8009BA84[] = "ANNULER";
+
+char D_8009BA8C[] = "ABBR.";
+
+char D_8009BA94[] = "ANN.";
+
+char D_8009BA9C[] = "(%4d)\n";
+
+char D_8009BAA4[] = "(%4d)\n";
+
+u8 D_8009BAAC[4] = "%c";
+
+char D_8009BAB0[] = "(%4d)\n";
+
+char D_8009BAB8[] = "(%4d)\n";
+
+s32 D_8009BAC0 = 49;
+
+s32 D_8009BAC4 = 50;
+
+s32 D_8009BAC8 = 51;
+
+s32 D_8009BACC = 52;
+
+s32 D_8009BAD0 = 53;
+
+s32 D_8009BAD4 = 54;
+
+s32 D_8009BAD8 = 55;
+
+s32 D_8009BADC = 56;
+
+s32 D_8009BAE0 = 57;
+
+char D_8009BAE4[8] = "%3d%%";
+
+char D_8009BAEC[4] = "%c";
+
+char D_8009BAF0[8] = "(%dpts)";
+
+u8 D_8009BAF8[6] = { 83, 65, 66, 67, 68, 45 };
+
+char D_8009BB00[8] = "%s %s";
+
+char D_8009BB08[4] = "%s";
+
+char D_8009BB0C[4] = "%s ";
+
+char D_8009BB10[] = "(%4d)\n";
+
+char D_8009BB18[] = "(%4d)\n";
+
+char D_8009BB20[] = "(%4d)\n";
+
+char D_8009BB28[] = "(%4d)\n";
+
+char D_8009BB30[] = "(%4d)\n";
+
+char D_8009BB38[] = "(%4d)\n";
+
+char D_8009BB40[] = "(%4d)\n";
+
+char D_8009BB48[] = "(%4d)\n";
+
+char D_8009BB50[8] = "%d:%02d";
+
+char D_8009BB58[8] = "hbk:%d\n";
+
+char D_8009BB60[] = "(%4d)\n";
+
+s32 D_8009BB68[2] = { 0x3AFFFF00, 384 };
+
+char D_8009BB70[] = "(%4d)\n";
+
+char D_8009BB78[] = "(%4d)\n";
+
+char D_8009BB80[8] = "%s %d";
+
+char D_8009BB88[4] = "%c";
+
+char D_8009BB8C[] = "(%4d)\n";
+
+char D_8009BB94[4] = "%d";
+
+char D_8009BB98[4] = "%3d";
+
+char D_8009BB9C[4] = "%8d";
+
+char D_8009BBA0[] = "(%4d)\n";
+
+char D_8009BBA8[] = "(%4d)\n";
+
+char D_8009BBB0[] = "(%4d)\n";
+
+char D_8009BBB8[] = "(%4d)\n";
+
+char D_8009BBC0[] = "(%4d)\n";
+
+char D_8009BBC8[] = "(%4d)\n";
+
+char D_8009BBD0[8] = "%s %08d";
+
+char D_8009BBD8[8] = "%s %c";
+
+char D_8009BBE0[8] = "%s %s";
+
+char D_8009BBE8[8] = "%d:%02d";
+
+char D_8009BBF0[] = "(%4d)\n";
+
+char D_8009BBF8[] = "(%4d)\n";
+
+char D_8009BC00[] = "(%4d)\n";
+
+char D_8009BC08[] = "(%4d)\n";
+
+char D_8009BC10[4] = "C1";
+
+char D_8009BC14[4] = "C2";
+
+char D_8009BC18[4] = "C3";
+
+char D_8009BC1C[4] = "C4";
+
+char D_8009BC20[4] = "C5";
+
+char D_8009BC24[4] = "ONE";
+
+char D_8009BC28[4] = "LIN";
+
+char D_8009BC2C[4] = "C6";
+
+char D_8009BC30[4] = "EPI";
+
+char D_8009BC34[4] = "EVE";
+
+char D_8009BC38[] = "(%4d)\n";
+
+SVec4 D_8009BC40 = { 0, 384, 128, 0 };
+
+char D_8009BC48[] = "(%4d)\n";
+
+char D_8009BC50[8] = "(%dpts)";
+
+char D_8009BC58[8] = "%d%%";
+
+char D_8009BC60[8] = "(%d/%d)";
+
+char D_8009BC68[8] = "%s %c";
+
+char D_8009BC70[8] = "%05d";
+
+char D_8009BC78[] = "(%4d)\n";
+
+char D_8009BC80[] = "(%4d)\n";
+
+char D_8009BC88[] = "(%4d)\n";
+
+char D_8009BC90[] = "(%4d)\n";
+
+char D_8009BC98[] = "(%4d)\n";
+
+char D_8009BCA0[] = "(%4d)\n";
+
+s32 D_8009BCA8 = 0x3A000000;
+
+const char D_8009BCAC[8] = "%x, %d\n";
+
+char D_8009BCB4[] = "(%4d)\n";
+
+char D_8009BCBC[] = "(%4d)\n";
+
+char D_8009BCC4[] = "(%4d)\n";
+
+char D_8009BCCC[] = "(%4d)\n";
+
+char D_8009BCD4[] = "(%4d)\n";
+
+char D_8009BCDC[] = "(%4d)\n";
+
+char D_8009BCE4[] = "(%4d)\n";
+
+char D_8009BCEC[] = "(%4d)\n";
+
+char D_8009BCF4[] = "(%4d)\n";
+
+char D_8009BCFC[] = "(%4d)\n";
+
+char D_8009BD04[] = "(%4d)\n";
+
+s32 D_8009BD0C = 0x3A000000;
+
+char D_8009BD10[] = "(%4d)\n";
+
+s32 D_8009BD18 = 0x3A000000;
+
+char D_8009BD1C[] = "(%4d)\n";
+
+char D_8009BD24[4] = "%s";
+
+char D_8009BD28[8] = "%s %s";
+
+char D_8009BD30[] = "(%4d)\n";
+
+char D_8009BD38[] = "(%4d)\n";
+
+s32 D_8009BD40[2] = { 1200, 1000 };
+
+s32 D_8009BD48[2] = { 0x4C4C554E, 0 };
+
+char D_8009BD50[] = "(%4d)\n";
+
+const char D_8009BD58[8] = "%s:%d";
+
+const char D_8009BD60[4] = "%2d";
+
+char D_8009BD64[] = "(%4d)\n";
+
+char D_8009BD6C[] = "(%4d)\n";
+
+char D_8009BD74[] = "(%4d)\n";
+
+char D_8009BD7C[] = "(%4d)\n";
+
+char D_8009BD84[] = "(%4d)\n";
+
+s32 D_8009BD8C = 0x3A000000;
+
+char D_8009BD90[] = "(%4d)\n";
+
+s32 D_8009BD98 = 0x3A000000;
+
+char D_8009BD9C[] = "(%4d)\n";
+
+s32 D_8009BDA4 = 0x3A000000;
+
+char D_8009BDA8[] = "(%4d)\n";
+
+char D_8009BDB0[] = "(%4d)\n";
+
+s32 D_8009BDB8 = 0x3A000000;
+
+char D_8009BDBC[] = "(%4d)\n";
+
+char D_8009BDC4[] = "(%4d)\n";
+
+TrailStyle D_8009BDCC = { (s32)&D_800153A8, 0, 0 };
+
+TrailStyle D_8009BDD4 = { (s32)&D_800153A8, 0, 0 };
+
+SVec4 D_8009BDDC = { 0, 512, -512, 0 };
+
+char D_8009BDE4[] = "(%4d)\n";
+
+s32 D_8009BDEC = 0x280000C0;
+
+s32 D_8009BDF0 = 0x28C00000;
+
+char D_8009BDF4[] = "(%4d)\n";
+
+TrailStyle D_8009BDFC = { (s32)&D_800154D4, 0, 1 };
+
+TrailStyle D_8009BE04 = { (s32)&D_800154FC, 0, 0 };
+
+char D_8009BE0C[] = "(%4d)\n";
+
+char D_8009BE14[] = "(%4d)\n";
+
+char D_8009BE1C[] = "(%4d)\n";
+
+char D_8009BE24[] = "(%4d)\n";
+
+char D_8009BE2C[] = "(%4d)\n";
+
+char D_8009BE34[] = "(%4d)\n";
+
+char D_8009BE3C[] = "(%4d)\n";
+
+char D_8009BE44[] = "(%4d)\n";
+
+char D_8009BE4C[] = "(%4d)\n";
+
+char D_8009BE54[] = "(%4d)\n";
+
+char D_8009BE5C[] = "(%4d)\n";
+
+char D_8009BE64[] = "(%4d)\n";
+
+char D_8009BE6C[] = "(%4d)\n";
+
+char D_8009BE74[] = "(%4d)\n";
+
+char D_8009BE7C[] = "(%4d)\n";
+
+char D_8009BE84[] = "(%4d)\n";
+
+char D_8009BE8C[] = "(%4d)\n";
+
+char D_8009BE94[] = "(%4d)\n";
+
+char D_8009BE9C[] = "(%4d)\n";
+
+char D_8009BEA4[] = "(%4d)\n";
+
+s32 D_8009BEAC[2] = { (s32)&D_8010A130, 0x00CA4587 };
+
+char D_8009BEB4[] = "(%4d)\n";
+
+char D_8009BEBC[] = "(%4d)\n";
+
+s32 D_8009BEC4 = 0x3A000000;
+
+s32 D_8009BEC8 = 0x3A808080;
+
+s32 D_8009BECC = 0x3AC0C0C0;
+
+char D_8009BED0[] = "(%4d)\n";
+
+s32 D_8009BED8 = 0x3A000000;
+
+char D_8009BEDC[] = "(%4d)\n";
+
+s32 D_8009BEE4 = 0x52000000;
+
+char D_8009BEE8[] = "(%4d)\n";
+
+char D_8009BEF0[] = "(%4d)\n";
+
+s32 D_8009BEF8 = 12372;
+
+s32 D_8009BEFC = 12628;
+
+s32 D_8009BF00 = 12634;
+
+s32 D_8009BF04 = 12890;
+
+s32 D_8009BF08 = 13146;
+
+s32 D_8009BF0C = 13402;
+
+s32 D_8009BF10 = 13658;
+
+s32 D_8009BF14 = 13914;
+
+s32 D_8009BF18 = 14170;
+
+s32 D_8009BF1C = 14426;
+
+s32 D_8009BF20 = 14682;
+
+s32 D_8009BF24 = 12629;
+
+s32 D_8009BF28 = 12885;
+
+s32 D_8009BF2C = 13141;
+
+s32 D_8009BF30 = 13397;
+
+s32 D_8009BF34 = 13653;
+
+s32 D_8009BF38 = 13909;
+
+s32 D_8009BF3C = 14165;
+
+s32 D_8009BF40 = 14421;
+
+s32 D_8009BF44 = 14677;
+
+s32 D_8009BF48 = 13654;
+
+s32 D_8009BF4C = 12880;
+
+s32 D_8009BF50 = 12368;
+
+char D_8009BF54[] = "CARD";
+
+s32 D_8009BF5C = 12359;
+
+char D_8009BF60[] = "gallery";
+
+char D_8009BF68[] = "title";
+
+char D_8009BF70[] = "logo";
+
+char D_8009BF78[4] = " o ";
+
+char D_8009BF7C[4] = "   ";
+
+char D_8009BF80[8] = { 37, 115, 10, 0, 0, 0, 40, 96 }; /* "%s\n" */
+
+const char D_8009BF88[8] = "(%4d)\n";
+
+char D_8009BF90[8] = "ERROR\n";
+
+char D_8009BF98[] = "(%4d)\n";
+
+s32 D_8009BFA0 = -570;
+
+SVec4 D_8009BFA4 = { 0, 0, 4096, 0 };
+
+SVec4 D_8009BFAC = { 0, 4096, 0, 0 };
+
+char D_8009BFB4[] = "(%4d)\n";
+
+char D_8009BFBC[] = "(%4d)\n";
+
+SVec4 D_8009BFC4 = { 0, 0, 30720, 0 };
+
+char D_8009BFCC[] = "(%4d)\n";
+
+s32 D_8009BFD4[1] = { (s32)&D_800233DC };
+
+u8 D_8009BFD8 = 0;
+
+u8 D_8009BFD9 = 1;
+
+char D_8009BFDC[] = "(%4d)\n";
+
+char D_8009BFE4[8] = "(%4d)\n";
+
 s32 D_8009C008; /* the debug pause is on */
 s32 D_8009C00C; /* when the measured part of a frame began */
 s32 D_8009C098;
@@ -3514,7 +6851,7 @@ void func_8002F42C(void) {
     }
 }
 
-#include "rodata_2CC4.inc.c"
+s32 D_800124C4 IN_RODATA = 0;
 
 static __inline__ void loadStage(s32 state, s32 stage, void (*func)()) {
     D_800A7940.unk10 = state;
@@ -3689,7 +7026,35 @@ void func_8002F814(void) {
     }
 }
 
-#include "rodata_2D14.inc.c"
+s32 D_80012514 IN_RODATA = 0;
+
+JTBL(jtbl_80012518);
+
+const char D_800125B8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800125C8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800125DC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800125F4[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80012608[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_8001261C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_80012634[12] IN_RODATA = { 0, 128, 255, 78, 32, 0, 0, 0, 17, 1, 0, 0 };
+
+SVECTOR D_80012640 IN_RODATA = { 0, 128, 0, 0 };
+
+SVECTOR D_80012648 IN_RODATA = { 0, 512, 0, 0 };
+
+const Vec3 D_80012650 = { 0x00155553, 0, 0 };
+
+const Vec3 D_8001265C = { 0xFFEAAAAD, 0, 0 };
+
+const Vec3 D_80012668 = { 0, 0xFFEAAAAD, 0 };
+
+const Vec3 D_80012674 = { 0, 0x00155553, 0 };
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and one copy is extra */
@@ -4469,7 +7834,7 @@ void func_80030558(Pilot *obj) {
     }
 }
 
-#include "rodata_2EA4.inc.c"
+s32 D_800126A4 IN_RODATA = 0;
 
 static __inline__ void turnMatrix(Matrix *m, Vec3 *angle) {
     func_80078014(WORK_ROTATION, angle);
@@ -5182,7 +8547,272 @@ void func_80033EC4(Controls *arg0) {
     }
 }
 
-#include "rodata_2EBC.inc.c"
+const char D_800126BC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800126CC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800126E0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800126F8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001270C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80012720[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const u8 D_80012738[4][4] = { { 0, 1, 4, 5 }, { 2, 0, 6, 4 }, { 3, 2, 7, 6 }, { 1, 3, 5, 7 } };
+
+const char D_80012748[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80012758[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_8001276C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80012784[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80012798[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800127AC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const MapPoint D_800127C4[37] = {
+    { 65, 80, 96 }, { 66, 100, 96 }, { 67, 120, 96 }, { 68, 140, 96 }, { 69, 160, 96 }, { 70, 180, 96 },
+    { 71, 200, 96 }, { 72, 220, 96 }, { 73, 240, 96 }, { 74, 260, 96 }, { 75, 80, 116 }, { 76, 100, 116 },
+    { 77, 120, 116 }, { 78, 140, 116 }, { 79, 160, 116 }, { 80, 180, 116 }, { 81, 200, 116 },
+    { 82, 220, 116 }, { 83, 240, 116 }, { 84, 260, 116 }, { 85, 80, 136 }, { 86, 100, 136 },
+    { 87, 120, 136 }, { 88, 140, 136 }, { 89, 160, 136 }, { 90, 180, 136 }, { 46, 200, 136 },
+    { 48, 80, 156 }, { 49, 100, 156 }, { 50, 120, 156 }, { 51, 140, 156 }, { 52, 160, 156 },
+    { 53, 180, 156 }, { 54, 200, 156 }, { 55, 220, 156 }, { 56, 240, 156 }, { 57, 260, 156 },
+};
+
+const Pair97E20 D_80012980 = { 0xE1000200, 0x62000000, 2 };
+
+const char D_8001298C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8001299C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800129B0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800129C8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800129DC[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800129F0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const HighScores D_80012A08 = {
+    {
+        { "YAS", { 9, 2498, 10240 } }, { "TEI", { 8, 2293, 5120 } }, { "YOY", { 7, 2048, 2560 } },
+        { "K  ", { 6, 1884, 1280 } }, { "ISA", { 5, 1679, 640 } }, { "HIR", { 4, 1474, 320 } },
+        { "IKE", { 3, 1269, 160 } }, { "KAN", { 2, 1024, 80 } }, { "MMS", { 1, 860, 40 } },
+        { "KAO", { 0, 655, 20 } },
+    },
+    0x2C642528,
+};
+
+const char D_80012AAC[] IN_RODATA = " %d, %d)\n";
+
+const char D_80012AB8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80012ACC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const Obj_80012AE4 D_80012AE4[6][6] = {
+    {
+        { 0xE100021F, 0x7CBCC000, 0x000A003C }, { 0xE100021F, 0x7CBCC044, 0x000A0032 },
+        { 0xE100021F, 0x7CBCC082, 0x000A0025 }, { 0xE100021F, 0x7CBCC0AE, 0x000A0044 },
+        { 0xE100021F, 0x7CBCC000, 0x000A0078 }, { 0xE100021F, 0x7CBCC082, 0x000A0070 },
+    },
+    {
+        { 0xE100021F, 0x7CBCCA00, 0x000A003C }, { 0xE100021F, 0x7CBCCA44, 0x000A0032 },
+        { 0xE100021F, 0x7CBCCA82, 0x000A0025 }, { 0xE100021F, 0x7CBCCAAE, 0x000A0044 },
+        { 0xE100021F, 0x7CBCCA00, 0x000A0078 }, { 0xE100021F, 0x7CBCCA82, 0x000A0070 },
+    },
+    {
+        { 0xE100021F, 0x7CBCD400, 0x000A003C }, { 0xE100021F, 0x7CBCD444, 0x000A0032 },
+        { 0xE100021F, 0x7CBCD482, 0x000A0025 }, { 0xE100021F, 0x7CBCD4AE, 0x000A0044 },
+        { 0xE100021F, 0x7CBCD400, 0x000A0078 }, { 0xE100021F, 0x7CBCD482, 0x000A0070 },
+    },
+    {
+        { 0xE100021F, 0x7CBCDE00, 0x000A003C }, { 0xE100021F, 0x7CBCDE44, 0x000A0032 },
+        { 0xE100021F, 0x7CBCDE82, 0x000A0025 }, { 0xE100021F, 0x7CBCDEAE, 0x000A0044 },
+        { 0xE100021F, 0x7CBCDE00, 0x000A0078 }, { 0xE100021F, 0x7CBCDE82, 0x000A0070 },
+    },
+    {
+        { 0xE100021F, 0x7CBCE800, 0x000A003C }, { 0xE100021F, 0x7CBCE844, 0x000A0032 },
+        { 0xE100021F, 0x7CBCE882, 0x000A0025 }, { 0xE100021F, 0x7CBCE8AE, 0x000A0044 },
+        { 0xE100021F, 0x7CBCE800, 0x000A0078 }, { 0xE100021F, 0x7CBCE882, 0x000A0070 },
+    },
+    {
+        { 0x2C642528, 0x2C642520, 0x29642520 }, { 10, 0x64342528, 0x3425202C }, { 0x25202C64, 0x0A296434, 0 },
+        { 0x6D697270, 0x76697469, 0x203A2065 }, { 0x202C6425, 0x0A687825, 0 },
+        { 0x64352528, 0x3525202C, 0x25202C64 },
+    },
+};
+
+const char D_80012C94[] IN_RODATA = "5d)\n";
+
+const char D_80012C9C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80012CB0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80012CC8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80012CD8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80012CEC[] IN_RODATA = "primitive : %d, %xh\n";
+
+s32 D_80012D04[16] IN_RODATA = {
+    0x3A10A010, 0x3A10A010, 0x3A10A010, 0x3A10A010, 0x3A10A010, 0x3A10A010, 0x3A10A010, 0x3A10A010,
+    0x3A10A010, 0x3A0D890D, 0x3A0B720B, 0x3A095B09, 0x3A064406, 0x3A042D04, 0x3A021602, 0x3A000000,
+};
+
+s32 D_80012D44[16] IN_RODATA = {
+    0x3A32AD20, 0x3A32AD20, 0x3A32AD20, 0x3A32AD20, 0x3A32AD20, 0x3A32AD20, 0x3A32AD20, 0x3A32AD20,
+    0x3A32AD20, 0x3A2A941B, 0x3A237B16, 0x3A1C6212, 0x3A154A0D, 0x3A0E3109, 0x3A071804, 0x3A000000,
+};
+
+s32 D_80012D84[16] IN_RODATA = {
+    0x3A54BB30, 0x3A54BB30, 0x3A54BB30, 0x3A54BB30, 0x3A54BB30, 0x3A54BB30, 0x3A54BB30, 0x3A54BB30,
+    0x3A54BB30, 0x3A48A029, 0x3A3C8522, 0x3A306A1B, 0x3A245014, 0x3A18350D, 0x3A0C1A06, 0x3A000000,
+};
+
+s32 D_80012DC4[16] IN_RODATA = {
+    0x3A76C840, 0x3A76C840, 0x3A76C840, 0x3A76C840, 0x3A76C840, 0x3A76C840, 0x3A76C840, 0x3A76C840,
+    0x3A76C840, 0x3A65AB36, 0x3A548E2D, 0x3A437224, 0x3A32551B, 0x3A213912, 0x3A101C09, 0x3A000000,
+};
+
+s32 D_80012E04[16] IN_RODATA = {
+    0x3A98D650, 0x3A98D650, 0x3A98D650, 0x3A98D650, 0x3A98D650, 0x3A98D650, 0x3A98D650, 0x3A98D650,
+    0x3A98D650, 0x3A82B744, 0x3A6C9839, 0x3A567A2D, 0x3A415B22, 0x3A2B3D16, 0x3A151E0B, 0x3A000000,
+};
+
+s32 D_80012E44[16] IN_RODATA = {
+    0x3ABAE360, 0x3ABAE360, 0x3ABAE360, 0x3ABAE360, 0x3ABAE360, 0x3ABAE360, 0x3ABAE360, 0x3ABAE360,
+    0x3ABAE360, 0x3A9FC252, 0x3A84A244, 0x3A6A8136, 0x3A4F6129, 0x3A35401B, 0x3A1A200D, 0x3A000000,
+};
+
+s32 D_80012E84[16] IN_RODATA = {
+    0x3ADCF170, 0x3ADCF170, 0x3ADCF170, 0x3ADCF170, 0x3ADCF170, 0x3ADCF170, 0x3ADCF170, 0x3ADCF170,
+    0x3ADCF170, 0x3ABCCE60, 0x3A9DAC50, 0x3A7D8940, 0x3A5E6730, 0x3A3E4420, 0x3A1F2210, 0x3A000000,
+};
+
+s32 D_80012EC4[16] IN_RODATA = {
+    0x3AFFFF80, 0x3AFFFF80, 0x3AFFFF80, 0x3AFFFF80, 0x3AFFFF80, 0x3AFFFF80, 0x3AFFFF80, 0x3AFFFF80,
+    0x3AFFFF80, 0x3ADADA6D, 0x3AB6B65B, 0x3A919149, 0x3A6D6D36, 0x3A484824, 0x3A242412, 0x3A000000,
+};
+
+s32 D_80012F04[16] IN_RODATA = {
+    0x3AFFFF90, 0x3AFFFF90, 0x3AFFFF90, 0x3AFFFF90, 0x3AFFFF90, 0x3AFFFF90, 0x3AFFFF90, 0x3AFFFF90,
+    0x3AFFFF90, 0x3ADADA7B, 0x3AB6B666, 0x3A919152, 0x3A6D6D3D, 0x3A484829, 0x3A242414, 0x3A000000,
+};
+
+const u8 D_80012F44[112] = {
+    4, 45, 1, 128, 0, 0, 0, 0, 68, 45, 1, 128, 0, 0, 0, 0, 132, 45, 1, 128, 0, 0, 0, 0, 196, 45, 1, 128,
+    0, 0, 0, 0, 4, 46, 1, 128, 0, 0, 0, 0, 68, 46, 1, 128, 0, 0, 0, 0, 132, 46, 1, 128, 0, 0, 0, 0, 196,
+    46, 1, 128, 0, 0, 0, 0, 4, 47, 1, 128, 0, 0, 0, 0, 4, 47, 1, 128, 0, 0, 0, 0, 132, 45, 1, 128, 0, 0,
+    0, 0, 4, 47, 1, 128, 0, 0, 0, 0, 196, 46, 1, 128, 0, 0, 0, 0, 4, 47, 1, 128, 0, 0, 0, 0,
+};
+
+const s32 D_80012FB4[14] = {
+    0x2E40C040, 0x2E5BC949, 0x2E76D252, 0x2E91DB5B, 0x2EADE464, 0x2EC8ED6D, 0x2EE3F676, 0x2EFEFF7F,
+    0x2EFFFF90, 0x2EFFFF90, 0x2E76D252, 0x2EFFFF90, 0x2EFEFF7F, 0x2EFEFF7F,
+};
+
+const char D_80012FEC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80012FFC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013010[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013028[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001303C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013050[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80013068[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013078[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_8001308C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800130A4[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800130B8[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800130CC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_800130E4[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800130F4[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013108[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013120[12] = "%02d/%02d";
+
+const char D_8001312C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8001313C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013150[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013168[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001317C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013190[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const BracketShape D_800131A8[2][3] = {
+    {
+        { { { 10, -17 }, { 10, -11 }, { 0, -7 }, { 4, -5 } } },
+        { { { 0, -7 }, { 4, -5 }, { 0, 7 }, { 4, 5 } } },
+        { { { 0, 7 }, { 4, 5 }, { 10, 17 }, { 10, 11 } } },
+    },
+    {
+        { { { -10, -17 }, { -10, -11 }, { 0, -7 }, { -4, -5 } } },
+        { { { 0, -7 }, { -4, -5 }, { 0, 7 }, { -4, 5 } } },
+        { { { 0, 7 }, { -4, 5 }, { -10, 17 }, { -10, 11 } } },
+    },
+};
+
+const BracketShape D_80013208[2][3] = {
+    {
+        { { { 7, -12 }, { 7, -9 }, { 0, -5 }, { 3, -4 } } },
+        { { { 0, -5 }, { 3, -4 }, { 0, 5 }, { 3, 4 } } },
+        { { { 0, 5 }, { 3, 4 }, { 7, 12 }, { 7, 9 } } },
+    },
+    {
+        { { { -7, -12 }, { -7, -8 }, { 0, -5 }, { -3, -3 } } },
+        { { { 0, -5 }, { -3, -3 }, { 0, 5 }, { -3, 3 } } },
+        { { { 0, 5 }, { -3, 3 }, { -7, 12 }, { -7, 8 } } },
+    },
+};
+
+const ArrowShape D_80013268 = { {
+    { 0, 0, 192, 0 }, { -38, -38, -153, 0 }, { 38, -38, -153, 0 }, { -38, 38, -153, 0 },
+    { 38, 38, -153, 0 },
+} };
+
+const u8 D_80013290[4][4] = { { 0, 2, 1, 0 }, { 0, 4, 2, 0 }, { 0, 3, 4, 0 }, { 0, 1, 3, 0 } };
+
+const char D_800132A0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800132B0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800132C4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800132DC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800132EC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013300[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013318[20] = "0123456789ABCDEF";
+
+const char D_8001332C[20] = "0123456789abcdef";
+
+const char D_80013340[20] = "Print error.\n";
+
+JTBL(jtbl_80013354);
+
+JTBL(jtbl_80013374);
 
 static __inline__ void startBoost(Controls *arg0) {
     arg0->unk128 = 7;
@@ -8895,7 +12525,21 @@ void func_8003D22C(u32 font, s32 blend) {
     }
 }
 
-#include "rodata_3C18.inc.c"
+const char D_80013418[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013428[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_8001343C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013454[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013468[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_8001347C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_80013494 IN_RODATA = 0;
+
+JTBL(jtbl_80013498);
 
 void func_8003D2EC(s32 color) {
     D_8009C490.states[D_8009C490.depth].color = (color & 0xFFFFFF) | (D_8009C490.states[D_8009C490.depth].color & 0xFF000000);
@@ -9600,7 +13244,73 @@ void func_80040474(void *arg0) {
     }
 }
 
-#include "rodata_3D00.inc.c"
+const char D_80013500[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013510[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013524[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8001353C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013550[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013564[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const SVec4 D_8001357C[20] = {
+    { 0, 194, -48, 0 }, { 120, -136, 45, 0 }, { -121, -136, 46, 0 }, { 7, -433, -23, 0 },
+    { -14, -436, -10, 0 }, { 38, -500, 18, 0 }, { -34, -498, 3, 0 }, { 0, 322, -48, 0 },
+    { 0, 109, 16, 0 }, { 170, 106, -11, 0 }, { -170, 106, -11, 0 }, { 147, 14, 0, 0 }, { -147, 14, 0, 0 },
+    { 21, -218, 5, 0 }, { 21, -218, 5, 0 }, { 29, -341, 26, 0 }, { 152, 114, -166, 0 },
+    { -164, 107, -157, 0 }, { 160, 89, -162, 0 }, { -160, 87, -162, 0 },
+};
+
+SVec4 D_8001361C[2] IN_RODATA = { { -7, -256, -537, 0 }, { -64, -768, 192, 0 } };
+
+SVec4 D_8001362C[2] IN_RODATA = { { 0, 640, 0, 0 }, { 0, -1664, 128, 0 } };
+
+const char D_8001363C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8001364C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013660[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013678[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001368C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800136A0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_800136B8[16] = "\\OBBGM3.XA;1";
+
+const RateRange D_800136C8[21] = {
+    { 3300, 18000 }, { 5700, 18000 }, { 6150, 13050 }, { 7500, 13500 }, { 7050, 10350 }, { 7500, 14400 },
+    { 7500, 12150 }, { 2400, 8100 }, { 7950, 13500 }, { 3150, 5400 }, { 3150, 9000 }, { 3150, 5400 },
+    { 3150, 5400 }, { 1800, 5400 }, { 3150, 9000 }, { 1800, 9000 }, { 3150, 5400 }, { 2760, 9000 },
+    { 1800, 5400 }, { 0 }, { 7200, 14400 },
+};
+
+const RateRange D_80013770[21] = {
+    { 4096, -4096 }, { 4096, 0 }, { 4096, -819 }, { 4096, 1638 }, { 4096, 1228 }, { 4096, 819 },
+    { 4096, 1638 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 },
+    { 0, -4096 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, -4096 }, { 0 },
+    { 4096, 819 },
+};
+
+const s32 D_80013818[6][2] = { { 32000, 64000 }, { 16000, 32000 }, { 8000, 16000 }, { 4000, 8000 }, { 2000, 4000 }, { 0 } };
+
+const TypeStyle D_80013848 = { 30000, 4, 1, 2, 0x2CFFFF20 };
+
+const TypeStyle D_8001385C = { 30000, 2, 1, 1, 0x2CFFFF20 };
+
+const TypeStyle D_80013870 = { 45, 2, 1, 1, 0x2CC0C0C0 };
+
+const Obj_80073478_2 D_80013884 = { 0x3AFFFF80, 34, 512, 30 };
+
+const TypeStyle D_80013890 = { 30000, 2, 1, 1, 0x2C10FFFF };
+
+const char D_800138A4[16] = "%d:%02d.%02d";
+
+const char D_800138B4[16] = { 11, 0, 0, 0, 16, 16, -128, 98, -124, 3, 0, 0, 45, 0, 0, 0 };
 
 static __inline__ s32 nextSong(s32 song) {
     u32 i;
@@ -11014,7 +14724,7 @@ void func_80045ECC(EndCamera *arg0) {
     arg0->unk30 = 0;
 }
 
-#include "rodata_40D8.inc.c"
+s32 D_800138D8 IN_RODATA = 0;
 
 void func_800460DC(EndCamera *arg0) {
     if (D_800A7E90.unk4 == 0) {
@@ -11292,7 +15002,237 @@ void func_80046754(ResultText *arg0) {
     }
 }
 
-#include "rodata_4118.inc.c"
+const char D_80013918[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013928[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_8001393C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013954[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013968[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_8001397C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_80013994 IN_RODATA = 0;
+
+JTBL(jtbl_80013998);
+
+const char D_800139B4[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800139C4[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800139D8[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800139F0[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013A04[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013A18[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80013A30[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013A40[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013A54[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013A6C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013A80[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013A94[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80013AAC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013ABC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013AD0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013AE8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013AFC[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013B10[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const s32 D_80013B28[4] = { 0x3DB5F0D0, 0x003BF0DF, 65488, 65503 };
+
+const s32 D_80013B38[4] = { 0x3DB5E0E0, 0x003BE0FF, 65504, 65535 };
+
+const char D_80013B48[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013B58[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013B6C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013B84[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013B98[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013BAC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80013BC4[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013BD4[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013BE8[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013C00[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013C14[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013C28[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80013C40[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013C50[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013C64[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013C7C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013C90[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013CA4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80013CBC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013CCC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013CE0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013CF8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013D0C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013D20[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80013D38[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013D48[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013D5C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013D74[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013D88[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013D9C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80013DB4[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013DC4[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013DD8[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013DF0[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013E04[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013E18[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80013E30[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013E40[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013E54[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013E6C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013E80[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013E94[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80013EAC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013EBC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013ED0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013EE8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013EFC[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013F10[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80013F28[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013F38[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013F4C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013F64[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013F78[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013F8C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80013FA4[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80013FB4[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013FC8[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013FE0[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80013FF4[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80014008[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80014020[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80014030[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80014044[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8001405C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80014070[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80014084[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_8001409C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800140AC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800140C0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800140D8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800140E8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800140FC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80014114[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80014128[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_8001413C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80014154[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80014164[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80014178[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80014190[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800141A4[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800141B8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_800141D0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800141E0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800141F4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8001420C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80014220[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80014234[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_8001424C[12] = { 30, 0, 0, 0, 60, 0, 0, 0, 30, 0, 0, 0 };
 
 void func_80046EB8(ResultText *arg0) {
     char **name;
@@ -16237,7 +20177,73 @@ void func_80054A34(void) {
     }
 }
 
-#include "rodata_4AAC.inc.c"
+const char D_800142AC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800142BC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800142D0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800142E8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800142FC[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80014310[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80014328[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80014338[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_8001434C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80014364[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80014378[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_8001438C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_800143A4[16] = { 9, 0, 0, 0, -64, -64, -64, 98, -96, -116, 0, 0, -120, 0, 0, 0 };
+
+const s32 D_800143B4[6] = { 0x3AC0FFFF, 640, 42, 9, 45, 1 };
+
+const s32 D_800143CC[6] = { 0x3AC0FFFF, 1280, 85, 9, 45, 1 };
+
+const s32 D_800143E4[5] = { 0x24404040, 204, 128, 30, 1 };
+
+const s32 D_800143F8[3] = { 0x42804000, 25, 24 };
+
+const LevelStats D_80014404[14] = {
+    { 5, 4, 6, 5, 25, 0, 0 }, { 5, 4, 7, 6, 30, 0, 0 }, { 5, 4, 7, 7, 35, 1, 0 },
+    { 5, 2, 8, 8, 40, 1, 0 }, { 4, 12, 9, 9, 45, 1, 0 }, { 4, 8, 10, 10, 50, 1, 0 },
+    { 4, 4, 12, 11, 55, 1, 0 }, { 3, 8, 14, 12, 60, 1, 0 }, { 3, 4, 16, 13, 65, 1, 0 },
+    { 3, 4, 16, 13, 65, 1, 0 }, { 5, 4, 7, 7, 35, 1, 0 }, { 3, 4, 16, 13, 65, 1, 0 },
+    { 3, 4, 16, 12, 65, 0, 0 }, { 3, 4, 16, 12, 65, 1, 0 },
+};
+
+const u8 D_8001458C[20] = "123456789ABCDEFGHI";
+
+const char D_800145A0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800145B0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800145C4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800145DC[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800145F0[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80014604[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_8001461C[24] = "FileStage [%d] start\n";
+
+const char D_80014634[16] = { 11, 0, 0, 0, 16, 16, -128, 98, -124, 3, 0, 0, 45, 0, 0, 0 };
+
+const char D_80014644[16] = "\\OBBGM3.XA;1";
+
+const TypeStyle D_80014654 = { 75, 4, 1, 2, 0x2C2020FF };
+
+const char D_80014668[16] = "\\OBBGM2.XA;1";
+
+const char D_80014678[16] = "gameloop exit\n";
 
 static __inline__ void resetTurn(CameraMotion *camera) {
     camera->turn.accel.x = 0;
@@ -17152,7 +21158,27 @@ void func_80056FCC(StageMusic *arg0) {
     }
 }
 
-#include "rodata_4EAC.inc.c"
+const s32 D_800146AC[48] = {
+    0x100C10A8, 0x100C10BA, 0x100C10C8, 0x100C10D8, 0x100C10E8, 0x100C2000, 0x100C2010, 0x100C2020,
+    0x100C2030, 0x100C2040, 0x100A2055, 0x100B2065, 0x10052061, 0x101030B0, 0x1007204F, 0x100C20F4,
+    0x100C20F4, 0x10100000, 0x100D0010, 0x100F0020, 0x100E0030, 0x100D0040, 0x100D0050, 0x100F0060,
+    0x100E0070, 0x10070084, 0x100C0090, 0x100E00A0, 0x100C00B0, 0x101000C0, 0x100D00D0, 0x101000E0,
+    0x100D00F0, 0x100F1000, 0x100D1010, 0x100D1020, 0x100D1030, 0x100E1040, 0x100E1050, 0x10141060,
+    0x100F1078, 0x100E1088, 0x100C1098, 0x100E3075, 0x100E3082, 0x10123020, 0x10063099, 0x10083090,
+};
+
+const s32 D_8001476C[15] = {
+    0x100AD803, 0x100AD813, 0x100AD823, 0x100AD833, 0x100AD843, 0x100AD853, 0x100AD863, 0x100AD873,
+    0x100AD883, 0x100AD893, 0x100AD8A3, 0x100AD8B3, 0x100AD8C3, 0x100AD8D3, 0x100AD8E3,
+};
+
+const s32 D_800147A8[85] = {
+#include "assets/main/D_800147A8.inc"
+};
+
+const s32 D_800148FC[84] = {
+#include "assets/main/D_800148FC.inc"
+};
 
 void func_800571B8(void *arg0) {
     Obj_8010A100 *pads;
@@ -17381,7 +21407,7 @@ s32 func_80057690(Glyph *glyph, u8 c) {
     return 1;
 }
 
-#include "rodata_5350.inc.c"
+s32 D_80014B50 IN_RODATA = 0;
 
 s32 func_8005776C(Glyph *glyph, u8 c) {
     u8 index;
@@ -17411,7 +21437,7 @@ s32 func_8005776C(Glyph *glyph, u8 c) {
     return 1;
 }
 
-#include "rodata_53C0.inc.c"
+s32 D_80014BC0 IN_RODATA = 0;
 
 s32 func_800577F8(Glyph *glyph, u8 c) {
     u8 index;
@@ -17526,7 +21552,484 @@ s32 func_800578BC(Glyph *glyph, u8 c) {
     return 1;
 }
 
-#include "rodata_5598.inc.c"
+const char D_80014D98[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80014DA8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80014DBC[] IN_RODATA = "primitive : %d, %xh\n";
+
+u8 D_80014DD4[16] IN_RODATA = { 2, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 17, 1, 0, 0 };
+
+const char D_80014DE4[16] = { 3, 0, 0, 0, -1, -1, -1, 98, 15, 0, 0, 0, -120, 0, 0, 0 };
+
+const u8 D_80014DF4[32] = {
+    44, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136, 0, 0, 0, 45, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0,
+    136, 0, 0, 0,
+};
+
+const char D_80014E14[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80014E24[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80014E38[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80014E50[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80014E64[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80014E78[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80014E90[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80014EA0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80014EB4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80014ECC[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80014EE0[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80014EF4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const u32 D_80014F0C[8] = { 0x06080104, 0x03020100, 0x05080004, 0x03020100, 0x07030806, 0x04050203, 0x07020805, 0x04050203 };
+
+const char D_80014F2C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80014F3C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80014F50[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80014F68[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80014F7C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80014F90[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const u32 D_80014FA8[12] = {
+    0x00010A02, 0x02020002, 0x040A0302, 0x02000202, 0x0B0A0504, 0x01000202, 0x0B090A00, 0x01020002,
+    0x070B0605, 0x02010202, 0x07080B09, 0x02020102,
+};
+
+const u32 D_80014FD8[16] = {
+    0x00010A02, 0x02020002, 0x040A0302, 0x02000202, 0x0D0A0E04, 514, 0x0B0D050E, 0x01000202, 0x0D0C0A00,
+    0x00020002, 0x0B090D0C, 0x01020002, 0x070B0605, 0x02010202, 0x07080B09, 0x02020102,
+};
+
+const char D_80015018[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80015028[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_8001503C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80015054[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80015068[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_8001507C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80015094[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800150A4[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800150B8[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800150D0[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800150E4[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800150F8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80015110[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80015120[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80015134[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8001514C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80015160[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80015174[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_8001518C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8001519C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800151B0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800151C8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800151DC[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800151F0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const u8 D_80015208[20] = { 96, 96, 96, 36, 17, 1, 0, 0, 0, 2, 0, 0, 30, 0, 0, 0, 1, 0, 0, 0 };
+
+const s32 D_8001521C[6] = { 0x3DB5F0C0, 0x001BF0CF, 0x3DB5FFC0, 0x3DB5FFCF, 0x001BF0CF, 0x3DB5FFC0 };
+
+const char D_80015234[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80015244[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80015258[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80015270[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80015284[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80015298[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_800152B0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800152C0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800152D4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800152EC[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80015300[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80015314[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_8001532C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8001533C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80015350[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80015368[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001537C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80015390[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_800153A8[5] IN_RODATA = { 0x3A808040, 0x3A606030, 0x3A404010, 0x3A202000, 0x3A000000 };
+
+const s32 D_800153BC[5] = { 0x3AFFFFC0, 0x3AFFFFC0, 0x3AFFFFC0, 0x3A7F7F60, 0x3A000000 };
+
+const s32 D_800153D0[3] = { 128, 0x52808000, 0 };
+
+const char D_800153DC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800153EC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80015400[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80015418[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001542C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80015440[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80015458[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80015468[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_8001547C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80015494[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800154A8[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800154BC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_800154D4[10] IN_RODATA = {
+    0x3AF07171, 0x3AD45555, 0x3AB83838, 0x3A9C1C1C, 0x3A800000, 0x3A640000, 0x3A4B0000, 0x3A320000,
+    0x3A190000, 0x3A000000,
+};
+
+s32 D_800154FC[10] IN_RODATA = {
+    0x3AF07171, 0x3AD45555, 0x3AB83838, 0x3A9C1C1C, 0x3A800000, 0x3A640000, 0x3A4B0000, 0x3A320000,
+    0x3A190000, 0x3A000000,
+};
+
+const s32 D_80015524[3] = { 0x42804000, 25, 45 };
+
+const s32 D_80015530[3] = { 768, 0x52FF8040, 15 };
+
+const char D_8001553C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8001554C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80015560[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80015578[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001558C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800155A0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const Vec3 D_800155B8 = { 0, 0x0001C71C, 0 };
+
+const char D_800155C4[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800155D4[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800155E8[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80015600[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80015614[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80015628[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80015640[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80015650[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80015664[] IN_RODATA = "primitive : %d, %xh\n";
+
+const u8 D_8001567C[936] = {
+#include "assets/main/D_8001567C.inc"
+};
+
+const u8 D_80015A24[1872] = {
+#include "assets/main/D_80015A24.inc"
+};
+
+const s32 D_80016174[234] = {
+#include "assets/main/D_80016174.inc"
+};
+
+const char D_8001651C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8001652C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016540[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016558[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001656C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016580[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016598[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800165A8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800165BC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800165D4[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800165E8[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800165FC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016614[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016624[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016638[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016650[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016664[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016678[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016690[12] = { 85, 0, 0, 0, 0, -1, -128, 82, 0, 0, 0, 0 };
+
+const char D_8001669C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800166AC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800166C0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800166D8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800166EC[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016700[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016718[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016728[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_8001673C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016754[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016768[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_8001677C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016794[28] = "lock   : %d, %d, %d, %d\n";
+
+const char D_800167B0[24] = "cursor : %d, %d, %d\n";
+
+const char D_800167C8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800167D8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800167EC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016804[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016818[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_8001682C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016844[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016854[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016868[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016880[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016894[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800168A8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_800168C0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800168D0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800168E4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800168FC[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016910[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016924[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_8001693C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8001694C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016960[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016978[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001698C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800169A0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_800169B8[32] = "error in SetAddr%x, %x, %x, %x\n";
+
+const char D_800169D8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800169E8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800169FC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016A14[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016A28[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016A3C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016A54[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016A64[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016A78[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016A90[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016AA4[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016AB8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016AD0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016AE0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016AF4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016B0C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016B20[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016B34[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016B4C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016B5C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016B70[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016B88[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016B9C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016BB0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016BC8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016BD8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016BEC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016C04[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016C18[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016C2C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016C44[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016C54[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016C68[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016C80[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016C94[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016CA8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016CC0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016CD0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016CE4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016CFC[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016D10[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016D24[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016D3C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016D4C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016D60[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016D78[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016D8C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016DA0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const Vec3 D_80016DB8 = { 0, 0xFFFD5556, 0 };
+
+const Vec3 D_80016DC4 = { 0, 0x0002AAAA, 0 };
+
+const Vec3 D_80016DD0 = { 0x0002AAAA, 0, 0 };
+
+const Vec3 D_80016DDC = { 0xFFFD5556, 0, 0 };
+
+const Vec3 D_80016DE8 = { 0, 0, 0x0002AAAA };
+
+const Vec3 D_80016DF4 = { 0, 0, 0xFFFD5556 };
+
+const char D_80016E00[16] = "VIEW H : %d\n";
+
+const char D_80016E10[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016E20[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016E34[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016E4C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016E60[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016E74[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_80016E8C IN_RODATA = 0;
 
 void func_800579BC(void *arg0, void *arg1) {
     FadeConfig *config = arg1;
@@ -24894,7 +29397,66 @@ void func_80071F70(void) {
     }
 }
 
-#include "rodata_76A8.inc.c"
+const char D_80016EA8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016EB8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016ECC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016EE4[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016EF8[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016F0C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const s32 D_80016F24[12] = {
+    0xFF9C0000, -1, -65535, 65436, 0x0001FFFF, -1, 0x00640000, 0x00010001, 0x0001FFFF, 100, -65535,
+    0x00010001,
+};
+
+const char D_80016F54[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016F64[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016F78[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016F90[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016FA4[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016FB8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const u8 D_80016FD0[12] = { 128, 128, 128, 58, 0, 3, 0, 12, 3, 0, 0, 0 };
+
+const char D_80016FDC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016FEC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80017000[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80017018[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001702C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80017040[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const u8 D_80017058[12] = { 128, 0, 0, 0, 255, 128, 0, 82, 30, 0, 0, 0 };
+
+const char D_80017064[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80017074[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80017088[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800170A0[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800170B4[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800170C8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const RECT D_800170E0[2] = { { 0, 0, 320, 224 }, { 0, 224, 320, 224 } };
+
+s32 D_800170F0 IN_RODATA = 0;
 
 void func_800723CC(Vec3 *pos, Vec3 *angle) {
     D_800A7D18.unk0 = pos->x;
@@ -25620,7 +30182,465 @@ void func_80074484(s32 arg0) {
     }
 }
 
-#include "rodata_7908.inc.c"
+const char D_80017108[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80017118[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_8001712C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80017144[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80017158[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_8001716C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80017184[] IN_RODATA = "TRAINING";
+
+const char D_80017190[] IN_RODATA = "BRIEFING1";
+
+const char D_8001719C[] IN_RODATA = "BRIEFING2";
+
+const char D_800171A8[] IN_RODATA = "SOUND_TEST";
+
+const char D_800171B4[] IN_RODATA = "MOVIE OPENING";
+
+const char D_800171C4[] IN_RODATA = "MOVIE ENDING";
+
+const char D_800171D4[] IN_RODATA = "MOVIE STAFFROLL";
+
+const char D_800171E4[] IN_RODATA = "MOVIE IM 0";
+
+const char D_800171F0[] IN_RODATA = "MOVIE IM 1";
+
+const char D_800171FC[] IN_RODATA = "MOVIE IM 2";
+
+const char D_80017208[] IN_RODATA = "MOVIE IM 3";
+
+const char D_80017214[] IN_RODATA = "VIEW_MODEL";
+
+const char D_80017220[16] = { 2, 0, 0, 0, -1, -1, -1, 98, 3, 0, 0, 0, 17, 1, 0, 0 };
+
+const char D_80017230[16] = { 3, 0, 0, 0, -1, -1, -1, 98, 15, 0, 0, 0, 17, 1, 0, 0 };
+
+const char D_80017240[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80017250[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80017264[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8001727C[] IN_RODATA = "file read error, [%s]";
+
+const char D_80017294[16] = "error %s : %x\n";
+
+const char D_800172A4[] IN_RODATA = "\\COMMON.OMT;1";
+
+const char D_800172B4[] IN_RODATA = "\\COMMON.OMD;1";
+
+const char D_800172C4[] IN_RODATA = "\\SE_CMN.HD;1";
+
+const char D_800172D4[] IN_RODATA = "\\SE_CMN.BD;1";
+
+void *D_800172E4[3] IN_RODATA = { &D_800172C4, &D_800172D4, 0 };
+
+const char D_800172F0[] IN_RODATA = "\\VIEW.OMT;1";
+
+const char D_800172FC[] IN_RODATA = "\\VIEW.OMD;1";
+
+const char D_80017308[] IN_RODATA = "\\T0\\T0.BIN;1";
+
+const char D_80017318[] IN_RODATA = "\\VIEW.OMT;1";
+
+const char D_80017324[] IN_RODATA = "\\VIEW.OMD;1";
+
+const char D_80017330[] IN_RODATA = "\\T1\\T1.BIN;1";
+
+const char D_80017340[] IN_RODATA = "\\T1\\SE_T1.HD;1";
+
+const char D_80017350[] IN_RODATA = "\\T1\\SE_T1.BD;1";
+
+void *D_80017360[3] IN_RODATA = { &D_80017340, &D_80017350, 0 };
+
+const char D_8001736C[] IN_RODATA = "\\S1\\S1.OMT;1";
+
+const char D_8001737C[] IN_RODATA = "\\S1\\S1.OMD;1";
+
+const char D_8001738C[] IN_RODATA = "\\S1\\S1.BIN;1";
+
+const char D_8001739C[] IN_RODATA = "\\S1\\SE_1ST.HD;1";
+
+const char D_800173AC[] IN_RODATA = "\\S1\\SE_1ST.BD;1";
+
+void *D_800173BC[3] IN_RODATA = { &D_8001739C, &D_800173AC, 0 };
+
+const char D_800173C8[] IN_RODATA = "\\S2\\S2.OMT;1";
+
+const char D_800173D8[] IN_RODATA = "\\S2\\S2.OMD;1";
+
+const char D_800173E8[] IN_RODATA = "\\S2\\S2.BIN;1";
+
+const char D_800173F8[] IN_RODATA = "\\S2\\SE_2ST.HD;1";
+
+const char D_80017408[] IN_RODATA = "\\S2\\SE_2ST.BD;1";
+
+void *D_80017418[3] IN_RODATA = { &D_800173F8, &D_80017408, 0 };
+
+const char D_80017424[] IN_RODATA = "\\S3\\S3.OMT;1";
+
+const char D_80017434[] IN_RODATA = "\\S3\\S3.OMD;1";
+
+const char D_80017444[] IN_RODATA = "\\S3\\S3.BIN;1";
+
+const char D_80017454[] IN_RODATA = "\\S3\\SE_3ST.HD;1";
+
+const char D_80017464[] IN_RODATA = "\\S3\\SE_3ST.BD;1";
+
+void *D_80017474[3] IN_RODATA = { &D_80017454, &D_80017464, 0 };
+
+const char D_80017480[] IN_RODATA = "\\S4\\S4.OMT;1";
+
+const char D_80017490[] IN_RODATA = "\\S4\\S4.OMD;1";
+
+const char D_800174A0[] IN_RODATA = "\\S4\\S4.BIN;1";
+
+const char D_800174B0[] IN_RODATA = "\\S4\\SE_4ST.HD;1";
+
+const char D_800174C0[] IN_RODATA = "\\S4\\SE_4ST.BD;1";
+
+void *D_800174D0[3] IN_RODATA = { &D_800174B0, &D_800174C0, 0 };
+
+const char D_800174DC[] IN_RODATA = "\\S5\\S5.OMT;1";
+
+const char D_800174EC[] IN_RODATA = "\\S5\\S5.OMD;1";
+
+const char D_800174FC[] IN_RODATA = "\\S5\\S5.BIN;1";
+
+const char D_8001750C[] IN_RODATA = "\\S5\\SE_5ST.HD;1";
+
+const char D_8001751C[] IN_RODATA = "\\S5\\SE_5ST.BD;1";
+
+void *D_8001752C[3] IN_RODATA = { &D_8001750C, &D_8001751C, 0 };
+
+const char D_80017538[] IN_RODATA = "\\S6\\S6.OMT;1";
+
+const char D_80017548[] IN_RODATA = "\\S6\\S6.OMD;1";
+
+const char D_80017558[] IN_RODATA = "\\S6\\S6.BIN;1";
+
+const char D_80017568[] IN_RODATA = "\\S6\\SE_6ST.HD;1";
+
+const char D_80017578[] IN_RODATA = "\\S6\\SE_6ST.BD;1";
+
+void *D_80017588[3] IN_RODATA = { &D_80017568, &D_80017578, 0 };
+
+const char D_80017594[] IN_RODATA = "\\S8\\S8.OMT;1";
+
+const char D_800175A4[] IN_RODATA = "\\S8\\S8.OMD;1";
+
+const char D_800175B4[] IN_RODATA = "\\S8\\S8.BIN;1";
+
+const char D_800175C4[] IN_RODATA = "\\S8\\SE_8ST.HD;1";
+
+const char D_800175D4[] IN_RODATA = "\\S8\\SE_8ST.BD;1";
+
+void *D_800175E4[3] IN_RODATA = { &D_800175C4, &D_800175D4, 0 };
+
+const char D_800175F0[] IN_RODATA = "\\S9\\S9.OMT;1";
+
+const char D_80017600[] IN_RODATA = "\\S9\\S9.OMD;1";
+
+const char D_80017610[] IN_RODATA = "\\S9\\S9.BIN;1";
+
+const char D_80017620[] IN_RODATA = "\\S9\\SE_9ST.HD;1";
+
+const char D_80017630[] IN_RODATA = "\\S9\\SE_9ST.BD;1";
+
+void *D_80017640[3] IN_RODATA = { &D_80017620, &D_80017630, 0 };
+
+const char D_8001764C[] IN_RODATA = "\\S10\\S10.OMT;1";
+
+const char D_8001765C[] IN_RODATA = "\\S10\\S10.OMD;1";
+
+const char D_8001766C[] IN_RODATA = "\\S10\\S10.BIN;1";
+
+const char D_8001767C[] IN_RODATA = "\\S10\\SE_10ST.HD;1";
+
+const char D_80017690[] IN_RODATA = "\\S10\\SE_10ST.BD;1";
+
+void *D_800176A4[3] IN_RODATA = { &D_8001767C, &D_80017690, 0 };
+
+const char D_800176B0[] IN_RODATA = "\\U1\\U1.OMT;1";
+
+const char D_800176C0[] IN_RODATA = "\\U1\\U1.OMD;1";
+
+const char D_800176D0[] IN_RODATA = "\\U1\\U1.BIN;1";
+
+const char D_800176E0[] IN_RODATA = "\\U2\\U2.OMT;1";
+
+const char D_800176F0[] IN_RODATA = "\\U2\\U2.OMD;1";
+
+const char D_80017700[] IN_RODATA = "\\U2\\U2.BIN;1";
+
+const char D_80017710[] IN_RODATA = "\\U3\\U3.OMT;1";
+
+const char D_80017720[] IN_RODATA = "\\U3\\U3.OMD;1";
+
+const char D_80017730[] IN_RODATA = "\\U3\\U3.BIN;1";
+
+const char D_80017740[] IN_RODATA = "\\U4\\U4.OMT;1";
+
+const char D_80017750[] IN_RODATA = "\\U4\\U4.OMD;1";
+
+const char D_80017760[] IN_RODATA = "\\U4\\U4.BIN;1";
+
+const char D_80017770[] IN_RODATA = "\\U5\\U5.OMT;1";
+
+const char D_80017780[] IN_RODATA = "\\U5\\U5.OMD;1";
+
+const char D_80017790[] IN_RODATA = "\\U5\\U5.BIN;1";
+
+const char D_800177A0[] IN_RODATA = "\\U6\\U6.OMT;1";
+
+const char D_800177B0[] IN_RODATA = "\\U6\\U6.OMD;1";
+
+const char D_800177C0[] IN_RODATA = "\\U6\\U6.BIN;1";
+
+const char D_800177D0[] IN_RODATA = "\\U7\\U7.OMT;1";
+
+const char D_800177E0[] IN_RODATA = "\\U7\\U7.OMD;1";
+
+const char D_800177F0[] IN_RODATA = "\\U7\\U7.BIN;1";
+
+const char D_80017800[] IN_RODATA = "\\U8\\U8.OMT;1";
+
+const char D_80017810[] IN_RODATA = "\\U8\\U8.OMD;1";
+
+const char D_80017820[] IN_RODATA = "\\U8\\U8.BIN;1";
+
+const char D_80017830[] IN_RODATA = "\\U9\\U9.OMT;1";
+
+const char D_80017840[] IN_RODATA = "\\U9\\U9.OMD;1";
+
+const char D_80017850[] IN_RODATA = "\\U9\\U9.BIN;1";
+
+const char D_80017860[] IN_RODATA = "\\V5\\V5.OMT;1";
+
+const char D_80017870[] IN_RODATA = "\\V5\\V5.OMD;1";
+
+const char D_80017880[] IN_RODATA = "\\V5\\V5.BIN;1";
+
+const char D_80017890[] IN_RODATA = "\\TU\\TU.OMT;1";
+
+const char D_800178A0[] IN_RODATA = "\\TU\\JAPANESE\\TU.OMT;1";
+
+const char D_800178B8[] IN_RODATA = "\\TU\\ENGLISH\\TU.OMT;1";
+
+const char D_800178D0[] IN_RODATA = "\\TU\\FRANCH\\TU.OMT;1";
+
+const char D_800178E4[] IN_RODATA = "\\TU\\GERMAN\\TU.OMT;1";
+
+const char D_800178F8[] IN_RODATA = "\\TU\\ITARY\\TU.OMT;1";
+
+const char D_8001790C[] IN_RODATA = "\\TU\\SPANISH\\TU.OMT;1";
+
+const char D_80017924[] IN_RODATA = "\\TU\\AMERICAN\\TU.OMT;1";
+
+const char D_8001793C[] IN_RODATA = "\\TU\\TU.OMD;1";
+
+const char D_8001794C[] IN_RODATA = "\\TU\\TU.BIN;1";
+
+const char D_8001795C[] IN_RODATA = "\\TU\\TU.HD;1";
+
+const char D_80017968[] IN_RODATA = "\\TU\\TU.BD;1";
+
+const char D_80017974[] IN_RODATA = "\\TU\\TU.SQ;1";
+
+void *D_80017980[3] IN_RODATA = { &D_8001795C, &D_80017968, &D_80017974 };
+
+const char D_8001798C[] IN_RODATA = "\\P2\\P2.OMT;1";
+
+const char D_8001799C[] IN_RODATA = "\\P2\\P2.OMD;1";
+
+const char D_800179AC[] IN_RODATA = "\\P2\\P2.BIN;1";
+
+const char D_800179BC[] IN_RODATA = "\\S2\\SE_2ST.HD;1";
+
+const char D_800179CC[] IN_RODATA = "\\S2\\SE_2ST.BD;1";
+
+void *D_800179DC[3] IN_RODATA = { &D_800179BC, &D_800179CC, 0 };
+
+const char D_800179E8[] IN_RODATA = "\\BRI1\\BRI1.OMT;1";
+
+const char D_800179FC[] IN_RODATA = "\\BRI1\\BRI1.OMD;1";
+
+const char D_80017A10[] IN_RODATA = "\\BRI1\\BRI1.BIN;1";
+
+const char D_80017A24[] IN_RODATA = "\\BRI1\\SE_BRI1.HD;1";
+
+const char D_80017A38[] IN_RODATA = "\\BRI1\\SE_BRI1.BD;1";
+
+void *D_80017A4C[3] IN_RODATA = { &D_80017A24, &D_80017A38, 0 };
+
+const char D_80017A58[] IN_RODATA = "\\BRI2\\BRI2.OMT;1";
+
+const char D_80017A6C[] IN_RODATA = "\\BRI2\\BRI2.OMD;1";
+
+const char D_80017A80[] IN_RODATA = "\\BRI2\\BRI2.BIN;1";
+
+const char D_80017A94[] IN_RODATA = "\\BRI2\\SE_BRI2.HD;1";
+
+const char D_80017AA8[] IN_RODATA = "\\BRI2\\SE_BRI2.BD;1";
+
+void *D_80017ABC[3] IN_RODATA = { &D_80017A94, &D_80017AA8, 0 };
+
+const char D_80017AC8[] IN_RODATA = "\\SOUNDTS\\SOUNDTS.OMT;1";
+
+const char D_80017AE0[] IN_RODATA = "\\SOUNDTS\\SOUNDTS.BIN;1";
+
+const char D_80017AF8[] IN_RODATA = "\\P0\\P0.OMT;1";
+
+const char D_80017B08[] IN_RODATA = "\\P0\\P0.OMD;1";
+
+const char D_80017B18[] IN_RODATA = "\\P0\\P0.BIN;1";
+
+const char D_80017B28[] IN_RODATA = "\\MOVIE\\JAPANESE\\OPEN.OMM;1";
+
+const char D_80017B44[] IN_RODATA = "\\MOVIE\\ENGLISH\\OPEN.OMM;1";
+
+const char D_80017B60[] IN_RODATA = "\\MOVIE\\FRANCH\\OPEN.OMM;1";
+
+const char D_80017B7C[] IN_RODATA = "\\MOVIE\\GERMAN\\OPEN.OMM;1";
+
+const char D_80017B98[] IN_RODATA = "\\MOVIE\\ITARY\\OPEN.OMM;1";
+
+const char D_80017BB0[] IN_RODATA = "\\MOVIE\\SPANISH\\OPEN.OMM;1";
+
+const char D_80017BCC[] IN_RODATA = "\\MOVIE\\AMERICAN\\OPEN.OMM;1";
+
+const char D_80017BE8[] IN_RODATA = "\\MOVIE\\JAPANESE\\END.OMM;1";
+
+const char D_80017C04[] IN_RODATA = "\\MOVIE\\ENGLISH\\END.OMM;1";
+
+const char D_80017C20[] IN_RODATA = "\\MOVIE\\FRANCH\\END.OMM;1";
+
+const char D_80017C38[] IN_RODATA = "\\MOVIE\\GERMAN\\END.OMM;1";
+
+const char D_80017C50[] IN_RODATA = "\\MOVIE\\ITARY\\END.OMM;1";
+
+const char D_80017C68[] IN_RODATA = "\\MOVIE\\SPANISH\\END.OMM;1";
+
+const char D_80017C84[] IN_RODATA = "\\MOVIE\\AMERICAN\\END.OMM;1";
+
+const char D_80017CA0[] IN_RODATA = "\\MOVIE\\MOVIE.BIN;1";
+
+const char D_80017CB4[] IN_RODATA = "\\MOVIE\\MOVIES_J.OMT;1";
+
+const char D_80017CCC[] IN_RODATA = "\\MOVIE\\MOVIES_A.OMT;1";
+
+const char D_80017CE4[] IN_RODATA = "\\MOVIE\\MOVIES_E.OMT;1";
+
+const char D_80017CFC[] IN_RODATA = "\\CARD\\CARD.BIN;1";
+
+const char D_80017D10[] IN_RODATA = "\\TITLE\\TITLE.OMT;1";
+
+const char D_80017D24[] IN_RODATA = "\\VIEW.OMT;1";
+
+const char D_80017D30[] IN_RODATA = "\\VIEW.OMD;1";
+
+const char D_80017D3C[] IN_RODATA = "\\VIEWM\\VIEWM.BIN;1";
+
+const char D_80017D50[] IN_RODATA = "\\G0\\G0.OMT;1";
+
+const char D_80017D60[] IN_RODATA = "\\G0\\G0.OMD;1";
+
+const char D_80017D70[] IN_RODATA = "\\G0\\G0.BIN;1";
+
+const char D_80017D80[] IN_RODATA = "\\G0\\G0.HD;1";
+
+const char D_80017D8C[] IN_RODATA = "\\G0\\G0.BD;1";
+
+void *D_80017D98[3] IN_RODATA = { &D_80017D80, &D_80017D8C, 0 };
+
+const char D_80017DA4[] IN_RODATA = "\\GALLERY\\GALLERY.BIN;1";
+
+const char D_80017DBC[] IN_RODATA = "\\TITLE\\SE_SYS.HD;1";
+
+const char D_80017DD0[] IN_RODATA = "\\TITLE\\SE_SYS.BD;1";
+
+void *D_80017DE4[3] IN_RODATA = { &D_80017DBC, &D_80017DD0, 0 };
+
+const char D_80017DF0[] IN_RODATA = "\\TITLE\\TITLE.OMT;1";
+
+const char D_80017E04[] IN_RODATA = "\\TITLE\\JAPANESE\\TITLE.OMT;1";
+
+const char D_80017E20[] IN_RODATA = "\\TITLE\\ENGLISH\\TITLE.OMT;1";
+
+const char D_80017E3C[] IN_RODATA = "\\TITLE\\FRANCH\\TITLE.OMT;1";
+
+const char D_80017E58[] IN_RODATA = "\\TITLE\\GERMAN\\TITLE.OMT;1";
+
+const char D_80017E74[] IN_RODATA = "\\TITLE\\ITARY\\TITLE.OMT;1";
+
+const char D_80017E90[] IN_RODATA = "\\TITLE\\SPANISH\\TITLE.OMT;1";
+
+const char D_80017EAC[] IN_RODATA = "\\TITLE\\AMERICAN\\TITLE.OMT;1";
+
+const char D_80017EC8[] IN_RODATA = "\\TITLE\\TITLE.BIN;1";
+
+const char D_80017EDC[] IN_RODATA = "\\TITLE\\SE_SYS.HD;1";
+
+const char D_80017EF0[] IN_RODATA = "\\TITLE\\SE_SYS.BD;1";
+
+void *D_80017F04[3] IN_RODATA = { &D_80017EDC, &D_80017EF0, 0 };
+
+const char D_80017F10[] IN_RODATA = "\\LOGO\\LOGO_A.OMT;1";
+
+const char D_80017F24[] IN_RODATA = "\\LOGO\\LOGO.BIN;1";
+
+const char D_80017F38[] IN_RODATA = "\\REPLAY\\REPLAY00.DAT;1";
+
+const char D_80017F50[] IN_RODATA = "\\REPLAY\\REPLAY01.DAT;1";
+
+const char D_80017F68[] IN_RODATA = "\\REPLAY\\REPLAY02.DAT;1";
+
+const char D_80017F80[] IN_RODATA = "\\REPLAY\\REPLAY03.DAT;1";
+
+const char D_80017F98[] IN_RODATA = "\\REPLAY\\REPLAY04.DAT;1";
+
+const char D_80017FB0[] IN_RODATA = "\\REPLAY\\REPLAY05.DAT;1";
+
+const char D_80017FC8[] IN_RODATA = "\\REPLAY\\REPLAY06.DAT;1";
+
+const char D_80017FE0[] IN_RODATA = "\\REPLAY\\REPLAY07.DAT;1";
+
+const char D_80017FF8[] IN_RODATA = "\\REPLAY\\REPLAY08.DAT;1";
+
+const char D_80018010[] IN_RODATA = "\\REPLAY\\REPLAY09.DAT;1";
+
+const char D_80018028[] IN_RODATA = "\\REPLAY\\REPLAY10.DAT;1";
+
+const char D_80018040[] IN_RODATA = "\\REPLAY\\REPLAY11.DAT;1";
+
+const char D_80018058[] IN_RODATA = "\\REPLAY\\REPLAY12.DAT;1";
+
+const char D_80018070[] IN_RODATA = "\\REPLAY\\REPLAY13.DAT;1";
+
+const char D_80018088[] IN_RODATA = "\\REPLAY\\REPLAY14.DAT;1";
+
+const char D_800180A0[] IN_RODATA = "\\REPLAY\\REPLAY15.DAT;1";
+
+const char D_800180B8[] IN_RODATA = "\\REPLAY\\REPLAY16.DAT;1";
+
+const char D_800180D0[] IN_RODATA = "\\REPLAY\\REPLAY17.DAT;1";
+
+const char D_800180E8[] IN_RODATA = "\\REPLAY\\REPLAY18.DAT;1";
+
+const char D_80018100[] IN_RODATA = "\\REPLAY\\REPLAY19.DAT;1";
+
+const char D_80018118[20] = "file loading error\n";
+
+const char D_8001812C[20] = "[%s] reading now.\n";
+
+const char D_80018140[24] = "[%s] reading done.\n";
 
 void func_80074600(FrameBuffer *arg0, s32 w, s32 h) {
     s32 offset;
@@ -25989,7 +31009,98 @@ void func_800759CC(void) {
     }
 }
 
-#include "rodata_8970.inc.c"
+JTBL(jtbl_80018170);
+
+const char D_80018188[24] = "retryig XA play [%x]\n";
+
+const char D_800181A0[36] = "press: data %d / %d time %d:%2d\n";
+
+const char D_800181C4[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800181D4[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800181E8[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80018200[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80018214[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80018228[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80018240[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80018250[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80018264[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8001827C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80018290[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800182A4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_800182BC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800182CC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800182E0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800182F8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001830C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80018320[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const s16 D_80018338[10240] = {
+#include "assets/main/D_80018338.inc"
+};
+
+const char D_8001D338[12] = "divide:%d\n";
+
+const char D_8001D344[20] = "remain:%xh(%xh)\n";
+
+const s32 D_8001D358[4097] = {
+#include "assets/main/D_8001D358.inc"
+};
+
+const s32 D_8002135C[2049] = {
+#include "assets/main/D_8002135C.inc"
+};
+
+const char D_80023360[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80023370[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80023384[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8002339C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800233B0[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800233C4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_800233DC[10] IN_RODATA = {
+    0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A001800, 0x3A001000,
+    0x3A000800, 0x3A000000,
+};
+
+const char D_80023404[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80023414[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80023428[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80023440[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80023454[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80023468[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80023480[16] = "OmebArchive 1.0";
+
+const char D_80023490[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800234A0[20] IN_RODATA = "(%4d, %4d, %4d)\n";
 
 static __inline__ void nextStep(void) {
     D_8010A188.state = 0;

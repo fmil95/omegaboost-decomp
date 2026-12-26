@@ -122,11 +122,10 @@ def load_jump_tables():
 
 def rodata_segments(name, ts, tables):
     """
-    .data from src/<name>/data.c is the start of .rodata, up to the first jump table that comes from C.
-    From there on .rodata has to come out of the C object in the right order, so the data between the
-    tables is in src/<name>/rodata_<offset>.inc.c, included between the functions that own them.
+    .rodata is written in C, in address order, in src/<name>/<name>.c. The compiler puts each jump table
+    where its function is, so the data between two tables is between the functions that have them.
     """
-    out = "      - [0x0, .rodata, data]\n"
+    out = f"      - [0x0, .rodata, {name}]\n"
     for i, (start, end) in enumerate(tables):
         out += f"      - [0x{start:X}, .rodata, {name}]\n"
     return out
@@ -141,7 +140,7 @@ def main():
         name = fname.rsplit(".", 1)[0].lower()
         path = os.path.join(ROOT, "disks", fname)
         blob = open(path, "rb").read()
-        data = f"      - [0x{te:X}, .data, data]\n" if te < len(blob) else ""
+        data = f"      - [0x{te:X}, .data, {name}]\n" if te < len(blob) else ""
         extra = "".join(f"      - [0x{off:X}, c, {c}]\n" for off, c in EXTRA_C.get(name, []))
         with open(os.path.join(out_dir, f"{name}.yaml"), "w") as f:
             f.write(TEMPLATE.format(fname=fname, name=name, sha1=hashlib.sha1(blob).hexdigest(),

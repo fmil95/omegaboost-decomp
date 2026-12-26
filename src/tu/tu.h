@@ -355,4 +355,10 @@ void func_8005ECA4();
 extern const u8 D_80015A24[];
 extern u8 D_801206EC[];
 
+/* tables of the main EXE */
+extern u8 D_80096A78[];
+extern u8 D_80096AB0[];
+extern u8 D_80096AE8[];
+extern u8 D_80096B20[];
+
 #endif /* TU_H */

@@ -119,7 +119,7 @@ endef
 $(foreach o,$(OVERLAYS),$(eval $(call OVERLAY_template,$(o))))
 
 # The main EXE's variables: without small data, so that each file is one section in the order it is written
-$(addprefix $(BUILD_DIR)/src/,data.c.o sdata.c.o sound_data.c.o sound_sdata.c.o bss.c.o overlay_slot.c.o): GVALUE := 0
+$(addprefix $(BUILD_DIR)/src/,bss.c.o overlay_slot.c.o): GVALUE := 0
 
 # The CD check at the end of LOGO.BIN was built with an older compiler than the rest of the game
 $(BUILD_DIR)/src/logo/cdcheck.c.o: GCC_VERSION := 2.7.2

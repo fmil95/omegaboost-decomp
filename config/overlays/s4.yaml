@@ -53,7 +53,7 @@ segments:
     start: 0x0
     vram: 0x80120000
     subsegments:
-      - [0x0, .rodata, data]
+      - [0x0, .rodata, s4]
       - [0xC3C, .rodata, s4]
       - [0xC94, .rodata, s4]
       - [0xD40, .rodata, s4]
@@ -63,5 +63,5 @@ segments:
       - [0x29A4, .rodata, s4]
       - [0x29CC, .rodata, s4]
       - [0x2F34, c, s4]
-      - [0x1BE2C, .data, data]
+      - [0x1BE2C, .data, s4]
   - [0x1BE38]

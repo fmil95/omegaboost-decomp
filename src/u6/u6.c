@@ -1,6 +1,58 @@
 #include "common.h"
 #include "u6.h"
 
+s32 D_80120000 IN_RODATA = 19;
+
+const char D_80120004[] IN_RODATA = "(%4d)\n";
+
+const char D_8012000C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8012001C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120030[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120048[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8012005C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120070[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_80120088[400] IN_RODATA = {
+#include "assets/u6/D_80120088.inc"
+};
+
+s32 D_801206C8 IN_RODATA = 0;
+
+s32 D_801206CC[4] IN_RODATA = { 12456, 16088, 23860, 29328 };
+
+u8 D_801206DC[16] IN_RODATA = "\\OBBGM2.XA;1";
+
+u8 D_801206EC[12] IN_RODATA = { 136, 0, 18, 128, 100, 0, 0, 0, 0, 0, 1, 0 };
+
+const char D_801206F8[] IN_RODATA = "(%4d)\n";
+
+const char D_80120700[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120710[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120724[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8012073C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120750[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120764[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+Vec3 D_8012077C IN_RODATA = { 0, 0, 0x00444444 };
+
+Vec3 D_80120788 IN_RODATA = { 0, 0, 0x00555555 };
+
+s32 D_80120794 IN_RODATA = 0;
+
+s32 D_80126A68 = 0;
+
+U6Obj_8012690C *D_80126A6C = 0;
+
 void func_80120C1C(void *arg0) {
     s32 ty;
     s32 clutX;
@@ -344,7 +396,97 @@ void func_80121350(U6Drone *obj) {
     }
 }
 
-#include "rodata_7B0.inc.c"
+const char D_801207B0[] IN_RODATA = "(%4d)\n";
+
+const char D_801207B8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_801207C8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_801207DC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_801207F4[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120808[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_8012081C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_80120834[12] IN_RODATA = { 128, 0, 0, 0, 255, 128, 0, 82, 15, 0, 0, 0 };
+
+u8 D_80120840[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
+
+u8 D_80120848[16] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58, 40, 37, 52, 100, 41, 10, 0, 0 };
+
+const char D_80120858[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120868[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_8012087C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120894[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_801208A8[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_801208BC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_801208D4[10] IN_RODATA = {
+    0x3A80C0FF, 0x3A80C0FF, 0x3A80C0FF, 0x3A80C0FF, 0x3A80C0FF, 0x3A80C0FF, 0x3A6090BF, 0x3A40607F,
+    0x3A20303F, 0x3A000000,
+};
+
+U6Obj_801208FC D_801208FC IN_RODATA = { { 212, 8, 18, 128 }, 0 };
+
+u8 D_80120904[8] IN_RODATA = { 0, 6, 0, 0, 0, 0, 0, 0 };
+
+u8 D_8012090C[8] IN_RODATA = { 0, 250, 0, 0, 0, 0, 0, 0 };
+
+const char D_80120914[] IN_RODATA = "(%4d)\n";
+
+const char D_8012091C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8012092C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120940[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120958[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8012096C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120980[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_80120998[20] IN_RODATA = { 64, 64, 64, 36, 51, 1, 0, 0, 0, 2, 0, 0, 30, 0, 0, 0, 1, 0, 0, 0 };
+
+s32 D_801209AC[2] IN_RODATA = { 1496, 1181 };
+
+u8 D_801209B4[96] IN_RODATA = {
+    15, 0, 204, 250, 142, 254, 0, 0, 0, 0, 7, 243, 224, 253, 0, 0, 255, 255, 230, 249, 181, 250, 0, 0,
+    255, 255, 135, 244, 6, 251, 0, 0, 255, 255, 41, 241, 46, 251, 0, 0, 135, 252, 164, 247, 229, 254, 0,
+    0, 121, 3, 164, 247, 229, 254, 0, 0, 117, 254, 136, 244, 245, 255, 0, 0, 139, 1, 136, 244, 245, 255,
+    0, 0, 0, 0, 221, 252, 153, 2, 0, 0, 111, 252, 213, 247, 80, 252, 0, 0, 145, 3, 213, 247, 80, 252, 0,
+    0,
+};
+
+u8 D_80120A14[80] IN_RODATA = {
+    252, 255, 225, 255, 1, 240, 0, 0, 255, 255, 209, 254, 12, 240, 0, 0, 0, 0, 2, 252, 130, 240, 0, 0,
+    246, 241, 171, 253, 78, 7, 0, 0, 10, 14, 171, 253, 78, 7, 0, 0, 208, 249, 22, 252, 57, 14, 0, 0, 48,
+    6, 22, 252, 57, 14, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 119, 243, 65, 253, 115, 246, 0, 0, 137, 12, 65,
+    253, 115, 246, 0, 0,
+};
+
+u8 D_80120A64[24] IN_RODATA = {
+    255, 255, 192, 58, 255, 255, 192, 58, 192, 192, 128, 58, 192, 192, 128, 58, 0, 0, 0, 58, 0, 0, 0, 58,
+};
+
+u8 D_80120A7C[24] IN_RODATA = { 255, 255, 192, 58, 0, 8, 0, 0, 113, 0, 0, 0, 9, 0, 0, 0, 45, 0, 0, 0, 2, 0, 0, 0 };
+
+u8 D_80120A94[24] IN_RODATA = { 255, 255, 192, 58, 0, 16, 0, 0, 227, 0, 0, 0, 9, 0, 0, 0, 45, 0, 0, 0, 1, 0, 0, 0 };
+
+u8 D_80120AAC[24] IN_RODATA = { 255, 255, 192, 58, 0, 32, 0, 0, 199, 1, 0, 0, 9, 0, 0, 0, 75, 0, 0, 0, 2, 0, 0, 0 };
+
+Vec3 D_80120AC4 IN_RODATA = { 0, 0, 0x00020000 };
+
+SVECTOR D_80120AD0[1] IN_RODATA = { { -512, -166, 6656, 0 } };
+
+s32 D_80120AD8 IN_RODATA = 0;
 
 void func_801222CC(U6Drone *obj) {
     pushTranslateFar(&obj->motion.pos);
@@ -1389,7 +1531,39 @@ void func_80125908(U6Boss *obj) {
     updateSpin(&obj->spin, 0xCC);
 }
 
-#include "rodata_AF0.inc.c"
+const char D_80120AF0[] IN_RODATA = "(%4d)\n";
+
+const char D_80120AF8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120B08[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120B1C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120B34[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120B48[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120B5C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_80120B74[12] IN_RODATA = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 0, 0 };
+
+const char D_80120B80[] IN_RODATA = "(%4d)\n";
+
+const char D_80120B88[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120B98[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120BAC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120BC4[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120BD8[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120BEC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_80120C04[24] IN_RODATA = {
+    40, 106, 18, 128, 150, 0, 0, 0, 72, 106, 18, 128, 156, 255, 255, 255, 0, 0, 0, 0, 156, 255, 255, 255,
+};
 
 void func_80126218(U6Body_80126218 *arg0) {
     s32 i;

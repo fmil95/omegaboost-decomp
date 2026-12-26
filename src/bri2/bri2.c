@@ -1,6 +1,46 @@
 #include "common.h"
 #include "bri2.h"
 
+s32 D_80120000 IN_RODATA = 26;
+
+const char D_80120004[] IN_RODATA = "(%4d)\n";
+
+const char D_8012000C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8012001C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120030[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120048[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8012005C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120070[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_80120088 IN_RODATA = 0;
+
+s32 D_8012008C[3] IN_RODATA = { 5204, 10672, 16140 };
+
+const char D_80120098[] IN_RODATA = "(%4d)\n";
+
+const char D_801200A0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_801200B0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_801200C4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_801200DC[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_801200F0[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120104[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_8012011C IN_RODATA = 0;
+
+u32 D_8012A490 = 0;
+
+s32 D_8012A494 = 0;
+
 void func_80121524(void) {
     func_80067244(&D_80120088, 4, D_8009C03C);
     setMainTask(func_80121584);
@@ -149,7 +189,11 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
     }
 }
 
-#include "rodata_148.inc.c"
+s32 D_80120148[6] IN_RODATA = { 240, 0x4CFFFFFF, 30, 30, 0, 640 };
+
+Image D_80120160 IN_RODATA = { 0xE1000220, 0x60001800, 2 };
+
+s32 D_8012016C IN_RODATA = 0x4C000080;
 
 static __inline__ void fillRectS(u16 x, u16 y, s16 w, s16 h, s32 color, s32 depth) {
     func_80037080((y << 16) | x, (h << 16) | w, color, depth);
@@ -229,7 +273,35 @@ void func_80121AA0(Bri2Obj_801215FC *obj) {
     }
 }
 
-#include "rodata_190.inc.c"
+const char D_80120190[] IN_RODATA = "(%4d)\n";
+
+const char D_80120198[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_801201A8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_801201BC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_801201D4[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_801201E8[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_801201FC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80120214[] IN_RODATA = "(%4d)\n";
+
+const char D_8012021C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8012022C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120240[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120258[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8012026C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120280[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_80120298 IN_RODATA = 0;
 
 void func_80121CE4(void *arg0) {
     Bri2Obj_801215FC *temp_v0;
@@ -860,7 +932,77 @@ static __inline__ void resetParts(Bri2Obj_801231A4 *obj) {
         } \
     }
 
-#include "rodata_2C8.inc.c"
+const char D_801202C8[] IN_RODATA = "(%4d)\n";
+
+const char D_801202D0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_801202E0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_801202F4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8012030C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120320[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120334[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_8012034C[16] IN_RODATA = { 180, 0, 150, 0, 80, 0, 0, 0, 100, 0, 0, 0, 1, 0, 0, 0 };
+
+u8 D_8012035C[16] IN_RODATA = { 180, 0, 180, 0, 40, 0, 0, 0, 5, 0, 0, 0, 1, 0, 0, 0 };
+
+u8 D_8012036C[16] IN_RODATA = { 180, 0, 210, 0, 80, 0, 0, 0, 95, 0, 0, 0, 1, 0, 0, 0 };
+
+u8 D_8012037C[16] IN_RODATA = { 180, 0, 240, 0, 154, 7, 0, 0, 49, 8, 0, 0, 0, 0, 0, 0 };
+
+const char D_8012038C[] IN_RODATA = "(%4d)\n";
+
+const char D_80120394[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_801203A4[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_801203B8[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_801203D0[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_801203E4[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_801203F8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+Vec3 D_80120410 IN_RODATA = { 12800, 12800, 0x0001F400 };
+
+Vec3 D_8012041C IN_RODATA = { 0x071C71C7, 0, 0 };
+
+Vec3 D_80120428[20] IN_RODATA = {
+    { 0, 0, -2703 }, { 3481, 0, -7208 }, { -3481, 0, -7208 }, { 6963, -1228, -4505 },
+    { -6963, -1228, -4505 }, { -28672, 6144, -27279 }, { -25190, 6144, -31784 }, { -32153, 6144, -31784 },
+    { -21708, 4915, -29081 }, { -35635, 4915, -29081 }, { 28672, 6144, -27279 }, { 32153, 6144, -31784 },
+    { 25190, 6144, -31784 }, { 35635, 4915, -29081 }, { 21708, 4915, -29081 }, { 0, 10240, -27279 },
+    { 3481, 10240, -31784 }, { -3481, 10240, -31784 }, { 6963, 9011, -29081 }, { -6963, 9011, -29081 },
+};
+
+Vec3 D_80120518 IN_RODATA = { 0, 0, 0x0012C000 };
+
+Vec3 D_80120524 IN_RODATA = { 0xC71C71C8, 0x05B05B05, 0 };
+
+Obj8_6 D_80120530 IN_RODATA = { 450, 350, 2097 };
+
+Vec3 D_80120538 IN_RODATA = { 0x3E800000, 0x3E800000, 0x03200000 };
+
+Vec3 D_80120544 IN_RODATA = { 0x1F400000, 0x9C400000, 0x03200000 };
+
+Vec3 D_80120550 IN_RODATA = { 0 };
+
+Vec3 D_8012055C IN_RODATA = { 0, 0, -8960 };
+
+Vec3 D_80120568 IN_RODATA = { 0 };
+
+Vec3 D_80120574 IN_RODATA = { 0, 0, 0x00100000 };
+
+Vec3 D_80120580 IN_RODATA = { 0, 0, 0x00080000 };
+
+Vec3 D_8012058C IN_RODATA = { 0, 0, 0x00080000 };
+
+Vec3 D_80120598 IN_RODATA = { 0, 0, 0x00080000 };
 
 void func_801231A4(Bri2Obj_801231A4 *obj) {
     s32 i;
@@ -1009,7 +1151,63 @@ void func_801231A4(Bri2Obj_801231A4 *obj) {
     D_800A7D18.unk14 = obj->target.pos.z;
 }
 
-#include "rodata_5D8.inc.c"
+const char D_801205D8[] IN_RODATA = "(%4d)\n";
+
+const char D_801205E0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_801205F0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120604[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8012061C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120630[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120644[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_8012065C[] IN_RODATA = "(%4d)\n";
+
+const char D_80120664[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120674[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120688[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_801206A0[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_801206B4[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_801206C8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_801206E0[] IN_RODATA = "(%4d)\n";
+
+const char D_801206E8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_801206F8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_8012070C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120724[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120738[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+s32 D_8012074C[6] IN_RODATA = { 0x6435255B, 0x3525202C, 0x25202C64, 0x205D6435, 0x29642528, 0x007F000A };
+
+const char D_80120764[] IN_RODATA = "(%4d)\n";
+
+const char D_8012076C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8012077C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120790[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_801207A8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_801207BC[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_801207D0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_801207E8 IN_RODATA = 0;
 
 static __inline__ void pushPart(Bri2Part *part) {
     pushTranslateFar(&part->pos);
@@ -1611,7 +1809,27 @@ void *func_80126738(void *arg0, s32 arg1) {
     return temp_v0;
 }
 
-#include "rodata_800.inc.c"
+u8 D_80120800[12] IN_RODATA = { 32, 2, 0, 225, 255, 255, 255, 96, 2, 0, 0, 0 };
+
+u8 D_8012080C[12] IN_RODATA = { 32, 2, 0, 225, 32, 32, 32, 98, 2, 0, 0, 0 };
+
+u8 D_80120818[12] IN_RODATA = { 28, 2, 0, 225, 128, 211, 54, 127, 104, 0, 28, 0 };
+
+const char D_80120824[] IN_RODATA = "(%4d)\n";
+
+const char D_8012082C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8012083C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120850[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120868[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8012087C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120890[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_801208A8 IN_RODATA = 0;
 
 void func_80126790(Obj18_4 *arg0) {
     switch (arg0->unk8) {
@@ -2000,7 +2218,91 @@ void func_80127394(Obj10_4 *arg0) {
     }
 }
 
-#include "rodata_8C0.inc.c"
+u8 D_801208C0[12] IN_RODATA = { 32, 2, 0, 225, 255, 255, 255, 96, 2, 0, 0, 0 };
+
+u8 D_801208CC[12] IN_RODATA = { 32, 2, 0, 225, 32, 32, 32, 98, 2, 0, 0, 0 };
+
+u8 D_801208D8[12] IN_RODATA = { 28, 2, 0, 225, 0, 124, 46, 127, 136, 0, 28, 0 };
+
+const char D_801208E4[] IN_RODATA = "(%4d)\n";
+
+const char D_801208EC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_801208FC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120910[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120928[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8012093C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120950[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80120968[] IN_RODATA = "(%4d)\n";
+
+const char D_80120970[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120980[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120994[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_801209AC[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_801209C0[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+s32 D_801209D4[7] IN_RODATA = { 0x6435255B, 0x3525202C, 0x25202C64, 0x205D6435, 0x29642528, 0x007F000A, 0x20000000 };
+
+const char D_801209F0[] IN_RODATA = "(%4d)\n";
+
+const char D_801209F8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120A08[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120A1C[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120A34[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120A48[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120A5C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_80120A74[12] IN_RODATA = { 0, 0, 0, 0, 208, 7, 0, 0, 0, 0, 0, 0 };
+
+u8 D_80120A80[12] IN_RODATA = "ETA (98%%)";
+
+const char D_80120A8C[] IN_RODATA = "(%4d)\n";
+
+const char D_80120A94[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120AA4[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120AB8[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120AD0[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120AE4[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120AF8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_80120B10[12] IN_RODATA = { 0, 0, 0, 0, 208, 7, 0, 0, 0, 0, 0, 0 };
+
+u8 D_80120B1C[8] IN_RODATA = "UNKNOWN";
+
+const char D_80120B24[] IN_RODATA = "(%4d)\n";
+
+const char D_80120B2C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120B3C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120B50[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120B68[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120B7C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120B90[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_80120BA8 IN_RODATA = 0;
 
 void func_801273D0(Bri2Obj_801273D0 *arg0) {
     switch (arg0->unk10) {
@@ -2105,7 +2407,27 @@ void *func_801277A4(Bri2Obj_80122D90 *arg0, Bri2Obj_801277A4 *arg1, s32 arg2) {
     return temp_v0;
 }
 
-#include "rodata_BC0.inc.c"
+u8 D_80120BC0[12] IN_RODATA = "%4d    %4d";
+
+u8 D_80120BCC[4] IN_RODATA = "OK";
+
+u8 D_80120BD0[8] IN_RODATA = "ERROR";
+
+const char D_80120BD8[] IN_RODATA = "(%4d)\n";
+
+const char D_80120BE0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120BF0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120C04[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120C1C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120C30[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120C44[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_80120C5C IN_RODATA = 0;
 
 void func_8012783C(Bri2Obj_8012783C *arg0) {
     switch (arg0->unk0) {
@@ -2182,7 +2504,23 @@ void func_80127B34(void *arg0, s32 arg1) {
     temp_v0->unkC = 1;
 }
 
-#include "rodata_C74.inc.c"
+u8 D_80120C74[12] IN_RODATA = { 29, 2, 0, 225, 0, 141, 59, 127, 96, 0, 27, 0 };
+
+const char D_80120C80[] IN_RODATA = "(%4d)\n";
+
+const char D_80120C88[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120C98[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120CAC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120CC4[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120CD8[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120CEC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_80120D04 IN_RODATA = 0;
 
 void func_80127B90(Bri2Obj_80127B90 *arg0) {
     switch (arg0->unk8) {
@@ -2246,7 +2584,13 @@ void func_80127B90(Bri2Obj_80127B90 *arg0) {
     }
 }
 
-#include "rodata_D34.inc.c"
+u8 D_80120D34[8] IN_RODATA = "CHECK";
+
+u8 D_80120D3C[4] IN_RODATA = "DEF";
+
+u8 D_80120D40[4] IN_RODATA = "PRE";
+
+u8 D_80120D44[12] IN_RODATA = "RESULT";
 
 void func_80127D28(Bri2Obj_80127D28 *arg0) {
     func_8003D3B8();
@@ -2494,7 +2838,49 @@ void *func_80128670(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return temp_v0;
 }
 
-#include "rodata_D7C.inc.c"
+u8 D_80120D7C[12] IN_RODATA = { 29, 2, 0, 225, 112, 0, 121, 127, 96, 0, 20, 0 };
+
+u8 D_80120D88[12] IN_RODATA = { 29, 2, 0, 225, 112, 31, 121, 127, 96, 0, 20, 0 };
+
+u8 D_80120D94[12] IN_RODATA = { 29, 2, 0, 225, 112, 61, 121, 127, 96, 0, 20, 0 };
+
+u8 D_80120DA0[24] IN_RODATA = { 29, 2, 0, 225, 112, 91, 121, 127, 96, 0, 20, 0, 29, 2, 0, 225, 112, 121, 121, 127, 96, 0, 19, 0 };
+
+const char D_80120DB8[] IN_RODATA = "(%4d)\n";
+
+const char D_80120DC0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120DD0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120DE4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120DFC[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120E10[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120E24[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_80120E3C[12] IN_RODATA = { 32, 2, 0, 225, 0, 8, 0, 96, 2, 0, 0, 0 };
+
+Bri2Obj_80120E48 D_80120E48 IN_RODATA = { { 32, 2, 0, 225 }, 0x60000800 };
+
+s32 D_80120E50 IN_RODATA = 2;
+
+const char D_80120E54[] IN_RODATA = "(%4d)\n";
+
+const char D_80120E5C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80120E6C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80120E80[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80120E98[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80120EAC[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80120EC0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_80120ED8 IN_RODATA = 0;
 
 void func_801286F4(Obj28_4 *arg0) {
     switch (arg0->unk4) {
@@ -2584,7 +2970,37 @@ static __inline__ void setTextAt(s32 x, s32 y, s32 color) {
     func_8003D194(x, y);
 }
 
-#include "rodata_F0C.inc.c"
+u8 D_80120F0C[36] IN_RODATA = " diameter             : checking";
+
+u8 D_80120F30[44] IN_RODATA = " atmosphere           : oxygen   checking";
+
+u8 D_80120F5C[44] IN_RODATA = "                        ozone    checking";
+
+u8 D_80120F88[44] IN_RODATA = "                        others   checking";
+
+u8 D_80120FB4[36] IN_RODATA = " gravity acceleration : checking";
+
+u8 D_80120FD8[36] IN_RODATA = " inertial mass        : checking";
+
+u8 D_80120FFC[20] IN_RODATA = "QUICK INSPECTION";
+
+u8 D_80121010[40] IN_RODATA = "COMPLEMENT : Final caution level being";
+
+u8 D_80121038[36] IN_RODATA = " diameter             : 8,546(km)";
+
+u8 D_8012105C[48] IN_RODATA = " atmosphere           : oxygen   under 0.21%%";
+
+u8 D_8012108C[48] IN_RODATA = "                        ozone    under 0.01%%";
+
+u8 D_801210BC[36] IN_RODATA = " gravity acceleration : 6.52(m/s2)";
+
+u8 D_801210E0[40] IN_RODATA = " inertial mass        : 3.9824(10e24kg)";
+
+u8 D_80121108[12] IN_RODATA = "ANALYZING";
+
+u8 D_80121114[4] IN_RODATA = ".";
+
+u8 D_80121118[12] IN_RODATA = "RECOGNITION";
 
 void func_801289C4(Bri2TextPage *obj) {
     s32 i;
@@ -2673,7 +3089,121 @@ void func_801289C4(Bri2TextPage *obj) {
     }
 }
 
-#include "rodata_1138.inc.c"
+const char D_80121138[] IN_RODATA = "(%4d)\n";
+
+const char D_80121140[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80121150[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80121164[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8012117C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80121190[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_801211A4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_801211BC[12] IN_RODATA = "ENEMY DATA";
+
+u8 D_801211C8[20] IN_RODATA = "TYPE   : UNKNOWN";
+
+u8 D_801211DC[20] IN_RODATA = "Length : UNKNOWN";
+
+u8 D_801211F0[20] IN_RODATA = "Height : UNKNOWN";
+
+u8 D_80121204[20] IN_RODATA = "Arms   : UNKNOWN";
+
+const char D_80121218[] IN_RODATA = "(%4d)\n";
+
+const char D_80121220[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80121230[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80121244[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8012125C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80121270[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80121284[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+Image D_8012129C IN_RODATA = { 0xE100021B, 0x52EC0000, 0x004B0038 };
+
+u8 D_801212A8[16] IN_RODATA = "coordinates:";
+
+u8 D_801212B8[4] IN_RODATA = "AD";
+
+u8 D_801212BC[4] IN_RODATA = "%d";
+
+u8 D_801212C0[12] IN_RODATA = "X AXIS :";
+
+u8 D_801212CC[12] IN_RODATA = "Y AXIS :";
+
+u8 D_801212D8[12] IN_RODATA = "Z AXIS :";
+
+const char D_801212E4[] IN_RODATA = "(%4d)\n";
+
+const char D_801212EC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_801212FC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80121310[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80121328[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8012133C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80121350[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_80121368[12] IN_RODATA = { 28, 2, 0, 225, 0, 196, 110, 127, 184, 0, 15, 0 };
+
+const char D_80121374[] IN_RODATA = "(%4d)\n";
+
+const char D_8012137C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8012138C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_801213A0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_801213B8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_801213CC[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_801213E0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+Clip D_801213F8 IN_RODATA = { 0xE1000220, 0x62404040, 2 };
+
+const char D_80121404[] IN_RODATA = "(%4d)\n";
+
+const char D_8012140C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8012141C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80121430[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80121448[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8012145C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80121470[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+u8 D_80121488[12] IN_RODATA = { 28, 2, 0, 225, 128, 211, 54, 127, 104, 0, 28, 0 };
+
+u8 D_80121494[12] IN_RODATA = { 29, 2, 0, 225, 0, 141, 59, 127, 96, 0, 27, 0 };
+
+const char D_801214A0[] IN_RODATA = "(%4d)\n";
+
+const char D_801214A8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_801214B8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_801214CC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_801214E4[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_801214F8[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_8012150C[24] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
 void *func_80128DD8(void *arg0, s32 arg1) {
     Obj28_4 *temp_v0;

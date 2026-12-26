@@ -30,7 +30,7 @@ def load_tables():
 
 
 def segments(tables, end):
-    out = [f"      - [0x{RODATA_START:X}, .rodata, data]\n"]
+    out = [f"      - [0x{RODATA_START:X}, .rodata, main]\n"]
     for i, (start, stop, name) in enumerate(tables):
         out.append(f"      - [0x{start:X}, .rodata, {name}]\n")
         following = tables[i + 1][0] if i + 1 < len(tables) else end

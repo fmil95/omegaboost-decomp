@@ -1299,4 +1299,19 @@ extern s32 D_800A7E54;
 extern u8 D_80120BC4[];
 extern u8 D_80120BC8[];
 
+/* tables of the main EXE */
+extern u8 D_80097530[];
+extern u8 D_800975D8[];
+extern u8 D_80097610[];
+extern u8 D_80097648[];
+extern u8 D_80097680[];
+extern u8 D_800976B8[];
+extern u8 D_8009777C[];
+extern u8 D_80097798[];
+extern u8 D_80097808[];
+extern u8 D_80097824[];
+extern u8 D_80097840[];
+extern u8 D_8009785C[];
+extern u8 D_80097D10[];
+
 #endif /* TITLE_H */
