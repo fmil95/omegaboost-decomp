@@ -1315,17 +1315,19 @@ void func_8002709C(Controls *arg0) {
     }
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: registers differ and three copies are missing */
+static __inline__ void setWord(s32 *to, s32 word) {
+    *to = word;
+}
+
 #define GAUGE_POS(address) (((TextPos *) (address))->x)
 
 #define GAUGE_CORNER(address) (*(s32 *) (address))
 
 static __inline__ void setGaugeBar(GaugeBar *bar, s32 a, s32 b, s32 c, s32 d) {
-    bar->corners[0] = a;
-    bar->corners[1] = b;
-    bar->corners[2] = c;
-    bar->corners[3] = d;
+    setWord(&bar->corners[0], a);
+    setWord(&bar->corners[1], b);
+    setWord(&bar->corners[2], c);
+    setWord(&bar->corners[3], d);
 }
 
 /* draws how much is left of a boss */
@@ -1335,12 +1337,12 @@ void func_800279F8(void *arg0) {
 
     if (D_800A7E90.unkC[0] != 0 && D_800A7D90.unk0 != 0) {
         GaugeBar *bar;
-        s32 width;
         s32 color;
         u8 *ot;
 
         if (gauge->kind == 0) {
-            width = D_800A7EB8.unk4 * 0x60 / D_800A7EB8.unk0;
+            s32 width = D_800A7EB8.unk4 * 0x60 / D_800A7EB8.unk0;
+
             *(s32 *) &work->corner = 0x110011;
             GAUGE_CORNER(0x1F80000C) = 0x150016;
             GAUGE_POS(0x1F800012) = 0x10;
@@ -1348,7 +1350,8 @@ void func_800279F8(void *arg0) {
             GAUGE_POS(0x1F800010) = width + 0xF;
             GAUGE_POS(0x1F800014) = width + 0x14;
         } else {
-            width = D_800A7EB8.unkC * 0x60 / D_800A7EB8.unk8;
+            s32 width = D_800A7EB8.unkC * 0x60 / D_800A7EB8.unk8;
+
             *(s32 *) &work->corner = 0xC000C;
             GAUGE_CORNER(0x1F80000C) = 0xE0011;
             GAUGE_POS(0x1F800012) = 0xB;
@@ -1358,7 +1361,7 @@ void func_800279F8(void *arg0) {
         }
         color = func_80079AF4(0x2A000000, 0x2AFFFFFF, gauge->glow);
         bar = (GaugeBar *) D_8009C08C;
-        bar->color = color;
+        setWord(&bar->color, color);
         bar->mode = 0xE1000240;
         setGaugeBar(bar, *(s32 *) &work->corner, *(s32 *) &work->corners[1], *(s32 *) &work->corners[0], *(s32 *) &work->corners[2]);
         ot = D_8009C058;
@@ -1366,9 +1369,6 @@ void func_800279F8(void *arg0) {
         D_8009C08C = (u8 *) (bar + 1);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/main", func_800279F8);
-#endif
 
 void func_80027BF4(s32 arg0) {
     s32 *obj = func_8007A198(D_8009C064, 8, func_80027C44, func_800279F8, 0);
@@ -12743,10 +12743,6 @@ visible:
     }
     ot = D_8009C058 + (depth * 4 + 0x90);
     addPrimPair(ot, line, 4, mode, 1);
-}
-
-static __inline__ void setWord(s32 *to, s32 word) {
-    *to = word;
 }
 
 static __inline__ void setMarkSprite(ModeSprite16 *prim, s32 tpage, s32 color, s32 xy, s32 uvClut) {
