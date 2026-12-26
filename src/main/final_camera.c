@@ -8,12 +8,6 @@ static char D_8009C580[16];
 
 const char D_8001424C[12] = { 30, 0, 0, 0, 60, 0, 0, 0, 30, 0, 0, 0 };
 
-char D_8009BD24[4] = "%s";
-
-char D_8009BD28[8] = "%s %s";
-
-char D_8009BD30[] = "(%4d)\n";
-
 char **D_80097E48[19] = {
     (void *)&D_80096CA8, (void *)&D_80096CC4, (void *)&D_80096CE0, (void *)&D_80096CFC,
     (void *)&D_80096D18, (void *)&D_80096D34, (void *)&D_80096D50, (void *)&D_80096D6C,
@@ -157,16 +151,18 @@ FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode) {
         if (kind == 0x13) {
             s32 stage = D_800A7D90.stage;
 
-            sprintf(D_8009C580, D_8009BD24, D_80097E48[0x13][stage]);
+            sprintf(D_8009C580, "%s", D_80097E48[0x13][stage]);
         } else {
             s32 stage = D_800A7D90.stage;
 
-            sprintf(D_8009C580, D_8009BD28, D_80097E48[kind][stage], D_80096C8C[stage]);
+            sprintf(D_8009C580, "%s %s", D_80097E48[kind][stage], D_80096C8C[stage]);
         }
         func_8003BB34(D_8001424C, D_8009C580, 0xA0 - ((u32) (strlen(D_8009C580) * 13) >> 1), 0x50);
     }
     return camera;
 }
+
+char D_8009BD30[] = "(%4d)\n";
 
 void func_80054E6C(FinalCamera *arg0) {
     Vec3 v;

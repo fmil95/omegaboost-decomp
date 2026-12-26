@@ -4,8 +4,6 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-char D_8009BC50[8] = "(%dpts)";
-
 void func_80045D80(Obj7F4 *arg0) {
     EndCamera *camera = func_8007A198(arg0, sizeof(EndCamera), func_80045ECC, func_800460DC, 0);
 
@@ -419,7 +417,7 @@ void func_80046EB8(ResultText *arg0) {
         func_8003D22C(0, 0);
         func_8003D1C4(0, 7);
         func_8003D2EC(0xC0C0C0);
-        func_8003CAE0(D_8009BC50, arg0->scoreRate * 100 >> 12);
+        func_8003CAE0("(%dpts)", arg0->scoreRate * 100 >> 12);
         func_8003D410();
     }
     if (arg0->showAccuracy != 0) {
@@ -435,7 +433,7 @@ void func_80046EB8(ResultText *arg0) {
         func_8003D410();
         func_8003D1C4(0, 8);
         func_8003D2EC(0xC0C0C0);
-        func_8003CAE0(D_8009BC50, arg0->accuracyRate * 100 >> 12);
+        func_8003CAE0("(%dpts)", arg0->accuracyRate * 100 >> 12);
         func_8003D410();
     }
     if (arg0->showTime != 0) {
@@ -448,7 +446,7 @@ void func_80046EB8(ResultText *arg0) {
         func_8003D22C(0, 0);
         func_8003D1C4(0, 7);
         func_8003D2EC(0xC0C0C0);
-        func_8003CAE0(D_8009BC50, arg0->timeRate * 100 >> 12);
+        func_8003CAE0("(%dpts)", arg0->timeRate * 100 >> 12);
         func_8003D410();
     }
     if (arg0->showTotal != 0) {

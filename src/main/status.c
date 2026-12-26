@@ -30,7 +30,7 @@ void func_80038BFC(void) {
     func_8003D194(0x120 - strlen(D_80096C38[D_800A7D90.stage]) * 8, 0x11);
     func_8003D2EC(0xA07070);
     names = &D_80096C38[D_800A7D90.stage];
-    func_8003CAE0(D_8009BBD8, *names, func_800561D8(D_800A7EE0.index));
+    func_8003CAE0("%s %c", *names, func_800561D8(D_800A7EE0.index));
     if (D_800A7A10.unk0 != 0 && getStageKind(D_800A7C30.unk0) >= 0 && getStageKind(D_800A7C30.unk0) < 0x15) {
         func_8003D2EC(0x70A070);
         func_8003D194(0x108 - strlen(D_80097E48[getStageKind(D_800A7C30.unk0)][D_800A7D90.stage]) * 8, 0x1B);
@@ -39,7 +39,7 @@ void func_80038BFC(void) {
         } while (0);
         title = D_80096C8C[D_800A7D90.stage];
         progress = &D_800A7D90;
-        func_8003CAE0(D_8009BBE0, D_80097E48[kind][progress->stage], title);
+        func_8003CAE0("%s %s", D_80097E48[kind][progress->stage], title);
         func_8003D194(0x100, 0x24);
         if (D_800A7C30.unk4 != 0) {
             func_8003CAE0(D_80096C70[progress->stage]);
@@ -49,16 +49,10 @@ void func_80038BFC(void) {
         func_8003D194(0x108, 0x2D);
         func_8003CAE0("%02d/%02d", D_800A7940.unkC, D_800A7940.unkA);
         func_8003D194(0x108, 0x36);
-        func_8003CAE0(D_8009BBE8, D_800A7E90.unk0 / 1800, D_800A7E90.unk0 % 1800 / 30);
+        func_8003CAE0("%d:%02d", D_800A7E90.unk0 / 1800, D_800A7E90.unk0 % 1800 / 30);
     }
     func_8003D410();
 }
-
-char D_8009BBD8[8] = "%s %c";
-
-char D_8009BBE0[8] = "%s %s";
-
-char D_8009BBE8[8] = "%d:%02d";
 
 static __inline__ void aimAtPlayer(void) {
     if (D_8009C030->unk3C == NULL) {
