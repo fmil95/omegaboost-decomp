@@ -13,38 +13,45 @@
 /* types */
 
 /* the table of the best scores */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 score;
 } HighScoreResult;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 name[4];
     /* 0x4 */ HighScoreResult result;
 } HighScore; /* size 0x10 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ HighScore entries[10];
     /* 0xA0 */ s32 last;
 } HighScores; /* size 0xA4 */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ u8 pad8[0xC];
     /* 0x14 */ s32 unk14;
 } Obj_800A7BF0;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ s32 *unk24;
 } Obj_80038BAC;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ void *unk2C;
 } Obj_80038BD8;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 unk4[0x28];
     /* 0x2C */ s32 unk2C;
@@ -54,7 +61,8 @@ typedef struct {
 } KeyState;
 
 /* the text cursor: a stack of states */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 pos; /* x and y, 16 bits each */
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -62,24 +70,28 @@ typedef struct {
     /* 0x10 */ s32 mode;
 } TextState; /* size 0x14 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ TextState states[8];
     /* 0xA0 */ s32 depth;
     /* 0xA4 */ void (*draw)();
 } TextStack;
 
-typedef struct {
+typedef struct
+{
     s16 x;
     s16 y;
 } TextPos;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 pad0[0x8];
     /* 0x8 */ void *unk8;
     /* 0xC */ void *unkC;
 } Obj_8004CE44;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
     /* 0x30 */ s32 unk30;
@@ -87,47 +99,55 @@ typedef struct {
     /* 0x3C */ s32 timer;
 } Obj_80053A88;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ s32 timer;
 } Obj_80054878;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ void *unk4;
 } Obj_80058534;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
 } Obj_8005C090;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x20];
     /* 0x20 */ void *unk20;
 } Obj_8005FFE8;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 pad0[0x8];
     /* 0x8 */ u16 count;
 } AnimHeader;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ AnimHeader *anim;
     /* 0x4 */ s32 start;
     /* 0x8 */ s32 frame;
     /* 0xC */ s32 end;
 } AnimRange;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x150];
     /* 0x150 */ s32 timer;
 } Obj_8007445C;
 
 /* the file that is being read from the disc in the background */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 index;
     /* 0x04 */ s32 step;
     /* 0x08 */ s32 state;
@@ -142,18 +162,21 @@ typedef struct {
 } LoadState;
 
 /* the blocks of the heap, in order */
-typedef struct HeapBlock {
+typedef struct HeapBlock
+{
     /* 0x0 */ struct HeapBlock *next;
     /* 0x4 */ s32 size;
 } HeapBlock;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ HeapBlock *first;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ HeapBlock *free;
 } Heap;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x48];
     /* 0x48 */ s32 *unk48;
     /* 0x4C */ s32 unk4C;
@@ -161,17 +184,21 @@ typedef struct {
 } Obj_8007B790;
 
 /* saved game: options, and progress with its checksum */
-typedef struct {
+typedef struct
+{
     /* 0x0000 */ u8 pad0[0x240];
     /* 0x0240 */ s32 words[0x162A];
     /* 0x5AE8 */ s32 checksum;
 } SaveData;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x200];
-    /* 0x200 */ union {
+    /* 0x200 */ union
+    {
         s32 words[0x44];
-        struct {
+        struct
+        {
             Obj5C settings;
             HighScores scores;
         } data;
@@ -180,7 +207,8 @@ typedef struct {
 } SaveHeader;
 
 /* a loop of pictures: moves by the scroll speed and ends after `count` */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 y;
     /* 0x0C */ s32 count;
@@ -190,7 +218,8 @@ typedef struct {
 } Obj_80065208;
 
 /* one line of the table with the results of each stage */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 time;
     /* 0x04 */ s32 minutes;
     /* 0x08 */ s32 seconds;
@@ -202,7 +231,8 @@ typedef struct {
 } ResultLine; /* size 0x20 */
 
 /* the state behind the pause menu and the briefing */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ResultLine lines[9];
     /* 0x120 */ ResultLine total;
     /* 0x140 */ s32 titleState;
@@ -214,7 +244,8 @@ typedef struct {
     /* 0x344 */ s32 state;
 } Obj_8009C148;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x14];
     /* 0x14 */ s32 unk14;
     /* 0x18 */ s32 unk18;
@@ -222,7 +253,8 @@ typedef struct {
     /* 0x60 */ s32 unk60;
 } Obj_80065C68;
 
-typedef struct FrameNode {
+typedef struct FrameNode
+{
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ struct FrameNode *next;
     /* 0x10 */ u8 pad10[0x28];
@@ -230,13 +262,15 @@ typedef struct FrameNode {
     /* 0x3C */ s32 unk3C;
 } FrameNode;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ FrameNode *first;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
 } FrameList;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ s32 unk24;
     /* 0x28 */ s32 unk28;
@@ -244,7 +278,8 @@ typedef struct {
     /* 0x30 */ s32 unk30;
 } Obj_80065CA0;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 size;
     /* 0x14 */ s32 speed;
@@ -252,26 +287,30 @@ typedef struct {
     /* 0x20 */ s32 timer;
 } Obj_800735A0;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x3C];
     /* 0x3C */ Vec3 unk3C;
 } Obj_8007B724;
 
 /* a button of the ship's controls, and the frame before */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 held;
     /* 0x4 */ s32 last;
     /* 0x8 */ s32 pressed;
     /* 0xC */ s32 released;
 } Button; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 held;
     /* 0x4 */ s32 last;
     /* 0x8 */ s32 pressed;
 } Trigger; /* size 0xC */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Glow glow;
     /* 0x01C */ Motion motion;
     /* 0x040 */ Matrix matrix;
@@ -317,27 +356,31 @@ typedef struct {
     /* 0x1AC */ s32 unk1AC;
 } Controls;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
     /* 0x4 */ s16 direction;
     /* 0x6 */ s16 timer;
 } Obj_8007B7B4; /* size 0x8 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ u8 padC[0x24];
     /* 0x30 */ Vec3 angle;
 } Obj_8004EE14;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ void *unk0;
     /* 0x4 */ void *unk4;
     /* 0x8 */ void *unk8;
     /* 0xC */ SVec4 unkC;
 } Obj_8005318C;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -356,7 +399,8 @@ typedef struct {
     /* 0x3C */ s32 unk3C;
 } Obj_800A7EB8;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 delay;
     /* 0x08 */ s32 speed;
@@ -367,7 +411,8 @@ typedef struct {
     /* 0x20 */ s32 done;
 } Obj_80057CC8;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 timer;
     /* 0x4 */ void *parent;
     /* 0x8 */ void (*func)();
@@ -375,7 +420,8 @@ typedef struct {
 } DelayedCall; /* size 0x10 */
 
 /* the CD player for the music */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ DslFILE file;
     /* 0x1C */ u8 unk1C[2];
@@ -391,20 +437,23 @@ typedef struct {
     /* 0x40 */ s32 unk40;
 } CdMusic;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 pad0[0x8];
     /* 0x8 */ s16 unk8;
 } Obj_8003B880;
 
 /* animation from a table */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
     /* 0xC */ s32 time;
 } AnimFrame; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 origin;
     /* 0x0C */ void *pos;
     /* 0x10 */ AnimFrame *frames;
@@ -413,7 +462,8 @@ typedef struct {
     /* 0x1C */ s32 frame;
 } FrameAnim; /* size 0x20 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ s32 size;
     /* 0x10 */ s32 speed;
@@ -421,7 +471,8 @@ typedef struct {
     /* 0x18 */ s32 timer;
 } Obj_80054928;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 size;
     /* 0x14 */ s32 speed;
@@ -429,7 +480,8 @@ typedef struct {
     /* 0x1C */ s32 timer;
 } Obj_8005E5F0;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -441,14 +493,16 @@ typedef struct {
     /* 0x20 */ s32 unk20;
 } StageResult; /* size 0x24 */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 name[4];
     /* 0x4 */ s32 rank;
     /* 0x8 */ s32 level;
     /* 0xC */ s32 score;
 } BestScore; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ StageResult stages[9];
     /* 0x144 */ s32 unk144;
     /* 0x148 */ s32 unk148;
@@ -458,13 +512,15 @@ typedef struct {
     /* 0x164 */ s32 unk164[5];
 } Obj_800A7AA8;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 color;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 depth;
 } Obj_80037114;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 pos;
@@ -472,18 +528,21 @@ typedef struct {
     /* 0x10 */ s32 size;
 } SpritePacket; /* size 0x14 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ void *unk0;
     /* 0x04 */ u8 pad4[0x10];
 } Obj_80060F54; /* size 0x14 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x794];
     /* 0x794 */ Obj_80060F54 unk794[5];
 } Obj_80060F54_2;
 
 /* the recording of the pad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 active;
     /* 0x04 */ s32 size;
     /* 0x08 */ s32 pos;
@@ -494,7 +553,8 @@ typedef struct {
     /* 0x20 */ s32 unk20;
 } PadRecord;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 unk10;
     /* 0x14 */ u8 pad14[0x34];
@@ -504,7 +564,8 @@ typedef struct {
 } Obj_8004EE5C;
 
 /* the camera behind the ship */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion turn;
     /* 0x48 */ Vec3 place;
@@ -515,14 +576,16 @@ typedef struct {
     /* 0x6C */ Matrix mtx;
 } ShipCamera; /* size 0x8C */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
     /* 0xC */ s32 timer;
 } Obj_80047714;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 origin;
     /* 0x0C */ void *pos;
     /* 0x10 */ s32 x;
@@ -530,19 +593,22 @@ typedef struct {
     /* 0x18 */ s32 timer;
 } Obj_80054754;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ void (*func)();
     /* 0x4 */ s32 wait;
 } ScriptStep;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ ScriptStep *steps;
     /* 0x4 */ s32 index;
     /* 0x8 */ s32 wait;
     /* 0xC */ s32 endTimer;
 } Script; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s16 unk4;
     /* 0x06 */ s16 unk6;
@@ -552,18 +618,21 @@ typedef struct {
     /* 0x10 */ s16 unk10;
 } Obj_80078580;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 timer;
     /* 0x4 */ s32 unk4;
 } Obj_800574C0;
 
 /* the camera of the replays: how it moves, and where it is */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion turn;
 } CameraMotion; /* size 0x48 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ Vec3 pos;
     /* 0x24 */ u8 pad24[0x18];
@@ -573,33 +642,38 @@ typedef struct {
 } Obj_800553BC;
 
 /* a list that something else reads from: how far to move its times */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
     /* 0xC */ s32 unkC;
 } Obj_8007129C_Item; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 count;
     /* 0x4 */ Obj_8007129C_Item *items;
     /* 0x8 */ s32 unk8;
     /* 0xC */ s32 unkC;
 } Obj_8007129C;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ Vec3 pos;
 } Obj_80049340;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 x;
     /* 0x8 */ s32 y;
 } MapPoint; /* size 0xC */
 
 /* the cursor of the stage map */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Vec3 x; /* springs: force, speed and place */
     /* 0x00C */ Vec3 y;
     /* 0x018 */ const MapPoint *stop; /* the character that it rests on */
@@ -612,7 +686,8 @@ typedef struct {
     /* 0x1EC */ s32 unk1EC;
 } MapCursor;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ AnimFrame *frames;
     /* 0x8 */ s32 count;
@@ -620,20 +695,23 @@ typedef struct {
 } Obj_800714DC;
 
 /* a voice of the sound driver: -1 when it is free */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 voice;
     /* 0x2 */ s16 delay;
 } Obj_80028658;
 
 /* a model that is shown for some frames at a point of another one */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Matrix *matrix;
     /* 0x04 */ SVec4 offset;
     /* 0x0C */ Vec3 pos;
     /* 0x18 */ s32 timer;
 } Obj_800492AC;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -642,7 +720,8 @@ typedef struct {
     /* 0x14 */ s32 unk14;
 } Obj_8005E3F4_2;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ void *pos;
     /* 0x10 */ s32 unk10;
@@ -653,14 +732,16 @@ typedef struct {
     /* 0x24 */ s32 unk24;
 } Obj_8005E3F4; /* size 0x28 */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s16 unk4;
     /* 0x6 */ s16 unk6;
     /* 0x8 */ s32 unk8;
 } Obj_80073478_2;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 origin;
     /* 0x0C */ void *pos;
     /* 0x10 */ s32 size;
@@ -671,7 +752,8 @@ typedef struct {
 } Obj_80073478; /* size 0x24 */
 
 /* light that comes and goes, and the state of what it belongs to */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 state;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -683,7 +765,8 @@ typedef struct {
     /* 0x60 */ s32 leaving;
 } Obj_800A79A8;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 time; /* left to decide whether to go on */
     /* 0x04 */ s32 counting;
     /* 0x08 */ s32 again;
@@ -693,7 +776,8 @@ typedef struct {
     /* 0x18 */ s32 light;
 } Obj_80057418;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -708,21 +792,24 @@ typedef struct {
 } Obj_80049080; /* size 0x2C */
 
 /* one file of an archive on the disc */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 offset;
     /* 0x4 */ u32 size : 24;
     u32 type : 8;
     /* 0x8 */ s32 fullSize;
 } ArchiveItem; /* size 0xC */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x14];
     /* 0x14 */ s16 count;
     /* 0x18 */ ArchiveItem items[1];
 } ArchiveHeader;
 
 /* an archive: what to copy where */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ void *dest;
     /* 0x8 */ u32 size : 24;
@@ -730,12 +817,14 @@ typedef struct {
     /* 0xC */ void *src;
 } ArchiveEntry; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 count;
     /* 0x4 */ ArchiveEntry entries[1];
 } Archive;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 x;
     /* 0x04 */ s32 y;
     /* 0x08 */ s32 z;
@@ -750,7 +839,8 @@ typedef struct {
     /* 0x24 */ s32 unk24;
 } Spark; /* size 0x28 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Spark sparks[16];
     /* 0x280 */ s32 unk280;
     /* 0x284 */ s32 unk284;
@@ -759,7 +849,8 @@ typedef struct {
 } SparkGroup;
 
 /* what the player's shots are locked on to */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 type;
     /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 unk2;
@@ -788,25 +879,29 @@ typedef struct {
     /* 0x98 */ s32 unk98;
 } LockOn;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
 } Obj_800A7ED0;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ Vec3 *pos;
 } Obj_80071314;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
     /* 0x4 */ s32 unk4;
 } GridCell; /* size 0x8 */
 
 /* text that fades in, stays for a while and fades out again */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ char *text;
     /* 0x04 */ s16 x;
     /* 0x06 */ s16 y;
@@ -820,7 +915,8 @@ typedef struct {
 } WorldText; /* size 0x24 */
 
 /* a model file: its pointers are offsets until it is loaded */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -831,12 +927,14 @@ typedef struct {
     /* 0x38 */ s32 unk38;
 } ModelFile;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 count;
     /* 0x4 */ SVec4 *vertices;
 } VertexList;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x84];
     /* 0x84 */ s32 unk84;
     /* 0x88 */ u8 pad88[0xC];
@@ -844,14 +942,16 @@ typedef struct {
 } Obj_80061798;
 
 /* the camera of the lightning dash */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion turn;
     /* 0x48 */ u32 step;
     /* 0x4C */ s32 time;
 } DashCamera; /* size 0x50 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -866,7 +966,8 @@ typedef struct {
     /* 0xD4 */ DashCamera unkD4;
 } Obj_80062EE4;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 accel;
     /* 0x0C */ Vec3 speed;
     /* 0x18 */ Vec3 pos;
@@ -910,7 +1011,8 @@ typedef struct {
     /* 0xB8 */ s32 unkB8;
 } Obj_8004D030;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 offset;
     /* 0x0C */ u8 padC[0x18];
     /* 0x24 */ s32 unk24;
@@ -921,21 +1023,24 @@ typedef struct {
     /* 0x44 */ s32 unk44;
 } Obj_8004D030_2;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x68];
     /* 0x68 */ s32 timer;
     /* 0x6C */ s32 song;
     /* 0x70 */ s32 unk70;
 } Obj_800406D8;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
     /* 0x4 */ s16 kind;
     /* 0x6 */ s16 speed;
 } MapStar; /* size 0x8 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 timer;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -945,13 +1050,15 @@ typedef struct {
     /* 0x18 */ s32 light;
 } Obj_800572C8; /* size 0x1C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0[5];
     /* 0x14 */ s32 unk14;
     /* 0x18 */ s32 unk18[13];
 } Obj_80024C28; /* size 0x4C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ s32 size;
     /* 0x08 */ s32 unk8;
@@ -961,7 +1068,8 @@ typedef struct {
 } Obj_800547C4_2;
 
 /* sparks that are thrown out several times per frame */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ s32 size;
     /* 0x10 */ s32 unk10;
@@ -971,7 +1079,8 @@ typedef struct {
     /* 0x20 */ s32 count;
 } Obj_800547C4; /* size 0x24 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 origin;
     /* 0x0C */ void *pos;
     /* 0x10 */ s32 unk10;
@@ -982,7 +1091,8 @@ typedef struct {
     /* 0x24 */ s32 count;
 } Obj_8005E650; /* size 0x28 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
@@ -990,7 +1100,8 @@ typedef struct {
     /* 0x18 */ u32 unk18;
 } Obj_80065094; /* size 0x1C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ Matrix matrix;
     /* 0x2C */ s32 unk2C;
@@ -1001,7 +1112,8 @@ typedef struct {
 } Obj_800539C8; /* size 0x40 */
 
 /* the parts of the cockpit, and how far they are out */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -1011,7 +1123,8 @@ typedef struct {
 } CockpitPart; /* size 0x18 */
 
 /* a model, and the state of its parts */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 vectorCount;
     /* 0x02 */ u16 partCount;
     /* 0x04 */ u16 unk4;
@@ -1024,7 +1137,8 @@ typedef struct {
     /* 0x18 */ Obj_8004D030_2 *parts;
     /* 0x1C */ u8 (*meshes)[0x44];
 } Obj_8004CE7C_2;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ Obj_8004CE7C_2 *model;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ Obj_8004D030 *parts;
@@ -1032,7 +1146,8 @@ typedef struct {
 } Obj_8004CE7C;
 
 /* something that can be hit, or can speak (picked at random by weight) */
-typedef struct Speaker {
+typedef struct Speaker
+{
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ struct Speaker *next;
     /* 0x10 */ Vec3 *pos;
@@ -1049,19 +1164,22 @@ typedef struct Speaker {
     /* 0x3C */ s32 weight;
 } Speaker;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ SVec4 vector;
 } Obj_800530A8; /* size 0x14 */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
 } Pair;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ Vec3 unk4;
     /* 0x10 */ Pair items[16];
@@ -1072,12 +1190,14 @@ typedef struct {
     /* 0xA0 */ s32 z;
 } Obj_80026FD0; /* size 0xA4 */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 state;
     /* 0x4 */ s32 timer;
 } Obj_80034BE0;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 unk0;
     /* 0x0C */ Vec3 unkC;
     /* 0x18 */ Vec3 unk18;
@@ -1088,7 +1208,8 @@ typedef struct {
 } DebugCamera; /* size 0x54 */
 
 /* a rectangle over the whole screen that fades */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -1100,7 +1221,8 @@ typedef struct {
     /* 0x20 */ s32 done;
 } ScreenFade;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ Vec3 unkC;
     /* 0x18 */ Vec3 unk18;
@@ -1110,17 +1232,20 @@ typedef struct {
     /* 0x38 */ s32 rz;
 } Obj_80055AD8; /* size 0x3C */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 state;
     /* 0x4 */ s32 timer;
 } Obj_80027D5C;
 
 /* a horizontal line that moves up the screen */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 y;
 } SweepLine;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 accel;
     /* 0x0C */ Vec3 vel;
     /* 0x18 */ Vec3 pos;
@@ -1142,7 +1267,8 @@ typedef struct {
     /* 0x78 */ s32 unk78;
 } Obj_8003D53C; /* size 0x7C */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x7C];
     /* 0x07C */ s32 unk7C;
     /* 0x080 */ u8 pad80[0x2C];
@@ -1165,7 +1291,8 @@ typedef struct {
     /* 0x3FC */ s32 unk3FC;
 } Obj_80042284;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u32 flags;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
@@ -1173,19 +1300,22 @@ typedef struct {
 } FadeConfig;
 
 /* what each of the sparks of a burst starts with */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 speed;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 time;
 } BurstConfig;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 pos[2];
     /* 0x08 */ s32 speed[2];
     /* 0x10 */ s32 screen;
 } BurstSpark; /* size 0x14 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ BurstSpark sparks[16];
     /* 0x140 */ Vec3 pos;
     /* 0x14C */ s32 unk14C;
@@ -1194,7 +1324,8 @@ typedef struct {
 } Burst; /* size 0x158 */
 
 /* something that flies along a line and can be hit */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 accel;
     /* 0x0C */ Vec3 speed;
     /* 0x18 */ Vec3 pos;
@@ -1211,7 +1342,8 @@ typedef struct {
 extern Obj_800A7BF0 D_800A7BF0;
 extern const u8 D_8001458C[];
 /* the stage select, which was made for testing */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 cursor;
     /* 0x4 */ s32 state;
     /* 0x8 */ s32 timer;
@@ -1234,19 +1366,22 @@ extern CdMusic D_8010F1B8;
 extern const char D_80014678[];
 extern Obj_800A7AA8 D_800A7AA8;
 /* where a character is in the font texture, and its size */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u16 uv;
     /* 0x2 */ u8 w;
     /* 0x3 */ u8 h;
 } Glyph;
 
 /* a glyph, to copy it as a whole */
-typedef union {
+typedef union
+{
     Glyph glyph;
     s32 word;
 } GlyphWord; /* size 0x4 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 hold;
     /* 0x04 */ s32 delay;
     /* 0x08 */ s32 mode;
@@ -1255,7 +1390,8 @@ typedef struct {
 } TypeStyle; /* size 0x14 */
 
 /* a character of a text that is typed out: it is wiped in, stays and is wiped out */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 *text;
     /* 0x04 */ TypeStyle *style;
     /* 0x08 */ GlyphWord glyph;
@@ -1268,19 +1404,23 @@ typedef struct {
     /* 0x24 */ void *parent;
 } TypedChar; /* size 0x28 */
 /* changes of the camera at set times of a stage */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 time;
     /* 0x4 */ Vec3 pos;
 } CameraCue; /* size 0x10 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 index;
     /* 0x04 */ CameraCue cues[8];
 } CameraCues;
-typedef struct {
+typedef struct
+{
     u8 data[0x5800];
 } ReplayData;
 /* what is kept of a recorded game */
-typedef struct {
+typedef struct
+{
     /* 0x0000 */ u8 pad0[0x200];
     /* 0x0200 */ StageSelection selection;
     /* 0x0240 */ CameraCues cues;
@@ -1336,7 +1476,7 @@ extern Matrix D_800A7C70[3];
 extern void *const D_80012310[];
 /* functions */
 void func_80024CDC(void);
-void func_80027C44(s32* arg0);
+void func_80027C44(s32 *arg0);
 void func_80038228(void);
 void func_80049118(void);
 void func_80050A4C(void);
@@ -1643,7 +1783,8 @@ void func_8002E6BC(void);
 void func_8002F604(void);
 
 /* a point in the world on its way to the screen, and the marker drawn there: in the scratchpad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVec4 v;
     /* 0x08 */ Vec3 rel;
     /* 0x14 */ s32 xy;
@@ -1655,7 +1796,8 @@ typedef struct {
 #define SCREEN_REL_Y (((Vec3 *) 0x1F80000C)->x)
 #define SCREEN_REL_Z (((Vec3 *) 0x1F800010)->x)
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 points[4];
     /* 0x30 */ TextPos unk30[4];
     /* 0x40 */ TextPos unk40[4];
@@ -1666,7 +1808,8 @@ void func_8003459C(Obj_8003443C *arg0);
 void func_80034970(Obj_8003443C *arg0);
 
 /* a cloud of points that are thrown back to the middle when they come too close to it */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
     /* 0x4 */ s16 z;
@@ -1674,13 +1817,15 @@ typedef struct {
     /* 0x8 */ s32 unk8;
     /* 0xC */ s32 unkC;
 } CloudPoint; /* size 0x10 */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 time;
     /* 0x8 */ s16 shift;
     /* 0xA */ s16 size;
 } CloudConfig;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ CloudPoint points[64];
     /* 0x400 */ void *unk400;
     /* 0x404 */ s32 unk404;
@@ -1689,7 +1834,8 @@ typedef struct {
     /* 0x410 */ s32 size;
     /* 0x414 */ s32 unk414;
 } Cloud; /* size 0x418 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ Vec3 accel;
     /* 0x10 */ Vec3 speed;
@@ -1699,24 +1845,28 @@ void func_80050BC4(Cloud *arg0);
 void func_80050D44(Cloud *cloud);
 
 /* sets the drawing mask, linked in front of or behind what it is for */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u32 tag;
     /* 0x4 */ s32 code;
     /* 0x8 */ s32 unk8;
 } MaskPacket; /* size 0xC */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ Vec3 *target;
     /* 0x4 */ Vec3 *pos;
     /* 0x8 */ SVec4 speed;
 } Kick; /* size 0x10 */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Vec3 pos;
     /* 0x00C */ Star points[64];
 } DustCloud; /* size 0x40C */
 void func_80063EF4(DustCloud *cloud);
 
 /* the camera that follows the player, on a spring */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ s32 zoomAccel;
     /* 0x10 */ s32 zoomSpeed;
@@ -1733,7 +1883,8 @@ extern const char D_8001812C[];
 extern const char D_80018140[];
 extern const char D_80017294[];
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ s32 count;
     /* 0x28 */ u8 pad28[0x8];
@@ -1741,7 +1892,8 @@ typedef struct {
 } ShotGroup;
 
 /* the groups of shots that are fired at once */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x20];
     /* 0x20 */ ShotGroup *groups[16];
 } ShotGroups;
@@ -1749,7 +1901,8 @@ typedef struct {
 void func_80038230(void *arg0, Lock *target, s32 arg2);
 
 /* the camera of the scene where the player goes down */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ Vec3 accel;
     /* 0x18 */ Vec3 speed;
@@ -1768,20 +1921,24 @@ extern char *D_80098A00[];
 extern s32 D_8009BB68[];
 
 /* how a part of a model is placed: where it is, and its angles as 10 bits each */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVec4 offset;
     /* 0x08 */ s32 angles; /* PART_HIDDEN: not drawn */
 } PartPose; /* size 0xC */
 #define PART_HIDDEN 0x40000000
-typedef struct PosedPart {
+typedef struct PosedPart
+{
     /* 0x00 */ u8 pad0[0x38];
     /* 0x38 */ struct PosedPart *next;
 } PosedPart;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ PosedPart parts[1];
 } PosedModel;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ PosedModel *model;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ PartPose *poses;
@@ -1796,7 +1953,8 @@ void func_80066E88(void *arg0);
 void func_80067064(void *arg0);
 
 /* how a camera circles around something */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 angle;
     /* 0x0C */ s32 distance;
     /* 0x10 */ Vec3 accel;
@@ -1804,7 +1962,8 @@ typedef struct {
     /* 0x20 */ s16 time;
     /* 0x22 */ s16 hidePlayer;
 } OrbitConfig;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ Vec3 accel;
     /* 0x18 */ Vec3 speed;
@@ -1822,19 +1981,22 @@ void func_8004EC40(OrbitCamera *arg0);
 #define SHAKE_Z (((Vec3 *) 0x1F800030)->x)
 
 /* one frame of an animated model */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 turn;
     /* 0x0C */ s32 speed;
     /* 0x10 */ u16 unk10;
     /* 0x12 */ u16 flags;
 } MeshFrame; /* size 0x14 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ MeshFrame *frames;
     /* 0x04 */ SVec4 *points;
     /* 0x08 */ Vec3 offset;
     /* 0x14 */ Vec3 angle;
 } MeshConfig;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVec4 *points;
     /* 0x04 */ Vec3 *worldPoints;
     /* 0x08 */ s32 count;
@@ -1858,12 +2020,14 @@ void func_80078E8C(Vec3 *out, Vec3 *from, Vec3 *to);
 void func_800790A4(Vec3 *out, Vec3 *dir);
 
 /* the path that a camera follows, one entry a frame */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVec4 pos; /* the fourth one is the roll */
     /* 0x08 */ SVec4 target;
 } CameraStep; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ CameraStep *path;
     /* 0x04 */ s32 frame;
     /* 0x08 */ s32 count;
@@ -1883,7 +2047,8 @@ extern char *D_80096EBC[];
 extern char *D_80096ED8[];
 
 /* how a number is printed: what to fill with, and how wide */
-typedef struct {
+typedef struct
+{
     s16 zeros;
     s16 width;
 } NumberFormat;
@@ -1894,7 +2059,8 @@ extern s32 D_801164F8;
 void func_8003C91C(u32 value, s32 lower, NumberFormat format);
 
 /* one piece of a model that breaks apart */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVec4 pos;
     /* 0x08 */ SVec4 speed;
     /* 0x10 */ s32 angle; /* 10 bits an axis */
@@ -1904,25 +2070,29 @@ typedef struct {
     /* 0x20 */ s32 delay;
 } Shard; /* size 0x24 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVec4 pos;
     /* 0x08 */ s32 angle;
 } ShardPose;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[8];
     /* 0x08 */ u16 count;
     /* 0x0A */ u8 padA[6];
     /* 0x10 */ s32 parts[1];
 } ShardMesh;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ ShardMesh *mesh;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ ShardPose *poses;
 } ShardModel;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 count;
     /* 0x04 */ Vec3 pos;
     /* 0x10 */ Vec3 angle;
@@ -1934,7 +2104,8 @@ void func_8005F2DC(ShardCloud *arg0);
 void func_8005F60C(ShardCloud *cloud);
 void func_8005FAF8(ShardCloud *cloud);
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 speed;
     /* 0x08 */ s32 unk8;
@@ -1943,20 +2114,23 @@ typedef struct {
 } SparkConfig;
 
 /* what has to be done before an extra stage or rank opens */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 mode; /* 0 or 1: one of the two modes finished, 3: any */
     /* 0x01 */ u8 side; /* 2: only without the extra, 3: always */
     /* 0x02 */ u8 percent;
     /* 0x03 */ u8 pad3;
 } UnlockRule;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ s32 spread;
     /* 0x08 */ s32 fadeSpeed;
 } BoltConfig;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ SVec4 points[8];
     /* 0x4C */ SVec4 end;
@@ -1984,7 +2158,8 @@ void func_80032144(Controls *arg0);
 void func_8002AD70(s32 arg0);
 void func_80033EC4(Controls *arg0);
 /* where something is, and its angles */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ Vec3 angle;
 } Placed;
@@ -2009,7 +2184,8 @@ extern char D_8009BC2C[];
 extern char D_8009BC30[];
 extern char D_8009BC34[];
 void func_80076ABC(char *name, s32 channel, s32 length, s32 arg3);
-typedef struct Pull {
+typedef struct Pull
+{
     /* 0x0 */ Vec3 *pos;
     /* 0x4 */ s32 radius;
     /* 0x8 */ s16 unk8;
@@ -2020,12 +2196,14 @@ extern const s32 D_8001476C[];
 extern const s32 D_800147A8[];
 s32 func_800772F4(void);
 s32 func_80077228(void);
-typedef struct {
+typedef struct
+{
     Vec3 columns[3];
 } Columns;
 void func_80077E68(MATRIX *by);
 /* the sine and the cosine of the angle around each axis */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 sx;
     /* 0x04 */ s32 cx;
     /* 0x08 */ s32 sy;
@@ -2038,7 +2216,8 @@ void func_800783CC(MATRIX *m, u32 angles, s32 turn);
 extern const s32 D_800146AC[];
 extern const s32 D_800148FC[];
 /* the parts of a TIM file */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 id;
     /* 0x04 */ s32 mode;
     /* 0x08 */ s32 clutSize;
@@ -2064,7 +2243,8 @@ extern const char D_80017230[];
 s32 func_8007512C(void);
 void func_80075AB4(void);
 /* what the library writes for one controller */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ PadState state;
     /* 0x08 */ u8 pad8[0x1A];
 } PadBuffer; /* size 0x22 */
@@ -2076,7 +2256,8 @@ extern char *D_80097A70[];
 extern char *D_80097A8C[];
 extern char D_8009BB50[];
 extern const char D_800122D0[];
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
@@ -2090,7 +2271,8 @@ extern const char D_8001424C[];
 extern char D_8009BD24[];
 extern char D_8009BD28[];
 /* the camera at the end of a stage */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ CameraMotion place;
     /* 0x48 */ s32 duration;
     /* 0x4C */ s32 timer;
@@ -2105,13 +2287,15 @@ void func_800652A4(void);
 s32 func_8003A0E0(Vec3 *arg0);
 void func_800796BC(Vec3 *angle, Vec3 *target, s32 rate);
 void func_80031ABC(Controls *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion turn;
     /* 0x48 */ Vec3 pos;
 } IntroCamera;
 void func_80035C9C(IntroCamera *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x68];
     /* 0x68 */ s32 timer;
     /* 0x6C */ s32 mode;
@@ -2120,7 +2304,8 @@ typedef struct {
     /* 0x78 */ CameraCue *cue;
 } CameraBrain;
 void func_8004014C(CameraBrain *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -2148,7 +2333,8 @@ extern char D_8009BC70[];
 extern char *D_800971B0[];
 extern char *D_80097D48[];
 void func_80046EB8(ResultText *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -2158,7 +2344,8 @@ typedef struct {
     /* 0x18 */ s32 unk18;
 } LevelStats; /* size 0x1C */
 extern const LevelStats D_80014404[];
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion turn;
     /* 0x48 */ s32 state;
@@ -2168,7 +2355,8 @@ void func_8007ABA4(DebugShip *arg0);
 void func_80043698(void);
 void func_800302D4(Controls *arg0);
 void func_800424D8(CockpitPart *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x5C];
     /* 0x5C */ s32 time;
 } VolumeMenu;
@@ -2176,19 +2364,22 @@ extern const char *D_80097958[];
 extern s32 D_800A7DA8;
 extern s32 D_800121E4;
 void func_80029F88(VolumeMenu *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 kind;
     /* 0x4 */ u8 shift;
     /* 0x5 */ u8 unk5;
 } TrailStyle;
 /* where the exhaust leaves the ship */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ Vec3 pos;
     /* 0x18 */ u8 pad18[0x24];
     /* 0x3C */ Vec3 unk3C;
 } Nozzle; /* size 0x48 */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Controls controls;
     /* 0x1B0 */ LockOn lock;
     /* 0x24C */ u8 cockpit[0x2F4];
@@ -2198,7 +2389,8 @@ typedef struct {
     /* 0x78C */ Trail trails[5];
     /* 0x7F0 */ s32 unk7F0;
 } Player; /* size 0x7F4 */
-typedef struct HitNode {
+typedef struct HitNode
+{
     /* 0x00 */ u8 type;
     /* 0x01 */ u8 hit;
     /* 0x02 */ u8 flags;
@@ -2212,7 +2404,8 @@ typedef struct HitNode {
     /* 0x18 */ s32 solid;
     /* 0x1C */ s32 bounces;
 } HitNode;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ HitNode *player;
     /* 0x04 */ void *lock;
     /* 0x08 */ HitNode *shots;
@@ -2227,7 +2420,8 @@ typedef struct {
 s32 func_80065E9C(Speaker *a, Speaker *b);
 s32 func_80065D18(Speaker *a, Speaker *b);
 void func_8006607C(void);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 type;
     /* 0x1 */ u8 hit;
     /* 0x2 */ u8 flags;
@@ -2235,7 +2429,8 @@ typedef struct {
     /* 0x4 */ u8 pad4[0x8];
     /* 0xC */ s32 next;
 } PartNode;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ PartNode node;
     /* 0x10 */ u8 pad10[0x14];
     /* 0x24 */ s32 damage;
@@ -2245,17 +2440,20 @@ typedef struct {
 } PartLock;
 extern const char D_80016690[];
 /* scratchpad: two spheres that may touch */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ Vec3 rel;
     /* 0x10 */ s32 range;
     /* 0x14 */ s32 shift;
 } TouchWork;
-typedef union {
+typedef union
+{
     MATRIX rot;
     Matrix words;
 } ViewMatrix;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -2272,7 +2470,8 @@ typedef struct {
     /* 0x70 */ s32 unk70;
     /* 0x74 */ void *unk74;
 } View;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
@@ -2288,7 +2487,8 @@ extern s32 D_8009BD40[2];
 void func_80056138(s32 arg0);
 void func_80056088(void);
 s32 func_80025900(void);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 state;
     /* 0x4 */ s32 timer;
     /* 0x8 */ s32 voice;
@@ -2297,7 +2497,8 @@ extern const char D_80014668[];
 void func_80056FCC(StageMusic *arg0);
 void func_800768F0(void);
 void *func_8007A5F0(s32 size);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 count;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
@@ -2308,27 +2509,31 @@ extern const s32 D_8001D358[];
 extern s32 D_80098A54[];
 extern s32 D_80098A74[];
 /* a course that is made of pieces, 0x8000 long each */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ void *near;
     /* 0x8 */ void *far;
     /* 0xC */ s32 unkC;
 } CoursePiece;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ CoursePiece *pieces;
     /* 0x8 */ s32 count;
     /* 0xC */ u8 *order;
 } Course;
 void func_80070EA8(Course *course);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ Vec3 accel;
     /* 0x10 */ Vec3 speed;
     /* 0x1C */ Vec3 pos;
 } Obj_80040A90;
 /* an entry of the list of things that pull the view */
-typedef struct AimNode {
+typedef struct AimNode
+{
     /* 0x0 */ void *unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s16 unk8;
@@ -2336,7 +2541,8 @@ typedef struct AimNode {
     /* 0xC */ ListNode *next;
 } AimNode;
 void func_80040A90(Obj_80040A90 *arg0, s32 arg1, s32 pull, s32 friction);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 x;
     /* 0x0C */ u8 padC[0x8];
@@ -2349,7 +2555,8 @@ typedef struct {
     /* 0x30 */ u32 angle;
 } ScoreLine; /* size 0x34 */
 /* the screen with the best scores */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 x;
     /* 0x004 */ ScoreLine lines[10];
     /* 0x20C */ s32 leaving;
@@ -2359,24 +2566,28 @@ typedef struct {
     /* 0x21C */ u32 angle;
 } ScoreScreen;
 void func_80036724(ScoreScreen *arg0);
-typedef struct {
+typedef struct
+{
     s32 active;
     s32 size;
     s32 pos;
     u8 *data;
 } RecordHead;
 /* the part of the recorder after its header */
-typedef struct {
+typedef struct
+{
     u8 last[8];
     s32 frames;
     s32 unkC;
     s32 held;
 } RecordState;
 /* a line strip with a drawing mode command in front */
-typedef struct {
+typedef struct
+{
     s32 points[8];
 } LinePoints;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 tpage;
     /* 0x08 */ s32 color;
@@ -2384,7 +2595,8 @@ typedef struct {
     /* 0x2C */ TextPos last;
     /* 0x30 */ s32 end;
 } LinePacket; /* size 0x34 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x54];
     /* 0x54 */ LinePoints points;
     /* 0x74 */ TextPos last;
@@ -2395,17 +2607,20 @@ typedef struct {
     /* 0x88 */ s32 moved;
 } Obj_80050918;
 void func_80050918(Obj_80050918 *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ s32 depth;
     /* 0x1C */ u8 pad1C[0x24];
 } LockPoint; /* size 0x40 */
-typedef struct {
+typedef struct
+{
     u8 pad0[0x98];
     Matrix mtx98;
 } PlayerX;
 void func_80065954(LockPoint *out, SVec4 *in, s32 count, Matrix *matrix);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x34];
     /* 0x34 */ ListNode *list;
     /* 0x38 */ u8 pad38[0x24];
@@ -2431,12 +2646,14 @@ extern char D_8009BB94[];
 extern char D_8009BB98[];
 extern char D_8009BB9C[];
 void func_800369FC(ScoreScreen *arg0);
-typedef struct ShardPart {
+typedef struct ShardPart
+{
     /* 0x00 */ u8 pad0[0x38];
     /* 0x38 */ struct ShardPart *next;
 } ShardPart;
 extern char *D_80097178[];
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 cursor;
     /* 0x4 */ u32 angle;
     /* 0x8 */ s32 light;
@@ -2445,7 +2662,8 @@ typedef struct {
 void func_80047214(FailMenu *arg0);
 extern s32 D_800A7950;
 void func_80061850(Obj_80062EE4 *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 tpage;
     /* 0x08 */ s32 color;
@@ -2472,7 +2690,8 @@ extern char D_8009BB80[];
 extern char D_8009BB88[];
 extern const Pair97E20 D_80012980;
 /* scratchpad while the sparks of a burst are drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 tpage;
     /* 0x04 */ s32 code;
     /* 0x08 */ s32 color;
@@ -2480,14 +2699,17 @@ typedef struct {
     /* 0x10 */ s32 restart;
 } SparkWork;
 void func_80049D14(FlatSprite *sprite, Vec3 *pos);
-typedef struct {
-    union {
+typedef struct
+{
+    union
+    {
         s32 words[5];
         s16 m[3][3];
     } rot;
     Vec3 pos;
 } ShortMatrix;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Glow glow;
     /* 0x01C */ Motion motion;
     /* 0x040 */ ShortMatrix matrix;
@@ -2534,7 +2756,8 @@ typedef struct {
     /* 0x32C */ u8 node[0x10];
 } Pilot;
 void func_80031DB0(Pilot *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1C];
     /* 0x1C */ Vec3 angle;
     /* 0x28 */ PackedVec elbow;
@@ -2544,7 +2767,8 @@ typedef struct {
 extern SVec4 D_8001361C[];
 extern SVec4 D_8001362C[];
 void func_80041474(Arm *obj, PackedVec *pos, Vec3 *angle, s32 joint, s32 hand);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 model;
     /* 0x04 */ Motion motion;
     /* 0x28 */ WordPair offset;
@@ -2552,17 +2776,20 @@ typedef struct {
     /* 0x3C */ Vec3 direction;
 } Limb;
 /* U7.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 model;
     /* 0x04 */ Motion motion;
     /* 0x28 */ WordPair offset;
 } Bone;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 model;
     /* 0x04 */ Vec3 angle;
     /* 0x10 */ WordPair offset;
 } Cover;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Limb head;
     /* 0x048 */ Bone joints[10];
     /* 0x228 */ Cover covers[4];
@@ -2582,7 +2809,8 @@ void func_80043DA8(PilotBody *body);
 void func_8003A504(Vec3 *out);
 void func_80032414(Pilot *obj);
 /* scratchpad: working values of the pose */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x28];
     /* 0x28 */ Vec3 angle;
     /* 0x34 */ Vec3 offset;
@@ -2595,7 +2823,8 @@ void func_8002938C(Obj_800A79A8 *arg0);
 void func_80032D50(Pilot *obj);
 void func_800334D8(Pilot *obj);
 /* a picture that faces the camera, but can be turned around its middle */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 color;
     /* 0x04 */ u32 uv0; /* with the palette */
     /* 0x08 */ u32 uv1; /* with the texture page */
@@ -2607,18 +2836,21 @@ typedef struct {
     /* 0x20 */ DVECTOR bottomLeft;
 } TurnedSprite;
 /* the scratchpad while a turned sprite is drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ ShortMatrix matrix;
     /* 0x20 */ DVECTOR corners[4];
     /* 0x30 */ s32 depth;
 } TurnedScratch;
 void func_8004A26C(TurnedSprite *sprite, Vec3 *pos, u32 angle);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ u8 shift;
     /* 0x5 */ u8 pad5[0x3];
 } TrailLook; /* size 0x8 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Trail trail;
     /* 0x38 */ Lock *target;
@@ -2630,12 +2862,14 @@ typedef struct {
     /* 0x50 */ s32 unk50;
     /* 0x54 */ s32 unk54;
 } LockShot; /* size 0x58 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x30];
     /* 0x30 */ Vec3 pos;
     /* 0x3C */ Vec3 speed;
 } Launcher; /* size 0x48 */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x22C];
     /* 0x22C */ s32 nextLauncher;
     /* 0x230 */ u8 pad230[0x2EC];
@@ -2643,12 +2877,14 @@ typedef struct {
 } ShipLaunchers;
 
 s32 func_800613F8(ShotGroups *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x30];
     /* 0x30 */ Vec3 pos;
     /* 0x3C */ Vec3 speed;
 } Pod; /* size 0x48 */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x4D4];
     /* 0x4D4 */ Pod main;
     /* 0x51C */ Pod pods[4];
@@ -2687,28 +2923,33 @@ void func_8002B678(void);
 void func_8002C13C(void);
 void func_8002CA8C(s32 arg0);
 void func_8002DC48(void);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 fromColor;
     /* 0x08 */ s32 from;
     /* 0x0C */ s32 toColor;
     /* 0x10 */ s32 to;
 } GradientLine; /* size 0x14 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ GradientLine line;
     /* 0x14 */ DR_TPAGE mode;
 } GradientLinePacket; /* size 0x1C */
 void func_8004B3D8(Vec3 *pos, SVECTOR *offset, s32 fromColor, s32 toColor);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ POLY_G4 poly;
     /* 0x24 */ DR_TPAGE mode;
 } SmearPacket; /* size 0x2C */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ LINE_G2 line;
     /* 0x14 */ DR_TPAGE mode;
 } LineG2Packet; /* size 0x1C */
 /* a line that leaves a smear between where it was and where it is */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 from;
     /* 0x04 */ s32 to;
     /* 0x08 */ s32 restart;
@@ -2717,7 +2958,8 @@ typedef struct {
 } Smear; /* size 0x14 */
 void func_8005BA3C(Smear *smear, Vec3 *pos, SVECTOR *offset);
 /* work variables of the capsules, on the scratchpad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ DVECTOR corners[4];
     /* 0x10 */ DVECTOR end;
     /* 0x14 */ s32 isRound;
@@ -2728,7 +2970,8 @@ typedef struct {
 void func_8005A5A4(Vec3 *pos, SVECTOR *offset, s32 radius, s32 color);
 void func_8005AFD8(Vec3 *pos, SVECTOR *offset, s32 radius, s32 color);
 /* work variables of the beams with round ends, on the scratchpad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 shift;
     /* 0x04 */ s32 startRadius;
     /* 0x08 */ s32 endRadius;
@@ -2754,7 +2997,8 @@ typedef struct {
 } BeamScratch;
 extern const u32 D_80014FA8[]; /* quads: the numbers of the four points, then of the colours */
 /* work variables of the beams with round ends, on the scratchpad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 shift;
     /* 0x04 */ s32 startRadius;
     /* 0x08 */ s32 endRadius;
@@ -2780,7 +3024,8 @@ typedef struct {
 } WideBeamScratch;
 extern const u32 D_80014FD8[];
 /* work variables of the ribbons, on the scratchpad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ DVECTOR points[9]; /* the four corners, the middles of the sides and the centre */
     /* 0x24 */ DVECTOR start;
     /* 0x28 */ DVECTOR end;
@@ -2796,7 +3041,8 @@ typedef struct {
 } RibbonScratch;
 extern const u32 D_80014F0C[]; /* quads: the numbers of the four points, then of the colours */
 /* work variables of the lasers, on the scratchpad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 startRadius;
     /* 0x04 */ s32 endRadius;
     /* 0x08 */ s32 z;
@@ -2817,18 +3063,21 @@ typedef struct {
 extern const s32 D_80013B28[4];
 extern const s32 D_80013B38[4];
 /* the position of a point on the screen */
-typedef union {
+typedef union
+{
     DVECTOR pos;
     s32 word;
 } ScreenXY;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ ScreenXY xy;
     /* 0x4 */ s32 z; /* -1 when it is behind the camera */
     /* 0x8 */ s32 uv; /* where its normal points, in a sphere map */
 } MeshPoint; /* size 0xC */
 /* work variables of the points of a mesh, on the scratchpad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 unk0[0x24];
     /* 0x24 */ SVECTOR *points;
     /* 0x28 */ SVECTOR *normals;
@@ -2841,7 +3090,8 @@ typedef struct {
 } MeshScratch;
 void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPoint *out);
 /* a spring between two parts of a model */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 child;
     /* 0x02 */ u16 parent;
     /* 0x04 */ s32 type;
@@ -2853,19 +3103,22 @@ typedef struct {
     /* 0x3C */ s32 turn;
     /* 0x40 */ u8 pad40[0x4];
 } Joint; /* size 0x44 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ ShortMatrix matrix;
     /* 0x20 */ Vec3 offset;
     /* 0x2C */ Vec3 pos;
     /* 0x38 */ Vec3 angle;
 } JointScratch;
 void func_8004DBF8(Joint *joint, Obj_8004D030 *parts);
-typedef struct {
+typedef struct
+{
     u32 points01;
     u32 points23;
 } MeshFace;
 /* work variables of the faces of a model, on the scratchpad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ MeshPoint *points;
     /* 0x04 */ ScreenXY xy[4];
     /* 0x14 */ s32 z[4];
@@ -2881,7 +3134,8 @@ typedef struct {
     /* 0x54 */ MeshFace *face;
 } FaceScratch;
 void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 u;
     /* 0x1 */ u8 v;
 } GlyphPos;
@@ -2889,7 +3143,8 @@ void func_8003C0E4(u8 c);
 extern const char D_8001D338[];
 extern const char D_8001D344[];
 void func_8007A7D8(void);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ Vec3 unk18;
     /* 0x24 */ Vec3 unk24;
@@ -2897,27 +3152,31 @@ typedef struct {
 void func_80064EBC(Obj_80064EBC *arg0);
 void func_8005627C(void);
 /* the scratchpad pointer to the sine table */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x39C];
     /* 0x39C */ s16 *sines;
 } SineScratch;
 void func_80079270(Vec3 *angle, Vec3 *dir, Vec3 *side);
 /* a file with several models, chained by their last pointer */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ ModelFile model;
 } ModelGroup;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 tpage;
     /* 0x08 */ s32 color;
     /* 0x0C */ s32 pos;
     /* 0x10 */ s32 uv;
 } MarkerPacket; /* size 0x14 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 count;
     /* 0x14 */ s32 unk14;
@@ -2926,16 +3185,19 @@ typedef struct {
     /* 0x68 */ u32 phase;
     /* 0x6C */ s32 glow;
 } ShotGauge;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 xy[4];
 } Corners;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ Corners corners;
 } BarPacket; /* size 0x18 */
 /* scratchpad: the bars that are left to draw */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ s32 high;
     /* 0x08 */ s32 full;
@@ -2954,7 +3216,8 @@ extern char D_8009BBD8[];
 extern char D_8009BBE0[];
 extern char D_8009BBE8[];
 extern const char D_80013120[];
-typedef struct {
+typedef struct
+{
     /* 0x00 */ DVECTOR xy[16];
     /* 0x40 */ s32 z[16];
     /* 0x80 */ s32 hidden[16];
@@ -2966,7 +3229,8 @@ typedef struct {
     /* 0xD4 */ s32 width;
     /* 0xD8 */ s32 height;
 } TailScratch;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 tpage;
     /* 0x08 */ s32 color;
@@ -2974,7 +3238,8 @@ typedef struct {
     /* 0x10 */ s32 to;
 } TailLine; /* size 0x14 */
 void func_8004ADB0(FlatSprite *sprite, Vec3 *from, Vec3 *to, s32 size);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ DVECTOR ends[2];
     /* 0x08 */ DVECTOR corners[4];
     /* 0x18 */ s32 sizes[2]; /* on the screen */
@@ -2991,7 +3256,8 @@ typedef struct {
     /* 0x68 */ s32 otherCosine;
 } StretchScratch; /* 0x6C */
 /* work variables of the gauges, on the scratchpad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ ScreenXY frame[4];
     /* 0x10 */ ScreenXY bar[4]; /* the first two: the value; the others: the value shown */
     /* 0x20 */ s32 value;
@@ -3000,11 +3266,13 @@ typedef struct {
     /* 0x2C */ s32 colors[4];
     /* 0x3C */ ScreenXY sweep[4];
 } GaugeScratch;
-typedef struct {
+typedef struct
+{
     s16 x;
     s16 y;
 } ShortPair;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ CVECTOR color0;
     /* 0x08 */ DVECTOR xy0;
@@ -3018,7 +3286,8 @@ typedef struct {
     /* 0x28 */ DVECTOR xy4;
     /* 0x2C */ s32 end;
 } FramePrim; /* size 0x30 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 tpage;
     /* 0x08 */ CVECTOR color0;
@@ -3030,7 +3299,8 @@ typedef struct {
     /* 0x20 */ CVECTOR color3;
     /* 0x24 */ DVECTOR xy3;
 } SweepPrim; /* size 0x28 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ CVECTOR color;
     /* 0x08 */ DVECTOR xy0;
@@ -3038,7 +3308,8 @@ typedef struct {
     /* 0x10 */ DVECTOR xy2;
     /* 0x14 */ DVECTOR xy3;
 } BarPrim; /* size 0x18 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 tpage;
     /* 0x08 */ CVECTOR color;
@@ -3052,17 +3323,20 @@ extern char *D_80096EF4[];
 extern char *D_80096F10[];
 extern const char D_8009BD58[];
 extern const char D_8009BD60[];
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 u;
     /* 0x01 */ u8 v;
     /* 0x02 */ u8 width;
     /* 0x03 */ u8 height;
 } CharRect; /* size 0x4 */
-typedef union {
+typedef union
+{
     CharRect rect;
     s32 word;
 } CharWord; /* size 0x4 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 mode;
     /* 0x08 */ s32 color;
@@ -3071,7 +3345,8 @@ typedef struct {
     /* 0x12 */ u16 clut;
     /* 0x14 */ s16 width, height;
 } CharSprite; /* size 0x18 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s16 x0, y0;
@@ -3087,7 +3362,8 @@ typedef struct {
     /* 0x24 */ u8 u3, v3;
     /* 0x26 */ u16 pad26;
 } CharQuad; /* size 0x28 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 clut;
     /* 0x02 */ u16 tpage;
     /* 0x04 */ s32 shown; /* columns */
@@ -3098,7 +3374,8 @@ typedef struct {
     /* 0x14 */ s32 spriteColor;
 } RowScratch;
 void func_80047B10(TypedChar *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 clut;
     /* 0x02 */ u16 tpage;
     /* 0x04 */ s32 shown; /* lines */
@@ -3121,7 +3398,8 @@ extern char *D_80097194[];
 extern char *D_80097920[];
 void func_80046754(ResultText *arg0);
 /* the scratchpad while a ring of light is drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ DVECTOR outer;
     /* 0x04 */ DVECTOR inner;
     /* 0x08 */ DVECTOR firstOuter;
@@ -3136,7 +3414,8 @@ typedef struct {
     /* 0x38 */ s32 color;
     /* 0x3C */ s32 timer;
 } RingScratch;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion turn;
     /* 0x48 */ Trail trail;
@@ -3151,7 +3430,8 @@ extern const Vec3 D_80016DF4;
 extern const char D_80016E00[];
 void func_80071694(void);
 /* a drawing mode and a rectangle that uses it */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ u32 mode;
     /* 0x08 */ s32 color0;
@@ -3164,7 +3444,8 @@ typedef struct {
     /* 0x24 */ s32 xy3;
 } ModeQuad; /* size 0x28 */
 /* the scratchpad while pieces are drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ Matrix matrix;
     /* 0x44 */ s32 shift;
@@ -3177,14 +3458,16 @@ typedef struct {
     /* 0x64 */ DVECTOR xy[3];
 } PieceScratch;
 /* a triangle, its corners written as words */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy0;
     /* 0x0C */ s32 xy1;
     /* 0x10 */ s32 xy2;
 } PieceF3; /* size 0x14 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ Matrix matrix;
     /* 0x44 */ s32 shift;
@@ -3198,7 +3481,8 @@ typedef struct {
     /* 0x68 */ DVECTOR xy[3];
 } KindScratch;
 /* a triangle with its own drawing mode */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 mode;
     /* 0x08 */ s32 color;
@@ -3207,7 +3491,8 @@ typedef struct {
     /* 0x14 */ s32 xy2;
 } PieceModeF3; /* size 0x18 */
 extern const s32 D_8001521C[6];
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ Matrix matrix;
     /* 0x44 */ s32 shift;
@@ -3222,7 +3507,8 @@ typedef struct {
     /* 0x80 */ DVECTOR xy[3];
 } TexturedScratch;
 /* a triangle with a texture */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy0;
@@ -3234,7 +3520,8 @@ typedef struct {
 } PieceFT3; /* size 0x20 */
 extern char *D_80096BAC[];
 /* something the player can aim at */
-typedef struct Target {
+typedef struct Target
+{
     /* 0x0 */ Vec3 *pos;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s16 active;
@@ -3242,7 +3529,8 @@ typedef struct Target {
     /* 0xC */ struct Target *next;
 } Target;
 /* what the player aims at, and the marker that shows it */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 angle;
     /* 0x0C */ Motion turn;
     /* 0x30 */ s32 time;
@@ -3258,7 +3546,8 @@ typedef struct {
     /* 0xA8 */ Vec3 zoom; /* force, speed and position */
 } Aim; /* size 0xB4 */
 void func_80039228(Aim *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ SVec4 corners[9];
     /* 0x54 */ s32 screen[9];
@@ -3268,7 +3557,8 @@ s32 func_80050448(SpriteShape *shape);
 extern const char D_80017220[];
 extern u8 D_8009BAAC[];
 extern const u8 D_80011D44[];
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ResultLine lines[9];
     /* 0x120 */ ResultLine total;
     /* 0x140 */ s32 state;
@@ -3280,13 +3570,15 @@ typedef struct {
 extern char D_80011E64[];
 extern u8 D_80014DD4[];
 void func_80024CFC(ResultScreen *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 time;
     /* 0x4 */ s32 minutes;
     /* 0x8 */ s32 seconds;
     /* 0xC */ s32 hundredths;
 } PlayTime; /* size 0x10 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ PlayTime play;
     /* 0x10 */ s32 hitRate;
     /* 0x14 */ s32 percent;
@@ -3302,11 +3594,13 @@ typedef struct {
     /* 0x3C */ s32 hitScore;
     /* 0x40 */ s32 accuracy;
 } StageScore; /* size 0x44 */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 best;
     /* 0x4 */ s32 worst;
 } RateRange;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x44];
     /* 0x44 */ s32 time;
 } StageClock;
@@ -3314,11 +3608,13 @@ extern const RateRange D_80013770[];
 extern const RateRange D_800136C8[];
 extern const s32 D_80013818[][2];
 void func_800462C8(StageClock *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 kind;
     /* 0x4 */ s32 stage;
 } GameStep;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
@@ -3330,7 +3626,8 @@ extern const char D_800123B4[];
 extern const char D_800123C4[];
 extern const char D_800123D0[];
 void func_8002F814(void);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ u32 mode;
     /* 0x08 */ s32 color0;
@@ -3342,7 +3639,8 @@ typedef struct {
     /* 0x20 */ s32 color3;
     /* 0x24 */ s32 xy3;
 } FadeBand; /* size 0x28 */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ CameraStep *path;
     /* 0x4 */ s16 count;
     /* 0x6 */ s16 unk6;
@@ -3352,13 +3650,15 @@ typedef struct {
 void func_80025F90(PathCamera *arg0);
 void func_80025BC8(void *arg0, Vec3 *origin, Vec3 *angle, CameraPath *path);
 /* the corners of the two boxes and the colours they are drawn with: in the scratchpad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ TextPos points[8];
     /* 0x20 */ s32 color;
     /* 0x24 */ s32 edgeColor;
     /* 0x28 */ s32 tpage;
 } BoxWork;
-typedef struct {
+typedef struct
+{
     u_long tag;
     u_long tpage;
     u_char r0, g0, b0, code;
@@ -3372,12 +3672,14 @@ typedef struct {
 } BoxQuad; /* size 0x28 */
 extern const u8 D_80012738[4][4];
 void func_80035B28(u8 *name);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ TextPos *pos;
     /* 0x4 */ s32 size;
     /* 0x8 */ s32 angle;
 } LockFlash;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 tpage;
     /* 0x08 */ s32 color0;
@@ -3393,7 +3695,8 @@ typedef struct {
     /* 0x30 */ s32 end;
 } FlashPacket; /* size 0x34 */
 void func_8003802C(LockFlash *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 rel;
     /* 0x0C */ Vec3 push;
     /* 0x18 */ s32 radius;
@@ -3402,7 +3705,8 @@ typedef struct {
 } PullWork; /* in the scratchpad */
 extern const u8 D_80015208[];
 void func_80050A54(void *arg0, void *arg1, CloudConfig *config);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color0;
     /* 0x08 */ DVECTOR xy0;
@@ -3414,7 +3718,8 @@ typedef struct {
     /* 0x20 */ DVECTOR xy3;
 } GlowQuad; /* size 0x24 */
 /* the scratchpad while a glowing ball is drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ MATRIX matrix;
     /* 0x2C */ SVECTOR corners[4];
@@ -3425,18 +3730,21 @@ typedef struct {
     /* 0x68 */ s32 shift;
     /* 0x6C */ s32 depth;
 } BallScratch;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 accel;
     /* 0x0C */ Vec3 speed;
     /* 0x18 */ Vec3 pos;
 } U7Kick;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ SVec4 *angles;
     /* 0x4 */ U7Kick *kick;
     /* 0x8 */ SVec4 step;
 } U7Drift; /* size 0x10 */
 void func_800555C0(U7Drift *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 x; /* a spring */
     /* 0x0C */ Vec3 y;
     /* 0x18 */ s32 targetX;
@@ -3447,7 +3755,8 @@ typedef struct {
     /* 0x2C */ s32 timer;
     /* 0x30 */ s32 angle;
 } TitleLetter; /* size 0x34 */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 unk0;
     /* 0x004 */ TitleLetter letters[10];
     /* 0x20C */ Vec3 unk20C;
@@ -3456,17 +3765,20 @@ typedef struct {
     /* 0x220 */ IntroCamera camera;
 } TitleScreen;
 /* the scratchpad holds a pointer to the sine table */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 *sine;
 } SineTable;
 void func_80036350(TitleScreen *arg0);
 TitleScreen *func_80036054(void *arg0, s32 arg1);
-typedef union {
+typedef union
+{
     /* 0x00 */ SVECTOR points[5];
     /* 0x00 */ s32 words[10];
 } ArrowShape; /* size 0x28 */
 /* the scratchpad while the arrow of the radar is drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ ArrowShape shape;
     /* 0x4C */ s32 winding;
@@ -3477,7 +3789,8 @@ typedef struct {
     /* 0x60 */ s32 light;
 } ArrowScratch;
 /* the scratchpad while the brackets around the radar are drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ s32 shadeColor;
     /* 0x08 */ DVECTOR xy[4];
@@ -3485,11 +3798,13 @@ typedef struct {
     /* 0x1A */ u16 y;
     /* 0x1C */ s32 offset;
 } BracketScratch;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ DVECTOR xy[4];
 } BracketShape; /* size 0x10 */
 /* a triangle, a quad with words as members */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color0;
     /* 0x08 */ s32 xy0;
@@ -3498,7 +3813,8 @@ typedef struct {
     /* 0x14 */ s32 color2;
     /* 0x18 */ s32 xy2;
 } ArrowG3; /* size 0x1C */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy[4];
@@ -3510,7 +3826,8 @@ extern const u8 D_80013290[4][4];
 extern s16 D_800A7948;
 void func_80055D74(FollowCamera *arg0);
 /* the scratchpad while a disc of light is drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ DVECTOR points[4]; /* two on the rim, the centre and one more on the rim */
     /* 0x10 */ s32 depth;
     /* 0x14 */ u32 angle;
@@ -3522,17 +3839,20 @@ typedef struct {
     /* 0x2C */ s16 width;
     /* 0x2E */ s16 height;
 } DiscScratch;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u_long tag;
     /* 0x4 */ u32 mode;
 } ModeCommand;
-typedef union {
+typedef union
+{
     NumberFormat format;
     s32 word;
 } FormatWord;
 extern const char D_80013340[];
 /* the sounds of a stage: the header of the bank, its samples, and the songs */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ char *header;
     /* 0x4 */ char *body;
     /* 0x8 */ char *songs;
@@ -3541,7 +3861,8 @@ extern SoundFiles *D_800984E0[];
 extern u8 D_8010A1B8[0x1000];
 extern u8 D_8010B1B8[];
 s16 func_8008AE1C(s16 bank, s16 volume);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 *style;
     /* 0x04 */ s32 count;
     /* 0x08 */ Vec3 *points;
@@ -3549,14 +3870,16 @@ typedef struct {
     /* 0x10 */ u16 shift;
     /* 0x12 */ s16 age;
 } ButterflyTrail;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion turn;
     /* 0x48 */ ButterflyTrail trail;
 } TestTarget; /* size 0x5C */
 extern s32 D_8009BFD4[];
 /* a part of a model: its points, and the numbers of its faces of each kind */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ SVECTOR *points;
     /* 0x08 */ s32 unk8;
@@ -3570,34 +3893,40 @@ typedef struct {
     /* 0x2C */ s32 shadedUvCounts;
     /* 0x30 */ void *faces;
 } MeshPart;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ u32 corners;
 } MeshF3; /* size 0x8 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ u32 corners;
     /* 0x08 */ u8 unk8[3];
     /* 0x0B */ u8 flags;
 } MeshF4; /* size 0xC */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ u32 corners;
     /* 0x08 */ s32 uv[3];
 } MeshFT3; /* size 0x14 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ u32 corners;
     /* 0x08 */ s32 uv[4];
 } MeshFT4; /* size 0x18 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy0;
     /* 0x0C */ s32 xy1;
     /* 0x10 */ s32 xy2;
 } MeshF3Packet; /* size 0x14 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy0;
@@ -3605,7 +3934,8 @@ typedef struct {
     /* 0x10 */ s32 xy2;
     /* 0x14 */ s32 xy3;
 } MeshF4Packet; /* size 0x18 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy0;
@@ -3615,7 +3945,8 @@ typedef struct {
     /* 0x18 */ s32 xy2;
     /* 0x1C */ s32 uv2;
 } MeshFT3Packet; /* size 0x20 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy0;
@@ -3627,31 +3958,36 @@ typedef struct {
     /* 0x20 */ s32 xy3;
     /* 0x24 */ s32 uv3;
 } MeshFT4Packet; /* size 0x28 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ u32 corners;
     /* 0x08 */ u32 normals;
 } MeshRF3; /* size 0xC */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ u32 corners;
     /* 0x08 */ u32 normals;
     /* 0x0C */ u8 unkC[3];
     /* 0x0F */ u8 flags;
 } MeshRF4; /* size 0x10 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ u32 corners;
     /* 0x08 */ u32 normals;
     /* 0x0C */ s32 uv[3];
 } MeshRFT3; /* size 0x18 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ u32 corners;
     /* 0x08 */ u32 normals;
     /* 0x0C */ s32 uv[4];
 } MeshRFT4; /* size 0x1C */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy0;
@@ -3666,7 +4002,8 @@ typedef struct {
     /* 0x2C */ s32 mirrorXy2;
     /* 0x30 */ s32 mirrorUv2;
 } MeshRF3Packet; /* size 0x34 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy0;
@@ -3684,7 +4021,8 @@ typedef struct {
     /* 0x38 */ s32 mirrorXy3;
     /* 0x3C */ s32 mirrorUv3;
 } MeshRF4Packet; /* size 0x40 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy0;
@@ -3702,7 +4040,8 @@ typedef struct {
     /* 0x38 */ s32 mirrorXy2;
     /* 0x3C */ s32 mirrorUv2;
 } MeshRFT3Packet; /* size 0x40 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy0;
@@ -3725,7 +4064,8 @@ typedef struct {
     /* 0x4C */ s32 mirrorUv3;
 } MeshRFT4Packet; /* size 0x50 */
 /* the scratchpad while the faces of a part are drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVECTOR *points;
     /* 0x04 */ SVECTOR *normals;
     /* 0x08 */ s32 counts;
@@ -3751,25 +4091,30 @@ typedef struct {
     /* 0x68 */ s32 depth;
 } MirrorScratch;
 extern Matrix D_800A7D30;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color[3];
     /* 0x0C */ u32 corners;
 } MeshG3; /* size 0x10 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color[4];
     /* 0x10 */ u32 corners;
 } MeshG4; /* size 0x14 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color[3];
     /* 0x0C */ u32 corners;
     /* 0x10 */ s32 uv[3];
 } MeshGT3; /* size 0x1C */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color[4];
     /* 0x10 */ u32 corners;
     /* 0x14 */ s32 uv[4];
 } MeshGT4; /* size 0x24 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color0;
     /* 0x08 */ s32 xy0;
@@ -3778,7 +4123,8 @@ typedef struct {
     /* 0x14 */ s32 color2;
     /* 0x18 */ s32 xy2;
 } MeshG3Packet; /* size 0x1C */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color0;
     /* 0x08 */ s32 xy0;
@@ -3789,7 +4135,8 @@ typedef struct {
     /* 0x1C */ s32 color3;
     /* 0x20 */ s32 xy3;
 } MeshG4Packet; /* size 0x24 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color0;
     /* 0x08 */ s32 xy0;
@@ -3801,7 +4148,8 @@ typedef struct {
     /* 0x20 */ s32 xy2;
     /* 0x24 */ s32 uv2;
 } MeshGT3Packet; /* size 0x28 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color0;
     /* 0x08 */ s32 xy0;
@@ -3817,7 +4165,8 @@ typedef struct {
     /* 0x30 */ s32 uv3;
 } MeshGT4Packet; /* size 0x34 */
 /* the scratchpad while the faces of a part are drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVECTOR *points;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 counts;
@@ -3835,17 +4184,20 @@ typedef struct {
     /* 0x60 */ u8 pad60[8];
     /* 0x68 */ s32 depth;
 } PartScratch;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 kind;
     /* 0x04 */ s32 glow;
 } BossGauge;
 /* the scratchpad while the gauge of a boss is drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ TextPos corner;
     /* 0x04 */ s32 unk4[2];
     /* 0x0C */ TextPos corners[3];
 } GaugeBarWork;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 mode;
     /* 0x08 */ s32 color;
@@ -3854,7 +4206,8 @@ typedef struct {
 void func_8002FC30(void);
 void func_8002FF94(void);
 /* the outline of a rectangle */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ u32 color;
     /* 0x08 */ s32 xy[5];
@@ -3862,7 +4215,8 @@ typedef struct {
 } FrameLine; /* size 0x20 */
 void func_80047990();
 /* a 16x16 sprite with a drawing mode in front */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u_long tag;
     /* 0x04 */ u_long tpage;
     /* 0x08 */ u_long color;
@@ -3871,22 +4225,26 @@ typedef struct {
 } ModeSprite16;
 void func_8004B8CC(void *arg0, s32 arg1);
 /* scratchpad: something that may be ahead of the player */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVec4 v;
     /* 0x08 */ s32 shift;
     /* 0x0C */ s32 range;
     /* 0x10 */ Vec3 rel;
 } AheadWork;
-typedef union {
+typedef union
+{
     /* 0x0 */ s32 value;
-    struct {
+    struct
+    {
         /* 0x0 */ s16 fraction;
         /* 0x2 */ s16 size;
     } part;
 } FlarePulse;
 extern const s32 D_80016F24[];
 /* the scratchpad while a rotation is made from three angles */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 sx;
     /* 0x04 */ s32 sy;
     /* 0x08 */ s32 sz;
@@ -3897,7 +4255,8 @@ typedef struct {
     /* 0x1C */ s32 sxcy;
     /* 0x20 */ s32 product;
 } RotationWork;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 from;
     /* 0x0C */ Vec3 to;
     /* 0x18 */ Vec3 dir;
@@ -3905,7 +4264,8 @@ typedef struct {
 } TurnWork;
 extern SVec4 D_8009BFC4;
 /* a line around a rectangle, with a drawing mode command in front */
-typedef struct {
+typedef struct
+{
     u_long tag;
     u_long tpage;
     u_char r0, g0, b0, code;
@@ -3917,17 +4277,20 @@ typedef struct {
     u_long pad;
 } ModeLineLoop; /* size 0x24 */
 void func_8007BBC8(GridCell *cell);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u32 page;
     /* 0x4 */ u32 texture;
     /* 0x8 */ s16 width;
     /* 0xA */ s16 height;
 } StripImage;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u16 u;
     /* 0x2 */ u16 clut;
 } StripTexture;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ TextPos pos;
     /* 0x04 */ StripTexture texture;
     /* 0x08 */ TextPos left;
@@ -3938,11 +4301,13 @@ typedef struct {
     /* 0x1C */ s32 step;
 } StripWork;
 /* what is left of the size of the image, also as one word */
-typedef union {
+typedef union
+{
     TextPos pos;
     s32 word;
 } StripLeft;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u_long tag;
     /* 0x04 */ u32 page;
     /* 0x08 */ u32 color;
@@ -3951,7 +4316,8 @@ typedef struct {
     /* 0x14 */ s32 size;
 } StripPrim;
 /* scratchpad while a gauge is drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 corners[4];
     /* 0x10 */ DVECTOR now[2];
     /* 0x18 */ DVECTOR last[2];
@@ -3962,25 +4328,29 @@ typedef struct {
     /* 0x30 */ s32 color;
     /* 0x34 */ s32 y;
 } GaugeWork;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 points[4];
     /* 0x18 */ s32 last;
     /* 0x1C */ s32 end;
 } GaugeFrame; /* size 0x20 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 points[4];
 } GaugeBox; /* size 0x18 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 tpage;
     /* 0x08 */ s32 color;
     /* 0x0C */ s32 points[4];
 } GaugeRest; /* size 0x1C */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ DVECTOR pos;
     /* 0x04 */ DVECTOR left;
     /* 0x08 */ DVECTOR right;
@@ -3988,7 +4358,8 @@ typedef struct {
     /* 0x0E */ s16 isCorner;
     /* 0x10 */ s32 depth;
 } TrailNode; /* size 0x14 */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ TrailNode nodes[20];
     /* 0x190 */ DVECTOR corners[2];
     /* 0x198 */ DVECTOR last;
@@ -4014,13 +4385,15 @@ typedef struct {
     /* 0x1E0 */ u16 shift;
     /* 0x1E2 */ s16 start;
 } TrailScratch;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 *colors;
     /* 0x4 */ u8 shift;
     /* 0x5 */ u8 isInverted;
     /* 0x6 */ u8 isOpen;
 } RibbonStyle;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ RibbonStyle *style;
     /* 0x04 */ s32 count;
     /* 0x08 */ Vec3 *points;
@@ -4030,26 +4403,31 @@ typedef struct {
 } Ribbon;
 extern const char D_8009BCAC[];
 /* a face of a wireframe: its colour and the numbers of its corners */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u32 color;
     /* 0x4 */ u32 corners;
 } WireTri; /* size 0x8 */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u32 color;
     /* 0x4 */ u32 corners;
     /* 0x8 */ s32 unk8;
 } WireQuad; /* size 0xC */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 color;
     /* 0x04 */ u32 corners;
     /* 0x08 */ s32 unk8[3];
 } WireUvTri; /* size 0x14 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 color;
     /* 0x04 */ u32 corners;
     /* 0x08 */ s32 unk8[4];
 } WireUvQuad; /* size 0x18 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ SVECTOR *points;
     /* 0x08 */ s32 unk8[2];
@@ -4058,7 +4436,8 @@ typedef struct {
     /* 0x18 */ s32 unk18[6];
     /* 0x30 */ void *faces;
 } WirePart;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy0;
@@ -4067,7 +4446,8 @@ typedef struct {
     /* 0x14 */ s32 xy3;
     /* 0x18 */ s32 end;
 } WireLine3; /* size 0x1C */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color;
     /* 0x08 */ s32 xy0;
@@ -4078,7 +4458,8 @@ typedef struct {
     /* 0x1C */ s32 end;
 } WireLine4; /* size 0x20 */
 /* the scratchpad while a wireframe is drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVECTOR *points;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u16 triCount;
@@ -4116,7 +4497,8 @@ extern u8 D_8011AFA8[];
 extern u8 D_8011B654[];
 void func_800417E8(PilotBody *body);
 /* the tiles that the ground is made of; the images of the tiles come after the map */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 columns;
     /* 0x02 */ u16 rows;
     /* 0x04 */ s32 cellCount;
@@ -4126,7 +4508,8 @@ typedef struct {
     /* 0x10 */ s16 cells[1];
 } GroundMap;
 /* a corner of a piece of the ground */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color;
     /* 0x04 */ u8 u;
     /* 0x05 */ u8 v;
@@ -4138,14 +4521,16 @@ typedef struct {
     /* 0x10 */ DVECTOR screen;
 } GroundCorner; /* size 0x14 */
 /* the points in the middle of a piece: its centre, and the middles of its sides */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ GroundCorner center;
     /* 0x14 */ GroundCorner top;
     /* 0x28 */ GroundCorner right;
     /* 0x3C */ GroundCorner bottom;
     /* 0x50 */ GroundCorner left;
 } GroundMiddles; /* size 0x64 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 color0;
     /* 0x08 */ s32 xy0;
@@ -4161,7 +4546,8 @@ typedef struct {
     /* 0x30 */ s32 uv3;
 } GroundQuad; /* size 0x34 */
 /* work variables of the ground, on the scratchpad */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u16 columns;
     /* 0x002 */ u16 rows;
     /* 0x004 */ u16 imageWidth;
@@ -4192,7 +4578,8 @@ typedef struct {
     /* 0x104 */ GroundMiddles middles[3];
 } GroundWork;
 /* a corner of a piece of a face */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 u;
     /* 0x01 */ u8 v;
     /* 0x02 */ u16 pad2;
@@ -4203,7 +4590,8 @@ typedef struct {
     /* 0x0C */ DVECTOR screen;
 } PieceCorner; /* size 0x10 */
 /* the points in the middle of a piece: for a triangle, only the first three */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ PieceCorner center;
     /* 0x10 */ PieceCorner top;
     /* 0x20 */ PieceCorner right;
@@ -4211,7 +4599,8 @@ typedef struct {
     /* 0x40 */ PieceCorner left;
 } PieceMiddles; /* size 0x50 */
 /* the scratchpad while the faces of a part are drawn, and the near ones are split */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVECTOR *points;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 counts;
@@ -4242,7 +4631,8 @@ typedef struct {
     /* 0x10C */ PieceMiddles middles[3];
 } SplitScratch;
 /* the camera of the replays: changes from one mode to another */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion turn;
     /* 0x48 */ Vec3 zoom; /* a spring: z is the zoom */

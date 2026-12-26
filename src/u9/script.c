@@ -27,7 +27,8 @@ u8 D_801218A0[16] IN_RODATA = { 0, 0, 0, 0, 85, 0, 0, 0, 0, 255, 128, 82, 0, 0, 
 
 Obj4C_2 *D_8012556C = 0;
 
-void func_80125180(void *arg0) {
+void func_80125180(void *arg0)
+{
     s32 distance;
     void *temp_s1;
     Obj4C_2 *temp_v0;
@@ -60,55 +61,73 @@ void func_80125180(void *arg0) {
     temp_v0->unk48 = 0;
 }
 
-void func_80125278(Obj4C_2 *arg0) {
+void func_80125278(Obj4C_2 *arg0)
+{
     s32 (*temp_v0_2)(void *);
     s32 temp_v0;
     s32 temp_v0_3;
     s32 temp_v1;
     s32 temp_v1_2;
     ScriptEntry *temp_s1;
-    if (arg0->unk34 == 0) {
+    if (arg0->unk34 == 0)
+    {
         temp_v0 = arg0->unk30;
-        if (temp_v0 == 0) {
+        if (temp_v0 == 0)
+        {
             temp_v1 = arg0->unk2C;
-            if (((temp_v1 > 0) && (D_8009C064->unk3C >= temp_v1)) || ((temp_v1 < 0) && (TASK(arg0)->children == 0))) {
+            if (((temp_v1 > 0) && (D_8009C064->unk3C >= temp_v1)) ||
+                ((temp_v1 < 0) && (TASK(arg0)->children == 0)))
+            {
                 temp_s1 = (ScriptEntry *) ((arg0->unk28 * 8) + (s32) arg0->unk24);
                 temp_v0_2 = temp_s1->func;
-                if (temp_v0_2 == NULL) {
+                if (temp_v0_2 == NULL)
+                {
                     arg0->unk30 = 0x5A;
-                } else {
+                }
+                else
+                {
                     temp_v0_2(arg0);
                     temp_v1_2 = temp_s1->distance;
-                    if (temp_v1_2 < 0) {
+                    if (temp_v1_2 < 0)
+                    {
                         arg0->unk2C = temp_v1_2;
-                    } else {
+                    }
+                    else
+                    {
                         arg0->unk2C = (s32) (arg0->unk2C + temp_v1_2);
                     }
                     arg0->unk28 = (s32) (arg0->unk28 + 1);
                 }
             }
-        } else {
+        }
+        else
+        {
             temp_v0_3 = temp_v0 - 1;
             arg0->unk30 = temp_v0_3;
-            if (temp_v0_3 == 0) {
+            if (temp_v0_3 == 0)
+            {
                 func_80034104(D_8009C064);
                 arg0->unk34 = 1;
             }
         }
-        if (arg0->unk38 == 0) {
+        if (arg0->unk38 == 0)
+        {
             arg0->unk1 = 0;
-            if (!(arg0->unk2 & 2)) {
+            if (!(arg0->unk2 & 2))
+            {
                 D_800A7F10 = arg0;
             }
         }
     }
 }
 
-void func_801253C4(void) {
+void func_801253C4(void)
+{
     TASK(D_8012556C)->draw = func_80125530;
 }
 
-void func_801253DC(void) {
+void func_801253DC(void)
+{
     TASK(D_8012556C)->draw = func_80125468;
     D_8009C030->unk4C = 0;
     D_8009C030->unk48 = 0;
@@ -116,21 +135,26 @@ void func_801253DC(void) {
     func_80063D70(D_8009C064);
 }
 
-void func_8012542C(void) {
+void func_8012542C(void)
+{
     D_8012556C->unk48 = 1;
 }
 
-void func_80125440(s32 arg0) {
+void func_80125440(s32 arg0)
+{
     func_80070EA8(arg0 + 0x14);
     func_80074B90(0x60000000);
 }
 
-void func_80125468(Obj4C_3 *arg0) {
+void func_80125468(Obj4C_3 *arg0)
+{
     u8 *ot;
     ModeTile *prim;
 
-    if (arg0->unk48 != 0) {
-        arg0->unk44 = func_80079AF4(0x62304040, 0x62403040U, (*(s16 **) 0x1F80039C)[((u32) arg0->unk40 >> 0x13)]);
+    if (arg0->unk48 != 0)
+    {
+        arg0->unk44 =
+            func_80079AF4(0x62304040, 0x62403040U, (*(s16 **) 0x1F80039C)[((u32) arg0->unk40 >> 0x13)]);
         arg0->unk40 = (u32) (arg0->unk40 + 0x02222222);
     }
     prim = (ModeTile *) D_8009C08C;
@@ -143,7 +167,8 @@ void func_80125468(Obj4C_3 *arg0) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-void func_80125530(Obj4C_3 *arg0) {
+void func_80125530(Obj4C_3 *arg0)
+{
     func_80070EA8((u8 *) arg0 + 0x14);
     func_80125468(arg0);
 }

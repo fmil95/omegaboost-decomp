@@ -29,112 +29,143 @@ s32 D_8009BADC = 56;
 s32 D_8009BAE0 = 57;
 
 s32 *D_80097DB8[17] = {
-    (void *)&D_80097C4C, (void *)&D_80097C30, (void *)&D_80097C14, (void *)&D_80097BF8,
-    (void *)&D_80097BDC, (void *)&D_80097BC0, (void *)&D_80097BA4, (void *)&D_80097B88,
-    (void *)&D_80097B6C, (void *)&D_80097B50, (void *)&D_80097B34, (void *)&D_80097B18,
-    (void *)&D_80097AFC, (void *)&D_80097AE0, (void *)&D_80097AC4, (void *)&D_80097AA8,
-    (void *)&D_80097C68,
+    (void *) &D_80097C4C, (void *) &D_80097C30, (void *) &D_80097C14, (void *) &D_80097BF8,
+    (void *) &D_80097BDC, (void *) &D_80097BC0, (void *) &D_80097BA4, (void *) &D_80097B88,
+    (void *) &D_80097B6C, (void *) &D_80097B50, (void *) &D_80097B34, (void *) &D_80097B18,
+    (void *) &D_80097AFC, (void *) &D_80097AE0, (void *) &D_80097AC4, (void *) &D_80097AA8,
+    (void *) &D_80097C68,
 };
 
 char *D_80097DFC[9] = {
-    (void *)&D_8009BAC0, (void *)&D_8009BAC4, (void *)&D_8009BAC8, (void *)&D_8009BACC,
-    (void *)&D_8009BAD0, (void *)&D_8009BAD4, (void *)&D_8009BAD8, (void *)&D_8009BADC,
-    (void *)&D_8009BAE0,
+    (void *) &D_8009BAC0, (void *) &D_8009BAC4, (void *) &D_8009BAC8,
+    (void *) &D_8009BACC, (void *) &D_8009BAD0, (void *) &D_8009BAD4,
+    (void *) &D_8009BAD8, (void *) &D_8009BADC, (void *) &D_8009BAE0,
 };
 
-static __inline__ s32 isCleared(s32 rank) {
+static __inline__ s32 isCleared(s32 rank)
+{
     return rank != 5 && rank != 6;
 }
 
-static __inline__ s32 countDone(Obj_800A7AA8 *results) {
+static __inline__ s32 countDone(Obj_800A7AA8 *results)
+{
     s32 i;
 
-    for (i = 0; i < 9; i++) {
-        if (results->stages[i].unk0 < 0) {
+    for (i = 0; i < 9; i++)
+    {
+        if (results->stages[i].unk0 < 0)
+        {
             break;
         }
     }
     return i;
 }
 
-static __inline__ void keepAccuracy(s32 hasExtra, s32 accuracy) {
+static __inline__ void keepAccuracy(s32 hasExtra, s32 accuracy)
+{
     Obj5C *save = &D_800A7E20;
 
-    if (accuracy > save->unk64) {
+    if (accuracy > save->unk64)
+    {
         save->unk64 = accuracy;
         save->unk68 = hasExtra;
     }
 }
 
-static __inline__ void setLeft(ResultScreen *screen) {
+static __inline__ void setLeft(ResultScreen *screen)
+{
     s32 i;
 
-    for (i = 0; i < 9; i++) {
-        if (D_800A7AA8.stages[i].unk0 < 0) {
+    for (i = 0; i < 9; i++)
+    {
+        if (D_800A7AA8.stages[i].unk0 < 0)
+        {
             break;
         }
     }
     screen->left = (0xCC - i * 16) >> 1;
 }
 
-void func_80024CFC(ResultScreen *arg0) {
+void func_80024CFC(ResultScreen *arg0)
+{
     s32 unused[2]; /* only takes up room on the stack */
     s32 i;
     s32 shots;
     s32 hits;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < 9; i++)
+    {
         arg0->lines[i].time = D_800A7AA8.stages[i].unk0;
         setTime(arg0->lines[i]);
         arg0->lines[i].percent = D_800A7AA8.stages[i].unk10 * 100 >> 12;
         arg0->lines[i].rank = D_800A7AA8.stages[i].unk1C;
-        if (isCleared(D_800A7AA8.stages[i].unk1C)) {
+        if (isCleared(D_800A7AA8.stages[i].unk1C))
+        {
             arg0->lines[i].unk18 = 1;
-        } else {
+        }
+        else
+        {
             arg0->lines[i].unk18 = 0;
         }
         arg0->lines[i].stage = i;
     }
     arg0->total.time = 0;
     arg0->total.stage = arg0->lines[8].unk18;
-    for (i = 0; i < 9; i++) {
-        if (arg0->lines[i].time > 0) {
+    for (i = 0; i < 9; i++)
+    {
+        if (arg0->lines[i].time > 0)
+        {
             arg0->total.time += arg0->lines[i].time;
         }
     }
     setTime(arg0->total);
-    if (arg0->total.stage != 0) {
+    if (arg0->total.stage != 0)
+    {
         shots = 0;
         hits = 0;
-        for (i = 0; i < 9; i++) {
-            if (D_800A7AA8.stages[i].unk8 >= 0) {
+        for (i = 0; i < 9; i++)
+        {
+            if (D_800A7AA8.stages[i].unk8 >= 0)
+            {
                 shots += D_800A7AA8.stages[i].unk8;
             }
-            if (D_800A7AA8.stages[i].unkC >= 0) {
+            if (D_800A7AA8.stages[i].unkC >= 0)
+            {
                 hits += D_800A7AA8.stages[i].unkC;
             }
         }
-        if (shots == 0) {
+        if (shots == 0)
+        {
             arg0->total.percent = 0;
-        } else {
+        }
+        else
+        {
             arg0->total.percent = (hits << 12) / shots * 100 >> 12;
         }
-    } else {
+    }
+    else
+    {
         arg0->total.percent = -1;
     }
     arg0->total.unk18 = 0;
-    for (i = 0; i < 9; i++) {
-        if (D_800A7AA8.stages[i].accuracy >= 0) {
+    for (i = 0; i < 9; i++)
+    {
+        if (D_800A7AA8.stages[i].accuracy >= 0)
+        {
             arg0->total.unk18 += D_800A7AA8.stages[i].accuracy;
         }
     }
-    if (arg0->total.unk18 != 0) {
+    if (arg0->total.unk18 != 0)
+    {
         arg0->total.unk18 /= 9;
-    } else {
+    }
+    else
+    {
         arg0->total.unk18 = 0;
     }
     arg0->total.rank = arg0->total.unk18 / 256;
-    if (arg0->total.rank > 0) {
+    if (arg0->total.rank > 0)
+    {
         arg0->total.rank--;
     }
     func_80025A40(arg0->total.rank);
@@ -143,7 +174,8 @@ void func_80024CFC(ResultScreen *arg0) {
     arg0->offset = 0xE0;
     setLeft(arg0);
     func_800579BC(func_8007A2A4(), D_80014DD4);
-    do {
+    do
+    {
         func_800769C0(D_80011E64, 1, 0xAEF, 0);
     } while (0);
     {
@@ -156,44 +188,58 @@ void func_80024CFC(ResultScreen *arg0) {
     }
 }
 
-static __inline__ void leaveMenu(s32 state, s32 task) {
+static __inline__ void leaveMenu(s32 state, s32 task)
+{
     setMenuState(state);
     D_800A7940.unk14 = task;
     D_800A7940.unk4 = 1;
 }
 
-s32 func_800251C4(Obj_8009C148 *arg0) {
-    switch (arg0->titleState) {
+s32 func_800251C4(Obj_8009C148 *arg0)
+{
+    switch (arg0->titleState)
+    {
     case 0:
         arg0->titleState = 1;
         arg0->titleTimer = 0x13C680;
     case 1:
-        if (arg0->titleOffset > 0) {
+        if (arg0->titleOffset > 0)
+        {
             arg0->titleOffset -= 7;
-            if (arg0->titleOffset < 0) {
+            if (arg0->titleOffset < 0)
+            {
                 arg0->titleOffset = 0;
             }
         }
-        if (arg0->titleOffset == 0 && ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x8F0) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x8F0)) {
+        if (arg0->titleOffset == 0 && ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x8F0) &&
+            !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x8F0))
+        {
             arg0->titleTimer = 0;
         }
-        if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x8F0) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x8F0)) {
+        if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x8F0) &&
+            !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x8F0))
+        {
             arg0->titleOffset = 0;
         }
-        if (--arg0->titleTimer < 0) {
+        if (--arg0->titleTimer < 0)
+        {
             arg0->titleTimer = 0x21;
             arg0->titleState++;
         }
         break;
     case 2:
-        if (arg0->titleOffset >= -0xDF) {
+        if (arg0->titleOffset >= -0xDF)
+        {
             arg0->titleOffset -= 7;
-            if (arg0->titleOffset < -0xE0) {
+            if (arg0->titleOffset < -0xE0)
+            {
                 arg0->titleOffset = -0xE0;
             }
         }
-        if (--arg0->titleTimer < 0) {
-            if (func_80036ED0() >= 0) {
+        if (--arg0->titleTimer < 0)
+        {
+            if (func_80036ED0() >= 0)
+            {
                 return 1;
             }
             leaveMenu(1, 5);
@@ -203,34 +249,42 @@ s32 func_800251C4(Obj_8009C148 *arg0) {
     return 0;
 }
 
-static __inline__ s32 countStages(void) {
+static __inline__ s32 countStages(void)
+{
     s32 i;
 
-    for (i = 0; i < 9; i++) {
-        if (D_800A7AA8.stages[i].unk0 < 0) {
+    for (i = 0; i < 9; i++)
+    {
+        if (D_800A7AA8.stages[i].unk0 < 0)
+        {
             break;
         }
     }
     return i;
 }
 
-static __inline__ void drawImageAt(s32 x, s32 y, s32 width, s32 height, const Pair97E20 *image) {
+static __inline__ void drawImageAt(s32 x, s32 y, s32 width, s32 height, const Pair97E20 *image)
+{
     func_80037114(image, (y << 16) | x, (height << 16) | width, image->unk4);
 }
 
-static __inline__ s32 getLastRow(void) {
+static __inline__ s32 getLastRow(void)
+{
     s32 best = -1;
     s32 i;
 
-    for (i = 4; i >= 0; i--) {
-        if (D_800A7AA8.unk164[i] >= 0) {
+    for (i = 4; i >= 0; i--)
+    {
+        if (D_800A7AA8.unk164[i] >= 0)
+        {
             best = D_800A7AA8.unk164[i];
         }
     }
     return best;
 }
 
-void func_8002538C(Obj_8009C148 *arg0) {
+void func_8002538C(Obj_8009C148 *arg0)
+{
     char **names;
     s32 y;
     s32 i;
@@ -246,17 +300,24 @@ void func_8002538C(Obj_8009C148 *arg0) {
     func_8003D194(0xFC, arg0->titleOffset + arg0->unk150 - 0xA);
     func_8003CAE0(D_80096F64[D_800A7D90.stage]);
     names = D_80097DFC;
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < 9; i++)
+    {
         ResultLine *row = &arg0->lines[i];
         s32 top = arg0->titleOffset + arg0->unk150;
 
-        if (row->time >= 0) {
+        if (row->time >= 0)
+        {
             func_8003D22C(1, 0);
-            if (row->unk18 == 0) {
+            if (row->unk18 == 0)
+            {
                 func_8003D2EC(0x48C9);
-            } else if (row->stage < getLastRow()) {
+            }
+            else if (row->stage < getLastRow())
+            {
                 func_8003D2EC(0x404040);
-            } else {
+            }
+            else
+            {
                 func_8003D2EC(0x808080);
             }
             func_8003D194(0x30, row->stage * 16 + top);
@@ -265,10 +326,13 @@ void func_8002538C(Obj_8009C148 *arg0) {
             func_8003D22C(1, 0);
             func_8003CAE0("%2d:%02d.%02d", row->minutes, row->seconds, row->hundredths);
             func_8003D22C(1, 0);
-            if (row->unk18 == 0) {
+            if (row->unk18 == 0)
+            {
                 drawImageAt(0xC0, row->stage * 16 + top + 6, 0x30, 3, &D_80011E48);
                 drawImageAt(0x110, row->stage * 16 + top + 6, 0x10, 3, &D_80011E48);
-            } else {
+            }
+            else
+            {
                 func_8003D194(0xC0, row->stage * 16 + top);
                 func_8003D22C(1, 0);
                 func_8003CAE0("%3d%%", row->percent);
@@ -288,9 +352,12 @@ void func_8002538C(Obj_8009C148 *arg0) {
     func_8003D22C(1, 0);
     func_8003CAE0("%2d:%02d.%02d", arg0->total.minutes, arg0->total.seconds, arg0->total.hundredths);
     func_8003D22C(1, 0);
-    if (arg0->total.stage == 0) {
+    if (arg0->total.stage == 0)
+    {
         drawImageAt(0xC0, y + 6, 0x30, 3, &D_80011E48);
-    } else {
+    }
+    else
+    {
         func_8003D194(0xC0, y);
         func_8003D22C(1, 0);
         func_8003CAE0("%3d%%", arg0->total.percent);
@@ -299,7 +366,8 @@ void func_8002538C(Obj_8009C148 *arg0) {
     func_8003D22C(1, 0);
     func_8003D2EC(0xE0E0E0);
     func_8003D194(0xA0 - func_80025900() * 9 / 2, arg0->titleOffset + 0xBC);
-    if (D_800A7AA8.unk160 > 0) {
+    if (D_800A7AA8.unk160 > 0)
+    {
         func_8003CAE0(func_80025A84());
     }
     func_8003CAE0(func_80025A4C());
@@ -388,19 +456,24 @@ const char D_80012150[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
 u8 D_8009BAF8[6] = { 83, 65, 66, 67, 68, 45 };
 
-static __inline__ char *getLabel(s32 i, s32 stage) {
+static __inline__ char *getLabel(s32 i, s32 stage)
+{
     return (char *) D_80097DB8[i][stage];
 }
 
 /* the length of the title of a stage */
-s32 func_80025900(void) {
+s32 func_80025900(void)
+{
     Obj_800A7AA8 *now = &D_800A7AA8;
     Obj_800A7AA8 *results = now;
     s32 length;
 
-    if (now->unk160 > 0) {
+    if (now->unk160 > 0)
+    {
         length = strlen(getLabel(now->unk148, D_800A7D90.stage)) + strlen(D_80097C68[D_800A7D90.stage]) + 1;
-    } else {
+    }
+    else
+    {
         s32 stage = D_800A7D90.stage;
 
         length = strlen(getLabel(results->unk148, D_800A7D90.stage));
@@ -408,30 +481,36 @@ s32 func_80025900(void) {
     return length;
 }
 
-s32 func_800259CC(void) {
+s32 func_800259CC(void)
+{
     return D_800A7BF0.unk4 > 0;
 }
 
-s32 func_800259DC(void) {
+s32 func_800259DC(void)
+{
     s32 i;
     s32 value;
 
-    if (D_800A7C30.unk4 != 0) {
+    if (D_800A7C30.unk4 != 0)
+    {
         return 0;
     }
     i = D_800A7AA8.unk14C;
     value = D_800A7AA8.unk164[i];
-    if (i < 4 && value == D_800A7AA8.unk164[i + 1]) {
+    if (i < 4 && value == D_800A7AA8.unk164[i + 1])
+    {
         return 1;
     }
     return 0;
 }
 
-void func_80025A40(s32 arg0) {
+void func_80025A40(s32 arg0)
+{
     D_800A7BF0.unk0 = arg0;
 }
 
-s32 func_80025A4C(void) {
+s32 func_80025A4C(void)
+{
     s32 i = D_800A7BF0.unk0;
     s32 stage = D_800A7D90.stage;
     s32 **rows = D_80097DB8;
@@ -439,26 +518,32 @@ s32 func_80025A4C(void) {
     return rows[i][stage];
 }
 
-char *func_80025A84(void) {
+char *func_80025A84(void)
+{
     char *name = D_80097C68[D_800A7D90.stage];
 
     sprintf(D_8009C138, D_8009BB0C, name);
     return D_8009C138;
 }
 
-u8 *func_80025AD8(s32 arg0, s32 arg1) {
+u8 *func_80025AD8(s32 arg0, s32 arg1)
+{
     s32 i = arg0 / 256;
     char *name;
     s32 value;
 
-    if (i > 0) {
+    if (i > 0)
+    {
         i--;
     }
-    if (arg1 != 0) {
+    if (arg1 != 0)
+    {
         name = D_80097C68[D_800A7D90.stage];
         value = D_80097DB8[i][D_800A7D90.stage];
         sprintf(D_8009C118, "%s %s", name, value);
-    } else {
+    }
+    else
+    {
         s32 stage = D_800A7D90.stage;
 
         sprintf(D_8009C118, "%s", D_80097DB8[i][stage]);
@@ -480,12 +565,16 @@ char D_8009BB30[] = "(%4d)\n";
 
 char D_8009BB38[] = "(%4d)\n";
 
-s32 func_80025B9C(u32 arg0) {
+s32 func_80025B9C(u32 arg0)
+{
     s32 ret;
 
-    if (arg0 < 6) {
+    if (arg0 < 6)
+    {
         ret = D_8009BAF8[arg0];
-    } else {
+    }
+    else
+    {
         ret = 0x45;
     }
     return ret;
@@ -493,7 +582,8 @@ s32 func_80025B9C(u32 arg0) {
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and three instructions are missing */
-static __inline__ void setView(Vec3 *pos, Matrix *matrix) {
+static __inline__ void setView(Vec3 *pos, Matrix *matrix)
+{
     D_800A7D18.unk0 = pos->x;
     D_800A7D18.unk4 = pos->y;
     D_800A7D18.unk8 = pos->z;
@@ -501,12 +591,14 @@ static __inline__ void setView(Vec3 *pos, Matrix *matrix) {
     D_800A7D18.unk38 = 1;
 }
 
-void func_80025BC8(void *arg0, Vec3 *origin, Vec3 *angle, CameraPath *path) {
+void func_80025BC8(void *arg0, Vec3 *origin, Vec3 *angle, CameraPath *path)
+{
     PathCamera *camera;
     Vec3 turn;
     Vec3 dir;
 
-    if (((Controls *) D_8009C064)->unk128 == 5) {
+    if (((Controls *) D_8009C064)->unk128 == 5)
+    {
         return;
     }
     camera = func_8007A198(arg0, sizeof(PathCamera), func_80025F90, func_80026184, func_8002621C);
@@ -524,7 +616,8 @@ void func_80025BC8(void *arg0, Vec3 *origin, Vec3 *angle, CameraPath *path) {
     camera->angle.x = angle->x;
     camera->angle.y = angle->y;
     camera->angle.z = angle->z;
-    if (camera->attached != 0) {
+    if (camera->attached != 0)
+    {
         Vec3 *from;
 
         func_80079DA8(&camera->pos, &camera->path[camera->frame], camera->originAngle);
@@ -533,7 +626,9 @@ void func_80025BC8(void *arg0, Vec3 *origin, Vec3 *angle, CameraPath *path) {
         camera->pos.y += from->y;
         camera->pos.z += from->z;
         camera->pos.z += D_8009C030->unk4C;
-    } else {
+    }
+    else
+    {
         func_80079DA8(&camera->pos, &camera->path[camera->frame], &camera->angle);
         camera->pos.x += camera->offset.x;
         camera->pos.y += camera->offset.y;
@@ -548,7 +643,8 @@ void func_80025BC8(void *arg0, Vec3 *origin, Vec3 *angle, CameraPath *path) {
     turn.z = -(camera->path[camera->frame].pos.w << 16);
     func_80078014(WORK_ROTATION, &turn);
     func_80077CE0(&camera->matrix, WORK_ROTATION);
-    if (D_800A7E90.unk4 == 0 || camera->inReplay != 0) {
+    if (D_800A7E90.unk4 == 0 || camera->inReplay != 0)
+    {
         D_800A7D18.unk0 = camera->pos.x;
         D_800A7D18.unk4 = camera->pos.y;
         D_800A7D18.unk8 = camera->pos.z;
@@ -556,17 +652,22 @@ void func_80025BC8(void *arg0, Vec3 *origin, Vec3 *angle, CameraPath *path) {
         D_800A7D18.unk38 = 1;
         D_800A7D18.unk4C = ((Vec4 *) &camera->matrix)[1];
     }
-    if (camera->unkC != 0) {
+    if (camera->unkC != 0)
+    {
         func_800341C0((Controls *) D_8009C064, path->count);
     }
-    if (D_800A7E90.unk4 == 0) {
-        if (D_8009C034 != NULL) {
+    if (D_800A7E90.unk4 == 0)
+    {
+        if (D_8009C034 != NULL)
+        {
             D_8009C034->unk68 = 1;
         }
         D_800A7E90.unkC[0] = 0;
         D_800A7E90.unk8 = 0;
         D_800A7E90.unkC[1] = 0;
-    } else if (camera->inReplay != 0) {
+    }
+    else if (camera->inReplay != 0)
+    {
         s32 last;
 
         D_800A7DC0.unk0 = 1;
@@ -579,7 +680,8 @@ void func_80025BC8(void *arg0, Vec3 *origin, Vec3 *angle, CameraPath *path) {
 INCLUDE_ASM("asm/nonmatchings/main/results", func_80025BC8);
 #endif
 
-void func_80025F90(PathCamera *arg0) {
+void func_80025F90(PathCamera *arg0)
+{
     Vec3 angle;
     Vec3 dir;
     Vec3 *origin;
@@ -587,20 +689,24 @@ void func_80025F90(PathCamera *arg0) {
     Vec3 *pos;
 
     arg0->frame++;
-    if (arg0->frame >= arg0->count) {
+    if (arg0->frame >= arg0->count)
+    {
         TASK(arg0)->update = 0;
         return;
     }
     D_8009C064->unk784 = 0x12C;
     pos = &arg0->pos;
-    if (arg0->attached != 0) {
+    if (arg0->attached != 0)
+    {
         func_80079DA8(pos, &arg0->path[arg0->frame], arg0->originAngle);
         origin = arg0->origin;
         arg0->pos.x += origin->x;
         arg0->pos.y += origin->y;
         arg0->pos.z += origin->z;
         arg0->pos.z += D_8009C030->unk4C;
-    } else {
+    }
+    else
+    {
         func_80079DA8(pos, &arg0->path[arg0->frame], &arg0->angle);
         arg0->pos.x += arg0->offset.x;
         arg0->pos.y += arg0->offset.y;
@@ -632,10 +738,12 @@ void func_80025F90(PathCamera *arg0) {
     }
 
 /* the camera follows a path: it looks from there, except in the attract mode */
-void func_80026184(PathCamera *arg0) {
+void func_80026184(PathCamera *arg0)
+{
     s32 a, b, c, d;
 
-    if (D_800A7E90.unk4 == 0 || arg0->inReplay != 0) {
+    if (D_800A7E90.unk4 == 0 || arg0->inReplay != 0)
+    {
         D_800A7D18.unk0 = arg0->pos.x;
         D_800A7D18.unk4 = arg0->pos.y;
         D_800A7D18.unk8 = arg0->pos.z;
@@ -645,16 +753,21 @@ void func_80026184(PathCamera *arg0) {
     }
 }
 
-void func_8002621C(Obj_8004EE5C *arg0) {
+void func_8002621C(Obj_8004EE5C *arg0)
+{
     D_8009C064->unk784 = -1;
-    if (D_800A7E90.unk4 == 0) {
+    if (D_800A7E90.unk4 == 0)
+    {
         D_800A7E90.unkC[1] = 1;
         D_800A7E90.unk8 = 1;
         D_800A7E90.unkC[0] = 1;
-        if (D_8009C034 != NULL) {
+        if (D_8009C034 != NULL)
+        {
             D_8009C034->unk68 = 0;
         }
-    } else if (arg0->unk10 != 0) {
+    }
+    else if (arg0->unk10 != 0)
+    {
         s32 next = arg0->unk64;
 
         D_800A7DC0.unk0 = 0;
@@ -662,16 +775,20 @@ void func_8002621C(Obj_8004EE5C *arg0) {
     }
 }
 
-void func_8002628C(void) {
+void func_8002628C(void)
+{
     func_80024CFC(&D_8009C148);
     func_80035994(D_8009C148.unk154);
     D_8009C148.state = 0;
 }
 
-void func_800262C4(void) {
-    switch (D_8009C148.state) {
+void func_800262C4(void)
+{
+    switch (D_8009C148.state)
+    {
     case 0:
-        if (func_800251C4(&D_8009C148) != 0) {
+        if (func_800251C4(&D_8009C148) != 0)
+        {
             D_8009C148.state = 1;
         }
         break;
@@ -681,8 +798,10 @@ void func_800262C4(void) {
     }
 }
 
-void func_80026328(void) {
-    switch (D_8009C148.state) {
+void func_80026328(void)
+{
+    switch (D_8009C148.state)
+    {
     case 0:
         func_8002538C(&D_8009C148);
         break;
@@ -694,11 +813,13 @@ void func_80026328(void) {
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers of the two turns differ */
-static __inline__ s32 randomTurn(void) {
+static __inline__ s32 randomTurn(void)
+{
     return ((nextRandom() >> 16) << 14) - 0x20000000;
 }
 
-static __inline__ void addPair(Pair *in, Pair *out) {
+static __inline__ void addPair(Pair *in, Pair *out)
+{
     s32 step = in->unk0;
     s32 dy = step >> 0x10;
     s32 dx = (s16) step;
@@ -708,7 +829,8 @@ static __inline__ void addPair(Pair *in, Pair *out) {
 
     y += dy;
     y <<= 0x10;
-    do {
+    do
+    {
         x = (s16) xy;
         x += dx;
     } while (0);
@@ -716,25 +838,30 @@ static __inline__ void addPair(Pair *in, Pair *out) {
     out->unk4 = ((s16) out->unk4 + (s16) in->unk4) & 0xFFFF;
 }
 
-static __inline__ void copyPair(Pair *in, Pair *out) {
+static __inline__ void copyPair(Pair *in, Pair *out)
+{
     out->unk0 = in->unk0;
     out->unk4 = in->unk4;
 }
 
-void func_80026380(Obj_80026FD0 *obj) {
+void func_80026380(Obj_80026FD0 *obj)
+{
     s32 i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         s32 last;
         Pair *item;
 
-        switch (obj->unk9C) {
+        switch (obj->unk9C)
+        {
         case 0:
             obj->unk9C = 1;
         case 1:
             last = obj->unk98;
             obj->unk98++;
-            if (obj->unk98 >= 16) {
+            if (obj->unk98 >= 16)
+            {
                 obj->unk98 = 0;
             }
             item = &obj->items[obj->unk98];
@@ -742,7 +869,8 @@ void func_80026380(Obj_80026FD0 *obj) {
             obj->unk4.y += randomTurn();
             func_8007A030(item, (s16) obj->y, obj->unk4.x, obj->unk4.y);
             addPair(&obj->items[last], &obj->items[obj->unk98]);
-            if (--obj->z < 0) {
+            if (--obj->z < 0)
+            {
                 obj->z = 0x10;
                 obj->unk9C++;
             }
@@ -750,11 +878,13 @@ void func_80026380(Obj_80026FD0 *obj) {
         case 2:
             last = obj->unk98;
             obj->unk98++;
-            if (obj->unk98 >= 16) {
+            if (obj->unk98 >= 16)
+            {
                 obj->unk98 = 0;
             }
             copyPair(&obj->items[last], &obj->items[obj->unk98]);
-            if (--obj->z < 0) {
+            if (--obj->z < 0)
+            {
                 TASK(obj)->update = 0;
                 return;
             }
@@ -766,18 +896,23 @@ void func_80026380(Obj_80026FD0 *obj) {
 INCLUDE_ASM("asm/nonmatchings/main/results", func_80026380);
 #endif
 
-#define gte_stsz3c(r0) __asm__ volatile("swc2 $17, 0(%0);swc2 $18, 4(%0);swc2 $19, 8(%0)" : : "r"(r0) : "memory")
+#define gte_stsz3c(r0) \
+    __asm__ volatile("swc2 $17, 0(%0);swc2 $18, 4(%0);swc2 $19, 8(%0)" : : "r"(r0) : "memory")
 
 /* notes whether a point is out of the screen */
 #define checkPoint(i) \
-    if (s->xy[i].vx < 0 || s->xy[i].vx > s->width || s->xy[i].vy < 0 || s->xy[i].vy > s->height) { \
+    if (s->xy[i].vx < 0 || s->xy[i].vx > s->width || s->xy[i].vy < 0 || s->xy[i].vy > s->height) \
+    { \
         s->hidden[i] = 1; \
-    } else { \
+    } \
+    else \
+    { \
         s->hidden[i] = 0; \
     }
 
 /* draws the tail behind an object */
-void func_800265EC(Obj_80026FD0 *arg0) {
+void func_800265EC(Obj_80026FD0 *arg0)
+{
     TailScratch *s;
     TailLine *line;
     s32 i;
@@ -795,10 +930,12 @@ void func_800265EC(Obj_80026FD0 *arg0) {
     s->tpage = 0xE1000220;
     s->color = arg0->x;
     s->index = arg0->unk98 + 1;
-    if (s->index >= 16) {
+    if (s->index >= 16)
+    {
         s->index = 0;
     }
-    for (i = 3; i < 14; i += 3) {
+    for (i = 3; i < 14; i += 3)
+    {
         gte_stsxy3c(&s->xy[i - 3]);
         gte_stsz3c(&s->z[i - 3]);
         gte_ldv0(&arg0->items[i]);
@@ -814,7 +951,8 @@ void func_800265EC(Obj_80026FD0 *arg0) {
     checkPoint(i - 3);
     checkPoint(i - 2);
     checkPoint(i - 1);
-    for (; i < 16; i++) {
+    for (; i < 16; i++)
+    {
         gte_ldv0(&arg0->items[i]);
         gte_rtps();
         gte_stsxy(&s->xy[i]);
@@ -822,7 +960,8 @@ void func_800265EC(Obj_80026FD0 *arg0) {
         checkPoint(i);
     }
     line = (TailLine *) D_8009C08C;
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < 15; i++)
+    {
         s32 a;
         s32 b;
         s32 c;
@@ -831,10 +970,12 @@ void func_800265EC(Obj_80026FD0 *arg0) {
         u8 *ot;
 
         s->next = s->index + 1;
-        if (s->next >= 16) {
+        if (s->next >= 16)
+        {
             s->next = 0;
         }
-        if (s->hidden[s->index] != 0 || s->hidden[s->next] != 0) {
+        if (s->hidden[s->index] != 0 || s->hidden[s->next] != 0)
+        {
             s->index = s->next;
             continue;
         }
@@ -857,12 +998,14 @@ void func_800265EC(Obj_80026FD0 *arg0) {
     popMatrix();
 }
 
-static __inline__ void clearPair(Pair *pair) {
+static __inline__ void clearPair(Pair *pair)
+{
     pair->unk0 = 0;
     pair->unk4 = 0;
 }
 
-void func_80026EC8(void *arg0, Vec3 *pos, s32 arg2) {
+void func_80026EC8(void *arg0, Vec3 *pos, s32 arg2)
+{
     Obj_80026FD0 *obj = func_8007A198(arg0, 0xA4, func_80026380, func_800265EC, 0);
     s32 i;
 
@@ -870,7 +1013,8 @@ void func_80026EC8(void *arg0, Vec3 *pos, s32 arg2) {
     obj->unk4.x = nextRandom();
     obj->unk4.y = nextRandom();
     obj->unk4.z = 0;
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < 16; i++)
+    {
         clearPair(&obj->items[i]);
     }
     obj->x = pos->x;
@@ -880,7 +1024,8 @@ void func_80026EC8(void *arg0, Vec3 *pos, s32 arg2) {
     obj->z = pos->z;
 }
 
-void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3) {
+void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3)
+{
     Obj_80026FD0 *obj = func_8007A198(arg0, 0xA4, func_80026380, func_800265EC, 0);
     s32 i;
 
@@ -888,7 +1033,8 @@ void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3) {
     obj->unk4.x = arg3->x;
     obj->unk4.y = arg3->y;
     obj->unk4.z = arg3->z;
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < 16; i++)
+    {
         clearPair(&obj->items[i]);
     }
     obj->x = pos->x;
@@ -915,7 +1061,7 @@ void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3) {
 #define addGaugePrim(prim, words) \
     { \
         u8 *ot = D_8009C058; \
-    \
+\
         addPrimFast(ot + 0x74, (prim), words); \
         D_8009C08C = (u8 *) ((prim) + 1); \
     }
@@ -942,7 +1088,7 @@ void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3) {
         s32 q; \
         s32 r; \
         s32 t; \
-    \
+\
         p = tint; \
         *(s32 *) &(prim)->color = p; \
         p = s->a.word; \
@@ -962,7 +1108,7 @@ void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3) {
         s32 q; \
         s32 r; \
         s32 t; \
-    \
+\
         *(s32 *) &(prim)->color = tint; \
         p = s->a.word; \
         q = s->b.word; \
@@ -975,35 +1121,41 @@ void func_80026FD0(void *arg0, Vec3 *pos, s32 arg2, Vec3 *arg3) {
         addGaugePrim((prim), 5); \
     }
 
-static __inline__ s32 isBoostReady(Obj_800A7EB8 *boost) {
+static __inline__ s32 isBoostReady(Obj_800A7EB8 *boost)
+{
     s32 ready = 0;
 
-    if (boost->unkC > 0x400) {
+    if (boost->unkC > 0x400)
+    {
         ready = boost->unk24 != 0;
     }
     return ready;
 }
 
-static __inline__ s32 getAhead(Controls *arg0, s32 x) {
+static __inline__ s32 getAhead(Controls *arg0, s32 x)
+{
     s32 end = arg0->unk1A8 + 0x10;
 
     return end - x;
 }
 
-static __inline__ s32 pullToward(s32 target, s32 pos, s32 strength) {
+static __inline__ s32 pullToward(s32 target, s32 pos, s32 strength)
+{
     s32 pull = target - pos;
 
     pull *= strength;
     return pull;
 }
 
-static __inline__ void setGauge(Controls *arg0, s32 pos) {
+static __inline__ void setGauge(Controls *arg0, s32 pos)
+{
     arg0->unk190 = 0;
     arg0->unk194 = 0;
     arg0->unk198 = pos;
 }
 
-static __inline__ void updateGauge(Controls *arg0, s32 target, s32 strength, s32 factor) {
+static __inline__ void updateGauge(Controls *arg0, s32 target, s32 strength, s32 factor)
+{
     s32 accel;
     s32 speed;
     s32 slowed;
@@ -1019,11 +1171,13 @@ static __inline__ void updateGauge(Controls *arg0, s32 target, s32 strength, s32
 }
 
 /* draws the shield gauge, and the boost gauge */
-void func_8002709C(Controls *arg0) {
+void func_8002709C(Controls *arg0)
+{
     GaugeScratch *s;
     LostPrim *prim;
 
-    if (D_800A7E90.unkC[0] == 0 || D_800A7D90.unk0 == 0) {
+    if (D_800A7E90.unkC[0] == 0 || D_800A7D90.unk0 == 0)
+    {
         return;
     }
     {
@@ -1054,11 +1208,14 @@ void func_8002709C(Controls *arg0) {
         drawGaugeFrame(prim, 0x00100010, 0x00100070, 0x00150075, 0x00150015);
     }
     arg0->unk1A8 += 4;
-    if (BAR_X(0) + 0x30 < arg0->unk1A8) {
+    if (BAR_X(0) + 0x30 < arg0->unk1A8)
+    {
         arg0->unk1A8 = 0;
     }
-    if (arg0->unk1A8 - 0x40 < 0) {
-        if (arg0->unk1A8 > BAR_X(0) - 0x10) {
+    if (arg0->unk1A8 - 0x40 < 0)
+    {
+        if (arg0->unk1A8 > BAR_X(0) - 0x10)
+        {
             s32 from = func_80079AF4(0x3A004040, 0x3A000000, (arg0->unk1A8 << 12) / 0x40);
             s32 to = func_80079AF4(0x3A004040, 0x3A000000, (getAhead(arg0, BAR_X(0)) << 12) / 0x40);
 
@@ -1070,7 +1227,9 @@ void func_8002709C(Controls *arg0) {
             SWEEP_CORNER(1) = BAR_CORNER(0);
             SWEEP_CORNER(2) = BAR_CORNER(1);
             SWEEP_CORNER(3) = FRAME_CORNER(3);
-        } else {
+        }
+        else
+        {
             s32 from = func_80079AF4(0x3A004040, 0x3A000000, (arg0->unk1A8 << 12) / 0x40);
             s32 a;
             s32 b;
@@ -1088,7 +1247,9 @@ void func_8002709C(Controls *arg0) {
             SWEEP_Y(2) = 0x15;
             SWEEP_CORNER(3) = b;
         }
-    } else if (arg0->unk1A8 < BAR_X(0) - 0x10) {
+    }
+    else if (arg0->unk1A8 < BAR_X(0) - 0x10)
+    {
         SWEEP_COLOR(0) = 0x3A000000;
         SWEEP_COLOR(1) = 0x3A004040;
         SWEEP_COLOR(2) = 0x3A000000;
@@ -1101,7 +1262,9 @@ void func_8002709C(Controls *arg0) {
         SWEEP_Y(2) = 0x15;
         SWEEP_X(3) = arg0->unk1A8 - 0x2B;
         SWEEP_Y(3) = 0x15;
-    } else {
+    }
+    else
+    {
         s32 to = func_80079AF4(0x3A004040, 0x3A000000, (getAhead(arg0, BAR_X(0)) << 12) / 0x40);
         s32 a;
         s32 b;
@@ -1145,16 +1308,21 @@ void func_8002709C(Controls *arg0) {
         *(s32 *) &prim->xy3 = d;
         addGaugePrim(prim, 9);
         drawBar((BarPrim *) (prim + 1), 0x2800A000, frame[0], bar[0], frame[3], bar[1]);
-        if (s->shown > s->value) {
+        if (s->shown > s->value)
+        {
             drawLostBar((BarPrim *) (prim + 1) + 1, 0x280000FF, bar[0], bar[2], bar[1], bar[3]);
-            if (arg0->unk19C <= 0) {
+            if (arg0->unk19C <= 0)
+            {
                 updateGauge(arg0, s->value << 12, 0x28, 0x199);
             }
-        } else {
+        }
+        else
+        {
             setGauge(arg0, s->value << 12);
         }
     }
-    if (arg0->unk19C > 0) {
+    if (arg0->unk19C > 0)
+    {
         arg0->unk19C--;
     }
     {
@@ -1178,7 +1346,8 @@ void func_8002709C(Controls *arg0) {
         *(s32 *) &prim->xy3 = d;
         addGaugePrim(prim, 6);
     }
-    if (D_800A7EB8.unk24 != 0) {
+    if (D_800A7EB8.unk24 != 0)
+    {
         s32 width = D_800A7EB8.unkC * 0x60 / D_800A7EB8.unk8;
         GaugeScratch *s;
 
@@ -1205,10 +1374,14 @@ void func_8002709C(Controls *arg0) {
             s32 c;
             s32 d;
 
-            if (isBoostReady(&D_800A7EB8)) {
+            if (isBoostReady(&D_800A7EB8))
+            {
                 arg0->unk1AC += 0x19999999;
-                *(s32 *) &bar->color = func_80079AF4(0x28FF8000, 0x2880FF00, (lookUpSine((u32) arg0->unk1AC >> 19) + 0x1000) / 2);
-            } else {
+                *(s32 *) &bar->color = func_80079AF4(0x28FF8000, 0x2880FF00,
+                                                     (lookUpSine((u32) arg0->unk1AC >> 19) + 0x1000) / 2);
+            }
+            else
+            {
                 *(s32 *) &bar->color = 0x280000C0;
             }
             a = s->bar[0].word;
@@ -1227,7 +1400,8 @@ void func_8002709C(Controls *arg0) {
 #define GAUGE_POS(address) (((TextPos *) (address))->x)
 #define GAUGE_CORNER(address) (*(s32 *) (address))
 
-static __inline__ void setGaugeBar(GaugeBar *bar, s32 a, s32 b, s32 c, s32 d) {
+static __inline__ void setGaugeBar(GaugeBar *bar, s32 a, s32 b, s32 c, s32 d)
+{
     setWord(&bar->corners[0], a);
     setWord(&bar->corners[1], b);
     setWord(&bar->corners[2], c);
@@ -1235,16 +1409,19 @@ static __inline__ void setGaugeBar(GaugeBar *bar, s32 a, s32 b, s32 c, s32 d) {
 }
 
 /* draws how much is left of a boss */
-void func_800279F8(void *arg0) {
+void func_800279F8(void *arg0)
+{
     BossGauge *gauge = arg0;
     GaugeBarWork *work = (GaugeBarWork *) 0x1F800000;
 
-    if (D_800A7E90.unkC[0] != 0 && D_800A7D90.unk0 != 0) {
+    if (D_800A7E90.unkC[0] != 0 && D_800A7D90.unk0 != 0)
+    {
         GaugeBar *bar;
         s32 color;
         u8 *ot;
 
-        if (gauge->kind == 0) {
+        if (gauge->kind == 0)
+        {
             s32 width = D_800A7EB8.unk4 * 0x60 / D_800A7EB8.unk0;
 
             *(s32 *) &work->corner = 0x110011;
@@ -1253,7 +1430,9 @@ void func_800279F8(void *arg0) {
             GAUGE_POS(0x1F800016) = 0x15;
             GAUGE_POS(0x1F800010) = width + 0xF;
             GAUGE_POS(0x1F800014) = width + 0x14;
-        } else {
+        }
+        else
+        {
             s32 width = D_800A7EB8.unkC * 0x60 / D_800A7EB8.unk8;
 
             *(s32 *) &work->corner = 0xC000C;
@@ -1267,43 +1446,50 @@ void func_800279F8(void *arg0) {
         bar = (GaugeBar *) D_8009C08C;
         setWord(&bar->color, color);
         bar->mode = 0xE1000240;
-        setGaugeBar(bar, *(s32 *) &work->corner, *(s32 *) &work->corners[1], *(s32 *) &work->corners[0], *(s32 *) &work->corners[2]);
+        setGaugeBar(bar, *(s32 *) &work->corner, *(s32 *) &work->corners[1], *(s32 *) &work->corners[0],
+                    *(s32 *) &work->corners[2]);
         ot = D_8009C058;
         addPrimFast(ot + 0x70, bar, 6);
         D_8009C08C = (u8 *) (bar + 1);
     }
 }
 
-void func_80027BF4(s32 arg0) {
+void func_80027BF4(s32 arg0)
+{
     s32 *obj = func_8007A198(D_8009C064, 8, func_80027C44, func_800279F8, 0);
 
     obj[0] = arg0;
     obj[1] = 0x1000;
 }
 
-void func_80027C44(s32* arg0) {
+void func_80027C44(s32 *arg0)
+{
     arg0[1] -= 0x44;
-    if (arg0[1] < 0) {
+    if (arg0[1] < 0)
+    {
         arg0[-4] = 0;
     }
 }
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the primitive's words are loaded in another order */
-static __inline__ void setFadeColor(FadeBand *band) {
+static __inline__ void setFadeColor(FadeBand *band)
+{
     band->color0 = band->color1 = 0x3A800000;
     band->color2 = band->color3 = 0x3A000000;
     band->mode = 0xE1000220;
 }
 
-static __inline__ void setFadeArea(FadeBand *band, s32 y, s32 height) {
+static __inline__ void setFadeArea(FadeBand *band, s32 y, s32 height)
+{
     band->xy0 = y << 16;
     band->xy1 = (y << 16) | 0x140;
     band->xy2 = (y + height) << 16;
     band->xy3 = ((y + height) << 16) | 0x140;
 }
 
-void func_80027C64(s32 *arg0) {
+void func_80027C64(s32 *arg0)
+{
     FadeBand *band = (FadeBand *) D_8009C08C;
 
     setFadeColor(band);
@@ -1320,36 +1506,43 @@ void func_80027C64(s32 *arg0) {
 INCLUDE_ASM("asm/nonmatchings/main/results", func_80027C64);
 #endif
 
-static __inline__ void addLine(void *group, s32 y) {
+static __inline__ void addLine(void *group, s32 y)
+{
     SweepLine *line = func_8007A198(group, 4, func_80027F0C, func_80027C64, 0);
 
     line->y = y;
 }
 
-void func_80027D5C(Obj_80027D5C *arg0) {
-    switch (arg0->state) {
-        case 0:
-            arg0->state = 1;
+void func_80027D5C(Obj_80027D5C *arg0)
+{
+    switch (arg0->state)
+    {
+    case 0:
+        arg0->state = 1;
+        arg0->timer = 0;
+    case 1:
+        if (--arg0->timer < 0)
+        {
+            addLine(arg0, 0xE0);
+            arg0->timer = ((u32) randomNumber() >> 28) + 8;
+        }
+        if (func_80076728() != 0)
+        {
             arg0->timer = 0;
-        case 1:
-            if (--arg0->timer < 0) {
-                addLine(arg0, 0xE0);
-                arg0->timer = ((u32) randomNumber() >> 28) + 8;
-            }
-            if (func_80076728() != 0) {
-                arg0->timer = 0;
-                arg0->state++;
-            }
-            break;
-        case 2:
-            if (--arg0->timer < 0) {
-                TASK(arg0)->update = 0;
-            }
-            break;
+            arg0->state++;
+        }
+        break;
+    case 2:
+        if (--arg0->timer < 0)
+        {
+            TASK(arg0)->update = 0;
+        }
+        break;
     }
 }
 
-void func_80027E68(void *arg0) {
+void func_80027E68(void *arg0)
+{
     s32 *group = func_8007A198(arg0, 8, func_80027D5C, func_80027F74, 0);
     SweepLine *line;
 
@@ -1361,24 +1554,29 @@ void func_80027E68(void *arg0) {
     line->y = 0x96;
 }
 
-void func_80027F0C(SweepLine *line) {
+void func_80027F0C(SweepLine *line)
+{
     line->y -= 7;
-    if (line->y < -0x20) {
+    if (line->y < -0x20)
+    {
         TASK(line)->update = 0;
     }
 }
 
-void func_80027F34(void *arg0, s32 time) {
+void func_80027F34(void *arg0, s32 time)
+{
     SweepLine *line = func_8007A198(arg0, 4, func_80027F0C, func_80027C64, 0);
 
     line->y = time;
 }
 
-void func_80027F74(void) {
+void func_80027F74(void)
+{
     func_80074B90(0x60000000);
 }
 
-void func_80027F94(void) {
+void func_80027F94(void)
+{
     func_80089C58();
     VSync(0);
     EnterCriticalSection();
@@ -1396,12 +1594,15 @@ void func_80027F94(void) {
     func_8008AA18(0);
 }
 
-void func_80028030(void) {
-    if (D_800A7C20.banks[1] != -1) {
+void func_80028030(void)
+{
+    if (D_800A7C20.banks[1] != -1)
+    {
         func_8008A384(1);
         D_800A7C20.banks[1] = -1;
     }
-    if (D_800A7C20.banks[0] != -1) {
+    if (D_800A7C20.banks[0] != -1)
+    {
         func_8008A384(0);
         D_800A7C20.banks[0] = -1;
     }
@@ -1411,54 +1612,65 @@ void func_80028030(void) {
     func_80089E1C();
 }
 
-static __inline__ s16 getBank(s32 i) {
+static __inline__ s16 getBank(s32 i)
+{
     SoundState *snd = &D_800A7C20;
 
     return snd->banks[i];
 }
 
-static __inline__ void setBank(s32 i, s16 bank) {
+static __inline__ void setBank(s32 i, s16 bank)
+{
     SoundState *snd = &D_800A7C20;
 
     snd->banks[i] = bank;
 }
 
-s32 func_800280B4(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 func_800280B4(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+{
     s16 opened;
 
-    if (getBank(arg0) != -1) {
+    if (getBank(arg0) != -1)
+    {
         func_8008A384(arg0);
         setBank(arg0, -1);
     }
     opened = func_8008A19C(arg3, arg2, arg1);
-    if (opened == -1) {
+    if (opened == -1)
+    {
         return 0;
     }
     setBank(arg0, opened);
-    while (func_8008A360() != 0) {
+    while (func_8008A360() != 0)
+    {
     }
     D_800A7C20.unk0 = func_8008A508(opened, arg4);
     return 1;
 }
 
-s32 func_80028180(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 func_80028180(s16 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
     s16 opened;
 
-    if (getBank(arg0) != -1) {
+    if (getBank(arg0) != -1)
+    {
         func_8008A384(arg0);
         setBank(arg0, -1);
     }
     opened = func_8008A19C(arg3, arg2, arg1);
-    if (opened == -1) {
+    if (opened == -1)
+    {
         return 0;
     }
     setBank(arg0, opened);
-    while (func_8008A360() != 0) {
+    while (func_8008A360() != 0)
+    {
     }
     return 1;
 }
 
-void func_80028234(void *arg0, s16 *out) {
+void func_80028234(void *arg0, s16 *out)
+{
     Vec3 *rel = (Vec3 *) D_8009C010->t;
     s32 shift = getVectorShift(rel);
     s32 angle;
@@ -1472,29 +1684,41 @@ void func_80028234(void *arg0, s16 *out) {
     sum = readMac1();
     sum += readMac2();
     sum += readMac3();
-    if (sum == 0) {
+    if (sum == 0)
+    {
         out[0] = 0x1000;
         out[1] = 0x1000;
-    } else {
+    }
+    else
+    {
         s32 volume = func_8007A9B0(sum, 0) << shift;
 
         volume -= 0x1800;
-        if (volume > 0x7FFF) {
+        if (volume > 0x7FFF)
+        {
             out[0] = 0;
             out[1] = 0;
-        } else {
+        }
+        else
+        {
             s32 left;
             s32 right;
 
-            if (volume < 0) {
+            if (volume < 0)
+            {
                 volume = 0xFFF;
-            } else {
+            }
+            else
+            {
                 volume = 0x1000 - (volume >> 3);
             }
-            if (angle < 0) {
+            if (angle < 0)
+            {
                 left = volume;
                 right = volume * lookUpSine(((u32) angle >> 19) + 0x800) >> 12;
-            } else {
+            }
+            else
+            {
                 left = volume * lookUpSine(((u32) angle >> 19) + 0x800) >> 12;
                 right = volume;
             }
@@ -1504,7 +1728,8 @@ void func_80028234(void *arg0, s16 *out) {
     }
 }
 
-void func_80028400(void *arg0, s16 *out) {
+void func_80028400(void *arg0, s16 *out)
+{
     Vec3 *pos = arg0;
     s32 angle;
     s32 shift;
@@ -1523,29 +1748,41 @@ void func_80028400(void *arg0, s16 *out) {
     sum = readMac1();
     sum += readMac2();
     sum += readMac3();
-    if (sum == 0) {
+    if (sum == 0)
+    {
         out[0] = 0x1000;
         out[1] = 0x1000;
-    } else {
+    }
+    else
+    {
         s32 volume = func_8007A9B0(sum, 0) << shift;
 
         volume -= 0x1800;
-        if (volume > 0x7FFF) {
+        if (volume > 0x7FFF)
+        {
             out[0] = 0;
             out[1] = 0;
-        } else {
+        }
+        else
+        {
             s32 left;
             s32 right;
 
-            if (volume < 0) {
+            if (volume < 0)
+            {
                 volume = 0xFFF;
-            } else {
+            }
+            else
+            {
                 volume = 0x1000 - (volume >> 3);
             }
-            if (angle < 0) {
+            if (angle < 0)
+            {
                 left = volume;
                 right = volume * lookUpSine(((u32) angle >> 19) + 0x800) >> 12;
-            } else {
+            }
+            else
+            {
                 left = volume * lookUpSine(((u32) angle >> 19) + 0x800) >> 12;
                 right = volume;
             }
@@ -1555,16 +1792,22 @@ void func_80028400(void *arg0, s16 *out) {
     }
 }
 
-void func_80028658(Obj_80028658 *arg0) {
+void func_80028658(Obj_80028658 *arg0)
+{
     s16 volume[2];
 
-    if (arg0->voice >= 0) {
-        if (arg0->delay > 0) {
-            if (!(func_8008AAC8(0) && (1 << arg0->voice))) {
+    if (arg0->voice >= 0)
+    {
+        if (arg0->delay > 0)
+        {
+            if (!(func_8008AAC8(0) && (1 << arg0->voice)))
+            {
                 arg0->voice = -1;
                 return;
             }
-        } else {
+        }
+        else
+        {
             arg0->delay++;
             return;
         }

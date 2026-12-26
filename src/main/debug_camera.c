@@ -7,17 +7,18 @@
 static s32 D_8009C0A0; /* the debug camera */
 
 s32 D_800233DC[10] IN_RODATA = {
-    0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A001800, 0x3A001000,
-    0x3A000800, 0x3A000000,
+    0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000,
+    0x3A002000, 0x3A001800, 0x3A001000, 0x3A000800, 0x3A000000,
 };
 
-s32 D_8009BFD4[1] = { (s32)&D_800233DC };
+s32 D_8009BFD4[1] = { (s32) &D_800233DC };
 
 u8 D_8009BFD8 = 0;
 
 u8 D_8009BFD9 = 1;
 
-void func_8007AAC8(void *arg0) {
+void func_8007AAC8(void *arg0)
+{
     DebugCamera *obj = func_8007A198(arg0, 0x54, func_8007ABA4, func_8007B724, 0);
     Vec3 *angle;
     s32 i;
@@ -43,7 +44,8 @@ void func_8007AAC8(void *arg0) {
     obj->angle.x = angle->x;
     obj->angle.y = angle->y;
     obj->angle.z = angle->z;
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < 16; i++)
+    {
         func_8007AF5C(obj);
     }
     obj->unk48.x = 0;
@@ -51,25 +53,33 @@ void func_8007AAC8(void *arg0) {
     obj->unk48.z = 0;
 }
 
-void func_8007ABA4(DebugShip *arg0) {
+void func_8007ABA4(DebugShip *arg0)
+{
     s32 buttons;
 
     buttons = D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1];
-    if (buttons & 0x8000) {
+    if (buttons & 0x8000)
+    {
         arg0->turn.accel.z += 0xA1D139;
-    } else if (buttons & 0x2000) {
+    }
+    else if (buttons & 0x2000)
+    {
         arg0->turn.accel.z += 0xFF5E2EC7;
-    } else {
+    }
+    else
+    {
         arg0->turn.accel.z += 0x205D0;
     }
-    switch (arg0->state) {
+    switch (arg0->state)
+    {
     case 0:
         arg0->state = 1;
         break;
     case 1:
         break;
     case 2:
-        if (--arg0->timer < 0) {
+        if (--arg0->timer < 0)
+        {
             TASK(arg0)->update = 0;
         }
         break;
@@ -80,11 +90,13 @@ void func_8007ABA4(DebugShip *arg0) {
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers and the size of the stack differ */
-static __inline__ s32 randomOffset(void) {
+static __inline__ s32 randomOffset(void)
+{
     return (randomNumber() >> 19) - 0x1000;
 }
 
-static __inline__ void clearMotion(Motion *motion) {
+static __inline__ void clearMotion(Motion *motion)
+{
     motion->accel.x = 0;
     motion->accel.y = 0;
     motion->accel.z = 0;
@@ -93,7 +105,8 @@ static __inline__ void clearMotion(Motion *motion) {
     motion->speed.z = 0;
 }
 
-void func_8007AF5C(DebugCamera *arg0) {
+void func_8007AF5C(DebugCamera *arg0)
+{
     TestTarget *target = func_8007A198(arg0, sizeof(TestTarget), func_8007B184, func_8007B764, func_8007B790);
     ButterflyTrail *trail;
     Vec3 *at;
@@ -131,13 +144,16 @@ void func_8007AF5C(DebugCamera *arg0) {
     at = &target->motion.pos;
     target->trail.points = func_8007A53C((10 << target->trail.shift) * sizeof(Vec3));
     i = 0;
-    if (i < target->trail.count << target->trail.shift) {
-        do {
+    if (i < target->trail.count << target->trail.shift)
+    {
+        do
+        {
             copyVec(&trail->points[i], at);
             i++;
         } while (i < trail->count << trail->shift);
     }
-    for (j = 0; j < 10; j++) {
+    for (j = 0; j < 10; j++)
+    {
         func_8007B184(target);
     }
 }
@@ -145,18 +161,21 @@ void func_8007AF5C(DebugCamera *arg0) {
 INCLUDE_ASM("asm/nonmatchings/main/debug_camera", func_8007AF5C);
 #endif
 
-static __inline__ s32 isRare(void) {
+static __inline__ s32 isRare(void)
+{
     return ((randomNumber() >> 16) & 0xF) == 0;
 }
 
 /* flies after the debug camera */
-void func_8007B184(Chaser *arg0) {
+void func_8007B184(Chaser *arg0)
+{
     Vec3 aim;
     s32 factor;
     Vec3 turn;
 
     func_80078A9C(&aim, &arg0->motion.pos, &((DebugCamera *) D_8009C0A0)->unk18);
-    if (((DebugCamera *) D_8009C0A0)->unk48.z != 0) {
+    if (((DebugCamera *) D_8009C0A0)->unk48.z != 0)
+    {
         aim.x += 0x80000000;
         aim.y += 0x80000000;
     }
@@ -174,16 +193,20 @@ void func_8007B184(Chaser *arg0) {
     arg0->motion.accel.x += turn.x;
     arg0->motion.accel.y += turn.y;
     arg0->motion.accel.z += turn.z;
-    if (isRare()) {
+    if (isRare())
+    {
         arg0->motion.accel.x += 0x8E38E;
     }
-    if (isRare()) {
+    if (isRare())
+    {
         arg0->motion.accel.x += -0x8E38E;
     }
-    if (isRare()) {
+    if (isRare())
+    {
         arg0->motion.accel.y += 0x8E38E;
     }
-    if (isRare()) {
+    if (isRare())
+    {
         arg0->motion.accel.y += -0x8E38E;
     }
     updateMotion(&arg0->motion, 0x199);
@@ -191,7 +214,8 @@ void func_8007B184(Chaser *arg0) {
     addTrailPoint(arg0->trail, arg0->motion.pos);
 }
 
-void func_8007B724(Obj_8007B724 *arg0) {
+void func_8007B724(Obj_8007B724 *arg0)
+{
     Vec3 *view = (Vec3 *) D_800A7D24;
 
     view->x = arg0->unk3C.x;
@@ -200,15 +224,18 @@ void func_8007B724(Obj_8007B724 *arg0) {
     func_80074B90(0x60000000);
 }
 
-void func_8007B764(Obj_8007B790 *arg0) {
+void func_8007B764(Obj_8007B790 *arg0)
+{
     func_8004B9D8(&arg0->unk48, 0x10, *arg0->unk48);
 }
 
-void func_8007B790(Obj_8007B790 *arg0) {
+void func_8007B790(Obj_8007B790 *arg0)
+{
     func_8007A6BC(arg0->unk50);
 }
 
-void func_8007B7B4(Obj_8007B7B4 *arg0) {
+void func_8007B7B4(Obj_8007B7B4 *arg0)
+{
     MapStar *star = (MapStar *) arg0;
 
     star->x = scaleRandom(randomNumber() >> 16, 0x28);
@@ -217,43 +244,55 @@ void func_8007B7B4(Obj_8007B7B4 *arg0) {
     star->speed = (randomNumber() >> 28) + 1;
 }
 
-void func_8007B868(Obj_8007B7B4 *arg0) {
-    if (--arg0->timer < 0) {
-        if (++arg0->direction >= 4) {
+void func_8007B868(Obj_8007B7B4 *arg0)
+{
+    if (--arg0->timer < 0)
+    {
+        if (++arg0->direction >= 4)
+        {
             arg0->direction = 0;
         }
         arg0->timer = (randomNumber() >> 28) + 1;
     }
-    if (isPadHeld(0x1000)) {
+    if (isPadHeld(0x1000))
+    {
         arg0->direction = 3;
     }
-    if (isPadHeld(0x4000)) {
+    if (isPadHeld(0x4000))
+    {
         arg0->direction = 1;
     }
-    if (isPadHeld(0x8000)) {
+    if (isPadHeld(0x8000))
+    {
         arg0->direction = 2;
     }
-    if (isPadHeld(0x2000)) {
+    if (isPadHeld(0x2000))
+    {
         arg0->direction = 0;
     }
-    switch (arg0->direction) {
+    switch (arg0->direction)
+    {
     case 0:
-        if (++arg0->x >= 0x28) {
+        if (++arg0->x >= 0x28)
+        {
             arg0->x = 0;
         }
         break;
     case 1:
-        if (++arg0->y >= 0x1C) {
+        if (++arg0->y >= 0x1C)
+        {
             arg0->y = 0;
         }
         break;
     case 2:
-        if (--arg0->x < 0) {
+        if (--arg0->x < 0)
+        {
             arg0->x = 0x27;
         }
         break;
     case 3:
-        if (--arg0->y < 0) {
+        if (--arg0->y < 0)
+        {
             arg0->y = 0x1B;
         }
         break;
@@ -262,7 +301,8 @@ void func_8007B868(Obj_8007B7B4 *arg0) {
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers of the corners differ */
-void func_8007BBC8(GridCell *cell) {
+void func_8007BBC8(GridCell *cell)
+{
     ModeLineLoop *line = (ModeLineLoop *) D_8009C08C;
     s32 a, b, c, d;
     s32 left, top, x, y;
@@ -297,24 +337,29 @@ void func_8007BBC8(GridCell *cell) {
 INCLUDE_ASM("asm/nonmatchings/main/debug_camera", func_8007BBC8);
 #endif
 
-void func_8007BC70(void *arg0) {
+void func_8007BC70(void *arg0)
+{
     Obj_8007B7B4 *obj = func_8007A198(arg0, 0x100, func_8007BCD0, func_8007BD14, 0);
     s32 i;
 
-    for (i = 0; i < 0x20; i++) {
+    for (i = 0; i < 0x20; i++)
+    {
         func_8007B7B4(&obj[i]);
     }
 }
 
-void func_8007BCD0(Obj_8007B7B4 *arg0) {
+void func_8007BCD0(Obj_8007B7B4 *arg0)
+{
     s32 i;
 
-    for (i = 0; i < 0x20; i++) {
+    for (i = 0; i < 0x20; i++)
+    {
         func_8007B868(&arg0[i]);
     }
 }
 
-static __inline__ void addModeTile(s32 color, s32 pos, s32 size) {
+static __inline__ void addModeTile(s32 color, s32 pos, s32 size)
+{
     ModeTile *tile = (ModeTile *) D_8009C08C;
     u8 *ot;
 
@@ -327,10 +372,12 @@ static __inline__ void addModeTile(s32 color, s32 pos, s32 size) {
     D_8009C08C = (u8 *) (tile + 1);
 }
 
-void func_8007BD14(Obj_8007B7B4 *arg0) {
+void func_8007BD14(Obj_8007B7B4 *arg0)
+{
     s32 i;
 
-    for (i = 0; i < 0x20; i++) {
+    for (i = 0; i < 0x20; i++)
+    {
         func_8007BBC8((GridCell *) &arg0[i]);
     }
     addModeTile(0x62080808, 0, 0xE00140);

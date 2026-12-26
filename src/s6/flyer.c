@@ -5,8 +5,8 @@
 #include "debug_matrix.h"
 
 u8 D_80120C10[40] IN_RODATA = {
-    0, 0, 0, 0, 128, 243, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 12, 0, 0, 29, 6, 55, 1, 48, 246,
-    0, 0, 227, 249, 55, 1, 48, 246, 0, 0,
+    0,   0,  0, 0, 128, 243, 0,  0, 0,  0,   0, 0, 0,   0,   0,  0, 0,  0,   0, 0,
+    128, 12, 0, 0, 29,  6,   55, 1, 48, 246, 0, 0, 227, 249, 55, 1, 48, 246, 0, 0,
 };
 
 S6Obj_80129DB0 D_80120C38 IN_RODATA = { 1024, 8192, 1280, 120 };
@@ -14,17 +14,19 @@ S6Obj_80129DB0 D_80120C38 IN_RODATA = { 1024, 8192, 1280, 120 };
 u8 D_80120C48[8] IN_RODATA = { 255, 255, 192, 58, 0, 8, 0, 0 };
 
 u8 D_80120C50[36] IN_RODATA = {
-    64, 64, 64, 36, 153, 0, 0, 0, 0, 2, 0, 0, 90, 0, 0, 0, 1, 0, 0, 0, 255, 16, 16, 58, 0, 0, 0, 58, 128,
-    128, 128, 58, 255, 128, 128, 58,
+    64, 64, 64,  36, 153, 0,  0, 0, 0, 2,  0,   0,   90,  0,  0,   0,   1,   0,
+    0,  0,  255, 16, 16,  58, 0, 0, 0, 58, 128, 128, 128, 58, 255, 128, 128, 58,
 };
 
-static __inline__ void setTranslation(S6Guard *obj, s32 x, s32 y, s32 z) {
+static __inline__ void setTranslation(S6Guard *obj, s32 x, s32 y, s32 z)
+{
     obj->matrix.t[0] = x;
     obj->matrix.t[1] = y;
     obj->matrix.t[2] = z;
 }
 
-void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index) {
+void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index)
+{
     s32 i;
     Vec3 *offset;
     Vec3 *offset2;
@@ -65,10 +67,12 @@ void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index) {
     gte_SetRotMatrix(&obj->matrix);
     gte_SetTransMatrix(&obj->matrix);
     func_80079BD0(obj->points, D_80120C10, 3);
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++)
+    {
         setupGlow(&obj->boxes[i], &obj->points[i], 0x780, 0);
     }
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++)
+    {
         setupLock(&obj->locks[i], &obj->points[i], 0xAA00, 3, obj);
     }
     func_8003B7A8(obj->node, &obj->motion.pos, 0x2000);
@@ -86,57 +90,68 @@ void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index) {
     countSpawn();
 }
 
-static __inline__ s32 getPull(s32 target, s32 value, s32 factor) {
+static __inline__ s32 getPull(s32 target, s32 value, s32 factor)
+{
     s32 pull = target - value;
 
     pull = pull * factor;
     return pull;
 }
 
-static __inline__ void clampFlare(S6Sentry *obj, s32 max) {
-    if (obj->flare.value > max) {
+static __inline__ void clampFlare(S6Sentry *obj, s32 max)
+{
+    if (obj->flare.value > max)
+    {
         obj->flare.value = max;
         obj->flare.speed = 0;
         obj->flare.accel = 0;
     }
-    if (obj->flare.value < 0) {
+    if (obj->flare.value < 0)
+    {
         obj->flare.value = 0;
         obj->flare.speed = 0;
         obj->flare.accel = 0;
     }
 }
 
-static __inline__ s32 isSentryNear(S6Sentry *obj, Obj7F4 *player, s32 range) {
+static __inline__ s32 isSentryNear(S6Sentry *obj, Obj7F4 *player, s32 range)
+{
     s32 d;
 
     d = obj->motion.pos.x - player->unk34;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.y - player->unk38;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.z - player->unk3C;
     return abs(d) <= range;
 }
 
-static __inline__ s32 isSentryHome(S6Sentry *obj, s32 range) {
+static __inline__ s32 isSentryHome(S6Sentry *obj, s32 range)
+{
     s32 d;
 
     d = obj->motion.pos.x - obj->target.x;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.y - obj->target.y;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.z - obj->target.z;
     return abs(d) <= range;
 }
 
-void func_8012751C(S6Sentry *obj) {
+void func_8012751C(S6Sentry *obj)
+{
     Vec3 thrust;
     Vec3 dir;
     Vec3 *angle;
@@ -161,7 +176,8 @@ void func_8012751C(S6Sentry *obj) {
     obj->spin.accel.x += dir.x;
     obj->spin.accel.y += dir.y;
     obj->spin.accel.z += dir.z;
-    if (!isSentryHome(obj, 0x2000)) {
+    if (!isSentryHome(obj, 0x2000))
+    {
         dir.x = obj->target.x - obj->motion.pos.x;
         dir.y = obj->target.y - obj->motion.pos.y;
         dir.z = obj->target.z - obj->motion.pos.z;
@@ -190,15 +206,19 @@ void func_8012751C(S6Sentry *obj) {
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
     angle = &obj->spin.pos;
-    if (obj->timer > 0) {
+    if (obj->timer > 0)
+    {
         obj->timer--;
-    } else {
+    }
+    else
+    {
         func_80129DB0(obj, &obj->muzzles[0], angle, &D_80120C38);
         func_80129DB0(obj, &obj->muzzles[1], angle, &D_80120C38);
         playSoundAt(&obj->motion.pos, 0, 0);
         obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xD) + 0x1E;
     }
-    if (obj->timer < 0x1E) {
+    if (obj->timer < 0x1E)
+    {
         obj->flare.accel += 0xE38E;
     }
     obj->flare.accel += getPull(0, obj->flare.value, 0x28);
@@ -208,13 +228,15 @@ void func_8012751C(S6Sentry *obj) {
     obj->flare.accel = 0;
     clampFlare(obj, 0x800);
     obj->unk210 = 0;
-    if (isSentryNear(obj, D_8009C064, 0x6000)) {
+    if (isSentryNear(obj, D_8009C064, 0x6000))
+    {
         obj->mode = 1;
         obj->step = 0;
     }
 }
 
-void func_80127CB8(S6Sentry *obj) {
+void func_80127CB8(S6Sentry *obj)
+{
     Vec3 thrust;
     Vec3 dir;
     Vec3 turn;
@@ -263,14 +285,18 @@ void func_80127CB8(S6Sentry *obj) {
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
     angle = &obj->spin.pos;
-    if (obj->timer > 0) {
+    if (obj->timer > 0)
+    {
         obj->timer--;
-    } else {
+    }
+    else
+    {
         func_80129DB0(obj, &obj->muzzles[0], angle, &D_80120C38);
         func_80129DB0(obj, &obj->muzzles[1], angle, &D_80120C38);
         obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xD) + 0x1E;
     }
-    if (obj->timer < 0x1E) {
+    if (obj->timer < 0x1E)
+    {
         obj->flare.accel += 0xE38E;
     }
     obj->flare.accel += getPull(0, obj->flare.value, 0x28);
@@ -281,13 +307,15 @@ void func_80127CB8(S6Sentry *obj) {
     clampFlare(obj, 0x800);
     obj->unk210 = 1;
     obj->phase += 0x55555555;
-    if (!isSentryNear(obj, D_8009C064, 0x6000)) {
+    if (!isSentryNear(obj, D_8009C064, 0x6000))
+    {
         obj->mode = 0;
         obj->step = 0;
     }
 }
 
-static __inline__ void turnDocker(S6Docker *obj, Vec3 *angle, s32 factor) {
+static __inline__ void turnDocker(S6Docker *obj, Vec3 *angle, s32 factor)
+{
     Vec3 turn;
 
     turn.x = angle->x - obj->spin.pos.x;
@@ -299,39 +327,46 @@ static __inline__ void turnDocker(S6Docker *obj, Vec3 *angle, s32 factor) {
     obj->spin.accel.z += turn.z;
 }
 
-static __inline__ void getAimPort(Vec3 *angle, Motion *motion, S6Docker *obj) {
+static __inline__ void getAimPort(Vec3 *angle, Motion *motion, S6Docker *obj)
+{
     Vec3 *pos = &motion->pos;
 
     func_80078A9C(angle, pos, (Vec3 *) func_80133928(obj->port));
 }
 
-static __inline__ s32 isDockedAt(S6Docker *obj, Vec3 *target, s32 range) {
+static __inline__ s32 isDockedAt(S6Docker *obj, Vec3 *target, s32 range)
+{
     s32 d;
 
     d = obj->motion.pos.x - target->x;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.y - target->y;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.z - target->z;
     return abs(d) <= range;
 }
 
-static __inline__ s32 isBeyondDock(Spring *spring, s32 max) {
+static __inline__ s32 isBeyondDock(Spring *spring, s32 max)
+{
     return spring->pos > max;
 }
 
-static __inline__ void stepDock(S6Docker *obj, s32 factor) {
+static __inline__ void stepDock(S6Docker *obj, s32 factor)
+{
     obj->dock.vel += obj->dock.accel;
     obj->dock.vel -= springDrag(obj->dock.vel, factor);
     obj->dock.pos += obj->dock.vel >> 12;
     obj->dock.accel = 0;
 }
 
-void func_80128318(S6Docker *obj) {
+void func_80128318(S6Docker *obj)
+{
     Vec3 dir;
     Vec3 angle;
     s32 damping;
@@ -347,120 +382,146 @@ void func_80128318(S6Docker *obj) {
     updateSpin(&obj->spin, 0xCC);
     obj->dock.accel += getPull(0, obj->dock.pos, 0x28);
     stepDock(obj, 0x28);
-    if (isBeyondDock(&obj->dock, 0x800)) {
+    if (isBeyondDock(&obj->dock, 0x800))
+    {
         obj->dock.pos = 0x800;
         obj->dock.vel = 0;
         obj->dock.accel = 0;
     }
-    if (obj->dock.pos < 0) {
+    if (obj->dock.pos < 0)
+    {
         obj->dock.pos = 0;
         obj->dock.vel = 0;
         obj->dock.accel = 0;
     }
     obj->active = 1;
     obj->dock.unk0 += 0x55555555;
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
-        if (isDockedAt(obj, (Vec3 *) func_80133928(obj->port), 0x2000)) {
+        if (isDockedAt(obj, (Vec3 *) func_80133928(obj->port), 0x2000))
+        {
             func_80133944((S6Wreck *) obj->port);
             obj->step++;
         }
         break;
     case 1:
-        if (func_80133950((S6Wreck *) obj->port) != 0) {
+        if (func_80133950((S6Wreck *) obj->port) != 0)
+        {
             obj->timer = 0xF;
             obj->step++;
         }
         break;
     case 2:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->done = 1;
         }
         break;
     }
 }
 
-void func_801288DC(S6Debris *obj) {
+void func_801288DC(S6Debris *obj)
+{
     Vec3 spot;
     Vec3 *point;
     Vec3 *pos;
     s32 i;
 
-    switch (obj->step) {
-        case 0:
-            obj->step = 1;
-            obj->timer = 0x5A;
-        case 1:
-            if (randomSide()) {
-                pos = &spot;
-                point = asPoint(&obj->points[(s32) ((nextRandom() >> 0x10) * 3) >> 0x10]);
-                spot.x = ((nextRandom() >> 0x10) * 3 >> 6) - 0x600;
-                spot.y = ((nextRandom() >> 0x10) * 3 >> 6) - 0x600;
-                spot.z = ((nextRandom() >> 0x10) * 3 >> 6) - 0x600;
-                spot.x += point->x;
-                spot.y += point->y;
-                spot.z += point->z;
-                func_8005E150(obj, pos, D_80120C48, 0x1E);
-                obj->spin.accel.x += (s32) ((nextRandom() >> 0x10) << 0x10) >> 0xB;
-                obj->spin.accel.y += (s32) ((nextRandom() >> 0x10) << 0x10) >> 0xB;
-                obj->spin.accel.z += (s32) ((nextRandom() >> 0x10) << 0x10) >> 8;
-                if (randomSide()) {
-                    playSoundCycleB(pos, 2, 3);
-                }
+    switch (obj->step)
+    {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0x5A;
+    case 1:
+        if (randomSide())
+        {
+            pos = &spot;
+            point = asPoint(&obj->points[(s32) ((nextRandom() >> 0x10) * 3) >> 0x10]);
+            spot.x = ((nextRandom() >> 0x10) * 3 >> 6) - 0x600;
+            spot.y = ((nextRandom() >> 0x10) * 3 >> 6) - 0x600;
+            spot.z = ((nextRandom() >> 0x10) * 3 >> 6) - 0x600;
+            spot.x += point->x;
+            spot.y += point->y;
+            spot.z += point->z;
+            func_8005E150(obj, pos, D_80120C48, 0x1E);
+            obj->spin.accel.x += (s32) ((nextRandom() >> 0x10) << 0x10) >> 0xB;
+            obj->spin.accel.y += (s32) ((nextRandom() >> 0x10) << 0x10) >> 0xB;
+            obj->spin.accel.z += (s32) ((nextRandom() >> 0x10) << 0x10) >> 8;
+            if (randomSide())
+            {
+                playSoundCycleB(pos, 2, 3);
             }
-            obj->timer--;
-            if (obj->timer == 0) {
-                for (i = 0; i < 3; i++) {
-                    func_8005C0A4(obj, &obj->points[i], D_80120C50);
-                }
+        }
+        obj->timer--;
+        if (obj->timer == 0)
+        {
+            for (i = 0; i < 3; i++)
+            {
+                func_8005C0A4(obj, &obj->points[i], D_80120C50);
             }
-            if (obj->timer < 0) {
-                TASK(obj)->update = 0;
-                return;
-            }
-            break;
+        }
+        if (obj->timer < 0)
+        {
+            TASK(obj)->update = 0;
+            return;
+        }
+        break;
     }
     updateMotion(&obj->motion, 0x199);
     updateSpin(&obj->spin, 0x199);
 }
 
-static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base) {
+static __inline__ void playBoltSoundCycle(void *pos, s32 kind, s32 base)
+{
     playBoltSoundAt(pos, kind, D_8009C018 + base);
-    if (++D_8009C018 >= 3) {
+    if (++D_8009C018 >= 3)
+    {
         D_8009C018 = 0;
     }
 }
 
-void func_80128F40(S6Guard *obj) {
+void func_80128F40(S6Guard *obj)
+{
     s32 i;
     Vec3 *offset;
 
-    if (obj->health > 0) {
-        if (obj->unk214 != 0) {
+    if (obj->health > 0)
+    {
+        if (obj->unk214 != 0)
+        {
             obj->health = 0;
         }
-        for (i = 0; i < 3; i++) {
-            if ((u8) obj->boxes[i].unk1 == 2) {
+        for (i = 0; i < 3; i++)
+        {
+            if ((u8) obj->boxes[i].unk1 == 2)
+            {
                 func_800735E0(obj, obj->boxes[i].unk8, D_80017058);
                 playBoltSoundCycle(&obj->points[i], 1, 4);
                 obj->health -= obj->boxes[i].unk6 / 2;
             }
         }
-        if (obj->health <= 0) {
-            for (i = 0; i < 3; i++) {
+        if (obj->health <= 0)
+        {
+            for (i = 0; i < 3; i++)
+            {
                 rewardLock(&obj->locks[i], obj->locks[i].unk30);
             }
         }
-        for (i = 0; i < 3; i++) {
-            if (obj->locks[i].unk1 != 0) {
+        for (i = 0; i < 3; i++)
+        {
+            if (obj->locks[i].unk1 != 0)
+            {
                 func_80064F04(obj, &obj->points[i], D_80015A24, 0x34);
                 playBoltSoundCycle(&obj->points[i], 2, 3);
                 obj->spin.accel.z += (s32) ((nextRandom() >> 0x10) << 0x10) >> 7;
                 obj->health -= obj->locks[i].damage;
             }
         }
-        if (obj->health <= 0) {
-            for (i = 0; i < 3; i++) {
+        if (obj->health <= 0)
+        {
+            for (i = 0; i < 3; i++)
+            {
                 unlockTarget(&obj->locks[i]);
             }
             obj->timer = 0x2D;
@@ -471,7 +532,8 @@ void func_80128F40(S6Guard *obj) {
             obj->unk204 = 0;
         }
     }
-    switch (obj->unk200) {
+    switch (obj->unk200)
+    {
     case 0:
         func_8012751C((S6Sentry *) obj);
         break;
@@ -483,7 +545,8 @@ void func_80128F40(S6Guard *obj) {
         break;
     case 3:
         func_801288DC((S6Debris *) obj);
-        if (TASK(obj)->update == 0) {
+        if (TASK(obj)->update == 0)
+        {
             return;
         }
         break;
@@ -492,7 +555,8 @@ void func_80128F40(S6Guard *obj) {
     obj->target.x = obj->home.x + offset->x;
     obj->target.y = obj->home.y + offset->y;
     obj->target.z = obj->home.z + offset->z;
-    if (obj->unk200 != 2 && obj->unk200 != 3 && func_80133930((S6Wreck *) obj->index) != 0) {
+    if (obj->unk200 != 2 && obj->unk200 != 3 && func_80133930((S6Wreck *) obj->index) != 0)
+    {
         obj->unk200 = 2;
         obj->unk204 = 0;
     }
@@ -501,15 +565,18 @@ void func_80128F40(S6Guard *obj) {
     gte_SetRotMatrix(&obj->matrix);
     gte_SetTransMatrix(&obj->matrix);
     func_80079BD0(obj->points, D_80120C10, 5);
-    if (obj->health > 0) {
-        for (i = 0; i < 3; i++) {
+    if (obj->health > 0)
+    {
+        for (i = 0; i < 3; i++)
+        {
             linkGlow(&obj->boxes[i]);
             linkLock(&obj->locks[i]);
         }
     }
 }
 
-void func_8012954C(S6Body_8012954C *arg0) {
+void func_8012954C(S6Body_8012954C *arg0)
+{
     Vec3 *pos;
     Vec3 sp10;
     SVec4 sp20;
@@ -517,29 +584,38 @@ void func_8012954C(S6Body_8012954C *arg0) {
     s32 size;
     s32 i;
 
-    if ((arg0->unk20C > 0) || (arg0->unk208 >= 3)) {
+    if ((arg0->unk20C > 0) || (arg0->unk208 >= 3))
+    {
         pushTranslateFar(&arg0->pos);
-        if (isOutOfView(0x1000)) {
+        if (isOutOfView(0x1000))
+        {
             popMatrix();
             return;
         }
         func_80077CE0(D_8009C010, arg0->unk70);
-        if (D_8009C010->t[2] < 0x2000) {
+        if (D_8009C010->t[2] < 0x2000)
+        {
             func_800512B4(arg0->unk0);
-        } else {
+        }
+        else
+        {
             func_80068FEC(arg0->unk0);
         }
         popMatrix();
-        if (arg0->unk20C > 0) {
-            for (i = 0; i < 3; i++) {
+        if (arg0->unk20C > 0)
+        {
+            for (i = 0; i < 3; i++)
+            {
                 drawShadow(&arg0->shadows[i]);
             }
             temp_a3_2 = arg0->unk1FC;
-            if (temp_a3_2 > 0) {
+            if (temp_a3_2 > 0)
+            {
                 func_8005D88C(&arg0->unkB4, 0x3A1010FF, 0x3A000000, temp_a3_2);
                 func_8005D88C(&arg0->unkC0, 0x3A1010FF, 0x3A000000, arg0->unk1FC);
             }
-            if (arg0->unk210 != 0) {
+            if (arg0->unk210 != 0)
+            {
                 pos = &sp10;
                 size = (getSine(arg0->unk1F0) >> 4) + 0xC00;
                 func_8007897C(pos, -0x1A00, arg0->unk40, arg0->unk44);
@@ -554,6 +630,7 @@ void func_8012954C(S6Body_8012954C *arg0) {
     }
 }
 
-void func_80129AA8(S6Obj_80129AA8 *arg0) {
+void func_80129AA8(S6Obj_80129AA8 *arg0)
+{
     func_801338E4(arg0->unk218);
 }

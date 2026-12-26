@@ -46,7 +46,8 @@ const char D_801207E0[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_801207F4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
-void func_801218C4(void *arg0) {
+void func_801218C4(void *arg0)
+{
     s32 ty;
     s32 clutX;
     s32 clutY;
@@ -73,12 +74,14 @@ void func_801218C4(void *arg0) {
     func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_801206F8);
 }
 
-void func_80121A90(void) {
+void func_80121A90(void)
+{
     func_80067244(&D_801206C8, 8, D_8009C03C);
     setMainTask(func_801218C4);
 }
 
-void func_80121AF0(void *arg0) {
+void func_80121AF0(void *arg0)
+{
     Obj24 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj24), func_80121B54, func_80121B84, 0);
@@ -93,17 +96,20 @@ void func_80121AF0(void *arg0) {
     temp_v0->unk18 = 0xA000;
 }
 
-void func_80121B54(Obj24 *arg0) {
+void func_80121B54(Obj24 *arg0)
+{
     s32 temp_a1;
 
     temp_a1 = arg0->unk18;
     arg0->unk8 = (s32) (arg0->unk8 + 0x1B4E81);
-    if (temp_a1 >= 0x3C01) {
+    if (temp_a1 >= 0x3C01)
+    {
         arg0->unk18 = (s32) (temp_a1 - 0xF);
     }
 }
 
-void func_80121B84(Obj24 *arg0) {
+void func_80121B84(Obj24 *arg0)
+{
     s32 temp_s2;
 
     temp_s2 = &arg0->unk10;
@@ -112,7 +118,8 @@ void func_80121B84(Obj24 *arg0) {
     func_80121C0C(temp_s2, arg0->unk1C, arg0->unk20);
 }
 
-static __inline__ void setRingPoint(s16 *x, s16 *y, s32 sine, s32 cosine, s32 radius) {
+static __inline__ void setRingPoint(s16 *x, s16 *y, s32 sine, s32 cosine, s32 radius)
+{
     cosine *= radius;
     sine *= radius;
     *x = cosine >> 12;
@@ -120,7 +127,8 @@ static __inline__ void setRingPoint(s16 *x, s16 *y, s32 sine, s32 cosine, s32 ra
 }
 
 /* ring of 16 quads seen from its axis, from one radius to another, that fades outwards */
-void func_80121C0C(Vec3 *center, s32 inner, s32 outer) {
+void func_80121C0C(Vec3 *center, s32 inner, s32 outer)
+{
     RingScratch *s;
     s32 sine;
     s32 cosine;
@@ -159,7 +167,8 @@ void func_80121C0C(Vec3 *center, s32 inner, s32 outer) {
     s->lastOuter.vy = 0;
     s->angle = 0;
     prim = (POLY_G4 *) D_8009C08C;
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         s->angle += 0x10000000;
         sinCos(&sine2, &cosine2, s->angle);
         setRingPoint(&s->nextInner.vx, &s->nextInner.vy, sine2, cosine2, s->innerRadius);
@@ -174,8 +183,7 @@ void func_80121C0C(Vec3 *center, s32 inner, s32 outer) {
         gte_ldvertex0(&s->nextOuter, &s->outerZ);
         gte_rtps();
         gte_stsxy(&s->corners[3]);
-        rejectOffScreen(s->corners, s->width, s->height, continue)
-        w0 = *(s32 *) &s->corners[0];
+        rejectOffScreen(s->corners, s->width, s->height, continue) w0 = *(s32 *) &s->corners[0];
         w1 = *(s32 *) &s->corners[1];
         w2 = *(s32 *) &s->corners[2];
         w3 = *(s32 *) &s->corners[3];

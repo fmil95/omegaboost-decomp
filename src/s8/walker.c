@@ -13,24 +13,24 @@ s32 D_80121844[900] IN_RODATA = {
 };
 
 s32 D_80122654[10] IN_RODATA = {
-    0x3A7171F0, 0x3A5555D4, 0x3A3838B8, 0x3A1C1C9C, 0x3A000080, 0x3A000064, 0x3A00004B, 0x3A000032,
-    0x3A000019, 0x3A000000,
+    0x3A7171F0, 0x3A5555D4, 0x3A3838B8, 0x3A1C1C9C, 0x3A000080,
+    0x3A000064, 0x3A00004B, 0x3A000032, 0x3A000019, 0x3A000000,
 };
 
-S8TrailDef D_8012267C IN_RODATA = { (s32)&D_80122654, 0, { 1, 0, 0 } };
+S8TrailDef D_8012267C IN_RODATA = { (s32) &D_80122654, 0, { 1, 0, 0 } };
 
 s32 D_80122684[10] IN_RODATA = {
-    0x3A7171F0, 0x3A5555D4, 0x3A3838B8, 0x3A1C1C9C, 0x3A000080, 0x3A000064, 0x3A00004B, 0x3A000032,
-    0x3A000019, 0x3A000000,
+    0x3A7171F0, 0x3A5555D4, 0x3A3838B8, 0x3A1C1C9C, 0x3A000080,
+    0x3A000064, 0x3A00004B, 0x3A000032, 0x3A000019, 0x3A000000,
 };
 
-S8TrailDef D_801226AC IN_RODATA = { (s32)&D_80122684, 0, { 0 } };
+S8TrailDef D_801226AC IN_RODATA = { (s32) &D_80122684, 0, { 0 } };
 
 u8 D_801226B4[12] IN_RODATA = { 0, 1, 0, 0, 255, 64, 128, 82, 15, 0, 0, 0 };
 
 s32 D_801226C0[5] IN_RODATA = { 0x3A40CDCD, 0x3A40CDCD, 0x3A2A8888, 0x3A154444, 0x3A000000 };
 
-S8TrailDef D_801226D4 IN_RODATA = { (s32)&D_801226C0, 0, { 0 } };
+S8TrailDef D_801226D4 IN_RODATA = { (s32) &D_801226C0, 0, { 0 } };
 
 u8 D_801226DC[12] IN_RODATA = { 255, 0, 128, 78, 32, 0, 0, 0, 17, 1, 0, 0 };
 
@@ -46,7 +46,9 @@ u8 D_80122714[8] IN_RODATA = { 0, 32, 0, 0, 0, 0, 0, 0 };
 
 u8 D_8012271C[8] IN_RODATA = { 0, 224, 0, 0, 0, 0, 0, 0 };
 
-Vec3 D_80122724[3] IN_RODATA = { { 0x0011AB2F, 0, 0x0041F0C6 }, { 0, 0, 0x00444444 }, { 0xFFEE54D1, 0, 0x0041F0C6 } };
+Vec3 D_80122724[3] IN_RODATA = { { 0x0011AB2F, 0, 0x0041F0C6 },
+                                 { 0, 0, 0x00444444 },
+                                 { 0xFFEE54D1, 0, 0x0041F0C6 } };
 
 u8 D_80122748[8] IN_RODATA = { 0, 0, 74, 2, 119, 254, 0, 0 };
 
@@ -58,13 +60,15 @@ s32 D_80136B8C = 0;
 
 s32 D_80136B90 = 0;
 
-static __inline__ void copyVec(Vec3 *p, Vec3 *v) {
+static __inline__ void copyVec(Vec3 *p, Vec3 *v)
+{
     p->x = v->x;
     p->y = v->y;
     p->z = v->z;
 }
 
-static __inline__ void initTankGlow(S8Tank *obj, Vec3 *pos, s32 size, s32 strength) {
+static __inline__ void initTankGlow(S8Tank *obj, Vec3 *pos, s32 size, s32 strength)
+{
     obj->glow.type = 1;
     obj->glow.unk1 = 0;
     obj->glow.unk2 = 0;
@@ -78,7 +82,8 @@ static __inline__ void initTankGlow(S8Tank *obj, Vec3 *pos, s32 size, s32 streng
     obj->glow.unk18 = 1;
 }
 
-static __inline__ void setupTankLock(S8Tank *obj, Lock *lock, Vec3 *pos, s32 size, s32 kind) {
+static __inline__ void setupTankLock(S8Tank *obj, Lock *lock, Vec3 *pos, s32 size, s32 kind)
+{
     lock->type = 4;
     lock->unk1 = 0;
     lock->unk2 = 0;
@@ -97,7 +102,8 @@ static __inline__ void setupTankLock(S8Tank *obj, Lock *lock, Vec3 *pos, s32 siz
     lock->unk3C = 1;
 }
 
-static __inline__ void initTankLock(S8Tank *obj, Vec3 *pos, s32 size, s32 kind) {
+static __inline__ void initTankLock(S8Tank *obj, Vec3 *pos, s32 size, s32 kind)
+{
     obj->locks[4].type = 4;
     obj->locks[4].unk1 = 0;
     obj->locks[4].unk2 = 0;
@@ -116,24 +122,28 @@ static __inline__ void initTankLock(S8Tank *obj, Vec3 *pos, s32 size, s32 kind) 
     obj->locks[4].unk3C = 1;
 }
 
-static __inline__ void applyPoint(void *in, void *out) {
+static __inline__ void applyPoint(void *in, void *out)
+{
     gte_ldv0(in);
     gte_rtv0tr();
     gte_stlvnl(out);
 }
 
-static __inline__ void setPointMatrix(Matrix *m) {
+static __inline__ void setPointMatrix(Matrix *m)
+{
     gte_SetRotMatrix(m);
     gte_SetTransMatrix(m);
 }
 
-static __inline__ void placeTank(S8Tank *obj, s32 x, s32 y, s32 z) {
+static __inline__ void placeTank(S8Tank *obj, s32 x, s32 y, s32 z)
+{
     obj->matrix.t[0] = x;
     obj->matrix.t[1] = y;
     obj->matrix.t[2] = z;
 }
 
-void func_8012ACB0(void *arg0, Vec3 *pos) {
+void func_8012ACB0(void *arg0, Vec3 *pos)
+{
     Vec3 rot;
     s32 i;
     s32 j;
@@ -184,7 +194,8 @@ void func_8012ACB0(void *arg0, Vec3 *pos) {
     vertex = &obj->anims[1].frame[1];
     applyPoint(vertex, &obj->points[3]);
     initTankGlow(obj, middle, 0x600, 0xA);
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         setupTankLock(obj, &obj->locks[i], &obj->points[i], 0xB400, 3);
         setLockKind(&obj->locks[i], 3);
     }
@@ -203,8 +214,10 @@ void func_8012ACB0(void *arg0, Vec3 *pos) {
         obj->trails[0].age = 0;
         obj->trails[0].points = func_8007A53C((5 << obj->trails[0].shift) * sizeof(Vec3));
         j = 0;
-        if ((obj->trails[0].count << obj->trails[0].shift) > 0) {
-            do {
+        if ((obj->trails[0].count << obj->trails[0].shift) > 0)
+        {
+            do
+            {
                 Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
 
                 p->x = start->x;
@@ -225,8 +238,10 @@ void func_8012ACB0(void *arg0, Vec3 *pos) {
         obj->trails[1].age = 0;
         obj->trails[1].points = func_8007A53C((5 << obj->trails[1].shift) * sizeof(Vec3));
         j = 0;
-        if ((obj->trails[1].count << obj->trails[1].shift) > 0) {
-            do {
+        if ((obj->trails[1].count << obj->trails[1].shift) > 0)
+        {
+            do
+            {
                 Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
 
                 p->x = start->x;
@@ -247,8 +262,10 @@ void func_8012ACB0(void *arg0, Vec3 *pos) {
         obj->trails[2].age = 0;
         obj->trails[2].points = func_8007A53C((5 << obj->trails[2].shift) * sizeof(Vec3));
         j = 0;
-        if ((obj->trails[2].count << obj->trails[2].shift) > 0) {
-            do {
+        if ((obj->trails[2].count << obj->trails[2].shift) > 0)
+        {
+            do
+            {
                 Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
 
                 p->x = start->x;
@@ -269,8 +286,10 @@ void func_8012ACB0(void *arg0, Vec3 *pos) {
         obj->trails[3].age = 0;
         obj->trails[3].points = func_8007A53C((5 << obj->trails[3].shift) * sizeof(Vec3));
         j = 0;
-        if ((obj->trails[3].count << obj->trails[3].shift) > 0) {
-            do {
+        if ((obj->trails[3].count << obj->trails[3].shift) > 0)
+        {
+            do
+            {
                 Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
 
                 p->x = start->x;
@@ -302,7 +321,8 @@ void func_8012ACB0(void *arg0, Vec3 *pos) {
     countSpawn();
 }
 
-static __inline__ void placeWork(S8Tank *obj) {
+static __inline__ void placeWork(S8Tank *obj)
+{
     Matrix *m = WORK_MATRIX;
 
     resetWorkRotation();
@@ -312,27 +332,34 @@ static __inline__ void placeWork(S8Tank *obj) {
 }
 
 /* the more damage, the more often it gives off sparks */
-static __inline__ s32 hasSparks(s32 health) {
+static __inline__ s32 hasSparks(s32 health)
+{
     s32 result = 0;
 
-    if (health <= 8400) {
-        if (health > 4200) {
+    if (health <= 8400)
+    {
+        if (health > 4200)
+        {
             result = isZero((nextRandom() >> 0x10) & 0xF);
-        } else if (((nextRandom() >> 0x10) & 3) == 0) {
+        }
+        else if (((nextRandom() >> 0x10) & 3) == 0)
+        {
             result = 1;
         }
     }
     return result;
 }
 
-void func_8012B374(S8Tank *obj) {
+void func_8012B374(S8Tank *obj)
+{
     Vec3 points[3];
     Vec3 angle;
     Vec3 dir;
     Vec3 *pos;
 
     func_8012BB7C(obj);
-    if (hasSparks(obj->health)) {
+    if (hasSparks(obj->health))
+    {
         randomAngle(&angle);
         placeWork(obj);
         pos = &obj->motion.pos;
@@ -348,11 +375,13 @@ void func_8012B374(S8Tank *obj) {
     updateFlicker(D_80136B88, D_80136B8C, D_80136B90, D_80121844);
 }
 
-void func_8012B754(void *arg0) {
+void func_8012B754(void *arg0)
+{
     s32 i;
 
     pushTranslateFar((Vec3 *) (arg0 + 0x38));
-    if (!isOutOfView(0x1000)) {
+    if (!isOutOfView(0x1000))
+    {
         func_80077CE0(D_8009C010, arg0 + 0x74);
         pushRenderState();
         setRenderColorSemi(0x80, 0x80, 0x80);
@@ -361,13 +390,15 @@ void func_8012B754(void *arg0) {
         popRenderState();
     }
     popMatrix();
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++)
+    {
         drawShadow(arg0 + i * 0x40 + 0xB0);
     }
     func_8012F7A4(arg0);
 }
 
-static __inline__ void addTankBonus(Lock *lock) {
+static __inline__ void addTankBonus(Lock *lock)
+{
     s32 *score = (s32 *) &D_8009C048;
     s32 hp = lock->unk30;
 
@@ -375,25 +406,31 @@ static __inline__ void addTankBonus(Lock *lock) {
     D_8009C048.unk0 += hp * 0x280;
 }
 
-static __inline__ void rewardHits(Lock *lock, s32 hits) {
-    if (hits > 0) {
+static __inline__ void rewardHits(Lock *lock, s32 hits)
+{
+    if (hits > 0)
+    {
         addTankBonus(lock);
     }
 }
 
-static __inline__ s32 randomJolt(void) {
+static __inline__ s32 randomJolt(void)
+{
     return (s32) (nextRandom() >> 0x10) * 0xCA5 - 0x6522C3F;
 }
 
-static __inline__ void enableLock(Lock *lock) {
+static __inline__ void enableLock(Lock *lock)
+{
     lock->unk2 &= ~2;
 }
 
-static __inline__ void linkTankGlow(S8Tank *obj) {
+static __inline__ void linkTankGlow(S8Tank *obj)
+{
     Glow *glow = &obj->glow;
 
     obj->glow.unk1 = 0;
-    if (!(obj->glow.unk2 & 2)) {
+    if (!(obj->glow.unk2 & 2))
+    {
         Obj20 *list = &D_800A7EF8;
 
         obj->glow.unkC = list->unkC;
@@ -401,11 +438,13 @@ static __inline__ void linkTankGlow(S8Tank *obj) {
     }
 }
 
-static __inline__ s16 sineAt(u32 index) {
+static __inline__ s16 sineAt(u32 index)
+{
     return (*(s16 **) 0x1F80039C)[index];
 }
 
-void func_8012BB7C(S8Tank *obj) {
+void func_8012BB7C(S8Tank *obj)
+{
     Vec3 angle;
     Vec3 push;
     s32 i;
@@ -414,16 +453,22 @@ void func_8012BB7C(S8Tank *obj) {
     s32 cosine;
     u32 index;
 
-    if (obj->unk284 == 0) {
-        switch (obj->glow.unk1) {
+    if (obj->unk284 == 0)
+    {
+        switch (obj->glow.unk1)
+        {
         case 2:
             func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
-            if (obj->health > 0) {
+            if (obj->health > 0)
+            {
                 obj->health -= obj->glow.unk6;
                 setGauge(obj->health);
-            } else {
-                for (i = 0; i < 5; i++) {
+            }
+            else
+            {
+                for (i = 0; i < 5; i++)
+                {
                     rewardHits(&obj->locks[i], obj->locks[i].unk30);
                 }
             }
@@ -444,14 +489,17 @@ void func_8012BB7C(S8Tank *obj) {
             D_8009C064->accel.z += push.z;
             break;
         }
-        for (i = 0; i < 5; i++) {
-            switch ((u8) obj->locks[i].unk1) {
+        for (i = 0; i < 5; i++)
+        {
+            switch ((u8) obj->locks[i].unk1)
+            {
             case 7:
             case 8:
                 playBoltSoundCycle(obj->locks[i].pos, 2, 3);
                 func_80064F04((s32) obj, obj->locks[i].pos, (s32) D_8001567C, 0x1A);
                 func_8005C0A4(obj, obj->locks[i].pos, D_80122700);
-                if (obj->health > 0) {
+                if (obj->health > 0)
+                {
                     obj->health -= obj->locks[i].damage;
                     setGauge(obj->health);
                 }
@@ -461,22 +509,26 @@ void func_8012BB7C(S8Tank *obj) {
                 break;
             }
         }
-        if (obj->mode == 0 && obj->health <= 0) {
+        if (obj->mode == 0 && obj->health <= 0)
+        {
             obj->mode = 1;
             obj->step = 0;
-            for (i = 0; i < 5; i++) {
+            for (i = 0; i < 5; i++)
+            {
                 enableLock(&obj->locks[i]);
             }
             D_8009C064->unk1A0 = 1;
             countKill();
             D_8009C048.unk0 += 0x13880;
-            if (D_8009C054 != NULL) {
+            if (D_8009C054 != NULL)
+            {
                 D_8009C054->unk20 = 2;
                 D_8009C054->unk0 = 0;
             }
         }
     }
-    switch (obj->mode) {
+    switch (obj->mode)
+    {
     case 0:
         func_8012C6F8(obj);
         break;
@@ -485,8 +537,10 @@ void func_8012BB7C(S8Tank *obj) {
         break;
     case 2:
         func_8012E230(obj);
-        if (obj->unk284 != 0) {
-            for (i = 0; i < 5; i++) {
+        if (obj->unk284 != 0)
+        {
+            for (i = 0; i < 5; i++)
+            {
                 unlock(&obj->locks[i]);
             }
             obj->mode = 3;
@@ -497,24 +551,30 @@ void func_8012BB7C(S8Tank *obj) {
         func_8012F04C(obj);
         break;
     }
-    if (obj->unk2A8 > 0) {
+    if (obj->unk2A8 > 0)
+    {
         obj->unk2A8--;
     }
-    if (obj->unk368 > 0) {
+    if (obj->unk368 > 0)
+    {
         s32 size = obj->anims[0].model->stride * sizeof(Vec3);
-        if ((u32) obj->anims[0].frame < (u32) obj->anims[0].end - size) {
+        if ((u32) obj->anims[0].frame < (u32) obj->anims[0].end - size)
+        {
             obj->anims[0].frame = (Vec3 *) ((u8 *) obj->anims[0].frame + size);
         }
         obj->unk368--;
     }
-    if (obj->unk36C > 0) {
+    if (obj->unk36C > 0)
+    {
         s32 size = obj->anims[1].model->stride * sizeof(Vec3);
-        if ((u32) obj->anims[1].frame < (u32) obj->anims[1].end - size) {
+        if ((u32) obj->anims[1].frame < (u32) obj->anims[1].end - size)
+        {
             obj->anims[1].frame = (Vec3 *) ((u8 *) obj->anims[1].frame + size);
         }
         obj->unk36C--;
     }
-    if (obj->motion.pos.y < 0x800 && obj->motion.speed.y < 0) {
+    if (obj->motion.pos.y < 0x800 && obj->motion.speed.y < 0)
+    {
         obj->motion.pos.y -= obj->motion.speed.y >> 12;
         obj->motion.speed.y = 0;
     }
@@ -533,69 +593,84 @@ void func_8012BB7C(S8Tank *obj) {
     applyPoint(vertex, &obj->points[2]);
     vertex = &obj->anims[1].frame[1];
     applyPoint(vertex, &obj->points[3]);
-    if (obj->unk284 == 0) {
+    if (obj->unk284 == 0)
+    {
         linkTankGlow(obj);
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < 5; i++)
+        {
             linkLock(&obj->locks[i]);
         }
     }
 }
 
 /* bits of the current entry of the script; negative entries only mark a wait */
-static __inline__ s32 getCommand(void) {
-    if (D_80121844[D_80136B88] < 0) {
+static __inline__ s32 getCommand(void)
+{
+    if (D_80121844[D_80136B88] < 0)
+    {
         return D_80121844[D_80136B88 - 1];
     }
     return D_80121844[D_80136B88];
 }
 
-static __inline__ s32 isRandomTurn(void) {
+static __inline__ s32 isRandomTurn(void)
+{
     return ((nextRandom() >> 0x10) & 0xF) == 0;
 }
 
-static __inline__ void setBody(S8Tank *obj, s32 model, s32 frames) {
+static __inline__ void setBody(S8Tank *obj, s32 model, s32 frames)
+{
     func_80067358(&obj->anims[0], D_8009C03C + model, frames);
     obj->unk368 = frames;
 }
 
-static __inline__ void setTurret(S8Tank *obj, s32 model, s32 frames) {
+static __inline__ void setTurret(S8Tank *obj, s32 model, s32 frames)
+{
     func_80067358(&obj->anims[1], D_8009C03C + model, frames);
     obj->unk36C = frames;
 }
 
-static __inline__ void changeTurret(S8Tank *obj, ModelAnim *anim, s32 model, s32 frames) {
-    if (obj->anims[1].start != D_8009C03C + model) {
+static __inline__ void changeTurret(S8Tank *obj, ModelAnim *anim, s32 model, s32 frames)
+{
+    if (obj->anims[1].start != D_8009C03C + model)
+    {
         func_80067358(anim, D_8009C03C + model, frames);
         obj->unk36C = frames;
     }
 }
 
-static __inline__ s32 isAtPlayer(S8Tank *obj, Obj7F4 *player, s32 range) {
+static __inline__ s32 isAtPlayer(S8Tank *obj, Obj7F4 *player, s32 range)
+{
     s32 d;
 
     d = obj->motion.pos.x - player->unk34;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.y - player->unk38;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.z - player->unk3C;
     return abs(d) <= range;
 }
 
-static __inline__ s32 getGap(s32 target, s32 angle) {
+static __inline__ s32 getGap(s32 target, s32 angle)
+{
     s32 gap = -angle;
 
     gap += target;
     return gap;
 }
 
-static __inline__ void enableLocks(S8Tank *obj) {
+static __inline__ void enableLocks(S8Tank *obj)
+{
     s32 i;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++)
+    {
         enableLock(&obj->locks[i]);
     }
 }
@@ -604,14 +679,16 @@ static __inline__ void enableLocks(S8Tank *obj) {
 #define addTrailPoint(obj, n) \
     { \
         Trail *trail = &(obj)->trails[n]; \
-    \
-        if (--(obj)->trails[n].index < 0) { \
+\
+        if (--(obj)->trails[n].index < 0) \
+        { \
             (obj)->trails[n].index = ((obj)->trails[n].count << (obj)->trails[n].shift) - 1; \
         } \
         copyVec(&trail->points[trail->index], &aim); \
     }
 
-void func_8012C6F8(S8Tank *obj) {
+void func_8012C6F8(S8Tank *obj)
+{
     Vec3 dir;
     Vec3 turn;
     Vec3 step;
@@ -620,53 +697,74 @@ void func_8012C6F8(S8Tank *obj) {
     Vec3 *vertex;
     s32 i;
 
-    if (getCommand() & 1) {
+    if (getCommand() & 1)
+    {
         obj->spin.accel.y += 0xCA4587;
     }
-    if (getCommand() & 2) {
+    if (getCommand() & 2)
+    {
         obj->spin.accel.y += -0xCA4587;
     }
-    if (getCommand() & 4) {
+    if (getCommand() & 4)
+    {
         obj->spin.accel.x += -0xCA4587;
     }
-    if (getCommand() & 8) {
+    if (getCommand() & 8)
+    {
         obj->spin.accel.x += 0xCA4587;
     }
-    if (getCommand() & 0x400) {
-        if (obj->anims[0].start != D_8009C03C + 0x208FC && obj->unk368 == 0) {
-            if (isRandomTurn()) {
+    if (getCommand() & 0x400)
+    {
+        if (obj->anims[0].start != D_8009C03C + 0x208FC && obj->unk368 == 0)
+        {
+            if (isRandomTurn())
+            {
                 setBody(obj, 0x1ACF8, 0x1F);
-            } else if (isRandomTurn()) {
+            }
+            else if (isRandomTurn())
+            {
                 setBody(obj, 0x18E74, 0x1F);
             }
         }
-        if (obj->unk36C == 0) {
-            if (isRandomTurn()) {
+        if (obj->unk36C == 0)
+        {
+            if (isRandomTurn())
+            {
                 setTurret(obj, 0x1BB80, 0x1F);
-            } else if (isRandomTurn()) {
+            }
+            else if (isRandomTurn())
+            {
                 setTurret(obj, 0x19CFC, 0x1F);
             }
         }
-    } else {
+    }
+    else
+    {
         func_8007897C(&dir, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
         obj->motion.accel.x += dir.x;
         obj->motion.accel.y += dir.y;
         obj->motion.accel.z += dir.z;
         obj->tilt.accel += 0x329161F;
         changeTurret(obj, &obj->anims[1], 0x1CB7C, 0x1F);
-        if (obj->unk2A8 <= 0 && isAtPlayer(obj, D_8009C064, 0x2000)) {
-            if (randomSide()) {
+        if (obj->unk2A8 <= 0 && isAtPlayer(obj, D_8009C064, 0x2000))
+        {
+            if (randomSide())
+            {
                 playSound(2, 5);
-            } else {
+            }
+            else
+            {
                 playSound(2, 6);
             }
             obj->unk2A8 = 0x3C;
         }
     }
-    if (getCommand() & 0x400000) {
+    if (getCommand() & 0x400000)
+    {
         changeTurret(obj, &obj->anims[1], 0x121E8, 0x1F);
     }
-    if (getCommand() & 0x100) {
+    if (getCommand() & 0x100)
+    {
         func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
         step.x = getGap(turn.x, obj->spin.pos.x);
         step.y = getGap(turn.y, obj->spin.pos.y);
@@ -677,41 +775,57 @@ void func_8012C6F8(S8Tank *obj) {
         obj->spin.accel.x += step.x;
         obj->spin.accel.y += step.y;
         obj->spin.accel.z += step.z;
-    } else {
+    }
+    else
+    {
         obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x51);
     }
-    if (getCommand() & 0x200) {
+    if (getCommand() & 0x200)
+    {
         obj->spin.accel.y += 0xFCD6E9E;
         changeTurret(obj, &obj->anims[1], 0x1BB80, 0x1F);
     }
-    if (getCommand() & 0x800000) {
-        if (randomSide()) {
+    if (getCommand() & 0x800000)
+    {
+        if (randomSide())
+        {
             func_80079F48(&step, D_80122714, &obj->matrix);
-        } else {
+        }
+        else
+        {
             func_80079F48(&step, D_8012271C, &obj->matrix);
         }
         obj->motion.pos.x += step.x;
         obj->motion.pos.y += step.y;
         obj->motion.pos.z += step.z;
         playSoundAt(&obj->motion.pos, 2, 2);
-        if (D_800A7C34 != 0) {
-            for (i = 0; i < 5; i++) {
+        if (D_800A7C34 != 0)
+        {
+            for (i = 0; i < 5; i++)
+            {
                 unlock(&obj->locks[i]);
             }
             obj->unk290 = 0xF;
         }
     }
-    if (getCommand() & 0x40000) {
-        if (obj->anims[0].start != D_8009C03C + 0x208FC) {
+    if (getCommand() & 0x40000)
+    {
+        if (obj->anims[0].start != D_8009C03C + 0x208FC)
+        {
             setBody(obj, 0x208FC, 0x1F);
-        } else {
+        }
+        else
+        {
             setBody(obj, 0x203D4, 0xB);
         }
     }
-    if (getCommand() & 0x80) {
-        if (obj->anims[0].start == D_8009C03C + 0x208FC) {
+    if (getCommand() & 0x80)
+    {
+        if (obj->anims[0].start == D_8009C03C + 0x208FC)
+        {
             obj->unk28C--;
-            if ((getCommand() & 0x200) || obj->unk28C < 0) {
+            if ((getCommand() & 0x200) || obj->unk28C < 0)
+            {
                 func_80079C58(&aim, &D_80122724[0], &obj->spin.pos);
                 func_80124560(obj, &obj->points[1], &aim);
                 func_80079C58(&aim, &D_80122724[1], &obj->spin.pos);
@@ -723,7 +837,8 @@ void func_8012C6F8(S8Tank *obj) {
             }
         }
     }
-    if (getCommand() & 0x20000) {
+    if (getCommand() & 0x20000)
+    {
         transformPoint(&aim, &obj->matrix, D_80122748);
         func_80124860(obj, &aim, &obj->spin.pos);
         playSoundAtB(&aim, 2, 2);
@@ -740,8 +855,10 @@ void func_8012C6F8(S8Tank *obj) {
     vertex = &obj->anims[1].frame[3];
     applyPoint(vertex, &aim);
     addTrailPoint(obj, 3);
-    if (getCommand() & 0x10000) {
-        if (obj->unk288 <= 0) {
+    if (getCommand() & 0x10000)
+    {
+        if (obj->unk288 <= 0)
+        {
             obj->unk288 = 0x29;
             obj->unk368 = 0x29;
             obj->unk36C = 0x29;
@@ -749,8 +866,10 @@ void func_8012C6F8(S8Tank *obj) {
             func_80067358(&obj->anims[1], D_8009C03C + 0x1EEB0, 0x29);
         }
     }
-    if (obj->unk288 > 0) {
-        if (--obj->unk288 == 0x10) {
+    if (obj->unk288 > 0)
+    {
+        if (--obj->unk288 == 0x10)
+        {
             Vec3 *tip = &obj->anims[1].frame[3];
 
             transformPoint(&pos, &obj->matrix, tip);
@@ -758,8 +877,10 @@ void func_8012C6F8(S8Tank *obj) {
             playSoundAt(&pos, 2, 1);
         }
     }
-    if (obj->unk290 > 0) {
-        if (--obj->unk290 == 0) {
+    if (obj->unk290 > 0)
+    {
+        if (--obj->unk290 == 0)
+        {
             enableLocks(obj);
         }
     }
@@ -787,18 +908,21 @@ void func_8012C6F8(S8Tank *obj) {
     obj->tilt.accel = 0;
 }
 
-static __inline__ s32 randomShake(void) {
+static __inline__ s32 randomShake(void)
+{
     return (s32) (nextRandom() >> 0x10) * 0x7E7 - 0x3F35BA7;
 }
 
-static __inline__ void moveTilt(S8Tank *obj, s32 factor) {
+static __inline__ void moveTilt(S8Tank *obj, s32 factor)
+{
     obj->tilt.vel += obj->tilt.accel;
     obj->tilt.vel -= scaleFixed(obj->tilt.vel, factor);
     obj->tilt.pos += obj->tilt.vel;
     obj->tilt.accel = 0;
 }
 
-static __inline__ void spinTank(S8Tank *obj, s32 factor) {
+static __inline__ void spinTank(S8Tank *obj, s32 factor)
+{
     Vec3 drag;
 
     obj->spin.speed.x += obj->spin.accel.x;
@@ -818,25 +942,30 @@ static __inline__ void spinTank(S8Tank *obj, s32 factor) {
     obj->spin.accel.z = 0;
 }
 
-void func_8012DB34(S8Tank *obj) {
+void func_8012DB34(S8Tank *obj)
+{
     Vec3 spot;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->timer = 0x1E;
         obj->step = 1;
-        if (obj->anims[0].start == (Vec3 *) (D_8009C03C + 0x208FC)) {
+        if (obj->anims[0].start == (Vec3 *) (D_8009C03C + 0x208FC))
+        {
             func_80067358(obj, (s32) (D_8009C03C + 0x203D4), 0xB);
             obj->unk368 = 0xB;
         }
     case 1:
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x78;
             obj->step++;
         }
         break;
     case 2:
-        if (((nextRandom() >> 0x10) & 3) == 0) {
+        if (((nextRandom() >> 0x10) & 3) == 0)
+        {
             Vec3 shake;
 
             spot.x = (nextRandom() >> 0x16) - 0x200;
@@ -854,7 +983,8 @@ void func_8012DB34(S8Tank *obj) {
             obj->spin.accel.y += shake.y;
             obj->spin.accel.z += shake.z;
         }
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->mode = 2;
             obj->glow.strength = 0x50;
             obj->step = 0;
@@ -869,7 +999,8 @@ void func_8012DB34(S8Tank *obj) {
     spinTank(obj, 0x4CC);
 }
 
-static __inline__ void startTrail(Trail *trail, S8TrailDef *def, Vec3 *pos, s32 count) {
+static __inline__ void startTrail(Trail *trail, S8TrailDef *def, Vec3 *pos, s32 count)
+{
     s32 i;
 
     trail->style = (s32 *) def;
@@ -878,7 +1009,8 @@ static __inline__ void startTrail(Trail *trail, S8TrailDef *def, Vec3 *pos, s32 
     trail->shift = def->shift;
     trail->age = 0;
     trail->points = func_8007A53C((count << trail->shift) * sizeof(Vec3));
-    for (i = 0; i < (trail->count << trail->shift); i++) {
+    for (i = 0; i < (trail->count << trail->shift); i++)
+    {
         Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
 
         p->x = pos->x;
@@ -887,30 +1019,36 @@ static __inline__ void startTrail(Trail *trail, S8TrailDef *def, Vec3 *pos, s32 
     }
 }
 
-static __inline__ void freeTrail(Trail *trail) {
+static __inline__ void freeTrail(Trail *trail)
+{
     func_8007A6BC((s32) trail->points);
 }
 
-static __inline__ void freeBeams(S8Tank *obj) {
+static __inline__ void freeBeams(S8Tank *obj)
+{
     s32 i;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++)
+    {
         freeTrail(&obj->beams[i]);
     }
 }
 
-static __inline__ void getStep(Vec3 *step, s32 length, Vec3 *angle) {
+static __inline__ void getStep(Vec3 *step, s32 length, Vec3 *angle)
+{
     func_8007897C(step, length, angle->x, angle->y);
 }
 
-static __inline__ void shootTrail(Trail *trail, S8Tank *obj, Vec3 *step) {
+static __inline__ void shootTrail(Trail *trail, S8Tank *obj, Vec3 *step)
+{
     s32 i;
     Vec3 *first = trail->points;
 
     first->x = obj->motion.pos.x;
     first->y = obj->motion.pos.y;
     first->z = obj->motion.pos.z;
-    for (i = 1; i < (trail->count << trail->shift); i++) {
+    for (i = 1; i < (trail->count << trail->shift); i++)
+    {
         Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
 
         p->x = p[-1].x + step->x;
@@ -919,26 +1057,33 @@ static __inline__ void shootTrail(Trail *trail, S8Tank *obj, Vec3 *step) {
     }
 }
 
-static __inline__ s32 randomBend(void) {
+static __inline__ s32 randomBend(void)
+{
     return (s32) (nextRandom() >> 0x10) * 0x16C + 0x16C16C1;
 }
 
-static __inline__ void addSpeed(S8Tank *obj) {
+static __inline__ void addSpeed(S8Tank *obj)
+{
     obj->motion.pos.x += obj->motion.speed.x >> 12;
     obj->motion.pos.y += obj->motion.speed.y >> 12;
     obj->motion.pos.z += obj->motion.speed.z >> 12;
 }
 
-static __inline__ void aimDash(S8Tank *obj, Obj7F4 *player, s32 shift) {
+static __inline__ void aimDash(S8Tank *obj, Obj7F4 *player, s32 shift)
+{
     s32 pull = shift * 2 - 1;
     s32 drag = shift - 1;
 
-    obj->motion.accel.x = (((player->unk34 - obj->motion.pos.x) << 12) >> pull) - (obj->motion.speed.x >> drag);
-    obj->motion.accel.y = (((player->unk38 - obj->motion.pos.y) << 12) >> pull) - (obj->motion.speed.y >> drag);
-    obj->motion.accel.z = (((player->unk3C - obj->motion.pos.z) << 12) >> pull) - (obj->motion.speed.z >> drag);
+    obj->motion.accel.x =
+        (((player->unk34 - obj->motion.pos.x) << 12) >> pull) - (obj->motion.speed.x >> drag);
+    obj->motion.accel.y =
+        (((player->unk38 - obj->motion.pos.y) << 12) >> pull) - (obj->motion.speed.y >> drag);
+    obj->motion.accel.z =
+        (((player->unk3C - obj->motion.pos.z) << 12) >> pull) - (obj->motion.speed.z >> drag);
 }
 
-void func_8012E230(S8Tank *obj) {
+void func_8012E230(S8Tank *obj)
+{
     Vec3 step;
     s32 i;
     s32 j;
@@ -953,7 +1098,8 @@ void func_8012E230(S8Tank *obj) {
     Vec3 *start;
     Vec3 *point;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->timer = 0x78;
         obj->step++;
@@ -970,8 +1116,10 @@ void func_8012E230(S8Tank *obj) {
         obj->trail.age = 0;
         obj->trail.points = func_8007A53C((0xA << obj->trail.shift) * sizeof(Vec3));
         j = 0;
-        if ((obj->trail.count << obj->trail.shift) > 0) {
-            do {
+        if ((obj->trail.count << obj->trail.shift) > 0)
+        {
+            do
+            {
                 Vec3 *p = (Vec3 *) (j * 0xC + (s32) trail->points);
 
                 p->x = start->x;
@@ -980,7 +1128,8 @@ void func_8012E230(S8Tank *obj) {
                 j++;
             } while (j < (trail->count << trail->shift));
         }
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < 5; i++)
+        {
             startTrail(&obj->beams[i], &D_801226AC, &obj->motion.pos, 0xA);
             obj->beamAngles[i].x = (nextRandom() >> 0x10) << 0x10;
             obj->beamAngles[i].y = (nextRandom() >> 0x10) << 0x10;
@@ -990,17 +1139,20 @@ void func_8012E230(S8Tank *obj) {
         obj->beamFade = 0;
         playSoundB(0, 0);
     case 1:
-        for (k = 0; k < 5; k++) {
+        for (k = 0; k < 5; k++)
+        {
             getStep(&step, 0x400, &obj->beamAngles[k]);
             shootTrail(&obj->beams[k], obj, &step);
             obj->beamAngles[k].x += randomBend();
             obj->beamAngles[k].y += randomBend();
         }
         obj->beamFade += 0x22;
-        if (obj->timer >= 0x10) {
+        if (obj->timer >= 0x10)
+        {
             func_80026EC8(obj, D_80122750, &obj->motion.pos);
         }
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->dashes = 0xC;
             obj->beamFade = 0x60;
             obj->beamsOn = 0;
@@ -1018,21 +1170,27 @@ void func_8012E230(S8Tank *obj) {
         break;
     case 3:
         value = obj->timer;
-        if (value >= 5 && value == 1 << obj->dashShift) {
+        if (value >= 5 && value == 1 << obj->dashShift)
+        {
             aimDash(obj, D_8009C064, obj->dashShift);
             obj->dashShift--;
         }
-        if (--obj->timer == 0) {
+        if (--obj->timer == 0)
+        {
             Vec3 dir;
 
-            func_8007897C(&dir, 0xA00000, ((nextRandom() >> 0x10) << 0xE) | 0xC0000000, (nextRandom() >> 0x10) << 0x10);
+            func_8007897C(&dir, 0xA00000, ((nextRandom() >> 0x10) << 0xE) | 0xC0000000,
+                          (nextRandom() >> 0x10) << 0x10);
             obj->motion.speed.x = dir.x;
             obj->motion.speed.y = dir.y;
             obj->motion.speed.z = dir.z;
             playSoundAtB(&obj->motion.pos, 0, 1);
-            if (--obj->dashes <= 0) {
+            if (--obj->dashes <= 0)
+            {
                 obj->step++;
-            } else {
+            }
+            else
+            {
                 obj->step--;
             }
         }
@@ -1040,8 +1198,10 @@ void func_8012E230(S8Tank *obj) {
         obj->motion.speed.y += obj->motion.accel.y;
         obj->motion.speed.z += obj->motion.accel.z;
         addSpeed(obj);
-        if (D_8009C030->unk40 != 0 && obj->motion.pos.y < 0x800) {
-            if (obj->motion.speed.y < 0) {
+        if (D_8009C030->unk40 != 0 && obj->motion.pos.y < 0x800)
+        {
+            if (obj->motion.speed.y < 0)
+            {
                 obj->motion.pos.y -= obj->motion.speed.y >> 12;
                 obj->motion.speed.y = -obj->motion.speed.y;
             }
@@ -1054,8 +1214,10 @@ void func_8012E230(S8Tank *obj) {
             drag = shift - 1;
             value = player->unk34 - obj->motion.pos.x;
             obj->motion.accel.x = ((value << 12) >> pull) - (obj->motion.speed.x >> drag);
-            obj->motion.accel.y = (((player->unk38 - obj->motion.pos.y) << 12) >> pull) - (obj->motion.speed.y >> drag);
-            obj->motion.accel.z = (((player->unk3C - obj->motion.pos.z) << 12) >> pull) - (obj->motion.speed.z >> drag);
+            obj->motion.accel.y =
+                (((player->unk38 - obj->motion.pos.y) << 12) >> pull) - (obj->motion.speed.y >> drag);
+            obj->motion.accel.z =
+                (((player->unk3C - obj->motion.pos.z) << 12) >> pull) - (obj->motion.speed.z >> drag);
         }
         func_800735E0(obj, &obj->motion.pos, (s32) D_801226B4);
         break;
@@ -1066,18 +1228,22 @@ void func_8012E230(S8Tank *obj) {
         break;
     }
     path = &obj->trail;
-    if (--obj->trail.index < 0) {
+    if (--obj->trail.index < 0)
+    {
         obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
     }
     point = (Vec3 *) (path->index * 0xC + (s32) path->points);
     point->x = obj->motion.pos.x;
     point->y = obj->motion.pos.y;
     point->z = obj->motion.pos.z;
-    if (obj->step < 2) {
+    if (obj->step < 2)
+    {
         obj->spin.accel.x += getTurn(0, obj->spin.pos.x, 0x28);
         obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
         spinTank(obj, 0x199);
-    } else {
+    }
+    else
+    {
         func_80078CBC(&obj->spin.pos, &obj->motion.speed);
         obj->tilt.accel += getTurn(0x40000000, obj->tilt.pos, 0x199);
         moveTilt(obj, 0x4CC);
@@ -1086,42 +1252,50 @@ void func_8012E230(S8Tank *obj) {
 
 u8 D_80122774[12] IN_RODATA = { 228, 14, 18, 128, 150, 0, 1, 0, 1, 0, 1, 0 };
 
-u8 D_80122780[24] IN_RODATA = { 255, 255, 192, 58, 128, 0, 0, 0, 64, 5, 0, 0, 6, 0, 0, 0, 60, 0, 0, 0, 2, 0, 0, 0 };
+u8 D_80122780[24] IN_RODATA = { 255, 255, 192, 58, 128, 0, 0, 0, 64, 5, 0, 0,
+                                6,   0,   0,   0,  60,  0, 0, 0, 2,  0, 0, 0 };
 
 u8 D_80122798[12] IN_RODATA = { 255, 255, 192, 58, 0, 2, 0, 12, 15, 0, 0, 0 };
 
 u8 D_801227A4[12] IN_RODATA = { 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0 };
 
-static __inline__ void vibrate(s32 port, s32 strength, s32 time) {
-    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0) {
+static __inline__ void vibrate(s32 port, s32 strength, s32 time)
+{
+    if (D_800A7E90.unk4 == 0 && D_8009C014 != 0)
+    {
         D_8010A100.unk8[port] = time;
         D_8010A100.active[port] = strength;
     }
 }
 
-static __inline__ void setTarget(void *pos) {
+static __inline__ void setTarget(void *pos)
+{
     D_800A7DC0.unk8 = pos;
     D_800A7DC0.unkC = 0;
 }
 
-void func_8012F04C(S8Tank *obj) {
+void func_8012F04C(S8Tank *obj)
+{
     Vec3 spot;
     Vec3 ground;
     Vec3 *pos;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->step = 1;
         obj->timer = 0x96;
         func_80025BC8(obj, &obj->motion.pos, &obj->spin.pos, D_80122774);
     case 1:
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->step++;
             setTarget(&obj->motion.pos);
         }
         break;
     case 2:
-        if (((nextRandom() >> 0x10) & 3) == 0) {
+        if (((nextRandom() >> 0x10) & 3) == 0)
+        {
             spot.x = (nextRandom() >> 0x16) - 0x200;
             spot.y = (nextRandom() >> 0x16) - 0x200;
             spot.z = (nextRandom() >> 0x16) - 0x200;
@@ -1135,7 +1309,8 @@ void func_8012F04C(S8Tank *obj) {
         obj->motion.accel.y -= 0x1C71C;
         obj->spin.accel.y += 0xCA4587;
         pos = &obj->motion.pos;
-        if (obj->motion.pos.y < 0xC00) {
+        if (obj->motion.pos.y < 0xC00)
+        {
             playSoundB(1, 0xC);
             func_800547C4(obj, pos, D_80122780);
             vibrate(1, 0x58, 0xF);
@@ -1149,7 +1324,8 @@ void func_8012F04C(S8Tank *obj) {
         }
         break;
     case 3:
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->step++;
             func_8003B7D8(obj->node);
             func_8005E9D8(obj, &obj->anims[0], &obj->motion.pos, &obj->spin.pos, 0x3C);
@@ -1168,33 +1344,42 @@ void func_8012F04C(S8Tank *obj) {
     spinTank(obj, 0x333);
 }
 
-void func_8012F7A4(S8Obj_8012B754 *arg0) {
+void func_8012F7A4(S8Obj_8012B754 *arg0)
+{
     s32 temp_v0;
     s32 var_s0;
     s32 var_s1;
 
-    if (arg0->unk294 == 2) {
+    if (arg0->unk294 == 2)
+    {
         temp_v0 = arg0->unk298;
-        if (temp_v0 > 0) {
-            if (temp_v0 >= 2) {
+        if (temp_v0 > 0)
+        {
+            if (temp_v0 >= 2)
+            {
                 func_8004B9D8(&arg0->unk2AC, arg0->unk2C0, *arg0->unk2AC);
-            } else {
+            }
+            else
+            {
                 func_8005D88C((u8 *) arg0 + 0x38, 0x3A2080FF, 0x3A000000, arg0->unk2C0);
             }
-    var_s1 = 0;
-    if (arg0->unk364 != 0) {
-        var_s0 = 0;
-        do {
-            s32 p = var_s0 + (s32) arg0;
-            p += 0x2C4;
-            func_8004B9D8(p, 0x18, **(s32 **) p);
-            var_s0 += 0x14;
-            var_s1++;
-        } while (var_s1 < 5);
-    }
+            var_s1 = 0;
+            if (arg0->unk364 != 0)
+            {
+                var_s0 = 0;
+                do
+                {
+                    s32 p = var_s0 + (s32) arg0;
+                    p += 0x2C4;
+                    func_8004B9D8(p, 0x18, **(s32 **) p);
+                    var_s0 += 0x14;
+                    var_s1++;
+                } while (var_s1 < 5);
+            }
         }
     }
-    if (arg0->unk294 == 0) {
+    if (arg0->unk294 == 0)
+    {
         func_8004B9D8(&arg0->unk230, 0x18, *arg0->unk230);
         func_8004B9D8(&arg0->unk244, 0x18, *arg0->unk244);
         func_8004B9D8(&arg0->unk258, 0x18, *arg0->unk258);
@@ -1202,7 +1387,8 @@ void func_8012F7A4(S8Obj_8012B754 *arg0) {
     }
 }
 
-void func_8012F8CC(S8Obj_8012F8CC *arg0) {
+void func_8012F8CC(S8Obj_8012F8CC *arg0)
+{
     func_8007A6BC(arg0->unk274);
     func_8007A6BC(arg0->unk260);
     func_8007A6BC(arg0->unk24C);

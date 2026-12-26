@@ -5,7 +5,8 @@
 
 u8 D_80120B28[4] IN_RODATA = { 0 };
 
-static __inline__ void resetMotion(Motion *m, Vec3 *pos) {
+static __inline__ void resetMotion(Motion *m, Vec3 *pos)
+{
     m->accel.x = 0;
     m->accel.y = 0;
     m->accel.z = 0;
@@ -17,15 +18,18 @@ static __inline__ void resetMotion(Motion *m, Vec3 *pos) {
     m->pos.z = pos->z;
 }
 
-static __inline__ void placeGlow(Motion *m, Glow *glow, s32 size, s32 strength) {
+static __inline__ void placeGlow(Motion *m, Glow *glow, s32 size, s32 strength)
+{
     setupGlow(glow, &m->pos, size, strength);
 }
 
-void func_801270A0(S4Trail *trail, Vec3 *pos) {
+void func_801270A0(S4Trail *trail, Vec3 *pos)
+{
     s32 i;
 
     trail->target = pos;
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         resetMotion(&trail->drops[i], pos);
         placeGlow(&trail->drops[i], &trail->glows[i], 0x80, 0x1E);
     }

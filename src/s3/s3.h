@@ -8,7 +8,8 @@
 
 /* S3.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x28];
     /* 0x028 */ Vec3 pos;
     /* 0x034 */ u8 pad34[0x24];
@@ -23,7 +24,8 @@ typedef struct {
     /* 0x254 */ s32 unk254;
 } S3Body_80127C60;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 unk0;
     /* 0x004 */ u8 pad4[0x18];
     /* 0x01C */ Vec3 pos;
@@ -39,7 +41,8 @@ typedef struct {
     /* 0x3A0 */ s32 unk3A0;
 } S3Body_8012B6B4;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ s32 unk10;
     /* 0x014 */ u8 pad14[0x18];
@@ -55,27 +58,32 @@ typedef struct {
     /* 0x180 */ u32 unk180;
 } S3Body_8012B2C0;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S3Obj_8012087C; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S3Obj_80120A68; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S3Obj_80120BF0; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S3Obj_80121F98; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
     /* 0x04 */ s16 unk4;
@@ -84,7 +92,8 @@ typedef struct {
     /* 0x0C */ s32 unkC;
 } S3Obj_801345DC; /* size 0x10? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -92,7 +101,8 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } S3Obj_80122FF4; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -100,7 +110,8 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } S3Obj_80124FB0; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -108,7 +119,8 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } S3Obj_801280DC; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -116,7 +128,8 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } S3Obj_80134F38; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 pad8[0x2C];
@@ -125,7 +138,8 @@ typedef struct {
     /* 0x3C */ s32 unk3C;
 } S3Obj_80134F38_2; /* size 0x40? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 accel;
     /* 0x0C */ Vec3 vel;
     /* 0x18 */ Vec3 pos;
@@ -146,12 +160,14 @@ typedef struct {
     /* 0x4C */ s32 unk4C;
 } S3Obj_80128F74; /* size 0x50 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x64];
     /* 0x64 */ s32 *unk64;
 } S3Obj_80124F60; /* size 0x68? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -184,7 +200,8 @@ typedef struct {
     /* 0x64 */ s32 unk64;
 } S3Obj_80123DAC; /* size 0x68 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1D];
     /* 0x1D */ s8 unk1D;
     /* 0x1E */ u8 unk1E;
@@ -197,27 +214,32 @@ typedef struct {
     /* 0x68 */ s32 unk68;
 } S3Obj_80136BE4; /* size 0x6C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x6C];
     /* 0x6C */ s32 unk6C;
 } S3Obj_80123C50; /* size 0x70? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x6C];
     /* 0x6C */ s32 unk6C;
 } S3Obj_80124F8C; /* size 0x70? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x6C];
     /* 0x6C */ s32 unk6C;
 } S3Obj_80128E3C; /* size 0x70? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x70];
     /* 0x70 */ s32 unk70;
 } S3Obj_801256C8; /* size 0x74? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -257,7 +279,8 @@ typedef struct {
     /* 0x7C */ s32 unk7C;
 } S3Obj_80123254; /* size 0x80 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -298,7 +321,8 @@ typedef struct {
     /* 0x80 */ s32 unk80;
 } S3Obj_80125190; /* size 0x84 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s8 unk0;
     /* 0x01 */ s8 unk1;
     /* 0x02 */ s8 unk2;
@@ -364,14 +388,16 @@ typedef struct {
     /* 0xDC */ s32 unkDC;
 } S3Obj_80135258; /* size 0xE0 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x21C];
     /* 0x21C */ s32 unk21C;
     /* 0x220 */ u8 pad220[0x10];
     /* 0x230 */ s32 unk230;
 } S3Obj_801280A4; /* size 0x234? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1190];
     /* 0x1190 */ s32 unk1190;
 } S3Obj_801344F4; /* size 0x1194? */
@@ -469,7 +495,8 @@ void func_800729F8();
 void func_800769C0();
 void func_80122DC8(void *arg0);
 /* shot that turns towards the player while it flies */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ Glow glow;
@@ -480,7 +507,8 @@ typedef struct {
 } S3Seeker; /* size 0x84 */
 void func_801249D4(S3Seeker *obj);
 extern u8 D_801209B4[];
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1C];
     /* 0x1C */ Shadow shadow;
     /* 0x5C */ s32 sprite;
@@ -497,7 +525,8 @@ typedef struct {
     /* 0xD8 */ s32 flicker;
 } S3Fighter;
 void func_8013666C(S3Fighter *obj);
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
@@ -506,7 +535,8 @@ typedef struct {
     /* 0x190 */ s32 step;
 } S3Chaser;
 void func_80129918(S3Chaser *obj);
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
@@ -519,7 +549,8 @@ typedef struct {
     /* 0x194 */ s32 timer;
 } S3Gunner;
 void func_80129DB0(S3Gunner *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x7C];
     /* 0x7C */ Motion motion;
     /* 0xA0 */ Motion spin;
@@ -528,7 +559,8 @@ typedef struct {
     /* 0xD4 */ s32 timer;
 } S3Wreck;
 void func_80136088(S3Wreck *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ Vec3 *places; /* one for each raider */
     /* 0x08 */ u8 pad8[0x4];
@@ -539,7 +571,8 @@ typedef struct {
     /* 0x34 */ Vec3 angle;
 } S3Squad;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Glow glow;
     /* 0x1C */ Lock lock;
     /* 0x5C */ u8 pad5C[0x4];
@@ -560,7 +593,8 @@ void func_80135258(S3Raider *obj);
 extern u8 D_80121FA0[];
 extern u8 D_80121FB4[];
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 model;
     /* 0x04 */ void *owner;
     /* 0x08 */ Vec3 width; /* a spring: z is the width */
@@ -573,7 +607,8 @@ typedef struct {
     /* 0x2C */ s32 step; /* frame of the opening: 8 = open */
 } S3BeamGun; /* size 0x30 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 model;
     /* 0x04 */ void *owner;
     /* 0x08 */ s32 index;
@@ -586,7 +621,8 @@ typedef struct {
 } S3Core; /* size 0x2C */
 
 /* one of the two engines of the carrier */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 anim[0x10];
     /* 0x010 */ s32 model;
     /* 0x014 */ Motion motion;
@@ -607,7 +643,8 @@ typedef struct {
     /* 0x188 */ s32 broken;
 } S3Engine; /* size 0x18C */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 model;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Motion spin;
@@ -628,12 +665,14 @@ typedef struct {
 } S3Arm; /* size 0x3A4 */
 
 /* a mark on the radar */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 pad0[0x8];
     /* 0x8 */ s16 unk8;
     /* 0xA */ u8 padA[0x6];
 } S3Mark; /* size 0x10 */
-typedef struct {
+typedef struct
+{
     /* 0x0000 */ Vec3 hull[30]; /* where it can explode */
     /* 0x0168 */ Vec3 points[13];
     /* 0x0204 */ Vec3 ports[26]; /* where the missiles come out */
@@ -665,7 +704,8 @@ void func_801310FC(S3Carrier *obj);
 void func_80132124(S3Carrier *obj);
 void func_80133F1C(S3Carrier *obj);
 extern u8 D_80121DD8[];
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
@@ -675,18 +715,21 @@ typedef struct {
 } S3Falling;
 void func_8012A8B4(S3Falling *obj);
 extern u8 D_80120D24[];
-typedef struct {
+typedef struct
+{
     u8 pad0[4];
     u8 shift;
 } S3TrailDef;
 
-typedef struct {
+typedef struct
+{
     s16 handle;
     s16 unk2;
 } S3Sound;
 
 /* object which hunts the player */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
@@ -710,13 +753,15 @@ void func_801256EC(void *arg0, Vec3 *pos);
 extern S3TrailDef D_80120B08;
 extern SVec4 D_80120B10[2];
 void func_80124534(void *arg0, Vec3 *pos);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ Vec3 center;
     /* 0xC */ Star stars[0x20];
 } StarField;
 void func_801346E0(StarField *field);
 /* the scratchpad while the stars are drawn; one word less than in the briefings */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 center;
     /* 0x0C */ SVECTOR moved;
     /* 0x14 */ SVECTOR point;
@@ -736,7 +781,8 @@ typedef struct {
 extern StarColors D_80121EEC;
 void func_80123254(Missile *obj);
 void func_8012832C(Missile *obj);
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
@@ -770,7 +816,8 @@ void func_80126720(S3Flyer *obj);
 void func_80126D14(S3Flyer *obj);
 void func_80125C88(S3Flyer *obj);
 /* scratchpad: where the sine table is */
-typedef struct {
+typedef struct
+{
     s16 *sine;
 } S3SineTable;
 void func_8012B9D0(void *arg0);

@@ -8,7 +8,8 @@
 
 /* U5.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Vec3 pos;
     /* 0x00C */ Vec3 prev;
     /* 0x018 */ Vec3 points[8];
@@ -16,7 +17,8 @@ typedef struct {
     /* 0x158 */ Trail trails[2];
 } U5Barrier; /* size 0x180 */
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
     RenderState *colors;
     s32 count;
@@ -65,7 +67,8 @@ extern const u8 D_80014DD4[];
 void func_80039128();
 void func_800769C0();
 void func_80120CEC(void *arg0);
-typedef struct {
+typedef struct
+{
     s32 unk0;
     u8 shift;
     u8 unk5[3];
@@ -76,13 +79,15 @@ void func_801220B8(void *arg0, Vec3 *arg1, Vec3 *arg2);
 extern CVECTOR D_80120284;
 void func_801217EC(RainField *field);
 extern u8 D_801203F0[];
-typedef struct {
+typedef struct
+{
     s16 m[3][3];
     s16 pad;
     s32 t[3];
 } U5Matrix;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ U5Matrix matrix;
     /* 0x20 */ s32 count;
     /* 0x24 */ void *model;
@@ -104,14 +109,16 @@ typedef struct {
 } U5Ring;
 extern u8 D_8012058C[];
 void func_80079BD0();
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 count;
     /* 0x4 */ s32 *sizes;
     /* 0x8 */ void *offsets;
     /* 0xC */ s32 model;
 } U5RingType;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 angle;
     /* 0x08 */ s32 unk8;
@@ -126,7 +133,8 @@ extern U5RingType D_8012055C[];
 #include "screen.h"
 #include "stars.h"
 /* disc that glows from its middle, turned to where the player flies */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 shift;
     /* 0x04 */ DVECTOR corners[4];
     /* 0x14 */ s32 z;
@@ -141,7 +149,8 @@ typedef struct {
 #define GLOW_Y (((Vec3 *) 0x1F80002C)->x)
 #define GLOW_Z (((Vec3 *) 0x1F800030)->x)
 /* quad of four colours with its own draw mode */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ u32 mode;
     /* 0x08 */ u8 r0, g0, b0, code;

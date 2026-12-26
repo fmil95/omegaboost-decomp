@@ -4,7 +4,8 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-void func_80134ED0(void *arg0, Vec3 *arg1, s32 arg2) {
+void func_80134ED0(void *arg0, Vec3 *arg1, s32 arg2)
+{
     s32 i;
     S10Body_80134ED0 *obj;
 
@@ -22,7 +23,8 @@ void func_80134ED0(void *arg0, Vec3 *arg1, s32 arg2) {
     obj->length.x = 0;
     obj->length.y = 0;
     obj->length.z = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++)
+    {
         copyVec(&obj->trail[i], arg1);
         setupGlow((Glow *) &obj->boxes[i], &obj->trail[i], 0x400, 0x64);
     }
@@ -32,28 +34,33 @@ void func_80134ED0(void *arg0, Vec3 *arg1, s32 arg2) {
     obj->timer = 0;
 }
 
-static __inline__ s32 isEven(u16 v) {
+static __inline__ s32 isEven(u16 v)
+{
     return (v & 1) == 0;
 }
 
-static __inline__ void linkBox(HitBox *box) {
+static __inline__ void linkBox(HitBox *box)
+{
     Obj20 *list = &D_800A7EF8;
 
     box->unk1 = 0;
-    if (!(box->unk2 & 2)) {
+    if (!(box->unk2 & 2))
+    {
         box->unkC = list->unk10;
         list->unk10 = (s32) box;
     }
 }
 
-static __inline__ void moveLength(S10Body_80134ED0 *obj, s32 factor) {
+static __inline__ void moveLength(S10Body_80134ED0 *obj, s32 factor)
+{
     obj->length.y += obj->length.x;
     obj->length.y -= scaleFixed(obj->length.y, factor);
     obj->length.z += obj->length.y >> 12;
     obj->length.x = 0;
 }
 
-void func_80134FFC(S10Body_80134ED0 *obj) {
+void func_80134FFC(S10Body_80134ED0 *obj)
+{
     Vec3 dir;
     s32 i;
     s32 half;
@@ -62,35 +69,42 @@ void func_80134FFC(S10Body_80134ED0 *obj) {
     TailScratch *s;
     s32 index;
 
-    if (obj->touched == 0) {
-        for (i = 0; i < 5; i++) {
-            if (obj->boxes[i].unk1 != 0) {
+    if (obj->touched == 0)
+    {
+        for (i = 0; i < 5; i++)
+        {
+            if (obj->boxes[i].unk1 != 0)
+            {
                 playBoltSoundAt(&obj->motion.pos, 1, 0xD);
                 obj->touched = 1;
                 break;
             }
         }
     }
-    if (isEven(nextRandom() >> 0x10)) {
+    if (isEven(nextRandom() >> 0x10))
+    {
         dir.x = obj->trail[4].x - obj->trail[0].x;
         dir.y = obj->trail[4].y - obj->trail[0].y;
         dir.z = obj->trail[4].z - obj->trail[0].z;
         func_80050244(obj, &obj->trail[0], &dir, D_80123994);
     }
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->step = 1;
         obj->timer = 7;
     case 1:
         obj->motion.accel.z -= 0x38E38;
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x18;
             obj->step++;
         }
         break;
     case 2:
         obj->length.x += 0x471C7;
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x78;
             obj->mode = 1;
             obj->motion.speed.x = 0;
@@ -104,14 +118,16 @@ void func_80134FFC(S10Body_80134ED0 *obj) {
         break;
     case 3:
         obj->length.x += 0x471C7;
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             killTask(obj);
             return;
         }
         break;
     }
     updateMotion(&obj->motion, 0x199);
-    if (obj->mode == 0) {
+    if (obj->mode == 0)
+    {
         scrollBy(&obj->motion.pos.z, D_8009C030->unk4C);
     }
     obj->length.x -= obj->length.z * 4;
@@ -138,18 +154,22 @@ void func_80134FFC(S10Body_80134ED0 *obj) {
     setTailPoint(&s->point, -obj->length.z);
     half = obj->length.z / 2;
     TAIL_Z = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++)
+    {
         moveTail(&s->point, &obj->trail[i]);
         s->point.x += half;
     }
-    if (obj->touched == 0) {
-        for (i = 0; i < 5; i++) {
+    if (obj->touched == 0)
+    {
+        for (i = 0; i < 5; i++)
+        {
             linkBox(&obj->boxes[i]);
         }
     }
 }
 
-void func_801356E4(S10Obj_801356E4 *arg0) {
+void func_801356E4(S10Obj_801356E4 *arg0)
+{
     PackedVec sp10;
     PackedVec *sp10_p;
     s16 d10;

@@ -7,18 +7,21 @@
 
 /* S9.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     u8 pad0[0x64];
     s16 unk64;
     u8 pad66[0x56];
 } S9Part; /* size 0xBC */
 
-typedef struct {
+typedef struct
+{
     u16 unk0;
     u16 partCount;
 } S9ModelDef;
 
-typedef struct {
+typedef struct
+{
     S9ModelDef *def;
     s32 unk4;
     S9Part *parts;
@@ -29,7 +32,8 @@ typedef struct {
     s32 unk1C;
 } S9Obj_80125204; /* size 0x20 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ Trail trail;
@@ -39,7 +43,8 @@ typedef struct {
     /* 0x80 */ s32 homing;
 } S9Missile; /* size 0x84 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -52,12 +57,14 @@ typedef struct {
     /* 0x30 */ Glow glow;
 } S9Body_80127CFC;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 modelA;
     /* 0x04 */ s32 modelB;
     /* 0x08 */ Vec3 *pos;
 } S9Part_801366CC;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ S9Part_801366CC parts[6];
     /* 0x48 */ s32 state;
     /* 0x4C */ s32 timer;
@@ -70,12 +77,14 @@ typedef struct {
     /* 0x68 */ s32 voice;
 } S9Body_801366CC;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 unk0;
     /* 0x0C */ Vec3 unkC;
     /* 0x18 */ Vec3 pos;
 } TrailNode;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ TrailNode nodes[16];
     /* 0x240 */ Vec3 *target;
     /* 0x244 */ s32 count;
@@ -84,18 +93,21 @@ typedef struct {
     /* 0x250 */ s32 unk250;
 } NodeTrail;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[8];
     /* 0x08 */ u16 count;
     /* 0x0A */ u8 padA[6];
     /* 0x10 */ u8 data[1];
 } S9ShapeHeader;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ S9ShapeHeader *header;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ Vec3 *points;
 } S9Shape;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 x;
     /* 0x04 */ s32 y;
     /* 0x08 */ SVec4 speed;
@@ -105,7 +117,8 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
 } S9Piece;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 count;
     /* 0x04 */ Vec3 pos;
     /* 0x10 */ Vec3 unk10;
@@ -115,28 +128,33 @@ typedef struct {
     /* 0x28 */ s32 unk28;
 } S9Body_80124768;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S9Obj_801204D4; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S9Obj_80120788; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 unk0;
     /* 0x04 */ u32 unk4;
 } S9Obj_801280CC; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
 } S9Obj_80127A28; /* size 0x10? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -144,7 +162,8 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } S9Obj_80126168; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -152,17 +171,20 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } S9Obj_80127880; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x20];
     /* 0x20 */ s32 unk20;
 } S9Obj_801251E0; /* size 0x24? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
 } S9Obj_80127CD8; /* size 0x30? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 accel;
     /* 0x0C */ Vec3 vel;
     /* 0x18 */ Vec3 pos;
@@ -184,14 +206,16 @@ typedef struct {
     /* 0x50 */ s32 unk50;
 } S9Obj_8012821C; /* size 0x54 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x50];
     /* 0x50 */ s32 unk50;
     /* 0x54 */ s32 unk54;
     /* 0x58 */ s32 unk58;
 } S9Obj_801374A4; /* size 0x5C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -222,7 +246,8 @@ typedef struct {
     /* 0x58 */ s32 unk58;
 } S9Obj_80127A28_2; /* size 0x5C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ s32 unk24;
     /* 0x28 */ s32 unk28;
@@ -240,7 +265,8 @@ typedef struct {
     /* 0x68 */ s32 unk68;
 } S9Obj_80137508; /* size 0x6C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -271,14 +297,16 @@ typedef struct {
     /* 0x68 */ s32 unk68;
 } S9Obj_80126358; /* size 0x6C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x48];
     /* 0x48 */ s32 *unk48;
     /* 0x4C */ u8 pad4C[0x2C];
     /* 0x78 */ s32 unk78;
 } S9Obj_8012780C; /* size 0x7C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x7A];
     /* 0x7A */ u8 unk7A;
     /* 0x7B */ u8 pad7B[0x79];
@@ -287,7 +315,8 @@ typedef struct {
     /* 0x10C */ s32 unk10C;
 } S9Obj_8012D0B0; /* size 0x110? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x7A];
     /* 0x7A */ u8 unk7A;
     /* 0x7B */ u8 pad7B[0x79];
@@ -296,7 +325,8 @@ typedef struct {
     /* 0x10C */ s32 unk10C;
 } S9Obj_8012D0B0_2; /* size 0x110? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -320,7 +350,8 @@ typedef struct {
     /* 0x324 */ s32 unk324;
 } S9Obj_8012C394; /* size 0x328? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -341,7 +372,8 @@ typedef struct {
     /* 0x328 */ s32 unk328;
 } S9Obj_8012B4EC; /* size 0x32C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -368,7 +400,8 @@ typedef struct {
     /* 0x334 */ s32 unk334;
 } S9Obj_80129678; /* size 0x338? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ Vec3 *unk24;
     /* 0x28 */ u8 pad28[0x30];
@@ -382,7 +415,8 @@ typedef struct {
     /* 0x370 */ s32 unk370;
 } S9Obj_8012A5F0; /* size 0x374? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 pad4[0x33C];
     /* 0x340 */ s32 unk340;
@@ -419,7 +453,8 @@ typedef struct {
     /* 0xE74 */ s32 unkE74;
 } S9Obj_8012D0B0_3; /* size 0xE78? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x350];
     /* 0x350 */ s32 unk350;
     /* 0x354 */ u8 pad354[0x4];
@@ -495,20 +530,23 @@ extern const u8 D_80014DD4[];
 void func_80039128();
 void func_800769C0();
 void func_80124528(void *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ u8 pad48[0x18];
     /* 0x60 */ HitBox box;
     /* 0x7C */ Lock lock;
 } S9Slot; /* size 0xBC */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[2];
     /* 0x02 */ u16 count;
 } S9SlotSet;
 
 /* hangs from one of the slots of the boss and pulls it around */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ S9SlotSet *set;
     /* 0x10 */ s32 slot;
@@ -518,7 +556,8 @@ typedef struct {
     /* 0x2C */ s32 unk2C;
     /* 0x30 */ s32 unk30;
     /* 0x34 */ s32 step;
-    /* 0x38 */ union {
+    /* 0x38 */ union
+    {
         s32 swingX;
         s32 timer;
     } u;
@@ -534,7 +573,8 @@ extern FlatSprite D_80124420;
 void func_801361B4(S9SlotMark *obj);
 void func_801365D8(S9SlotMark *obj);
 /* entry of the list of targets of the main program */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s16 unk8;
@@ -542,7 +582,8 @@ typedef struct {
     /* 0xC */ s32 unkC;
 } S9Node; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Vec3 *target;
     /* 0x028 */ Vec3 muzzle;
@@ -564,7 +605,8 @@ typedef struct {
     /* 0x374 */ s32 part;
 } S9Lead;
 void func_8012AFE8(S9Lead *obj);
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Vec3 *target;
     /* 0x028 */ Motion spin;
@@ -580,18 +622,21 @@ typedef struct {
 void func_8012CB94(S9Wing *obj);
 
 /* the same layout with the motion moved by one word */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ Motion motion;
     /* 0x28 */ Vec3 *target;
     /* 0x2C */ Motion spin;
 } S9Body;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x6C];
     /* 0x6C */ Lock lock;
 } S9Lockable;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 unk0;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Vec3 *target;
@@ -610,7 +655,8 @@ typedef struct {
     /* 0x0E4 */ NodeTrail trail;
 } S9Pod;
 void func_8012A0E4(S9Pod *obj);
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 unk0;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Vec3 *target;
@@ -629,7 +675,8 @@ typedef struct {
 } S9Arm;
 void func_8012BE88(S9Arm *obj);
 /* gun of the gunship; it hangs from a chain that ends at a point of the ship */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 model;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Vec3 *spot;
@@ -650,7 +697,8 @@ typedef struct {
     /* 0x0E4 */ NodeTrail trail;
 } S9Gun; /* size 0x338 */
 /* one of the two beams of the gunship */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Vec3 *spot;
     /* 0x028 */ Vec3 muzzle;
@@ -676,7 +724,8 @@ typedef struct {
     /* 0x374 */ Vec3 *target;
 } S9Beam; /* size 0x378 */
 /* gun at the back of the gunship */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 model;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Vec3 *spot;
@@ -695,7 +744,8 @@ typedef struct {
     /* 0x32C */ Vec3 *target;
 } S9RearGun; /* size 0x330 */
 /* hatch of the gunship */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Vec3 *spot;
     /* 0x028 */ Motion spin;
@@ -712,7 +762,8 @@ typedef struct {
     /* 0x0D4 */ NodeTrail trail;
     /* 0x328 */ Vec3 *target;
 } S9Hatch; /* size 0x32C */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 model;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Vec3 home;
@@ -743,7 +794,8 @@ typedef struct {
 } S9Gunship; /* size 0x1404 */
 void func_80131BDC(S9Gunship *obj);
 extern u8 D_801213A0[];
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ Trail trail;
@@ -753,12 +805,14 @@ typedef struct {
     /* 0x68 */ s32 life;
 } S9Spark;
 void func_80126358(S9Spark *obj);
-typedef struct S9Model {
+typedef struct S9Model
+{
     /* 0x00 */ u8 pad0[0x38];
     /* 0x38 */ struct S9Model *next;
 } S9Model;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVec4 offset;
     /* 0x08 */ u8 pad8[0x8];
     /* 0x10 */ s32 spin;
@@ -767,7 +821,8 @@ typedef struct {
     /* 0x20 */ s32 unk20;
 } S9Joint; /* size 0x24 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 count;
     /* 0x04 */ Vec3 pos;
     /* 0x10 */ Vec3 angle;
@@ -776,7 +831,8 @@ typedef struct {
 } S9Limbs;
 void func_80124D10(S9Limbs *obj);
 void func_80078220();
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Vec3 *target;
     /* 0x028 */ Motion spin;
@@ -802,14 +858,16 @@ void func_80050A54();
 void func_8007350C();
 void func_80125C18(FlatSprite *sprite, Vec3 *pos);
 /* an object that moves and turns */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
 } MovingBody;
 extern MovingBody *D_8009C034;
 void func_8003424C();
 void func_80136814(S9Body_801366CC *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ ModelAnim anim;
     /* 0x1C */ Vec3 target;
@@ -849,7 +907,8 @@ void func_80132214(S9Gunship *obj);
 void func_801309FC(S9Gunship *obj);
 void func_801312E8(S9Gunship *obj);
 void func_80128610(NodeTrail *trail, Vec3 *from);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Vec3 push;
     /* 0x30 */ u8 pad30[0x14];
@@ -859,7 +918,8 @@ s32 func_80136608(S9Mover *obj);
 extern u8 D_80124510[];
 void func_801270A4(S9Missile *obj);
 extern u8 D_801206C4[];
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVec4 pos;
     /* 0x08 */ SVec4 speed;
     /* 0x10 */ u32 angle; /* ten bits per axis */
@@ -868,7 +928,8 @@ typedef struct {
     /* 0x1C */ s32 visible;
     /* 0x20 */ s32 delay;
 } S9Shard;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 count;
     /* 0x04 */ Vec3 pos;
     /* 0x10 */ Vec3 angle;
@@ -883,7 +944,8 @@ void func_801249F8(S9Shatter *obj);
 #define SHARD_Y (((Vec3 *) 0x1F800018)->x)
 #define SHARD_Z (((Vec3 *) 0x1F80001C)->x)
 /* the scratchpad while the lines are drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 shift;
     /* 0x04 */ Matrix matrix;
     /* 0x24 */ u32 mode;
@@ -894,7 +956,8 @@ typedef struct {
 } LineScratch;
 #define LINE_SCRATCH ((LineScratch *) 0x1F800000)
 
-typedef struct {
+typedef struct
+{
     u32 tag;
     u32 mode;
     u32 color; /* and the code of the primitive */
@@ -908,7 +971,8 @@ void func_80133510(S9Gunship *obj);
 extern u8 D_8012158C[];
 extern u8 D_801214B0[];
 extern u8 D_801214B8[];
-typedef struct {
+typedef struct
+{
     /* 0x00 */ S9ModelDef *def;
     /* 0x04 */ s32 head; /* part which steers the others */
     /* 0x08 */ S9Slot *parts;
@@ -922,12 +986,14 @@ void func_80125204(S9Snake *obj);
 void func_80136B34(S9Body_801366CC *obj);
 extern u8 D_8012451C[];
 /* starts a division, with the checks that ASPSX adds to one; the results stay in LO and HI until they are read */
-#define startDivide(a, b) __asm__ volatile( \
-    "div $0,%0,%1\n\t" \
-    ".set noat; bnez %1,1f; nop; break 7; 1: " \
-    "addiu $1,$0,-1; bne %1,$1,2f; lui $1,0x8000; bne %0,$1,2f; nop; break 6; 2: " \
-    "mflo $0; .set at" \
-    : : "r"(a), "r"(b) : "$1")
+#define startDivide(a, b) \
+    __asm__ volatile("div $0,%0,%1\n\t" \
+                     ".set noat; bnez %1,1f; nop; break 7; 1: " \
+                     "addiu $1,$0,-1; bne %1,$1,2f; lui $1,0x8000; bne %0,$1,2f; nop; break 6; 2: " \
+                     "mflo $0; .set at" \
+                     : \
+                     : "r"(a), "r"(b) \
+                     : "$1")
 #define readQuotient(q) __asm__ volatile("mflo %0" : "=r"(q))
 #define readRemainder(r) __asm__ volatile("mfhi %0" : "=r"(r))
 void func_8012DEA0(S9Gunship *obj);

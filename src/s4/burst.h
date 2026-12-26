@@ -4,14 +4,16 @@
 #include "overlay.h"
 
 /* triangle texture: coordinates of the three corners with the palette and the page */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 uv0;
     /* 0x4 */ s32 uv1;
     /* 0x8 */ s32 uv2;
 } BurstUv; /* size 0xC */
 
 /* scratchpad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ DVECTOR corners[3];
     /* 0x30 */ s32 shift;
@@ -35,33 +37,39 @@ typedef struct {
         s32 v1, v2; \
         s32 less, more; \
         s32 limit; \
- \
+\
         min = max = (p)[0].axis; \
         less = (p)[1].axis < min; \
         v1 = (p)[1].axis; \
         more = max < v1; \
-        if (less) { \
+        if (less) \
+        { \
             min = v1; \
         } \
         less = (p)[2].axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v1; \
         } \
         v2 = (p)[2].axis; \
         more = max < v2; \
-        if (less) { \
+        if (less) \
+        { \
             min = v2; \
         } \
         limit = (size); \
-        if (more) { \
+        if (more) \
+        { \
             max = v2; \
         } \
-        if (max <= 0 || min >= limit) { \
+        if (max <= 0 || min >= limit) \
+        { \
             reject; \
         } \
     }
 /* `uvs` is the entry of one corner in the first variant of the texture */
-static __inline__ s32 pickBurstUv(s32 *uvs, u32 variant) {
+static __inline__ s32 pickBurstUv(s32 *uvs, u32 variant)
+{
     return uvs[(variant & 3) * 3];
 }
 

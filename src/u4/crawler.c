@@ -7,7 +7,8 @@ u8 D_80120778[8] IN_RODATA = { 0, 0, 0, 6, 0, 0, 0, 0 };
 
 s32 D_80127020 = 0;
 
-static __inline__ void initCrawlerGlow(U4Crawler *obj, void *pos, s32 size, s32 strength) {
+static __inline__ void initCrawlerGlow(U4Crawler *obj, void *pos, s32 size, s32 strength)
+{
     obj->glow.type = 1;
     obj->glow.unk1 = 0;
     obj->glow.unk2 = 0;
@@ -21,7 +22,8 @@ static __inline__ void initCrawlerGlow(U4Crawler *obj, void *pos, s32 size, s32 
     obj->glow.unk18 = 1;
 }
 
-static __inline__ void initCrawlerLock(U4Crawler *obj, void *pos, s32 size) {
+static __inline__ void initCrawlerLock(U4Crawler *obj, void *pos, s32 size)
+{
     obj->lock.type = 4;
     obj->lock.unk1 = 0;
     obj->lock.unk2 = 0;
@@ -40,7 +42,8 @@ static __inline__ void initCrawlerLock(U4Crawler *obj, void *pos, s32 size) {
     obj->lock.unk3C = 1;
 }
 
-void func_801213DC(void *arg0) {
+void func_801213DC(void *arg0)
+{
     MainTask *task;
     U4Crawler *obj = func_8007A198(arg0, sizeof(U4Crawler), func_80121624, func_80122664, 0);
 
@@ -95,7 +98,8 @@ void func_801213DC(void *arg0) {
     D_80127020++;
 }
 
-void func_80121624(U4Obj_80121624_2 *arg0) {
+void func_80121624(U4Obj_80121624_2 *arg0)
+{
     U4Obj_80121624 *box2;
     Obj20 *list2;
     void *box;
@@ -105,22 +109,26 @@ void func_80121624(U4Obj_80121624_2 *arg0) {
     U4Obj_80121624 *temp_a1;
     void *temp_s0;
 
-    if (arg0->unkF0 > 0) {
+    if (arg0->unkF0 > 0)
+    {
         temp_s0 = &arg0->unk28;
-        if (arg0->unk89 == 2) {
+        if (arg0->unk89 == 2)
+        {
             func_800735E0(arg0, temp_s0, (s32) D_80017058);
             playSoundCycleB(temp_s0, 1, 4);
             arg0->unkF0 -= arg0->unk8E;
         }
         temp_v1 = arg0->unkA5;
-        switch (temp_v1) {
+        switch (temp_v1)
+        {
         case 7:
         case 8:
             playSoundCycleB((u8 *) arg0 + 0xE4, 2, 3);
             arg0->unkF0 -= arg0->unkAA;
             break;
         }
-        if (arg0->unkF0 <= 0) {
+        if (arg0->unkF0 <= 0)
+        {
             func_80064F04(arg0, (s32) ((u8 *) arg0 + 0xE4), (s32) D_80015A24, 0x34);
             func_8005E70C(arg0, arg0, &arg0->unk28, (s32) ((u8 *) arg0 + 0x4C), 0x1E);
             func_8003B7D8((u8 *) arg0 + 0x78);
@@ -133,13 +141,15 @@ void func_80121624(U4Obj_80121624_2 *arg0) {
         goto block_16;
     }
 block_16:
-    switch (arg0->unkF4) {
+    switch (arg0->unkF4)
+    {
     case 0:
         func_801219F8(arg0);
         break;
     case 1:
         func_80122064(arg0);
-        if (TASK(arg0)->update == 0) {
+        if (TASK(arg0)->update == 0)
+        {
             return;
         }
         break;
@@ -150,10 +160,12 @@ block_16:
         arg0->unk70 = arg0->unk2C;
         arg0->unk74 = arg0->unk30;
         applyMatrix((u8 *) arg0 + 0xE4, D_80120778, (u8 *) arg0 + 0x58);
-        if (arg0->unkF0 > 0) {
+        if (arg0->unkF0 > 0)
+        {
             box = (u8 *) arg0 + 0x88;
             arg0->unk89 = 0U;
-            if (!(arg0->unk8A & 2)) {
+            if (!(arg0->unk8A & 2))
+            {
                 list = &D_800A7EF8;
                 arg0->unk94 = list->unkC;
                 list->unkC = (s32) box;
@@ -161,19 +173,23 @@ block_16:
             temp_a1 = (u8 *) arg0 + 0xA4;
             box2 = temp_a1;
             arg0->unkA5 = 0U;
-            if (!(arg0->unkA6 & 2)) {
+            if (!(arg0->unkA6 & 2))
+            {
                 list2 = &D_800A7EF8;
                 arg0->unkB0 = list2->unk1C;
                 list2->unk1C = (s32) box2;
-                if ((arg0->unkC8 > 0) && (arg0->unkD4 <= 0)) {
-                    if (--arg0->unkCC < 0) {
+                if ((arg0->unkC8 > 0) && (arg0->unkD4 <= 0))
+                {
+                    if (--arg0->unkCC < 0)
+                    {
                         ((Obj18 *) D_800A7EF8.unk4)->unk14 -= arg0->unkC8;
                         arg0->unkC8 = 0;
                         arg0->unkD0 = 0;
                     }
                 }
                 temp_v0_4 = temp_a1->unk2C;
-                if (temp_v0_4 > 0) {
+                if (temp_v0_4 > 0)
+                {
                     temp_a1->unk2C = (s32) (temp_v0_4 - 1);
                 }
             }
@@ -181,33 +197,40 @@ block_16:
     }
 }
 
-static __inline__ void stepAnim(ModelAnim *anim) {
+static __inline__ void stepAnim(ModelAnim *anim)
+{
     anim->frame += anim->model->stride;
-    if (anim->frame >= anim->end) {
+    if (anim->frame >= anim->end)
+    {
         anim->frame = anim->start;
     }
 }
 
-static __inline__ s32 getCrawlerHeading(U4Crawler *obj) {
+static __inline__ s32 getCrawlerHeading(U4Crawler *obj)
+{
     return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
 }
 
-static __inline__ s32 isCrawlerNear(U4Crawler *obj, s32 range) {
+static __inline__ s32 isCrawlerNear(U4Crawler *obj, s32 range)
+{
     s32 d;
 
     d = obj->motion.pos.x - D_8009C064->unk34;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.y - D_8009C064->unk38;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.z - D_8009C064->unk3C;
     return abs(d) <= range;
 }
 
-static __inline__ void killCrawler(U4Crawler *obj) {
+static __inline__ void killCrawler(U4Crawler *obj)
+{
     s32 left = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
@@ -219,52 +242,61 @@ static __inline__ void killCrawler(U4Crawler *obj) {
     obj->lock.unk2 |= 2;
 }
 
-void func_801219F8(U4Crawler *obj) {
+void func_801219F8(U4Crawler *obj)
+{
     s32 i;
 
-    switch (obj->step) {
-        case 0:
-            obj->step = 1;
-            obj->unk100 = 0xD2F0;
-            obj->unkFC = 0;
-            func_80067358(obj, D_8009C03C + 0x42A0, 0x26);
-        case 1: {
-            Vec3 dir;
+    switch (obj->step)
+    {
+    case 0:
+        obj->step = 1;
+        obj->unk100 = 0xD2F0;
+        obj->unkFC = 0;
+        func_80067358(obj, D_8009C03C + 0x42A0, 0x26);
+    case 1:
+    {
+        Vec3 dir;
 
-            stepAnim(&obj->anim);
-            if (((nextRandom() >> 0x10) & 0x3F) == 0) {
-                playSoundAt(&obj->motion.pos, 0, 4);
-            }
-            obj->spin.accel.y += getTurn(getCrawlerHeading(obj), obj->spin.pos.y, 0x51);
-            func_8007897C(&dir, 0x16C1, obj->spin.pos.x, obj->spin.pos.y);
-            obj->motion.accel.x += dir.x;
-            obj->motion.accel.y += dir.y;
-            obj->motion.accel.z += dir.z;
-            if (((nextRandom() >> 0x10) & 0xF) == 0) {
-                Vec3 dust;
-
-                dust.x = obj->motion.pos.x;
-                dust.y = obj->motion.pos.y;
-                dust.z = obj->motion.pos.z;
-                dust.y = 0;
-                for (i = 3; i >= 0; i--) {
-                    func_80126310(obj, &dust);
-                }
-            }
-            break;
+        stepAnim(&obj->anim);
+        if (((nextRandom() >> 0x10) & 0x3F) == 0)
+        {
+            playSoundAt(&obj->motion.pos, 0, 4);
         }
+        obj->spin.accel.y += getTurn(getCrawlerHeading(obj), obj->spin.pos.y, 0x51);
+        func_8007897C(&dir, 0x16C1, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        if (((nextRandom() >> 0x10) & 0xF) == 0)
+        {
+            Vec3 dust;
+
+            dust.x = obj->motion.pos.x;
+            dust.y = obj->motion.pos.y;
+            dust.z = obj->motion.pos.z;
+            dust.y = 0;
+            for (i = 3; i >= 0; i--)
+            {
+                func_80126310(obj, &dust);
+            }
+        }
+        break;
+    }
     }
     obj->motion.accel.y -= 0x38E38;
     updateMotion(&obj->motion, 0x199);
-    if (obj->motion.pos.y < 0) {
-        if (obj->motion.speed.y < 0) {
+    if (obj->motion.pos.y < 0)
+    {
+        if (obj->motion.speed.y < 0)
+        {
             obj->motion.pos.y -= obj->motion.speed.y >> 12;
             obj->motion.speed.y = 0;
         }
         obj->motion.pos.y = 0;
     }
     updateSpin(&obj->spin, 0x199);
-    if (!isCrawlerNear(obj, 0xA000)) {
+    if (!isCrawlerNear(obj, 0xA000))
+    {
         killCrawler(obj);
         func_8003B7D8(obj->node);
         TASK(obj)->update = 0;
@@ -272,14 +304,17 @@ void func_801219F8(U4Crawler *obj) {
     }
 }
 
-void func_80122064(U4Crawler *obj) {
+void func_80122064(U4Crawler *obj)
+{
     s32 i;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->step = 1;
         /* fallthrough */
-    case 1: {
+    case 1:
+    {
         Vec3 push;
 
         stepAnim(&obj->anim);
@@ -289,14 +324,16 @@ void func_80122064(U4Crawler *obj) {
         obj->motion.accel.x += push.x;
         obj->motion.accel.y += push.y;
         obj->motion.accel.z += push.z;
-        if (((nextRandom() >> 0x10) & 3) == 0) {
+        if (((nextRandom() >> 0x10) & 3) == 0)
+        {
             Vec3 dust;
 
             dust.x = obj->motion.pos.x;
             dust.y = obj->motion.pos.y;
             dust.z = obj->motion.pos.z;
             dust.y = 0;
-            for (i = 3; i >= 0; i--) {
+            for (i = 3; i >= 0; i--)
+            {
                 func_80126310(obj, &dust);
             }
         }
@@ -305,15 +342,18 @@ void func_80122064(U4Crawler *obj) {
     }
     obj->motion.accel.y -= 0x38E38;
     updateMotion(&obj->motion, 0x199);
-    if (obj->motion.pos.y < 0) {
-        if (obj->motion.speed.y < 0) {
+    if (obj->motion.pos.y < 0)
+    {
+        if (obj->motion.speed.y < 0)
+        {
             obj->motion.pos.y -= obj->motion.speed.y >> 12;
             obj->motion.speed.y = 0;
         }
         obj->motion.pos.y = 0;
     }
     updateSpin(&obj->spin, 0x199);
-    if (!isCrawlerNear(obj, 0x8000)) {
+    if (!isCrawlerNear(obj, 0x8000))
+    {
         killCrawler(obj);
         func_8003B7D8(obj->node);
         TASK(obj)->update = 0;
@@ -321,14 +361,17 @@ void func_80122064(U4Crawler *obj) {
     }
 }
 
-void func_80122664(U4Obj_80122664 *arg0) {
+void func_80122664(U4Obj_80122664 *arg0)
+{
     pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x28));
-    if (!isOutOfView(0x400)) {
+    if (!isOutOfView(0x400))
+    {
         func_80077CE0(D_8009C010, (u8 *) arg0 + 0x58);
         func_80066718(arg0);
     }
     popMatrix();
-    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unkC8 > 0)) {
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unkC8 > 0))
+    {
         func_80065B0C(arg0->unkB4, (s32) ((u8 *) arg0 + 0xD8));
     }
 }

@@ -6,7 +6,8 @@
 
 u8 D_80121D48[20] IN_RODATA = { 128, 128, 128, 36, 153, 0, 0, 0, 0, 1, 0, 0, 30, 0, 0, 0, 1, 0, 0, 0 };
 
-void func_8012C05C(S1Obj_80122370 *arg0, s32 arg1) {
+void func_8012C05C(S1Obj_80122370 *arg0, s32 arg1)
+{
     MainTask *task;
     s32 temp_v1;
     u32 temp_a2;
@@ -71,7 +72,8 @@ void func_8012C05C(S1Obj_80122370 *arg0, s32 arg1) {
     task->unkA++;
 }
 
-static __inline__ void addDroneBonus(Lock *lock) {
+static __inline__ void addDroneBonus(Lock *lock)
+{
     s32 *score = (s32 *) &D_8009C048;
     s32 hp = lock->unk30;
 
@@ -79,18 +81,21 @@ static __inline__ void addDroneBonus(Lock *lock) {
     D_8009C048.unk0 += hp * 0x280;
 }
 
-static __inline__ void shootDrone(Drone *obj) {
+static __inline__ void shootDrone(Drone *obj)
+{
     Vec3 *pos = &obj->motion.pos;
 
     func_8012BD74(D_8009C064, pos, &obj->spin.pos);
     playSoundAtB(pos, 2, 0);
 }
 
-static __inline__ Vec3 *getDronePoint(DroneGroup *group, s32 index) {
+static __inline__ Vec3 *getDronePoint(DroneGroup *group, s32 index)
+{
     return &group->points[index];
 }
 
-static __inline__ void pullDrone(Drone *obj, Vec3 *target, s32 factor) {
+static __inline__ void pullDrone(Drone *obj, Vec3 *target, s32 factor)
+{
     Vec3 pull;
 
     pull.x = target->x - obj->motion.pos.x;
@@ -105,7 +110,8 @@ static __inline__ void pullDrone(Drone *obj, Vec3 *target, s32 factor) {
 }
 
 /* turns a part of the way towards a direction */
-static __inline__ void turnDrone(Drone *obj, DroneGroup *group, s32 factor) {
+static __inline__ void turnDrone(Drone *obj, DroneGroup *group, s32 factor)
+{
     Vec3 turn;
 
     turn.x = group->angle.x - obj->spin.pos.x;
@@ -119,27 +125,34 @@ static __inline__ void turnDrone(Drone *obj, DroneGroup *group, s32 factor) {
     obj->spin.accel.z += turn.z;
 }
 
-void func_8012C220(Drone *obj) {
+void func_8012C220(Drone *obj)
+{
     Obj20 *list;
     Obj20 *list2;
     Lock *lock;
     Glow *glow;
 
-    if (obj->life > 0) {
-        if (obj->glow.unk1 == 2) {
+    if (obj->life > 0)
+    {
+        if (obj->glow.unk1 == 2)
+        {
             obj->life -= obj->glow.unk6;
-            if (obj->life <= 0) {
+            if (obj->life <= 0)
+            {
                 Lock *bonus = &obj->lock;
 
-                if (obj->lock.unk30 > 0) {
+                if (obj->lock.unk30 > 0)
+                {
                     addDroneBonus(bonus);
                 }
             }
         }
-        if (obj->lock.unk1 != 0) {
+        if (obj->lock.unk1 != 0)
+        {
             obj->life -= obj->lock.damage;
         }
-        if (obj->life <= 0) {
+        if (obj->life <= 0)
+        {
             Vec3 *pos = &obj->motion.pos;
 
             func_80064F04(obj, pos, D_8001567C, 0x1A);
@@ -147,18 +160,23 @@ void func_8012C220(Drone *obj) {
             playSoundCycleB(pos, 2, 3);
             func_8005C0A4(obj, &obj->motion.pos, D_80121D48);
             obj->group->left--;
-        countKill();
+            countKill();
             D_8009C048.unk0 += 0x64;
             TASK(obj)->update = 0;
             return;
         }
     }
-    if (D_800A7C34 == 0) {
-        if ((obj->group->flags & 2) && ((nextRandom() >> 0x10) & 0xF) == 0) {
+    if (D_800A7C34 == 0)
+    {
+        if ((obj->group->flags & 2) && ((nextRandom() >> 0x10) & 0xF) == 0)
+        {
             shootDrone(obj);
         }
-    } else {
-        if ((obj->group->flags & 1) && ((nextRandom() >> 0x10) & 0xF) == 0) {
+    }
+    else
+    {
+        if ((obj->group->flags & 1) && ((nextRandom() >> 0x10) & 0xF) == 0)
+        {
             shootDrone(obj);
         }
     }
@@ -168,32 +186,38 @@ void func_8012C220(Drone *obj) {
     updateSpin(&obj->spin, 0x199);
     glow = &obj->glow;
     obj->glow.unk1 = 0;
-    if (!(obj->glow.unk2 & 2)) {
+    if (!(obj->glow.unk2 & 2))
+    {
         list = &D_800A7EF8;
         obj->glow.unkC = list->unkC;
         list->unkC = (s32) glow;
     }
     lock = &obj->lock;
     obj->lock.unk1 = 0;
-    if (!(obj->lock.unk2 & 2)) {
+    if (!(obj->lock.unk2 & 2))
+    {
         list2 = &D_800A7EF8;
         obj->lock.unkC = list2->unk1C;
         list2->unk1C = (s32) lock;
-        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0) {
-            if (--obj->lock.unk28 < 0) {
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0)
+        {
+            if (--obj->lock.unk28 < 0)
+            {
                 ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
                 obj->lock.unk24 = 0;
                 obj->lock.unk2C = 0;
             }
         }
-        if (lock->unk2C > 0) {
+        if (lock->unk2C > 0)
+        {
             lock->unk2C--;
         }
     }
     obj->roll += 0x55555555;
 }
 
-void func_8012CA68(S1Obj_8012C220 *arg0) {
+void func_8012CA68(S1Obj_8012C220 *arg0)
+{
     Vec3 *pos;
     Vec3 sp10;
     SVec4 sp20;
@@ -202,22 +226,28 @@ void func_8012CA68(S1Obj_8012C220 *arg0) {
 
     var_s1 = 0;
     pushTranslateFar((Vec3 *) (&arg0->unk80));
-    if (isOutOfView(0x400)) {
+    if (isOutOfView(0x400))
+    {
         popMatrix();
         return;
     }
-    if (D_8009C010->t[2] > 0xC800) {
+    if (D_8009C010->t[2] > 0xC800)
+    {
         func_80072520((u8 *) arg0 + 0x5C);
         var_s1 = 1;
-    } else {
+    }
+    else
+    {
         rotateMatrix(&arg0->unkA4);
         func_80068FEC(D_8009C03C + 0x6248);
     }
     popMatrix();
-    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk40 > 0)) {
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk40 > 0))
+    {
         func_80065B0C(arg0->unk2C, (s32) ((u8 *) arg0 + 0x50));
     }
-    if (var_s1 == 0) {
+    if (var_s1 == 0)
+    {
         pos = &sp10;
         temp_s2 = (getSine(arg0->unkB4) >> 5) + 0x400;
         func_8007897C(pos, -0x200, arg0->unkA4, arg0->unkA8);
@@ -230,7 +260,8 @@ void func_8012CA68(S1Obj_8012C220 *arg0) {
     }
 }
 
-void func_8012CF58(Obj50 *arg0) {
+void func_8012CF58(Obj50 *arg0)
+{
     s32 tmp;
 
     arg0->unk1D = 0;
@@ -243,6 +274,7 @@ void func_8012CF58(Obj50 *arg0) {
     arg0->unk1E = (u8) (arg0->unk1E | 2);
 }
 
-void func_8012CF9C(void *arg0) {
+void func_8012CF9C(void *arg0)
+{
     func_80063C5C(arg0, 0x96);
 }

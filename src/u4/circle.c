@@ -4,11 +4,12 @@
 #include "debug_matrix.h"
 
 u8 D_80120FBC[36] IN_RODATA = {
-    128, 128, 128, 46, 0, 128, 169, 62, 31, 128, 29, 0, 0, 159, 0, 0, 31, 159, 0, 0, 0, 252, 0, 252, 0, 4,
-    0, 4, 0, 4, 0, 252, 0, 252, 0, 4,
+    128, 128, 128, 46,  0, 128, 169, 62, 31, 128, 29, 0, 0, 159, 0, 0,   31, 159,
+    0,   0,   0,   252, 0, 252, 0,   4,  0,  4,   0,  4, 0, 252, 0, 252, 0,  4,
 };
 
-void func_80126310(void *arg0, Vec3 *arg1) {
+void func_80126310(void *arg0, Vec3 *arg1)
+{
     s32 s;
     s32 c;
     Obj28_3 *obj;
@@ -30,7 +31,8 @@ void func_80126310(void *arg0, Vec3 *arg1) {
     obj->unk24 = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0xF;
 }
 
-void func_80126460(Obj28_3 *arg0) {
+void func_80126460(Obj28_3 *arg0)
+{
     arg0->accel.y -= 0x71C7;
     arg0->vel.x += arg0->accel.x;
     arg0->vel.y += arg0->accel.y;
@@ -41,13 +43,15 @@ void func_80126460(Obj28_3 *arg0) {
     arg0->pos.x += arg0->vel.x >> 0xC;
     arg0->pos.y += arg0->vel.y >> 0xC;
     arg0->pos.z += arg0->vel.z >> 0xC;
-    if ((arg0->pos.y < 0) || (--arg0->unk24 < 0)) {
+    if ((arg0->pos.y < 0) || (--arg0->unk24 < 0))
+    {
         TASK(arg0)->update = 0;
     }
 }
 
-void func_8012650C(s32 arg0) {
-    void * tmp;
+void func_8012650C(s32 arg0)
+{
+    void *tmp;
     tmp = arg0 + 0x18;
     func_8004A828(D_80120FBC, tmp);
 }

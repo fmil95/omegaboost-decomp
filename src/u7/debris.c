@@ -10,7 +10,8 @@ u8 D_80121C94[24] IN_RODATA = {
 
 void *D_8012DE2C = 0;
 
-void func_8012D714(void *arg0) {
+void func_8012D714(void *arg0)
+{
     DebrisField *temp_v0;
     s32 i;
     u32 temp_a0;
@@ -21,7 +22,8 @@ void func_8012D714(void *arg0) {
 
     temp_v0 = func_8007A104(arg0, sizeof(DebrisField), func_8012D868, func_8012DAF0, 0);
     D_8012DE2C = temp_v0;
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < 16; i++)
+    {
         temp_a1 = nextRandom();
         temp_a2 = nextRandom();
         temp_v0->items[i].unkC = 0;
@@ -42,16 +44,19 @@ void func_8012D714(void *arg0) {
     temp_v0->unk284 = 0;
 }
 
-static __inline__ s32 springDrag(s32 vel, s32 factor) {
+static __inline__ s32 springDrag(s32 vel, s32 factor)
+{
     vel >>= 12;
     return vel * factor;
 }
 
-static __inline__ void push(s32 *v, s32 force) {
+static __inline__ void push(s32 *v, s32 force)
+{
     *v += force;
 }
 
-static __inline__ void setRenderTexture2(s32 tpage, s32 clut, s32 arg2) {
+static __inline__ void setRenderTexture2(s32 tpage, s32 clut, s32 arg2)
+{
     RenderStack *stack = &D_800A7CD0;
     RenderState *state;
 
@@ -62,15 +67,18 @@ static __inline__ void setRenderTexture2(s32 tpage, s32 clut, s32 arg2) {
     stack->states[stack->top].unk2 = clut;
 }
 
-void func_8012D868(DebrisField *arg0) {
+void func_8012D868(DebrisField *arg0)
+{
     s32 i;
 
-    switch (arg0->unk280) {
+    switch (arg0->unk280)
+    {
     case 0:
         arg0->unk280 = 1;
         arg0->unk284 = 0x3C;
     case 1:
-        if (--arg0->unk284 < 0) {
+        if (--arg0->unk284 < 0)
+        {
             arg0->unk280++;
             setRenderTexture2(0x2C, 0x38A9, 0xC0);
         }
@@ -79,17 +87,24 @@ void func_8012D868(DebrisField *arg0) {
         break;
     }
     i = nextRandom() >> 0x1C;
-    if (randomSide()) {
+    if (randomSide())
+    {
         push(&arg0->items[i].unkC, 0x6522C3);
-    } else {
+    }
+    else
+    {
         push(&arg0->items[i].unkC, -0x6522C3);
     }
-    if (randomSide()) {
+    if (randomSide())
+    {
         push(&arg0->items[i].unk18, 0x6522C3);
-    } else {
+    }
+    else
+    {
         push(&arg0->items[i].unk18, -0x6522C3);
     }
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < 16; i++)
+    {
         s32 drag;
 
         arg0->items[i].unkC += ((-0x40000000 - arg0->items[i].unk14) >> 12) * 4;
@@ -102,20 +117,23 @@ void func_8012D868(DebrisField *arg0) {
         arg0->items[i].unk1C -= springDrag(arg0->items[i].unk1C, drag);
         arg0->items[i].angle += arg0->items[i].unk1C;
         arg0->items[i].unk18 = 0;
-        if (arg0->items[i].timer > 0) {
+        if (arg0->items[i].timer > 0)
+        {
             arg0->items[i].timer--;
         }
     }
 }
 
-static __inline__ void drawModel(void *model, Vec3 *pos, s16 radius, s32 rotX, s32 rotY, s32 color) {
+static __inline__ void drawModel(void *model, Vec3 *pos, s16 radius, s32 rotX, s32 rotY, s32 color)
+{
     SVec4 rot;
 
     func_8007A030(&rot, radius, rotX, rotY);
     func_80058558(model, pos, &rot, color);
 }
 
-void func_8012DAF0(U7Body_8012DAF0 *arg0) {
+void func_8012DAF0(U7Body_8012DAF0 *arg0)
+{
     Vec3 sp10;
     Vec3 sp20;
     s32 i;
@@ -126,8 +144,10 @@ void func_8012DAF0(U7Body_8012DAF0 *arg0) {
     sp10.x += view[-1].x;
     sp10.y += view[-1].y;
     sp10.z += view[-1].z;
-    for (i = 0; i < 0x10; i++) {
-        if (arg0[i].timer <= 0) {
+    for (i = 0; i < 0x10; i++)
+    {
+        if (arg0[i].timer <= 0)
+        {
             sp20.x = (sp10.x + ((arg0[i].x - sp10.x) & 0x3FFF)) - 0x2000;
             sp20.y = 0;
             sp20.z = (sp10.z + ((arg0[i].z - sp10.z) & 0x3FFF)) - 0x2000;
@@ -136,8 +156,10 @@ void func_8012DAF0(U7Body_8012DAF0 *arg0) {
     }
 }
 
-void func_8012DC00(void) {
-    if (D_8012DE2C != NULL) {
+void func_8012DC00(void)
+{
+    if (D_8012DE2C != NULL)
+    {
         TASK(D_8012DE2C)->update = 0;
     }
 }

@@ -12,16 +12,20 @@ s32 D_80121828[33][5] IN_RODATA = {
 };
 
 SplashUv D_80121ABC[4] IN_RODATA = {
-    { 0x3EA80000, 0x001D0010, 2048, 2064 }, { 0x3EA80810, 0x001D0820, 4112, 4128 },
-    { 0x3EA81020, 0x001D1030, 6176, 6192 }, { 0x3EA81830, 0x001D1840, 8240, 8256 },
+    { 0x3EA80000, 0x001D0010, 2048, 2064 },
+    { 0x3EA80810, 0x001D0820, 4112, 4128 },
+    { 0x3EA81020, 0x001D1030, 6176, 6192 },
+    { 0x3EA81830, 0x001D1840, 8240, 8256 },
 };
 
-static __inline__ s16 sineOf(u32 index) {
+static __inline__ s16 sineOf(u32 index)
+{
     return (*(s16 **) 0x1F80039C)[index];
 }
 
 /* turns a matrix around its y axis */
-static __inline__ void yawMatrix(Matrix *m, u32 angle) {
+static __inline__ void yawMatrix(Matrix *m, u32 angle)
+{
     SVECTOR v;
     SVECTOR out;
     u32 index = angle >> 0x13;
@@ -48,7 +52,8 @@ static __inline__ void yawMatrix(Matrix *m, u32 angle) {
     ((s16 *) m)[8] = out.vz;
 }
 
-void func_80130A38(S4Obj_801314E8 *obj) {
+void func_80130A38(S4Obj_801314E8 *obj)
+{
     SplashScratch *s = SPLASH_SCRATCH;
     SplashQuad *prim;
     s32 i;
@@ -61,7 +66,8 @@ void func_80130A38(S4Obj_801314E8 *obj) {
     s32 w3;
 
     pushTranslateFar(&obj->pos);
-    if (isOutOfView(0x400)) {
+    if (isOutOfView(0x400))
+    {
         popMatrix();
         return;
     }
@@ -73,11 +79,13 @@ void func_80130A38(S4Obj_801314E8 *obj) {
     s->width = 0x140;
     s->height = 0xE0;
     s->depthShift = 3;
-    for (i = 4; i >= 0; i--) {
+    for (i = 4; i >= 0; i--)
+    {
         s->colors[i] = D_80121828[s->frame][i];
     }
     prim = (SplashQuad *) D_8009C08C;
-    for (i = 3; i >= 0; i--) {
+    for (i = 3; i >= 0; i--)
+    {
         gte_ldvxy0(&D_80121594[s->frame][i]);
         gte_ldvxy1(&D_80121594[s->frame][i + 1]);
         gte_ldvxy2(&D_80121594[s->frame + 1][i]);
@@ -88,13 +96,15 @@ void func_80130A38(S4Obj_801314E8 *obj) {
         s->uv0 = SPLASH_UV(uv0, obj->texture + i);
         s->uv1 = SPLASH_UV(uv1, obj->texture + i);
         gte_readcontrol(flag, 31);
-        if (flag & 0x20000) {
+        if (flag & 0x20000)
+        {
             continue;
         }
         gte_nclip_b();
         s->uv2 = SPLASH_UV(uv2, obj->texture + i);
         gte_stopz(&s->depth);
-        if (s->depth <= 0) {
+        if (s->depth <= 0)
+        {
             continue;
         }
         gte_stsxy3c(s->corners);
@@ -103,26 +113,26 @@ void func_80130A38(S4Obj_801314E8 *obj) {
         gte_rtps();
         s->uv3 = SPLASH_UV(uv3, obj->texture + i);
         gte_readcontrol(flag, 31);
-        if (flag & 0x20000) {
+        if (flag & 0x20000)
+        {
             continue;
         }
         gte_stsxy(&s->corners[3]);
-        rejectOffScreen(s->corners, s->width, s->height, continue)
-        gte_avsz4_b();
+        rejectOffScreen(s->corners, s->width, s->height, continue) gte_avsz4_b();
         gte_read(z, 7);
         z <<= s->shift;
         fade = s->depthShift;
         fade = z >> fade;
         s->depth = z;
-        if (fade >= 0x1000) {
+        if (fade >= 0x1000)
+        {
             continue;
         }
         gte_lddp(fade);
         gte_ldrgb(&s->colors[i]);
         gte_dpcs();
         z <<= s->shift;
-        toLineDepth(z)
-        s->depth = z;
+        toLineDepth(z) s->depth = z;
         gte_strgb(&prim->color0);
         gte_strgb(&prim->color2);
         gte_ldrgb(&s->colors[i + 1]);
@@ -155,7 +165,8 @@ void func_80130A38(S4Obj_801314E8 *obj) {
     D_8009C08C = (u8 *) prim;
 }
 
-void func_80131444(void *arg0, Vec3 *arg1, s32 arg2) {
+void func_80131444(void *arg0, Vec3 *arg1, s32 arg2)
+{
     S4Obj_801314E8 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(S4Obj_801314E8), func_801314E8, func_80130A38, 0);
@@ -168,12 +179,14 @@ void func_80131444(void *arg0, Vec3 *arg1, s32 arg2) {
     temp_v0->texture = nextRandom() >> 0x1E;
 }
 
-void func_801314E8(S4Obj_801314E8 *arg0) {
+void func_801314E8(S4Obj_801314E8 *arg0)
+{
     s32 temp_v0;
 
     temp_v0 = arg0->frame + 1;
     arg0->frame = temp_v0;
-    if (temp_v0 >= 0x20) {
+    if (temp_v0 >= 0x20)
+    {
         TASK(arg0)->update = 0;
     }
 }

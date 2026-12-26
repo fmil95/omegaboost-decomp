@@ -21,7 +21,8 @@ const char D_801219A0[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_801219B4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
-void func_80127FC8(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+void func_80127FC8(void *arg0, Vec3 *arg1, Vec3 *arg2)
+{
     S1Obj_8012810C *temp_v0;
 
     temp_v0 = func_8007A104(arg0, sizeof(S1Obj_8012810C), func_8012810C, func_801282A0, 0);
@@ -51,36 +52,43 @@ void func_80127FC8(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     playSoundAtB(arg1, 2, 2);
 }
 
-void func_8012810C(S1Obj_8012810C *arg0) {
+void func_8012810C(S1Obj_8012810C *arg0)
+{
     void *box;
     Obj20 *list;
     s32 temp_v0_2;
     s32 temp_v1;
     u8 temp_s1;
 
-    if (arg0->unk50 == 0) {
+    if (arg0->unk50 == 0)
+    {
         temp_s1 = arg0->unk25;
-        if (temp_s1 == 1) {
+        if (temp_s1 == 1)
+        {
             func_80064F04((s32) arg0, arg0, (s32) D_80015A24, 0x34);
             arg0->unk50 = (s32) temp_s1;
             playSoundCycleB(arg0, 2, 3);
         }
         box = &arg0->unk24;
         arg0->unk25 = 0U;
-        if (!(arg0->unk26 & 2)) {
+        if (!(arg0->unk26 & 2))
+        {
             list = &D_800A7EF8;
             arg0->unk30 = list->unk10;
             list->unk10 = (s32) box;
         }
     }
     temp_v1 = arg0->unk48;
-    if (temp_v1 < 0x2000) {
+    if (temp_v1 < 0x2000)
+    {
         arg0->unk48 = (s32) (temp_v1 + 0x500);
-        func_8007A030((s32) (&arg0->unk40), (s32) (s16) ((s32) (u16) arg0->unk48 * -1), arg0->unk18, arg0->unk1C);
+        func_8007A030((s32) (&arg0->unk40), (s32) (s16) ((s32) (u16) arg0->unk48 * -1), arg0->unk18,
+                      arg0->unk1C);
     }
     temp_v0_2 = arg0->unk4C - 1;
     arg0->unk4C = temp_v0_2;
-    if (temp_v0_2 < 0) {
+    if (temp_v0_2 < 0)
+    {
         TASK(arg0)->update = 0;
         return;
     }
@@ -89,7 +97,8 @@ void func_8012810C(S1Obj_8012810C *arg0) {
     arg0->unk8 = (s32) (arg0->unk8 + arg0->unk14);
 }
 
-void func_801282A0(s32 arg0) {
+void func_801282A0(s32 arg0)
+{
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x40;

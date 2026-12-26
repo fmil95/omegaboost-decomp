@@ -27,7 +27,8 @@ s32 D_80098A74[8] = { 0, 0x40000001, 0x80000001, 0x40000000, 1, 0xC0000000, 0x80
 #define ROTATION_WORK ((RotationWork *) 0x1F800378)
 
 /* sets a rotation from three angles */
-void func_80078014(MATRIX *m, Vec3 *angles) {
+void func_80078014(MATRIX *m, Vec3 *angles)
+{
     RotationWork *work = ROTATION_WORK;
     u32 x = (u32) angles->x >> 19;
     u32 y = (u32) angles->y >> 19;
@@ -81,21 +82,24 @@ void func_80078014(MATRIX *m, Vec3 *angles) {
 INCLUDE_ASM("asm/nonmatchings/main/math", func_80078014);
 #endif
 
-static __inline__ s32 readIr1(void) {
+static __inline__ s32 readIr1(void)
+{
     s32 r;
 
     gte_read(r, 9);
     return r;
 }
 
-static __inline__ s32 readIr2(void) {
+static __inline__ s32 readIr2(void)
+{
     s32 r;
 
     gte_read(r, 10);
     return r;
 }
 
-static __inline__ s32 readIr3(void) {
+static __inline__ s32 readIr3(void)
+{
     s32 r;
 
     gte_read(r, 11);
@@ -103,7 +107,8 @@ static __inline__ s32 readIr3(void) {
 }
 
 /* sets a rotation from three angles of 10 bits each */
-void func_80078220(MATRIX *m, u32 angles) {
+void func_80078220(MATRIX *m, u32 angles)
+{
     AngleSines v;
     s32 x;
     s32 y;
@@ -160,7 +165,8 @@ void func_80078220(MATRIX *m, u32 angles) {
 }
 
 /* sets a rotation from three angles of 10 bits each */
-void func_800783CC(MATRIX *m, u32 angles, s32 turn) {
+void func_800783CC(MATRIX *m, u32 angles, s32 turn)
+{
     AngleSines v;
     s32 x;
     s32 y;
@@ -216,31 +222,37 @@ void func_800783CC(MATRIX *m, u32 angles, s32 turn) {
     m->m[1][2] = readIr3();
 }
 
-void func_80078580(Obj_80078580 *arg0, s32 *angle) {
+void func_80078580(Obj_80078580 *arg0, s32 *angle)
+{
     angle[0] = -func_8007A938(arg0->unkA);
     angle[1] = func_8007A858(arg0->unk4, arg0->unk10);
     angle[2] = func_8007A858(arg0->unk6, arg0->unk8);
     func_80078014(arg0, angle);
 }
 
-static __inline__ s32 getShift(s32 x, s32 y, s32 z) {
+static __inline__ s32 getShift(s32 x, s32 y, s32 z)
+{
     s32 zeros;
 
-    if (x < 0) {
+    if (x < 0)
+    {
         x = -x;
     }
-    if (y < 0) {
+    if (y < 0)
+    {
         y = -y;
     }
     x |= y;
     y = z;
-    if (y < 0) {
+    if (y < 0)
+    {
         y = -y;
     }
     x |= y;
     gte_ldlzc(x);
     zeros = readZeros();
-    if (zeros < 0x13) {
+    if (zeros < 0x13)
+    {
         return 0x13 - zeros;
     }
     return 0;
@@ -248,7 +260,8 @@ static __inline__ s32 getShift(s32 x, s32 y, s32 z) {
 
 #define WORK_CELL0 (*(s32 *) 0x1F800320)
 
-static __inline__ void resetWork(void) {
+static __inline__ void resetWork(void)
+{
     ((Vec3 *) 0x1F800324)->x = 0;
     ((Vec3 *) 0x1F800328)->x = 0x1000;
     ((Vec3 *) 0x1F80032C)->x = 0;
@@ -259,7 +272,8 @@ static __inline__ void resetWork(void) {
     WORK_CELL0 = 0x1000;
 }
 
-static __inline__ void rotateWork(Vec3 *result, Vec3 *in) {
+static __inline__ void rotateWork(Vec3 *result, Vec3 *in)
+{
     SVec4 axis;
     s32 shift;
 
@@ -277,19 +291,22 @@ static __inline__ void rotateWork(Vec3 *result, Vec3 *in) {
 }
 
 /* turns a vector by the angles around y and x */
-void func_800785F0(Vec3 *result, Vec3 *in, Vec3 *angle) {
+void func_800785F0(Vec3 *result, Vec3 *in, Vec3 *angle)
+{
     resetWork();
     turnWorkY(angle->y);
     turnWorkX(angle->x);
     rotateWork(result, in);
 }
 
-static __inline__ s32 getLengthShift(s32 length) {
+static __inline__ s32 getLengthShift(s32 length)
+{
     gte_ldlzc(length);
     return getFarShift(readZeros());
 }
 
-void func_8007897C(Vec3 *out, s32 length, u32 rx, u32 ry) {
+void func_8007897C(Vec3 *out, s32 length, u32 rx, u32 ry)
+{
     s32 x[2], y[2];
     s32 shift = getLengthShift(length);
     s32 v;
@@ -314,7 +331,8 @@ void func_8007897C(Vec3 *out, s32 length, u32 rx, u32 ry) {
     out->z = readMac3() << shift;
 }
 
-static __inline__ void rotateRel(void) {
+static __inline__ void rotateRel(void)
+{
     s32 shift;
 
     gte_SetRotMatrix(WORK_ROTATION);
@@ -324,7 +342,8 @@ static __inline__ void rotateRel(void) {
     gte_rtv0();
 }
 
-static __inline__ void setRotationY(s32 angle) {
+static __inline__ void setRotationY(s32 angle)
+{
     u32 i = (u32) angle >> 19;
     s16 s = lookUpSine(i);
     s16 c = lookUpSine(i + 0x800);
@@ -341,7 +360,8 @@ static __inline__ void setRotationY(s32 angle) {
     WORK_SHORTS->t[0] = WORK_SHORTS->t[1] = WORK_SHORTS->t[2] = 0;
 }
 
-void func_80078A9C(Vec3 *out, Vec3 *from, Vec3 *to) {
+void func_80078A9C(Vec3 *out, Vec3 *from, Vec3 *to)
+{
     SPRITE_REL_X = to->x - from->x;
     SPRITE_REL_Y = to->y - from->y;
     SPRITE_REL_Z = to->z - from->z;
@@ -352,7 +372,8 @@ void func_80078A9C(Vec3 *out, Vec3 *from, Vec3 *to) {
     out->x = -func_8007A858(readMac2(), readMac3());
 }
 
-static __inline__ void rotateDirection(Vec3 *v) {
+static __inline__ void rotateDirection(Vec3 *v)
+{
     s32 shift;
 
     gte_SetRotMatrix(WORK_ROTATION);
@@ -363,7 +384,8 @@ static __inline__ void rotateDirection(Vec3 *v) {
 }
 
 /* the angles of a direction */
-void func_80078CBC(Vec3 *out, Vec3 *dir) {
+void func_80078CBC(Vec3 *out, Vec3 *dir)
+{
     out->y = func_8007A858(dir->x, dir->z);
     setRotationY(-out->y);
     rotateDirection(dir);
@@ -371,7 +393,8 @@ void func_80078CBC(Vec3 *out, Vec3 *dir) {
     out->x = -func_8007A858(readMac2(), readMac3());
 }
 
-static __inline__ void setRotationX(s32 angle) {
+static __inline__ void setRotationX(s32 angle)
+{
     u32 i = (u32) angle >> 19;
     s16 s = lookUpSine(i);
     s16 c = lookUpSine(i + 0x800);
@@ -388,7 +411,8 @@ static __inline__ void setRotationX(s32 angle) {
     WORK_SHORTS->t[0] = WORK_SHORTS->t[1] = WORK_SHORTS->t[2] = 0;
 }
 
-void func_80078E8C(Vec3 *out, Vec3 *from, Vec3 *to) {
+void func_80078E8C(Vec3 *out, Vec3 *from, Vec3 *to)
+{
     SPRITE_REL_X = to->x - from->x;
     SPRITE_REL_Y = to->y - from->y;
     SPRITE_REL_Z = to->z - from->z;
@@ -399,7 +423,8 @@ void func_80078E8C(Vec3 *out, Vec3 *from, Vec3 *to) {
     out->y = func_8007A858(readMac1(), readMac3());
 }
 
-void func_800790A4(Vec3 *out, Vec3 *dir) {
+void func_800790A4(Vec3 *out, Vec3 *dir)
+{
     s32 shift;
 
     out->x = func_8007A858(-dir->y, dir->z);
@@ -418,7 +443,7 @@ void func_800790A4(Vec3 *out, Vec3 *dir) {
         u32 i = (u32) (angle) >> 19; \
         s16 s = sineAt(i); \
         s16 c = sineAt(i + 0x800); \
-    \
+\
         (mtx).m[0][0] = c; \
         (mtx).m[0][1] = 0; \
         (mtx).m[0][2] = s; \
@@ -436,7 +461,7 @@ void func_800790A4(Vec3 *out, Vec3 *dir) {
         u32 i = (u32) (angle) >> 19; \
         s16 s = sineAt(i); \
         s16 c = sineAt(i + 0x800); \
-    \
+\
         (mtx).m[0][0] = 0x1000; \
         (mtx).m[0][1] = 0; \
         (mtx).m[0][2] = 0; \
@@ -457,7 +482,7 @@ void func_800790A4(Vec3 *out, Vec3 *dir) {
         SVec4 axis; \
         SVec4 out; \
         SVec4 *in = &axis; \
-    \
+\
         gte_SetRotMatrix(&(mtx)); \
         axis.x = c; \
         axis.y = 0; \
@@ -478,12 +503,14 @@ void func_800790A4(Vec3 *out, Vec3 *dir) {
         (mtx).m[2][2] = out.z; \
     }
 
-static __inline__ void setAngle(s32 *angle, s32 value) {
+static __inline__ void setAngle(s32 *angle, s32 value)
+{
     *angle = value;
 }
 
 /* the angles of a matrix that looks along a direction, with the given side */
-void func_80079270(Vec3 *angle, Vec3 *dir, Vec3 *side) {
+void func_80079270(Vec3 *angle, Vec3 *dir, Vec3 *side)
+{
     MATRIX mtx;
     SVec4 v;
     s32 a;
@@ -515,7 +542,8 @@ void func_80079270(Vec3 *angle, Vec3 *dir, Vec3 *side) {
 }
 
 /* the angles of a direction */
-void func_800795A8(Vec3 *angle, SVec4 *dir) {
+void func_800795A8(Vec3 *angle, SVec4 *dir)
+{
     Vec3 v;
     MATRIX mtx;
     s32 i, j;
@@ -561,7 +589,8 @@ void func_800795A8(Vec3 *angle, SVec4 *dir) {
 #define TURN_ANGLE_X TURN_WORD(0x1F800024)
 #define TURN_ANGLE_Y TURN_WORD(0x1F800028)
 
-static __inline__ void getDirection(Vec3 *out, Vec3 *angle) {
+static __inline__ void getDirection(Vec3 *out, Vec3 *angle)
+{
     func_80078014(WORK_ROTATION, angle);
     gte_SetRotMatrix(WORK_ROTATION);
     gte_ldv0(&D_8009BFC4);
@@ -569,23 +598,31 @@ static __inline__ void getDirection(Vec3 *out, Vec3 *angle) {
     gte_stlvnl(out);
 }
 
-static __inline__ void turnTo(s32 *out, s32 to, s32 from, s32 rate) {
+static __inline__ void turnTo(s32 *out, s32 to, s32 from, s32 rate)
+{
     s32 turn = to - from;
 
-    if (ABS(turn) > 0x80000) {
+    if (ABS(turn) > 0x80000)
+    {
         *out = (turn >> 12) * rate + from;
-    } else {
+    }
+    else
+    {
         *out = (turn * rate >> 12) + from;
     }
 }
 
 /* turn an angle part of the way to another one */
-void func_800796BC(Vec3 *angle, Vec3 *target, s32 rate) {
-    if (rate == 0x1000) {
+void func_800796BC(Vec3 *angle, Vec3 *target, s32 rate)
+{
+    if (rate == 0x1000)
+    {
         angle->x = target->x;
         angle->y = target->y;
         angle->z = target->z;
-    } else {
+    }
+    else
+    {
         TurnWork *work = (TurnWork *) 0x1F800000;
         Vec3 *to;
 
@@ -602,7 +639,8 @@ void func_800796BC(Vec3 *angle, Vec3 *target, s32 rate) {
         TURN_DIR_Y += TURN_FROM_Y;
         TURN_DIR_Z += TURN_FROM_Z;
         func_80078CBC(&work->angle, &work->dir);
-        if (TURN_ANGLE_X == 0x40000000 || TURN_ANGLE_X == 0xC0000000) {
+        if (TURN_ANGLE_X == 0x40000000 || TURN_ANGLE_X == 0xC0000000)
+        {
             turnTo(&TURN_ANGLE_Y, target->y, angle->y, rate);
         }
         turnTo(&work->angle.z, target->z, angle->z, rate);
@@ -612,7 +650,8 @@ void func_800796BC(Vec3 *angle, Vec3 *target, s32 rate) {
     }
 }
 
-s32 func_800799AC(Vec3 *pos, s32 *out) {
+s32 func_800799AC(Vec3 *pos, s32 *out)
+{
     Vec3 *rel = SCREEN_REL;
     ScreenWork *work;
     s32 shift;
@@ -642,7 +681,8 @@ s32 func_800799AC(Vec3 *pos, s32 *out) {
 #define gte_ldrgbc_r(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
 
 /* a colour on its way to another */
-s32 func_80079AF4(s32 color, u32 far, s32 amount) {
+s32 func_80079AF4(s32 color, u32 far, s32 amount)
+{
     s32 result;
 
     gte_ldcontrol_r((far & 0xFF) << 4, 21);
@@ -658,13 +698,15 @@ s32 func_80079AF4(s32 color, u32 far, s32 amount) {
     return result;
 }
 
-void func_80079B48(Vec3 *out, SVec4 *in, s32 count) {
+void func_80079B48(Vec3 *out, SVec4 *in, s32 count)
+{
     s32 i;
 
     gte_ldv0(in);
     gte_rtv0();
     in++;
-    for (i = 1; i < count; i++) {
+    for (i = 1; i < count; i++)
+    {
         gte_stlvl(&out[i - 1]);
         gte_ldv0(in);
         gte_rtv0();
@@ -673,13 +715,15 @@ void func_80079B48(Vec3 *out, SVec4 *in, s32 count) {
     gte_stlvl(&out[i - 1]);
 }
 
-void func_80079BD0(Vec3 *out, SVec4 *in, s32 count) {
+void func_80079BD0(Vec3 *out, SVec4 *in, s32 count)
+{
     s32 i;
 
     gte_ldv0(in);
     gte_rtv0tr();
     in++;
-    for (i = 1; i < count; i++) {
+    for (i = 1; i < count; i++)
+    {
         gte_stlvnl(&out[i - 1]);
         gte_ldv0(in);
         gte_rtv0tr();
@@ -689,7 +733,8 @@ void func_80079BD0(Vec3 *out, SVec4 *in, s32 count) {
 }
 
 /* rotates a vector that may be too long for the GTE by a set of angles */
-void func_80079C58(Vec3 *out, Vec3 *in, Vec3 *angle) {
+void func_80079C58(Vec3 *out, Vec3 *in, Vec3 *angle)
+{
     Matrix *m = (Matrix *) 0x1F800320;
     SVec4 v;
     s32 shift;
@@ -708,7 +753,8 @@ void func_80079C58(Vec3 *out, Vec3 *in, Vec3 *angle) {
     out->z <<= shift;
 }
 
-void func_80079DA8(Vec3 *out, SVec4 *in, Vec3 *angle) {
+void func_80079DA8(Vec3 *out, SVec4 *in, Vec3 *angle)
+{
     Matrix *m = (Matrix *) 0x1F800320;
 
     func_80078014(m, angle);
@@ -719,7 +765,8 @@ void func_80079DA8(Vec3 *out, SVec4 *in, Vec3 *angle) {
 }
 
 /* rotates a vector that may be too long for the GTE */
-void func_80079E34(Vec3 *out, Vec3 *in, Matrix *mtx) {
+void func_80079E34(Vec3 *out, Vec3 *in, Matrix *mtx)
+{
     SVec4 v;
     s32 shift;
 
@@ -736,14 +783,16 @@ void func_80079E34(Vec3 *out, Vec3 *in, Matrix *mtx) {
     out->z <<= shift;
 }
 
-void func_80079F48(void *out, void *v, void *m) {
+void func_80079F48(void *out, void *v, void *m)
+{
     gte_SetRotMatrix(m);
     gte_ldv0(v);
     gte_rtv0();
     gte_stlvnl(out);
 }
 
-void func_80079F98(void *arg0, void *in, void *angle) {
+void func_80079F98(void *arg0, void *in, void *angle)
+{
     Matrix *m = (Matrix *) 0x1F800320;
 
     func_80078014(m, angle);
@@ -754,7 +803,8 @@ void func_80079F98(void *arg0, void *in, void *angle) {
 }
 
 /* the 16-bit vector of a length in a direction */
-void func_8007A030(SVec4 *out, s16 length, s32 rx, s32 ry) {
+void func_8007A030(SVec4 *out, s16 length, s32 rx, s32 ry)
+{
     s32 x[2], y[2];
     s32 v;
 
@@ -775,16 +825,19 @@ void func_8007A030(SVec4 *out, s16 length, s32 rx, s32 ry) {
     gte_stsv(out);
 }
 
-void *func_8007A104(void *arg0, s32 size, void (*update)(), void (*draw)(), void (*onDestroy)()) {
+void *func_8007A104(void *arg0, s32 size, void (*update)(), void (*draw)(), void (*onDestroy)())
+{
     Task *task = func_8007A53C(size + sizeof(Task));
     Task **link;
     Task *next;
 
-    if (task == NULL) {
+    if (task == NULL)
+    {
         return NULL;
     }
     link = &TASK(arg0)->next;
-    for (next = *link; next != NULL; next = *link) {
+    for (next = *link; next != NULL; next = *link)
+    {
         link = &next->next;
     }
     *link = task;
@@ -797,16 +850,19 @@ void *func_8007A104(void *arg0, s32 size, void (*update)(), void (*draw)(), void
     return task + 1;
 }
 
-void *func_8007A198(void *arg0, s32 size, void (*update)(), void (*draw)(), void (*onDestroy)()) {
+void *func_8007A198(void *arg0, s32 size, void (*update)(), void (*draw)(), void (*onDestroy)())
+{
     Task *task = func_8007A53C(size + sizeof(Task));
     Task **link;
     Task *next;
 
-    if (task == NULL) {
+    if (task == NULL)
+    {
         return NULL;
     }
     link = &TASK(arg0)->children;
-    for (next = *link; next != NULL; next = *link) {
+    for (next = *link; next != NULL; next = *link)
+    {
         link = &next->next;
     }
     *link = task;
@@ -819,7 +875,8 @@ void *func_8007A198(void *arg0, s32 size, void (*update)(), void (*draw)(), void
     return task + 1;
 }
 
-Task *func_8007A22C(void) {
+Task *func_8007A22C(void)
+{
     D_8010F200.next = NULL;
     D_8010F200.children = NULL;
     D_8010F200.update = NULL;
@@ -829,11 +886,14 @@ Task *func_8007A22C(void) {
     return &D_8010F200 + 1;
 }
 
-void func_8007A254(void) {
+void func_8007A254(void)
+{
     Task *task = D_8010F200.children;
 
-    if (task != NULL) {
-        do {
+    if (task != NULL)
+    {
+        do
+        {
             task->update = 0;
             task = task->next;
         } while (task != NULL);
@@ -843,104 +903,130 @@ void func_8007A254(void) {
     }
 }
 
-void *func_8007A2A4(void) {
+void *func_8007A2A4(void)
+{
     return &D_8010F200 + 1;
 }
 
-void func_8007A2B0(void) {
+void func_8007A2B0(void)
+{
     Task *root = &D_8010F200;
     Task **list = &root->children;
 
-    if (*list != NULL) {
+    if (*list != NULL)
+    {
         func_8007A360(list);
     }
 }
 
-void func_8007A2E8(void) {
+void func_8007A2E8(void)
+{
     Task *root = &D_8010F200;
     Task **list = &root->children;
 
-    if (*list != NULL) {
+    if (*list != NULL)
+    {
         func_8007A440(list);
     }
 }
 
-s32 func_8007A320(void) {
+s32 func_8007A320(void)
+{
     s32 count = 0;
     Task *root = &D_8010F200;
     Task **list = &root->children;
 
-    if (*list != NULL) {
+    if (*list != NULL)
+    {
         func_8007A4B4(list, &count);
     }
     return count;
 }
 
-void func_8007A360(Task **link) {
+void func_8007A360(Task **link)
+{
     Task *task = *link;
     Task *child;
     Task **children;
 
-    do {
+    do
+    {
         void *data = task + 1;
 
-        if (task->update != NULL) {
+        if (task->update != NULL)
+        {
             task->update(data);
             link = &task->next;
-        } else {
+        }
+        else
+        {
             task->dying ^= 1;
-            if (task->dying) {
+            if (task->dying)
+            {
                 link = &task->next;
-                if (task->onDestroy != NULL) {
+                if (task->onDestroy != NULL)
+                {
                     task->onDestroy(data);
                 }
-                for (child = task->children; child != NULL; child = child->next) {
+                for (child = task->children; child != NULL; child = child->next)
+                {
                     child->update = NULL;
                 }
-            } else {
+            }
+            else
+            {
                 *link = task->next;
                 func_8007A6BC(task);
             }
         }
         children = &task->children;
-        if (*children != NULL) {
+        if (*children != NULL)
+        {
             func_8007A360(children);
         }
         task = *link;
     } while (task != NULL);
 }
 
-void func_8007A440(Task **list) {
+void func_8007A440(Task **list)
+{
     Task *task = *list;
     Task **children;
     void *data;
 
-    do {
+    do
+    {
         data = task + 1;
-        if (task->update != NULL && task->draw != NULL) {
+        if (task->update != NULL && task->draw != NULL)
+        {
             task->draw(data);
         }
         children = &task->children;
-        if (*children != NULL) {
+        if (*children != NULL)
+        {
             func_8007A440(children);
         }
         task = task->next;
     } while (task != NULL);
 }
 
-void func_8007A4B4(Task **list, s32 *count) {
+void func_8007A4B4(Task **list, s32 *count)
+{
     Task *task = *list;
 
-    do {
+    do
+    {
         (*count)++;
-        if (task->children != NULL) {
+        if (task->children != NULL)
+        {
             func_8007A4B4(&task->children, count);
         }
         task = task->next;
     } while (task != NULL);
 }
 
-void func_8007A518(void *start, s32 end) {
+void func_8007A518(void *start, s32 end)
+{
     HeapBlock *block = start;
 
     D_8010F220.first = block;
@@ -950,7 +1036,8 @@ void func_8007A518(void *start, s32 end) {
     D_8010F220.free = block;
 }
 
-static __inline__ void *allocate(s32 size) {
+static __inline__ void *allocate(s32 size)
+{
     HeapBlock *now = (HeapBlock *) &D_8010F220;
     HeapBlock *last;
     HeapBlock *block;
@@ -958,17 +1045,23 @@ static __inline__ void *allocate(s32 size) {
     u32 have;
     u8 *end;
 
-    if (size != 0) {
+    if (size != 0)
+    {
         size += 0x17;
         size &= ~0xF;
         block = now->next;
         last = now;
-        while (block != NULL) {
+        while (block != NULL)
+        {
             have = block->size;
-            if (have >= (u32) size) {
-                if (have == size) {
+            if (have >= (u32) size)
+            {
+                if (have == size)
+                {
                     last->next = block->next;
-                } else {
+                }
+                else
+                {
                     rest = (HeapBlock *) ((u8 *) block + size);
                     last->next = rest;
                     rest->next = block->next;
@@ -977,7 +1070,8 @@ static __inline__ void *allocate(s32 size) {
                 }
                 block->next = NULL;
                 end = (u8 *) block + block->size;
-                if ((u8 *) D_8010F220.free < end) {
+                if ((u8 *) D_8010F220.free < end)
+                {
                     D_8010F220.free = (HeapBlock *) end;
                 }
                 return block + 1;
@@ -989,58 +1083,74 @@ static __inline__ void *allocate(s32 size) {
     return NULL;
 }
 
-void *func_8007A53C(s32 size) {
+void *func_8007A53C(s32 size)
+{
     return allocate(size);
 }
 
-void *func_8007A5F0(s32 size) {
+void *func_8007A5F0(s32 size)
+{
     u8 *result = allocate(size);
     u8 *p = result;
 
-    while (size != 0) {
+    while (size != 0)
+    {
         *p++ = 0;
         size--;
     }
     return result;
 }
 
-void func_8007A6BC(void *arg0) {
+void func_8007A6BC(void *arg0)
+{
     HeapBlock *heap = (HeapBlock *) &D_8010F220;
     HeapBlock *block;
     HeapBlock *last;
     HeapBlock *next;
 
-    if (arg0 != NULL) {
+    if (arg0 != NULL)
+    {
         last = heap;
         block = (HeapBlock *) arg0 - 1;
-        for (next = D_8010F220.first; next != NULL; next = last->next) {
-            if (block < next) {
+        for (next = D_8010F220.first; next != NULL; next = last->next)
+        {
+            if (block < next)
+            {
                 break;
             }
             last = next;
         }
-        if ((HeapBlock *) ((u8 *) block + block->size) == next) {
+        if ((HeapBlock *) ((u8 *) block + block->size) == next)
+        {
             block->next = next->next;
             block->size += next->size;
-        } else {
+        }
+        else
+        {
             block->next = next;
         }
-        if ((HeapBlock *) ((u8 *) last + last->size) == block) {
+        if ((HeapBlock *) ((u8 *) last + last->size) == block)
+        {
             last->next = block->next;
             last->size += block->size;
-        } else {
+        }
+        else
+        {
             last->next = block;
         }
     }
 }
 
-s32 func_8007A77C(void) {
+s32 func_8007A77C(void)
+{
     HeapBlock *block = D_8010F220.first;
     HeapBlock *next;
     s32 count = 0;
 
-    if (block != NULL) {
-        do {
+    if (block != NULL)
+    {
+        do
+        {
             next = block->next;
             count++;
             block = next;
@@ -1049,25 +1159,30 @@ s32 func_8007A77C(void) {
     return count;
 }
 
-s32 func_8007A7A8(void) {
+s32 func_8007A7A8(void)
+{
     HeapBlock *next = D_8010F220.first;
     HeapBlock *block;
     s32 total = 0;
 
-    while ((block = next) != NULL) {
+    while ((block = next) != NULL)
+    {
         total += next->size;
         next = block->next;
     }
     return total;
 }
 
-static __inline__ s32 countBlocks(HeapBlock *block) {
+static __inline__ s32 countBlocks(HeapBlock *block)
+{
     s32 count = 0;
 
     HeapBlock *next;
 
-    if (block != NULL) {
-        do {
+    if (block != NULL)
+    {
+        do
+        {
             next = block->next;
             count++;
             block = next;
@@ -1076,12 +1191,14 @@ static __inline__ s32 countBlocks(HeapBlock *block) {
     return count;
 }
 
-static __inline__ s32 getHeapUsed(void) {
+static __inline__ s32 getHeapUsed(void)
+{
     HeapBlock *block;
     HeapBlock *next = D_8010F220.first;
     s32 total = 0;
 
-    while ((block = next) != NULL) {
+    while ((block = next) != NULL)
+    {
         total += next->size;
         next = block->next;
     }
@@ -1089,7 +1206,8 @@ static __inline__ s32 getHeapUsed(void) {
 }
 
 /* prints how much of the heap is in use */
-void func_8007A7D8(void) {
+void func_8007A7D8(void)
+{
     func_8003CAE0("divide:%d\n", countBlocks(D_8010F220.first));
     func_8003CAE0("remain:%xh(%xh)\n", getHeapUsed(), D_8010F220.free);
 }
@@ -1103,33 +1221,41 @@ const s32 D_8002135C[2049] = {
 };
 
 /* the angle of a vector: its octant, and the angle inside of it from a table */
-s32 func_8007A858(s32 x, s32 y) {
+s32 func_8007A858(s32 x, s32 y)
+{
     s32 absX, absY;
     s32 low, high;
     s32 octant;
     s32 ratio;
 
-    if ((y | x) == 0) {
+    if ((y | x) == 0)
+    {
         return 0;
     }
     absY = ABS(y);
     absX = ABS(x);
     high = absX;
-    if (absY >= absX) {
+    if (absY >= absX)
+    {
         high = absY;
         low = absX << 12;
-    } else {
+    }
+    else
+    {
         low = absY << 12;
     }
     startDivide(low, high);
     octant = 0;
-    if (x < 0) {
+    if (x < 0)
+    {
         octant = 4;
     }
-    if (y < 0) {
+    if (y < 0)
+    {
         octant |= 2;
     }
-    if (absY < absX) {
+    if (absY < absX)
+    {
         octant |= 1;
     }
     {
@@ -1144,21 +1270,26 @@ s32 func_8007A858(s32 x, s32 y) {
     }
 }
 
-s32 func_8007A938(s16 arg0) {
-    if (arg0 < -0xFFF) {
+s32 func_8007A938(s16 arg0)
+{
+    if (arg0 < -0xFFF)
+    {
         return 0xC0000000;
     }
-    if (arg0 >= 0x1000) {
+    if (arg0 >= 0x1000)
+    {
         return 0x40000000;
     }
-    if (arg0 < 0) {
+    if (arg0 < 0)
+    {
         return -D_8002135C[-(arg0 / 2)];
     }
     return D_8002135C[arg0 / 2];
 }
 
 /* the square root, with a number of extra bits after the point */
-s32 func_8007A9B0(s32 value, s32 extra) {
+s32 func_8007A9B0(s32 value, s32 extra)
+{
     s32 bits;
     s32 root;
     s32 test;
@@ -1166,18 +1297,21 @@ s32 func_8007A9B0(s32 value, s32 extra) {
     s32 t;
     s32 unused[2]; /* only takes up room on the stack */
 
-    if (value == 0) {
+    if (value == 0)
+    {
         return 0;
     }
     bits = 0x10;
-    if (value >= 0) {
+    if (value >= 0)
+    {
         bits = (((0x1F - countZeros(value)) & ~1) + 2) >> 1;
     }
     root = 0;
     test = 0;
     rest = 0;
     value <<= 0x20 - bits - bits;
-    do {
+    do
+    {
         bits--;
         root <<= 1;
         t = (u32) value >> 0x1E;
@@ -1187,24 +1321,31 @@ s32 func_8007A9B0(s32 value, s32 extra) {
         test <<= 1;
         t = test + 1;
         rest -= t;
-        if (rest < 0) {
+        if (rest < 0)
+        {
             rest += t;
-        } else {
+        }
+        else
+        {
             root++;
             test += 2;
         }
     } while (bits != 0);
     bits = extra;
-    while (bits != 0) {
+    while (bits != 0)
+    {
         bits--;
         rest <<= 2;
         test <<= 1;
         t = test + 1;
         rest -= t;
         root <<= 1;
-        if (rest < 0) {
+        if (rest < 0)
+        {
             rest += t;
-        } else {
+        }
+        else
+        {
             root++;
             test += 2;
         }
@@ -1212,17 +1353,22 @@ s32 func_8007A9B0(s32 value, s32 extra) {
     return root;
 }
 
-void printf() {
+void printf()
+{
 }
 
-void func_8007AAA8(void) {
+void func_8007AAA8(void)
+{
 }
 
-void puts(void) {
+void puts(void)
+{
 }
 
-void func_8007AAB8(void) {
+void func_8007AAB8(void)
+{
 }
 
-void func_8007AAC0(void) {
+void func_8007AAC0(void)
+{
 }

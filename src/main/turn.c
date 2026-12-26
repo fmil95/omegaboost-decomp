@@ -24,14 +24,16 @@ SVec4 D_8009BFAC = { 0, 4096, 0, 0 };
 
 char D_8009BFB4[] = "(%4d)\n";
 
-static __inline__ void getAxes(Vec3 *front, Vec3 *up, SVec4 *axis, Vec3 *angle) {
+static __inline__ void getAxes(Vec3 *front, Vec3 *up, SVec4 *axis, Vec3 *angle)
+{
     func_80079DA8(front, axis, angle);
     gte_ldv0(&D_8009BFAC);
     gte_rtv0();
     gte_stlvnl(up);
 }
 
-void func_80077B04(Placed *arg0, Vec3 *angle, s32 factor) {
+void func_80077B04(Placed *arg0, Vec3 *angle, s32 factor)
+{
     Vec3 front;
     Vec3 up;
     Vec3 oldFront;
@@ -71,11 +73,13 @@ void func_80077B04(Placed *arg0, Vec3 *angle, s32 factor) {
 /* one component of a column */
 #define WORK_CELL(i, j) (*(s32 *) (0x1F800378 + (i) * 12 + (j) * 4))
 
-static __inline__ s32 packPair(s16 low, s16 high) {
+static __inline__ s32 packPair(s16 low, s16 high)
+{
     return (high << 16) | (u16) low;
 }
 
-void func_80077CE0(MATRIX *m, MATRIX *by) {
+void func_80077CE0(MATRIX *m, MATRIX *by)
+{
     s32 z;
     s32 xy;
 
@@ -119,7 +123,8 @@ void func_80077CE0(MATRIX *m, MATRIX *by) {
 #define TURN_MATRIX(i) (*(s32 *) (0x1F800000 + (i) * 4))
 
 /* turns the rotation that the GTE has */
-void func_80077E68(MATRIX *by) {
+void func_80077E68(MATRIX *by)
+{
     s32 z;
     s32 xy;
 

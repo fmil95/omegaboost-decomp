@@ -14,7 +14,8 @@ u32 D_8012095C[15] IN_RODATA = {
 #define gte_ldVZ1(r0) __asm__ volatile("mtc2 %0, $3" : : "r"(r0))
 
 /* moves the current matrix to a point; the vector goes to the GTE shifted right so that it fits */
-static __inline__ void translateToPoint(Matrix *dst, Vec3 *pos) {
+static __inline__ void translateToPoint(Matrix *dst, Vec3 *pos)
+{
     Matrix *m = D_8009C010;
     s32 x = pos->x - m->t[0];
     s32 y = pos->y - m->t[1];
@@ -24,16 +25,19 @@ static __inline__ void translateToPoint(Matrix *dst, Vec3 *pos) {
     s32 shift;
 
     a = x;
-    if (a < 0) {
+    if (a < 0)
+    {
         a = -a;
     }
     b = y;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
     b = z;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
@@ -51,7 +55,8 @@ static __inline__ void translateToPoint(Matrix *dst, Vec3 *pos) {
 }
 
 /* gives a matrix to the GTE, shifted right so that the translation fits; returns the shift */
-static __inline__ s32 loadFarMatrix(Matrix *m) {
+static __inline__ s32 loadFarMatrix(Matrix *m)
+{
     s32 far = m->t[2];
     s32 zeros;
     s32 shift;
@@ -73,14 +78,17 @@ static __inline__ s32 loadFarMatrix(Matrix *m) {
 }
 
 /* fine steps up close, coarse ones far away */
-static __inline__ s32 getLineDepth(s32 z) {
-    if (z < 0x4000) {
+static __inline__ s32 getLineDepth(s32 z)
+{
+    if (z < 0x4000)
+    {
         return z >> 5;
     }
     return ((z - 0x4000) >> 8) + 0x200;
 }
 
-void func_80129204(NodeTrail *obj) {
+void func_80129204(NodeTrail *obj)
+{
     LineScratch *s;
     ModeLine *prim;
     s32 i;
@@ -93,17 +101,20 @@ void func_80129204(NodeTrail *obj) {
     s32 here;
     s32 there;
 
-    if (obj->unk24C != 0) {
+    if (obj->unk24C != 0)
+    {
         LINE_SCRATCH->mode = 0xE1000220;
         s = LINE_SCRATCH;
         prim = (ModeLine *) D_8009C08C;
-        for (i = 14; i >= 0; i--) {
+        for (i = 14; i >= 0; i--)
+        {
             node = &obj->nodes[i];
             from = &node->pos;
             to = &node[1].pos;
             translateToPoint(&s->matrix, &node->pos);
             s->depth = s->matrix.t[2];
-            if (s->depth < 0) {
+            if (s->depth < 0)
+            {
                 continue;
             }
             s->shift = loadFarMatrix(&s->matrix);
@@ -124,19 +135,25 @@ void func_80129204(NodeTrail *obj) {
             prim->mode = mode;
             gte_stsxy0(&s->from);
             gte_stsxy1(&s->to);
-            if (!((u16) s->from.vx <= 0x140 && s->from.vy >= 0 && s->from.vy <= 0xE0) && !((u16) s->to.vx <= 0x140 && s->to.vy >= 0 && s->to.vy <= 0xE0)) {
+            if (!((u16) s->from.vx <= 0x140 && s->from.vy >= 0 && s->from.vy <= 0xE0) &&
+                !((u16) s->to.vx <= 0x140 && s->to.vy >= 0 && s->to.vy <= 0xE0))
+            {
                 continue;
             }
             gte_read(depth, 18);
             depth <<= s->shift;
             s->farDepth = depth;
-            if (s->depth < depth) {
+            if (s->depth < depth)
+            {
                 depth = getLineDepth(s->depth);
-            } else {
+            }
+            else
+            {
                 depth = getLineDepth(depth);
             }
             depth++;
-            if (depth >= 0x400) {
+            if (depth >= 0x400)
+            {
                 depth = 0x3FF;
             }
             s->depth = depth;

@@ -42,11 +42,13 @@ s32 D_80132D00 FILE_BSS = 0;
 
 s32 D_80132D04 FILE_BSS = 0;
 
-static __inline__ void setLockKind(Lock *lock, s32 kind) {
+static __inline__ void setLockKind(Lock *lock, s32 kind)
+{
     lock->unk38 = kind;
 }
 
-static __inline__ void initLock(S2Tank *obj, Lock *lock, Vec3 *pos, s32 size, s32 kind) {
+static __inline__ void initLock(S2Tank *obj, Lock *lock, Vec3 *pos, s32 size, s32 kind)
+{
     lock->type = 4;
     lock->unk1 = 0;
     lock->unk2 = 0;
@@ -65,7 +67,8 @@ static __inline__ void initLock(S2Tank *obj, Lock *lock, Vec3 *pos, s32 size, s3
     lock->unk3C = 1;
 }
 
-static __inline__ void initMainLock(S2Tank *obj, Vec3 *pos, s32 kind) {
+static __inline__ void initMainLock(S2Tank *obj, Vec3 *pos, s32 kind)
+{
     obj->locks[4].type = 4;
     obj->locks[4].unk1 = 0;
     obj->locks[4].unk2 = 0;
@@ -84,27 +87,31 @@ static __inline__ void initMainLock(S2Tank *obj, Vec3 *pos, s32 kind) {
     obj->locks[4].unk3C = 1;
 }
 
-static __inline__ void placeTank(S2Tank *obj, s32 x, s32 y, s32 z) {
+static __inline__ void placeTank(S2Tank *obj, s32 x, s32 y, s32 z)
+{
     obj->matrix.t[0] = x;
     obj->matrix.t[1] = y;
     obj->matrix.t[2] = z;
 }
 
-static __inline__ void setFlag0(void) {
+static __inline__ void setFlag0(void)
+{
     Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
 
     p->unk10 = 0;
     p->bit0 = 1;
 }
 
-static __inline__ void setFlag1(void) {
+static __inline__ void setFlag1(void)
+{
     Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
 
     p->unk10 = 0;
     p->bit1 = 1;
 }
 
-static __inline__ void initTankGlow(S2Tank *obj, Vec3 *pos, s32 size, s32 strength) {
+static __inline__ void initTankGlow(S2Tank *obj, Vec3 *pos, s32 size, s32 strength)
+{
     obj->glow.type = 1;
     obj->glow.unk1 = 0;
     obj->glow.unk2 = 0;
@@ -118,7 +125,8 @@ static __inline__ void initTankGlow(S2Tank *obj, Vec3 *pos, s32 size, s32 streng
     obj->glow.unk18 = 1;
 }
 
-s32 func_80128A2C(void *arg0) {
+s32 func_80128A2C(void *arg0)
+{
     S2Tank *obj = func_8007A198(arg0, sizeof(S2Tank), func_80128E6C, func_801292CC, func_8012BC3C);
     Vec3 rot;
     Vec3 *center;
@@ -169,7 +177,8 @@ s32 func_80128A2C(void *arg0) {
     vertex = &obj->turretAnim.frame[1];
     transformPoint(&obj->points[3], vertex);
     initTankGlow(obj, center, 0x600, 1);
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         initLock(obj, &obj->locks[i], &obj->points[i], 0xB400, 3);
         setLockKind(&obj->locks[i], 3);
     }
@@ -202,13 +211,15 @@ s32 func_80128A2C(void *arg0) {
     countSpawn();
 }
 
-static __inline__ void applyCurrent(void *out, void *in) {
+static __inline__ void applyCurrent(void *out, void *in)
+{
     gte_ldv0(in);
     gte_rtv0tr();
     gte_stlvnl(out);
 }
 
-static __inline__ void placeWork(S2Tank *obj) {
+static __inline__ void placeWork(S2Tank *obj)
+{
     Matrix *m = WORK_MATRIX;
 
     resetWorkRotation();
@@ -218,20 +229,26 @@ static __inline__ void placeWork(S2Tank *obj) {
 }
 
 /* the more damage, the more often it gives off sparks */
-static __inline__ s32 hasSparks(s32 health) {
+static __inline__ s32 hasSparks(s32 health)
+{
     s32 result = 0;
 
-    if (health <= 2400) {
-        if (health > 1200) {
+    if (health <= 2400)
+    {
+        if (health > 1200)
+        {
             result = isZero((nextRandom() >> 0x10) & 0xF);
-        } else if (((nextRandom() >> 0x10) & 3) == 0) {
+        }
+        else if (((nextRandom() >> 0x10) & 3) == 0)
+        {
             result = 1;
         }
     }
     return result;
 }
 
-void func_80128E6C(S2Tank *obj) {
+void func_80128E6C(S2Tank *obj)
+{
     Vec3 points[3];
     Vec3 angle;
     Vec3 dir;
@@ -239,7 +256,8 @@ void func_80128E6C(S2Tank *obj) {
 
     func_8012987C(obj);
     applyMatrix(&obj->anchor, D_80122BF8, &obj->matrix);
-    if (hasSparks(obj->health)) {
+    if (hasSparks(obj->health))
+    {
         randomAngle(&angle);
         placeWork(obj);
         pos = &obj->motion.pos;
@@ -256,7 +274,8 @@ void func_80128E6C(S2Tank *obj) {
     updateFlicker(D_80132CFC, D_80132D00, D_80132D04, D_80121F9C);
 }
 
-void func_801292CC(S2Body_801292CC *arg0) {
+void func_801292CC(S2Body_801292CC *arg0)
+{
     SVec4 sp10;
     s32 state;
     s32 i;
@@ -265,11 +284,15 @@ void func_801292CC(S2Body_801292CC *arg0) {
 
     far = 0;
     pushTranslateFar(&arg0->pos);
-    if (!isOutOfView(0x1000)) {
-        if (D_8009C010->t[2] > 0x16800) {
+    if (!isOutOfView(0x1000))
+    {
+        if (D_8009C010->t[2] > 0x16800)
+        {
             far = 1;
             func_80072520(&arg0->unk22C);
-        } else {
+        }
+        else
+        {
             func_80077CE0(D_8009C010, arg0->unk80);
             pushRenderState();
             setRenderColorSemi(0x80, 0x80, 0x80);
@@ -279,12 +302,15 @@ void func_801292CC(S2Body_801292CC *arg0) {
         }
     }
     popMatrix();
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++)
+    {
         drawShadow(&arg0->shadows[i]);
     }
     state = arg0->thrust;
-    if ((state != 0) && (far == 0)) {
-        switch (state) {
+    if ((state != 0) && (far == 0))
+    {
+        switch (state)
+        {
         case 1:
             size = (getSine(arg0->unk338) >> 5) + 0x600;
             getVectorBehind(&sp10, size, arg0->unk5C, arg0->unk60);
@@ -300,32 +326,39 @@ void func_801292CC(S2Body_801292CC *arg0) {
     }
 }
 
-static __inline__ s16 playMonoFrom(SoundState *snd, s32 id, s32 arg) {
-    if (snd->disabled != 0) {
+static __inline__ s16 playMonoFrom(SoundState *snd, s32 id, s32 arg)
+{
+    if (snd->disabled != 0)
+    {
         return -1;
     }
     return func_8008B910(snd->banks[0], id, arg);
 }
 
-static __inline__ void hurtPlayer(s32 time) {
+static __inline__ void hurtPlayer(s32 time)
+{
     Obj7F4 *player = D_8009C064;
 
-    if (player->unk18C <= 0) {
+    if (player->unk18C <= 0)
+    {
         playMonoFrom(getSound(), 4, 0xC);
         player->unk18C = 0x1E;
     }
     player->unk13C = time;
 }
 
-static __inline__ s16 sineAt(u32 index) {
+static __inline__ s16 sineAt(u32 index)
+{
     return (*(s16 **) 0x1F80039C)[index];
 }
 
-static __inline__ void linkTankGlow(S2Tank *obj) {
+static __inline__ void linkTankGlow(S2Tank *obj)
+{
     Glow *glow = &obj->glow;
 
     obj->glow.unk1 = 0;
-    if (!(obj->glow.unk2 & 2)) {
+    if (!(obj->glow.unk2 & 2))
+    {
         Obj20 *list = &D_800A7EF8;
 
         obj->glow.unkC = list->unkC;
@@ -333,23 +366,29 @@ static __inline__ void linkTankGlow(S2Tank *obj) {
     }
 }
 
-static __inline__ s32 randomJolt(void) {
+static __inline__ s32 randomJolt(void)
+{
     return (s32) (nextRandom() >> 0x10) * 0x653 - 0x329161F;
 }
 
-static __inline__ void playBody(S2Tank *obj) {
-    if (obj->anim.frame < obj->anim.end - obj->anim.model->stride) {
+static __inline__ void playBody(S2Tank *obj)
+{
+    if (obj->anim.frame < obj->anim.end - obj->anim.model->stride)
+    {
         obj->anim.frame += obj->anim.model->stride;
     }
 }
 
-static __inline__ void playTurret(S2Tank *obj) {
-    if (obj->turretAnim.frame < obj->turretAnim.end - obj->turretAnim.model->stride) {
+static __inline__ void playTurret(S2Tank *obj)
+{
+    if (obj->turretAnim.frame < obj->turretAnim.end - obj->turretAnim.model->stride)
+    {
         obj->turretAnim.frame += obj->turretAnim.model->stride;
     }
 }
 
-void func_8012987C(S2Tank *obj) {
+void func_8012987C(S2Tank *obj)
+{
     Vec3 angle;
     Vec3 push;
     s32 i;
@@ -358,17 +397,24 @@ void func_8012987C(S2Tank *obj) {
     s32 cosine;
     u32 index;
 
-    if (obj->health > 0) {
-        if (obj->hitDelay <= 0) {
-            switch (obj->glow.unk1) {
+    if (obj->health > 0)
+    {
+        if (obj->hitDelay <= 0)
+        {
+            switch (obj->glow.unk1)
+            {
             case 2:
                 func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
                 playSoundCycleB(&obj->motion.pos, 1, 4);
-                if (obj->health > 0) {
+                if (obj->health > 0)
+                {
                     obj->health -= obj->glow.unk6;
                     setGauge(obj->health);
-                } else {
-                    for (i = 0; i < 5; i++) {
+                }
+                else
+                {
+                    for (i = 0; i < 5; i++)
+                    {
                         rewardHits(&obj->locks[i], obj->locks[i].unk30);
                     }
                 }
@@ -391,14 +437,17 @@ void func_8012987C(S2Tank *obj) {
                 break;
             }
         }
-        for (i = 0; i < 5; i++) {
-            switch ((u8) obj->locks[i].unk1) {
+        for (i = 0; i < 5; i++)
+        {
+            switch ((u8) obj->locks[i].unk1)
+            {
             case 7:
             case 8:
                 playBoltSoundCycle(obj->locks[i].pos, 2, 3);
                 func_80064F04((s32) obj, obj->locks[i].pos, (s32) D_8001567C, 0x1A);
                 func_8005C0A4(obj, obj->locks[i].pos, D_80122C24);
-                if (obj->health > 0) {
+                if (obj->health > 0)
+                {
                     obj->health -= obj->locks[i].damage;
                     setGauge(obj->health);
                 }
@@ -411,43 +460,52 @@ void func_8012987C(S2Tank *obj) {
                 break;
             }
         }
-        if (obj->health <= 0) {
+        if (obj->health <= 0)
+        {
             obj->mode = 1;
             obj->step = 0;
-            for (i = 0; i < 5; i++) {
+            for (i = 0; i < 5; i++)
+            {
                 unlock(&obj->locks[i]);
             }
             D_8009C064->unk1A0 = 1;
             countKill();
             D_8009C048.unk0 += 0x2710;
-            if (D_8009C054 != NULL) {
+            if (D_8009C054 != NULL)
+            {
                 D_8009C054->unk20 = 2;
                 D_8009C054->unk0 = 0;
             }
         }
     }
-    if (obj->hitDelay > 0) {
+    if (obj->hitDelay > 0)
+    {
         obj->hitDelay--;
     }
-    switch (obj->mode) {
+    switch (obj->mode)
+    {
     case 0:
         func_8012A380(obj);
         break;
     case 1:
         func_8012B1A0(obj);
-        if (TASK(obj)->update == 0) {
+        if (TASK(obj)->update == 0)
+        {
             return;
         }
         break;
     }
-    if (obj->cooldown > 0) {
+    if (obj->cooldown > 0)
+    {
         obj->cooldown--;
     }
-    if (obj->animTimer > 0) {
+    if (obj->animTimer > 0)
+    {
         playBody(obj);
         obj->animTimer--;
     }
-    if (obj->turretTimer > 0) {
+    if (obj->turretTimer > 0)
+    {
         playTurret(obj);
         obj->turretTimer--;
     }
@@ -467,89 +525,116 @@ void func_8012987C(S2Tank *obj) {
     transformPoint(&obj->points[2], vertex);
     vertex = &obj->turretAnim.frame[1];
     transformPoint(&obj->points[3], vertex);
-    if (obj->health > 0) {
-        if (obj->hitDelay <= 0) {
+    if (obj->health > 0)
+    {
+        if (obj->hitDelay <= 0)
+        {
             linkTankGlow(obj);
         }
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < 5; i++)
+        {
             linkLock(&obj->locks[i]);
         }
     }
 }
 
 /* bits of the current entry of the script; negative entries only mark a wait */
-static __inline__ s32 getCommand(void) {
-    if (D_80121F9C[D_80132CFC] < 0) {
+static __inline__ s32 getCommand(void)
+{
+    if (D_80121F9C[D_80132CFC] < 0)
+    {
         return D_80121F9C[D_80132CFC - 1];
     }
     return D_80121F9C[D_80132CFC];
 }
 
-static __inline__ s32 isRandomTurn(void) {
+static __inline__ s32 isRandomTurn(void)
+{
     return ((nextRandom() >> 0x10) & 0xF) == 0;
 }
 
-static __inline__ void setBody(S2Tank *obj, s32 model, s32 frames) {
+static __inline__ void setBody(S2Tank *obj, s32 model, s32 frames)
+{
     func_80067358(&obj->anim, D_8009C03C + model, frames);
     obj->animTimer = frames;
 }
 
-static __inline__ void setTurret(S2Tank *obj, s32 model, s32 frames) {
+static __inline__ void setTurret(S2Tank *obj, s32 model, s32 frames)
+{
     func_80067358(&obj->turretAnim, D_8009C03C + model, frames);
     obj->turretTimer = frames;
 }
 
-static __inline__ s32 isAtPlayer(S2Tank *obj, Obj7F4 *player, s32 range) {
+static __inline__ s32 isAtPlayer(S2Tank *obj, Obj7F4 *player, s32 range)
+{
     s32 d;
 
     d = obj->motion.pos.x - player->unk34;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.y - player->unk38;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.z - player->unk3C;
     return abs(d) <= range;
 }
 
-void func_8012A380(S2Tank *obj) {
+void func_8012A380(S2Tank *obj)
+{
     Vec3 dir;
     Vec3 turn;
     Vec3 step;
     Vec3 aim;
     Vec3 angle;
 
-    if (getCommand() & 1) {
+    if (getCommand() & 1)
+    {
         obj->spin.accel.y += 0xCA4587;
     }
-    if (getCommand() & 2) {
+    if (getCommand() & 2)
+    {
         obj->spin.accel.y += -0xCA4587;
     }
-    if (getCommand() & 4) {
+    if (getCommand() & 4)
+    {
         obj->spin.accel.x += -0xCA4587;
     }
-    if (getCommand() & 8) {
+    if (getCommand() & 8)
+    {
         obj->spin.accel.x += 0xCA4587;
     }
-    if (getCommand() & 0x400) {
+    if (getCommand() & 0x400)
+    {
         obj->thrust = 0;
-        if (obj->anim.start != D_8009C03C + 0x1DA0C && obj->animTimer == 0) {
-            if (isRandomTurn()) {
+        if (obj->anim.start != D_8009C03C + 0x1DA0C && obj->animTimer == 0)
+        {
+            if (isRandomTurn())
+            {
                 setBody(obj, 0x1A664, 0x1F);
-            } else if (isRandomTurn()) {
+            }
+            else if (isRandomTurn())
+            {
                 setBody(obj, 0x187E0, 0x1F);
             }
         }
-        if (obj->turretTimer == 0) {
-            if (isRandomTurn()) {
+        if (obj->turretTimer == 0)
+        {
+            if (isRandomTurn())
+            {
                 setTurret(obj, 0x1B4EC, 0x1F);
-            } else if (isRandomTurn()) {
+            }
+            else if (isRandomTurn())
+            {
                 setTurret(obj, 0x19668, 0x1F);
             }
         }
-    } else {
+    }
+    else
+    {
         func_8007897C(&dir, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
         obj->motion.accel.x += dir.x;
         obj->motion.accel.y += dir.y;
@@ -559,31 +644,37 @@ void func_8012A380(S2Tank *obj) {
         {
             ModelAnim *anim = &obj->turretAnim;
 
-            if (obj->turretAnim.start != D_8009C03C + 0x1C4E8) {
+            if (obj->turretAnim.start != D_8009C03C + 0x1C4E8)
+            {
                 func_80067358(anim, D_8009C03C + 0x1C4E8, 0x1F);
                 obj->turretTimer = 0x1F;
             }
         }
     }
-    if (getCommand() & 0x400000) {
+    if (getCommand() & 0x400000)
+    {
         {
             ModelAnim *anim = &obj->turretAnim;
 
-            if (obj->turretAnim.start != D_8009C03C + 0xF338) {
+            if (obj->turretAnim.start != D_8009C03C + 0xF338)
+            {
                 func_80067358(anim, D_8009C03C + 0xF338, 0x1F);
                 obj->turretTimer = 0x1F;
             }
         }
     }
-    if (getCommand() & 0x100) {
+    if (getCommand() & 0x100)
+    {
         func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
         obj->spin.accel.x += getTurn(turn.x, obj->spin.pos.x, 0x147);
         obj->spin.accel.y += getTurn(turn.y, obj->spin.pos.y, 0x147);
-        if (!(getCommand() & 0x200)) {
+        if (!(getCommand() & 0x200))
+        {
             obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0xA3);
         }
     }
-    if (getCommand() & 0x200000) {
+    if (getCommand() & 0x200000)
+    {
         obj->unk24C = 1;
         func_8003B7D8(&obj->node);
         step.x = obj->motion.pos.x - D_8009C064->unk34;
@@ -602,45 +693,62 @@ void func_8012A380(S2Tank *obj) {
         obj->motion.pos.y = step.y;
         obj->motion.pos.z = step.z;
     }
-    if (obj->unk24C != 0) {
+    if (obj->unk24C != 0)
+    {
         obj->unk24C = 0;
         func_8003B7A8(&obj->node, &obj->motion.pos, 0x800);
     }
-    if (getCommand() & 0x800000) {
+    if (getCommand() & 0x800000)
+    {
         func_800733D0(obj, &obj->anchor, D_80122C38);
         playSoundAt(&obj->motion.pos, 2, 1);
     }
-    if (getCommand() & 0x800) {
+    if (getCommand() & 0x800)
+    {
         func_8007897C(&step, 0x8E38E, obj->spin.pos.x, obj->spin.pos.y);
         obj->motion.accel.x += step.x;
         obj->motion.accel.y += step.y;
         obj->motion.accel.z += step.z;
         obj->thrust = 2;
     }
-    if (obj->cooldown <= 0) {
-        if (isAtPlayer(obj, D_8009C064, 0x1800)) {
-            if (obj->thrust == 1) {
+    if (obj->cooldown <= 0)
+    {
+        if (isAtPlayer(obj, D_8009C064, 0x1800))
+        {
+            if (obj->thrust == 1)
+            {
                 playSound(2, 4);
                 obj->cooldown = 0x3C;
-            } else if (obj->thrust == 2) {
+            }
+            else if (obj->thrust == 2)
+            {
                 playSound(2, 3);
                 obj->cooldown = 0x3C;
             }
         }
     }
-    if (getCommand() & 0x40000) {
-        if (obj->anim.start != D_8009C03C + 0x1DA0C) {
+    if (getCommand() & 0x40000)
+    {
+        if (obj->anim.start != D_8009C03C + 0x1DA0C)
+        {
             setBody(obj, 0x1DA0C, 0x1F);
-        } else {
+        }
+        else
+        {
             setBody(obj, 0x1D4E4, 0xB);
         }
     }
-    if (getCommand() & 0x80) {
-        if (obj->anim.start == D_8009C03C + 0x1DA0C && --obj->unk250 < 0) {
-            if (D_800A7C34 != 0) {
+    if (getCommand() & 0x80)
+    {
+        if (obj->anim.start == D_8009C03C + 0x1DA0C && --obj->unk250 < 0)
+        {
+            if (D_800A7C34 != 0)
+            {
                 func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
                 func_80079C58(&aim, D_80122C50, &angle);
-            } else {
+            }
+            else
+            {
                 func_80079C58(&aim, D_80122C44, &obj->spin.pos);
             }
             func_8012874C(obj, &obj->points[1], &aim);
@@ -671,12 +779,14 @@ void func_8012A380(S2Tank *obj) {
     obj->pitch.accel = 0;
 }
 
-static __inline__ s32 randomSpread(void) {
+static __inline__ s32 randomSpread(void)
+{
     return (nextRandom() >> 0x15) - 0x400;
 }
 
 /* turns the tank by a part of what is left to the wanted angle */
-static __inline__ void turnTank(S2Tank *obj, Vec3 *turn, Vec3 *angle, s32 factor) {
+static __inline__ void turnTank(S2Tank *obj, Vec3 *turn, Vec3 *angle, s32 factor)
+{
     turn->x = angle->x - obj->spin.pos.x;
     turn->y = angle->y - obj->spin.pos.y;
     turn->z = angle->z - obj->spin.pos.z;
@@ -688,14 +798,16 @@ static __inline__ void turnTank(S2Tank *obj, Vec3 *turn, Vec3 *angle, s32 factor
     obj->spin.accel.z += turn->z;
 }
 
-static __inline__ void clearFlag0(void) {
+static __inline__ void clearFlag0(void)
+{
     Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
 
     p->unk10 = 0;
     p->bit0 = 0;
 }
 
-void func_8012B1A0(S2Tank *obj) {
+void func_8012B1A0(S2Tank *obj)
+{
     Vec3 target;
     Vec3 dir;
     Vec3 angle;
@@ -703,9 +815,11 @@ void func_8012B1A0(S2Tank *obj) {
     Vec3 push;
     Vec3 pos;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
-        if (obj->anim.start == D_8009C03C + 0x1DA0C) {
+        if (obj->anim.start == D_8009C03C + 0x1DA0C)
+        {
             setBody(obj, 0x1D4E4, 0xB);
         }
         obj->timer = 0x1E;
@@ -728,19 +842,22 @@ void func_8012B1A0(S2Tank *obj) {
         obj->motion.accel.z += dir.z;
         func_80078A9C(&dir, &obj->motion.pos, &D_8009C064->unk34);
         turnTank(obj, &angle, &dir, 0xA3);
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x1E;
             obj->step++;
         }
         break;
-    case 2: {
+    case 2:
+    {
         Vec3 *center = &obj->motion.pos;
         Vec3 *angles;
 
         func_80078A9C(&angle, center, &D_8009C064->unk34);
         turnTank(obj, &turn, &angle, 0xA3);
         angles = &obj->spin.pos;
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x96;
             obj->step++;
             setBody(obj, 0x1E894, 0x79);
@@ -752,11 +869,13 @@ void func_8012B1A0(S2Tank *obj) {
     case 3:
         func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
         turnTank(obj, &push, &turn, 0xA3);
-        if (obj->timer == 0x69) {
+        if (obj->timer == 0x69)
+        {
             func_800733D0(obj, &obj->motion.pos, D_80122C68);
             playSoundB(3, 5);
         }
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x78;
             obj->step++;
             obj->thrust = 2;
@@ -771,7 +890,8 @@ void func_8012B1A0(S2Tank *obj) {
         obj->motion.accel.y += push.y;
         obj->motion.accel.z += push.z;
         obj->pitch.accel += 0x329161F;
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             func_8003B7D8(&obj->node);
             clearFlag0();
             clearFlag1();
@@ -780,8 +900,10 @@ void func_8012B1A0(S2Tank *obj) {
         }
         break;
     }
-    if (obj->unk26C > 0) {
-        if (((nextRandom() >> 0x10) & 3) == 0) {
+    if (obj->unk26C > 0)
+    {
+        if (((nextRandom() >> 0x10) & 3) == 0)
+        {
             pos.x = randomSpread();
             pos.y = randomSpread();
             pos.z = randomSpread();
@@ -793,7 +915,8 @@ void func_8012B1A0(S2Tank *obj) {
         }
         obj->unk26C--;
     }
-    if (obj->step != 3) {
+    if (obj->step != 3)
+    {
         updateMotion(&obj->motion, 0xCC);
     }
     {
@@ -836,5 +959,6 @@ const char D_80122CE4[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_80122CF8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
-void func_8012BC3C(void) {
+void func_8012BC3C(void)
+{
 }

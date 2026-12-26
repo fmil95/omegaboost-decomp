@@ -6,38 +6,44 @@
 
 /* LOGO.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 state;
     /* 0x8 */ s32 timer;
 } LogoTask_8012150C;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 current;
     /* 0x4 */ s32 previous;
     /* 0x8 */ s32 next;
     /* 0xC */ s32 unkC;
 } SceneRef;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
 } LogoObj_801217C8; /* size 0xC */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 selected;
     /* 0x04 */ s32 state;
     /* 0x08 */ s32 timer;
     /* 0x0C */ s32 idle; /* frames left until the language is chosen by itself */
 } LogoLanguageMenu; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     Vec3 pos[4];
     s32 owner;
     s32 colors[4];
 } LOGOQuad4;
 
-typedef struct {
+typedef struct
+{
     LOGOQuad4 a;
     LOGOQuad4 b;
     s32 timer;
@@ -58,7 +64,8 @@ void func_8012165C(s32 *arg0);
 void func_8012175C(void);
 void func_801217C8(LogoObj_801217C8 *arg0);
 void func_801213FC(LogoTask_8012150C *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u32 mode;
     /* 0x4 */ u8 u;
     /* 0x5 */ u8 v;
@@ -74,7 +81,8 @@ extern u8 D_801201E4[];
 extern u8 D_801201F4[];
 void func_80120BA4(LogoLanguageMenu *menu);
 /* what the large sprites keep in the scratchpad while they are drawn in strips */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 x;
     /* 0x02 */ u16 y;
     /* 0x04 */ u16 u;
@@ -100,7 +108,8 @@ typedef struct {
 #define STRIP_COLOR (((struct { u32 value; } *) 0x1F800014)->value)
 #define STRIP_CODE (((struct { u8 value; } *) 0x1F800017)->value)
 void func_80120900(LogoSprite *sprite, s32 pos, s32 depth, u32 color);
-typedef struct {
+typedef struct
+{
     u32 tag;
     u32 color0;
     u32 xy0;
@@ -115,8 +124,10 @@ extern const u32 D_8012010C[20];
 void func_80120668(LOGOQuads *obj);
 
 /* corner of a rectangle in the scratchpad, read back as one word */
-typedef union {
-    struct {
+typedef union
+{
+    struct
+    {
         s16 x;
         s16 y;
     } pos;

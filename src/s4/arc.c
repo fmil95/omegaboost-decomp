@@ -5,16 +5,19 @@
 
 CVECTOR D_80122BD8 IN_RODATA = { 255, 255, 128, 78 };
 
-static __inline__ s32 randomJitter(void) {
+static __inline__ s32 randomJitter(void)
+{
     return (nextRandom() >> 0x18) - 0x80;
 }
 
-static __inline__ void copyPoint(void *dst, void *src) {
+static __inline__ void copyPoint(void *dst, void *src)
+{
     ((s32 *) dst)[0] = ((s32 *) src)[0];
     ((s32 *) dst)[1] = ((s32 *) src)[1];
 }
 
-void *func_8013A920(S4Obj_8013B72C *arg0, SVec4 *from, SVec4 *to) {
+void *func_8013A920(S4Obj_8013B72C *arg0, SVec4 *from, SVec4 *to)
+{
     Arc *arc;
     s32 i;
     s32 dx;
@@ -32,7 +35,8 @@ void *func_8013A920(S4Obj_8013B72C *arg0, SVec4 *from, SVec4 *to) {
     x = from->x + dx;
     y = from->y + dy;
     z = from->z + dz;
-    for (i = 1; i < 8; i++) {
+    for (i = 1; i < 8; i++)
+    {
         arc->points[i].x = x + randomJitter();
         x += dx;
         arc->points[i].y = y + randomJitter();
@@ -46,7 +50,8 @@ void *func_8013A920(S4Obj_8013B72C *arg0, SVec4 *from, SVec4 *to) {
     return &arc->points[3];
 }
 
-void func_8013AAAC(Arc *arc) {
+void func_8013AAAC(Arc *arc)
+{
     ArcLine *prim;
     s32 flag;
 
@@ -62,7 +67,8 @@ void func_8013AAAC(Arc *arc) {
     prim->mode = 0xE1000220;
     prim->end = 0x55555555;
     gte_readcontrol(flag, 31);
-    if (flag & 0x20000) {
+    if (flag & 0x20000)
+    {
         return;
     }
     gte_stsxy0(&ARC_SCREEN[0]);
@@ -76,7 +82,8 @@ void func_8013AAAC(Arc *arc) {
     prim->points[1] = ARC_SCREEN[1];
     prim->points[2] = ARC_SCREEN[2];
     gte_readcontrol(flag, 31);
-    if (flag & 0x20000) {
+    if (flag & 0x20000)
+    {
         return;
     }
     gte_stsxy0(&ARC_SCREEN[3]);
@@ -90,7 +97,8 @@ void func_8013AAAC(Arc *arc) {
     prim->points[4] = ARC_SCREEN[4];
     prim->points[5] = ARC_SCREEN[5];
     gte_readcontrol(flag, 31);
-    if (flag & 0x20000) {
+    if (flag & 0x20000)
+    {
         return;
     }
     gte_stsxy0(&ARC_SCREEN[6]);
@@ -110,12 +118,14 @@ void func_8013AAAC(Arc *arc) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-void func_8013AD04(S4Obj_8013AD04 *arg0) {
+void func_8013AD04(S4Obj_8013AD04 *arg0)
+{
     s32 temp_v0;
 
     temp_v0 = arg0->unk48 + arg0->unk4C;
     arg0->unk48 = temp_v0;
-    if (temp_v0 >= 0x1000) {
+    if (temp_v0 >= 0x1000)
+    {
         TASK(arg0)->update = 0;
     }
 }

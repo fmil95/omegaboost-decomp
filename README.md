@@ -182,6 +182,11 @@ is still one file, because its other copies of the strings have no code that can
 `src/main/main.h` has the types and prototypes, and `src/main/helpers.h` the inline functions and macros that
 several files use.
 
+## Code style
+
+The C code uses Allman braces. `make format` applies `.clang-format` to all of `src/`; run it before committing.
+`include/` is not formatted, because its assembly macros are laid out by hand.
+
 ## Data
 
 The variables and constants are in the `.c` file of the code that owns them (`src/main/*.c`, `src/sound.c`,

@@ -49,15 +49,16 @@ s32 D_80012F04[16] IN_RODATA = {
 };
 
 const u8 D_80012F44[112] = {
-    4, 45, 1, 128, 0, 0, 0, 0, 68, 45, 1, 128, 0, 0, 0, 0, 132, 45, 1, 128, 0, 0, 0, 0, 196, 45, 1, 128,
-    0, 0, 0, 0, 4, 46, 1, 128, 0, 0, 0, 0, 68, 46, 1, 128, 0, 0, 0, 0, 132, 46, 1, 128, 0, 0, 0, 0, 196,
-    46, 1, 128, 0, 0, 0, 0, 4, 47, 1, 128, 0, 0, 0, 0, 4, 47, 1, 128, 0, 0, 0, 0, 132, 45, 1, 128, 0, 0,
-    0, 0, 4, 47, 1, 128, 0, 0, 0, 0, 196, 46, 1, 128, 0, 0, 0, 0, 4, 47, 1, 128, 0, 0, 0, 0,
+    4,   45, 1, 128, 0, 0, 0, 0, 68,  45, 1, 128, 0, 0, 0, 0, 132, 45, 1, 128, 0, 0, 0, 0,
+    196, 45, 1, 128, 0, 0, 0, 0, 4,   46, 1, 128, 0, 0, 0, 0, 68,  46, 1, 128, 0, 0, 0, 0,
+    132, 46, 1, 128, 0, 0, 0, 0, 196, 46, 1, 128, 0, 0, 0, 0, 4,   47, 1, 128, 0, 0, 0, 0,
+    4,   47, 1, 128, 0, 0, 0, 0, 132, 45, 1, 128, 0, 0, 0, 0, 4,   47, 1, 128, 0, 0, 0, 0,
+    196, 46, 1, 128, 0, 0, 0, 0, 4,   47, 1, 128, 0, 0, 0, 0,
 };
 
 const s32 D_80012FB4[14] = {
-    0x2E40C040, 0x2E5BC949, 0x2E76D252, 0x2E91DB5B, 0x2EADE464, 0x2EC8ED6D, 0x2EE3F676, 0x2EFEFF7F,
-    0x2EFFFF90, 0x2EFFFF90, 0x2E76D252, 0x2EFFFF90, 0x2EFEFF7F, 0x2EFEFF7F,
+    0x2E40C040, 0x2E5BC949, 0x2E76D252, 0x2E91DB5B, 0x2EADE464, 0x2EC8ED6D, 0x2EE3F676,
+    0x2EFEFF7F, 0x2EFFFF90, 0x2EFFFF90, 0x2E76D252, 0x2EFFFF90, 0x2EFEFF7F, 0x2EFEFF7F,
 };
 
 const char D_80012FEC[] IN_RODATA = "(%d, %d, %d)\n";
@@ -90,7 +91,8 @@ char D_8009BBC0[] = "(%4d)\n";
 
 #define SHIP ((ShipLaunchers *) D_8009C064)
 
-static __inline__ void initMotion(Motion *motion, Launcher *launcher) {
+static __inline__ void initMotion(Motion *motion, Launcher *launcher)
+{
     motion->accel.x = 0;
     motion->accel.y = 0;
     motion->accel.z = 0;
@@ -102,13 +104,15 @@ static __inline__ void initMotion(Motion *motion, Launcher *launcher) {
     motion->pos.z = launcher->pos.z;
 }
 
-static __inline__ void setSpeed(Motion *motion, Launcher *launcher) {
+static __inline__ void setSpeed(Motion *motion, Launcher *launcher)
+{
     motion->speed.x = launcher->speed.x;
     motion->speed.y = launcher->speed.y;
     motion->speed.z = launcher->speed.z;
 }
 
-void func_80038230(void *arg0, Lock *target, s32 arg2) {
+void func_80038230(void *arg0, Lock *target, s32 arg2)
+{
     LockShot *shot = func_8007A198(arg0, sizeof(LockShot), func_800384B8, func_80038BAC, func_80038BD8);
     Trail *trail;
     Vec3 *at;
@@ -130,8 +134,10 @@ void func_80038230(void *arg0, Lock *target, s32 arg2) {
     at = &shot->motion.pos;
     shot->trail.points = func_8007A53C((0x10 << shot->trail.shift) * sizeof(Vec3));
     i = 0;
-    if (i < shot->trail.count << shot->trail.shift) {
-        do {
+    if (i < shot->trail.count << shot->trail.shift)
+    {
+        do
+        {
             copyVec(&trail->points[i], at);
             i++;
         } while (i < trail->count << trail->shift);
@@ -152,24 +158,30 @@ void func_80038230(void *arg0, Lock *target, s32 arg2) {
     ((LockOn *) D_800A7EF8.unk4)->unk18++;
 }
 
-static __inline__ Vec3 *getTrailPoint(Trail *trail, s32 i) {
+static __inline__ Vec3 *getTrailPoint(Trail *trail, s32 i)
+{
     return (Vec3 *) (i * sizeof(Vec3) + (s32) trail->points);
 }
 
-static __inline__ s32 isLockValid(Lock *lock) {
-    if ((u32) lock->owner < 0x80120000) {
+static __inline__ s32 isLockValid(Lock *lock)
+{
+    if ((u32) lock->owner < 0x80120000)
+    {
         return 0;
     }
-    if ((u32) lock->owner >= 0x801F7F00) {
+    if ((u32) lock->owner >= 0x801F7F00)
+    {
         return 0;
     }
-    if ((u32) lock->pos < 0x80120000) {
+    if ((u32) lock->pos < 0x80120000)
+    {
         return 0;
     }
     return (u32) lock->pos < 0x801F7F00;
 }
 
-static __inline__ void hitLock(Lock *lock, s32 damage) {
+static __inline__ void hitLock(Lock *lock, s32 damage)
+{
     lock->unk2C = 1;
     lock->damage = damage;
     lock->unk24--;
@@ -177,22 +189,26 @@ static __inline__ void hitLock(Lock *lock, s32 damage) {
     lock->unk1 |= 7;
 }
 
-static __inline__ void countShot(LockOn *lock) {
+static __inline__ void countShot(LockOn *lock)
+{
     lock->unk14--;
     lock->unk18--;
 }
 
-static __inline__ void addScore(s32 score) {
+static __inline__ void addScore(s32 score)
+{
     D_8009C048.unk0 += score;
 }
 
 /* a homing shot: leaves the launcher, then curves to its target */
-void func_800384B8(LockShot *shot) {
+void func_800384B8(LockShot *shot)
+{
     s32 i;
     Vec3 *p;
     Trail *trail;
 
-    if (shot->unk50 > 0) {
+    if (shot->unk50 > 0)
+    {
         Vec3 step;
         Vec3 *head;
         Vec3 *tail;
@@ -219,7 +235,8 @@ void func_800384B8(LockShot *shot) {
         step.x /= 15;
         step.y /= 15;
         step.z /= 15;
-        for (i = 1; i < 15; i++) {
+        for (i = 1; i < 15; i++)
+        {
             s32 prev = i - 1;
             Vec3 *from = &shot->trail.points[prev];
             Vec3 *to = getTrailPoint(&shot->trail, i);
@@ -231,22 +248,32 @@ void func_800384B8(LockShot *shot) {
         shot->unk50--;
         return;
     }
-    if (shot->time > 0) {
-        if (shot->unk54 == 0) {
-            if (!isLockValid(shot->target) || TASK(shot->target->owner)->update == 0 || (shot->target->unk2 & 2)) {
+    if (shot->time > 0)
+    {
+        if (shot->unk54 == 0)
+        {
+            if (!isLockValid(shot->target) || TASK(shot->target->owner)->update == 0 ||
+                (shot->target->unk2 & 2))
+            {
                 countShot((LockOn *) D_800A7EF8.unk4);
                 shot->time = -1;
-            } else {
-                if (shot->time <= 0x20 && shot->time == (1 << shot->beatShift)) {
+            }
+            else
+            {
+                if (shot->time <= 0x20 && shot->time == (1 << shot->beatShift))
+                {
                     Vec3 *target = shot->target->pos;
                     s32 beat = shot->beatShift;
                     s32 half = beat * 2 - 1;
 
                     beat--;
 
-                    shot->motion.accel.x = (((target->x - shot->motion.pos.x) << 12) >> half) - (shot->motion.speed.x >> beat);
-                    shot->motion.accel.y = (((target->y - shot->motion.pos.y) << 12) >> half) - (shot->motion.speed.y >> beat);
-                    shot->motion.accel.z = (((target->z - shot->motion.pos.z) << 12) >> half) - (shot->motion.speed.z >> beat);
+                    shot->motion.accel.x =
+                        (((target->x - shot->motion.pos.x) << 12) >> half) - (shot->motion.speed.x >> beat);
+                    shot->motion.accel.y =
+                        (((target->y - shot->motion.pos.y) << 12) >> half) - (shot->motion.speed.y >> beat);
+                    shot->motion.accel.z =
+                        (((target->z - shot->motion.pos.z) << 12) >> half) - (shot->motion.speed.z >> beat);
                     shot->beatShift--;
                 }
                 shot->motion.speed.x += shot->motion.accel.x;
@@ -255,14 +282,18 @@ void func_800384B8(LockShot *shot) {
                 shot->motion.pos.x += shot->motion.speed.x >> 12;
                 shot->motion.pos.y += shot->motion.speed.y >> 12;
                 shot->motion.pos.z += shot->motion.speed.z >> 12;
-                if (--shot->time == 0) {
-                    if (!(shot->target->unk2 & 1)) {
+                if (--shot->time == 0)
+                {
+                    if (!(shot->target->unk2 & 1))
+                    {
                         addEnergy(4);
                         limitEnergy();
                         hitLock(shot->target, D_800A7EB8.unk1C);
                         countShot((LockOn *) D_800A7EF8.unk4);
                         addScore(shot->score);
-                    } else {
+                    }
+                    else
+                    {
                         shot->unk54 = 1;
                         shot->time = 0xF;
                         hitLock(shot->target, D_800A7EB8.unk1C);
@@ -272,7 +303,9 @@ void func_800384B8(LockShot *shot) {
                     }
                 }
             }
-        } else {
+        }
+        else
+        {
             shot->time--;
             shot->motion.speed.x += shot->motion.accel.x;
             shot->motion.speed.y += shot->motion.accel.y;
@@ -284,12 +317,15 @@ void func_800384B8(LockShot *shot) {
             shot->motion.accel.y = 0;
             shot->motion.accel.z = 0;
         }
-    } else if (fadeTrail(&shot->trail)) {
+    }
+    else if (fadeTrail(&shot->trail))
+    {
         TASK(shot)->update = 0;
         return;
     }
     trail = &shot->trail;
-    if (--shot->trail.index < 0) {
+    if (--shot->trail.index < 0)
+    {
         shot->trail.index = (shot->trail.count << shot->trail.shift) - 1;
     }
     p = (Vec3 *) (trail->index * sizeof(Vec3) + (s32) trail->points);
@@ -298,10 +334,12 @@ void func_800384B8(LockShot *shot) {
     p->z = shot->motion.pos.z;
 }
 
-void func_80038BAC(Obj_80038BAC *arg0) {
+void func_80038BAC(Obj_80038BAC *arg0)
+{
     func_8004B9D8(&arg0->unk24, 0x10, *arg0->unk24);
 }
 
-void func_80038BD8(Obj_80038BD8 *arg0) {
+void func_80038BD8(Obj_80038BD8 *arg0)
+{
     func_8007A6BC(arg0->unk2C);
 }

@@ -7,7 +7,8 @@
  * Objects are kept in a tree of tasks. The allocator (func_8007A198: child, func_8007A104: sibling)
  * puts this header right before the object's own data and returns a pointer to the data.
  */
-typedef struct Task {
+typedef struct Task
+{
     /* 0x00 */ struct Task *next;
     /* 0x04 */ struct Task *children;
     /* 0x08 */ void (*update)();    /* called every frame; set to 0 to destroy the object */
@@ -25,7 +26,8 @@ typedef struct Task {
  */
 
 /* line from a point of a model to its label, drawn as two segments */
-typedef struct {
+typedef struct
+{
     s16 x1, y1; /* corner next to the label */
     s16 x0, y0; /* point on the model */
     s32 state;
@@ -33,7 +35,8 @@ typedef struct {
 
 /* GPU packets as stored in the ordering tables: tag, then the words sent to the GPU */
 /* A TILE and a SPRT with a drawing mode command (as in DR_TPAGE) in front, sent as one packet */
-typedef struct {
+typedef struct
+{
     u_long tag;
     u_long tpage;
     u_char r0, g0, b0, code;
@@ -41,7 +44,8 @@ typedef struct {
     short w, h;
 } ModeTile; /* size 0x14 */
 
-typedef struct {
+typedef struct
+{
     u_long tag;
     u_long tpage;
     u_char r0, g0, b0, code;
@@ -52,19 +56,22 @@ typedef struct {
 } ModeSprt; /* size 0x18 */
 
 /* entry of a stage script: func runs once the player has moved `distance` further (0 = end, < 0 = wait) */
-typedef struct {
+typedef struct
+{
     s32 (*func)(void *);
     s32 distance;
 } ScriptEntry;
 
 /* position in 20.12 fixed point and its speed, moved by hand in many effects */
-typedef struct {
+typedef struct
+{
     Vec3 pos;
     Vec3 vel;
 } Mover; /* size 0x18 */
 
 /* value that is pushed by a force, pulled back to 0 and damped */
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s32 accel;
     s32 vel;
@@ -72,7 +79,8 @@ typedef struct {
 } Spring; /* size 0x10? */
 
 /* a sphere that other objects can hit, linked into a list while it is active */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s8 type;
     /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 unk2;
@@ -87,12 +95,14 @@ typedef struct {
 } HitBox; /* size 0x1C */
 
 /* two slots that are cleared together when the tutorial is left */
-typedef struct {
+typedef struct
+{
     u8 active[8];
     s32 unk8[2];
 } Obj_8010A100;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 x;
     /* 0x04 */ u32 z;
     /* 0x08 */ s32 speed;
@@ -105,34 +115,39 @@ typedef struct {
     /* 0x24 */ s32 timer;
 } Debris; /* size 0x28 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Debris items[16];
     /* 0x280 */ s32 unk280;
     /* 0x284 */ s32 unk284;
 } DebrisField; /* size 0x288 */
 
-
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
 } Obj4; /* size 0x4? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0; /* points */
     /* 0x04 */ s32 unk4; /* set when a lock-on hit gives a bonus */
 } Score; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
 } Obj4_2; /* size 0x4? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
 } Obj4_3; /* size 0xC? */
 
 /* which button does what, and the frames before the first repeat */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -144,7 +159,8 @@ typedef struct {
 } PadConfig;
 
 /* what a game starts with; a recording keeps a copy, so that it can be played back */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ PadConfig config;
     /* 0x20 */ u8 unk20[0x8];
     /* 0x28 */ s32 unk28;
@@ -152,51 +168,60 @@ typedef struct {
     /* 0x30 */ s32 unk30;
 } GameStart; /* size 0x34 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ GameStart start;
     /* 0x3C */ s32 unk3C;
 } StageSelection; /* size 0x40 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
 } Obj8; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 unk0;
     /* 0x04 */ u32 unk4;
 } Obj8_3; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 unk0;
     /* 0x04 */ u32 unk4;
 } Obj8_4; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
 } Obj8_5; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 unk0;
     /* 0x02 */ u16 unk2;
     /* 0x04 */ s32 unk4;
 } Obj8_6; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
 } Obj8_2; /* size 0x8 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 pad4[0x4];
     /* 0x08 */ s32 unk8;
 } ObjC_11; /* size 0xC? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
     /* 0x04 */ s16 unk4;
@@ -205,7 +230,8 @@ typedef struct {
     /* 0x0C */ s32 unkC;
 } Obj10_2; /* size 0x10? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
     /* 0x04 */ s16 unk4;
@@ -214,19 +240,22 @@ typedef struct {
     /* 0x0C */ s32 unkC;
 } Obj10_3; /* size 0x10? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
 } ObjC_10; /* size 0xC */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
 } ObjC_8; /* size 0xC */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s16 unk8;
@@ -235,7 +264,8 @@ typedef struct {
     /* 0x0E */ s16 unkE;
 } Obj10; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -243,14 +273,16 @@ typedef struct {
 } Obj10_4; /* size 0x10 */
 
 /* label line which waits before it is shown */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 x1, y1;
     /* 0x4 */ s16 x0, y0;
     /* 0x8 */ s32 state;
     /* 0xC */ s32 delay;
 } CalloutTimer; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u32 flags;
     /* 0x08 */ void *unk8;
@@ -258,7 +290,8 @@ typedef struct {
     /* 0x10 */ Vec3 *target;
 } Obj14;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -266,14 +299,16 @@ typedef struct {
     /* 0x10 */ s32 unk10;
 } Obj14_2; /* size 0x14? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ void *unk0;
     /* 0x04 */ u8 pad4[0x8];
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
 } Obj14_3; /* size 0x14? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -282,7 +317,8 @@ typedef struct {
 } Obj14_4; /* size 0x14 */
 
 /* results of a stage, drawn on the briefing screens */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
     /* 0x04 */ s32 stage;
@@ -291,7 +327,8 @@ typedef struct {
     /* 0x10 */ s32 state;
 } ResultPanel; /* size 0x14 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -310,13 +347,15 @@ typedef struct {
     /* 0x74 */ void *unk74;
 } Obj18; /* size 0x78? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
 } Obj18_2; /* size 0x18? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -326,7 +365,8 @@ typedef struct {
     /* 0x15 */ u8 pad15[0x3];
 } Obj18_3; /* size 0x18 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -336,7 +376,8 @@ typedef struct {
     /* 0x15 */ u8 pad15[0x3];
 } Obj18_4; /* size 0x18 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -346,7 +387,8 @@ typedef struct {
     /* 0x18 */ s32 unk18;
 } Obj1C; /* size 0x1C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ void *unk4;
     /* 0x08 */ s32 unk8;
@@ -360,7 +402,8 @@ typedef struct {
     /* 0x28 */ s32 unk28;
 } Obj20; /* size 0x2C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -371,7 +414,8 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
 } Obj20_2; /* size 0x20? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 pad4[0x4];
     /* 0x08 */ s32 unk8;
@@ -383,7 +427,8 @@ typedef struct {
     /* 0x20 */ s32 unk20;
 } Obj24_2; /* size 0x24? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -395,12 +440,14 @@ typedef struct {
     /* 0x20 */ s32 unk20;
 } Obj24; /* size 0x24 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ s32 unk24;
 } Obj28; /* size 0x28? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -413,14 +460,16 @@ typedef struct {
     /* 0x24 */ s32 unk24;
 } Obj28_2; /* size 0x28 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 accel;
     /* 0x0C */ Vec3 vel;
     /* 0x18 */ Vec3 pos;
     /* 0x24 */ s32 unk24;
 } Obj28_3; /* size 0x28 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -433,7 +482,8 @@ typedef struct {
     /* 0x24 */ void *unk24;
 } Obj28_4; /* size 0x28 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1C];
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
@@ -441,13 +491,15 @@ typedef struct {
     /* 0x2C */ s32 unk2C;
 } Obj30; /* size 0x30? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x28];
     /* 0x28 */ s32 unk28;
     /* 0x2C */ s32 unk2C;
 } Obj30_2; /* size 0x30? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s8 unk0;
     /* 0x01 */ s8 unk1;
     /* 0x02 */ u8 unk2;
@@ -465,7 +517,8 @@ typedef struct {
     /* 0x34 */ s32 unk34;
 } Obj38; /* size 0x38 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 pad8[0x2C];
@@ -474,7 +527,8 @@ typedef struct {
     /* 0x3C */ s32 unk3C;
 } Obj40_2; /* size 0x40? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s8 unk0;
     /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 unk2;
@@ -497,14 +551,16 @@ typedef struct {
     /* 0x3C */ s32 unk3C;
 } Obj40; /* size 0x40 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x40];
     /* 0x40 */ u32 unk40;
     /* 0x44 */ s32 unk44;
     /* 0x48 */ s32 unk48;
 } Obj4C_3; /* size 0x4C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 accel;
     /* 0x0C */ Vec3 vel;
     /* 0x18 */ Vec3 pos;
@@ -526,7 +582,8 @@ typedef struct {
     /* 0x48 */ s32 unk48;
 } Obj4C; /* size 0x4C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s8 unk0;
     /* 0x01 */ s8 unk1;
     /* 0x02 */ u8 unk2;
@@ -549,7 +606,8 @@ typedef struct {
     /* 0x48 */ s32 unk48;
 } Obj4C_2; /* size 0x4C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1D];
     /* 0x1D */ s8 unk1D;
     /* 0x1E */ u8 unk1E;
@@ -560,7 +618,8 @@ typedef struct {
     /* 0x4C */ s32 unk4C;
 } Obj50; /* size 0x50? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 stageFlags[0x14];
     /* 0x14 */ u8 rankFlags[0x14];
     /* 0x28 */ s32 unk28;
@@ -583,7 +642,8 @@ typedef struct {
     /* 0x68 */ s32 unk68;
 } Obj5C; /* size 0x6C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -626,7 +686,8 @@ typedef struct {
     /* 0x88 */ s32 unk88;
 } Obj8C; /* size 0x8C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -687,7 +748,8 @@ typedef struct {
     /* 0xE0 */ s32 unkE0;
 } ObjE4; /* size 0xE4 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
     /* 0x0C */ u8 padC[0x14C];
@@ -696,7 +758,8 @@ typedef struct {
     /* 0x16C */ s32 *unk16C;
 } Obj170; /* size 0x170? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -709,14 +772,16 @@ typedef struct {
     /* 0x174 */ s32 unk174;
 } Obj178; /* size 0x178? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x13C];
     /* 0x13C */ s32 unk13C;
     /* 0x140 */ u8 pad140[0x4C];
     /* 0x18C */ s32 unk18C;
 } Obj190; /* size 0x190? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1C];
     /* 0x1C */ Vec3 accel;
     /* 0x28 */ Vec3 speed;
@@ -808,13 +873,15 @@ typedef struct {
 } Obj7F4; /* size 0x7F4? */
 
 /* looping animation: steps through the vertex sets of a model */
-typedef struct {
+typedef struct
+{
     u8 pad0[0x8];
     u16 stride; /* vertices per frame */
     u16 frames;
     Vec3 *vertices;
 } AnimModel;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ AnimModel *model;
     /* 0x4 */ Vec3 *start;
     /* 0x8 */ Vec3 *frame;

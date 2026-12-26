@@ -7,7 +7,8 @@ CVECTOR D_80120A0C IN_RODATA = { 128, 255, 255, 82 };
 
 s32 D_80120A10 IN_RODATA = 0x52000000;
 
-void func_801227C8(Obj40 *arg0) {
+void func_801227C8(Obj40 *arg0)
+{
     s32 var_a2;
     u32 temp_a0;
     u32 temp_v1_2;
@@ -17,7 +18,8 @@ void func_801227C8(Obj40 *arg0) {
 
     temp_t2 = func_8007A198(arg0, 0x40C, func_80123190, func_801228CC, 0);
     var_a2 = 0;
-    do {
+    do
+    {
         temp_a0 = nextRandom();
         temp_a1 = (void *) ((var_a2 * 0x10) + (s32) temp_t2);
         temp_a1 = &temp_a1->unkC;
@@ -32,13 +34,15 @@ void func_801227C8(Obj40 *arg0) {
     } while (var_a2 < 0x40);
 }
 
-static __inline__ void loadStar(RainScratch *s, Star *star, SVECTOR *point) {
+static __inline__ void loadStar(RainScratch *s, Star *star, SVECTOR *point)
+{
     *(s32 *) &star->x = *(s32 *) &s->point.vx;
     *(s32 *) &star->z = *(s32 *) &s->point.vz;
     gte_ldv0(point);
 }
 
-static __inline__ void drawStars(Star *stars) {
+static __inline__ void drawStars(Star *stars)
+{
     RainScratch *s;
     s32 i;
     Star *star;
@@ -47,7 +51,8 @@ static __inline__ void drawStars(Star *stars) {
     gte_ldrgb(&D_80120A0C);
     s = RAIN_SCRATCH;
     prim = (RainLine *) D_8009C08C;
-    for (i = 0x3F; i >= 0; i--) {
+    for (i = 0x3F; i >= 0; i--)
+    {
         s32 fade;
         s32 depth;
         s32 distance;
@@ -58,26 +63,35 @@ static __inline__ void drawStars(Star *stars) {
 
         star = &stars[i];
         s->point.vx = star->x + s->moved.vx;
-        if (s->point.vx > s->limit) {
+        if (s->point.vx > s->limit)
+        {
             s->point.vx = s->point.vx - s->size;
             star->hidden = 1;
-        } else if (s->point.vx < -s->limit) {
+        }
+        else if (s->point.vx < -s->limit)
+        {
             s->point.vx = s->point.vx + s->size;
             star->hidden = 1;
         }
         s->point.vy = star->y + s->moved.vy;
-        if (s->point.vy > s->limit) {
+        if (s->point.vy > s->limit)
+        {
             s->point.vy = s->point.vy - s->size;
             star->hidden = 1;
-        } else if (s->point.vy < -s->limit) {
+        }
+        else if (s->point.vy < -s->limit)
+        {
             s->point.vy = s->point.vy + s->size;
             star->hidden = 1;
         }
         s->point.vz = star->z + s->moved.vz;
-        if (s->point.vz > s->limit) {
+        if (s->point.vz > s->limit)
+        {
             s->point.vz = s->point.vz - s->size;
             star->hidden = 1;
-        } else if (s->point.vz < -s->limit) {
+        }
+        else if (s->point.vz < -s->limit)
+        {
             s->point.vz = s->point.vz + s->size;
             star->hidden = 1;
         }
@@ -90,14 +104,18 @@ static __inline__ void drawStars(Star *stars) {
         *(s32 *) &s->last = old;
         gte_stsxy(&s->screen);
         rejectOffScreen(&s->screen, s->width, s->height, star->hidden = 1; continue);
-        if (star->hidden) {
+        if (star->hidden)
+        {
             here = *(s32 *) &s->screen;
             *(s32 *) &prim->x0 = here;
             *(s32 *) &prim->x1 = here;
             star->screen = here;
             star->hidden = 0;
-        } else {
-            if (s->last.vx < 0 || s->last.vx > s->width || s->last.vy < 0 || s->last.vy > s->height) {
+        }
+        else
+        {
+            if (s->last.vx < 0 || s->last.vx > s->width || s->last.vy < 0 || s->last.vy > s->height)
+            {
                 star->hidden = 1;
                 continue;
             }
@@ -127,7 +145,8 @@ static __inline__ void drawStars(Star *stars) {
     D_8009C08C = (u8 *) prim;
 }
 
-void func_801228CC(RainField *field) {
+void func_801228CC(RainField *field)
+{
     RainScratch *s = (RainScratch *) 0x1F800000;
     s32 x, y, z;
     s32 i;
@@ -140,12 +159,16 @@ void func_801228CC(RainField *field) {
     x = field->center.x - STAR_CENTER_X;
     y = field->center.y - STAR_CENTER_Y;
     z = field->center.z - STAR_CENTER_Z;
-    if (!(abs(x) <= 0x4000 && abs(y) <= 0x4000 && abs(z) <= 0x4000)) {
-        for (i = 0; i < 0x40; i++) {
+    if (!(abs(x) <= 0x4000 && abs(y) <= 0x4000 && abs(z) <= 0x4000))
+    {
+        for (i = 0; i < 0x40; i++)
+        {
             hideStar(&field->stars[i]);
         }
         clearMoved((StarScratch *) s);
-    } else {
+    }
+    else
+    {
         setMoved(STAR_SCRATCH, x, y, z);
     }
     copyStarCenter(&field->center, &s->center);
@@ -161,5 +184,6 @@ void func_801228CC(RainField *field) {
     drawStars(field->stars);
 }
 
-void func_80123190(void) {
+void func_80123190(void)
+{
 }

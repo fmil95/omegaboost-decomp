@@ -4,14 +4,16 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-const u32 D_80014F0C[8] = { 0x06080104, 0x03020100, 0x05080004, 0x03020100, 0x07030806, 0x04050203, 0x07020805, 0x04050203 };
+const u32 D_80014F0C[8] = { 0x06080104, 0x03020100, 0x05080004, 0x03020100,
+                            0x07030806, 0x04050203, 0x07020805, 0x04050203 };
 
 #define setMiddle(out, a, b) \
     (out).vx = ((a).vx + (b).vx) / 2; \
     (out).vy = ((a).vy + (b).vy) / 2
 
 /* a ribbon of four quads, with a radius at each end and nine points of three colours */
-void func_80058558(s32 *colors, Vec3 *pos, SVECTOR *offset, u32 radii) {
+void func_80058558(s32 *colors, Vec3 *pos, SVECTOR *offset, u32 radii)
+{
     RibbonScratch *s;
     POLY_G4 *prim;
     DR_TPAGE *mode;
@@ -29,7 +31,8 @@ void func_80058558(s32 *colors, Vec3 *pos, SVECTOR *offset, u32 radii) {
     s = (RibbonScratch *) 0x1F800000;
     pushTranslateFar(pos);
     s->z = D_8009C010->t[2];
-    if (s->z < D_8009C084 / 2) {
+    if (s->z < D_8009C084 / 2)
+    {
         popMatrix();
         return;
     }
@@ -49,30 +52,31 @@ void func_80058558(s32 *colors, Vec3 *pos, SVECTOR *offset, u32 radii) {
     s->z = toDepth(s->z);
     dx = subtract(&s->end.vx, &s->start.vx);
     dy = subtract(&s->end.vy, &s->start.vy);
-    if (dx > 0x400 || dy > 0x200) {
+    if (dx > 0x400 || dy > 0x200)
+    {
         return;
     }
     angle = func_8007A858(dy, dx);
     sinCos(&s->leftSine, &s->leftCosine, angle + 0x20000000);
     sinCos(&s->rightSine, &s->rightCosine, angle - 0x20000000);
-    getSides(s->points[0], s->points[1], &s->start.vx, &s->start.vy, s->startRadius, s->leftSine, s->leftCosine,
-             s->rightSine, s->rightCosine)
-    getSides(s->points[2], s->points[3], &s->end.vx, &s->end.vy, s->endRadius, s->rightSine, s->rightCosine, s->leftSine,
-             s->leftCosine)
-    setMiddle(s->points[4], s->points[0], s->points[1]);
+    getSides(s->points[0], s->points[1], &s->start.vx, &s->start.vy, s->startRadius, s->leftSine,
+             s->leftCosine, s->rightSine, s->rightCosine)
+        getSides(s->points[2], s->points[3], &s->end.vx, &s->end.vy, s->endRadius, s->rightSine,
+                 s->rightCosine, s->leftSine, s->leftCosine)
+            setMiddle(s->points[4], s->points[0], s->points[1]);
     setMiddle(s->points[5], s->points[0], s->points[2]);
     setMiddle(s->points[6], s->points[1], s->points[3]);
     setMiddle(s->points[7], s->points[2], s->points[3]);
     setMiddle(s->points[8], s->points[5], s->points[6]);
     prim = (POLY_G4 *) D_8009C08C;
-    for (i = 3; i >= 0; i--) {
+    for (i = 3; i >= 0; i--)
+    {
         index = *(D_80014F0C + i * 2);
         WORD(s->corners[0]) = WORD(s->points[index & 0xFF]);
         WORD(s->corners[1]) = WORD(s->points[(index >> 8) & 0xFF]);
         WORD(s->corners[2]) = WORD(s->points[(index >> 16) & 0xFF]);
         WORD(s->corners[3]) = WORD(s->points[index >> 24]);
-        rejectOffScreen(s->corners, 0x140, 0xE0, continue)
-        w0 = WORD(s->points[index & 0xFF]);
+        rejectOffScreen(s->corners, 0x140, 0xE0, continue) w0 = WORD(s->points[index & 0xFF]);
         w1 = WORD(s->points[(index >> 8) & 0xFF]);
         w2 = WORD(s->points[(index >> 16) & 0xFF]);
         w3 = WORD(s->points[index >> 24]);

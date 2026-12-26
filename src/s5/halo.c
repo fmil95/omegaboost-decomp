@@ -3,7 +3,8 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-void func_8012B138(void *arg0, s32 arg1) {
+void func_8012B138(void *arg0, s32 arg1)
+{
     s32 i;
     s32 j;
     S5Body_8012B138 *obj;
@@ -16,10 +17,12 @@ void func_8012B138(void *arg0, s32 arg1) {
     obj->depth = arg1;
     obj->unk14 = 0;
     obj->timer = 0x3C;
-    for (i = 0; i < 0x10; i++) {
+    for (i = 0; i < 0x10; i++)
+    {
         setupGlow((Glow *) (i * 0x1C + (u8 *) obj + 0x1C), i * 0xC + (u8 *) obj + 0x1DC, 0x400, 0x14);
     }
-    for (j = 0; j < 0x10; j++) {
+    for (j = 0; j < 0x10; j++)
+    {
         s16 *q = (s16 *) (D_80121338 + j * 4);
         obj->points[j].x = q[0];
         obj->points[j].y = q[1];
@@ -27,37 +30,44 @@ void func_8012B138(void *arg0, s32 arg1) {
     }
 }
 
-static __inline__ void linkGlow(Glow *box) {
+static __inline__ void linkGlow(Glow *box)
+{
     Obj20 *list = &D_800A7EF8;
 
     box->unk1 = 0;
-    if (!(box->unk2 & 2)) {
+    if (!(box->unk2 & 2))
+    {
         box->unkC = list->unk10;
         list->unk10 = (s32) box;
     }
 }
 
-void func_8012B248(RingBody *arg0) {
+void func_8012B248(RingBody *arg0)
+{
     s32 i;
 
-    switch (arg0->unk14) {
+    switch (arg0->unk14)
+    {
     case 0:
         arg0->unkC += 0x300;
-        if (arg0->unkC > 0x1E00) {
+        if (arg0->unkC > 0x1E00)
+        {
             arg0->unkC = 0x1E00;
             arg0->timer = 7;
             arg0->unk14++;
         }
         break;
     case 1:
-        if (--arg0->timer < 0) {
+        if (--arg0->timer < 0)
+        {
             arg0->timer = 0x78;
             arg0->unk14++;
         }
         break;
     case 2:
         arg0->depth += 0x800;
-        if (--arg0->timer < 0) {
+        if (--arg0->timer < 0)
+        {
             TASK(arg0)->update = 0;
             return;
         }
@@ -67,22 +77,29 @@ void func_8012B248(RingBody *arg0) {
         s32 scroll = D_8009C030->unk4C;
         arg0->depth += scroll;
     }
-    for (i = 0; i < 0x10; i++) {
+    for (i = 0; i < 0x10; i++)
+    {
         arg0->points[i].z = arg0->depth;
     }
-    for (i = 0; i < 0x10; i++) {
+    for (i = 0; i < 0x10; i++)
+    {
         linkGlow((Glow *) (i * 0x1C + (u8 *) arg0 + 0x1C));
     }
 }
 
-static __inline__ s32 toHaloDepth(s32 z) {
-    if (z < 0x4000) {
+static __inline__ s32 toHaloDepth(s32 z)
+{
+    if (z < 0x4000)
+    {
         z >>= 5;
-    } else {
+    }
+    else
+    {
         z = ((z - 0x4000) >> 8) + 0x200;
     }
     z++;
-    if (z >= 0x400) {
+    if (z >= 0x400)
+    {
         z = 0x3FF;
     }
     return z;
@@ -92,7 +109,7 @@ static __inline__ s32 toHaloDepth(s32 z) {
 #define getHaloPoint(s, point) \
     { \
         s32 _value; \
-    \
+\
         gte_lwIR1(&(s)->sine); \
         gte_lwIR2(&(s)->cosine); \
         gte_gpf12(); \
@@ -102,11 +119,13 @@ static __inline__ s32 toHaloDepth(s32 z) {
         (s)->point.vy = _value; \
     }
 
-static __inline__ void setHaloRadius(s32 *radius) {
+static __inline__ void setHaloRadius(s32 *radius)
+{
     gte_lddp(*radius);
 }
 
-void func_8012B38C(RingBody *obj) {
+void func_8012B38C(RingBody *obj)
+{
     HaloScratch *s;
     HaloQuad *prim;
     s32 i;
@@ -139,17 +158,21 @@ void func_8012B38C(RingBody *obj) {
     s->from.vy = s->radius;
     s->to.vy = s->radius - s->width;
     s->firstTo.vy = s->radius - s->width;
-    for (i = 31; i >= 0; i--) {
+    for (i = 31; i >= 0; i--)
+    {
         s->angle += 0x7D27D27;
         gte_ldvxy0(&s->from);
         gte_ldVZ0(0);
         gte_ldvxy1(&s->to);
         gte_ldvz1(0);
         sinCos(&s->sine, &s->cosine, s->angle);
-        if (i == 0) {
+        if (i == 0)
+        {
             gte_ldvxy2(&s->firstFrom);
             gte_ldvz2(0);
-        } else {
+        }
+        else
+        {
             setHaloRadius(&s->radius);
             getHaloPoint(s, from);
             gte_ldvxy2(&s->from);
@@ -164,15 +187,19 @@ void func_8012B38C(RingBody *obj) {
             s32 flag;
 
             gte_readcontrol(flag, 31);
-            if (flag & 0x20000) {
+            if (flag & 0x20000)
+            {
                 continue;
             }
         }
         gte_stsxy3c(s->corners);
-        if (i == 0) {
+        if (i == 0)
+        {
             gte_ldvxy0(&s->firstTo);
             gte_ldVZ0(0);
-        } else {
+        }
+        else
+        {
             gte_lddp(s->radius - s->width);
             getHaloPoint(s, to);
             gte_ldvxy0(&s->to);
@@ -187,13 +214,13 @@ void func_8012B38C(RingBody *obj) {
             s32 flag;
 
             gte_readcontrol(flag, 31);
-            if (flag & 0x20000) {
+            if (flag & 0x20000)
+            {
                 continue;
             }
         }
         gte_stsxy(&s->corners[3]);
-        rejectOffScreen(s->corners, 0x140, 0xE0, continue)
-        gte_avsz4_b();
+        rejectOffScreen(s->corners, 0x140, 0xE0, continue) gte_avsz4_b();
         w0 = *(s32 *) &s->corners[0];
         w1 = *(s32 *) &s->corners[1];
         w2 = *(s32 *) &s->corners[2];
@@ -217,7 +244,7 @@ void func_8012B38C(RingBody *obj) {
 s32 D_80121330[2] IN_RODATA = { 0x3A000000, 0x3A2080FF };
 
 u8 D_80121338[64] IN_RODATA = {
-    0, 0, 0, 26, 243, 9, 5, 24, 98, 18, 98, 18, 5, 24, 243, 9, 255, 25, 0, 0, 5, 24, 13, 246, 98, 18, 158,
-    237, 243, 9, 251, 231, 0, 0, 1, 230, 13, 246, 251, 231, 158, 237, 158, 237, 251, 231, 13, 246, 1, 230,
-    0, 0, 251, 231, 243, 9, 158, 237, 98, 18, 13, 246, 5, 24,
+    0,   0,   0,  26,  243, 9,   5,   24, 98,  18,  98,  18, 5,   24,  243, 9,   255, 25,  0,   0,   5,   24,
+    13,  246, 98, 18,  158, 237, 243, 9,  251, 231, 0,   0,  1,   230, 13,  246, 251, 231, 158, 237, 158, 237,
+    251, 231, 13, 246, 1,   230, 0,   0,  251, 231, 243, 9,  158, 237, 98,  18,  13,  246, 5,   24,
 };

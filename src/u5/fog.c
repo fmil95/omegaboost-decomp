@@ -9,7 +9,8 @@ u8 D_80120BC8[288] IN_RODATA = {
 
 u8 D_80120CE8[4] IN_RODATA = { 0 };
 
-void func_80123EC4(void *arg0) {
+void func_80123EC4(void *arg0)
+{
     void *temp_s1;
     Obj40 *temp_v0;
 
@@ -36,7 +37,8 @@ void func_80123EC4(void *arg0) {
     D_8009C030->unk48 = temp_s1;
 }
 
-static __inline__ void setRenderColorRaw(s32 color) {
+static __inline__ void setRenderColorRaw(s32 color)
+{
     RenderStack *stack = &D_800A7CD0;
     RenderState *state = &stack->states[stack->top];
 
@@ -45,7 +47,8 @@ static __inline__ void setRenderColorRaw(s32 color) {
     state->quadColor = color | 0x2E000000;
 }
 
-static __inline__ void scrollPageOf(Obj40 *arg0) {
+static __inline__ void scrollPageOf(Obj40 *arg0)
+{
     RenderStack *stack = &D_800A7CD0;
     RenderState *state = &stack->states[stack->top];
 
@@ -53,7 +56,8 @@ static __inline__ void scrollPageOf(Obj40 *arg0) {
     state->unk6 = 0x4000;
 }
 
-void func_80123F98(Obj40 *arg0) {
+void func_80123F98(Obj40 *arg0)
+{
     Obj8_5 *entry;
 
     void (*func)(void *);
@@ -65,69 +69,93 @@ void func_80123F98(Obj40 *arg0) {
     u8 *p;
     scrollPageOf(arg0);
     arg0->unk3C = (arg0->unk3C + (D_8009C030->unk4C >> 8)) & 0x7F;
-    if (arg0->unk34 == 0) {
-        if (arg0->unk30 == 0) {
+    if (arg0->unk34 == 0)
+    {
+        if (arg0->unk30 == 0)
+        {
             dist = arg0->unk2C;
-            if ((dist > 0 && D_8009C064->unk3C >= dist) || (dist < 0 && TASK(arg0)->children == 0)) {
+            if ((dist > 0 && D_8009C064->unk3C >= dist) || (dist < 0 && TASK(arg0)->children == 0))
+            {
                 entry = arg0->unk28 * 8 + *(s32 *) &arg0->unk24;
                 func = *(void (**)(void *)) entry;
-                if (func == NULL) {
+                if (func == NULL)
+                {
                     arg0->unk30 = 0xB4;
-                } else {
+                }
+                else
+                {
                     func(arg0);
                     dist = entry->unk4;
-                    if (dist < 0) {
+                    if (dist < 0)
+                    {
                         arg0->unk2C = dist;
-                    } else {
+                    }
+                    else
+                    {
                         arg0->unk2C += dist;
                     }
                     arg0->unk28++;
                 }
             }
-        } else {
+        }
+        else
+        {
             arg0->unk30--;
-            if (arg0->unk30 == 0x5A) {
+            if (arg0->unk30 == 0x5A)
+            {
                 func_801216E8(arg0);
                 D_8009C030->unk4C = 0x800;
                 arg0->unk38 = 1;
             }
-            if (arg0->unk30 == 0) {
+            if (arg0->unk30 == 0)
+            {
                 func_80034104(D_8009C064);
                 arg0->unk34 = 1;
             }
         }
         arg0->unk1 = 0;
-        if (!(arg0->unk2 & 2)) {
+        if (!(arg0->unk2 & 2))
+        {
             D_800A7F10 = arg0;
         }
-        if (D_8009C064->unk72C == 0) {
+        if (D_8009C064->unk72C == 0)
+        {
             table = (FogTable *) ((u8 *) arg0 + 0x14);
             z = D_8009C064->unk3C;
-            if (z <= 0) {
+            if (z <= 0)
+            {
                 p = table->map;
-            } else {
+            }
+            else
+            {
                 i = z >> 15;
-                if (i >= arg0->unk1C) {
+                if (i >= arg0->unk1C)
+                {
                     i = arg0->unk1C - 1;
                 }
                 p = table->map + i;
             }
             fog = arg0->unk18 + *p;
-            if (fog != NULL) {
+            if (fog != NULL)
+            {
                 setRenderColorRaw(fog->quadColor);
-            } else {
+            }
+            else
+            {
                 setRenderColorSemi(0x80, 0x80, 0x80);
             }
         }
     }
 }
 
-void func_80124218(Obj40 *arg0) {
+void func_80124218(Obj40 *arg0)
+{
     ModeTile *prim;
     u8 *ot;
 
     func_80070EA8((u8 *) arg0 + 0x14);
-    if (arg0->unk38 != 0) {
+    if (arg0->unk38 != 0)
+    {
         prim = (ModeTile *) D_8009C08C;
         *(s32 *) &prim->x0 = 0;
         *(s32 *) &prim->w = 0xE00140;
@@ -136,7 +164,9 @@ void func_80124218(Obj40 *arg0) {
         ot = D_8009C058;
         addPrimFast(ot + 0x8C, prim, 4);
         D_8009C08C = (u8 *) (prim + 1);
-    } else {
+    }
+    else
+    {
         func_80074B90(0x60000000);
     }
 }

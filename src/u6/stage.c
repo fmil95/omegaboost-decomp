@@ -18,7 +18,8 @@ u8 D_801206DC[16] IN_RODATA = "\\OBBGM2.XA;1";
 
 u8 D_801206EC[12] IN_RODATA = { 136, 0, 18, 128, 100, 0, 0, 0, 0, 0, 1, 0 };
 
-void func_80120C1C(void *arg0) {
+void func_80120C1C(void *arg0)
+{
     s32 ty;
     s32 clutX;
     s32 clutY;
@@ -44,7 +45,8 @@ void func_80120C1C(void *arg0) {
     func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_801206EC);
 }
 
-void func_80120DDC(void) {
+void func_80120DDC(void)
+{
     func_80067244(&D_801206C8, 5, D_8009C03C);
     setMainTask(func_80120C1C);
 }

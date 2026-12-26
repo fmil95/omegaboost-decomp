@@ -22,39 +22,47 @@ const char D_801214F8[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_8012150C[24] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
-static __inline__ void pullAxis(ScreenAxis *axis, s32 pos, s32 strength) {
+static __inline__ void pullAxis(ScreenAxis *axis, s32 pos, s32 strength)
+{
     s32 pull = pos - axis->pos;
 
     pull *= strength;
     axis->accel += pull;
 }
 
-static __inline__ void moveAxis(ScreenAxis *axis, s32 factor) {
+static __inline__ void moveAxis(ScreenAxis *axis, s32 factor)
+{
     axis->speed += axis->accel;
     axis->speed -= scaleFixed(axis->speed, factor);
     axis->pos += axis->speed >> 12;
     axis->accel = 0;
 }
 
-void func_80129C1C(ShakyLine *obj) {
-    switch (obj->state) {
+void func_80129C1C(ShakyLine *obj)
+{
+    switch (obj->state)
+    {
     case 0:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->state++;
         }
         break;
     case 1:
-        if (((nextRandom() >> 0x10) & 7) == 0) {
+        if (((nextRandom() >> 0x10) & 7) == 0)
+        {
             pushAxis(&obj->y, 0x58E38E);
         }
         pullAxis(&obj->y, 0, 0xCC);
         moveAxis(&obj->y, 0x199);
-        if (obj->y.pos > 0xC8000) {
+        if (obj->y.pos > 0xC8000)
+        {
             obj->y.pos = 0xC8000;
             obj->y.speed = 0;
             obj->y.accel = 0;
         }
-        if (obj->y.pos < 0) {
+        if (obj->y.pos < 0)
+        {
             obj->y.pos = 0;
             obj->y.speed = 0;
             obj->y.accel = 0;
@@ -63,19 +71,23 @@ void func_80129C1C(ShakyLine *obj) {
     }
 }
 
-void func_80129D50(Bri2Obj_80129C1C *arg0) {
+void func_80129D50(Bri2Obj_80129C1C *arg0)
+{
     Vec3 sp10;
     Vec3 sp20;
 
-    if (arg0->unk14 == 1) {
+    if (arg0->unk14 == 1)
+    {
         sp10 = *(Vec3 *) D_80121488;
-        func_80036F18(&sp10, (((u16) arg0->unk10 - ((s32) arg0->unk8 >> 0xC)) << 0x10) | (u16) arg0->unkC, 1, 0x64000080);
+        func_80036F18(&sp10, (((u16) arg0->unk10 - ((s32) arg0->unk8 >> 0xC)) << 0x10) | (u16) arg0->unkC, 1,
+                      0x64000080);
         sp20 = *(Vec3 *) D_80121494;
         func_80036F18(&sp20, (((u16) arg0->unk10 - ((s32) arg0->unk8 >> 0xC)) << 0x10) | 0xAA, 1, 0x64000080);
     }
 }
 
-void *func_80129E18(void *arg0, s32 arg1) {
+void *func_80129E18(void *arg0, s32 arg1)
+{
     Bri2Obj_80129C1C *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri2Obj_80129C1C), func_80129C1C, func_80129D50, 0);
@@ -89,49 +101,60 @@ void *func_80129E18(void *arg0, s32 arg1) {
     return temp_v0;
 }
 
-void func_80129E78(ShakyBox *obj) {
+void func_80129E78(ShakyBox *obj)
+{
     s32 i;
 
-    switch (obj->state) {
+    switch (obj->state)
+    {
     case 0:
         obj->state = 1;
         break;
     case 1:
-        for (i = 0; i < 4; i++) {
-            if (((nextRandom() >> 0x10) & 3) == 0) {
+        for (i = 0; i < 4; i++)
+        {
+            if (((nextRandom() >> 0x10) & 3) == 0)
+            {
                 pushAxis(&obj->parts[i].x, 0x58E38E);
             }
-            if (((nextRandom() >> 0x10) & 7) == 0) {
+            if (((nextRandom() >> 0x10) & 7) == 0)
+            {
                 pushAxis(&obj->parts[i].y, 0x1BC71C7);
             }
             pullPoint(&obj->parts[i], 0, 0, 0xA3, 0xA3);
             movePoint(&obj->parts[i], 0x199);
             clampPoint(&obj->parts[i], 0xC8000);
         }
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->state++;
             resetPoints(obj);
         }
         break;
     case 2:
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++)
+        {
             movePoint(&obj->parts[i], 0x4CC);
         }
         break;
     }
 }
 
-void func_8012A1A4(ShakyBox *obj) {
+void func_8012A1A4(ShakyBox *obj)
+{
     PolyFT4 *prim;
     u8 *ot;
 
-    if (obj->state == 0) {
+    if (obj->state == 0)
+    {
         return;
     }
-    if (obj->state < 0) {
+    if (obj->state < 0)
+    {
         return;
     }
-    if (obj->state < 3) {
+    if (obj->state < 3)
+    {
         prim = (PolyFT4 *) D_8009C08C;
         prim->r = 0x40;
         prim->g = 0;
@@ -193,14 +216,16 @@ void func_8012A1A4(ShakyBox *obj) {
     }
 }
 
-static __inline__ void initPartsB(ShakyBox *p, s32 n) {
+static __inline__ void initPartsB(ShakyBox *p, s32 n)
+{
     s32 i;
 
     p->x = 0x32;
     p->y = 0x17C;
     p->state = 0;
     p->timer = n;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         p->parts[i].x.accel = 0;
         p->parts[i].x.speed = 0;
         p->parts[i].x.pos = 0;
@@ -210,7 +235,8 @@ static __inline__ void initPartsB(ShakyBox *p, s32 n) {
     }
 }
 
-void *func_8012A400(void *arg0, s32 arg1) {
+void *func_8012A400(void *arg0, s32 arg1)
+{
     ShakyBox *obj = func_8007A198(arg0, sizeof(ShakyBox), func_80129E78, func_8012A1A4, 0);
 
     initPartsB(obj, arg1 - 0x30);

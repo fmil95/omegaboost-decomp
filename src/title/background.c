@@ -21,7 +21,8 @@ const char D_80120238[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_8012024C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
-void func_80123D10(void *menu) {
+void func_80123D10(void *menu)
+{
     s32 i;
 
     func_8003D3B8();
@@ -51,13 +52,15 @@ void func_80123D10(void *menu) {
     func_8012F6B0(0);
     func_8012F7B0(0x14, 0xBC, 0x118, 0x48C9);
     func_8012F7B0(0x3C, 0x4A, 0xF0, 0x48C9);
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++)
+    {
         func_8012F7B0(0x3C, 0x5D + i * 0x13, 0xF0, 0x2073);
     }
     func_8012F340();
 }
 
-static __inline__ void initStar(TitleStar *p) {
+static __inline__ void initStar(TitleStar *p)
+{
     p->x = ((nextRandom() >> 0x10) * 3) >> 4;
     p->y = ((nextRandom() >> 0x10) * 3) >> 4;
     p->z = ((nextRandom() >> 0x10) * 3) >> 4;
@@ -65,12 +68,14 @@ static __inline__ void initStar(TitleStar *p) {
     p->hidden = 1;
 }
 
-void func_801245F8(TitleBody_801245F8 *arg0) {
+void func_801245F8(TitleBody_801245F8 *arg0)
+{
     s32 i;
     u32 temp_a2;
     u32 temp_a3;
 
-    for (i = 0; i < 0x400; i++) {
+    for (i = 0; i < 0x400; i++)
+    {
         initStar((TitleStar *) (i * 0xC + (u8 *) arg0 + 0xC));
     }
     arg0->pos.x = 0;
@@ -107,38 +112,55 @@ void func_801245F8(TitleBody_801245F8 *arg0) {
 }
 
 /* time until the roll changes direction */
-static __inline__ u32 nextMenuRandom(void) {
+static __inline__ u32 nextMenuRandom(void)
+{
     D_8009C024 = D_8009C024 * 0x5D588B65 + 1;
     return D_8009C024 >> 0x10;
 }
 
-static __inline__ s32 randomTime(s32 min, s32 max) {
+static __inline__ s32 randomTime(s32 min, s32 max)
+{
     return ((nextMenuRandom() * (max - min)) >> 0x10) + min;
 }
 
-void func_801247C4(TitleBackground *obj) {
-    if (D_800A7D90.unk4[2] == 0) {
-            obj->motion.speed.z = 0x80000;
-        } else {
-            obj->motion.speed.z = 0x100000;
-        }
+void func_801247C4(TitleBackground *obj)
+{
+    if (D_800A7D90.unk4[2] == 0)
+    {
+        obj->motion.speed.z = 0x80000;
+    }
+    else
+    {
+        obj->motion.speed.z = 0x100000;
+    }
 
-    if (obj->rollTime < 0) {
-        if (D_800A7D90.unk4[2] == 0) {
+    if (obj->rollTime < 0)
+    {
+        if (D_800A7D90.unk4[2] == 0)
+        {
             obj->spin.accel.z += 0x102E8;
-        } else {
+        }
+        else
+        {
             obj->spin.accel.z += 0x19E40;
         }
-        if (++obj->rollTime >= 0) {
+        if (++obj->rollTime >= 0)
+        {
             obj->rollTime = randomTime(0x78, 0x168);
         }
-    } else {
-        if (D_800A7D90.unk4[2] == 0) {
+    }
+    else
+    {
+        if (D_800A7D90.unk4[2] == 0)
+        {
             obj->spin.accel.z += -0x102E8;
-        } else {
+        }
+        else
+        {
             obj->spin.accel.z += -0x19E40;
         }
-        if (--obj->rollTime < 0) {
+        if (--obj->rollTime < 0)
+        {
             obj->rollTime = randomTime(-0x168, -0x78);
         }
     }
@@ -152,11 +174,13 @@ void func_801247C4(TitleBackground *obj) {
     D_800A7D18.unk14 = obj->spin.pos.z;
 }
 
-static __inline__ void hideTitleStar(TitleStar *star) {
+static __inline__ void hideTitleStar(TitleStar *star)
+{
     star->hidden = 1;
 }
 
-static __inline__ void drawStars(StarScratch *s, TitleStar *stars) {
+static __inline__ void drawStars(StarScratch *s, TitleStar *stars)
+{
     s32 i;
     TitleStar *star;
     s32 x, y, z;
@@ -165,7 +189,8 @@ static __inline__ void drawStars(StarScratch *s, TitleStar *stars) {
 
     gte_ldrgbc(0x52C0C0C0);
     prim = (LINE_G2 *) D_8009C08C;
-    for (i = 0x3FF; i >= 0; i--) {
+    for (i = 0x3FF; i >= 0; i--)
+    {
         s32 fade;
         s32 depth;
         s32 here;
@@ -175,26 +200,35 @@ static __inline__ void drawStars(StarScratch *s, TitleStar *stars) {
 
         star = &stars[i];
         s->point.vx = star->x + s->moved.vx;
-        if (s->point.vx > s->limit) {
+        if (s->point.vx > s->limit)
+        {
             s->point.vx = s->point.vx - s->size;
             star->hidden = 1;
-        } else if (s->point.vx < -s->limit) {
+        }
+        else if (s->point.vx < -s->limit)
+        {
             s->point.vx = s->point.vx + s->size;
             star->hidden = 1;
         }
         s->point.vy = star->y + s->moved.vy;
-        if (s->point.vy > s->limit) {
+        if (s->point.vy > s->limit)
+        {
             s->point.vy = s->point.vy - s->size;
             star->hidden = 1;
-        } else if (s->point.vy < -s->limit) {
+        }
+        else if (s->point.vy < -s->limit)
+        {
             s->point.vy = s->point.vy + s->size;
             star->hidden = 1;
         }
         s->point.vz = star->z + s->moved.vz;
-        if (s->point.vz > s->limit) {
+        if (s->point.vz > s->limit)
+        {
             s->point.vz = s->point.vz - s->size;
             star->hidden = 1;
-        } else if (s->point.vz < -s->limit) {
+        }
+        else if (s->point.vz < -s->limit)
+        {
             s->point.vz = s->point.vz + s->size;
             star->hidden = 1;
         }
@@ -212,17 +246,22 @@ static __inline__ void drawStars(StarScratch *s, TitleStar *stars) {
         *(s32 *) &prim->r1 = code;
         *(s32 *) &s->last = old;
         gte_stsxy(&s->screen);
-        if (s->screen.vx < 0 || s->screen.vx > s->width || s->screen.vy < 0 || s->screen.vy > s->height) {
+        if (s->screen.vx < 0 || s->screen.vx > s->width || s->screen.vy < 0 || s->screen.vy > s->height)
+        {
             goto hide;
         }
-        if (star->hidden) {
+        if (star->hidden)
+        {
             here = *(s32 *) &s->screen;
             *(s32 *) &prim->x0 = here;
             *(s32 *) &prim->x1 = here;
             star->screen = here;
             star->hidden = 0;
-        } else {
-            if (s->last.vx < 0 || s->last.vx > s->width || s->last.vy < 0 || s->last.vy > s->height) {
+        }
+        else
+        {
+            if (s->last.vx < 0 || s->last.vx > s->width || s->last.vy < 0 || s->last.vy > s->height)
+            {
             hide:
                 star->hidden = 1;
                 continue;
@@ -254,7 +293,8 @@ static __inline__ void drawStars(StarScratch *s, TitleStar *stars) {
     }
 }
 
-void func_80124C40(TitleBody_801245F8 *field) {
+void func_80124C40(TitleBody_801245F8 *field)
+{
     s32 x, y, z;
     s32 i;
     Vec3 *angle = (Vec3 *) &D_800A7D18.unkC;
@@ -264,12 +304,16 @@ void func_80124C40(TitleBody_801245F8 *field) {
     x = field->view.x - STAR_CENTER_X;
     y = field->view.y - STAR_CENTER_Y;
     z = field->view.z - STAR_CENTER_Z;
-    if (!(abs(x) <= 0x2000 && abs(y) <= 0x2000 && abs(z) <= 0x2000)) {
-        for (i = 0; i < 0x400; i++) {
+    if (!(abs(x) <= 0x2000 && abs(y) <= 0x2000 && abs(z) <= 0x2000))
+    {
+        for (i = 0; i < 0x400; i++)
+        {
             hideTitleStar(&field->stars[i]);
         }
         clearMoved(STAR_SCRATCH);
-    } else {
+    }
+    else
+    {
         setMoved(STAR_SCRATCH, x, y, z);
     }
     copyStarCenter(&field->view, &STAR_SCRATCH->center);
@@ -284,6 +328,7 @@ void func_80124C40(TitleBody_801245F8 *field) {
     drawStars(STAR_SCRATCH, field->stars);
 }
 
-void func_80125490(void *arg0) {
+void func_80125490(void *arg0)
+{
     func_801245F8(func_8007A198(arg0, 0x3058, func_801247C4, func_80124C40, 0));
 }

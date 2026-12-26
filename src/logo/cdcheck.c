@@ -5,65 +5,84 @@
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 60 instructions are in another order or use other registers */
-s32 func_80121874(s32 minute, s32 second, s32 frame) {
+s32 func_80121874(s32 minute, s32 second, s32 frame)
+{
     s32 result = 0;
 
     D_80122114[0] = 0x20;
-    if (func_80121A20(5) < 0) {
+    if (func_80121A20(5) < 0)
+    {
         goto error;
     }
-    if (func_80121A20(0) < 0) {
+    if (func_80121A20(0) < 0)
+    {
         goto error;
     }
-    if (D_8012211C[0] & 0xF0) {
+    if (D_8012211C[0] & 0xF0)
+    {
         goto error;
     }
-    if (!(D_8012211C[0] & 2)) {
-        if (func_80121A20(1) < 0) {
+    if (!(D_8012211C[0] & 2))
+    {
+        if (func_80121A20(1) < 0)
+        {
             goto error;
         }
     }
     D_80122114[0] = minute;
     D_80122114[1] = second;
     D_80122114[2] = frame;
-    if (func_80121A20(2) < 0) {
+    if (func_80121A20(2) < 0)
+    {
         goto error;
     }
     D_80122114[0] = 1;
-    if (func_80121A20(4) < 0) {
+    if (func_80121A20(4) < 0)
+    {
         goto error;
     }
     VSync(3);
-    if (func_80121A20(3) < 0) {
+    if (func_80121A20(3) < 0)
+    {
         goto error;
     }
-    if (func_80121A20(6) < 0) {
+    if (func_80121A20(6) < 0)
+    {
         goto error;
     }
-    if (func_80121A20(7) < 0) {
+    if (func_80121A20(7) < 0)
+    {
         goto error;
     }
     D_80122114[0] = 4;
-    if (func_80121A20(8) < 0) {
+    if (func_80121A20(8) < 0)
+    {
         goto error;
     }
     VSync(0xC8);
     D_80122114[0] = 5;
-    if (func_80121A20(8) < 0) {
+    if (func_80121A20(8) < 0)
+    {
         goto error;
     }
-    if (D_8012211C[1] != 0) {
-        if (func_80121A20(0) < 0) {
+    if (D_8012211C[1] != 0)
+    {
+        if (func_80121A20(0) < 0)
+        {
             goto error;
         }
-        if (D_8012211C[0] & 0x10) {
-error:
+        if (D_8012211C[0] & 0x10)
+        {
+        error:
             result = -1;
-        } else {
+        }
+        else
+        {
             func_80121C4C();
         }
     }
-    if (func_80121A20(9) < 0) {
+    if (func_80121A20(9) < 0)
+    {
         result = -1;
     }
     return result;
@@ -74,37 +93,45 @@ INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121874);
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 61 instructions are in another order or use other registers */
-static __inline__ void waitCd(void) {
+static __inline__ void waitCd(void)
+{
     s32 i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         *(volatile s32 *) 0 = i;
     }
 }
 
-static __inline__ s32 waitIrq(s32 index) {
+static __inline__ s32 waitIrq(s32 index)
+{
     s32 sum = 0;
     u8 irq = 0;
 
-    while (sum < D_801220DC[index].irqSum) {
+    while (sum < D_801220DC[index].irqSum)
+    {
         *D_80122104 = 1;
-        do {
+        do
+        {
             irq = *D_80122110 & 7;
         } while (irq != (*D_80122110 & 7));
         sum += irq;
-        if (irq != 0) {
+        if (irq != 0)
+        {
             *D_80122104 = 1;
             *D_80122110 = 7;
             waitCd();
         }
     }
-    if (irq == 5) {
+    if (irq == 5)
+    {
         return -1;
     }
     return 0;
 }
 
-static __inline__ s32 sendCommand(s32 index) {
+static __inline__ s32 sendCommand(s32 index)
+{
     s32 i;
 
     *D_80122104 = 1;
@@ -113,21 +140,25 @@ static __inline__ s32 sendCommand(s32 index) {
     *D_80122104 = 1;
     *D_8012210C = 0x18;
     *D_80122104 = 0;
-    for (i = 0; i < D_801220DC[index].paramCount; i++) {
+    for (i = 0; i < D_801220DC[index].paramCount; i++)
+    {
         *D_8012210C = D_80122114[i];
     }
     *D_80122104 = 0;
     *D_80122108 = D_801220DC[index].command;
-    if (waitIrq(index) < 0) {
+    if (waitIrq(index) < 0)
+    {
         return -1;
     }
-    for (i = 0; i < D_801220DC[index].resultCount; i++) {
+    for (i = 0; i < D_801220DC[index].resultCount; i++)
+    {
         D_8012211C[i] = *D_80122108;
     }
     return 0;
 }
 
-s32 func_80121A20(s32 index) {
+s32 func_80121A20(s32 index)
+{
     s32 result = sendCommand(index);
 
     *D_80122104 = 1;
@@ -138,7 +169,8 @@ s32 func_80121A20(s32 index) {
 INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121A20);
 #endif
 
-void func_80121C4C(void) {
+void func_80121C4C(void)
+{
     DrawEnv draw;
     DispEnv disp;
     DrStp stp;
@@ -151,7 +183,8 @@ void func_80121C4C(void) {
     ResetGraph(0);
     SetDefDrawEnv(&draw, 0, 0, 0x140, 0xF0);
     SetDefDispEnv(&disp, 0, 0, 0x140, 0xF0);
-    if ((s32) GetVideoMode() == (mode = 1)) {
+    if ((s32) GetVideoMode() == (mode = 1))
+    {
         disp.screen.y = 0x11;
     }
     draw.isbg = mode;
@@ -165,7 +198,8 @@ void func_80121C4C(void) {
     stp.code[1] = 0;
     DrawPrim(&stp);
     D_80122154 = 0xFFFF;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++)
+    {
         rect.x = i + 0x50;
         rect.h = 0xF;
         rect.w = 0x10;
@@ -181,7 +215,8 @@ void func_80121C4C(void) {
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the original keeps one more value in a register and reads the character again */
 /* writes a text that mixes Shift-JIS characters and new lines straight to the screen */
-void func_80121D94(u8 *text, Rect *rect) {
+void func_80121D94(u8 *text, Rect *rect)
+{
     u16 pixels[256];
     u8 *end = text + strlen(text);
     s32 left = rect->x;
@@ -189,12 +224,17 @@ void func_80121D94(u8 *text, Rect *rect) {
     s32 range;
     s32 rows;
 
-    while (text < end) {
-        if (*text == '\n') {
+    while (text < end)
+    {
+        if (*text == '\n')
+        {
             rect->x = left;
             rect->y += rect->h + 3;
-        } else {
-            if (*text & 0x80) {
+        }
+        else
+        {
+            if (*text & 0x80)
+            {
                 u32 high = *text++;
 
                 range = 7; /* from bit 7 down to bit 0 */
@@ -216,22 +256,27 @@ INCLUDE_ASM("asm/logo/nonmatchings/cdcheck", func_80121D94);
 #endif
 
 /* turns the bits of a character, one byte per row, into pixels */
-void func_80121ED4(u16 *out, u8 *bits, u32 range, s32 rows) {
+void func_80121ED4(u16 *out, u8 *bits, u32 range, s32 rows)
+{
     s32 row = 0;
     s32 first = range & 0xFFFF;
     s32 last = range >> 16;
 
-    if (rows > 0) {
+    if (rows > 0)
+    {
         s32 *ink = &D_80122154;
 
-        do {
+        do
+        {
             s32 bit;
 
-            for (bit = first; bit >= last; bit--) {
+            for (bit = first; bit >= last; bit--)
+            {
                 u16 *pixel = out++;
                 u16 color = 0;
 
-                if ((*bits >> bit) & 1) {
+                if ((*bits >> bit) & 1)
+                {
                     color = *ink;
                 }
                 *pixel = color;
@@ -242,7 +287,8 @@ void func_80121ED4(u16 *out, u8 *bits, u32 range, s32 rows) {
     }
 }
 
-void func_80121F48(void) {
+void func_80121F48(void)
+{
     PolyF4 poly;
     s32 i;
     s32 j;
@@ -250,13 +296,17 @@ void func_80121F48(void) {
 
     poly.tag = 0x05000000;
     poly.color = 0x280000FF;
-    for (i = 0; i < 0x10; i++) {
-        for (j = 0; j < 4; j++) {
+    for (i = 0; i < 0x10; i++)
+    {
+        for (j = 0; j < 4; j++)
+        {
             Dirs dirs = D_8012035C;
-            for (k = 0; k < 4; k++) {
+            for (k = 0; k < 4; k++)
+            {
                 s32 m = (k + 2) >> 2;
                 s32 n = i + (k & 1);
-                poly.xy[k] = ((dirs.dirs[j].y * D_80122124[0x10 - n][m] + 0x78) << 16) | (dirs.dirs[j].x * D_80122124[n][m] + 0xA0);
+                poly.xy[k] = ((dirs.dirs[j].y * D_80122124[0x10 - n][m] + 0x78) << 16) |
+                             (dirs.dirs[j].x * D_80122124[n][m] + 0xA0);
             }
             DrawPrim(&poly);
         }

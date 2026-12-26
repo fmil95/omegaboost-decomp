@@ -13,9 +13,9 @@ s32 D_80120088[400] IN_RODATA = {
 s32 D_801206C8 IN_RODATA = 0;
 
 s32 D_801206CC[19] IN_RODATA = {
-    7764, 26056, 32576, 40592, 0x00016F28, 0x0001F490, 0x0001FD1C, 0x00020118, 0x00020514, 0x000209D4,
-    0x00021820, 0x00022A6C, 0x00023C98, 0x00024BE4, 0x00025810, 0x0002644C, 0x00026BE8, 0x00026F84,
-    0x00027090,
+    7764,       26056,      32576,      40592,      0x00016F28, 0x0001F490, 0x0001FD1C,
+    0x00020118, 0x00020514, 0x000209D4, 0x00021820, 0x00022A6C, 0x00023C98, 0x00024BE4,
+    0x00025810, 0x0002644C, 0x00026BE8, 0x00026F84, 0x00027090,
 };
 
 u8 D_80120718[16] IN_RODATA = "\\OBBGM1.XA;1";
@@ -44,7 +44,8 @@ const char D_801207D0[] IN_RODATA = "(%4d, %4d, %4d)\n";
 
 const char D_801207E4[] IN_RODATA = "primitive : %d, %xh\n";
 
-void func_80123E94(void *arg0) {
+void func_80123E94(void *arg0)
+{
     s32 ty;
     s32 clutX;
     s32 clutY;
@@ -68,13 +69,15 @@ void func_80123E94(void *arg0) {
     func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_80120728);
 }
 
-void func_80124040(void) {
+void func_80124040(void)
+{
     func_80067244(&D_801206C8, 0x14, D_8009C03C);
     setMainTask(func_80123E94);
 }
 
 /* gives a matrix to the GTE, shifted right so that the translation fits */
-static __inline__ void loadShifted(Matrix *m) {
+static __inline__ void loadShifted(Matrix *m)
+{
     s32 far = m->t[2];
     s32 zeros;
     s32 shift;
@@ -94,7 +97,8 @@ static __inline__ void loadShifted(Matrix *m) {
     gte_ldcontrol(m->t[2] >> shift, 7);
 }
 
-static __inline__ void rotateSpritePos(s32 shift) {
+static __inline__ void rotateSpritePos(s32 shift)
+{
     ((SVECTOR *) 0x1F80036C)->vx = SPRITE_REL_X >> shift;
     ((SVECTOR *) 0x1F80036C)->vy = SPRITE_REL_Y >> shift;
     ((SVECTOR *) 0x1F80036C)->vz = SPRITE_REL_Z >> shift;
@@ -103,7 +107,8 @@ static __inline__ void rotateSpritePos(s32 shift) {
     gte_rtv0();
 }
 
-void func_801240A0(FlatSprite *sprite, Vec3 *pos) {
+void func_801240A0(FlatSprite *sprite, Vec3 *pos)
+{
     SpriteScratch *s = (SpriteScratch *) 0x1F800000;
     Matrix *m = D_8009C010;
     POLY_FT4 *prim;
@@ -119,16 +124,19 @@ void func_801240A0(FlatSprite *sprite, Vec3 *pos) {
     SPRITE_REL_Y = pos->y - m->t[1];
     SPRITE_REL_Z = pos->z - m->t[2];
     a = SPRITE_REL_X;
-    if (a < 0) {
+    if (a < 0)
+    {
         a = -a;
     }
     b = SPRITE_REL_Y;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
     b = SPRITE_REL_Z;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
@@ -148,7 +156,8 @@ void func_801240A0(FlatSprite *sprite, Vec3 *pos) {
     s->matrix.t[1] <<= shift;
     s->matrix.t[2] <<= shift;
     s->depth = s->matrix.t[2];
-    if (s->depth < D_8009C084 >> 1) {
+    if (s->depth < D_8009C084 >> 1)
+    {
         return;
     }
     loadShifted(&s->matrix);
@@ -183,15 +192,18 @@ void func_801240A0(FlatSprite *sprite, Vec3 *pos) {
     *(s32 *) &prim->x1 = w1;
     *(s32 *) &prim->x2 = w2;
     *(s32 *) &prim->x3 = w3;
-    if (s->depth < 0) {
+    if (s->depth < 0)
+    {
         s->depth = 0;
     }
     z = s->depth >> 5;
-    if (s->depth >= 0x4000) {
+    if (s->depth >= 0x4000)
+    {
         z = ((s->depth - 0x4000) >> 8) + 0x200;
     }
     z++;
-    if (z >= 0x400) {
+    if (z >= 0x400)
+    {
         z = 0x3FF;
     }
     ot = D_8009C058;

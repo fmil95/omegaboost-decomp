@@ -25,7 +25,8 @@ const char D_801208DC[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_801208F0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
-void func_80122FF4(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+void func_80122FF4(void *arg0, Vec3 *arg1, Vec3 *arg2)
+{
     S3Obj_80122FF4 *t;
     s32 i;
     Vec3 sp18;
@@ -77,8 +78,10 @@ void func_80122FF4(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     t = &temp_v0->unk64;
     temp_v0->unk6C = func_8007A53C((6 << temp_v0->unk74) * 0xC);
     i = 0;
-    if (i < (temp_v0->unk68 << temp_v0->unk74)) {
-        do {
+    if (i < (temp_v0->unk68 << temp_v0->unk74))
+    {
+        do
+        {
             Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
             p->x = ((Vec3 *) (sp18_p))->x;
             p->y = ((Vec3 *) (sp18_p))->y;
@@ -93,20 +96,26 @@ void func_80122FF4(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->unk78 = (s32) (((s32) ((temp_v1_2 >> 0x10) * 0xF) >> 0x10) + 0x1E);
 }
 
-void func_80123254(Missile *obj) {
+void func_80123254(Missile *obj)
+{
     Vec3 angle;
     Vec3 turn;
 
-    if (obj->dead == 0) {
+    if (obj->dead == 0)
+    {
         u8 hit = obj->glow.unk1;
 
-        if (hit) {
+        if (hit)
+        {
             explodeMissile(obj);
         }
-        if (--obj->life > 0) {
+        if (--obj->life > 0)
+        {
             func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
             turnMissile(obj, &angle, 8);
-        } else if (obj->life < -0x1E) {
+        }
+        else if (obj->life < -0x1E)
+        {
             explodeMissile(obj);
         }
         {
@@ -121,26 +130,32 @@ void func_80123254(Missile *obj) {
         {
             Glow *glow = &obj->glow;
             obj->glow.unk1 = 0;
-            if (!(obj->glow.unk2 & 2)) {
+            if (!(obj->glow.unk2 & 2))
+            {
                 Obj20 *list = &D_800A7EF8;
 
                 obj->glow.unkC = list->unk14;
                 list->unk14 = (s32) glow;
             }
         }
-    } else {
+    }
+    else
+    {
         Vec3 unused; /* only takes up room on the stack */
 
         moveTrail(obj);
-        if (isPast(++obj->trail.age, obj->trail.count - 1)) {
+        if (isPast(++obj->trail.age, obj->trail.count - 1))
+        {
             TASK(obj)->update = 0;
         }
     }
 }
 
-void func_801239B8(S3Obj_80123254 *arg0) {
+void func_801239B8(S3Obj_80123254 *arg0)
+{
     func_8004B9D8(&arg0->unk64, 0x10, *arg0->unk64);
-    if (arg0->unk7C == 0) {
+    if (arg0->unk7C == 0)
+    {
         pushTranslateFar((Vec3 *) (&arg0->unk18));
         rotateMatrix(&arg0->unk3C);
         func_80068FEC(D_8009C03C + 0xE558);
@@ -148,11 +163,13 @@ void func_801239B8(S3Obj_80123254 *arg0) {
     }
 }
 
-void func_80123C50(S3Obj_80123C50 *arg0) {
+void func_80123C50(S3Obj_80123C50 *arg0)
+{
     func_8007A6BC(arg0->unk6C);
 }
 
-void func_80123C74(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+void func_80123C74(void *arg0, Vec3 *arg1, Vec3 *arg2)
+{
     u32 temp_a0;
     S3Obj_80123DAC *temp_v0;
 
@@ -190,7 +207,8 @@ void func_80123C74(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->unk64 = (s32) (((s32) ((temp_a0 >> 0x10) * 0xF) >> 0xF) + 0x3C);
 }
 
-void func_80123DAC(S3Obj_80123DAC *arg0) {
+void func_80123DAC(S3Obj_80123DAC *arg0)
+{
     void *box;
     Obj20 *list;
     s32 temp_v1;
@@ -198,7 +216,8 @@ void func_80123DAC(S3Obj_80123DAC *arg0) {
     void *temp_s0_3;
 
     temp_v1 = arg0->unk49;
-    if (temp_v1 < 3 && temp_v1 != 0) {
+    if (temp_v1 < 3 && temp_v1 != 0)
+    {
         {
             temp_s0 = &arg0->unk18;
             func_80064F04(arg0, (s32) temp_s0, (s32) D_80015A24, 0x34);
@@ -208,7 +227,8 @@ void func_80123DAC(S3Obj_80123DAC *arg0) {
             return;
         }
     }
-    if (--arg0->unk64 < 0) {
+    if (--arg0->unk64 < 0)
+    {
         temp_s0_3 = &arg0->unk18;
         func_80064F04(arg0, (s32) temp_s0_3, (s32) D_80015A24, 0x34);
         playSoundCycleB(temp_s0_3, 2, 3);
@@ -219,16 +239,19 @@ void func_80123DAC(S3Obj_80123DAC *arg0) {
     updateMotion((Motion *) arg0, 0xCC);
     box = &arg0->unk48;
     arg0->unk49 = 0U;
-    if (!(arg0->unk4A & 2)) {
+    if (!(arg0->unk4A & 2))
+    {
         list = &D_800A7EF8;
         arg0->unk54 = list->unkC;
         list->unkC = (s32) box;
     }
 }
 
-void func_801241B4(S3Obj_80123DAC *arg0) {
+void func_801241B4(S3Obj_80123DAC *arg0)
+{
     pushTranslateFar((Vec3 *) (&arg0->unk18));
-    if (isOutOfView(0x400)) {
+    if (isOutOfView(0x400))
+    {
         popMatrix();
         return;
     }

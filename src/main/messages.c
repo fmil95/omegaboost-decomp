@@ -36,7 +36,8 @@ const char D_800100D8[] IN_RODATA = "MISSION: SCANNERSUCHE";
 
 const char D_800100F0[] IN_RODATA = "MISSIONE DI RICERCA";
 
-s32 D_80010104[7] IN_RODATA = { 0x4953494D, 0x4F204ED3, 0x4E454452, 0x20454420, 0x4C505845, 0x4341524F, 0x004ED349 };
+s32 D_80010104[7] IN_RODATA = { 0x4953494D, 0x4F204ED3, 0x4E454452, 0x20454420,
+                                0x4C505845, 0x4341524F, 0x004ED349 };
 
 const char D_80010120[] IN_RODATA = "LESSON 2";
 
@@ -1472,524 +1473,561 @@ char D_8009BA8C[] = "ABBR.";
 
 char D_8009BA94[] = "ANN.";
 
-void *D_80096A24[7] = { &D_80010000, &D_80010000, &D_80010014, &D_80010028, &D_8001003C, &D_80010054, &D_80010000 };
+void *D_80096A24[7] = { &D_80010000, &D_80010000, &D_80010014, &D_80010028,
+                        &D_8001003C, &D_80010054, &D_80010000 };
 
 u8 *D_80096A40[84] = {
-    (void *)&D_8001006C, (void *)&D_8001006C, (void *)&D_8009B2D4, (void *)&D_80010078,
-    (void *)&D_8009B2DC, (void *)&D_8009B2E4, (void *)&D_8001006C, (void *)&D_80010084,
-    (void *)&D_80010084, (void *)&D_8009B2EC, (void *)&D_80010090, (void *)&D_8001009C,
-    (void *)&D_800100A8, (void *)&D_80010084, (void *)&D_800100B4, (void *)&D_800100B4,
-    (void *)&D_800100C8, (void *)&D_800100D8, (void *)&D_800100F0, (void *)&D_80010104,
-    (void *)&D_800100B4, (void *)&D_80010120, (void *)&D_80010120, (void *)&D_8009B2F4,
-    (void *)&D_8001012C, (void *)&D_80010138, (void *)&D_80010144, (void *)&D_80010120,
-    (void *)&D_80010150, (void *)&D_80010150, (void *)&D_80010168, (void *)&D_80010184,
-    (void *)&D_80010198, (void *)&D_800101B4, (void *)&D_80010150, (void *)&D_800101D0,
-    (void *)&D_800101D0, (void *)&D_8009B2FC, (void *)&D_800101DC, (void *)&D_800101E8,
-    (void *)&D_800101F4, (void *)&D_800101D0, (void *)&D_80010200, (void *)&D_80010200,
-    (void *)&D_80010218, (void *)&D_80010234, (void *)&D_80010250, (void *)&D_80010268,
-    (void *)&D_80010200, (void *)&D_80010280, (void *)&D_80010280, (void *)&D_8009B304,
-    (void *)&D_8001028C, (void *)&D_80010298, (void *)&D_800102A4, (void *)&D_80010280,
-    (void *)&D_800102B0, (void *)&D_800102B0, (void *)&D_800102CC, (void *)&D_800102E4,
-    (void *)&D_80010300, (void *)&D_80010320, (void *)&D_800102B0, (void *)&D_8001033C,
-    (void *)&D_8001033C, (void *)&D_8001034C, (void *)&D_8001035C, (void *)&D_8001036C,
-    (void *)&D_80010380, (void *)&D_8001033C, (void *)&D_80010398, (void *)&D_80010398,
-    (void *)&D_800103A8, (void *)&D_800103B8, (void *)&D_800103C8, (void *)&D_800103D8,
-    (void *)&D_80010398, (void *)&D_800103EC, (void *)&D_800103EC, (void *)&D_8009B30C,
-    (void *)&D_800103F8, (void *)&D_8009B314, (void *)&D_80010408, (void *)&D_800103EC,
+    (void *) &D_8001006C, (void *) &D_8001006C, (void *) &D_8009B2D4, (void *) &D_80010078,
+    (void *) &D_8009B2DC, (void *) &D_8009B2E4, (void *) &D_8001006C, (void *) &D_80010084,
+    (void *) &D_80010084, (void *) &D_8009B2EC, (void *) &D_80010090, (void *) &D_8001009C,
+    (void *) &D_800100A8, (void *) &D_80010084, (void *) &D_800100B4, (void *) &D_800100B4,
+    (void *) &D_800100C8, (void *) &D_800100D8, (void *) &D_800100F0, (void *) &D_80010104,
+    (void *) &D_800100B4, (void *) &D_80010120, (void *) &D_80010120, (void *) &D_8009B2F4,
+    (void *) &D_8001012C, (void *) &D_80010138, (void *) &D_80010144, (void *) &D_80010120,
+    (void *) &D_80010150, (void *) &D_80010150, (void *) &D_80010168, (void *) &D_80010184,
+    (void *) &D_80010198, (void *) &D_800101B4, (void *) &D_80010150, (void *) &D_800101D0,
+    (void *) &D_800101D0, (void *) &D_8009B2FC, (void *) &D_800101DC, (void *) &D_800101E8,
+    (void *) &D_800101F4, (void *) &D_800101D0, (void *) &D_80010200, (void *) &D_80010200,
+    (void *) &D_80010218, (void *) &D_80010234, (void *) &D_80010250, (void *) &D_80010268,
+    (void *) &D_80010200, (void *) &D_80010280, (void *) &D_80010280, (void *) &D_8009B304,
+    (void *) &D_8001028C, (void *) &D_80010298, (void *) &D_800102A4, (void *) &D_80010280,
+    (void *) &D_800102B0, (void *) &D_800102B0, (void *) &D_800102CC, (void *) &D_800102E4,
+    (void *) &D_80010300, (void *) &D_80010320, (void *) &D_800102B0, (void *) &D_8001033C,
+    (void *) &D_8001033C, (void *) &D_8001034C, (void *) &D_8001035C, (void *) &D_8001036C,
+    (void *) &D_80010380, (void *) &D_8001033C, (void *) &D_80010398, (void *) &D_80010398,
+    (void *) &D_800103A8, (void *) &D_800103B8, (void *) &D_800103C8, (void *) &D_800103D8,
+    (void *) &D_80010398, (void *) &D_800103EC, (void *) &D_800103EC, (void *) &D_8009B30C,
+    (void *) &D_800103F8, (void *) &D_8009B314, (void *) &D_80010408, (void *) &D_800103EC,
 };
 
-void *D_80096B90[7] = { &D_80010414, &D_80010414, &D_80010420, &D_80010414, &D_80010430, &D_8001043C, &D_80010414 };
+void *D_80096B90[7] = { &D_80010414, &D_80010414, &D_80010420, &D_80010414,
+                        &D_80010430, &D_8001043C, &D_80010414 };
 
 char *D_80096BAC[7] = {
-    (void *)&D_8009B31C, (void *)&D_8009B31C, (void *)&D_8009B31C, (void *)&D_8009B31C,
-    (void *)&D_8009B324, (void *)&D_8009B32C, (void *)&D_8009B31C,
+    (void *) &D_8009B31C, (void *) &D_8009B31C, (void *) &D_8009B31C, (void *) &D_8009B31C,
+    (void *) &D_8009B324, (void *) &D_8009B32C, (void *) &D_8009B31C,
 };
 
 u8 *D_80096BC8[7] = {
-    (void *)&D_8001044C, (void *)&D_8001044C, (void *)&D_8001045C, (void *)&D_8001046C,
-    (void *)&D_80010480, (void *)&D_80010494, (void *)&D_8001044C,
+    (void *) &D_8001044C, (void *) &D_8001044C, (void *) &D_8001045C, (void *) &D_8001046C,
+    (void *) &D_80010480, (void *) &D_80010494, (void *) &D_8001044C,
 };
 
 char *D_80096BE4[7] = {
-    (void *)&D_800104A8, (void *)&D_800104A8, (void *)&D_8009B334, (void *)&D_8009B33C,
-    (void *)&D_800104B4, (void *)&D_800104C4, (void *)&D_800104A8,
+    (void *) &D_800104A8, (void *) &D_800104A8, (void *) &D_8009B334, (void *) &D_8009B33C,
+    (void *) &D_800104B4, (void *) &D_800104C4, (void *) &D_800104A8,
 };
 
 s32 D_80096C00[7] = {
-    (s32)&D_8009B344, (s32)&D_8009B344, (s32)&D_8009B34C, (s32)&D_8009B354, (s32)&D_8009B35C,
-    (s32)&D_8009B364, (s32)&D_8009B344,
+    (s32) &D_8009B344, (s32) &D_8009B344, (s32) &D_8009B34C, (s32) &D_8009B354,
+    (s32) &D_8009B35C, (s32) &D_8009B364, (s32) &D_8009B344,
 };
 
 char *D_80096C1C[7] = {
-    (void *)&D_8009B36C, (void *)&D_8009B36C, (void *)&D_8009B36C, (void *)&D_8009B374,
-    (void *)&D_800104D4, (void *)&D_800104E0, (void *)&D_8009B36C,
+    (void *) &D_8009B36C, (void *) &D_8009B36C, (void *) &D_8009B36C, (void *) &D_8009B374,
+    (void *) &D_800104D4, (void *) &D_800104E0, (void *) &D_8009B36C,
 };
 
 char *D_80096C38[7] = {
-    (void *)&D_8009B37C, (void *)&D_8009B37C, (void *)&D_8009B384, (void *)&D_8009B37C,
-    (void *)&D_8009B38C, (void *)&D_8009B394, (void *)&D_8009B37C,
+    (void *) &D_8009B37C, (void *) &D_8009B37C, (void *) &D_8009B384, (void *) &D_8009B37C,
+    (void *) &D_8009B38C, (void *) &D_8009B394, (void *) &D_8009B37C,
 };
 
 s32 *D_80096C54[7] = {
-    (void *)&D_8009B39C, (void *)&D_8009B39C, (void *)&D_8009B39C, (void *)&D_8009B39C,
-    (void *)&D_8009B3A4, (void *)&D_8009B39C, (void *)&D_8009B39C,
+    (void *) &D_8009B39C, (void *) &D_8009B39C, (void *) &D_8009B39C, (void *) &D_8009B39C,
+    (void *) &D_8009B3A4, (void *) &D_8009B39C, (void *) &D_8009B39C,
 };
 
 s32 *D_80096C70[7] = {
-    (void *)&D_8009B3AC, (void *)&D_8009B3AC, (void *)&D_8009B3B4, (void *)&D_8009B3BC,
-    (void *)&D_8009B3C4, (void *)&D_8009B3CC, (void *)&D_8009B3AC,
+    (void *) &D_8009B3AC, (void *) &D_8009B3AC, (void *) &D_8009B3B4, (void *) &D_8009B3BC,
+    (void *) &D_8009B3C4, (void *) &D_8009B3CC, (void *) &D_8009B3AC,
 };
 
 char *D_80096C8C[7] = {
-    (void *)&D_8009B3D4, (void *)&D_8009B3D4, (void *)&D_8009B3D4, (void *)&D_8009B3D4,
-    (void *)&D_8009B3DC, (void *)&D_8009B3E4, (void *)&D_8009B3D4,
+    (void *) &D_8009B3D4, (void *) &D_8009B3D4, (void *) &D_8009B3D4, (void *) &D_8009B3D4,
+    (void *) &D_8009B3DC, (void *) &D_8009B3E4, (void *) &D_8009B3D4,
 };
 
-void *D_80096CA8[7] = { &D_8009B3EC, &D_8009B3EC, &D_8009B3F0, &D_8009B3F4, &D_8009B3F8, &D_8009B3FC, &D_8009B3EC };
+void *D_80096CA8[7] = { &D_8009B3EC, &D_8009B3EC, &D_8009B3F0, &D_8009B3F4,
+                        &D_8009B3F8, &D_8009B3FC, &D_8009B3EC };
 
-void *D_80096CC4[7] = { &D_8009B400, &D_8009B400, &D_8009B404, &D_8009B408, &D_8009B40C, &D_8009B410, &D_8009B400 };
+void *D_80096CC4[7] = { &D_8009B400, &D_8009B400, &D_8009B404, &D_8009B408,
+                        &D_8009B40C, &D_8009B410, &D_8009B400 };
 
-void *D_80096CE0[7] = { &D_8009B414, &D_8009B414, &D_8009B418, &D_8009B41C, &D_8009B420, &D_8009B424, &D_8009B414 };
+void *D_80096CE0[7] = { &D_8009B414, &D_8009B414, &D_8009B418, &D_8009B41C,
+                        &D_8009B420, &D_8009B424, &D_8009B414 };
 
-void *D_80096CFC[7] = { &D_8009B428, &D_8009B428, &D_8009B42C, &D_8009B430, &D_8009B434, &D_8009B438, &D_8009B428 };
+void *D_80096CFC[7] = { &D_8009B428, &D_8009B428, &D_8009B42C, &D_8009B430,
+                        &D_8009B434, &D_8009B438, &D_8009B428 };
 
-void *D_80096D18[7] = { &D_8009B43C, &D_8009B43C, &D_8009B440, &D_8009B444, &D_8009B448, &D_8009B44C, &D_8009B43C };
+void *D_80096D18[7] = { &D_8009B43C, &D_8009B43C, &D_8009B440, &D_8009B444,
+                        &D_8009B448, &D_8009B44C, &D_8009B43C };
 
-void *D_80096D34[7] = { &D_8009B450, &D_8009B450, &D_8009B454, &D_8009B458, &D_8009B45C, &D_8009B460, &D_8009B450 };
+void *D_80096D34[7] = { &D_8009B450, &D_8009B450, &D_8009B454, &D_8009B458,
+                        &D_8009B45C, &D_8009B460, &D_8009B450 };
 
-void *D_80096D50[7] = { &D_8009B464, &D_8009B464, &D_8009B468, &D_8009B46C, &D_8009B470, &D_8009B474, &D_8009B464 };
+void *D_80096D50[7] = { &D_8009B464, &D_8009B464, &D_8009B468, &D_8009B46C,
+                        &D_8009B470, &D_8009B474, &D_8009B464 };
 
-void *D_80096D6C[7] = { &D_8009B478, &D_8009B478, &D_8009B47C, &D_8009B480, &D_8009B484, &D_8009B488, &D_8009B478 };
+void *D_80096D6C[7] = { &D_8009B478, &D_8009B478, &D_8009B47C, &D_8009B480,
+                        &D_8009B484, &D_8009B488, &D_8009B478 };
 
-void *D_80096D88[7] = { &D_8009B48C, &D_8009B48C, &D_8009B494, &D_8009B498, &D_8009B4A0, &D_8009B4A8, &D_8009B48C };
+void *D_80096D88[7] = { &D_8009B48C, &D_8009B48C, &D_8009B494, &D_8009B498,
+                        &D_8009B4A0, &D_8009B4A8, &D_8009B48C };
 
-void *D_80096DA4[7] = { &D_8009B4B0, &D_8009B4B0, &D_8009B4B0, &D_8009B4B0, &D_8009B4B0, &D_8009B4B0, &D_8009B4B0 };
+void *D_80096DA4[7] = { &D_8009B4B0, &D_8009B4B0, &D_8009B4B0, &D_8009B4B0,
+                        &D_8009B4B0, &D_8009B4B0, &D_8009B4B0 };
 
-void *D_80096DC0[7] = { &D_8009B4B4, &D_8009B4B4, &D_8009B4B4, &D_8009B4B4, &D_8009B4B4, &D_8009B4B4, &D_8009B4B4 };
+void *D_80096DC0[7] = { &D_8009B4B4, &D_8009B4B4, &D_8009B4B4, &D_8009B4B4,
+                        &D_8009B4B4, &D_8009B4B4, &D_8009B4B4 };
 
-void *D_80096DDC[7] = { &D_8009B4B8, &D_8009B4B8, &D_8009B4B8, &D_8009B4B8, &D_8009B4B8, &D_8009B4B8, &D_8009B4B8 };
+void *D_80096DDC[7] = { &D_8009B4B8, &D_8009B4B8, &D_8009B4B8, &D_8009B4B8,
+                        &D_8009B4B8, &D_8009B4B8, &D_8009B4B8 };
 
-void *D_80096DF8[7] = { &D_8009B4BC, &D_8009B4BC, &D_8009B4BC, &D_8009B4BC, &D_8009B4BC, &D_8009B4BC, &D_8009B4BC };
+void *D_80096DF8[7] = { &D_8009B4BC, &D_8009B4BC, &D_8009B4BC, &D_8009B4BC,
+                        &D_8009B4BC, &D_8009B4BC, &D_8009B4BC };
 
-void *D_80096E14[7] = { &D_8009B4C0, &D_8009B4C0, &D_8009B4C0, &D_8009B4C0, &D_8009B4C0, &D_8009B4C0, &D_8009B4C0 };
+void *D_80096E14[7] = { &D_8009B4C0, &D_8009B4C0, &D_8009B4C0, &D_8009B4C0,
+                        &D_8009B4C0, &D_8009B4C0, &D_8009B4C0 };
 
-void *D_80096E30[7] = { &D_8009B4C4, &D_8009B4C4, &D_8009B4C4, &D_8009B4C4, &D_8009B4C4, &D_8009B4C4, &D_8009B4C4 };
+void *D_80096E30[7] = { &D_8009B4C4, &D_8009B4C4, &D_8009B4C4, &D_8009B4C4,
+                        &D_8009B4C4, &D_8009B4C4, &D_8009B4C4 };
 
-void *D_80096E4C[7] = { &D_8009B4C8, &D_8009B4C8, &D_8009B4C8, &D_8009B4C8, &D_8009B4C8, &D_8009B4C8, &D_8009B4C8 };
+void *D_80096E4C[7] = { &D_8009B4C8, &D_8009B4C8, &D_8009B4C8, &D_8009B4C8,
+                        &D_8009B4C8, &D_8009B4C8, &D_8009B4C8 };
 
-void *D_80096E68[7] = { &D_8009B4CC, &D_8009B4CC, &D_8009B4CC, &D_8009B4CC, &D_8009B4CC, &D_8009B4CC, &D_8009B4CC };
+void *D_80096E68[7] = { &D_8009B4CC, &D_8009B4CC, &D_8009B4CC, &D_8009B4CC,
+                        &D_8009B4CC, &D_8009B4CC, &D_8009B4CC };
 
-void *D_80096E84[7] = { &D_8009B4D0, &D_8009B4D0, &D_8009B4D0, &D_8009B4D0, &D_8009B4D0, &D_8009B4D0, &D_8009B4D0 };
+void *D_80096E84[7] = { &D_8009B4D0, &D_8009B4D0, &D_8009B4D0, &D_8009B4D0,
+                        &D_8009B4D0, &D_8009B4D0, &D_8009B4D0 };
 
-void *D_80096EA0[7] = { &D_8009B4D4, &D_8009B4D4, &D_8009B4D4, &D_8009B4D4, &D_8009B4D4, &D_8009B4D4, &D_8009B4D4 };
+void *D_80096EA0[7] = { &D_8009B4D4, &D_8009B4D4, &D_8009B4D4, &D_8009B4D4,
+                        &D_8009B4D4, &D_8009B4D4, &D_8009B4D4 };
 
 char *D_80096EBC[7] = {
-    (void *)&D_800104EC, (void *)&D_800104EC, (void *)&D_800104F8, (void *)&D_8009B4D8,
-    (void *)&D_80010508, (void *)&D_8009B4E0, (void *)&D_800104EC,
+    (void *) &D_800104EC, (void *) &D_800104EC, (void *) &D_800104F8, (void *) &D_8009B4D8,
+    (void *) &D_80010508, (void *) &D_8009B4E0, (void *) &D_800104EC,
 };
 
 char *D_80096ED8[7] = {
-    (void *)&D_8009B4E8, (void *)&D_8009B4E8, (void *)&D_80010514, (void *)&D_8009B4F0,
-    (void *)&D_8009B4F8, (void *)&D_80010520, (void *)&D_8001052C,
+    (void *) &D_8009B4E8, (void *) &D_8009B4E8, (void *) &D_80010514, (void *) &D_8009B4F0,
+    (void *) &D_8009B4F8, (void *) &D_80010520, (void *) &D_8001052C,
 };
 
 char *D_80096EF4[7] = {
-    (void *)&D_8001053C, (void *)&D_8001053C, (void *)&D_80010548, (void *)&D_80010554,
-    (void *)&D_80010560, (void *)&D_8001056C, (void *)&D_8001053C,
+    (void *) &D_8001053C, (void *) &D_8001053C, (void *) &D_80010548, (void *) &D_80010554,
+    (void *) &D_80010560, (void *) &D_8001056C, (void *) &D_8001053C,
 };
 
 char *D_80096F10[7] = {
-    (void *)&D_80010578, (void *)&D_80010578, (void *)&D_80010584, (void *)&D_8009B500,
-    (void *)&D_80010590, (void *)&D_8009B508, (void *)&D_80010578,
+    (void *) &D_80010578, (void *) &D_80010578, (void *) &D_80010584, (void *) &D_8009B500,
+    (void *) &D_80010590, (void *) &D_8009B508, (void *) &D_80010578,
 };
 
 char *D_80096F2C[7] = {
-    (void *)&D_8009B510, (void *)&D_8009B510, (void *)&D_8009B518, (void *)&D_8009B520,
-    (void *)&D_8009B528, (void *)&D_8009B52C, (void *)&D_8009B510,
+    (void *) &D_8009B510, (void *) &D_8009B510, (void *) &D_8009B518, (void *) &D_8009B520,
+    (void *) &D_8009B528, (void *) &D_8009B52C, (void *) &D_8009B510,
 };
 
 char *D_80096F48[7] = {
-    (void *)&D_8009B534, (void *)&D_8009B534, (void *)&D_8001059C, (void *)&D_8009B53C,
-    (void *)&D_8009B544, (void *)&D_8009B54C, (void *)&D_8009B534,
+    (void *) &D_8009B534, (void *) &D_8009B534, (void *) &D_8001059C, (void *) &D_8009B53C,
+    (void *) &D_8009B544, (void *) &D_8009B54C, (void *) &D_8009B534,
 };
 
 char *D_80096F64[7] = {
-    (void *)&D_8009B554, (void *)&D_8009B554, (void *)&D_800105A8, (void *)&D_8009B55C,
-    (void *)&D_8009B564, (void *)&D_8009B56C, (void *)&D_8009B554,
+    (void *) &D_8009B554, (void *) &D_8009B554, (void *) &D_800105A8, (void *) &D_8009B55C,
+    (void *) &D_8009B564, (void *) &D_8009B56C, (void *) &D_8009B554,
 };
 
 char *D_80096F80[7] = {
-    (void *)&D_8009B574, (void *)&D_8009B574, (void *)&D_8009B574, (void *)&D_8009B57C,
-    (void *)&D_8009B584, (void *)&D_8009B574, (void *)&D_8009B574,
+    (void *) &D_8009B574, (void *) &D_8009B574, (void *) &D_8009B574, (void *) &D_8009B57C,
+    (void *) &D_8009B584, (void *) &D_8009B574, (void *) &D_8009B574,
 };
 
 char *D_80096F9C[7] = {
-    (void *)&D_800105B4, (void *)&D_800105B4, (void *)&D_800105C0, (void *)&D_800105CC,
-    (void *)&D_800105DC, (void *)&D_800105E8, (void *)&D_800105B4,
+    (void *) &D_800105B4, (void *) &D_800105B4, (void *) &D_800105C0, (void *) &D_800105CC,
+    (void *) &D_800105DC, (void *) &D_800105E8, (void *) &D_800105B4,
 };
 
 char *D_80096FB8[7] = {
-    (void *)&D_800105F8, (void *)&D_800105F8, (void *)&D_8009B58C, (void *)&D_80010604,
-    (void *)&D_80010610, (void *)&D_8001061C, (void *)&D_800105F8,
+    (void *) &D_800105F8, (void *) &D_800105F8, (void *) &D_8009B58C, (void *) &D_80010604,
+    (void *) &D_80010610, (void *) &D_8001061C, (void *) &D_800105F8,
 };
 
 char *D_80096FD4[49] = {
-    (void *)&D_8009B594, (void *)&D_8009B594, (void *)&D_8009B59C, (void *)&D_8009B5A4,
-    (void *)&D_80010628, (void *)&D_8009B5AC, (void *)&D_8009B594, (void *)&D_80010634,
-    (void *)&D_80010634, (void *)&D_80010640, (void *)&D_8001064C, (void *)&D_80010658,
-    (void *)&D_80010664, (void *)&D_80010634, (void *)&D_8009B5B4, (void *)&D_8009B5B4,
-    (void *)&D_8009B5BC, (void *)&D_8009B5C4, (void *)&D_8009B5CC, (void *)&D_8009B5D4,
-    (void *)&D_8009B5B4, (void *)&D_8009B5DC, (void *)&D_8009B5DC, (void *)&D_8009B5E4,
-    (void *)&D_8009B5EC, (void *)&D_8009B5F0, (void *)&D_8009B5F8, (void *)&D_8009B5DC,
-    (void *)&D_8009B600, (void *)&D_8009B600, (void *)&D_80010670, (void *)&D_8001067C,
-    (void *)&D_80010688, (void *)&D_80010694, (void *)&D_8009B600, (void *)&D_8009B608,
-    (void *)&D_8009B608, (void *)&D_8009B60C, (void *)&D_8009B610, (void *)&D_8009B614,
-    (void *)&D_8009B618, (void *)&D_8009B608, (void *)&D_8009B61C, (void *)&D_8009B61C,
-    (void *)&D_8009B620, (void *)&D_8009B624, (void *)&D_8009B61C, (void *)&D_8009B61C,
-    (void *)&D_8009B61C,
+    (void *) &D_8009B594, (void *) &D_8009B594, (void *) &D_8009B59C, (void *) &D_8009B5A4,
+    (void *) &D_80010628, (void *) &D_8009B5AC, (void *) &D_8009B594, (void *) &D_80010634,
+    (void *) &D_80010634, (void *) &D_80010640, (void *) &D_8001064C, (void *) &D_80010658,
+    (void *) &D_80010664, (void *) &D_80010634, (void *) &D_8009B5B4, (void *) &D_8009B5B4,
+    (void *) &D_8009B5BC, (void *) &D_8009B5C4, (void *) &D_8009B5CC, (void *) &D_8009B5D4,
+    (void *) &D_8009B5B4, (void *) &D_8009B5DC, (void *) &D_8009B5DC, (void *) &D_8009B5E4,
+    (void *) &D_8009B5EC, (void *) &D_8009B5F0, (void *) &D_8009B5F8, (void *) &D_8009B5DC,
+    (void *) &D_8009B600, (void *) &D_8009B600, (void *) &D_80010670, (void *) &D_8001067C,
+    (void *) &D_80010688, (void *) &D_80010694, (void *) &D_8009B600, (void *) &D_8009B608,
+    (void *) &D_8009B608, (void *) &D_8009B60C, (void *) &D_8009B610, (void *) &D_8009B614,
+    (void *) &D_8009B618, (void *) &D_8009B608, (void *) &D_8009B61C, (void *) &D_8009B61C,
+    (void *) &D_8009B620, (void *) &D_8009B624, (void *) &D_8009B61C, (void *) &D_8009B61C,
+    (void *) &D_8009B61C,
 };
 
 char *D_80097098[7] = {
-    (void *)&D_8009B62C, (void *)&D_8009B62C, (void *)&D_800106A0, (void *)&D_800106AC,
-    (void *)&D_800106B8, (void *)&D_800106C4, (void *)&D_8009B62C,
+    (void *) &D_8009B62C, (void *) &D_8009B62C, (void *) &D_800106A0, (void *) &D_800106AC,
+    (void *) &D_800106B8, (void *) &D_800106C4, (void *) &D_8009B62C,
 };
 
 char *D_800970B4[14] = {
-    (void *)&D_800106D0, (void *)&D_800106D0, (void *)&D_8009B634, (void *)&D_800106E0,
-    (void *)&D_800106F0, (void *)&D_80010700, (void *)&D_800106D0, (void *)&D_80010710,
-    (void *)&D_80010710, (void *)&D_80010728, (void *)&D_8001073C, (void *)&D_80010750,
-    (void *)&D_80010764, (void *)&D_8001077C,
+    (void *) &D_800106D0, (void *) &D_800106D0, (void *) &D_8009B634, (void *) &D_800106E0,
+    (void *) &D_800106F0, (void *) &D_80010700, (void *) &D_800106D0, (void *) &D_80010710,
+    (void *) &D_80010710, (void *) &D_80010728, (void *) &D_8001073C, (void *) &D_80010750,
+    (void *) &D_80010764, (void *) &D_8001077C,
 };
 
 char *D_800970EC[7] = {
-    (void *)&D_80010794, (void *)&D_80010794, (void *)&D_800107A4, (void *)&D_800107B4,
-    (void *)&D_800107C4, (void *)&D_800107D4, (void *)&D_80010794,
+    (void *) &D_80010794, (void *) &D_80010794, (void *) &D_800107A4, (void *) &D_800107B4,
+    (void *) &D_800107C4, (void *) &D_800107D4, (void *) &D_80010794,
 };
 
 char *D_80097108[7] = {
-    (void *)&D_800107E4, (void *)&D_800107E4, (void *)&D_8009B63C, (void *)&D_8009B644,
-    (void *)&D_800107F0, (void *)&D_800107FC, (void *)&D_800107E4,
+    (void *) &D_800107E4, (void *) &D_800107E4, (void *) &D_8009B63C, (void *) &D_8009B644,
+    (void *) &D_800107F0, (void *) &D_800107FC, (void *) &D_800107E4,
 };
 
 char *D_80097124[7] = {
-    (void *)&D_80010808, (void *)&D_80010808, (void *)&D_80010818, (void *)&D_80010828,
-    (void *)&D_80010838, (void *)&D_80010848, (void *)&D_80010808,
+    (void *) &D_80010808, (void *) &D_80010808, (void *) &D_80010818, (void *) &D_80010828,
+    (void *) &D_80010838, (void *) &D_80010848, (void *) &D_80010808,
 };
 
 char *D_80097140[7] = {
-    (void *)&D_80010858, (void *)&D_80010858, (void *)&D_80010868, (void *)&D_80010878,
-    (void *)&D_80010888, (void *)&D_80010898, (void *)&D_80010858,
+    (void *) &D_80010858, (void *) &D_80010858, (void *) &D_80010868, (void *) &D_80010878,
+    (void *) &D_80010888, (void *) &D_80010898, (void *) &D_80010858,
 };
 
 char *D_8009715C[7] = {
-    (void *)&D_800108A8, (void *)&D_800108A8, (void *)&D_800108B8, (void *)&D_800108C4,
-    (void *)&D_800108D4, (void *)&D_800108E4, (void *)&D_800108A8,
+    (void *) &D_800108A8, (void *) &D_800108A8, (void *) &D_800108B8, (void *) &D_800108C4,
+    (void *) &D_800108D4, (void *) &D_800108E4, (void *) &D_800108A8,
 };
 
 char *D_80097178[7] = {
-    (void *)&D_8009B64C, (void *)&D_8009B64C, (void *)&D_8009B654, (void *)&D_8009B65C,
-    (void *)&D_8009B664, (void *)&D_8009B66C, (void *)&D_8009B64C,
+    (void *) &D_8009B64C, (void *) &D_8009B64C, (void *) &D_8009B654, (void *) &D_8009B65C,
+    (void *) &D_8009B664, (void *) &D_8009B66C, (void *) &D_8009B64C,
 };
 
 char *D_80097194[7] = {
-    (void *)&D_800108F4, (void *)&D_800108F4, (void *)&D_80010900, (void *)&D_8001090C,
-    (void *)&D_80010918, (void *)&D_80010924, (void *)&D_800108F4,
+    (void *) &D_800108F4, (void *) &D_800108F4, (void *) &D_80010900, (void *) &D_8001090C,
+    (void *) &D_80010918, (void *) &D_80010924, (void *) &D_800108F4,
 };
 
 char *D_800971B0[49] = {
-    (void *)&D_8009B674, (void *)&D_8009B674, (void *)&D_8009B67C, (void *)&D_8009B684,
-    (void *)&D_8009B68C, (void *)&D_8009B694, (void *)&D_8009B674, (void *)&D_80010934,
-    (void *)&D_80010934, (void *)&D_80010944, (void *)&D_80010950, (void *)&D_80010960,
-    (void *)&D_80010970, (void *)&D_80010934, (void *)&D_80010980, (void *)&D_80010980,
-    (void *)&D_8001098C, (void *)&D_8001099C, (void *)&D_800109A8, (void *)&D_800109B8,
-    (void *)&D_80010980, (void *)&D_800109C8, (void *)&D_800109C8, (void *)&D_800109D4,
-    (void *)&D_800109E4, (void *)&D_800109F0, (void *)&D_80010A00, (void *)&D_800109C8,
-    (void *)&D_80010A0C, (void *)&D_80010A0C, (void *)&D_80010A0C, (void *)&D_80010A0C,
-    (void *)&D_80010A1C, (void *)&D_80010A2C, (void *)&D_80010A0C, (void *)&D_80010A3C,
-    (void *)&D_80010A3C, (void *)&D_80010A5C, (void *)&D_80010A6C, (void *)&D_80010A8C,
-    (void *)&D_80010AA4, (void *)&D_80010A3C, (void *)&D_80010AC0, (void *)&D_80010AC0,
-    (void *)&D_80010AD4, (void *)&D_80010AE4, (void *)&D_80010AFC, (void *)&D_80010B18,
-    (void *)&D_80010AC0,
+    (void *) &D_8009B674, (void *) &D_8009B674, (void *) &D_8009B67C, (void *) &D_8009B684,
+    (void *) &D_8009B68C, (void *) &D_8009B694, (void *) &D_8009B674, (void *) &D_80010934,
+    (void *) &D_80010934, (void *) &D_80010944, (void *) &D_80010950, (void *) &D_80010960,
+    (void *) &D_80010970, (void *) &D_80010934, (void *) &D_80010980, (void *) &D_80010980,
+    (void *) &D_8001098C, (void *) &D_8001099C, (void *) &D_800109A8, (void *) &D_800109B8,
+    (void *) &D_80010980, (void *) &D_800109C8, (void *) &D_800109C8, (void *) &D_800109D4,
+    (void *) &D_800109E4, (void *) &D_800109F0, (void *) &D_80010A00, (void *) &D_800109C8,
+    (void *) &D_80010A0C, (void *) &D_80010A0C, (void *) &D_80010A0C, (void *) &D_80010A0C,
+    (void *) &D_80010A1C, (void *) &D_80010A2C, (void *) &D_80010A0C, (void *) &D_80010A3C,
+    (void *) &D_80010A3C, (void *) &D_80010A5C, (void *) &D_80010A6C, (void *) &D_80010A8C,
+    (void *) &D_80010AA4, (void *) &D_80010A3C, (void *) &D_80010AC0, (void *) &D_80010AC0,
+    (void *) &D_80010AD4, (void *) &D_80010AE4, (void *) &D_80010AFC, (void *) &D_80010B18,
+    (void *) &D_80010AC0,
 };
 
 char *D_80097274[7] = {
-    (void *)&D_8009B69C, (void *)&D_8009B69C, (void *)&D_8009B6A4, (void *)&D_8009B6AC,
-    (void *)&D_8009B69C, (void *)&D_8009B69C, (void *)&D_8009B69C,
+    (void *) &D_8009B69C, (void *) &D_8009B69C, (void *) &D_8009B6A4, (void *) &D_8009B6AC,
+    (void *) &D_8009B69C, (void *) &D_8009B69C, (void *) &D_8009B69C,
 };
 
 char *D_80097290[35] = {
-    (void *)&D_8009B6B4, (void *)&D_8009B6B4, (void *)&D_8009B6BC, (void *)&D_8009B6C4,
-    (void *)&D_8009B6CC, (void *)&D_8009B6D4, (void *)&D_8009B6B4, (void *)&D_8009B6DC,
-    (void *)&D_8009B6DC, (void *)&D_80010B2C, (void *)&D_8009B6E4, (void *)&D_80010B3C,
-    (void *)&D_80010B48, (void *)&D_8009B6DC, (void *)&D_80010B58, (void *)&D_80010B58,
-    (void *)&D_8009B6EC, (void *)&D_80010B64, (void *)&D_8009B6F4, (void *)&D_8009B6FC,
-    (void *)&D_80010B58, (void *)&D_8009B704, (void *)&D_8009B704, (void *)&D_8009B70C,
-    (void *)&D_8009B714, (void *)&D_8009B71C, (void *)&D_8009B724, (void *)&D_8009B704,
-    (void *)&D_80010B70, (void *)&D_80010B70, (void *)&D_8009B72C, (void *)&D_80010B7C,
-    (void *)&D_8009B734, (void *)&D_8009B73C, (void *)&D_80010B70,
+    (void *) &D_8009B6B4, (void *) &D_8009B6B4, (void *) &D_8009B6BC, (void *) &D_8009B6C4,
+    (void *) &D_8009B6CC, (void *) &D_8009B6D4, (void *) &D_8009B6B4, (void *) &D_8009B6DC,
+    (void *) &D_8009B6DC, (void *) &D_80010B2C, (void *) &D_8009B6E4, (void *) &D_80010B3C,
+    (void *) &D_80010B48, (void *) &D_8009B6DC, (void *) &D_80010B58, (void *) &D_80010B58,
+    (void *) &D_8009B6EC, (void *) &D_80010B64, (void *) &D_8009B6F4, (void *) &D_8009B6FC,
+    (void *) &D_80010B58, (void *) &D_8009B704, (void *) &D_8009B704, (void *) &D_8009B70C,
+    (void *) &D_8009B714, (void *) &D_8009B71C, (void *) &D_8009B724, (void *) &D_8009B704,
+    (void *) &D_80010B70, (void *) &D_80010B70, (void *) &D_8009B72C, (void *) &D_80010B7C,
+    (void *) &D_8009B734, (void *) &D_8009B73C, (void *) &D_80010B70,
 };
 
 char *D_8009731C[7] = {
-    (void *)&D_80010B88, (void *)&D_80010B88, (void *)&D_80010B94, (void *)&D_8009B744,
-    (void *)&D_80010BA0, (void *)&D_80010BB0, (void *)&D_80010B88,
+    (void *) &D_80010B88, (void *) &D_80010B88, (void *) &D_80010B94, (void *) &D_8009B744,
+    (void *) &D_80010BA0, (void *) &D_80010BB0, (void *) &D_80010B88,
 };
 
 char *D_80097338[7] = {
-    (void *)&D_80010BBC, (void *)&D_80010BBC, (void *)&D_80010BC8, (void *)&D_8009B74C,
-    (void *)&D_80010BD4, (void *)&D_80010BE4, (void *)&D_80010BBC,
+    (void *) &D_80010BBC, (void *) &D_80010BBC, (void *) &D_80010BC8, (void *) &D_8009B74C,
+    (void *) &D_80010BD4, (void *) &D_80010BE4, (void *) &D_80010BBC,
 };
 
 char *D_80097354[7] = {
-    (void *)&D_80010BF0, (void *)&D_80010BF0, (void *)&D_80010BFC, (void *)&D_80010C0C,
-    (void *)&D_80010C18, (void *)&D_80010C28, (void *)&D_80010BF0,
+    (void *) &D_80010BF0, (void *) &D_80010BF0, (void *) &D_80010BFC, (void *) &D_80010C0C,
+    (void *) &D_80010C18, (void *) &D_80010C28, (void *) &D_80010BF0,
 };
 
 char *D_80097370[7] = {
-    (void *)&D_80010C38, (void *)&D_80010C38, (void *)&D_80010C44, (void *)&D_80010C54,
-    (void *)&D_80010C60, (void *)&D_80010C70, (void *)&D_80010C38,
+    (void *) &D_80010C38, (void *) &D_80010C38, (void *) &D_80010C44, (void *) &D_80010C54,
+    (void *) &D_80010C60, (void *) &D_80010C70, (void *) &D_80010C38,
 };
 
 char *D_8009738C[7] = {
-    (void *)&D_80010C80, (void *)&D_80010C80, (void *)&D_80010CA0, (void *)&D_80010CB8,
-    (void *)&D_80010CD0, (void *)&D_80010CE4, (void *)&D_80010CFC,
+    (void *) &D_80010C80, (void *) &D_80010C80, (void *) &D_80010CA0, (void *) &D_80010CB8,
+    (void *) &D_80010CD0, (void *) &D_80010CE4, (void *) &D_80010CFC,
 };
 
 char *D_800973A8[7] = {
-    (void *)&D_80010D18, (void *)&D_80010D18, (void *)&D_80010D38, (void *)&D_80010D50,
-    (void *)&D_80010D68, (void *)&D_80010D7C, (void *)&D_80010D94,
+    (void *) &D_80010D18, (void *) &D_80010D18, (void *) &D_80010D38, (void *) &D_80010D50,
+    (void *) &D_80010D68, (void *) &D_80010D7C, (void *) &D_80010D94,
 };
 
 char *D_800973C4[7] = {
-    (void *)&D_80010DB0, (void *)&D_80010DB0, (void *)&D_80010DD0, (void *)&D_80010DE8,
-    (void *)&D_80010DFC, (void *)&D_80010E10, (void *)&D_80010E24,
+    (void *) &D_80010DB0, (void *) &D_80010DB0, (void *) &D_80010DD0, (void *) &D_80010DE8,
+    (void *) &D_80010DFC, (void *) &D_80010E10, (void *) &D_80010E24,
 };
 
 char *D_800973E0[7] = {
-    (void *)&D_80010E44, (void *)&D_80010E44, (void *)&D_80010E64, (void *)&D_80010E7C,
-    (void *)&D_80010E90, (void *)&D_80010EA4, (void *)&D_80010EB8,
+    (void *) &D_80010E44, (void *) &D_80010E44, (void *) &D_80010E64, (void *) &D_80010E7C,
+    (void *) &D_80010E90, (void *) &D_80010EA4, (void *) &D_80010EB8,
 };
 
 char *D_800973FC[7] = {
-    (void *)&D_80010ED8, (void *)&D_80010ED8, (void *)&D_80010EF8, (void *)&D_80010F14,
-    (void *)&D_80010F28, (void *)&D_80010F3C, (void *)&D_80010F54,
+    (void *) &D_80010ED8, (void *) &D_80010ED8, (void *) &D_80010EF8, (void *) &D_80010F14,
+    (void *) &D_80010F28, (void *) &D_80010F3C, (void *) &D_80010F54,
 };
 
 char *D_80097418[7] = {
-    (void *)&D_80010F74, (void *)&D_80010F74, (void *)&D_80010F94, (void *)&D_80010FB0,
-    (void *)&D_80010FC4, (void *)&D_80010FD8, (void *)&D_80010FF0,
+    (void *) &D_80010F74, (void *) &D_80010F74, (void *) &D_80010F94, (void *) &D_80010FB0,
+    (void *) &D_80010FC4, (void *) &D_80010FD8, (void *) &D_80010FF0,
 };
 
 char *D_80097434[7] = {
-    (void *)&D_80011010, (void *)&D_80011010, (void *)&D_80011030, (void *)&D_8001104C,
-    (void *)&D_8001105C, (void *)&D_80011074, (void *)&D_8001108C,
+    (void *) &D_80011010, (void *) &D_80011010, (void *) &D_80011030, (void *) &D_8001104C,
+    (void *) &D_8001105C, (void *) &D_80011074, (void *) &D_8001108C,
 };
 
 char *D_80097450[7] = {
-    (void *)&D_800110AC, (void *)&D_800110AC, (void *)&D_800110CC, (void *)&D_800110E8,
-    (void *)&D_800110F8, (void *)&D_80011110, (void *)&D_80011128,
+    (void *) &D_800110AC, (void *) &D_800110AC, (void *) &D_800110CC, (void *) &D_800110E8,
+    (void *) &D_800110F8, (void *) &D_80011110, (void *) &D_80011128,
 };
 
 char *D_8009746C[7] = {
-    (void *)&D_8009B754, (void *)&D_8009B754, (void *)&D_8009B754, (void *)&D_8009B758,
-    (void *)&D_8009B75C, (void *)&D_8009B754, (void *)&D_8009B754,
+    (void *) &D_8009B754, (void *) &D_8009B754, (void *) &D_8009B754, (void *) &D_8009B758,
+    (void *) &D_8009B75C, (void *) &D_8009B754, (void *) &D_8009B754,
 };
 
 char *D_80097488[273] = {
-    (void *)&D_8009B760, (void *)&D_8009B760, (void *)&D_8009B768, (void *)&D_8009B760,
-    (void *)&D_8009B76C, (void *)&D_8009B774, (void *)&D_8009B760, (void *)&D_8009B77C,
-    (void *)&D_8009B77C, (void *)&D_8009B784, (void *)&D_8009B78C, (void *)&D_8009B794,
-    (void *)&D_8009B79C, (void *)&D_8009B77C, (void *)&D_8009B7A4, (void *)&D_8009B7A4,
-    (void *)&D_8009B7AC, (void *)&D_8009B7B4, (void *)&D_8009B7BC, (void *)&D_8009B7C4,
-    (void *)&D_8009B7A4, (void *)&D_8009B7CC, (void *)&D_8009B7CC, (void *)&D_8009B7D4,
-    (void *)&D_80011148, (void *)&D_80011154, (void *)&D_8009B7DC, (void *)&D_8009B7CC,
-    (void *)&D_80011160, (void *)&D_80011160, (void *)&D_80011170, (void *)&D_80011180,
-    (void *)&D_80011190, (void *)&D_800111A8, (void *)&D_80011160, (void *)&D_800111B4,
-    (void *)&D_800111B4, (void *)&D_800111C0, (void *)&D_800111D0, (void *)&D_800111DC,
-    (void *)&D_800111EC, (void *)&D_800111B4, (void *)&D_800111FC, (void *)&D_800111FC,
-    (void *)&D_8001120C, (void *)&D_8001121C, (void *)&D_80011234, (void *)&D_80011248,
-    (void *)&D_800111FC, (void *)&D_8009B7E4, (void *)&D_8009B7E4, (void *)&D_8009B7EC,
-    (void *)&D_8009B7F4, (void *)&D_8001125C, (void *)&D_8009B7FC, (void *)&D_8009B7E4,
-    (void *)&D_8009B804, (void *)&D_8009B804, (void *)&D_8009B80C, (void *)&D_8009B810,
-    (void *)&D_8009B818, (void *)&D_8009B820, (void *)&D_8009B804, (void *)&D_8009B824,
-    (void *)&D_8009B824, (void *)&D_8009B82C, (void *)&D_8009B834, (void *)&D_8009B83C,
-    (void *)&D_8009B844, (void *)&D_8009B824, (void *)&D_8009B84C, (void *)&D_8009B84C,
-    (void *)&D_8009B84C, (void *)&D_8009B84C, (void *)&D_8009B854, (void *)&D_8009B85C,
-    (void *)&D_8009B84C, (void *)&D_80011268, (void *)&D_80011268, (void *)&D_80011274,
-    (void *)&D_80011284, (void *)&D_80011290, (void *)&D_8001129C, (void *)&D_80011268,
-    (void *)&D_800112A8, (void *)&D_800112A8, (void *)&D_800112BC, (void *)&D_800112D4,
-    (void *)&D_800112F0, (void *)&D_8001130C, (void *)&D_800112A8, (void *)&D_80011324,
-    (void *)&D_80011324, (void *)&D_80011330, (void *)&D_8001133C, (void *)&D_80011348,
-    (void *)&D_80011358, (void *)&D_80011324, (void *)&D_80011364, (void *)&D_80011364,
-    (void *)&D_80011378, (void *)&D_80011388, (void *)&D_800113A0, (void *)&D_800113C0,
-    (void *)&D_80011364, (void *)&D_800113D8, (void *)&D_800113D8, (void *)&D_800113E4,
-    (void *)&D_800113F0, (void *)&D_800113FC, (void *)&D_80011408, (void *)&D_800113D8,
-    (void *)&D_80011414, (void *)&D_80011414, (void *)&D_8001142C, (void *)&D_80011440,
-    (void *)&D_80011458, (void *)&D_80011474, (void *)&D_80011414, (void *)&D_80011490,
-    (void *)&D_80011490, (void *)&D_8009B864, (void *)&D_80011490, (void *)&D_8001149C,
-    (void *)&D_800114AC, (void *)&D_80011490, (void *)&D_800114B8, (void *)&D_800114B8,
-    (void *)&D_800114CC, (void *)&D_800114DC, (void *)&D_800114F0, (void *)&D_80011510,
-    (void *)&D_800114B8, (void *)&D_80011520, (void *)&D_80011520, (void *)&D_80011530,
-    (void *)&D_80011540, (void *)&D_80011550, (void *)&D_80011560, (void *)&D_80011520,
-    (void *)&D_80011574, (void *)&D_80011574, (void *)&D_8001158C, (void *)&D_800115A0,
-    (void *)&D_800115BC, (void *)&D_800115D8, (void *)&D_80011574, (void *)&D_800115F4,
-    (void *)&D_800115F4, (void *)&D_80011618, (void *)&D_80011638, (void *)&D_8001165C,
-    (void *)&D_80011680, (void *)&D_800116A0, (void *)&D_800116C4, (void *)&D_800116C4,
-    (void *)&D_800116D0, (void *)&D_800116E0, (void *)&D_800116F0, (void *)&D_80011700,
-    (void *)&D_80011710, (void *)&D_8009B86C, (void *)&D_8009B86C, (void *)&D_8009B86C,
-    (void *)&D_8009B874, (void *)&D_8009B878, (void *)&D_8009B880, (void *)&D_8009B86C,
-    (void *)&D_80011720, (void *)&D_80011720, (void *)&D_80011720, (void *)&D_80011720,
-    (void *)&D_8001172C, (void *)&D_80011738, (void *)&D_80011720, (void *)&D_8009B888,
-    (void *)&D_8009B888, (void *)&D_8009B888, (void *)&D_8009B88C, (void *)&D_8009B888,
-    (void *)&D_8009B890, (void *)&D_8009B888, (void *)&D_8009B894, (void *)&D_8009B894,
-    (void *)&D_8009B894, (void *)&D_8009B898, (void *)&D_8009B894, (void *)&D_8009B89C,
-    (void *)&D_8009B894, (void *)&D_80011744, (void *)&D_80011744, (void *)&D_80011744,
-    (void *)&D_80011744, (void *)&D_80011744, (void *)&D_80011744, (void *)&D_80011744,
-    (void *)&D_8009B8A0, (void *)&D_8009B8A0, (void *)&D_8009B8A0, (void *)&D_8009B8A0,
-    (void *)&D_80011750, (void *)&D_8009B8A8, (void *)&D_8009B8A0, (void *)&D_8009B8B0,
-    (void *)&D_8009B8B0, (void *)&D_8009B8B8, (void *)&D_8009B8BC, (void *)&D_8009B8C4,
-    (void *)&D_8009B8C8, (void *)&D_8009B8B0, (void *)&D_8009B8D0, (void *)&D_8009B8D0,
-    (void *)&D_8009B8D4, (void *)&D_8009B8DC, (void *)&D_8009B8E0, (void *)&D_8009B8E4,
-    (void *)&D_8009B8D0, (void *)&D_8001175C, (void *)&D_8001175C, (void *)&D_80011768,
-    (void *)&D_80011774, (void *)&D_80011780, (void *)&D_8001178C, (void *)&D_8001175C,
-    (void *)&D_80011798, (void *)&D_80011798, (void *)&D_800117A4, (void *)&D_800117B0,
-    (void *)&D_800117BC, (void *)&D_800117C8, (void *)&D_80011798, (void *)&D_8009B8E8,
-    (void *)&D_8009B8E8, (void *)&D_8009B8F0, (void *)&D_8009B8E8, (void *)&D_8009B8E8,
-    (void *)&D_8009B8F8, (void *)&D_8009B8E8, (void *)&D_8009B900, (void *)&D_8009B900,
-    (void *)&D_8009B900, (void *)&D_8009B900, (void *)&D_8009B908, (void *)&D_8009B910,
-    (void *)&D_8009B900, (void *)&D_8009B918, (void *)&D_8009B918, (void *)&D_8009B920,
-    (void *)&D_8009B928, (void *)&D_8009B930, (void *)&D_8009B938, (void *)&D_8009B918,
-    (void *)&D_8009B940, (void *)&D_8009B940, (void *)&D_800117D4, (void *)&D_8009B948,
-    (void *)&D_8009B950, (void *)&D_8009B958, (void *)&D_8009B940, (void *)&D_800117E0,
-    (void *)&D_800117E0, (void *)&D_800117F4, (void *)&D_8001180C, (void *)&D_8001181C,
-    (void *)&D_80011838, (void *)&D_80011850, (void *)&D_80011874, (void *)&D_80011874,
-    (void *)&D_80011888, (void *)&D_800118A0, (void *)&D_800118B0, (void *)&D_800118CC,
-    (void *)&D_800118E4,
+    (void *) &D_8009B760, (void *) &D_8009B760, (void *) &D_8009B768, (void *) &D_8009B760,
+    (void *) &D_8009B76C, (void *) &D_8009B774, (void *) &D_8009B760, (void *) &D_8009B77C,
+    (void *) &D_8009B77C, (void *) &D_8009B784, (void *) &D_8009B78C, (void *) &D_8009B794,
+    (void *) &D_8009B79C, (void *) &D_8009B77C, (void *) &D_8009B7A4, (void *) &D_8009B7A4,
+    (void *) &D_8009B7AC, (void *) &D_8009B7B4, (void *) &D_8009B7BC, (void *) &D_8009B7C4,
+    (void *) &D_8009B7A4, (void *) &D_8009B7CC, (void *) &D_8009B7CC, (void *) &D_8009B7D4,
+    (void *) &D_80011148, (void *) &D_80011154, (void *) &D_8009B7DC, (void *) &D_8009B7CC,
+    (void *) &D_80011160, (void *) &D_80011160, (void *) &D_80011170, (void *) &D_80011180,
+    (void *) &D_80011190, (void *) &D_800111A8, (void *) &D_80011160, (void *) &D_800111B4,
+    (void *) &D_800111B4, (void *) &D_800111C0, (void *) &D_800111D0, (void *) &D_800111DC,
+    (void *) &D_800111EC, (void *) &D_800111B4, (void *) &D_800111FC, (void *) &D_800111FC,
+    (void *) &D_8001120C, (void *) &D_8001121C, (void *) &D_80011234, (void *) &D_80011248,
+    (void *) &D_800111FC, (void *) &D_8009B7E4, (void *) &D_8009B7E4, (void *) &D_8009B7EC,
+    (void *) &D_8009B7F4, (void *) &D_8001125C, (void *) &D_8009B7FC, (void *) &D_8009B7E4,
+    (void *) &D_8009B804, (void *) &D_8009B804, (void *) &D_8009B80C, (void *) &D_8009B810,
+    (void *) &D_8009B818, (void *) &D_8009B820, (void *) &D_8009B804, (void *) &D_8009B824,
+    (void *) &D_8009B824, (void *) &D_8009B82C, (void *) &D_8009B834, (void *) &D_8009B83C,
+    (void *) &D_8009B844, (void *) &D_8009B824, (void *) &D_8009B84C, (void *) &D_8009B84C,
+    (void *) &D_8009B84C, (void *) &D_8009B84C, (void *) &D_8009B854, (void *) &D_8009B85C,
+    (void *) &D_8009B84C, (void *) &D_80011268, (void *) &D_80011268, (void *) &D_80011274,
+    (void *) &D_80011284, (void *) &D_80011290, (void *) &D_8001129C, (void *) &D_80011268,
+    (void *) &D_800112A8, (void *) &D_800112A8, (void *) &D_800112BC, (void *) &D_800112D4,
+    (void *) &D_800112F0, (void *) &D_8001130C, (void *) &D_800112A8, (void *) &D_80011324,
+    (void *) &D_80011324, (void *) &D_80011330, (void *) &D_8001133C, (void *) &D_80011348,
+    (void *) &D_80011358, (void *) &D_80011324, (void *) &D_80011364, (void *) &D_80011364,
+    (void *) &D_80011378, (void *) &D_80011388, (void *) &D_800113A0, (void *) &D_800113C0,
+    (void *) &D_80011364, (void *) &D_800113D8, (void *) &D_800113D8, (void *) &D_800113E4,
+    (void *) &D_800113F0, (void *) &D_800113FC, (void *) &D_80011408, (void *) &D_800113D8,
+    (void *) &D_80011414, (void *) &D_80011414, (void *) &D_8001142C, (void *) &D_80011440,
+    (void *) &D_80011458, (void *) &D_80011474, (void *) &D_80011414, (void *) &D_80011490,
+    (void *) &D_80011490, (void *) &D_8009B864, (void *) &D_80011490, (void *) &D_8001149C,
+    (void *) &D_800114AC, (void *) &D_80011490, (void *) &D_800114B8, (void *) &D_800114B8,
+    (void *) &D_800114CC, (void *) &D_800114DC, (void *) &D_800114F0, (void *) &D_80011510,
+    (void *) &D_800114B8, (void *) &D_80011520, (void *) &D_80011520, (void *) &D_80011530,
+    (void *) &D_80011540, (void *) &D_80011550, (void *) &D_80011560, (void *) &D_80011520,
+    (void *) &D_80011574, (void *) &D_80011574, (void *) &D_8001158C, (void *) &D_800115A0,
+    (void *) &D_800115BC, (void *) &D_800115D8, (void *) &D_80011574, (void *) &D_800115F4,
+    (void *) &D_800115F4, (void *) &D_80011618, (void *) &D_80011638, (void *) &D_8001165C,
+    (void *) &D_80011680, (void *) &D_800116A0, (void *) &D_800116C4, (void *) &D_800116C4,
+    (void *) &D_800116D0, (void *) &D_800116E0, (void *) &D_800116F0, (void *) &D_80011700,
+    (void *) &D_80011710, (void *) &D_8009B86C, (void *) &D_8009B86C, (void *) &D_8009B86C,
+    (void *) &D_8009B874, (void *) &D_8009B878, (void *) &D_8009B880, (void *) &D_8009B86C,
+    (void *) &D_80011720, (void *) &D_80011720, (void *) &D_80011720, (void *) &D_80011720,
+    (void *) &D_8001172C, (void *) &D_80011738, (void *) &D_80011720, (void *) &D_8009B888,
+    (void *) &D_8009B888, (void *) &D_8009B888, (void *) &D_8009B88C, (void *) &D_8009B888,
+    (void *) &D_8009B890, (void *) &D_8009B888, (void *) &D_8009B894, (void *) &D_8009B894,
+    (void *) &D_8009B894, (void *) &D_8009B898, (void *) &D_8009B894, (void *) &D_8009B89C,
+    (void *) &D_8009B894, (void *) &D_80011744, (void *) &D_80011744, (void *) &D_80011744,
+    (void *) &D_80011744, (void *) &D_80011744, (void *) &D_80011744, (void *) &D_80011744,
+    (void *) &D_8009B8A0, (void *) &D_8009B8A0, (void *) &D_8009B8A0, (void *) &D_8009B8A0,
+    (void *) &D_80011750, (void *) &D_8009B8A8, (void *) &D_8009B8A0, (void *) &D_8009B8B0,
+    (void *) &D_8009B8B0, (void *) &D_8009B8B8, (void *) &D_8009B8BC, (void *) &D_8009B8C4,
+    (void *) &D_8009B8C8, (void *) &D_8009B8B0, (void *) &D_8009B8D0, (void *) &D_8009B8D0,
+    (void *) &D_8009B8D4, (void *) &D_8009B8DC, (void *) &D_8009B8E0, (void *) &D_8009B8E4,
+    (void *) &D_8009B8D0, (void *) &D_8001175C, (void *) &D_8001175C, (void *) &D_80011768,
+    (void *) &D_80011774, (void *) &D_80011780, (void *) &D_8001178C, (void *) &D_8001175C,
+    (void *) &D_80011798, (void *) &D_80011798, (void *) &D_800117A4, (void *) &D_800117B0,
+    (void *) &D_800117BC, (void *) &D_800117C8, (void *) &D_80011798, (void *) &D_8009B8E8,
+    (void *) &D_8009B8E8, (void *) &D_8009B8F0, (void *) &D_8009B8E8, (void *) &D_8009B8E8,
+    (void *) &D_8009B8F8, (void *) &D_8009B8E8, (void *) &D_8009B900, (void *) &D_8009B900,
+    (void *) &D_8009B900, (void *) &D_8009B900, (void *) &D_8009B908, (void *) &D_8009B910,
+    (void *) &D_8009B900, (void *) &D_8009B918, (void *) &D_8009B918, (void *) &D_8009B920,
+    (void *) &D_8009B928, (void *) &D_8009B930, (void *) &D_8009B938, (void *) &D_8009B918,
+    (void *) &D_8009B940, (void *) &D_8009B940, (void *) &D_800117D4, (void *) &D_8009B948,
+    (void *) &D_8009B950, (void *) &D_8009B958, (void *) &D_8009B940, (void *) &D_800117E0,
+    (void *) &D_800117E0, (void *) &D_800117F4, (void *) &D_8001180C, (void *) &D_8001181C,
+    (void *) &D_80011838, (void *) &D_80011850, (void *) &D_80011874, (void *) &D_80011874,
+    (void *) &D_80011888, (void *) &D_800118A0, (void *) &D_800118B0, (void *) &D_800118CC,
+    (void *) &D_800118E4,
 };
 
 s32 D_800978CC[14] = {
-    (s32)&D_80011908, (s32)&D_80011908, (s32)&D_80011914, (s32)&D_80011920, (s32)&D_8001192C,
-    (s32)&D_80011938, (s32)&D_80011944, (s32)&D_80011954, (s32)&D_80011954, (s32)&D_80011964,
-    (s32)&D_8001197C, (s32)&D_80011990, (s32)&D_800119A4, (s32)&D_80011954,
+    (s32) &D_80011908, (s32) &D_80011908, (s32) &D_80011914, (s32) &D_80011920, (s32) &D_8001192C,
+    (s32) &D_80011938, (s32) &D_80011944, (s32) &D_80011954, (s32) &D_80011954, (s32) &D_80011964,
+    (s32) &D_8001197C, (s32) &D_80011990, (s32) &D_800119A4, (s32) &D_80011954,
 };
 
 char *D_80097904[7] = {
-    (void *)&D_8009B960, (void *)&D_8009B960, (void *)&D_800119B4, (void *)&D_8009B968,
-    (void *)&D_800119C4, (void *)&D_8009B970, (void *)&D_8009B960,
+    (void *) &D_8009B960, (void *) &D_8009B960, (void *) &D_800119B4, (void *) &D_8009B968,
+    (void *) &D_800119C4, (void *) &D_8009B970, (void *) &D_8009B960,
 };
 
 char *D_80097920[7] = {
-    (void *)&D_800119D0, (void *)&D_800119D0, (void *)&D_800119E0, (void *)&D_800119F4,
-    (void *)&D_80011A08, (void *)&D_80011A1C, (void *)&D_800119D0,
+    (void *) &D_800119D0, (void *) &D_800119D0, (void *) &D_800119E0, (void *) &D_800119F4,
+    (void *) &D_80011A08, (void *) &D_80011A1C, (void *) &D_800119D0,
 };
 
 char *D_8009793C[7] = {
-    (void *)&D_8009B978, (void *)&D_8009B978, (void *)&D_8009B97C, (void *)&D_8009B980,
-    (void *)&D_8009B988, (void *)&D_8009B990, (void *)&D_8009B978,
+    (void *) &D_8009B978, (void *) &D_8009B978, (void *) &D_8009B97C, (void *) &D_8009B980,
+    (void *) &D_8009B988, (void *) &D_8009B990, (void *) &D_8009B978,
 };
 
 const char *D_80097958[7] IN_DATA = {
-    (void *)&D_8009B994, (void *)&D_8009B994, (void *)&D_8009B998, (void *)&D_8009B994,
-    (void *)&D_8009B99C, (void *)&D_8009B9A0, (void *)&D_8009B994,
+    (void *) &D_8009B994, (void *) &D_8009B994, (void *) &D_8009B998, (void *) &D_8009B994,
+    (void *) &D_8009B99C, (void *) &D_8009B9A0, (void *) &D_8009B994,
 };
 
 char *D_80097974[49] = {
-    (void *)&D_8009B9A4, (void *)&D_8009B9A4, (void *)&D_8009B9A8, (void *)&D_8009B9AC,
-    (void *)&D_8009B9B4, (void *)&D_8009B9BC, (void *)&D_8009B9A4, (void *)&D_8009B9C4,
-    (void *)&D_8009B9C4, (void *)&D_8009B9C4, (void *)&D_8009B9C4, (void *)&D_8009B9C4,
-    (void *)&D_8009B9C4, (void *)&D_8009B9C4, (void *)&D_8009B9C8, (void *)&D_8009B9C8,
-    (void *)&D_8009B9C8, (void *)&D_8009B9C8, (void *)&D_8009B9C8, (void *)&D_8009B9C8,
-    (void *)&D_8009B9C8, (void *)&D_8009B9CC, (void *)&D_8009B9CC, (void *)&D_8009B9CC,
-    (void *)&D_8009B9CC, (void *)&D_8009B9CC, (void *)&D_8009B9CC, (void *)&D_8009B9CC,
-    (void *)&D_8009B9D0, (void *)&D_8009B9D0, (void *)&D_8009B9D0, (void *)&D_8009B9D0,
-    (void *)&D_8009B9D0, (void *)&D_8009B9D0, (void *)&D_8009B9D0, (void *)&D_8009B9D4,
-    (void *)&D_8009B9D4, (void *)&D_8009B9D4, (void *)&D_8009B9D4, (void *)&D_8009B9D4,
-    (void *)&D_8009B9D4, (void *)&D_8009B9D4, (void *)&D_8009B9D8, (void *)&D_8009B9D8,
-    (void *)&D_8009B9D8, (void *)&D_8009B9D8, (void *)&D_8009B9D8, (void *)&D_8009B9D8,
-    (void *)&D_8009B9D8,
+    (void *) &D_8009B9A4, (void *) &D_8009B9A4, (void *) &D_8009B9A8, (void *) &D_8009B9AC,
+    (void *) &D_8009B9B4, (void *) &D_8009B9BC, (void *) &D_8009B9A4, (void *) &D_8009B9C4,
+    (void *) &D_8009B9C4, (void *) &D_8009B9C4, (void *) &D_8009B9C4, (void *) &D_8009B9C4,
+    (void *) &D_8009B9C4, (void *) &D_8009B9C4, (void *) &D_8009B9C8, (void *) &D_8009B9C8,
+    (void *) &D_8009B9C8, (void *) &D_8009B9C8, (void *) &D_8009B9C8, (void *) &D_8009B9C8,
+    (void *) &D_8009B9C8, (void *) &D_8009B9CC, (void *) &D_8009B9CC, (void *) &D_8009B9CC,
+    (void *) &D_8009B9CC, (void *) &D_8009B9CC, (void *) &D_8009B9CC, (void *) &D_8009B9CC,
+    (void *) &D_8009B9D0, (void *) &D_8009B9D0, (void *) &D_8009B9D0, (void *) &D_8009B9D0,
+    (void *) &D_8009B9D0, (void *) &D_8009B9D0, (void *) &D_8009B9D0, (void *) &D_8009B9D4,
+    (void *) &D_8009B9D4, (void *) &D_8009B9D4, (void *) &D_8009B9D4, (void *) &D_8009B9D4,
+    (void *) &D_8009B9D4, (void *) &D_8009B9D4, (void *) &D_8009B9D8, (void *) &D_8009B9D8,
+    (void *) &D_8009B9D8, (void *) &D_8009B9D8, (void *) &D_8009B9D8, (void *) &D_8009B9D8,
+    (void *) &D_8009B9D8,
 };
 
 char *D_80097A38[7] = {
-    (void *)&D_8009B9DC, (void *)&D_8009B9DC, (void *)&D_8009B9E4, (void *)&D_8009B9EC,
-    (void *)&D_8009B9DC, (void *)&D_8009B9DC, (void *)&D_8009B9DC,
+    (void *) &D_8009B9DC, (void *) &D_8009B9DC, (void *) &D_8009B9E4, (void *) &D_8009B9EC,
+    (void *) &D_8009B9DC, (void *) &D_8009B9DC, (void *) &D_8009B9DC,
 };
 
 char *D_80097A54[7] = {
-    (void *)&D_8009B9F4, (void *)&D_8009B9F4, (void *)&D_8009B9F4, (void *)&D_8009B9F4,
-    (void *)&D_8009B9F4, (void *)&D_8009B9F4, (void *)&D_8009B9F4,
+    (void *) &D_8009B9F4, (void *) &D_8009B9F4, (void *) &D_8009B9F4, (void *) &D_8009B9F4,
+    (void *) &D_8009B9F4, (void *) &D_8009B9F4, (void *) &D_8009B9F4,
 };
 
 char *D_80097A70[7] = {
-    (void *)&D_8009B9FC, (void *)&D_8009B9FC, (void *)&D_8009B9FC, (void *)&D_8009B9FC,
-    (void *)&D_8009BA00, (void *)&D_8009B9FC, (void *)&D_8009B9FC,
+    (void *) &D_8009B9FC, (void *) &D_8009B9FC, (void *) &D_8009B9FC, (void *) &D_8009B9FC,
+    (void *) &D_8009BA00, (void *) &D_8009B9FC, (void *) &D_8009B9FC,
 };
 
 char *D_80097A8C[7] = {
-    (void *)&D_8009BA04, (void *)&D_8009BA04, (void *)&D_8009BA04, (void *)&D_8009BA04,
-    (void *)&D_8009BA08, (void *)&D_8009BA04, (void *)&D_8009BA04,
+    (void *) &D_8009BA04, (void *) &D_8009BA04, (void *) &D_8009BA04, (void *) &D_8009BA04,
+    (void *) &D_8009BA08, (void *) &D_8009BA04, (void *) &D_8009BA04,
 };
 
-void *D_80097AA8[7] = { &D_8009BA0C, &D_8009BA0C, &D_8009BA0C, &D_8009BA0C, &D_8009BA0C, &D_8009BA0C, &D_8009BA0C };
+void *D_80097AA8[7] = { &D_8009BA0C, &D_8009BA0C, &D_8009BA0C, &D_8009BA0C,
+                        &D_8009BA0C, &D_8009BA0C, &D_8009BA0C };
 
-void *D_80097AC4[7] = { &D_80011A2C, &D_80011A2C, &D_80011A2C, &D_80011A2C, &D_80011A2C, &D_80011A2C, &D_80011A2C };
+void *D_80097AC4[7] = { &D_80011A2C, &D_80011A2C, &D_80011A2C, &D_80011A2C,
+                        &D_80011A2C, &D_80011A2C, &D_80011A2C };
 
-void *D_80097AE0[7] = { &D_80011A38, &D_80011A38, &D_80011A38, &D_80011A38, &D_80011A38, &D_80011A38, &D_80011A38 };
+void *D_80097AE0[7] = { &D_80011A38, &D_80011A38, &D_80011A38, &D_80011A38,
+                        &D_80011A38, &D_80011A38, &D_80011A38 };
 
-void *D_80097AFC[7] = { &D_80011A44, &D_80011A44, &D_80011A44, &D_80011A44, &D_80011A44, &D_80011A44, &D_80011A44 };
+void *D_80097AFC[7] = { &D_80011A44, &D_80011A44, &D_80011A44, &D_80011A44,
+                        &D_80011A44, &D_80011A44, &D_80011A44 };
 
-void *D_80097B18[7] = { &D_80011A50, &D_80011A50, &D_80011A50, &D_80011A50, &D_80011A50, &D_80011A50, &D_80011A50 };
+void *D_80097B18[7] = { &D_80011A50, &D_80011A50, &D_80011A50, &D_80011A50,
+                        &D_80011A50, &D_80011A50, &D_80011A50 };
 
-void *D_80097B34[7] = { &D_80011A64, &D_80011A64, &D_80011A64, &D_80011A64, &D_80011A64, &D_80011A64, &D_80011A64 };
+void *D_80097B34[7] = { &D_80011A64, &D_80011A64, &D_80011A64, &D_80011A64,
+                        &D_80011A64, &D_80011A64, &D_80011A64 };
 
-void *D_80097B50[7] = { &D_80011A7C, &D_80011A7C, &D_80011A7C, &D_80011A7C, &D_80011A7C, &D_80011A7C, &D_80011A7C };
+void *D_80097B50[7] = { &D_80011A7C, &D_80011A7C, &D_80011A7C, &D_80011A7C,
+                        &D_80011A7C, &D_80011A7C, &D_80011A7C };
 
-void *D_80097B6C[7] = { &D_80011A90, &D_80011A90, &D_80011A90, &D_80011A90, &D_80011A90, &D_80011A90, &D_80011A90 };
+void *D_80097B6C[7] = { &D_80011A90, &D_80011A90, &D_80011A90, &D_80011A90,
+                        &D_80011A90, &D_80011A90, &D_80011A90 };
 
-void *D_80097B88[7] = { &D_80011AA4, &D_80011AA4, &D_80011AA4, &D_80011AA4, &D_80011AA4, &D_80011AA4, &D_80011AA4 };
+void *D_80097B88[7] = { &D_80011AA4, &D_80011AA4, &D_80011AA4, &D_80011AA4,
+                        &D_80011AA4, &D_80011AA4, &D_80011AA4 };
 
-void *D_80097BA4[7] = { &D_80011AB0, &D_80011AB0, &D_80011AB0, &D_80011AB0, &D_80011AB0, &D_80011AB0, &D_80011AB0 };
+void *D_80097BA4[7] = { &D_80011AB0, &D_80011AB0, &D_80011AB0, &D_80011AB0,
+                        &D_80011AB0, &D_80011AB0, &D_80011AB0 };
 
-void *D_80097BC0[7] = { &D_80011ABC, &D_80011ABC, &D_80011ABC, &D_80011ABC, &D_80011ABC, &D_80011ABC, &D_80011ABC };
+void *D_80097BC0[7] = { &D_80011ABC, &D_80011ABC, &D_80011ABC, &D_80011ABC,
+                        &D_80011ABC, &D_80011ABC, &D_80011ABC };
 
-void *D_80097BDC[7] = { &D_80011AC8, &D_80011AC8, &D_80011AC8, &D_80011AC8, &D_80011AC8, &D_80011AC8, &D_80011AC8 };
+void *D_80097BDC[7] = { &D_80011AC8, &D_80011AC8, &D_80011AC8, &D_80011AC8,
+                        &D_80011AC8, &D_80011AC8, &D_80011AC8 };
 
-void *D_80097BF8[7] = { &D_80011AD4, &D_80011AD4, &D_80011AD4, &D_80011AD4, &D_80011AD4, &D_80011AD4, &D_80011AD4 };
+void *D_80097BF8[7] = { &D_80011AD4, &D_80011AD4, &D_80011AD4, &D_80011AD4,
+                        &D_80011AD4, &D_80011AD4, &D_80011AD4 };
 
-void *D_80097C14[7] = { &D_80011AE0, &D_80011AE0, &D_80011AE0, &D_80011AE0, &D_80011AE0, &D_80011AE0, &D_80011AE0 };
+void *D_80097C14[7] = { &D_80011AE0, &D_80011AE0, &D_80011AE0, &D_80011AE0,
+                        &D_80011AE0, &D_80011AE0, &D_80011AE0 };
 
-void *D_80097C30[7] = { &D_80011AEC, &D_80011AEC, &D_80011AEC, &D_80011AEC, &D_80011AEC, &D_80011AEC, &D_80011AEC };
+void *D_80097C30[7] = { &D_80011AEC, &D_80011AEC, &D_80011AEC, &D_80011AEC,
+                        &D_80011AEC, &D_80011AEC, &D_80011AEC };
 
-void *D_80097C4C[7] = { &D_80011B00, &D_80011B00, &D_80011B00, &D_80011B00, &D_80011B00, &D_80011B00, &D_80011B10 };
+void *D_80097C4C[7] = { &D_80011B00, &D_80011B00, &D_80011B00, &D_80011B00,
+                        &D_80011B00, &D_80011B00, &D_80011B10 };
 
 char *D_80097C68[56] = {
-    (void *)&D_8009BA14, (void *)&D_8009BA14, (void *)&D_8009BA14, (void *)&D_8009BA14,
-    (void *)&D_8009BA14, (void *)&D_8009BA14, (void *)&D_8009BA14, (void *)&D_80011B24,
-    (void *)&D_80011B24, (void *)&D_80011B24, (void *)&D_80011B24, (void *)&D_80011B24,
-    (void *)&D_80011B24, (void *)&D_80011B24, (void *)&D_80011B30, (void *)&D_80011B30,
-    (void *)&D_80011B30, (void *)&D_80011B30, (void *)&D_80011B30, (void *)&D_80011B30,
-    (void *)&D_80011B30, (void *)&D_80011B44, (void *)&D_80011B44, (void *)&D_80011B44,
-    (void *)&D_80011B54, (void *)&D_80011B44, (void *)&D_80011B44, (void *)&D_80011B44,
-    (void *)&D_80011B64, (void *)&D_80011B64, (void *)&D_80011B64, (void *)&D_80011B70,
-    (void *)&D_80011B64, (void *)&D_80011B64, (void *)&D_80011B64, (void *)&D_80011B84,
-    (void *)&D_80011B84, (void *)&D_80011B84, (void *)&D_80011B98, (void *)&D_80011B84,
-    (void *)&D_80011B84, (void *)&D_80011B84, (void *)&D_8009BA1C, (void *)&D_8009BA1C,
-    (void *)&D_8009BA24, (void *)&D_8009BA2C, (void *)&D_8009BA34, (void *)&D_8009BA3C,
-    (void *)&D_8009BA44, (void *)&D_8009BA4C, (void *)&D_8009BA4C, (void *)&D_8009BA54,
-    (void *)&D_8009BA5C, (void *)&D_8009BA60, (void *)&D_8009BA68, (void *)&D_8009BA70,
+    (void *) &D_8009BA14, (void *) &D_8009BA14, (void *) &D_8009BA14, (void *) &D_8009BA14,
+    (void *) &D_8009BA14, (void *) &D_8009BA14, (void *) &D_8009BA14, (void *) &D_80011B24,
+    (void *) &D_80011B24, (void *) &D_80011B24, (void *) &D_80011B24, (void *) &D_80011B24,
+    (void *) &D_80011B24, (void *) &D_80011B24, (void *) &D_80011B30, (void *) &D_80011B30,
+    (void *) &D_80011B30, (void *) &D_80011B30, (void *) &D_80011B30, (void *) &D_80011B30,
+    (void *) &D_80011B30, (void *) &D_80011B44, (void *) &D_80011B44, (void *) &D_80011B44,
+    (void *) &D_80011B54, (void *) &D_80011B44, (void *) &D_80011B44, (void *) &D_80011B44,
+    (void *) &D_80011B64, (void *) &D_80011B64, (void *) &D_80011B64, (void *) &D_80011B70,
+    (void *) &D_80011B64, (void *) &D_80011B64, (void *) &D_80011B64, (void *) &D_80011B84,
+    (void *) &D_80011B84, (void *) &D_80011B84, (void *) &D_80011B98, (void *) &D_80011B84,
+    (void *) &D_80011B84, (void *) &D_80011B84, (void *) &D_8009BA1C, (void *) &D_8009BA1C,
+    (void *) &D_8009BA24, (void *) &D_8009BA2C, (void *) &D_8009BA34, (void *) &D_8009BA3C,
+    (void *) &D_8009BA44, (void *) &D_8009BA4C, (void *) &D_8009BA4C, (void *) &D_8009BA54,
+    (void *) &D_8009BA5C, (void *) &D_8009BA60, (void *) &D_8009BA68, (void *) &D_8009BA70,
 };
 
 char *D_80097D48[14] = {
-    (void *)&D_80011BB0, (void *)&D_80011BB0, (void *)&D_80011BCC, (void *)&D_80011BE4,
-    (void *)&D_80011C00, (void *)&D_80011C18, (void *)&D_80011C34, (void *)&D_80011C44,
-    (void *)&D_80011C44, (void *)&D_80011C50, (void *)&D_80011C5C, (void *)&D_80011C68,
-    (void *)&D_80011C74, (void *)&D_80011C44,
+    (void *) &D_80011BB0, (void *) &D_80011BB0, (void *) &D_80011BCC, (void *) &D_80011BE4,
+    (void *) &D_80011C00, (void *) &D_80011C18, (void *) &D_80011C34, (void *) &D_80011C44,
+    (void *) &D_80011C44, (void *) &D_80011C50, (void *) &D_80011C5C, (void *) &D_80011C68,
+    (void *) &D_80011C74, (void *) &D_80011C44,
 };
 
 char *D_80097D80[7] = {
-    (void *)&D_8009BA78, (void *)&D_8009BA78, (void *)&D_8009BA78, (void *)&D_8009BA78,
-    (void *)&D_8009BA78, (void *)&D_8009BA78, (void *)&D_8009BA78,
+    (void *) &D_8009BA78, (void *) &D_8009BA78, (void *) &D_8009BA78, (void *) &D_8009BA78,
+    (void *) &D_8009BA78, (void *) &D_8009BA78, (void *) &D_8009BA78,
 };
 
 char *D_80097D9C[7] = {
-    (void *)&D_8009BA7C, (void *)&D_8009BA7C, (void *)&D_8009BA84, (void *)&D_8009BA8C,
-    (void *)&D_8009BA94, (void *)&D_80011C80, (void *)&D_8009BA7C,
+    (void *) &D_8009BA7C, (void *) &D_8009BA7C, (void *) &D_8009BA84, (void *) &D_8009BA8C,
+    (void *) &D_8009BA94, (void *) &D_80011C80, (void *) &D_8009BA7C,
 };

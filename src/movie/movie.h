@@ -9,7 +9,8 @@
 
 /* MOVIE.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     s16 x;
     s16 y;
     s16 w;
@@ -17,7 +18,8 @@ typedef struct {
 } MovieRect; /* same as RECT */
 
 /* double buffer for the picture strips */
-typedef struct {
+typedef struct
+{
     s32 current;
     MovieRect rects[2];
     s32 unk14;
@@ -25,40 +27,47 @@ typedef struct {
     u8 data[2][0x7814];
 } MovieBuffers;
 
-typedef struct MovieTask {
+typedef struct MovieTask
+{
     s32 unk0;
     s32 (*func)(struct MovieTask *);
     u8 pad8[0x3C];
 } MovieTask; /* size 0x44 */
 
-typedef struct {
+typedef struct
+{
     s16 current;
     s16 count;
     MovieTask *tasks;
 } MovieList;
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s32 unk4;
     s32 (*start)();
     s32 unkC;
 } MovieStep; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s32 unk4;
     u8 pad8[0x3C];
 } MovieSlot; /* size 0x44 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 buffers[10];
     /* 0x28 */ s16 id;
 } MovieDecEnv;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ void *vlc[2];
     /* 0x08 */ void *image[2];
-    /* 0x10 */ struct {
+    /* 0x10 */ struct
+    {
         s16 x, y, w, h;
     } rect[2];
     /* 0x20 */ s16 sliceX;
@@ -71,34 +80,40 @@ typedef struct {
     /* 0x2E */ s16 done;
 } MovieDecodeState;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
 } MovieObj_801224C8; /* size 0x4? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
 } MovieObj_801224C8_2; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
 } MovieObj_80122AB4; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
 } MovieObj_801219D4; /* size 0x10? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ u16 unkC;
 } MovieObj_801224AC; /* size 0xE? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s16 unk4;
     /* 0x06 */ s16 unk6;
@@ -106,26 +121,30 @@ typedef struct {
     /* 0x0C */ s32 unkC;
 } MovieObj_801229A0; /* size 0x10? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 unk10;
 } MovieObj_80121934; /* size 0x14? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 pad8[0xC];
     /* 0x14 */ s8 *unk14;
 } MovieObj_80120190; /* size 0x18? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 pad8[0xC];
     /* 0x14 */ s8 *unk14;
 } MovieObj_80120298; /* size 0x18? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ void *unk0;
     /* 0x04 */ void *unk4;
     /* 0x08 */ void *unk8;
@@ -147,11 +166,13 @@ typedef struct {
     /* 0x30 */ s32 unk30;
 } MovieObj_80121820; /* size 0x34? */
 
-typedef struct {
+typedef struct
+{
     s16 x, y, w, h;
 } Rect16;
 
-typedef struct {
+typedef struct
+{
     u32 *vlcbuf[2];
     u16 *imgbuf[2];
     Rect16 rect[2];
@@ -164,17 +185,20 @@ typedef struct {
 } DecEnv;
 
 /* a textured quad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ CVECTOR color;
     /* 0x04 */ DVECTOR pos[4];
-    /* 0x14 */ struct {
+    /* 0x14 */ struct
+    {
         u8 u, v;
         u16 attr; /* 0: palette, 1: texture page */
     } tex[4];
 } CreditShape; /* size 0x24 */
 
 /* a quad that comes in from below, waits and leaves */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ CreditShape shape;
     /* 0x24 */ s16 state; /* 1: enters, 2: waits, 3: leaves */
     /* 0x26 */ s16 wait; /* -1: does not stop, -2: stays */
@@ -185,7 +209,8 @@ typedef struct {
     /* 0x38 */ DVECTOR pos;
 } Credit; /* size 0x3C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 isActive;
     /* 0x08 */ Credit credit;
@@ -246,7 +271,8 @@ void func_80122B3C(void);
 void func_80122B74(void);
 void func_80122B8C(void);
 u8 *func_80121C1C(u8 *dst, u8 *src, u32 size);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 endFrame;
     /* 0x08 */ s16 x;
@@ -258,7 +284,8 @@ typedef struct {
 } MovieInfo; /* size 0x18? */
 extern s32 D_80122DC4;
 extern s32 D_80122DC8;
-typedef struct {
+typedef struct
+{
     s32 frame;
 } MovieFrame;
 extern MovieFrame D_80125038;
@@ -267,7 +294,8 @@ s32 func_80121614(DecEnv *dec, MovieInfo *info);
 void exit(int) __attribute__((noreturn));
 void func_80121934(s32 arg0, void (*callback)(), MovieInfo *info);
 /* a picture strip with one byte per pixel, as it comes from the disc */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ u32 size;
     /* 0x0C */ u8 padC[0x8];
@@ -276,7 +304,8 @@ typedef struct {
 extern MovieStrip *D_80134640;
 void func_8012273C(void);
 /* a compressed frame */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u16 size; /* of the decoded frame, in words */
     /* 0x2 */ u16 magic;
     /* 0x4 */ u16 width;
@@ -288,7 +317,8 @@ extern u32 D_80122CD8[][64]; /* AC codes by leading zeros and the 6 bits after t
 void func_80121CEC(PackedFrame *frame, u16 *dst);
 s32 func_80121F74(CreditTask *obj);
 /* what the BIOS leaves for each pad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 status;
     /* 0x01 */ u8 type;
     /* 0x02 */ u8 buttons[2];

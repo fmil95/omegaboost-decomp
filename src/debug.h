@@ -7,19 +7,23 @@
  * where one of the original files begins. Only the strings are known; the functions are a guess.
  */
 
-static __inline__ void printValue(s32 value) {
+static __inline__ void printValue(s32 value)
+{
     printf("(%4d)\n", value);
 }
 
-static __inline__ void printVector(VECTOR *v) {
+static __inline__ void printVector(VECTOR *v)
+{
     printf("(%d, %d, %d)\n", v->vx, v->vy, v->vz);
 }
 
-static __inline__ void printShortVector(SVECTOR *v) {
+static __inline__ void printShortVector(SVECTOR *v)
+{
     printf("(%4d, %4d, %4d)\n", v->vx, v->vy, v->vz);
 }
 
-static __inline__ void printPrimitive(s32 size, s32 code) {
+static __inline__ void printPrimitive(s32 size, s32 code)
+{
     printf("primitive : %d, %xh\n", size, code);
 }
 

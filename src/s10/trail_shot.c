@@ -4,15 +4,16 @@
 #include "debug_matrix.h"
 
 s32 D_801214F8[10] IN_RODATA = {
-    0x3A80FFFF, 0x3A63E2E2, 0x3A47C6C6, 0x3A2AAAAA, 0x3A0E8E8E, 0x3A007171, 0x3A005757, 0x3A003E3E,
-    0x3A002525, 0x3A000000,
+    0x3A80FFFF, 0x3A63E2E2, 0x3A47C6C6, 0x3A2AAAAA, 0x3A0E8E8E,
+    0x3A007171, 0x3A005757, 0x3A003E3E, 0x3A002525, 0x3A000000,
 };
 
 S10Obj_80121520 D_80121520 IN_RODATA = { { 248, 20, 18, 128 }, 0 };
 
 u8 D_80121528[8] IN_RODATA = { 0, 0, 0, 2, 0, 0, 0, 0 };
 
-void func_8012689C(void *arg0, Vec3 *arg1, s32 arg2) {
+void func_8012689C(void *arg0, Vec3 *arg1, s32 arg2)
+{
     s32 temp5;
     s32 temp6;
     s32 temp2;
@@ -40,8 +41,10 @@ void func_8012689C(void *arg0, Vec3 *arg1, s32 arg2) {
     temp4 = func_8007A53C((0xA << temp_v0->unk28) * 0xC);
     i = 0;
     temp_v0->unk20 = temp4;
-    if (i < (temp_v0->unk1C << temp_v0->unk28)) {
-        do {
+    if (i < (temp_v0->unk1C << temp_v0->unk28))
+    {
+        do
+        {
             Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
             temp2 = ((Vec3 *) (temp_v0))->x;
             p->x = temp2;
@@ -67,18 +70,23 @@ void func_8012689C(void *arg0, Vec3 *arg1, s32 arg2) {
     temp_v0->unk50 = 0;
 }
 
-static __inline__ void scrollZ(Vec3 *pos, s32 scroll) {
+static __inline__ void scrollZ(Vec3 *pos, s32 scroll)
+{
     pos->z += scroll;
 }
 
-static __inline__ void scrollTrail(S10Spark *obj, s32 scroll) {
+static __inline__ void scrollTrail(S10Spark *obj, s32 scroll)
+{
     Trail *trail = &obj->trail;
     s32 i;
 
     i = 0;
-    if (i < obj->trail.count << obj->trail.shift) {
-        do {
-            if (i != trail->index) {
+    if (i < obj->trail.count << obj->trail.shift)
+    {
+        do
+        {
+            if (i != trail->index)
+            {
                 trail->points[i].z += scroll;
             }
             i++;
@@ -86,17 +94,20 @@ static __inline__ void scrollTrail(S10Spark *obj, s32 scroll) {
     }
 }
 
-void func_80126A10(S10Spark *obj) {
+void func_80126A10(S10Spark *obj)
+{
     Trail *trail;
     Vec3 *point;
     Glow *box;
     Obj20 *list;
 
-    if (obj->dead == 0 && obj->glow.unk1 == 1) {
+    if (obj->dead == 0 && obj->glow.unk1 == 1)
+    {
         func_80064F04(obj, (s32) obj, (s32) D_80015A24, 0x34);
         obj->dead = 1;
     }
-    switch (obj->state) {
+    switch (obj->state)
+    {
     case 0:
         obj->state = 1;
         obj->timer = (nextRandom() >> 0x1D) + 7;
@@ -104,21 +115,24 @@ void func_80126A10(S10Spark *obj) {
         obj->pos.x += obj->speed.x;
         obj->pos.y += obj->speed.y;
         obj->pos.z += obj->speed.z;
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x5A;
             obj->state++;
         }
         break;
     case 2:
         obj->pos.z -= 0x880;
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             TASK(obj)->update = 0;
             return;
         }
         break;
     }
     trail = &obj->trail;
-    if (--obj->trail.index < 0) {
+    if (--obj->trail.index < 0)
+    {
         obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
     }
     point = (Vec3 *) (trail->index * sizeof(Vec3) + (s32) trail->points);
@@ -127,10 +141,12 @@ void func_80126A10(S10Spark *obj) {
     point->z = obj->pos.z;
     scrollTrail(obj, D_8009C030->unk4C);
     scrollZ(&obj->pos, D_8009C030->unk4C);
-    if (obj->dead == 0) {
+    if (obj->dead == 0)
+    {
         box = &obj->glow;
         obj->glow.unk1 = 0;
-        if (!(obj->glow.unk2 & 2)) {
+        if (!(obj->glow.unk2 & 2))
+        {
             list = &D_800A7EF8;
             obj->glow.unkC = list->unk10;
             list->unk10 = (s32) box;
@@ -138,10 +154,12 @@ void func_80126A10(S10Spark *obj) {
     }
 }
 
-void func_80126C7C(S10Obj_80126A10 *arg0) {
+void func_80126C7C(S10Obj_80126A10 *arg0)
+{
     func_8004B9D8(&arg0->unk18, 0x40, *arg0->unk18);
 }
 
-void func_80126CA8(S10Obj_80126CA8 *arg0) {
+void func_80126CA8(S10Obj_80126CA8 *arg0)
+{
     func_8007A6BC(arg0->unk20);
 }

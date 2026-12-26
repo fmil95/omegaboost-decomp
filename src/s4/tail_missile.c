@@ -12,7 +12,8 @@ u8 D_8012088C[8] IN_RODATA = { 255, 32, 16, 58, 255, 32, 16, 58 };
 
 u8 D_80120894[8] IN_RODATA = { 255, 128, 16, 58, 255, 128, 16, 58 };
 
-void func_80123CBC(S4Boss *arg0, Vec3 *arg1, Vec3 *arg2) {
+void func_80123CBC(S4Boss *arg0, Vec3 *arg1, Vec3 *arg2)
+{
     s32 i;
     S4Body_80123CBC *obj;
 
@@ -38,7 +39,8 @@ void func_80123CBC(S4Boss *arg0, Vec3 *arg1, Vec3 *arg2) {
     obj->length.x = 0;
     obj->length.y = 0;
     obj->length.z = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++)
+    {
         copyVec(&obj->trail[i], arg1);
         setupGlow((Glow *) &obj->boxes[i], &obj->trail[i], 0x400, 0x32);
     }
@@ -48,45 +50,53 @@ void func_80123CBC(S4Boss *arg0, Vec3 *arg1, Vec3 *arg2) {
     obj->timer = 0;
 }
 
-static __inline__ SoundState *getSound(void) {
+static __inline__ SoundState *getSound(void)
+{
     return &D_800A7C20;
 }
 
-static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id) {
+static __inline__ s16 playBoltSound(SoundState *snd, u32 pos, s32 kind, s16 id)
+{
     s32 x = pos & 0xFFFF;
     s32 y = pos >> 0x10;
 
-    if (snd->disabled != 0) {
+    if (snd->disabled != 0)
+    {
         return -1;
     }
     return func_8008B978(snd->banks[0], kind, id, (s16) x, (s16) y, 0x1000);
 }
 
-static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id) {
+static __inline__ s16 playBoltSoundAt(void *pos, s32 kind, s16 id)
+{
     u32 dir;
 
     func_80028400(pos, &dir);
     return playBoltSound(getSound(), dir, kind, id);
 }
 
-static __inline__ void moveLength(S4Body_80123CBC *obj, s32 factor) {
+static __inline__ void moveLength(S4Body_80123CBC *obj, s32 factor)
+{
     obj->length.y += obj->length.x;
     obj->length.y -= scaleFixed(obj->length.y, factor);
     obj->length.z += obj->length.y >> 12;
     obj->length.x = 0;
 }
 
-static __inline__ void linkBox(HitBox *box) {
+static __inline__ void linkBox(HitBox *box)
+{
     Obj20 *list = &D_800A7EF8;
 
     box->unk1 = 0;
-    if (!(box->unk2 & 2)) {
+    if (!(box->unk2 & 2))
+    {
         box->unkC = list->unk10;
         list->unk10 = (s32) box;
     }
 }
 
-static __inline__ void turnMissile(S4Body_80123CBC *obj, Vec3 *angle, Vec3 *turn, s32 factor) {
+static __inline__ void turnMissile(S4Body_80123CBC *obj, Vec3 *angle, Vec3 *turn, s32 factor)
+{
     turn->x = angle->x - obj->spin.pos.x;
     turn->y = angle->y - obj->spin.pos.y;
     turn->z = angle->z - obj->spin.pos.z;
@@ -96,7 +106,8 @@ static __inline__ void turnMissile(S4Body_80123CBC *obj, Vec3 *angle, Vec3 *turn
     obj->spin.accel.z += turn->z;
 }
 
-void func_80123E14(S4Body_80123CBC *obj) {
+void func_80123E14(S4Body_80123CBC *obj)
+{
     Vec3 thrust;
     Vec3 angle;
     Vec3 turn;
@@ -105,18 +116,23 @@ void func_80123E14(S4Body_80123CBC *obj) {
     s32 half;
     TailScratch *s;
 
-    if (obj->touched == 0) {
-        for (i = 0; i < 5; i++) {
-            if (obj->boxes[i].unk1 != 0) {
+    if (obj->touched == 0)
+    {
+        for (i = 0; i < 5; i++)
+        {
+            if (obj->boxes[i].unk1 != 0)
+            {
                 playBoltSoundAt(&D_8009C064->unk34, 1, 0xD);
                 obj->touched = 1;
                 break;
             }
         }
     }
-    switch (obj->mode) {
+    switch (obj->mode)
+    {
     case 0:
-        switch (obj->step) {
+        switch (obj->step)
+        {
         case 0:
             obj->step = 1;
             obj->timer = 0xF;
@@ -125,7 +141,8 @@ void func_80123E14(S4Body_80123CBC *obj) {
             obj->motion.accel.x += thrust.x;
             obj->motion.accel.y += thrust.y;
             obj->motion.accel.z += thrust.z;
-            if (--obj->timer < 0) {
+            if (--obj->timer < 0)
+            {
                 obj->timer = 0x1E;
                 obj->step++;
                 playSound(2, 3);
@@ -135,7 +152,8 @@ void func_80123E14(S4Body_80123CBC *obj) {
             func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
             turnMissile(obj, &angle, &turn, 0xA3);
             obj->length.x += 0x38E38;
-            if (--obj->timer < 0) {
+            if (--obj->timer < 0)
+            {
                 obj->timer = 0x3C;
                 obj->step++;
             }
@@ -146,13 +164,15 @@ void func_80123E14(S4Body_80123CBC *obj) {
             obj->motion.accel.x += turn.x;
             obj->motion.accel.y += turn.y;
             obj->motion.accel.z += turn.z;
-            if (--obj->timer < 0) {
+            if (--obj->timer < 0)
+            {
                 obj->mode = 1;
                 obj->step = 0;
             }
             break;
         }
-        if (isEven(nextRandom() >> 0x10)) {
+        if (isEven(nextRandom() >> 0x10))
+        {
             dir.x = obj->trail[4].x - obj->trail[0].x;
             dir.y = obj->trail[4].y - obj->trail[0].y;
             dir.z = obj->trail[4].z - obj->trail[0].z;
@@ -174,7 +194,8 @@ void func_80123E14(S4Body_80123CBC *obj) {
         obj->spin.accel.x = 0;
         obj->spin.accel.y = 0;
         obj->spin.accel.z = 0;
-        if (obj->motion.pos.y < 0) {
+        if (obj->motion.pos.y < 0)
+        {
             obj->motion.pos.y = 0;
             obj->mode = 1;
             obj->step = 0;
@@ -196,18 +217,22 @@ void func_80123E14(S4Body_80123CBC *obj) {
     setTailPoint(&s->point, -obj->length.z);
     half = obj->length.z / 2;
     TAIL_Z = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++)
+    {
         moveTail(&s->point, &obj->trail[i]);
         s->point.x += half;
     }
-    if (obj->touched == 0) {
-        for (i = 0; i < 5; i++) {
+    if (obj->touched == 0)
+    {
+        for (i = 0; i < 5; i++)
+        {
             linkBox(&obj->boxes[i]);
         }
     }
 }
 
-void func_801246CC(S4Obj_801246CC *arg0) {
+void func_801246CC(S4Obj_801246CC *arg0)
+{
     PackedVec sp10;
     PackedVec *sp10_p;
     s16 d10;

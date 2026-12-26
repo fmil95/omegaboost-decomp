@@ -40,21 +40,26 @@ char D_8009BAB0[] = "(%4d)\n";
 #define randomIn(count) scaleRandom(randomNumber() >> 16, count)
 
 /* a screen full of random letters: what is shown while an overlay is missing */
-void func_800243E4(void *arg0) {
+void func_800243E4(void *arg0)
+{
     s32 *index = arg0;
     s32 i;
     s32 j;
 
     func_8003D3B8();
     func_8003D22C(0, 0);
-    if (isPadPressed(0x8000)) {
+    if (isPadPressed(0x8000))
+    {
         func_8003D2EC(0xFF00);
         func_8003D194(0x18, 0x20);
         func_8003CAE0(D_8009BAAC, D_80011D44[*index]);
-        if ((u32) ++*index >= 10) {
+        if ((u32)++ * index >= 10)
+        {
             *index = 0;
         }
-    } else {
+    }
+    else
+    {
         s32 x = randomIn(32);
         s32 y = randomIn(20);
         TILE *tile;
@@ -76,8 +81,10 @@ void func_800243E4(void *arg0) {
         D_8009C08C = (u8 *) (tile + 1);
     }
     func_8003D2EC(0x4078B0);
-    for (i = 0; i < 20; i++) {
-        for (j = 0; j < 32; j++) {
+    for (i = 0; i < 20; i++)
+    {
+        for (j = 0; j < 32; j++)
+        {
             D_8009C0F0[j] = randomIn(0x4D) + 'A';
         }
         D_8009C0F0[j] = 0;
@@ -88,31 +95,39 @@ void func_800243E4(void *arg0) {
     func_80074B90(0x60000000);
 }
 
-void func_80024720(void *arg0) {
+void func_80024720(void *arg0)
+{
     s32 *task = func_8007A198(arg0, 4, func_80024758, func_800243E4, 0);
 
     *task = 0;
 }
 
-void func_80024758(void *arg0) {
-    if (func_80076728() != 0) {
+void func_80024758(void *arg0)
+{
+    if (func_80076728() != 0)
+    {
         TASK(arg0)->update = 0;
     }
 }
 
-void func_80024788(DebugCamera *camera) {
+void func_80024788(DebugCamera *camera)
+{
     Vec3 pull;
 
-    if (isPadHeld(0x1000)) {
+    if (isPadHeld(0x1000))
+    {
         camera->unk24.x += 0x3CAE75;
     }
-    if (isPadHeld(0x4000)) {
+    if (isPadHeld(0x4000))
+    {
         camera->unk24.x -= 0x3CAE75;
     }
-    if (isPadHeld(0x8000)) {
+    if (isPadHeld(0x8000))
+    {
         camera->unk24.y += 0x3CAE75;
     }
-    if (isPadHeld(0x2000)) {
+    if (isPadHeld(0x2000))
+    {
         camera->unk24.y -= 0x3CAE75;
     }
     pull.x = -camera->angle.x;
@@ -155,12 +170,14 @@ void func_80024788(DebugCamera *camera) {
     D_800A7D18.unkC = camera->angle.x;
     D_800A7D18.unk10 = camera->angle.y;
     D_800A7D18.unk14 = camera->angle.z;
-    if (func_80076728() != 0) {
+    if (func_80076728() != 0)
+    {
         TASK(camera)->update = 0;
     }
 }
 
-static __inline__ void clear24C28(Obj_80024C28 *obj) {
+static __inline__ void clear24C28(Obj_80024C28 *obj)
+{
     obj->unk0[0] = 0;
     obj->unk0[1] = 0;
     obj->unk0[2] = 0;
@@ -183,7 +200,8 @@ static __inline__ void clear24C28(Obj_80024C28 *obj) {
     obj->unk18[12] = 0;
 }
 
-void func_80024C28(void *arg0) {
+void func_80024C28(void *arg0)
+{
     Obj_80024C28 *obj = func_8007A198(arg0, 0x4C, func_80024788, func_80024CDC, 0);
 
     clear24C28(obj);
@@ -193,6 +211,7 @@ void func_80024C28(void *arg0) {
     func_80063D70(obj);
 }
 
-void func_80024CDC(void) {
+void func_80024CDC(void)
+{
     func_80074B90(0x60000000);
 }

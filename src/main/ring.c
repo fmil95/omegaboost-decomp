@@ -16,7 +16,8 @@ s32 D_8009BED8 = 0x3A000000;
 #define RING_REL_Y (((Vec3 *) 0x1F800364)->x)
 #define RING_REL_Z (((Vec3 *) 0x1F800368)->x)
 
-static __inline__ void placeRing(Matrix *m, s32 shift) {
+static __inline__ void placeRing(Matrix *m, s32 shift)
+{
     ((SVECTOR *) 0x1F80036C)->vx = RING_REL_X >> shift;
     ((SVECTOR *) 0x1F80036C)->vy = RING_REL_Y >> shift;
     ((SVECTOR *) 0x1F80036C)->vz = RING_REL_Z >> shift;
@@ -35,7 +36,8 @@ static __inline__ void placeRing(Matrix *m, s32 shift) {
 }
 
 /* makes the matrix of something flat that faces the camera */
-static __inline__ void faceCamera(Vec3 *pos) {
+static __inline__ void faceCamera(Vec3 *pos)
+{
     Matrix *m = D_8009C010;
     s32 a, b;
 
@@ -43,16 +45,19 @@ static __inline__ void faceCamera(Vec3 *pos) {
     RING_REL_Y = pos->y - m->t[1];
     RING_REL_Z = pos->z - m->t[2];
     a = RING_REL_X;
-    if (a < 0) {
+    if (a < 0)
+    {
         a = -a;
     }
     b = RING_REL_Y;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
     b = RING_REL_Z;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
@@ -63,7 +68,7 @@ static __inline__ void faceCamera(Vec3 *pos) {
 #define getRingPoint(point, radius) \
     { \
         s32 part; \
-    \
+\
         gte_lddp(radius); \
         gte_ldIR1m(&s->sine); \
         gte_ldIR2m(&s->cosine); \
@@ -75,7 +80,8 @@ static __inline__ void faceCamera(Vec3 *pos) {
     }
 
 /* the points that the ring starts with */
-static __inline__ void startRing(RingScratch *s, s32 *sine, s32 *cosine, s32 outer, s32 inner) {
+static __inline__ void startRing(RingScratch *s, s32 *sine, s32 *cosine, s32 outer, s32 inner)
+{
     startMul(inner, *cosine);
     gte_ldVXY0((outer << 16) | (outer & 0xFFFF));
     gte_ldVZ0(inner);
@@ -87,7 +93,8 @@ static __inline__ void startRing(RingScratch *s, s32 *sine, s32 *cosine, s32 out
     gte_rtv0();
 }
 
-static __inline__ void keepFirstPoints(RingScratch *s) {
+static __inline__ void keepFirstPoints(RingScratch *s)
+{
     s32 part;
 
     gte_read(part, 9);
@@ -104,7 +111,8 @@ static __inline__ void keepFirstPoints(RingScratch *s) {
     s->inner.vx = part;
 }
 
-static __inline__ void setRing(RingScratch *s, s32 size, s32 width, s32 color, s32 timer) {
+static __inline__ void setRing(RingScratch *s, s32 size, s32 width, s32 color, s32 timer)
+{
     s32 sine = D_80018338[0];
     s32 cosine = D_80018338[0x800];
 
@@ -118,7 +126,8 @@ static __inline__ void setRing(RingScratch *s, s32 size, s32 width, s32 color, s
 }
 
 /* draws a ring of light that grows */
-void func_80072A88(Obj_80073478 *arg0) {
+void func_80072A88(Obj_80073478 *arg0)
+{
     RingScratch *s = (RingScratch *) 0x1F800000;
     POLY_G4 *prim;
     DR_MODE *mode;
@@ -128,23 +137,29 @@ void func_80072A88(Obj_80073478 *arg0) {
     s32 isNear;
     s32 a, b, c, d;
 
-    if (arg0->pos != NULL) {
+    if (arg0->pos != NULL)
+    {
         faceCamera(arg0->pos);
-    } else {
+    }
+    else
+    {
         faceCamera(&arg0->origin);
     }
     z = RING_MATRIX->t[2];
-    if (z < D_8009C084) {
+    if (z < D_8009C084)
+    {
         return;
     }
     far = z;
     isNear = z < 0x4000;
     z >>= 5;
-    if (!isNear) {
+    if (!isNear)
+    {
         z = ((far - 0x4000) >> 8) + 0x200;
     }
     z++;
-    if (z >= 0x400) {
+    if (z >= 0x400)
+    {
         z = 0x3FF;
     }
     s->depth = z;
@@ -156,7 +171,8 @@ void func_80072A88(Obj_80073478 *arg0) {
     keepFirstPoints(s);
     loadShiftedMatrix(RING_MATRIX);
     prim = (POLY_G4 *) D_8009C08C;
-    for (i = 31; i >= 0; i--) {
+    for (i = 31; i >= 0; i--)
+    {
         s32 *size;
 
         s->angle += 0x7D27D27;
@@ -165,18 +181,24 @@ void func_80072A88(Obj_80073478 *arg0) {
         gte_ldvxy1(&s->inner);
         gte_ldVZ1(0);
         getRingAngle(&s->sine, &s->cosine, s->angle);
-        if (i == 0) {
+        if (i == 0)
+        {
             gte_ldvxy2(&s->firstOuter);
             gte_ldVZ2(0);
-        } else {
+        }
+        else
+        {
             size = &s->size;
             getRingPoint(s->outer, *size);
             gte_ldvxy2(&s->outer);
             gte_ldVZ2(0);
         }
-        if (s->timer > 0) {
+        if (s->timer > 0)
+        {
             a = s->color;
-        } else {
+        }
+        else
+        {
             gte_ldrgb(&s->color);
             gte_lddp(-s->timer << 8);
             gte_dpcs();
@@ -186,10 +208,13 @@ void func_80072A88(Obj_80073478 *arg0) {
         *(s32 *) &prim->r0 = a;
         *(s32 *) &prim->r2 = a;
         gte_stsxy3c(s->corners);
-        if (i == 0) {
+        if (i == 0)
+        {
             gte_ldvxy0(&s->firstInner);
             gte_ldVZ0(0);
-        } else {
+        }
+        else
+        {
             getRingPoint(s->inner, s->size - s->width);
             gte_ldvxy0(&s->inner);
             gte_ldVZ0(0);
@@ -227,7 +252,8 @@ void func_80072A88(Obj_80073478 *arg0) {
     }
 }
 
-void func_800733D0(void *arg0, Vec3 *pos, Obj_80073478_2 *arg2) {
+void func_800733D0(void *arg0, Vec3 *pos, Obj_80073478_2 *arg2)
+{
     Obj_80073478 *obj = func_8007A104(arg0, 0x24, func_800735A0, func_80072A88, 0);
 
     obj->origin.x = pos->x;
@@ -241,7 +267,8 @@ void func_800733D0(void *arg0, Vec3 *pos, Obj_80073478_2 *arg2) {
     obj->timer = arg2->unk8;
 }
 
-void func_80073478(void *arg0, void *pos, Obj_80073478_2 *arg2) {
+void func_80073478(void *arg0, void *pos, Obj_80073478_2 *arg2)
+{
     Obj_80073478 *obj = func_8007A198(arg0, 0x24, func_800735A0, func_80072A88, 0);
 
     obj->origin.x = 0;
@@ -255,7 +282,8 @@ void func_80073478(void *arg0, void *pos, Obj_80073478_2 *arg2) {
     obj->timer = arg2->unk8;
 }
 
-void func_8007350C(void *arg0, void *pos, Obj_80073478_2 *arg2, s32 size) {
+void func_8007350C(void *arg0, void *pos, Obj_80073478_2 *arg2, s32 size)
+{
     Obj_80073478 *obj = func_8007A198(arg0, 0x24, func_800735A0, func_80072A88, 0);
 
     obj->origin.x = 0;
@@ -269,9 +297,11 @@ void func_8007350C(void *arg0, void *pos, Obj_80073478_2 *arg2, s32 size) {
     obj->timer = arg2->unk8;
 }
 
-void func_800735A0(Obj_800735A0 *arg0) {
+void func_800735A0(Obj_800735A0 *arg0)
+{
     arg0->size += arg0->speed;
-    if (arg0->size < 0 || --arg0->timer < -0xF) {
+    if (arg0->size < 0 || --arg0->timer < -0xF)
+    {
         TASK(arg0)->update = 0;
     }
 }

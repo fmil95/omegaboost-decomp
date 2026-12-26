@@ -9,13 +9,15 @@
 
 /* S4.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Vec3 center;
     /* 0x00C */ Star stars[0x100];
 } S4Body_8013AD30; /* size 0x100C */
 
 /* a bolt with a tail of five spheres that hurt the player */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
     /* 0x048 */ Vec3 length; /* spring */
@@ -27,7 +29,8 @@ typedef struct {
     /* 0x128 */ s32 timer;
 } S4Body_80123CBC;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -65,22 +68,26 @@ typedef struct {
     /* 0xD8 */ s32 unkD8;
 } S4Body_80124C20;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S4Obj_80122A8C; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 unk0;
     /* 0x04 */ u32 unk4;
 } S4Obj_80139EC0; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
 } S4Obj_8013B72C; /* size 0x8 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -89,35 +96,41 @@ typedef struct {
 } S4Obj_80139EC0_2; /* size 0x12? */
 
 /* ring of water that widens after a splash: one of its frames, as rows of points */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ u32 angle;
     /* 0x10 */ s32 frame;
     /* 0x14 */ u32 texture;
 } S4Obj_801314E8; /* size 0x18 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ s32 *unk24;
 } S4Obj_80124BD0; /* size 0x28? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
 } S4Obj_80124BFC; /* size 0x30? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x34];
     /* 0x34 */ s32 unk34;
 } S4Obj_8013A5E8; /* size 0x38? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x48];
     /* 0x48 */ s32 unk48;
     /* 0x4C */ s32 unk4C;
 } S4Obj_8013AD04; /* size 0x50 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -143,7 +156,8 @@ typedef struct {
     /* 0x5C */ s32 unk5C;
 } S4Obj_80124910; /* size 0x60? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -166,7 +180,8 @@ typedef struct {
     /* 0x64 */ s32 unk64;
 } S4Obj_80131C2C; /* size 0x68? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -200,14 +215,16 @@ typedef struct {
     /* 0x64 */ s32 unk64;
 } S4Obj_8013A0CC; /* size 0x68 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x74];
     /* 0x74 */ s32 *unk74;
     /* 0x78 */ u8 pad78[0x10];
     /* 0x88 */ s32 unk88;
 } S4Obj_80125BD0; /* size 0x8C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x54];
     /* 0x54 */ s32 unk54;
     /* 0x58 */ s32 unk58;
@@ -218,7 +235,8 @@ typedef struct {
     /* 0x8C */ s32 unk8C;
 } S4Obj_801246CC; /* size 0x90? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -265,7 +283,8 @@ typedef struct {
     /* 0x9C */ s32 unk9C;
 } S4Obj_80123BC8; /* size 0xA0 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -289,13 +308,15 @@ typedef struct {
     /* 0xB4 */ s32 unkB4;
 } S4Obj_80131734; /* size 0xB8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 pad4[0xB8];
     /* 0xBC */ s32 unkBC;
 } S4Obj_801318F8; /* size 0xC0? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
@@ -364,14 +385,16 @@ typedef struct {
     /* 0x104 */ s32 unk104;
 } S4Obj_8012D524; /* size 0x108 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ void *unk0;
     /* 0x04 */ u8 pad4[0x684];
     /* 0x688 */ s32 unk688;
     /* 0x68C */ s32 unk68C;
 } S4Obj_801278A0; /* size 0x690? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x670];
     /* 0x670 */ s32 unk670;
     /* 0x674 */ u8 pad674[0x14];
@@ -381,7 +404,8 @@ typedef struct {
 } S4Obj_80128624; /* size 0x694? */
 
 /* entry of the list that func_8003B7A8 adds to and func_8003B7D8 removes from */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 radius;
     /* 0x08 */ s16 unk8;
@@ -390,14 +414,16 @@ typedef struct {
 } S4Node; /* size 0x10 */
 
 /* position and angle of a part, with the matrix made from them */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ Matrix matrix;
 } S4Frame; /* size 0x68 */
 
 /* arm of the boss, fires from the muzzle */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ void *model;
     /* 0x04 */ Motion motion;
     /* 0x28 */ Motion spin;
@@ -408,7 +434,8 @@ typedef struct {
     /* 0xBC */ s32 firing;
 } S4Arm; /* size 0xC0 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ ModelAnim anim;
     /* 0x10 */ S4Frame frame;
     /* 0x78 */ s32 active;
@@ -429,7 +456,8 @@ typedef struct {
     /* 0x144 */ Vec3 charge; /* a spring */
 } S4Head; /* size 0x150 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ S4Frame frame;
     /* 0x068 */ s32 active;
     /* 0x06C */ Vec3 points[4];
@@ -440,7 +468,8 @@ typedef struct {
     /* 0x240 */ s32 unk240;
 } S4Tail; /* size 0x244 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ Motion spin;
     /* 0x30 */ Matrix matrix;
@@ -455,7 +484,8 @@ typedef struct {
     /* 0x70 */ s32 canLaunch;
 } S4BossCore; /* size 0x74 */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 id;
     /* 0x2 */ s16 time;
     /* 0x4 */ s32 unk4;
@@ -463,7 +493,8 @@ typedef struct {
 } S4Voice; /* size 0xC */
 
 /* the boss of the stage */
-typedef struct {
+typedef struct
+{
     /* 0x0000 */ s32 unk0;
     /* 0x0004 */ Motion motion;
     /* 0x0028 */ Motion spin;
@@ -498,24 +529,28 @@ typedef struct {
     /* 0x1074 */ s32 chargeVoice;
 } S4Boss; /* size 0x1078 */
 
-typedef struct {
+typedef struct
+{
     Vec3 accel;
     Vec3 speed;
     Vec3 pos;
 } S4Spin3;
 
-typedef struct {
+typedef struct
+{
     s32 a;
     s32 speed;
     s32 rest[7];
 } S4Node9;
 
-typedef struct {
+typedef struct
+{
     s32 head;
     S4Node9 nodes[16];
 } S4Chain;
 
-typedef struct {
+typedef struct
+{
     SVec4 points[9];
     s32 unk48;
     s32 unk4C;
@@ -601,12 +636,14 @@ extern const u8 D_80014DD4[];
 void func_80039128();
 void func_800769C0();
 void func_80122F34(void *arg0);
-typedef struct {
+typedef struct
+{
     s32 unk0;
     u8 shift;
     u8 unk5[3];
 } S4TrailDef;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Trail trail;
     /* 0x38 */ Glow glow;
@@ -616,17 +653,20 @@ typedef struct {
 } S4Shell; /* size 0x60 */
 extern S4TrailDef D_80120948;
 void func_8012476C(void *arg0, Vec3 *pos, Vec3 *dir);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 pad0[0x8];
     /* 0x8 */ u16 vertexCount;
 } S4AnimDef;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ S4AnimDef *def;
     /* 0x4 */ u32 start;
     /* 0x8 */ u32 frame;
     /* 0xC */ u32 end;
 } S4Anim;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ S4Anim anim;
     /* 0x10 */ Motion motion;
     /* 0x34 */ Motion spin;
@@ -641,7 +681,8 @@ typedef struct {
     /* 0xFC */ s32 timer;
     /* 0x100 */ s32 life;
 } S4Diver;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ ModelAnim anim;
@@ -650,14 +691,16 @@ typedef struct {
 } S4Swooper;
 void func_8012E1B0(S4Diver *obj);
 /* part that the player's lock-on can target */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 delay;
     /* 0x30 */ s32 hits;
 } S4LockOn;
 extern u8 D_80120DD8[];
 void func_8012D524(S4Obj_8012D524 *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ s32 pitch;
     /* 0x28 */ s32 yaw;
@@ -671,7 +714,8 @@ extern u8 D_80122A94[];
 extern u8 D_80122AAC[];
 extern u8 D_80122AB8[];
 void func_8013A0CC(S4Homing *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ Vec3 top;
@@ -687,17 +731,20 @@ typedef struct {
 } S4Walker;
 void func_801232A0(S4Walker *obj);
 void func_8012BE84(S4Swooper *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ u8 padC[0x18];
 } S4Puff; /* size 0x24 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 unk0;
     /* 0x004 */ S4Puff puffs[16];
 } S4Burst;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Vec3 *pos;
     /* 0x004 */ Motion spin;
     /* 0x028 */ u8 pad28[0x20];
@@ -716,7 +763,8 @@ typedef struct {
 } S4Turret;
 void func_80128828(S4Turret *obj);
 extern u8 D_80120C20[];
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ Vec3 pos;
     /* 0x24 */ Motion spin;
@@ -731,7 +779,8 @@ typedef struct {
     /* 0xD8 */ s32 life;
 } S4Drone;
 void func_80124DC0(S4Drone *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 *frames;
     /* 0x04 */ s32 count;
     /* 0x08 */ Motion *first;
@@ -742,7 +791,8 @@ typedef struct {
     /* 0x18 */ s32 unk18;
 } S4Strip;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Vec3 *target;
     /* 0x004 */ Motion drops[16];
     /* 0x244 */ Glow glows[16];
@@ -750,7 +800,8 @@ typedef struct {
 } S4Trail;
 void func_801270A0(S4Trail *trail, Vec3 *pos);
 extern u8 D_80120B28[];
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Vec3 *target;
     /* 0x004 */ Motion spin;
     /* 0x028 */ Matrix matrix;
@@ -776,7 +827,8 @@ extern u8 D_80120BB0[];
 extern u8 D_80120BE8[];
 void func_80065954();
 void func_80079BD0();
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ Motion spin;
     /* 0x30 */ Vec3 tip;
@@ -788,7 +840,8 @@ typedef struct {
     /* 0xA4 */ s32 length;
 } S4Link;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
     /* 0x048 */ ModelAnim anim;
@@ -815,7 +868,8 @@ extern StarColors D_80122C60;
 
 void func_8013AE40(S4Body_8013AD30 *field);
 /* a line through nine points */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ u32 mode;
     /* 0x08 */ s32 color;
@@ -835,7 +889,8 @@ extern u8 D_80120874[];
 extern u8 D_80120880[];
 void func_80123E14(S4Body_80123CBC *obj);
 void func_80079C58();
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Vec3 *pos;
     /* 0x004 */ Motion spin;
     /* 0x028 */ Matrix matrix;
@@ -864,7 +919,8 @@ extern u8 D_8012262C[];
 extern u8 D_801229BC[];
 void func_8012CB90(S4Worm *obj);
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ ModelAnim anim;
@@ -883,7 +939,8 @@ void func_8012C40C(S4Worm *obj);
 void func_8012DA5C(S4Diver *obj);
 void func_8012EF18(S4Diver *obj);
 void func_8012F818(S4Diver *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ Glow glow;
@@ -895,7 +952,8 @@ typedef struct {
 } S4Bomb;
 void func_80125278(S4Bomb *obj);
 void func_8012E654(S4Diver *obj);
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Vec3 *anchor;
     /* 0x004 */ Motion nodes[16];
     /* 0x244 */ Glow glows[16];
@@ -903,7 +961,8 @@ typedef struct {
     /* 0x41C */ s32 active;
 } S4Whip;
 void func_8012718C(S4Whip *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ DVECTOR corners[4];
     /* 0x34 */ s32 shift;
@@ -920,14 +979,16 @@ typedef struct {
     /* 0x70 */ s32 uv3;
 } SplashScratch;
 #define SPLASH_SCRATCH ((SplashScratch *) 0x1F800000)
-typedef struct {
+typedef struct
+{
     s32 uv0;
     s32 uv1;
     s32 uv2;
     s32 uv3;
 } SplashUv;
 /* textured quad of four colours */
-typedef struct {
+typedef struct
+{
     u32 tag;
     s32 color0;
     s32 xy0;
@@ -990,13 +1051,15 @@ void func_80079E34();
 void func_80128DA0(S4Pod *obj);
 void func_8012A714(S4Worm *obj);
 /* the scratchpad keeps the address of the sine table */
-typedef struct {
+typedef struct
+{
     s16 *sine;
 } S4SineTable;
 
 extern Vec3 D_80120D2C[];
 void func_8008BA70();
-typedef struct {
+typedef struct
+{
     /* 0x00 */ DVECTOR pos;
     /* 0x04 */ DVECTOR left;
     /* 0x08 */ DVECTOR right;
@@ -1005,7 +1068,8 @@ typedef struct {
     /* 0x10 */ s32 depth;
 } RibbonNode; /* size 0x14 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ DVECTOR corners[2];
     /* 0x008 */ DVECTOR last;
     /* 0x00C */ u32 angle;

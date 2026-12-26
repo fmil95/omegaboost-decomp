@@ -8,7 +8,8 @@ s32 D_801207A4 IN_RODATA = 0;
 
 s32 D_80132CF4 FILE_BSS = 0;
 
-static __inline__ void initGlow(S2Drone *obj, s32 size, s32 strength) {
+static __inline__ void initGlow(S2Drone *obj, s32 size, s32 strength)
+{
     obj->glow.type = 1;
     obj->glow.unk1 = 0;
     obj->glow.unk2 = 0;
@@ -22,20 +23,26 @@ static __inline__ void initGlow(S2Drone *obj, s32 size, s32 strength) {
     obj->glow.unk18 = 1;
 }
 
-void func_801236A0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
+void func_801236A0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3)
+{
     s32 var_v1;
     S2Drone *temp_s0;
 
     var_v1 = 4;
-    if (D_800A7C34 != 0) {
+    if (D_800A7C34 != 0)
+    {
         var_v1 = 8;
     }
-    if (var_v1 >= D_80132CF4) {
+    if (var_v1 >= D_80132CF4)
+    {
         D_80132CF4 += 1;
         temp_s0 = func_8007A104(arg0, sizeof(S2Drone), func_80123898, func_801242D4, func_80124660);
-        if (arg3 != 0) {
+        if (arg3 != 0)
+        {
             func_8006730C(temp_s0, D_8009C03C + 0x1890);
-        } else {
+        }
+        else
+        {
             func_8006730C(temp_s0, D_8009C03C + 0x2C10);
         }
         temp_s0->motion.accel.x = 0;
@@ -83,7 +90,8 @@ void func_801236A0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
     }
 }
 
-static __inline__ void unlockDrone(S2Drone *obj) {
+static __inline__ void unlockDrone(S2Drone *obj)
+{
     s32 left = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
@@ -95,16 +103,19 @@ static __inline__ void unlockDrone(S2Drone *obj) {
     obj->lock.unk2 |= 2;
 }
 
-static __inline__ void turnTowards(S2Drone *obj, Vec3 *angle, s32 factor) {
+static __inline__ void turnTowards(S2Drone *obj, Vec3 *angle, s32 factor)
+{
     obj->spin.accel.x += getTurn(angle->x, obj->spin.pos.x, factor);
     obj->spin.accel.y += getTurn(angle->y, obj->spin.pos.y, factor);
 }
 
-static __inline__ void linkDroneGlow(S2Drone *obj) {
+static __inline__ void linkDroneGlow(S2Drone *obj)
+{
     Glow *glow = &obj->glow;
 
     obj->glow.unk1 = 0;
-    if (!(obj->glow.unk2 & 2)) {
+    if (!(obj->glow.unk2 & 2))
+    {
         Obj20 *list = &D_800A7EF8;
 
         obj->glow.unkC = list->unkC;
@@ -112,39 +123,47 @@ static __inline__ void linkDroneGlow(S2Drone *obj) {
     }
 }
 
-static __inline__ void linkDroneLock(S2Drone *obj) {
+static __inline__ void linkDroneLock(S2Drone *obj)
+{
     Lock *lock = &obj->lock;
 
     obj->lock.unk1 = 0;
-    if (!(obj->lock.unk2 & 2)) {
+    if (!(obj->lock.unk2 & 2))
+    {
         Obj20 *list = &D_800A7EF8;
 
         obj->lock.unkC = list->unk1C;
         list->unk1C = (s32) lock;
-        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0)
+        {
             ((Obj18 *) list->unk4)->unk14 -= obj->lock.unk24;
             obj->lock.unk24 = 0;
             obj->lock.unk2C = 0;
         }
-        if (lock->unk2C > 0) {
+        if (lock->unk2C > 0)
+        {
             lock->unk2C--;
         }
     }
 }
 
-void func_80123898(S2Drone *obj) {
+void func_80123898(S2Drone *obj)
+{
     Vec3 a;
     Vec3 b;
     Vec3 c;
     Vec3 d;
 
-    if (obj->health > 0) {
-        switch (obj->glow.unk1) {
+    if (obj->health > 0)
+    {
+        switch (obj->glow.unk1)
+        {
         case 2:
             func_800735E0(obj, obj->glow.unk8, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             obj->health -= obj->glow.unk6;
-            if (obj->health <= 0) {
+            if (obj->health <= 0)
+            {
                 rewardHits(&obj->lock, obj->lock.unk30);
             }
             break;
@@ -154,12 +173,14 @@ void func_80123898(S2Drone *obj) {
             obj->health = 0;
             break;
         }
-        if (obj->lock.unk1 != 0) {
+        if (obj->lock.unk1 != 0)
+        {
             func_80064F04(obj, &obj->motion.pos, D_80015A24, 0x34);
             playSoundCycleB(&obj->motion.pos, 2, 3);
             obj->health -= obj->lock.damage;
         }
-        if (obj->health <= 0) {
+        if (obj->health <= 0)
+        {
             countKill();
             D_8009C048.unk0 += 500;
             unlockDrone(obj);
@@ -169,7 +190,8 @@ void func_80123898(S2Drone *obj) {
             return;
         }
     }
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->timer = 0xF;
         obj->step++;
@@ -178,10 +200,14 @@ void func_80123898(S2Drone *obj) {
         obj->motion.accel.x += obj->push.x;
         obj->motion.accel.y += obj->push.y;
         obj->motion.accel.z += obj->push.z;
-        if (--obj->timer < 0) {
-            if (D_800A7C34 != 0) {
+        if (--obj->timer < 0)
+        {
+            if (D_800A7C34 != 0)
+            {
                 obj->timer = 0xF;
-            } else {
+            }
+            else
+            {
                 obj->timer = 0x3C;
             }
             obj->step++;
@@ -189,28 +215,36 @@ void func_80123898(S2Drone *obj) {
         break;
     case 2:
         func_80078A9C(&a, &obj->motion.pos, &D_8009C064->unk34);
-        if (D_800A7C34 != 0) {
+        if (D_800A7C34 != 0)
+        {
             turnTowards(obj, &a, 0xA3);
-        } else {
+        }
+        else
+        {
             turnTowards(obj, &a, 0x51);
         }
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x1E;
             obj->step++;
         }
         break;
     case 3:
         func_80078A9C(&b, &obj->motion.pos, &D_8009C064->unk34);
-        if (D_800A7C34 != 0) {
+        if (D_800A7C34 != 0)
+        {
             turnTowards(obj, &b, 0x7A);
-        } else {
+        }
+        else
+        {
             turnTowards(obj, &b, 0x28);
         }
         func_8007897C(&c, 0x471C7, obj->spin.pos.x, obj->spin.pos.y);
         obj->motion.accel.x += c.x;
         obj->motion.accel.y += c.y;
         obj->motion.accel.z += c.z;
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x5A;
             obj->step++;
         }
@@ -220,7 +254,8 @@ void func_80123898(S2Drone *obj) {
         obj->motion.accel.x += d.x;
         obj->motion.accel.y += d.y;
         obj->motion.accel.z += d.z;
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             unlockDrone(obj);
             TASK(obj)->update = 0;
             goto link;
@@ -230,30 +265,36 @@ void func_80123898(S2Drone *obj) {
     updateMotion(&obj->motion, 0x199);
     updateSpin(&obj->spin, 0x199);
 link:
-    if (obj->health > 0) {
+    if (obj->health > 0)
+    {
         linkDroneGlow(obj);
         linkDroneLock(obj);
     }
 }
 
-void func_801242D4(S2Drone *arg0) {
+void func_801242D4(S2Drone *arg0)
+{
     pushTranslateFar(&arg0->motion.pos);
-    if (!isOutOfView(0x400)) {
+    if (!isOutOfView(0x400))
+    {
         rotateMatrix(&arg0->spin.pos);
         setModelDepth(4);
         func_80066718(arg0);
         setModelDepth(8);
     }
     popMatrix();
-    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->lock.unk24 > 0)) {
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->lock.unk24 > 0))
+    {
         func_80065B0C(arg0->lock.pos, (s32) &arg0->lock.pad34);
     }
 }
 
-void func_80124654(void) {
+void func_80124654(void)
+{
     D_80132CF4 = 0;
 }
 
-void func_80124660(void) {
+void func_80124660(void)
+{
     D_80132CF4 -= 1;
 }

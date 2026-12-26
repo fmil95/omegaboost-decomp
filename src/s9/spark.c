@@ -4,13 +4,14 @@
 #include "debug_matrix.h"
 
 s32 D_801204AC[10] IN_RODATA = {
-    0x3A408080, 0x3A408080, 0x3A408080, 0x3A408080, 0x3A408080, 0x3A408080, 0x3A306060, 0x3A204040,
-    0x3A102020, 0x3A000000,
+    0x3A408080, 0x3A408080, 0x3A408080, 0x3A408080, 0x3A408080,
+    0x3A408080, 0x3A306060, 0x3A204040, 0x3A102020, 0x3A000000,
 };
 
 S9Obj_801204D4 D_801204D4 IN_RODATA = { { 172, 4, 18, 128 }, 0 };
 
-void func_80126168(void *arg0, Vec3 *arg1) {
+void func_80126168(void *arg0, Vec3 *arg1)
+{
     S9Obj_80126168 *t;
     s32 i;
     Vec3 sp18;
@@ -49,8 +50,10 @@ void func_80126168(void *arg0, Vec3 *arg1) {
     t = &temp_v0->unk48;
     temp_v0->unk50 = func_8007A53C((0xA << temp_v0->unk58) * 0xC);
     i = 0;
-    if (i < (temp_v0->unk4C << temp_v0->unk58)) {
-        do {
+    if (i < (temp_v0->unk4C << temp_v0->unk58))
+    {
+        do
+        {
             Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
             p->x = ((Vec3 *) (arg1))->x;
             p->y = ((Vec3 *) (arg1))->y;
@@ -64,20 +67,24 @@ void func_80126168(void *arg0, Vec3 *arg1) {
     temp_v0->unk68 = 0x3C;
 }
 
-static __inline__ s32 isLost(Vec3 *pos) {
+static __inline__ s32 isLost(Vec3 *pos)
+{
     return func_8003B8D8(pos) == 0;
 }
 
-static __inline__ s32 ageTrail(S9Spark *obj) {
+static __inline__ s32 ageTrail(S9Spark *obj)
+{
     obj->trail.age++;
     return obj->trail.age >= obj->trail.count - 1;
 }
 
-static __inline__ void addTrailPoint(S9Spark *obj) {
+static __inline__ void addTrailPoint(S9Spark *obj)
+{
     Trail *trail = &obj->trail;
     Vec3 *point;
 
-    if (--obj->trail.index < 0) {
+    if (--obj->trail.index < 0)
+    {
         obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
     }
     point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
@@ -86,12 +93,15 @@ static __inline__ void addTrailPoint(S9Spark *obj) {
     point->z = obj->motion.pos.z;
 }
 
-void func_80126358(S9Spark *obj) {
-    if (obj->dying == 0) {
+void func_80126358(S9Spark *obj)
+{
+    if (obj->dying == 0)
+    {
         Vec3 dir;
         Vec3 *pos;
 
-        switch (obj->way) {
+        switch (obj->way)
+        {
         case 0:
             obj->spin.accel.x += 0x01948B0F;
             break;
@@ -105,7 +115,8 @@ void func_80126358(S9Spark *obj) {
             obj->spin.accel.y += 0x01948B0F;
             break;
         }
-        if (--obj->turnTimer < 0) {
+        if (--obj->turnTimer < 0)
+        {
             obj->way = nextRandom() >> 0x1E;
             obj->turnTimer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 7;
         }
@@ -116,16 +127,20 @@ void func_80126358(S9Spark *obj) {
         updateSpin(&obj->spin, 0x199);
         updateMotion(&obj->motion, 0x199);
         pos = &obj->motion.pos;
-        if (--obj->life < 0 || isLost(pos)) {
+        if (--obj->life < 0 || isLost(pos))
+        {
             obj->dying = 1;
         }
-    } else if (ageTrail(obj)) {
+    }
+    else if (ageTrail(obj))
+    {
         TASK(obj)->update = 0;
         return;
     }
     addTrailPoint(obj);
 }
 
-void func_80126890(S9Obj_80126358 *arg0) {
+void func_80126890(S9Obj_80126358 *arg0)
+{
     func_8004B9D8(&arg0->unk48, 0x20, *arg0->unk48);
 }

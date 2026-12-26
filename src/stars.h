@@ -9,7 +9,8 @@
  */
 
 /* point of the star field: position inside the cube around the camera, and where it was drawn last */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
     /* 0x4 */ s16 z;
@@ -18,13 +19,15 @@ typedef struct {
     /* 0xC */ s32 hidden; /* not on the screen in the last frame */
 } Star;
 
-typedef struct {
+typedef struct
+{
     CVECTOR near;
     CVECTOR far;
 } StarColors;
 
 /* line of two colours with its own draw mode */
-typedef struct {
+typedef struct
+{
     u32 tag;
     u32 mode;
     u8 r0, g0, b0, code;
@@ -34,7 +37,8 @@ typedef struct {
 } RainLine;
 
 /* the scratchpad while the stars are drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 center;
     /* 0x0C */ SVECTOR moved;
     /* 0x14 */ SVECTOR point;
@@ -59,43 +63,51 @@ typedef struct {
 #define STAR_SCREEN_HEIGHT (((Vec3 *) 0x1F800038)->x)
 #define STAR_MODE (((Vec3 *) 0x1F80003C)->x)
 
-static __inline__ void getStarCenter(Vec3 *center, s32 distance, Vec3 *angle) {
+static __inline__ void getStarCenter(Vec3 *center, s32 distance, Vec3 *angle)
+{
     func_8007897C(center, distance, angle->x, angle->y);
 }
 
 /* the camera position is stored right before its angles */
-static __inline__ void moveStarCenter(Vec3 *center, Vec3 *angle) {
+static __inline__ void moveStarCenter(Vec3 *center, Vec3 *angle)
+{
     center->x += angle[-1].x;
     center->y += angle[-1].y;
     center->z += angle[-1].z;
 }
 
-static __inline__ void copyStarCenter(Vec3 *out, Vec3 *center) {
+static __inline__ void copyStarCenter(Vec3 *out, Vec3 *center)
+{
     out->x = center->x;
     out->y = center->y;
     out->z = center->z;
 }
 
-static __inline__ void pushStarCenter(Vec3 *pos) {
+static __inline__ void pushStarCenter(Vec3 *pos)
+{
     pushTranslateFar(pos);
 }
 
-static __inline__ void hideStar(Star *star) {
+static __inline__ void hideStar(Star *star)
+{
     star->hidden = 1;
 }
 
-static __inline__ void clearMoved(StarScratch *s) {
+static __inline__ void clearMoved(StarScratch *s)
+{
     *(s32 *) &s->moved.vx = 0;
     *(s32 *) &s->moved.vz = 0;
 }
 
-static __inline__ void setMoved(StarScratch *s, s32 x, s32 y, s32 z) {
+static __inline__ void setMoved(StarScratch *s, s32 x, s32 y, s32 z)
+{
     *(s32 *) &s->moved.vx = (y << 0x10) | (x & 0xFFFF);
     s->moved.vz = z;
 }
 
 /* the scratchpad while the stars are drawn with a box test (S5, S10, U5 and V5) */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 center;
     /* 0x0C */ SVECTOR moved;
     /* 0x14 */ SVECTOR point;
@@ -112,7 +124,8 @@ typedef struct {
 } RainScratch;
 #define RAIN_SCRATCH ((RainScratch *) 0x1F800000)
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Vec3 center;
     /* 0x00C */ Star stars[0x40];
 } RainField;

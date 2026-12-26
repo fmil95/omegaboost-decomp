@@ -56,7 +56,8 @@ extern u8 D_8009C593;
 extern u8 D_8009C5A3;
 extern Obj20_2 D_8009C5B0;
 extern s32 D_8009C5CC;
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s32 unk4;
     s32 unk8; /* set when the replay may not go on; the overlays know it as D_800A7A18 */
@@ -76,7 +77,8 @@ extern Obj4_3 D_800A7E70;
 extern s32 D_800A7E80;
 extern s32 D_800A7E9C;
 extern s32 D_800A7ED8;
-typedef struct {
+typedef struct
+{
     /* 0x00000 */ DISPENV disp;
     /* 0x00014 */ DRAWENV draw;
     /* 0x00070 */ u_long frontOt[8];
@@ -85,7 +87,8 @@ typedef struct {
 } FrameBuffer; /* size 0x31090 */
 extern FrameBuffer D_800A7F28[2];
 
-typedef struct {
+typedef struct
+{
     s32 index;
     s32 unk4;
     s32 unk8;

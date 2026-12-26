@@ -6,32 +6,39 @@
 SVECTOR D_80120170 IN_RODATA = { 8192, 0, 0, 0 };
 
 SVECTOR D_80120178[17] IN_RODATA = {
-    { 8192, 0, 2048, 0 }, { 8192, 783, 1892, 0 }, { 8192, 1448, 1448, 0 }, { 8192, 1892, 783, 0 },
-    { 8192, 2048, 0, 0 }, { 8192, 1892, -783, 0 }, { 8192, 1448, -1448, 0 }, { 8192, 783, -1892, 0 },
+    { 8192, 0, 2048, 0 },  { 8192, 783, 1892, 0 },   { 8192, 1448, 1448, 0 },   { 8192, 1892, 783, 0 },
+    { 8192, 2048, 0, 0 },  { 8192, 1892, -783, 0 },  { 8192, 1448, -1448, 0 },  { 8192, 783, -1892, 0 },
     { 8192, 0, -2048, 0 }, { 8192, -783, -1892, 0 }, { 8192, -1448, -1448, 0 }, { 8192, -1892, -783, 0 },
-    { 8192, -2048, 0, 0 }, { 8192, -1892, 783, 0 }, { 8192, -1448, 1448, 0 }, { 8192, -783, 1892, 0 },
+    { 8192, -2048, 0, 0 }, { 8192, -1892, 783, 0 },  { 8192, -1448, 1448, 0 },  { 8192, -783, 1892, 0 },
     { 8192, 0, 2048, 0 },
 };
 
-static __inline__ s32 toBeamDepth(s32 z) {
-    if (z < 0x4000) {
+static __inline__ s32 toBeamDepth(s32 z)
+{
+    if (z < 0x4000)
+    {
         z >>= 5;
-    } else {
+    }
+    else
+    {
         z = ((z - 0x4000) >> 8) + 0x200;
     }
     z++;
-    if (z >= 0x400) {
+    if (z >= 0x400)
+    {
         z = 0x3FF;
     }
     return z;
 }
 
-static __inline__ s16 sineOf(u32 index) {
+static __inline__ s16 sineOf(u32 index)
+{
     return (*(s16 **) 0x1F80039C)[index];
 }
 
 /* turns a matrix around its z axis */
-static __inline__ void rollMatrix(Matrix *m, u32 angle) {
+static __inline__ void rollMatrix(Matrix *m, u32 angle)
+{
     SVECTOR v;
     SVECTOR out;
     u32 index = angle >> 0x13;
@@ -58,7 +65,8 @@ static __inline__ void rollMatrix(Matrix *m, u32 angle) {
     ((s16 *) m)[7] = out.vz;
 }
 
-void func_80120EE4(void *arg0) {
+void func_80120EE4(void *arg0)
+{
     GlowScratch *s;
     ModeQuad *prim;
     s32 i;
@@ -94,7 +102,8 @@ void func_80120EE4(void *arg0) {
     z = toBeamDepth(z);
     s->z = z;
     prim = (ModeQuad *) D_8009C08C;
-    for (i = 0; i < 16; i += 2) {
+    for (i = 0; i < 16; i += 2)
+    {
         gte_ldv0(&D_80120178[i]);
         gte_ldv1(&D_80120178[i + 1]);
         gte_ldv2(&D_80120178[i + 2]);
@@ -104,11 +113,11 @@ void func_80120EE4(void *arg0) {
         gte_stsxy(&s->corners[3]);
         gte_nclip_b();
         gte_read(facing, 24);
-        if (facing > 0) {
+        if (facing > 0)
+        {
             continue;
         }
-        rejectOffScreen(s->corners, s->size.vx, s->size.vy, continue)
-        w0 = s->outer;
+        rejectOffScreen(s->corners, s->size.vx, s->size.vy, continue) w0 = s->outer;
         w1 = s->inner;
         w2 = s->mode;
         *(s32 *) &prim->r0 = w0;
@@ -140,9 +149,11 @@ void func_80120EE4(void *arg0) {
     D_8009C08C = (u8 *) prim;
 }
 
-void func_801216A8(void *arg0) {
+void func_801216A8(void *arg0)
+{
     *(s32 *) func_8007A198(arg0, 4, func_801216E0, func_80120EE4, 0) = 0;
 }
 
-void func_801216E0(void) {
+void func_801216E0(void)
+{
 }

@@ -7,37 +7,44 @@ u8 D_80121308[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
 
 u8 D_80121310[8] IN_RODATA = { 255, 128, 255, 58, 128, 16, 128, 58 };
 
-void func_80125D50(S10Obj_80125D50 *arg0) {
+void func_80125D50(S10Obj_80125D50 *arg0)
+{
     void *box;
     Obj20 *list;
     s32 temp_v0;
     s32 temp_v0_3;
 
-    if ((arg0->unk38 == 0) && (arg0->unk15 != 0)) {
+    if ((arg0->unk38 == 0) && (arg0->unk15 != 0))
+    {
         func_80064F04((s32) arg0, arg0, (s32) D_80015A24, 0x34);
         playSoundAtB(arg0, 2, (s32) (D_8009C018 + 3));
         temp_v0 = (s32) D_8009C018 + 1;
         D_8009C018 = temp_v0;
-        if (temp_v0 >= 3) {
+        if (temp_v0 >= 3)
+        {
             D_8009C018 = 0;
         }
         arg0->unk38 = 1;
     }
     arg0->unk8 = (arg0->unk8 + 0x400);
     arg0->unk8 += D_8009C030->unk4C;
-    if ((s16) arg0->unk10 >= -0x3FFF) {
+    if ((s16) arg0->unk10 >= -0x3FFF)
+    {
         *(s16 *) &arg0->unk10 = (s16) ((u16) (s16) arg0->unk10 - 0x400);
     }
     temp_v0_3 = arg0->unk30 - 1;
     arg0->unk30 = temp_v0_3;
-    if (temp_v0_3 < 0) {
+    if (temp_v0_3 < 0)
+    {
         TASK(arg0)->update = 0;
         return;
     }
-    if (arg0->unk38 == 0) {
+    if (arg0->unk38 == 0)
+    {
         box = &arg0->unk14;
         arg0->unk15 = 0U;
-        if (!(arg0->unk16 & 2)) {
+        if (!(arg0->unk16 & 2))
+        {
             list = &D_800A7EF8;
             arg0->unk20 = list->unk10;
             list->unk10 = (s32) box;
@@ -45,7 +52,8 @@ void func_80125D50(S10Obj_80125D50 *arg0) {
     }
 }
 
-void func_80125EC4(void *arg0, Vec3 *arg1) {
+void func_80125EC4(void *arg0, Vec3 *arg1)
+{
     S10Obj_80125D50 *temp_v0;
 
     temp_v0 = func_8007A104(arg0, sizeof(S10Obj_80125D50), func_80125D50, func_80125F74, 0);
@@ -70,7 +78,8 @@ void func_80125EC4(void *arg0, Vec3 *arg1) {
     temp_v0->unk38 = 0;
 }
 
-void func_80125F74(s32 arg0) {
+void func_80125F74(s32 arg0)
+{
     s32 temp_s1;
 
     temp_s1 = arg0 + 0xC;

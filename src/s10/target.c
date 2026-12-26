@@ -7,7 +7,8 @@ u8 D_80121274[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
 
 u8 D_8012127C[8] IN_RODATA = { 255, 192, 16, 58, 128, 96, 16, 58 };
 
-void func_80125A6C(S10Obj_80125A6C *arg0) {
+void func_80125A6C(S10Obj_80125A6C *arg0)
+{
     void *box;
     Obj20 *list;
     s32 temp_v0;
@@ -16,38 +17,47 @@ void func_80125A6C(S10Obj_80125A6C *arg0) {
     arg0->unk0 = (s32) (arg0->unk0 + arg0->unkC);
     arg0->unk4 = (s32) (arg0->unk4 + arg0->unk10);
     arg0->unk8 = (s32) (arg0->unk8 + arg0->unk14);
-    if ((arg0->unk40 == 0) && (arg0->unk21 != 0)) {
+    if ((arg0->unk40 == 0) && (arg0->unk21 != 0))
+    {
         func_800735E0((s32) arg0, arg0, D_80017058);
         playSoundAtB(arg0, 1, (s32) (D_8009C018 + 0xF));
         temp_v0 = (s32) D_8009C018 + 1;
         D_8009C018 = temp_v0;
-        if (temp_v0 >= 3) {
+        if (temp_v0 >= 3)
+        {
             D_8009C018 = 0;
         }
         arg0->unk40 = 1;
     }
     temp_v0_2 = arg0->unk3C - 1;
     arg0->unk3C = temp_v0_2;
-    if (temp_v0_2 >= 0) {
-        if (arg0->unk40 == 0) {
+    if (temp_v0_2 >= 0)
+    {
+        if (arg0->unk40 == 0)
+        {
             box = &arg0->unk20;
             arg0->unk21 = 0U;
-            if (!(arg0->unk22 & 2)) {
+            if (!(arg0->unk22 & 2))
+            {
                 list = &D_800A7EF8;
                 arg0->unk2C = list->unk10;
                 list->unk10 = (s32) box;
             }
         }
-        if (func_80134284() == 0) {
+        if (func_80134284() == 0)
+        {
             goto block_12;
         }
-    } else {
-block_12:
+    }
+    else
+    {
+    block_12:
         TASK(arg0)->update = 0;
     }
 }
 
-void func_80125BDC(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+void func_80125BDC(void *arg0, Vec3 *arg1, Vec3 *arg2)
+{
     S10Obj_80125A6C *temp_v0;
 
     temp_v0 = func_8007A104(arg0, sizeof(S10Obj_80125A6C), func_80125A6C, func_80125CEC, 0);
@@ -75,7 +85,8 @@ void func_80125BDC(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->unk40 = 0;
 }
 
-void func_80125CEC(s32 arg0) {
+void func_80125CEC(s32 arg0)
+{
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x18;

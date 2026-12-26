@@ -6,7 +6,8 @@
 
 s32 D_80132980 = 0;
 
-void func_8012761C(void *arg0, Vec3 *arg1, s32 arg2) {
+void func_8012761C(void *arg0, Vec3 *arg1, s32 arg2)
+{
     S5Obj_8012761C *t;
     Vec3 *pos;
     s32 i;
@@ -82,8 +83,10 @@ void func_8012761C(void *arg0, Vec3 *arg1, s32 arg2) {
     t = &temp_v0->unkB4;
     temp_v0->unkBC = func_8007A53C((8 << temp_v0->unkC4) * 0xC);
     i = 0;
-    if (i < (temp_v0->unkB8 << temp_v0->unkC4)) {
-        do {
+    if (i < (temp_v0->unkB8 << temp_v0->unkC4))
+    {
+        do
+        {
             Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
             p->x = pos->x;
             p->y = pos->y;
@@ -102,12 +105,14 @@ void func_8012761C(void *arg0, Vec3 *arg1, s32 arg2) {
     D_8009C020 = temp_a1;
     countSpawn();
     D_8009C05C += 1;
-    if (temp_v0->unk30 < 0) {
+    if (temp_v0->unk30 < 0)
+    {
         D_80132980 += 1;
     }
 }
 
-static __inline__ void unlockRaider(S5Raider *obj) {
+static __inline__ void unlockRaider(S5Raider *obj)
+{
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
@@ -119,13 +124,15 @@ static __inline__ void unlockRaider(S5Raider *obj) {
     obj->lock.unk2 |= 2;
 }
 
-static __inline__ void explodeRaider(S5Raider *obj, void *pos) {
+static __inline__ void explodeRaider(S5Raider *obj, void *pos)
+{
     func_80064F04(obj, (s32) pos, (s32) D_8001567C, 0x1A);
     func_800733D0(obj, pos, (s32) D_80016FD0);
     unlockRaider(obj);
 }
 
-void func_80127914(S5Raider *obj) {
+void func_80127914(S5Raider *obj)
+{
     Glow *box;
     Lock *lock;
     Lock *lock2;
@@ -138,41 +145,50 @@ void func_80127914(S5Raider *obj) {
     Vec3 *point;
     Vec3 tip;
 
-    if (obj->health > 0) {
-        if (obj->glow.unk1 == 2) {
+    if (obj->health > 0)
+    {
+        if (obj->glow.unk1 == 2)
+        {
             playSoundCycleB(&obj->motion.pos, 1, 4);
             obj->health -= obj->glow.unk6;
-            if (obj->health <= 0) {
+            if (obj->health <= 0)
+            {
                 bonus = &obj->lock;
-                if (obj->lock.unk30 > 0) {
+                if (obj->lock.unk30 > 0)
+                {
                     addBonus(bonus);
                 }
             }
         }
-        if (obj->lock.unk1 != 0) {
+        if (obj->lock.unk1 != 0)
+        {
             playSoundCycleB(&obj->motion.pos, 2, 3);
             obj->health -= obj->lock.damage;
         }
-        if (obj->health <= 0) {
+        if (obj->health <= 0)
+        {
             explodeRaider(obj, &obj->motion.pos);
             countKill();
             D_8009C048.unk0 += 0x3E8;
             TASK(obj)->update = 0;
             return;
         }
-        if (D_8009C064->unk3C > obj->motion.pos.z + 0x10000) {
+        if (D_8009C064->unk3C > obj->motion.pos.z + 0x10000)
+        {
             unlockRaider(obj);
             TASK(obj)->update = 0;
             return;
         }
     }
-    switch (obj->mode) {
+    switch (obj->mode)
+    {
     case 0:
         func_80128A50((S5Obj_80128A50 *) obj);
         break;
     case 1:
         func_80127EAC(obj);
-        if (!isInField(D_8009C030, &obj->motion.pos)) {
+        if (!isInField(D_8009C030, &obj->motion.pos))
+        {
             obj->health = 0;
             pos = &obj->motion.pos;
             explodeRaider(obj, pos);
@@ -182,13 +198,15 @@ void func_80127914(S5Raider *obj) {
         }
         break;
     }
-    if (obj->mode > 0 && obj->health > 0) {
+    if (obj->mode > 0 && obj->health > 0)
+    {
         func_8007897C(&tip, -0x500, obj->spin.pos.x, obj->spin.pos.y);
         tip.x += obj->motion.pos.x;
         tip.y += obj->motion.pos.y;
         tip.z += obj->motion.pos.z;
         trail = &obj->trail;
-        if (--obj->trail.index < 0) {
+        if (--obj->trail.index < 0)
+        {
             obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
         }
         point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
@@ -196,10 +214,12 @@ void func_80127914(S5Raider *obj) {
         point->y = tip.y;
         point->z = tip.z;
     }
-    if (obj->mode > 0 && obj->health > 0) {
+    if (obj->mode > 0 && obj->health > 0)
+    {
         box = &obj->glow;
         obj->glow.unk1 = 0;
-        if (!(obj->glow.unk2 & 2)) {
+        if (!(obj->glow.unk2 & 2))
+        {
             list = &D_800A7EF8;
             obj->glow.unkC = list->unkC;
             list->unkC = (s32) box;
@@ -207,17 +227,20 @@ void func_80127914(S5Raider *obj) {
         lock = &obj->lock;
         lock2 = lock;
         obj->lock.unk1 = 0;
-        if (!(obj->lock.unk2 & 2)) {
+        if (!(obj->lock.unk2 & 2))
+        {
             list2 = &D_800A7EF8;
             obj->lock.unkC = list2->unk1C;
             list2->unk1C = (s32) lock2;
-            if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+            if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0)
+            {
                 ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
                 obj->lock.unk24 = 0;
                 obj->lock.unk2C = 0;
             }
             time = lock->unk2C;
-            if (time > 0) {
+            if (time > 0)
+            {
                 lock->unk2C = time - 1;
             }
         }
@@ -225,13 +248,15 @@ void func_80127914(S5Raider *obj) {
     obj->phase += 0x55555555;
 }
 
-static __inline__ void scaleTurn(Vec3 *v, s32 k) {
+static __inline__ void scaleTurn(Vec3 *v, s32 k)
+{
     v->x = (v->x >> 12) * k;
     v->y = (v->y >> 12) * k;
     v->z = (v->z >> 12) * k;
 }
 
-static __inline__ void turnRaider(S5Raider *obj, Vec3 *to, s32 k) {
+static __inline__ void turnRaider(S5Raider *obj, Vec3 *to, s32 k)
+{
     Vec3 v;
 
     v.x = to->x - obj->spin.pos.x;
@@ -243,28 +268,33 @@ static __inline__ void turnRaider(S5Raider *obj, Vec3 *to, s32 k) {
     obj->spin.accel.z += v.z;
 }
 
-static __inline__ s32 randomRoll(void) {
+static __inline__ s32 randomRoll(void)
+{
     return (nextRandom() >> 0x10) * 0xFCD - 0x7E6B74F;
 }
 
-void func_80127EAC(S5Raider *obj) {
+void func_80127EAC(S5Raider *obj)
+{
     Vec3 push;
     Vec3 angle;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->step = 1;
         /* fallthrough */
     case 1:
         obj->motion.accel.z += 0x38E38;
-        if (D_8009C064->unk3C + obj->distance - 0x1000 < obj->motion.pos.z) {
+        if (D_8009C064->unk3C + obj->distance - 0x1000 < obj->motion.pos.z)
+        {
             obj->step++;
             obj->shots = randomBelow(8) + 7;
             obj->pull = randomBelow(0x29) + 0x28;
         }
         break;
     case 2:
-        if ((D_800A7C34 != 0 ? (nextRandom() >> 0x10) & 0x3F : (nextRandom() >> 0x10) & 0x7F) == 0) {
+        if ((D_800A7C34 != 0 ? (nextRandom() >> 0x10) & 0x3F : (nextRandom() >> 0x10) & 0x7F) == 0)
+        {
             func_8012A7D0(obj, &obj->motion.pos, 0);
         }
         obj->target.z = obj->motion.pos.z + 0x8000;
@@ -278,12 +308,14 @@ void func_80127EAC(S5Raider *obj) {
             y = push.y;
             obj->motion.accel.y += y;
         }
-        if (((nextRandom() >> 0x10) & 0x1F) == 0) {
+        if (((nextRandom() >> 0x10) & 0x1F) == 0)
+        {
             obj->target.x = (nextRandom() >> 0x13) - 0x1000;
             obj->target.y = (nextRandom() >> 0x13) - 0x1000;
         }
         obj->motion.accel.z += getPull(D_8009C064->unk3C + obj->distance, obj->motion.pos.z, obj->pull);
-        if (((nextRandom() >> 0x10) & 0x3F) == 0) {
+        if (((nextRandom() >> 0x10) & 0x3F) == 0)
+        {
             obj->spin.accel.z += randomRoll();
         }
         break;
@@ -297,7 +329,8 @@ void func_80127EAC(S5Raider *obj) {
     updateSpin(&obj->spin, 0x28);
 }
 
-void func_801285A8(S5Obj_80127914 *arg0) {
+void func_801285A8(S5Obj_80127914 *arg0)
+{
     Vec3 *pos;
     Vec3 sp10;
     SVec4 sp20;
@@ -306,13 +339,15 @@ void func_801285A8(S5Obj_80127914 *arg0) {
 
     var_t2 = 0;
     pushTranslateFar((Vec3 *) (&arg0->unk18));
-    if (!isOutOfView(0x800)) {
+    if (!isOutOfView(0x800))
+    {
         rotateMatrix(&arg0->unk4C);
         func_80068FEC(D_8009C03C + 0xE468);
         var_t2 = 1;
     }
     popMatrix();
-    if (var_t2 != 0) {
+    if (var_t2 != 0)
+    {
         pos = &sp10;
         temp_s2 = arg0->unkDC + (getSine(arg0->unkE0) >> 5);
         func_8007897C(pos, -0x500, arg0->unk4C, arg0->unk50);
@@ -322,26 +357,31 @@ void func_801285A8(S5Obj_80127914 *arg0) {
         getVectorBehind(&sp20, temp_s2, arg0->unk4C, arg0->unk50);
         temp_s2 = ((s32) (getSine(arg0->unkE0) * 0x19) >> 0xC) + 0x100;
         drawBlueFlame(pos, &sp20, temp_s2);
-        if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk98 > 0)) {
+        if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk98 > 0))
+        {
             func_80065B0C(arg0->unk84, (s32) ((u8 *) arg0 + 0xA8));
         }
     }
     func_8004B9D8(&arg0->unkB4, 0x20, *arg0->unkB4);
 }
 
-void func_80128A44(void) {
+void func_80128A44(void)
+{
     D_80132980 = 0;
 }
 
-void func_80128A50(S5Obj_80128A50 *arg0) {
+void func_80128A50(S5Obj_80128A50 *arg0)
+{
     s32 temp_v1;
 
     temp_v1 = arg0->unkCC;
-    switch (temp_v1) {
+    switch (temp_v1)
+    {
     case 0:
         arg0->unkCC = 1;
     case 1:
-        if (arg0->unk20 < D_8009C064->unk3C) {
+        if (arg0->unk20 < D_8009C064->unk3C)
+        {
             arg0->unkC8 = 1;
             arg0->unkCC = 0;
             return;
@@ -350,34 +390,41 @@ void func_80128A50(S5Obj_80128A50 *arg0) {
     }
 }
 
-void func_80128AA4(void) {
+void func_80128AA4(void)
+{
     D_80132980 += 1;
 }
 
-void func_80128ABC(void) {
+void func_80128ABC(void)
+{
     s32 temp_v0;
 
     temp_v0 = D_80132980 - 1;
     D_80132980 = temp_v0;
-    if (temp_v0 <= 0) {
+    if (temp_v0 <= 0)
+    {
         func_8003AB8C();
     }
 }
 
-void func_80128AF0(S5Obj_80128AF0 *arg0) {
+void func_80128AF0(S5Obj_80128AF0 *arg0)
+{
     s32 temp_v0;
 
     func_8007A6BC(arg0->unkBC);
-    if (arg0->unk30 < 0) {
+    if (arg0->unk30 < 0)
+    {
         temp_v0 = D_80132980 - 1;
         D_80132980 = temp_v0;
-        if (temp_v0 <= 0) {
+        if (temp_v0 <= 0)
+        {
             func_8003AB8C();
         }
     }
 }
 
-s32 D_80120FA4[8] IN_RODATA = { 0x3A252508, 0x3A5C5C08, 0x3A5C5C08, 0x3A5C5C08, 0x3A5C5C08, 0x3A404008, 0x3A252508, 0x3A000000 };
+s32 D_80120FA4[8] IN_RODATA = { 0x3A252508, 0x3A5C5C08, 0x3A5C5C08, 0x3A5C5C08,
+                                0x3A5C5C08, 0x3A404008, 0x3A252508, 0x3A000000 };
 
 S5Obj_80120FC4 D_80120FC4 IN_RODATA = { { 164, 15, 18, 128 }, 1 };
 

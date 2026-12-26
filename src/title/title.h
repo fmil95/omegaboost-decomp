@@ -7,12 +7,14 @@
 
 /* TITLE.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     s32 a;
     s32 b;
     s32 c;
 } TitleName;
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s32 unk4;
     s32 y;
@@ -21,7 +23,8 @@ typedef struct {
     s32 unk14;
 } TitleItem; /* size 0x18 */
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s32 unk4;
     s32 unk8;
@@ -30,7 +33,8 @@ typedef struct {
     TitleItem items[10];
 } TitleObj_80123114; /* size 0x104 */
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s32 unk4;
     s32 unk8;
@@ -38,41 +42,48 @@ typedef struct {
     s32 unk10[0x13];
 } TitleObj_801265B0; /* size 0x5C */
 
-typedef struct {
+typedef struct
+{
     s16 glyph;
     s16 pad[3];
 } TitleGlyph;
 
-typedef struct {
+typedef struct
+{
     u8 pad0[0x64];
     TitleGlyph glyphs[8];
 } TitleObj_80133294;
 
-typedef struct {
+typedef struct
+{
     s32 kind;
     u8 pad4[0x50];
 } TitlePage; /* size 0x54 */
 
-typedef struct {
+typedef struct
+{
     u8 pad0[0x1B4];
     s32 page;
 } TitlePager;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x28];
     /* 0x028 */ u8 names[4][0x54];
     /* 0x178 */ u8 pad178[0x3C];
     /* 0x1B4 */ s32 current;
 } TitleNames;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x60];
     /* 0x60 */ s16 x;
     /* 0x62 */ s16 y;
     /* 0x64 */ s32 unk64;
 } TitleBody_80132650_Item; /* size 0x68 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0xC];
     /* 0x00C */ u16 unkC;
     /* 0x00E */ u16 unkE;
@@ -87,7 +98,8 @@ typedef struct {
     /* 0x248 */ s32 unk248[8];
 } TitleBody_80132650;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;
     /* 0x4 */ s16 z;
@@ -95,7 +107,8 @@ typedef struct {
     /* 0x8 */ s32 screen; /* s16 x, y, where it was drawn last */
 } TitleStar; /* size 0xC */
 
-typedef struct {
+typedef struct
+{
     /* 0x0000 */ Vec3 view;
     /* 0x000C */ TitleStar stars[0x400];
     /* 0x300C */ Vec3 unk300C;
@@ -107,11 +120,13 @@ typedef struct {
     /* 0x3054 */ s32 unk3054;
 } TitleBody_801245F8;
 
-typedef struct {
+typedef struct
+{
     s32 id;
     u8 unk4;
 } TitleBody_80129D04_Item;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -127,12 +142,14 @@ typedef struct {
     /* 0x9C */ s32 unk9C[19];
 } TitleBody_80129D04;
 
-typedef struct {
+typedef struct
+{
     s16 x;
     s16 y;
     s32 unk4;
 } TitleBody_80133360_Item;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x60];
     /* 0x60 */ TitleBody_80133360_Item items[8];
     /* 0xA0 */ u8 padA0[0x10];
@@ -141,14 +158,17 @@ typedef struct {
     /* 0xC8 */ s32 unkC8;
 } TitleBody_80133360;
 
-typedef struct {
+typedef struct
+{
     s16 *sine;
 } TitleSineTable;
-typedef struct {
+typedef struct
+{
     s32 value;
     s32 id;
 } TitleBody_8012745C_Item;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -159,15 +179,18 @@ typedef struct {
     /* 0x7C */ s32 unk7C;
 } TitleBody_8012745C;
 
-typedef struct {
+typedef struct
+{
     s32 unk0[0x10D];
 } TitleSnapshot; /* size 0x434 */
 
-typedef struct {
+typedef struct
+{
     s32 unk0[0x44];
 } TitleSaveHead;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x40];
     /* 0x40 */ TitleName name;
     /* 0x4C */ s16 x;
@@ -175,7 +198,8 @@ typedef struct {
     /* 0x50 */ s16 width;
     /* 0x52 */ s16 unk52;
 } TitleSlot;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ TitleSlot slots[5];
     /* 0x1A4 */ u8 pad1A4[8];
     /* 0x1AC */ s32 count;
@@ -187,7 +211,8 @@ typedef struct {
 } TitleSlotMenu;
 
 /* cursor of a menu; when there are more columns or rows than fit, only some of them are visible */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 cols;
@@ -200,23 +225,27 @@ typedef struct {
     /* 0x24 */ s32 visibleRows;
 } MenuCursor; /* size 0x28 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
     /* 0x04 */ s16 unk4;
 } TitleObj_8013343C; /* size 0x6? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
 } TitleObj_80139330; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s16 unk8;
 } TitleObj_80137C24; /* size 0xA? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -225,13 +254,15 @@ typedef struct {
     /* 0x14 */ s32 unk14;
 } TitleObj_801231CC; /* size 0x18? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
 } TitleObj_8013232C; /* size 0x18? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 unk0;
     /* 0x02 */ u16 unk2;
     /* 0x04 */ u16 unk4;
@@ -254,7 +285,8 @@ typedef struct {
     /* 0x28 */ s16 unk28;
 } TitleObj_8012FB6C; /* size 0x2A? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -268,20 +300,23 @@ typedef struct {
     /* 0x28 */ s32 unk28;
 } TitleObj_801322E8; /* size 0x2C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 pad4[0x28];
     /* 0x2C */ u32 unk2C;
     /* 0x30 */ s32 unk30;
 } TitleObj_8012E61C; /* size 0x34? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
     /* 0x30 */ s32 unk30;
 } TitleObj_80138800; /* size 0x34? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s16 unk8;
@@ -295,19 +330,22 @@ typedef struct {
     /* 0x3A */ s16 unk3A;
 } TitleObj_801330EC; /* size 0x3C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 pad4[0x50];
     /* 0x54 */ s32 unk54;
 } TitleObj_8013120C; /* size 0x58? */
 
 /* one of a few values */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 value;
     /* 0x4 */ s32 count;
 } TitleChoice;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -318,13 +356,15 @@ typedef struct {
     /* 0x7C */ u32 unk7C;
 } TitleObj_801275D0; /* size 0x80? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1D0];
     /* 0x1D0 */ s32 unk1D0;
     /* 0x1D4 */ s32 unk1D4;
 } TitleObj_80137CDC; /* size 0x1D8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1AC];
     /* 0x1AC */ s32 unk1AC;
     /* 0x1B0 */ u8 pad1B0[0x4];
@@ -335,38 +375,44 @@ typedef struct {
     /* 0x1D4 */ s32 unk1D4;
 } TitleObj_80137DF8; /* size 0x1D8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1F4];
     /* 0x1F4 */ s32 unk1F4;
     /* 0x1F8 */ s32 unk1F8;
 } TitleObj_80136DFC; /* size 0x1FC? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1F4];
     /* 0x1F4 */ s32 unk1F4;
     /* 0x1F8 */ s32 unk1F8;
 } TitleObj_80136EE0; /* size 0x1FC? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x248];
     /* 0x248 */ s32 unk248;
     /* 0x24C */ s32 unk24C;
 } TitleObj_80132740; /* size 0x250? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x260];
     /* 0x260 */ s32 unk260;
     /* 0x264 */ s32 unk264;
     /* 0x268 */ s32 unk268;
 } TitleObj_8013471C; /* size 0x26C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 pad4[0x310];
     /* 0x314 */ s32 unk314;
 } TitleObj_80135F48; /* size 0x318? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 pad8[0x34];
@@ -384,7 +430,8 @@ typedef struct {
     /* 0x328 */ s32 unk328;
 } TitleObj_8012EFE0; /* size 0x32C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ char name[20];
     /* 0x14 */ s32 attr;
     /* 0x18 */ s32 size;
@@ -394,7 +441,8 @@ typedef struct {
 } CardDirEntry; /* DIRENTRY of the kernel, size 0x28 */
 
 /* what the next memory card command works on */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 port;
     /* 0x004 */ s32 offset;
     /* 0x008 */ s32 size;
@@ -414,16 +462,19 @@ typedef struct {
     /* 0x334 */ u16 unk334;
 } CardRequest; /* size 0x338 */
 
-typedef struct {
+typedef struct
+{
     s32 words[16];
 } TitleIcon;
 
-typedef struct {
+typedef struct
+{
     s16 x;
     s16 y;
 } TilePos;
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s16 unk4;
     s16 clut;
@@ -433,14 +484,16 @@ typedef struct {
     s16 width;
 } MenuSprite;
 
-typedef struct {
+typedef struct
+{
     s16 cluts[2];
     MenuSprite normal;
     MenuSprite selected;
     s32 unk2C;
 } MenuEntry;
 
-typedef struct {
+typedef struct
+{
     MenuSprite title;
     s32 cursor[2];
     s32 cols;
@@ -449,7 +502,8 @@ typedef struct {
     MenuEntry entries[8];
 } SpriteMenu;
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
     u8 pad4[0x50];
     s32 unk54;
@@ -457,7 +511,8 @@ typedef struct {
     s32 isWatched : 1; /* looks for a card all the time */
 } CardMenu;
 
-typedef struct {
+typedef struct
+{
     char name[0x20];
     s16 x;
     s16 y;
@@ -468,12 +523,14 @@ typedef struct {
     s16 unk2E;
 } MenuText;
 
-typedef struct {
+typedef struct
+{
     MenuText label;
     MenuText value;
 } MenuLine;
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
     MenuLine lines[5];
     MenuCursor cursor;
@@ -483,23 +540,28 @@ typedef struct {
     s32 unk218;
 } TextMenu;
 
-typedef struct {
+typedef struct
+{
     MenuLine lines[2];
 } MenuDef;
 
-typedef struct {
+typedef struct
+{
     char c[2];
 } SaveMagic;
 
-typedef struct {
+typedef struct
+{
     u16 colors[16];
 } IconClut;
 
-typedef struct {
+typedef struct
+{
     u16 pixels[0x40];
 } IconFrame;
 
-typedef struct {
+typedef struct
+{
     SaveMagic magic;
     u8 type;
     u8 blocks;
@@ -510,11 +572,13 @@ typedef struct {
 } SaveHeader;
 
 /* what the title of a saved game shows */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 zone;
     /* 0x04 */ s32 isHard;
 } SaveInfo;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ SaveHeader header;
     /* 0x200 */ SaveInfo info;
 } SaveTitle;
@@ -523,18 +587,21 @@ typedef struct {
 #define TO_SECONDS(frames) ((frames) / 30)
 #define TO_MINUTES(frames) ((frames) / (60 * 30))
 #define TO_HOURS(frames) ((frames) / (60 * 60 * 30))
-typedef struct {
+typedef struct
+{
     /* 0x000 */ SaveHeader header;
     /* 0x200 */ u8 pad200[0x60];
     /* 0x260 */ s32 time; /* in frames */
     /* 0x264 */ s32 accuracy; /* 0x1000 = 100 */
 } ReplayTitle;
 
-typedef struct {
+typedef struct
+{
     MenuLine lines[4];
 } MenuDef4;
 
-typedef struct {
+typedef struct
+{
     TitleName names[5];
 } TitleNameList;
 
@@ -730,7 +797,8 @@ s32 func_801321EC(MenuCursor *cursor, s32 button);
 void func_801322E8(TitleObj_801322E8 *arg0, s32 arg1, s32 arg2);
 s32 func_8013232C(TitleObj_8013232C *arg0, s32 arg1, s32 arg2);
 s32 func_80132358(MenuCursor *cursor, s32 arg1, s32 arg2);
-void func_801323A4(TitleObj_801322E8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA);
+void func_801323A4(TitleObj_801322E8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+                   s32 arg7, s32 arg8, s32 arg9, s32 argA);
 s32 func_801323EC(MenuCursor *cursor, s32 button);
 void func_8013244C(SpriteMenu *menu);
 void func_801325FC(s32 arg0);
@@ -864,12 +932,14 @@ s32 func_801380A0(TitleObj_80137DF8 *arg0);
 extern u8 D_801390AC[];
 extern u8 D_80138EAC[];
 extern u8 D_80121AFC[];
-typedef struct {
+typedef struct
+{
     u8 name[0x28];
 } CardFile;
 void func_801345F0(void);
 /* view that drifts and rolls behind the menus */
-typedef struct {
+typedef struct
+{
     /* 0x0000 */ u8 pad0[0x300C];
     /* 0x300C */ Motion motion;
     /* 0x3030 */ Motion spin;
@@ -879,7 +949,8 @@ void func_801247C4();
 void func_801247C4(TitleBackground *obj);
 void func_80124C40(TitleBody_801245F8 *field);
 /* saved game, as shown in the menus */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 level;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 pad8[0x20];
@@ -900,7 +971,8 @@ extern u8 D_801202C8[];
 extern u8 D_801202D0[];
 void func_801254CC(TitleSave *obj, s32 x, s32 y, s32 color);
 /* line of the table of records */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 motion; /* where the line slides to, or 4 when it is in place */
     /* 0x04 */ s32 state;
     /* 0x08 */ s32 timer;
@@ -908,7 +980,8 @@ typedef struct {
     /* 0x10 */ s32 x;
     /* 0x14 */ s32 y;
 } TitleRecordLine; /* size 0x18 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 state;
     /* 0x04 */ s32 timer;
     /* 0x08 */ s32 page;
@@ -916,13 +989,15 @@ typedef struct {
     /* 0x10 */ s32 active;
     /* 0x14 */ TitleRecordLine lines[10];
 } TitleRecordMenu;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 name[4];
     /* 0x4 */ s32 stage;
     /* 0x8 */ s32 rate; /* 0x1000 = 100 % */
     /* 0xC */ s32 score;
 } TitleRecord; /* size 0x10 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ TitleRecord entries[10];
     /* 0xA0 */ s32 newest;
 } TitleRecordTable;
@@ -946,7 +1021,8 @@ extern u8 D_80120148[];
 s32 strlen(u8 *s);
 void func_80122B60(TitleRecordMenu *menu);
 /* question that fades in over the screen */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ s32 unk18;
     /* 0x1C */ s32 answer;
@@ -962,7 +1038,8 @@ extern u8 *D_80097894[];
 extern u8 *D_800978B0[];
 void func_8012E718(TitleQuestion *obj);
 /* menu with the settings of the game */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 selected;
     /* 0x4 */ s32 music;
     /* 0x8 */ s32 state;
@@ -982,7 +1059,8 @@ extern u8 *D_800975F4[];
 extern u8 *D_8009762C[];
 extern u8 *D_80097664[];
 void func_8012CB0C(TitleSettings *menu);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 selected;
     /* 0x4 */ s32 state;
     /* 0x8 */ s32 timer;
@@ -998,7 +1076,8 @@ extern u8 D_801387D8[];
 s32 func_800561F0(s32 arg0);
 void func_80126D5C(TitleStageMenu *menu);
 /* one line of the list of replays */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 stage;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 pad8[0x28];
@@ -1007,7 +1086,8 @@ typedef struct {
     /* 0x3C */ s32 time;
 } TitleReplay; /* size 0x40 */
 /* list that scrolls between two lines of the screen */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 state;
     /* 0x04 */ s32 timer;
     /* 0x08 */ s32 scroll;
@@ -1040,12 +1120,14 @@ void func_80126610(TitleStageMenu *menu);
 extern s32 D_800A7E94;
 void func_80127704(TitleObj_801275D0 *page);
 /* one letter of the name that is entered */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 letter;
     /* 0x2 */ u8 pad2[0x6];
 } NameLetter; /* size 0x8 */
 /* screen on which a name is entered */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x64];
     /* 0x64 */ NameLetter letters[8];
     /* 0xA4 */ u8 padA4[0x4];
@@ -1056,7 +1138,8 @@ typedef struct {
 s32 func_801327F8(NameEntry *entry);
 void func_80128064(TitleBody_8012745C *page);
 /* menu that moves the picture on the screen */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 state;
     /* 0x4 */ s32 timer;
     /* 0x8 */ s32 savedX;
@@ -1065,7 +1148,8 @@ typedef struct {
 void func_8012324C(TitleScreenPosition *menu);
 void func_80074C30();
 /* main menu of the title screen */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 state;
     /* 0x08 */ s32 timer;
@@ -1084,7 +1168,8 @@ extern u8 D_80120D78[];
 void func_8012BB78(TitleSettings *menu);
 void func_800769C0();
 /* selection of the stage and the rank */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 isAsking;
     /* 0x04 */ s32 isYes;
     /* 0x08 */ s32 brightness;
@@ -1102,7 +1187,8 @@ typedef struct {
 extern s32 D_801380E0[];
 void func_80129DEC(TitleStageSelect *menu);
 /* memory card check when the title screen starts */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 isDone;
     /* 0x04 */ s32 state;
     /* 0x08 */ s32 timer;
@@ -1118,17 +1204,20 @@ typedef struct {
 } TitleCardCheck;
 void func_8012D640(TitleCardCheck *check);
 void func_80076BBC();
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ s32 row; /* the selected one */
 } OptionsMenu;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 image[3];
 } OptionImage;
 extern OptionImage D_80120F40[]; /* 1 and 2: the frame of a row, from 3 on: the names of the rows */
 void func_8012E9BC(OptionsMenu *obj);
 /* what the BIOS leaves for each pad */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 status;
     /* 0x01 */ u8 type;
     /* 0x02 */ u8 buttons[2];
@@ -1158,7 +1247,8 @@ extern s32 D_801211A4[];
 extern Image D_80121148[];
 void func_8012F974(s32 id);
 /* grid of small pictures, lit up one after the other */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 x;
     /* 0x04 */ s32 y;
     /* 0x08 */ s32 width;
@@ -1168,7 +1258,8 @@ typedef struct {
     /* 0x18 */ void *image;
     /* 0x1C */ s32 *colors;
 } TitleGrid; /* size 0x20 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ TitleGrid grids[3];
     /* 0x60 */ s32 lit;
 } TitleGridSet; /* size 0x64 */
@@ -1181,7 +1272,8 @@ extern u8 *D_800972C8[];
 extern u8 *D_800972E4[];
 extern u8 *D_80097300[];
 void func_801368A0(void);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 x;
     /* 0x02 */ u16 y;
     /* 0x04 */ s16 w;
@@ -1198,7 +1290,8 @@ typedef struct {
     /* 0x28 */ s16 depth;
 } TitleBox; /* size 0x2C */
 void func_8012F9D8(TitleBox *box, s32 idx);
-typedef struct {
+typedef struct
+{
     /* 0x0000 */ s32 mode;
     /* 0x0004 */ s32 unk4;
     /* 0x0008 */ s32 unk8;
@@ -1259,7 +1352,8 @@ extern u8 D_80120CC4[];
 extern u8 D_80120CC8[];
 extern u8 D_80120CD0[];
 void func_8012B170(TitleStageSelect *menu);
-typedef struct {
+typedef struct
+{
     s16 x;
     s16 y;
 } TitleSpot;

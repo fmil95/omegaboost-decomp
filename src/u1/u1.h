@@ -6,7 +6,8 @@
 
 /* U1.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ u8 node[0x10];

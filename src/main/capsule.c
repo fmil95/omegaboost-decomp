@@ -9,7 +9,8 @@ s32 D_8009BD98 = 0x3A000000;
 #define gte_ldrgbcp(p) gte_ldrgbc(*(s32 *) (p)) /* through a pointer */
 
 /* a glowing capsule: four quads around a line on the screen */
-static __inline__ void drawCapsule(CapsuleScratch *s, Vec3 *pos, SVECTOR *offset, s32 radius, s32 color) {
+static __inline__ void drawCapsule(CapsuleScratch *s, Vec3 *pos, SVECTOR *offset, s32 radius, s32 color)
+{
     POLY_G4 *prim;
     DR_TPAGE *mode;
     s32 sine;
@@ -28,7 +29,8 @@ static __inline__ void drawCapsule(CapsuleScratch *s, Vec3 *pos, SVECTOR *offset
     u8 *ot;
 
     pushTranslateFar(pos);
-    if (isFarOutOfView(radius)) {
+    if (isFarOutOfView(radius))
+    {
         popMatrix();
         return;
     }
@@ -49,15 +51,19 @@ static __inline__ void drawCapsule(CapsuleScratch *s, Vec3 *pos, SVECTOR *offset
     gte_ldv0(offset);
     gte_rtps();
     s->z -= z;
-    if (s->z < 0) {
+    if (s->z < 0)
+    {
         s->z = 0;
     }
     s->z = toDepth(s->z);
     gte_stsxy(&s->end);
     gte_read(depth, 19);
-    if (D_8009C084 / 2 >= depth) {
+    if (D_8009C084 / 2 >= depth)
+    {
         CAPSULE_IS_ROUND = 1;
-    } else {
+    }
+    else
+    {
         CAPSULE_IS_ROUND = 0;
     }
     dx = s->end.vx - s->corners[3].vx;
@@ -66,11 +72,13 @@ static __inline__ void drawCapsule(CapsuleScratch *s, Vec3 *pos, SVECTOR *offset
     angle = 0x60000000 - angle;
     x = abs(dx);
     y = abs(dy);
-    if (x + y < s->radius || (u32) y > 0x200 || (u32) x > 0x400) {
+    if (x + y < s->radius || (u32) y > 0x200 || (u32) x > 0x400)
+    {
         CAPSULE_IS_ROUND = 1;
     }
     prim = (POLY_G4 *) D_8009C08C;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         sinCos(&sine, &cosine, angle);
         gte_lddpm(&s->radius);
         gte_ldIR1(sine);
@@ -97,17 +105,19 @@ static __inline__ void drawCapsule(CapsuleScratch *s, Vec3 *pos, SVECTOR *offset
         w3 += s->corners[3].vy;
         *(s32 *) &s->corners[0] = (y << 16) | (x & 0xFFFF);
         *(s32 *) &s->corners[2] = (w3 << 16) | (w2 & 0xFFFF);
-        if (i == 3 && CAPSULE_IS_ROUND == 0) {
+        if (i == 3 && CAPSULE_IS_ROUND == 0)
+        {
             *(s32 *) &s->corners[1] = *(s32 *) &s->end;
-        } else {
+        }
+        else
+        {
             sinCos(&sine, &cosine, angle + 0x20000000);
             x = (sine * s->radius >> 12) + s->corners[3].vx;
             y = (cosine * s->radius >> 12) + s->corners[3].vy;
             *(s32 *) &s->corners[1] = (y << 16) | (x & 0xFFFF);
         }
         angle += 0x40000000;
-        rejectOffScreen(s->corners, 0x140, 0xE0, continue)
-        x = *(s32 *) &s->corners[2];
+        rejectOffScreen(s->corners, 0x140, 0xE0, continue) x = *(s32 *) &s->corners[2];
         y = *(s32 *) &s->corners[3];
         w2 = *(s32 *) &s->corners[1];
         w3 = *(s32 *) &s->corners[0];
@@ -126,6 +136,7 @@ static __inline__ void drawCapsule(CapsuleScratch *s, Vec3 *pos, SVECTOR *offset
     addPrimFast(ot, mode, 1);
 }
 
-void func_8005AFD8(Vec3 *pos, SVECTOR *offset, s32 radius, s32 color) {
+void func_8005AFD8(Vec3 *pos, SVECTOR *offset, s32 radius, s32 color)
+{
     drawCapsule((CapsuleScratch *) 0x1F800000, pos, offset, radius, color);
 }

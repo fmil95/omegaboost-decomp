@@ -9,7 +9,8 @@ u8 D_80120840[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
 
 u8 D_80120848[8] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58 };
 
-void func_80122598(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+void func_80122598(void *arg0, Vec3 *arg1, Vec3 *arg2)
+{
     Obj4C *temp_v0;
 
     temp_v0 = func_8007A104(arg0, sizeof(Obj4C), func_801226A8, func_801227B0, 0);
@@ -36,13 +37,14 @@ void func_80122598(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->vel.x = arg2->x;
     temp_v0->vel.y = arg2->y;
     temp_v0->vel.z = arg2->z;
-    temp_v0->unk24 = (s16) -(temp_v0->vel.x >> 0xB);
-    temp_v0->unk26 = (s16) -(temp_v0->vel.y >> 0xB);
-    temp_v0->unk28 = (s16) -(temp_v0->vel.z >> 0xB);
+    temp_v0->unk24 = (s16) - (temp_v0->vel.x >> 0xB);
+    temp_v0->unk26 = (s16) - (temp_v0->vel.y >> 0xB);
+    temp_v0->unk28 = (s16) - (temp_v0->vel.z >> 0xB);
     temp_v0->unk2C = 0x5A;
 }
 
-void func_801226A8(Obj4C *arg0) {
+void func_801226A8(Obj4C *arg0)
+{
     void *pos = &arg0->pos;
     void *box = &arg0->unk30;
     Obj20 *list;
@@ -56,24 +58,28 @@ void func_801226A8(Obj4C *arg0) {
     arg0->accel.x = 0;
     arg0->accel.y = 0;
     arg0->accel.z = 0;
-    if (arg0->unk31 != 0) {
+    if (arg0->unk31 != 0)
+    {
         func_800735E0(arg0, pos, D_80120834);
         TASK(arg0)->update = 0;
         return;
     }
-    if (--arg0->unk2C < 0) {
+    if (--arg0->unk2C < 0)
+    {
         TASK(arg0)->update = 0;
         return;
     }
     arg0->unk31 = 0;
-    if (!(arg0->unk32 & 2)) {
+    if (!(arg0->unk32 & 2))
+    {
         list = &D_800A7EF8;
         arg0->unk3C = list->unk10;
         list->unk10 = box;
     }
 }
 
-void func_801227B0(s32 arg0) {
+void func_801227B0(s32 arg0)
+{
     s32 temp_s0;
     s32 temp_s1;
 
@@ -83,7 +89,8 @@ void func_801227B0(s32 arg0) {
     func_8005911C(D_80120848, temp_s1, temp_s0, 0x02000200);
 }
 
-void *func_80122818(void *arg0, s32 arg1, Vec3 *arg2) {
+void *func_80122818(void *arg0, s32 arg1, Vec3 *arg2)
+{
     S6Obj_80122918 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(S6Obj_80122918), func_80122918, 0, func_80124AFC);
@@ -105,14 +112,17 @@ void *func_80122818(void *arg0, s32 arg1, Vec3 *arg2) {
     return temp_v0;
 }
 
-static __inline__ void scaleVec(Vec3 *v, s32 k) {
+static __inline__ void scaleVec(Vec3 *v, s32 k)
+{
     v->x = v->x * k;
     v->y = v->y * k;
     v->z = v->z * k;
 }
 
-void func_80122918(S6Obj_80122918 *arg0) {
-    if (arg0->unk44 > 0) {
+void func_80122918(S6Obj_80122918 *arg0)
+{
+    if (arg0->unk44 > 0)
+    {
         arg0->unk24 /= arg0->unk44;
         arg0->unk28 /= arg0->unk44;
         arg0->unk2C /= arg0->unk44;

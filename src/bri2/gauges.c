@@ -8,37 +8,44 @@ s32 D_801208A8 IN_RODATA = 0;
 
 s32 D_8012A494 = 0;
 
-void func_80126790(Obj18_4 *arg0) {
-    switch (arg0->unk8) {
+void func_80126790(Obj18_4 *arg0)
+{
+    switch (arg0->unk8)
+    {
     case 0:
-        if (--arg0->unkC <= 0) {
+        if (--arg0->unkC <= 0)
+        {
             arg0->unkC = 6;
             arg0->unk8++;
         }
         break;
     case 1:
-        if (--arg0->unkC <= 0) {
+        if (--arg0->unkC <= 0)
+        {
             arg0->unk8 = 3;
             arg0->unkC = 0x3C;
         }
         break;
     case 2:
         arg0->unk14 = (0x3C - arg0->unkC) * 0x80 / 0x3C;
-        if (--arg0->unkC <= 0) {
+        if (--arg0->unkC <= 0)
+        {
             arg0->unkC = 0x1E;
             arg0->unk8++;
         }
         break;
     case 3:
         arg0->unk14 = 0x80;
-        if (--arg0->unkC <= 0) {
+        if (--arg0->unkC <= 0)
+        {
             arg0->unkC = 0x3C;
             arg0->unk8++;
         }
         break;
     case 4:
         arg0->unk14 = arg0->unkC * 0x80 / 0x3C;
-        if (--arg0->unkC <= 0) {
+        if (--arg0->unkC <= 0)
+        {
             arg0->unk8 = 2;
             arg0->unkC = 0x3C;
         }
@@ -46,8 +53,10 @@ void func_80126790(Obj18_4 *arg0) {
     }
 }
 
-void func_801268D8(Obj18_4 *arg0) {
-    if (arg0->unk8 == 1) {
+void func_801268D8(Obj18_4 *arg0)
+{
+    if (arg0->unk8 == 1)
+    {
         s32 t = 6 - arg0->unkC;
         s32 y = 0xEE - t * 0x44 / 6;
         s32 x = 0x18A - t * 0xE / 6;
@@ -55,15 +64,19 @@ void func_801268D8(Obj18_4 *arg0) {
         s32 w = (0x18A - x) * 2;
         drawBar((Image *) D_801208C0, 0x188, y, 4, h);
         drawBar((Image *) D_801208CC, x, y, w, h);
-    } else if (arg0->unk8 >= 2) {
-        if (arg0->unk8 < 5) {
+    }
+    else if (arg0->unk8 >= 2)
+    {
+        if (arg0->unk8 < 5)
+        {
             Vec3 pos = *(Vec3 *) D_801208D8;
             func_80036F18(&pos, ((u16) arg0->unk4 << 0x10) | (u16) arg0->unk0, 1, arg0->unk14 | 0x64000000);
         }
     }
 }
 
-void *func_80126A2C(void *arg0, s32 arg1) {
+void *func_80126A2C(void *arg0, s32 arg1)
+{
     Obj18_4 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj18_4), func_80126790, func_801268D8, 0);
@@ -75,14 +88,16 @@ void *func_80126A2C(void *arg0, s32 arg1) {
     return temp_v0;
 }
 
-void func_80126A84(Bri2Body_80126A84 *arg0) {
+void func_80126A84(Bri2Body_80126A84 *arg0)
+{
     Bri2Gradient *prim;
     s32 color;
     u8 *ot;
 
     ((Bri2ScratchY *) 0x1F800000)->y = arg0->y;
     ((Bri2ScratchY *) 0x1F800004)->y = arg0->y + 0x8C;
-    switch (arg0->state) {
+    switch (arg0->state)
+    {
     case 0:
         break;
     case 1:
@@ -108,7 +123,8 @@ void func_80126A84(Bri2Body_80126A84 *arg0) {
     }
 }
 
-void *func_80126B58(void *arg0, s32 arg1) {
+void *func_80126B58(void *arg0, s32 arg1)
+{
     ObjC_10 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(ObjC_10), func_80126BA4, func_80126A84, 0);
@@ -118,18 +134,21 @@ void *func_80126B58(void *arg0, s32 arg1) {
     return temp_v0;
 }
 
-void func_80126BA4(ObjC_10 *arg0) {
+void func_80126BA4(ObjC_10 *arg0)
+{
     s32 temp_v0;
     s32 temp_v1;
     s32 temp_v1_2;
     s32 var_a1;
 
     temp_v1 = arg0->unk4;
-    switch (temp_v1) {
+    switch (temp_v1)
+    {
     case 0:
         temp_v0 = arg0->unk8 - 1;
         arg0->unk8 = temp_v0;
-        if (temp_v0 <= 0) {
+        if (temp_v0 <= 0)
+        {
             arg0->unk4 = (s32) (arg0->unk4 + 1);
             return;
         }
@@ -137,7 +156,8 @@ void func_80126BA4(ObjC_10 *arg0) {
     case 1:
         temp_v1_2 = arg0->unk0 + 4;
         var_a1 = -0x8C;
-        if (temp_v1_2 < 0x1E0) {
+        if (temp_v1_2 < 0x1E0)
+        {
             var_a1 = temp_v1_2;
         }
         arg0->unk0 = var_a1;
@@ -145,27 +165,33 @@ void func_80126BA4(ObjC_10 *arg0) {
     }
 }
 
-static __inline__ u16 sineAt(u32 angle) {
+static __inline__ u16 sineAt(u32 angle)
+{
     return ((Bri2SineTable *) 0x1F80039C)->sine[angle >> 0x13];
 }
 
-void func_80126C14(Bri2Body_80126C14 *arg0) {
+void func_80126C14(Bri2Body_80126C14 *arg0)
+{
     s32 i;
 
-    switch (arg0->state) {
+    switch (arg0->state)
+    {
     case 0:
-        if (--arg0->timer <= 0) {
+        if (--arg0->timer <= 0)
+        {
             arg0->timer = 0x5A;
             arg0->state++;
         }
         break;
     case 1:
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < 3; i++)
+        {
             u16 v = sineAt(D_8012A494 - (i << 0x1D));
             D_8012A494 += 0x02222222;
             arg0->colour[i] = ((s16) v >> 0xC) * 0x7F - 0x80;
         }
-        if (--arg0->timer <= 0) {
+        if (--arg0->timer <= 0)
+        {
             arg0->timer = 0x5A;
         }
         break;
@@ -173,25 +199,29 @@ void func_80126C14(Bri2Body_80126C14 *arg0) {
 }
 
 /* colour and primitive code of a flat triangle */
-static __inline__ s32 packTriangle(s32 r, s32 g, s32 b) {
+static __inline__ s32 packTriangle(s32 r, s32 g, s32 b)
+{
     s32 high = ((b << 16) & 0xFF0000);
     s32 low = ((g << 8) & 0xFF00) | 0x20000000;
 
     return high | low | (r & 0xFF);
 }
 
-void func_80126CEC(Bri2Body_80126F18 *obj) {
+void func_80126CEC(Bri2Body_80126F18 *obj)
+{
     TriangleScratch *tri = (TriangleScratch *) 0x1F800000;
     POLY_F3 *prim;
     s32 i;
     s32 j;
 
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++)
+    {
         tri->r[i] = obj->r[i];
         tri->g[i] = obj->g[i];
         tri->b[i] = obj->b[i];
     }
-    if (obj->unk8 == 1) {
+    if (obj->unk8 == 1)
+    {
         prim = (POLY_F3 *) D_8009C08C;
         tri->x[0] = obj->x;
         tri->y[0] = obj->y;
@@ -211,7 +241,8 @@ void func_80126CEC(Bri2Body_80126F18 *obj) {
             addPrimFast(ot + 0x74, prim, 4);
         }
         prim++;
-        for (j = 1; j < 3; j++) {
+        for (j = 1; j < 3; j++)
+        {
             tri->x[0] += 0x14;
             tri->y[0] += 0x14;
             tri->x[1] += 0x14;
@@ -235,12 +266,14 @@ void func_80126CEC(Bri2Body_80126F18 *obj) {
     }
 }
 
-static __inline__ void initGlow(Bri2Body_80126F18 *p, s32 x, s32 y, s32 n) {
+static __inline__ void initGlow(Bri2Body_80126F18 *p, s32 x, s32 y, s32 n)
+{
     s32 i;
 
     p->x = x;
     p->y = y;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++)
+    {
         p->r[i] = 0x80;
         p->g[i] = 0;
         p->b[i] = 0;
@@ -249,7 +282,8 @@ static __inline__ void initGlow(Bri2Body_80126F18 *p, s32 x, s32 y, s32 n) {
     p->unkC = n;
 }
 
-void *func_80126F18(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void *func_80126F18(void *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
     Bri2Body_80126F18 *obj = func_8007A198(arg0, sizeof(Bri2Body_80126F18), func_80126C14, func_80126CEC, 0);
 
     initGlow(obj, arg1, arg2, arg3);
@@ -288,4 +322,5 @@ const char D_801209AC[] IN_RODATA = "(%5d, %5d, %5d)\n";
 
 const char D_801209C0[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
-s32 D_801209D4[7] IN_RODATA = { 0x6435255B, 0x3525202C, 0x25202C64, 0x205D6435, 0x29642528, 0x007F000A, 0x20000000 };
+s32 D_801209D4[7] IN_RODATA = { 0x6435255B, 0x3525202C, 0x25202C64, 0x205D6435,
+                                0x29642528, 0x007F000A, 0x20000000 };

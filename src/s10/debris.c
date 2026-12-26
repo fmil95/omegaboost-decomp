@@ -4,11 +4,13 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-FlatSprite D_80121844 IN_RODATA = { 0x2C808080, 0x37A80000, 0x000A003F, 16128, 16191, { -768, -768 }, { 768, 768 } };
+FlatSprite D_80121844 IN_RODATA = { 0x2C808080, 0x37A80000,     0x000A003F,  16128,
+                                    16191,      { -768, -768 }, { 768, 768 } };
 
 s32 D_80121860[2] IN_RODATA = { 0xFD000300, 0x0300FD00 };
 
-void func_80128774(void *arg0, Vec3 *arg1) {
+void func_80128774(void *arg0, Vec3 *arg1)
+{
     Obj14 *p;
     S10Debris *obj;
 
@@ -52,7 +54,8 @@ void func_80128774(void *arg0, Vec3 *arg1) {
     p->flags |= 2;
 }
 
-void func_80128898(S10Debris *obj) {
+void func_80128898(S10Debris *obj)
+{
     obj->spin.accel.x += 0x28744E;
     obj->spin.accel.y += 0x28744E;
     obj->spin.accel.z += 0x28744E;
@@ -60,10 +63,8 @@ void func_80128898(S10Debris *obj) {
     obj->a.accel += getPull(0xE66, obj->a.value, 0x28);
     obj->b.accel += getPull(0xCCC, obj->b.value, 0x28);
     obj->c.accel += getPull(0x666, obj->c.value, 0x199);
-    updateSpring(&obj->a)
-    updateSpring(&obj->b)
-    updateSpring(&obj->c)
-    obj->motion.speed.x += obj->motion.accel.x;
+    updateSpring(&obj->a) updateSpring(&obj->b) updateSpring(&obj->c) obj->motion.speed.x +=
+        obj->motion.accel.x;
     obj->motion.speed.y += obj->motion.accel.y;
     obj->motion.speed.z += obj->motion.accel.z;
     obj->motion.pos.x += obj->motion.speed.x >> 12;
@@ -78,21 +79,25 @@ void func_80128898(S10Debris *obj) {
     obj->matrix.t[0] = obj->motion.pos.x;
     obj->matrix.t[1] = obj->motion.pos.y;
     obj->matrix.t[2] = obj->motion.pos.z;
-    if (obj->motion.pos.z > D_8009C064->unk3C + 0x20000) {
+    if (obj->motion.pos.z > D_8009C064->unk3C + 0x20000)
+    {
         func_8003B7D8(obj->node);
         TASK(obj)->update = 0;
     }
 }
 
-void func_80128C20(S10Flare *obj) {
+void func_80128C20(S10Flare *obj)
+{
     s32 tpage = getTPage(0, 1, 0x140, 0x100);
     s32 clut = getClut(0x280, 0xEA);
 
     pushTranslateFar(&obj->pos);
-    if (!isOutOfView(0x1000)) {
+    if (!isOutOfView(0x1000))
+    {
         func_80077CE0(D_8009C010, obj->mtx);
         pushRenderMode(tpage, clut, 0x40, 0x4000);
-        setRenderPackedSemi((((obj->color[2].value >> 4) & 0xFF) << 16) | (((obj->color[1].value >> 4) & 0xFF) << 8) | ((obj->color[0].value >> 4) & 0xFF));
+        setRenderPackedSemi((((obj->color[2].value >> 4) & 0xFF) << 16) |
+                            (((obj->color[1].value >> 4) & 0xFF) << 8) | ((obj->color[0].value >> 4) & 0xFF));
         func_8006ACD4(D_8009C03C + 0x1FD2C, 0);
         popRenderState();
     }

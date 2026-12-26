@@ -5,7 +5,8 @@
 
 #include "inlines.h"
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ Vec3 *owner; /* where it comes from */

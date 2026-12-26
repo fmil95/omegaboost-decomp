@@ -7,18 +7,21 @@
  */
 
 /* sound: state shared by all the helpers below; the "B" versions use the second bank */
-typedef struct {
+typedef struct
+{
     s16 unk0;
     s16 unk2;
     s16 banks[2];
     s32 disabled;
 } SoundState;
 extern SoundState D_800A7C20;
-typedef struct ListNode {
+typedef struct ListNode
+{
     u8 pad0[0xC];
     struct ListNode *next;
 } ListNode;
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s32 unk4;
     s32 unk8;
@@ -66,59 +69,72 @@ s16 func_8008B910(s32, s32, s32);
 s32 func_8008B978();
 void func_80028400();
 
-static __inline__ s16 playSound(s32 arg1, s32 arg2) {
+static __inline__ s16 playSound(s32 arg1, s32 arg2)
+{
     SoundState *snd = &D_800A7C20;
 
-    if (snd->disabled != 0) {
+    if (snd->disabled != 0)
+    {
         return -1;
     }
     return func_8008B910(snd->banks[1], arg1, arg2);
 }
 
-static __inline__ s16 playSoundB(s32 arg1, s32 arg2) {
+static __inline__ s16 playSoundB(s32 arg1, s32 arg2)
+{
     SoundState *snd = &D_800A7C20;
 
-    if (snd->disabled != 0) {
+    if (snd->disabled != 0)
+    {
         return -1;
     }
     return func_8008B910(snd->banks[0], arg1, arg2);
 }
 
-static __inline__ s16 playSoundDir(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
+static __inline__ s16 playSoundDir(s32 arg1, s16 arg2, s32 pitch, s32 yaw)
+{
     SoundState *snd = &D_800A7C20;
 
-    if (snd->disabled != 0) {
+    if (snd->disabled != 0)
+    {
         return -1;
     }
     return func_8008B978(snd->banks[1], arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
 }
 
-static __inline__ s16 playSoundDirB(s32 arg1, s16 arg2, s32 pitch, s32 yaw) {
-    if (D_800A7C20.disabled != 0) {
+static __inline__ s16 playSoundDirB(s32 arg1, s16 arg2, s32 pitch, s32 yaw)
+{
+    if (D_800A7C20.disabled != 0)
+    {
         return -1;
     }
     return func_8008B978(D_800A7C20.banks[0], arg1, arg2, (s16) pitch, (s16) yaw, 0x1000);
 }
 
-static __inline__ s16 playSoundAt(void *pos, s32 arg1, s16 arg2) {
+static __inline__ s16 playSoundAt(void *pos, s32 arg1, s16 arg2)
+{
     u32 dir;
 
     func_80028400(pos, &dir);
     return playSoundDir(arg1, arg2, dir & 0xFFFF, dir >> 0x10);
 }
 
-static __inline__ s16 playSoundAtB(void *pos, s32 arg1, s16 arg2) {
+static __inline__ s16 playSoundAtB(void *pos, s32 arg1, s16 arg2)
+{
     u32 dir;
 
     func_80028400(pos, &dir);
     return playSoundDirB(arg1, arg2, dir & 0xFFFF, dir >> 0x10);
 }
 
-static __inline__ s32 isLinked(void *node) {
+static __inline__ s32 isLinked(void *node)
+{
     ListNode *p;
 
-    for (p = D_8009C030->unk34; p != NULL; p = p->next) {
-        if (p == node) {
+    for (p = D_8009C030->unk34; p != NULL; p = p->next)
+    {
+        if (p == node)
+        {
             return 1;
         }
     }
@@ -126,39 +142,47 @@ static __inline__ s32 isLinked(void *node) {
 }
 extern s32 D_8009C018;
 
-static __inline__ void playSoundCycleB(void *pos, s32 arg1, s32 base) {
+static __inline__ void playSoundCycleB(void *pos, s32 arg1, s32 base)
+{
     playSoundAtB(pos, arg1, D_8009C018 + base);
-    if (++D_8009C018 >= 3) {
+    if (++D_8009C018 >= 3)
+    {
         D_8009C018 = 0;
     }
 }
 
-static __inline__ void playSoundCycle(void *pos, s32 arg1, s32 base) {
+static __inline__ void playSoundCycle(void *pos, s32 arg1, s32 base)
+{
     playSoundAt(pos, arg1, D_8009C018 + base);
-    if (++D_8009C018 >= 3) {
+    if (++D_8009C018 >= 3)
+    {
         D_8009C018 = 0;
     }
 }
 /* render state: a stack of what the model code uses to build primitives */
 extern s32 D_8009C084;
 void func_80065B0C();
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s32 unk4[8];
     s32 stage; /* index into the stage name tables */
 } StageState;
 extern StageState D_800A7D90;
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
 } StageMode;
 
 extern StageMode D_800A7D88;
 
-static __inline__ void setStageMode(s32 mode) {
+static __inline__ void setStageMode(s32 mode)
+{
     D_800A7D88.unk0 = mode;
 }
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s32 unk4;
     s32 unk8;
@@ -175,28 +199,33 @@ extern Settings D_800A7E90;
 
 /* how far a vector has to be shifted right to fit in 16 bits, from the leading zeros of its components */
 
-static __inline__ s32 getFarShift(s32 zeros) {
-    if (zeros < 0x13) {
+static __inline__ s32 getFarShift(s32 zeros)
+{
+    if (zeros < 0x13)
+    {
         return 0x13 - zeros;
     }
     return 0;
 }
 
-static __inline__ s32 readMac1(void) {
+static __inline__ s32 readMac1(void)
+{
     s32 r;
 
     gte_read(r, 25);
     return r;
 }
 
-static __inline__ s32 readMac2(void) {
+static __inline__ s32 readMac2(void)
+{
     s32 r;
 
     gte_read(r, 26);
     return r;
 }
 
-static __inline__ s32 readMac3(void) {
+static __inline__ s32 readMac3(void)
+{
     s32 r;
 
     gte_read(r, 27);
@@ -210,7 +239,8 @@ static __inline__ s32 readMac3(void) {
 
 /* translateMatrix without the old translation, for a vector shifted right by shift */
 
-static __inline__ void translateFar(Matrix *dst, Matrix *src, s32 shift) {
+static __inline__ void translateFar(Matrix *dst, Matrix *src, s32 shift)
+{
     s32 a, b, c, d;
     s32 x, y, z;
 
@@ -233,7 +263,8 @@ static __inline__ void translateFar(Matrix *dst, Matrix *src, s32 shift) {
     dst->t[2] = z;
 }
 
-static __inline__ void pushShifted(s32 shift) {
+static __inline__ void pushShifted(s32 shift)
+{
     Matrix *old;
     s32 v;
 
@@ -256,16 +287,19 @@ static __inline__ void pushShifted(s32 shift) {
         REL_Y = (y_) - _m->t[1]; \
         REL_Z = (z_) - _m->t[2]; \
         _a = REL_X; \
-        if (_a < 0) { \
+        if (_a < 0) \
+        { \
             _a = -_a; \
         } \
         _b = REL_Y; \
-        if (_b < 0) { \
+        if (_b < 0) \
+        { \
             _b = -_b; \
         } \
         _a |= _b; \
         _b = REL_Z; \
-        if (_b < 0) { \
+        if (_b < 0) \
+        { \
             _b = -_b; \
         } \
         _a |= _b; \
@@ -279,7 +313,8 @@ static __inline__ void pushShifted(s32 shift) {
 #define pushTranslateFar(pos) pushTranslateFarXYZ((pos)->x, (pos)->y, (pos)->z)
 
 /* gives the current matrix to the GTE, shifted right so that the translation fits; returns the shift */
-static __inline__ s32 loadShiftedMatrix(Matrix *m) {
+static __inline__ s32 loadShiftedMatrix(Matrix *m)
+{
     s32 zeros;
     s32 shift;
 
@@ -299,14 +334,17 @@ static __inline__ s32 loadShiftedMatrix(Matrix *m) {
     return shift;
 }
 
-static __inline__ s32 toBurstDepth(s32 z) {
+static __inline__ s32 toBurstDepth(s32 z)
+{
     s32 depth = z >> 5;
 
-    if (z >= 0x4000) {
+    if (z >= 0x4000)
+    {
         depth = ((z - 0x4000) >> 8) + 0x200;
     }
     depth++;
-    if (depth >= 0x400) {
+    if (depth >= 0x400)
+    {
         depth = 0x3FF;
     }
     return depth;
@@ -314,70 +352,86 @@ static __inline__ s32 toBurstDepth(s32 z) {
 
 /* turns a distance into an entry of the ordering table: fine steps up close, coarse ones far away */
 #define toLineDepth(z) \
-    if ((z) < 0x4000) { \
+    if ((z) < 0x4000) \
+    { \
         (z) >>= 5; \
-    } else { \
+    } \
+    else \
+    { \
         (z) = (((z) - 0x4000) >> 8) + 0x200; \
     } \
     (z)++; \
-    if ((z) >= 0x400) { \
+    if ((z) >= 0x400) \
+    { \
         (z) = 0x3FF; \
     }
 
 /* whether a sphere at the current matrix position is outside of the screen */
 
-static __inline__ s32 isOutOfView(s32 radius) {
+static __inline__ s32 isOutOfView(s32 radius)
+{
     s32 x, y, z;
 
     z = D_8009C010->t[2] + radius;
-    if ((D_8009C084 >> 1) >= z) {
+    if ((D_8009C084 >> 1) >= z)
+    {
         return 1;
     }
     y = D_8009C010->t[1];
-    if ((y - radius) * -D_8009C084 + z * 0x70 < 0) {
+    if ((y - radius) * -D_8009C084 + z * 0x70 < 0)
+    {
         return 1;
     }
-    if ((y + radius) * D_8009C084 + z * 0x70 < 0) {
+    if ((y + radius) * D_8009C084 + z * 0x70 < 0)
+    {
         return 1;
     }
     x = D_8009C010->t[0];
-    if ((x - radius) * -D_8009C084 + z * 0xA0 < 0) {
+    if ((x - radius) * -D_8009C084 + z * 0xA0 < 0)
+    {
         return 1;
     }
     return (x + radius) * D_8009C084 + z * 0xA0 < 0;
 }
 
-static __inline__ s32 isFarOutOfView(s32 radius) {
+static __inline__ s32 isFarOutOfView(s32 radius)
+{
     s32 x, y, z;
 
     z = D_8009C010->t[2] + radius;
-    if ((D_8009C084 >> 1) >= z) {
+    if ((D_8009C084 >> 1) >= z)
+    {
         return 1;
     }
     y = D_8009C010->t[1] - radius;
-    if (y * -D_8009C084 + z * 0x70 < 0) {
+    if (y * -D_8009C084 + z * 0x70 < 0)
+    {
         return 1;
     }
     y += radius * 2;
-    if (y * D_8009C084 + z * 0x70 < 0) {
+    if (y * D_8009C084 + z * 0x70 < 0)
+    {
         return 1;
     }
     x = D_8009C010->t[0] - radius;
-    if (x * -D_8009C084 + z * 0xA0 < 0) {
+    if (x * -D_8009C084 + z * 0xA0 < 0)
+    {
         return 1;
     }
     x += radius * 2;
     return x * D_8009C084 + z * 0xA0 < 0;
 }
 
-typedef struct {
+typedef struct
+{
     RenderState states[4];
     s32 top;
 } RenderStack;
 
 extern RenderStack D_800A7CD0;
 
-static __inline__ void copyRenderState(RenderState *dst, RenderState *src) {
+static __inline__ void copyRenderState(RenderState *dst, RenderState *src)
+{
     s32 a, b, c, d;
 
     a = ((s32 *) src)[0];
@@ -390,16 +444,19 @@ static __inline__ void copyRenderState(RenderState *dst, RenderState *src) {
     ((s32 *) dst)[3] = d;
 }
 
-static __inline__ void pushRenderState(void) {
+static __inline__ void pushRenderState(void)
+{
     RenderStack *stack = &D_800A7CD0;
 
     copyRenderState(&stack->states[stack->top] + 1, &stack->states[stack->top]);
-    if (stack->top < 3) {
+    if (stack->top < 3)
+    {
         stack->top++;
     }
 }
 
-static __inline__ void pushRenderMode(s32 mode, s32 arg1, s32 arg2, s32 arg3) {
+static __inline__ void pushRenderMode(s32 mode, s32 arg1, s32 arg2, s32 arg3)
+{
     RenderStack *stack = &D_800A7CD0;
     RenderState *state;
 
@@ -411,20 +468,24 @@ static __inline__ void pushRenderMode(s32 mode, s32 arg1, s32 arg2, s32 arg3) {
     state->unk6 = arg3;
 }
 
-static __inline__ void popRenderState(void) {
+static __inline__ void popRenderState(void)
+{
     RenderStack *stack = &D_800A7CD0;
 
-    if (stack->top > 0) {
+    if (stack->top > 0)
+    {
         stack->top--;
     }
 }
 
 /* all levels of the stack start with semi-transparent, neutral grey defaults */
-static __inline__ void resetRenderStack(void) {
+static __inline__ void resetRenderStack(void)
+{
     RenderStack *stack = &D_800A7CD0;
     s32 i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         stack->states[i].mode = getTPage(0, 1, 0, 0);
         stack->states[i].unk2 = 0;
         stack->states[i].unk4 = 0x40;
@@ -435,13 +496,15 @@ static __inline__ void resetRenderStack(void) {
     stack->top = 0;
 }
 
-static __inline__ void setRenderTPage(s32 tpage) {
+static __inline__ void setRenderTPage(s32 tpage)
+{
     RenderStack *stack = &D_800A7CD0;
 
     stack->states[stack->top].mode = tpage;
 }
 
-static __inline__ void setRenderTexture(s32 tpage, s32 x, s32 y) {
+static __inline__ void setRenderTexture(s32 tpage, s32 x, s32 y)
+{
     RenderStack *stack = &D_800A7CD0;
     RenderState *state;
     s32 clut;
@@ -454,7 +517,8 @@ static __inline__ void setRenderTexture(s32 tpage, s32 x, s32 y) {
     state->unk6 = 0x4000;
 }
 
-static __inline__ void setRenderColor(s32 r, s32 g, s32 b) {
+static __inline__ void setRenderColor(s32 r, s32 g, s32 b)
+{
     RenderStack *stack = &D_800A7CD0;
     RenderState *state = &stack->states[stack->top];
     s32 color = ((b & 0xFF) << 16) | ((g & 0xFF) << 8) | (r & 0xFF);
@@ -463,7 +527,8 @@ static __inline__ void setRenderColor(s32 r, s32 g, s32 b) {
     state->quadColor = color | 0x2C000000;
 }
 
-static __inline__ void setRenderColorSemi(s32 r, s32 g, s32 b) {
+static __inline__ void setRenderColorSemi(s32 r, s32 g, s32 b)
+{
     RenderStack *stack = &D_800A7CD0;
     RenderState *state = &stack->states[stack->top];
     s32 color = ((b & 0xFF) << 16) | ((g & 0xFF) << 8) | (r & 0xFF);
@@ -473,7 +538,8 @@ static __inline__ void setRenderColorSemi(s32 r, s32 g, s32 b) {
 }
 
 /* same as setRenderColorSemi, for a colour that is already packed */
-static __inline__ void setRenderPackedSemi(s32 color) {
+static __inline__ void setRenderPackedSemi(s32 color)
+{
     RenderStack *stack = &D_800A7CD0;
     RenderState *state = &stack->states[stack->top];
 
@@ -483,14 +549,16 @@ static __inline__ void setRenderPackedSemi(s32 color) {
 }
 
 /* one colour channel that moves towards its target, 20.12 or 28.4 fixed point */
-typedef struct {
+typedef struct
+{
     s32 speed;
     s32 value;
     s32 target;
 } ColorChannel; /* size 0xC */
 
 /* draws one of the 0x40-byte shadow entries of an object */
-typedef struct {
+typedef struct
+{
     u8 pad0[0x10];
     s32 model;
     u8 pad14[0x10];
@@ -499,15 +567,18 @@ typedef struct {
     s32 unk34[3];
 } Shadow;
 
-static __inline__ void drawShadow(void *shadow) {
+static __inline__ void drawShadow(void *shadow)
+{
     Shadow *s = shadow;
 
-    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (s->unk24 > 0)) {
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (s->unk24 > 0))
+    {
         func_80065B0C(s->model, s->unk34);
     }
 }
 
-typedef struct {
+typedef struct
+{
     Vec3 accel;
     Vec3 speed;
     Vec3 pos;
@@ -517,7 +588,8 @@ typedef struct {
 #define gte_ldIR2(r0) __asm__ volatile("mtc2 %0, $10" : : "r"(r0))
 #define gte_ldIR3(r0) __asm__ volatile("mtc2 %0, $11" : : "r"(r0))
 
-static __inline__ s32 countZeros(s32 v) {
+static __inline__ s32 countZeros(s32 v)
+{
     s32 zeros;
 
     gte_ldlzc(v);
@@ -529,7 +601,8 @@ static __inline__ s32 countZeros(s32 v) {
 
 /* out = in * factor / 0x1000, each component shifted to fit in the 16-bit input of the GTE */
 
-static __inline__ void scaleFar(Vec3 *out, Vec3 *in, s32 factor) {
+static __inline__ void scaleFar(Vec3 *out, Vec3 *in, s32 factor)
+{
     Vec3 shift;
     SVec4 v;
 
@@ -554,7 +627,8 @@ static __inline__ void scaleFar(Vec3 *out, Vec3 *in, s32 factor) {
 
 /* takes away a part of the speed of an object, then moves it */
 
-static __inline__ void applyDrag(Motion *m, s32 factor) {
+static __inline__ void applyDrag(Motion *m, s32 factor)
+{
     Vec3 drag;
 
     scaleFar(&drag, &m->speed, factor);
@@ -577,19 +651,22 @@ static __inline__ void applyDrag(Motion *m, s32 factor) {
         applyDrag(m, factor); \
     }
 
-static __inline__ s32 scaleFixed(s32 v, s32 factor) {
+static __inline__ s32 scaleFixed(s32 v, s32 factor)
+{
     return (v >> 12) * factor;
 }
 
 /* a spring is kept in a Vec3: x is the force, y the speed and z the position */
-static __inline__ s32 pullBack(s32 pos, s32 strength) {
+static __inline__ s32 pullBack(s32 pos, s32 strength)
+{
     s32 pull = -pos;
 
     pull *= strength;
     return pull;
 }
 
-static __inline__ s32 isBeyond(Vec3 *spring, s32 max) {
+static __inline__ s32 isBeyond(Vec3 *spring, s32 max)
+{
     return spring->z > max;
 }
 
@@ -598,7 +675,7 @@ static __inline__ s32 isBeyond(Vec3 *spring, s32 max) {
 #define springMove(spring, factor) \
     { \
         s32 speed = (spring).y + (spring).x; \
-    \
+\
         (spring).x = 0; \
         speed -= scaleFixed(speed, factor); \
         (spring).y = speed; \
@@ -608,12 +685,14 @@ static __inline__ s32 isBeyond(Vec3 *spring, s32 max) {
 /* stops a spring at the ends of its range, 0 and max */
 #define springKeep(spring, max) \
     { \
-        if (isBeyond(&(spring), max)) { \
+        if (isBeyond(&(spring), max)) \
+        { \
             (spring).z = max; \
             (spring).y = 0; \
             (spring).x = 0; \
         } \
-        if ((spring).z < 0) { \
+        if ((spring).z < 0) \
+        { \
             (spring).z = 0; \
             (spring).y = 0; \
             (spring).x = 0; \
@@ -623,7 +702,7 @@ static __inline__ s32 isBeyond(Vec3 *spring, s32 max) {
 #define updateSpin(m, factor) \
     { \
         Vec3 _drag; \
-    \
+\
         (m)->speed.x += (m)->accel.x; \
         (m)->speed.y += (m)->accel.y; \
         (m)->speed.z += (m)->accel.z; \
@@ -643,31 +722,36 @@ static __inline__ s32 isBeyond(Vec3 *spring, s32 max) {
 
 /* part of the way from an angle to another */
 
-static __inline__ s32 getTurn(s32 target, s32 angle, s32 factor) {
+static __inline__ s32 getTurn(s32 target, s32 angle, s32 factor)
+{
     s32 turn = target - angle;
 
     turn = (turn >> 12) * factor;
     return turn;
 }
 
-static __inline__ s32 isPast(s32 a, s32 b) {
+static __inline__ s32 isPast(s32 a, s32 b)
+{
     return a >= b;
 }
 
 void func_8007A030(SVec4 *out, s16 length, s32 rx, s32 ry);
 /* sine of an angle (0x100000000 = full turn), from the table that the game keeps in the scratchpad */
 
-static __inline__ s16 getSine(u32 angle) {
+static __inline__ s16 getSine(u32 angle)
+{
     return (*(s16 **) 0x1F80039C)[angle >> 0x13];
 }
 
-static __inline__ s16 getCosine(u32 angle) {
+static __inline__ s16 getCosine(u32 angle)
+{
     return (*(s16 **) 0x1F80039C)[(angle >> 0x13) + 0x800];
 }
 
 /* vector of the given length that points backwards along a direction */
 
-static __inline__ void getVectorBehind(SVec4 *out, s32 length, s32 rx, s32 ry) {
+static __inline__ void getVectorBehind(SVec4 *out, s32 length, s32 rx, s32 ry)
+{
     func_8007A030(out, -length, rx, ry);
 }
 
@@ -680,7 +764,8 @@ static __inline__ void getVectorBehind(SVec4 *out, s32 length, s32 rx, s32 ry) {
 
 #define ABS(x) (((x) < 0) ? -(x) : (x))
 
-static __inline__ s32 isNear(Vec3 *a, Vec3 *b, s32 range) {
+static __inline__ s32 isNear(Vec3 *a, Vec3 *b, s32 range)
+{
     return ABS(a->x - b->x) <= range && ABS(a->y - b->y) <= range && ABS(a->z - b->z) <= range;
 }
 
@@ -691,12 +776,14 @@ static __inline__ s32 isNear(Vec3 *a, Vec3 *b, s32 range) {
     }
 
 /* GPU packet that copies a rectangle of VRAM; used to animate textures */
-typedef struct {
+typedef struct
+{
     s32 pos;
     s32 size;
 } MoveRect;
 
-static __inline__ void addMoveImage(MoveRect *rect, s32 dest) {
+static __inline__ void addMoveImage(MoveRect *rect, s32 dest)
+{
     DR_MOVE *prim = (DR_MOVE *) D_8009C08C;
     u8 *ot;
     s32 pos, size;
@@ -714,7 +801,8 @@ static __inline__ void addMoveImage(MoveRect *rect, s32 dest) {
 }
 
 /* trail of points left behind by a moving object */
-typedef struct {
+typedef struct
+{
     s32 *style; /* starts with a value that func_8004B9D8 draws it with */
     s32 count;
     Vec3 *points;
@@ -728,19 +816,22 @@ typedef struct {
 /* depth of the ordering table the model functions draw into */
 extern s32 D_8009C068;
 
-static __inline__ void setModelDepth(s32 depth) {
+static __inline__ void setModelDepth(s32 depth)
+{
     D_8009C068 = depth;
 }
 
 /* bump the counters that sit behind the main task */
 
-static __inline__ void countSpawn(void) {
+static __inline__ void countSpawn(void)
+{
     MainTask *task = &D_800A7940;
 
     task->unkA++;
 }
 
-static __inline__ void countKill(void) {
+static __inline__ void countKill(void)
+{
     MainTask *task = &D_800A7940;
 
     task->unkC++;
@@ -748,14 +839,16 @@ static __inline__ void countKill(void) {
 
 /* sine and cosine of an angle into two separate variables */
 
-static __inline__ void sinCos(s32 *s, s32 *c, s32 angle) {
+static __inline__ void sinCos(s32 *s, s32 *c, s32 angle)
+{
     u32 i = (u32) angle >> 19;
 
     *s = D_80018338[i];
     *c = D_80018338[i + 0x800];
 }
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
     u32 bit0 : 1;
     u32 bit1 : 1;
@@ -766,14 +859,16 @@ typedef struct {
 } Flags7DC0;
 
 /* packed s16 x, y in one word, then z */
-typedef struct {
+typedef struct
+{
     s32 xy;
     s16 z;
     s16 pad;
 } PackedVec;
 
 /* glow around a position: size it is drawn with and strength (?) */
-typedef struct {
+typedef struct
+{
     s8 type;
     u8 unk1;
     u8 unk2;
@@ -788,7 +883,8 @@ typedef struct {
 } Glow;
 
 /* lets the player lock on to a point of an object */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s8 type;
     /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 unk2;
@@ -812,13 +908,15 @@ typedef struct {
 } Lock; /* size 0x40 */
 
 /* piece of a texture page, drawn by func_80037114 */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 tpage;
     /* 0x4 */ s32 uvClut;
     /* 0x8 */ s32 size;
 } Image; /* size 0xC */
 
-static __inline__ void setupGlow(Glow *glow, void *pos, s32 size, s32 strength) {
+static __inline__ void setupGlow(Glow *glow, void *pos, s32 size, s32 strength)
+{
     glow->type = 1;
     glow->unk1 = 0;
     glow->unk2 = 0;
@@ -834,11 +932,13 @@ static __inline__ void setupGlow(Glow *glow, void *pos, s32 size, s32 strength) 
 
 /* damage effects: sparks between three random points, and a light that flickers */
 
-static __inline__ s32 isZero(s32 v) {
+static __inline__ s32 isZero(s32 v)
+{
     return v == 0;
 }
 
-static __inline__ void randomAngle(Vec3 *angle) {
+static __inline__ void randomAngle(Vec3 *angle)
+{
     angle->x = nextRandom();
     angle->y = nextRandom();
     angle->z = 0;
@@ -846,7 +946,8 @@ static __inline__ void randomAngle(Vec3 *angle) {
 
 void func_80050244();
 
-static __inline__ void emitSpark(void *obj, Vec3 *from, Vec3 *dir, void *color) {
+static __inline__ void emitSpark(void *obj, Vec3 *from, Vec3 *dir, void *color)
+{
     func_80050244(obj, from, dir, color);
 }
 
@@ -855,7 +956,7 @@ static __inline__ void emitSpark(void *obj, Vec3 *from, Vec3 *dir, void *color) 
         s32 x = (to).x - (from).x; \
         s32 fromY = (from).y; \
         s32 fromZ = (from).z; \
-    \
+\
         (dir).x = x; \
         (dir).y = (to).y - fromY; \
         (dir).z = (to).z - fromZ; \
@@ -865,22 +966,27 @@ static __inline__ void emitSpark(void *obj, Vec3 *from, Vec3 *dir, void *color) 
 /* waits a time taken from a table, then goes on to the next one */
 #define updateFlicker(index, stopped, wait, times) \
     { \
-        if (wait < 0) { \
+        if (wait < 0) \
+        { \
             wait++; \
-        } else { \
+        } \
+        else \
+        { \
             { \
                 s32 next = (index) + 1; \
                 s32 time = (times)[next]; \
-    \
+\
                 (index) = next; \
                 (wait) = time; \
             } \
-            if (wait == 0x40000000) { \
+            if (wait == 0x40000000) \
+            { \
                 index = 0; \
                 wait = 0; \
             } \
         } \
-        if (stopped != 0 || index >= 900) { \
+        if (stopped != 0 || index >= 900) \
+        { \
             index = 0; \
         } \
     }

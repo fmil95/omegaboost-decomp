@@ -5,29 +5,44 @@
 
 const Obj_80012AE4 D_80012AE4[5][6] = {
     {
-        { 0xE100021F, 0x7CBCC000, 0x000A003C }, { 0xE100021F, 0x7CBCC044, 0x000A0032 },
-        { 0xE100021F, 0x7CBCC082, 0x000A0025 }, { 0xE100021F, 0x7CBCC0AE, 0x000A0044 },
-        { 0xE100021F, 0x7CBCC000, 0x000A0078 }, { 0xE100021F, 0x7CBCC082, 0x000A0070 },
+        { 0xE100021F, 0x7CBCC000, 0x000A003C },
+        { 0xE100021F, 0x7CBCC044, 0x000A0032 },
+        { 0xE100021F, 0x7CBCC082, 0x000A0025 },
+        { 0xE100021F, 0x7CBCC0AE, 0x000A0044 },
+        { 0xE100021F, 0x7CBCC000, 0x000A0078 },
+        { 0xE100021F, 0x7CBCC082, 0x000A0070 },
     },
     {
-        { 0xE100021F, 0x7CBCCA00, 0x000A003C }, { 0xE100021F, 0x7CBCCA44, 0x000A0032 },
-        { 0xE100021F, 0x7CBCCA82, 0x000A0025 }, { 0xE100021F, 0x7CBCCAAE, 0x000A0044 },
-        { 0xE100021F, 0x7CBCCA00, 0x000A0078 }, { 0xE100021F, 0x7CBCCA82, 0x000A0070 },
+        { 0xE100021F, 0x7CBCCA00, 0x000A003C },
+        { 0xE100021F, 0x7CBCCA44, 0x000A0032 },
+        { 0xE100021F, 0x7CBCCA82, 0x000A0025 },
+        { 0xE100021F, 0x7CBCCAAE, 0x000A0044 },
+        { 0xE100021F, 0x7CBCCA00, 0x000A0078 },
+        { 0xE100021F, 0x7CBCCA82, 0x000A0070 },
     },
     {
-        { 0xE100021F, 0x7CBCD400, 0x000A003C }, { 0xE100021F, 0x7CBCD444, 0x000A0032 },
-        { 0xE100021F, 0x7CBCD482, 0x000A0025 }, { 0xE100021F, 0x7CBCD4AE, 0x000A0044 },
-        { 0xE100021F, 0x7CBCD400, 0x000A0078 }, { 0xE100021F, 0x7CBCD482, 0x000A0070 },
+        { 0xE100021F, 0x7CBCD400, 0x000A003C },
+        { 0xE100021F, 0x7CBCD444, 0x000A0032 },
+        { 0xE100021F, 0x7CBCD482, 0x000A0025 },
+        { 0xE100021F, 0x7CBCD4AE, 0x000A0044 },
+        { 0xE100021F, 0x7CBCD400, 0x000A0078 },
+        { 0xE100021F, 0x7CBCD482, 0x000A0070 },
     },
     {
-        { 0xE100021F, 0x7CBCDE00, 0x000A003C }, { 0xE100021F, 0x7CBCDE44, 0x000A0032 },
-        { 0xE100021F, 0x7CBCDE82, 0x000A0025 }, { 0xE100021F, 0x7CBCDEAE, 0x000A0044 },
-        { 0xE100021F, 0x7CBCDE00, 0x000A0078 }, { 0xE100021F, 0x7CBCDE82, 0x000A0070 },
+        { 0xE100021F, 0x7CBCDE00, 0x000A003C },
+        { 0xE100021F, 0x7CBCDE44, 0x000A0032 },
+        { 0xE100021F, 0x7CBCDE82, 0x000A0025 },
+        { 0xE100021F, 0x7CBCDEAE, 0x000A0044 },
+        { 0xE100021F, 0x7CBCDE00, 0x000A0078 },
+        { 0xE100021F, 0x7CBCDE82, 0x000A0070 },
     },
     {
-        { 0xE100021F, 0x7CBCE800, 0x000A003C }, { 0xE100021F, 0x7CBCE844, 0x000A0032 },
-        { 0xE100021F, 0x7CBCE882, 0x000A0025 }, { 0xE100021F, 0x7CBCE8AE, 0x000A0044 },
-        { 0xE100021F, 0x7CBCE800, 0x000A0078 }, { 0xE100021F, 0x7CBCE882, 0x000A0070 },
+        { 0xE100021F, 0x7CBCE800, 0x000A003C },
+        { 0xE100021F, 0x7CBCE844, 0x000A0032 },
+        { 0xE100021F, 0x7CBCE882, 0x000A0025 },
+        { 0xE100021F, 0x7CBCE8AE, 0x000A0044 },
+        { 0xE100021F, 0x7CBCE800, 0x000A0078 },
+        { 0xE100021F, 0x7CBCE882, 0x000A0070 },
     },
 };
 
@@ -45,7 +60,8 @@ const char D_80012CB0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
 char D_8009BBA8[] = "(%4d)\n";
 
-static __inline__ void setStrip(StripPrim *prim, s32 color, s32 pos, s32 texture, s32 size) {
+static __inline__ void setStrip(StripPrim *prim, s32 color, s32 pos, s32 texture, s32 size)
+{
     setWord((s32 *) &prim->color, color);
     setWord((s32 *) &prim->pos, pos);
     setWord((s32 *) &prim->texture, texture);
@@ -55,7 +71,8 @@ static __inline__ void setStrip(StripPrim *prim, s32 color, s32 pos, s32 texture
 #define STRIP_LEFT ((StripLeft *) 0x1F800008)
 
 /* draws an image in columns of the width of the texture window */
-void func_80036F18(void *arg0, s32 pos, s32 depth, s32 color) {
+void func_80036F18(void *arg0, s32 pos, s32 depth, s32 color)
+{
     StripImage *image = arg0;
     StripWork *work = (StripWork *) 0x1F800000;
     s32 offset;
@@ -73,23 +90,31 @@ void func_80036F18(void *arg0, s32 pos, s32 depth, s32 color) {
         setWord((s32 *) &work->texture, texture);
     }
     code = &work->color.cd;
-    if (*code != 0x64 && *code != 0x66) {
+    if (*code != 0x64 && *code != 0x66)
+    {
         *code = 0x64;
     }
     work->depth = depth;
-    if (((work->page >> 7) & 3) == 0) {
+    if (((work->page >> 7) & 3) == 0)
+    {
         work->step = 0x40;
-    } else {
+    }
+    else
+    {
         work->step = 0x20;
     }
     offset = depth * 4 + 0x70;
     prim = (StripPrim *) D_8009C08C;
     work->size.x = 0;
     work->size.y = image->height;
-    do {
-        if (work->left.x > work->step) {
+    do
+    {
+        if (work->left.x > work->step)
+        {
             work->size.x = work->step;
-        } else {
+        }
+        else
+        {
             work->size.x = work->left.x;
         }
         {
@@ -110,7 +135,8 @@ void func_80036F18(void *arg0, s32 pos, s32 depth, s32 color) {
 }
 
 /* draws the outline of a rectangle; pos and size hold two halves each */
-void func_80037080(s32 pos, s32 size, u32 color, s32 depth) {
+void func_80037080(s32 pos, s32 size, u32 color, s32 depth)
+{
     FrameLine *line = (FrameLine *) D_8009C08C;
     s32 x = pos & 0xFFFF;
     s32 y = pos & 0xFFFF0000;
@@ -132,7 +158,8 @@ void func_80037080(s32 pos, s32 size, u32 color, s32 depth) {
     D_8009C08C = (u8 *) (line + 1);
 }
 
-void func_80037114(void *arg0, s32 uv, s32 size, s32 pos) {
+void func_80037114(void *arg0, s32 uv, s32 size, s32 pos)
+{
     Obj_80037114 *style = arg0;
     SpritePacket *sprite = (SpritePacket *) D_8009C08C;
     u8 *ot;
@@ -146,19 +173,25 @@ void func_80037114(void *arg0, s32 uv, s32 size, s32 pos) {
     D_8009C08C = (u8 *) (sprite + 1);
 }
 
-static __inline__ Obj_80012AE4 *getItem(Obj_80012AE4 *items, s32 i) {
+static __inline__ Obj_80012AE4 *getItem(Obj_80012AE4 *items, s32 i)
+{
     return &items[i];
 }
 
-void func_80037178(s32 i, s32 x, s32 y, s32 depth) {
+void func_80037178(s32 i, s32 x, s32 y, s32 depth)
+{
     s32 stage = D_800A7D90.stage;
     Obj_80012AE4 *item;
 
-    if (stage == 0 || (stage == 1 || stage == 6)) {
+    if (stage == 0 || (stage == 1 || stage == 6))
+    {
         item = getItem(D_80012AE4[0], i);
-    } else {
+    }
+    else
+    {
         stage--;
-        if ((u32) stage >= 6) {
+        if ((u32) stage >= 6)
+        {
             return;
         }
         item = &D_80012AE4[stage][i];
@@ -186,29 +219,34 @@ void func_80037178(s32 i, s32 x, s32 y, s32 depth) {
         s32 less, more; \
         s32 v1, v2; \
         s32 limit; \
-    \
+\
         min = s->xy[0].axis; \
         max = min; \
         less = s->xy[1].axis < min; \
         v1 = s->xy[1].axis; \
         more = max < v1; \
-        if (less) { \
+        if (less) \
+        { \
             min = v1; \
         } \
         less = s->xy[2].axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v1; \
         } \
         v2 = s->xy[2].axis; \
         more = max < v2; \
-        if (less) { \
+        if (less) \
+        { \
             min = v2; \
         } \
-        if (more) { \
+        if (more) \
+        { \
             max = v2; \
         } \
         limit = size; \
-        if (max <= 0 || min >= limit) { \
+        if (max <= 0 || min >= limit) \
+        { \
             goto next; \
         } \
     }
@@ -219,73 +257,88 @@ void func_80037178(s32 i, s32 x, s32 y, s32 depth) {
         s32 less, more; \
         s32 v1, v2, v3; \
         s32 limit; \
-    \
+\
         min = s->xy[0].axis; \
         max = min; \
         less = s->xy[1].axis < min; \
         v1 = s->xy[1].axis; \
         more = max < v1; \
-        if (less) { \
+        if (less) \
+        { \
             min = v1; \
         } \
         less = s->xy[2].axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v1; \
         } \
         v2 = s->xy[2].axis; \
         more = max < v2; \
-        if (less) { \
+        if (less) \
+        { \
             min = v2; \
         } \
         less = s->xy[3].axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v2; \
         } \
         v3 = s->xy[3].axis; \
         more = max < v3; \
-        if (less) { \
+        if (less) \
+        { \
             min = v3; \
         } \
-        if (more) { \
+        if (more) \
+        { \
             max = v3; \
         } \
         limit = size; \
-        if (max <= 0 || min >= limit) { \
+        if (max <= 0 || min >= limit) \
+        { \
             goto next; \
         } \
     }
 
-static __inline__ s32 readScreenZ1(void) {
+static __inline__ s32 readScreenZ1(void)
+{
     s32 r;
 
     gte_read(r, 17);
     return r;
 }
 
-static __inline__ s32 readScreenZ2(void) {
+static __inline__ s32 readScreenZ2(void)
+{
     s32 r;
 
     gte_read(r, 18);
     return r;
 }
 
-static __inline__ s32 readScreenZ3(void) {
+static __inline__ s32 readScreenZ3(void)
+{
     s32 r;
 
     gte_read(r, 19);
     return r;
 }
 
-static __inline__ s32 toWireDepth(s32 z) {
+static __inline__ s32 toWireDepth(s32 z)
+{
     s32 depth;
 
-    if (z < 0x4000) {
+    if (z < 0x4000)
+    {
         depth = z >> 5;
-    } else {
+    }
+    else
+    {
         depth = ((z - 0x4000) >> 8) + 0x200;
     }
     depth++;
-    if (depth >= 0x400) {
+    if (depth >= 0x400)
+    {
         depth = 0x3FF;
     }
     return depth;
@@ -296,14 +349,15 @@ static __inline__ s32 toWireDepth(s32 z) {
 #define addWire(prim, z, words) \
     { \
         u8 *ot; \
-    \
+\
         ot = D_8009C058 + (toWireDepth(z) * 4 + 0x90); \
         addPrimFast(ot, prim, words); \
         prim++; \
     }
 
 /* draws a part of a model as lines */
-void func_8003721C(void *arg0, u16 width, u16 height) {
+void func_8003721C(void *arg0, u16 width, u16 height)
+{
     WirePart *part = arg0;
     void *faces;
     s32 plainCounts;
@@ -316,7 +370,8 @@ void func_8003721C(void *arg0, u16 width, u16 height) {
     faces = part->faces;
     plainCounts = part->plainCounts;
     uvCounts = part->uvCounts;
-    if (plainCounts != 0 || uvCounts != 0) {
+    if (plainCounts != 0 || uvCounts != 0)
+    {
         WireTri *face = faces;
         WireLine3 *prim;
         s32 count;
@@ -328,7 +383,8 @@ void func_8003721C(void *arg0, u16 width, u16 height) {
         prim = (WireLine3 *) D_8009C08C;
         count = *(u16 *) counts;
         s = (WireScratch *) 0x1F800000;
-        for (; count != 0; face++) {
+        for (; count != 0; face++)
+        {
             u32 corners = face->corners;
             SVECTOR *points = s->points;
             s32 flag, side;
@@ -383,7 +439,8 @@ void func_8003721C(void *arg0, u16 width, u16 height) {
             WireScratch *s = (WireScratch *) 0x1F800000;
 
             D_8009C08C = (u8 *) line;
-            for (; count != 0; quad++) {
+            for (; count != 0; quad++)
+            {
                 u32 corners = quad->corners;
                 SVECTOR *last = WIRE_FOURTH;
                 SVECTOR *points = s->points;
@@ -430,10 +487,12 @@ void func_8003721C(void *arg0, u16 width, u16 height) {
                 gte_stsxy(&s->xy[3]);
                 gte_read(z3, 19);
                 gte_nclip_b();
-                if (far < z3) {
+                if (far < z3)
+                {
                     far = z3;
                 }
-                if (z3 < near) {
+                if (z3 < near)
+                {
                     near = z3;
                 }
                 gte_read(side, 24);
@@ -465,7 +524,8 @@ void func_8003721C(void *arg0, u16 width, u16 height) {
                 WireScratch *s = (WireScratch *) 0x1F800000;
 
                 D_8009C08C = (u8 *) prim;
-                for (; count != 0; tri++) {
+                for (; count != 0; tri++)
+                {
                     u32 corners = tri->corners;
                     SVECTOR *points = s->points;
                     s32 flag, side;
@@ -527,8 +587,10 @@ void func_8003721C(void *arg0, u16 width, u16 height) {
                     WireScratch *s = (WireScratch *) 0x1F800000;
 
                     D_8009C08C = (u8 *) line;
-                    if (count != 0) {
-                        for (; count != 0; quad++) {
+                    if (count != 0)
+                    {
+                        for (; count != 0; quad++)
+                        {
                             u32 corners = quad->corners;
                             SVECTOR *last = WIRE_FOURTH;
                             SVECTOR *points = s->points;
@@ -569,10 +631,12 @@ void func_8003721C(void *arg0, u16 width, u16 height) {
                             gte_stsxy(&s->xy[3]);
                             gte_read(z3, 19);
                             gte_nclip_b();
-                            if (far < z3) {
+                            if (far < z3)
+                            {
                                 far = z3;
                             }
-                            if (z3 < near) {
+                            if (z3 < near)
+                            {
                                 near = z3;
                             }
                             gte_read(side, 24);
@@ -624,7 +688,8 @@ INCLUDE_ASM("asm/nonmatchings/main/draw2d", func_8003721C);
 /* Equivalent, but not matching: registers and the order of the loads differ */
 #define FLASH_XY ((TextPos *) 0x1F800000)
 
-void func_8003802C(LockFlash *arg0) {
+void func_8003802C(LockFlash *arg0)
+{
     FlashPacket *packet;
     u8 *ot;
     s32 sc[2];
@@ -635,7 +700,8 @@ void func_8003802C(LockFlash *arg0) {
 
     arg0->angle += 0x8000000;
     arg0->size -= 8;
-    if (arg0->size < 0) {
+    if (arg0->size < 0)
+    {
         TASK(arg0)->update = 0;
         return;
     }
@@ -676,7 +742,8 @@ void func_8003802C(LockFlash *arg0) {
 INCLUDE_ASM("asm/nonmatchings/main/draw2d", func_8003802C);
 #endif
 
-void func_800381D8(void *arg0, s32 arg1) {
+void func_800381D8(void *arg0, s32 arg1)
+{
     s32 *obj = func_8007A198(arg0, 0xC, func_80038228, func_8003802C, 0);
 
     obj[2] = 0x20000000;
@@ -684,5 +751,6 @@ void func_800381D8(void *arg0, s32 arg1) {
     obj[1] = 0x40;
 }
 
-void func_80038228(void) {
+void func_80038228(void)
+{
 }

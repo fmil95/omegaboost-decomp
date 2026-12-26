@@ -4,7 +4,8 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-void func_80129E7C(void *arg0, Vec3 *arg1) {
+void func_80129E7C(void *arg0, Vec3 *arg1)
+{
     s32 i;
     S5Bolt *obj = func_8007A104(arg0, sizeof(S5Bolt), func_8012A014, func_8012A46C, 0);
 
@@ -28,7 +29,8 @@ void func_80129E7C(void *arg0, Vec3 *arg1) {
     obj->tail.accel.y = obj->motion.accel.y;
     obj->tail.accel.z = obj->motion.accel.z;
     obj->source = arg1;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         setupGlow(&obj->glows[i], &obj->points[i], 0xC00, 0x64);
         copyVec(&obj->points[i], arg1);
     }
@@ -37,14 +39,17 @@ void func_80129E7C(void *arg0, Vec3 *arg1) {
     setTarget(&obj->motion.pos);
 }
 
-static __inline__ Vec3 *getBoltPoint(Vec3 *point) {
+static __inline__ Vec3 *getBoltPoint(Vec3 *point)
+{
     return point;
 }
 
 /* puts a glow in the list of the ones that are drawn, unless it is there already */
-static __inline__ void showBoltGlow(Glow *glow) {
+static __inline__ void showBoltGlow(Glow *glow)
+{
     glow->unk1 = 0;
-    if (!(glow->unk2 & 2)) {
+    if (!(glow->unk2 & 2))
+    {
         Obj20 *list = &D_800A7EF8;
 
         glow->unkC = list->unk10;
@@ -52,7 +57,8 @@ static __inline__ void showBoltGlow(Glow *glow) {
     }
 }
 
-void func_8012A014(S5Bolt *obj) {
+void func_8012A014(S5Bolt *obj)
+{
     Vec3 pos;
     Vec3 *source;
     Vec3 *last;
@@ -71,12 +77,15 @@ void func_8012A014(S5Bolt *obj) {
     obj->motion.accel.x = 0;
     obj->motion.accel.y = 0;
     obj->motion.accel.z = 0;
-    if (obj->timer >= 0x3d) {
+    if (obj->timer >= 0x3d)
+    {
         source = obj->source;
         obj->tail.pos.x = source->x;
         obj->tail.pos.y = source->y;
         obj->tail.pos.z = source->z;
-    } else {
+    }
+    else
+    {
         obj->tail.speed.x += obj->tail.accel.x;
         obj->tail.speed.y += obj->tail.accel.y;
         obj->tail.speed.z += obj->tail.accel.z;
@@ -87,9 +96,11 @@ void func_8012A014(S5Bolt *obj) {
         obj->tail.accel.y = 0;
         obj->tail.accel.z = 0;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         hit = obj->glows[i].unk1;
-        if (hit == 1) {
+        if (hit == 1)
+        {
             pos.x = (nextRandom() >> 22) - 0x200;
             pos.y = (nextRandom() >> 22) - 0x200;
             pos.z = (nextRandom() >> 22) - 0x200;
@@ -97,7 +108,8 @@ void func_8012A014(S5Bolt *obj) {
             pos.y += D_8009C064->unk38;
             pos.z += D_8009C064->unk3C;
             playBoltSoundAt(&pos, 2, D_8009C018 + 3);
-            if (++D_8009C018 >= 3) {
+            if (++D_8009C018 >= 3)
+            {
                 D_8009C018 = 0;
             }
             func_80064F04((s32) obj, &pos, (s32) D_8001567C, 0x1A);
@@ -114,12 +126,14 @@ void func_8012A014(S5Bolt *obj) {
     obj->points[0].z = obj->motion.pos.z;
     glow = &obj->glows[0];
     obj->glows[0].unk1 = 0;
-    if (!(obj->glows[0].unk2 & 2)) {
+    if (!(obj->glows[0].unk2 & 2))
+    {
         list = &D_800A7EF8;
         obj->glows[0].unkC = list->unk10;
         list->unk10 = (s32) glow;
     }
-    for (i = 1; i < 4; i++) {
+    for (i = 1; i < 4; i++)
+    {
         point = getBoltPoint(&obj->points[i]);
         last = getBoltPoint(&obj->points[i - 1]);
         point->x = last->x + pos.x;
@@ -127,19 +141,23 @@ void func_8012A014(S5Bolt *obj) {
         point->z = last->z + pos.z;
         showBoltGlow(&obj->glows[i]);
     }
-    if (--obj->timer == 0x2d) {
+    if (--obj->timer == 0x2d)
+    {
         setTarget(NULL);
     }
-    if (obj->timer < 0) {
+    if (obj->timer < 0)
+    {
         TASK(obj)->update = 0;
     }
 }
 
-static __inline__ void drawPoint(Vec3 *p, s32 color) {
+static __inline__ void drawPoint(Vec3 *p, s32 color)
+{
     func_8005D88C(p, color, 0x3A000000, 0x1000);
 }
 
-void func_8012A46C(S5Bolt *arg0) {
+void func_8012A46C(S5Bolt *arg0)
+{
     Vec3 step[1];
     Vec3 pos[1];
     s32 i;
@@ -154,7 +172,8 @@ void func_8012A46C(S5Bolt *arg0) {
     pos[0].y = arg0->motion.pos.y;
     pos[0].z = arg0->motion.pos.z;
     drawPoint(&pos[0], 0x3A80C0FF);
-    for (i = 1; i < 0x10; i++) {
+    for (i = 1; i < 0x10; i++)
+    {
         pos[0].x += step[0].x;
         pos[0].y += step[0].y;
         pos[0].z += step[0].z;
@@ -162,7 +181,8 @@ void func_8012A46C(S5Bolt *arg0) {
     }
 }
 
-void func_8012A594(Obj14_2 *arg0, s32 arg1) {
+void func_8012A594(Obj14_2 *arg0, s32 arg1)
+{
     arg0->unk0 = arg1;
     arg0->unk10 = 1;
     arg0->unk4 = 0;
@@ -170,17 +190,20 @@ void func_8012A594(Obj14_2 *arg0, s32 arg1) {
     arg0->unkC = 0;
 }
 
-void func_8012A5B0(S5Obj_8012A5B0 *arg0) {
+void func_8012A5B0(S5Obj_8012A5B0 *arg0)
+{
     arg0->unk0 = 0;
     arg0->unk10 = 0;
 }
 
-static __inline__ s32 springDrag(s32 vel, s32 factor) {
+static __inline__ s32 springDrag(s32 vel, s32 factor)
+{
     vel >>= 12;
     return vel * factor;
 }
 
-void func_8012A5BC(Spring *arg0, s32 force) {
+void func_8012A5BC(Spring *arg0, s32 force)
+{
     s32 max = 0x2000;
     s32 damping;
 
@@ -191,31 +214,37 @@ void func_8012A5BC(Spring *arg0, s32 force) {
     arg0->vel -= springDrag(arg0->vel, damping);
     arg0->pos += arg0->vel >> 12;
     arg0->accel = 0;
-    if (arg0->pos > max) {
+    if (arg0->pos > max)
+    {
         arg0->pos = max;
         arg0->vel = 0;
         arg0->accel = 0;
     }
-    if (arg0->pos < 0) {
+    if (arg0->pos < 0)
+    {
         arg0->pos = 0;
         arg0->vel = 0;
         arg0->accel = 0;
     }
 }
 
-void func_8012A64C(Obj14_3 *arg0) {
+void func_8012A64C(Obj14_3 *arg0)
+{
     s32 temp_a3;
 
-    if (arg0->unk10 != 0) {
+    if (arg0->unk10 != 0)
+    {
         temp_a3 = arg0->unkC;
-        if (temp_a3 > 0) {
+        if (temp_a3 > 0)
+        {
             func_8005D88C(arg0->unk0, 0x3A80C0FF, 0x3A000000, temp_a3);
             func_8005D88C(arg0->unk0, 0x3A80C0FF, 0x3A000000, arg0->unkC);
         }
     }
 }
 
-void func_8012A6B4(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_8012A6B4(void *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
     u32 temp_a3;
     u32 temp_v0_2;
     S5Obj_8012A780 *temp_v0;
@@ -226,13 +255,16 @@ void func_8012A6B4(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_v0->unk4 = arg2;
     temp_v0->unk8 = arg3;
     temp_v0_2 = nextRandom();
-    func_8007A030((u8 *) temp_v0 + 0xC, 0x2000, ((temp_a3 >> 0x10) << 0xF) + 0xC0000000, (temp_v0_2 >> 0x10) << 0x10);
+    func_8007A030((u8 *) temp_v0 + 0xC, 0x2000, ((temp_a3 >> 0x10) << 0xF) + 0xC0000000,
+                  (temp_v0_2 >> 0x10) << 0x10);
 }
 
-void func_8012A780(void) {
+void func_8012A780(void)
+{
 }
 
-void func_8012A788(S5Obj_8012A780 *arg0) {
+void func_8012A788(S5Obj_8012A780 *arg0)
+{
     SVec4 sp10;
 
     func_80079F98(&sp10, (u8 *) arg0 + 0xC, arg0->unk8);
@@ -244,8 +276,8 @@ u8 D_8012117C[12] IN_RODATA = { 255, 192, 128, 58, 0, 4, 0, 24, 3, 0, 0, 0 };
 u8 D_80121188[12] IN_RODATA = { 0 };
 
 s32 D_80121194[10] IN_RODATA = {
-    0x3A80C0FF, 0x3A70A8DF, 0x3A6090BF, 0x3A50789F, 0x3A40607F, 0x3A30485F, 0x3A20303F, 0x3A10181F,
-    0x3A80C0FF, 0x3A000000,
+    0x3A80C0FF, 0x3A70A8DF, 0x3A6090BF, 0x3A50789F, 0x3A40607F,
+    0x3A30485F, 0x3A20303F, 0x3A10181F, 0x3A80C0FF, 0x3A000000,
 };
 
 const char D_801211BC[] IN_RODATA = "(%4d)\n";

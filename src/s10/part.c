@@ -25,24 +25,26 @@ s32 D_80120E98[128] IN_RODATA = {
 };
 
 u8 D_80121098[32] IN_RODATA = {
-    58, 0, 5, 0, 2, 0, 16, 0, 48, 0, 4, 0, 248, 10, 18, 128, 200, 12, 18, 128, 152, 14, 18, 128, 128, 8,
-    18, 128, 232, 9, 18, 128,
+    58,  0,  5,  0,   2,   0,  16, 0,   48,  0, 4,  0,   248, 10, 18, 128,
+    200, 12, 18, 128, 152, 14, 18, 128, 128, 8, 18, 128, 232, 9,  18, 128,
 };
 
 u8 D_801210B8[12] IN_RODATA = { 0 };
 
 u8 D_801210C4[36] IN_RODATA = {
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 232, 255, 255, 0, 0, 0, 0, 78, 116, 40, 0, 0, 0, 0, 0, 153, 1,
-    0, 0, 226, 255, 1, 0,
+    0, 0, 0,  0,   0,  0, 0, 0, 0, 0, 0,   0, 0, 232, 255, 255, 0, 0,
+    0, 0, 78, 116, 40, 0, 0, 0, 0, 0, 153, 1, 0, 0,   226, 255, 1, 0,
 };
 
-u8 D_801210E8[24] IN_RODATA = { 128, 128, 128, 58, 128, 128, 128, 58, 64, 64, 64, 58, 64, 64, 64, 58, 0, 0, 0, 58, 0, 0, 0, 58 };
+u8 D_801210E8[24] IN_RODATA = { 128, 128, 128, 58, 128, 128, 128, 58, 64, 64, 64, 58,
+                                64,  64,  64,  58, 0,   0,   0,   58, 0,  0,  0,  58 };
 
 u8 D_80121100[16] IN_RODATA = { 40, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136, 0, 0, 0 };
 
 u8 D_80121110[20] IN_RODATA = { 255, 255, 128, 36, 8, 0, 0, 0, 64, 0, 0, 0, 90, 0, 0, 0, 1, 0, 0, 0 };
 
-void func_801245F0(void *arg0) {
+void func_801245F0(void *arg0)
+{
     S10Obj_80124634 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(S10Obj_80124634), func_80124634, func_801246C4, 0);
@@ -51,20 +53,25 @@ void func_801245F0(void *arg0) {
     temp_v0->unkC = 0x1000;
 }
 
-void func_80124634(S10Obj_80124634 *arg0) {
-    switch (arg0->unk4) {
+void func_80124634(S10Obj_80124634 *arg0)
+{
+    switch (arg0->unk4)
+    {
     case 0:
         arg0->unk4 = 1;
         arg0->unk8 = 0x12C;
     case 1:
-        if (--arg0->unk8 < 0) {
+        if (--arg0->unk8 < 0)
+        {
             arg0->unk4++;
         }
         break;
     case 2:
-        if (arg0->unkC > 0) {
+        if (arg0->unkC > 0)
+        {
             arg0->unkC -= 0x44;
-            if (arg0->unkC <= 0) {
+            if (arg0->unkC <= 0)
+            {
                 arg0->unkC = 0;
                 arg0->unk4++;
             }
@@ -73,7 +80,8 @@ void func_80124634(S10Obj_80124634 *arg0) {
     }
 }
 
-static __inline__ void setStateColor(s32 color) {
+static __inline__ void setStateColor(s32 color)
+{
     RenderStack *stack = &D_800A7CD0;
     RenderState *state = &stack->states[stack->top];
     s32 c = color & 0xFFFFFF;
@@ -82,13 +90,15 @@ static __inline__ void setStateColor(s32 color) {
     state->quadColor = c | 0x2E000000;
 }
 
-void func_801246C4(S10Obj_80124634 *arg0) {
+void func_801246C4(S10Obj_80124634 *arg0)
+{
     s32 color = func_80079AF4(0, 0x80FFFF, arg0->unkC);
 
     setStateColor(color);
 }
 
-void func_80124728(void *arg0, Vec3 *arg1) {
+void func_80124728(void *arg0, Vec3 *arg1)
+{
     s16 var_v0;
     s16 var_v0_2;
     void *temp_s1;
@@ -123,50 +133,62 @@ void func_80124728(void *arg0, Vec3 *arg1) {
     temp_v0->unk4C = (s32) var_v0_2;
 }
 
-static __inline__ s32 multiply(s32 v, s32 factor) {
+static __inline__ s32 multiply(s32 v, s32 factor)
+{
     return v * factor;
 }
 
-static __inline__ s32 randomPart(s32 count) {
+static __inline__ s32 randomPart(s32 count)
+{
     return (s32) ((nextRandom() >> 0x10) * count) >> 0x10;
 }
 
-static __inline__ s32 randomJerk(void) {
+static __inline__ s32 randomJerk(void)
+{
     return (nextRandom() >> 0x10) * 0x7E7 - 0x3F35BA7;
 }
 
-static __inline__ s32 randomTorque(void) {
+static __inline__ s32 randomTorque(void)
+{
     return (nextRandom() >> 0x10) * 0x653 - 0x329161F;
 }
 
-static __inline__ s32 randomOffset(void) {
+static __inline__ s32 randomOffset(void)
+{
     return (nextRandom() >> 0x15) - 0x400;
 }
 
-static __inline__ void kickX(Vec3 *v, s32 step) {
+static __inline__ void kickX(Vec3 *v, s32 step)
+{
     v->x += step;
 }
 
-static __inline__ void kickY(Vec3 *v, s32 step) {
+static __inline__ void kickY(Vec3 *v, s32 step)
+{
     v->y += step;
 }
 
-static __inline__ void kickZ(Vec3 *v, s32 step) {
+static __inline__ void kickZ(Vec3 *v, s32 step)
+{
     v->z += step;
 }
 
-static __inline__ s32 flipCoin(void) {
+static __inline__ s32 flipCoin(void)
+{
     return ((nextRandom() >> 0x10) ^ 1) & 1;
 }
 
-static __inline__ void stopVoice(u16 voice) {
-    if (voice < 0x18) {
+static __inline__ void stopVoice(u16 voice)
+{
+    if (voice < 0x18)
+    {
         func_8008BA70(voice);
     }
 }
 
 /* the lowest level of the render stack gets the texture of the sparks */
-static __inline__ void setSparkTexture(void) {
+static __inline__ void setSparkTexture(void)
+{
     RenderStack *stack = &D_800A7CD0;
     s32 top = stack->top;
 
@@ -176,29 +198,35 @@ static __inline__ void setSparkTexture(void) {
     stack->top = top;
 }
 
-static __inline__ void playSpark(s16 id) {
+static __inline__ void playSpark(s16 id)
+{
     SoundState *snd = &D_800A7C20;
 
-    if (snd->disabled == 0) {
+    if (snd->disabled == 0)
+    {
         func_8008B910(snd->banks[0], 3, id);
     }
 }
 
-void func_801248B4(S10Puppet *obj) {
+void func_801248B4(S10Puppet *obj)
+{
     S10Part *parts = obj->chain.parts;
     s32 i;
     s32 id;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->timer = 0x5A;
         obj->step++;
         /* fallthrough */
     case 1:
-        for (i = 0;; i++) {
+        for (i = 0;; i++)
+        {
             Vec3 pull;
 
-            if (i >= obj->chain.model->count) {
+            if (i >= obj->chain.model->count)
+            {
                 break;
             }
             pull.x = D_8009C064->unk34 - parts[i].motion.pos.x;
@@ -215,7 +243,8 @@ void func_801248B4(S10Puppet *obj) {
         kickX(&parts[id].spin.accel, randomJerk());
         kickY(&parts[id].spin.accel, randomJerk());
         kickZ(&parts[id].spin.accel, randomJerk());
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0xB4;
             obj->step++;
         }
@@ -225,10 +254,12 @@ void func_801248B4(S10Puppet *obj) {
         kickX(&parts[id].spin.accel, randomTorque());
         kickY(&parts[id].spin.accel, randomTorque());
         kickZ(&parts[id].spin.accel, randomTorque());
-        for (i = 0;; i++) {
+        for (i = 0;; i++)
+        {
             Vec3 pull;
 
-            if (i >= obj->chain.model->count) {
+            if (i >= obj->chain.model->count)
+            {
                 break;
             }
             pull.x = D_8009C064->unk34 - parts[i].motion.pos.x;
@@ -241,19 +272,23 @@ void func_801248B4(S10Puppet *obj) {
             parts[i].motion.accel.y += pull.y;
             parts[i].motion.accel.z += pull.z;
         }
-        if (obj->timer == 0x2D) {
+        if (obj->timer == 0x2D)
+        {
             playSound(2, 3);
         }
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x3C;
             obj->step++;
         }
         break;
     case 3:
-        for (i = 0;; i++) {
+        for (i = 0;; i++)
+        {
             Vec3 pull;
 
-            if (i >= obj->chain.model->count) {
+            if (i >= obj->chain.model->count)
+            {
                 break;
             }
             pull.x = D_8009C064->unk34 - parts[i].motion.pos.x;
@@ -266,14 +301,17 @@ void func_801248B4(S10Puppet *obj) {
             parts[i].motion.accel.y += pull.y;
             parts[i].motion.accel.z += pull.z;
         }
-        if (flipCoin()) {
+        if (flipCoin())
+        {
             func_800530A8(obj->effect, D_801210E8, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C);
             playSpark(5 - obj->sparks);
-            if (++obj->sparks >= 6) {
+            if (++obj->sparks >= 6)
+            {
                 obj->sparks = 5;
             }
         }
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             TASK(obj->effect)->update = 0;
             obj->visible = 0;
             setStageMode(1);
@@ -286,7 +324,8 @@ void func_801248B4(S10Puppet *obj) {
             func_8008A970(0);
             func_8008AA18(0);
             func_8008BBF4(1);
-            do {
+            do
+            {
                 Vec3 pos;
 
                 id = randomPart(obj->chain.model->count);
@@ -304,7 +343,8 @@ void func_801248B4(S10Puppet *obj) {
         }
         break;
     case 4:
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             func_8008A81C(4);
             func_8008A8E0(0x3C, 0x3C);
             func_801245F0(D_8009C064);
@@ -316,11 +356,14 @@ void func_801248B4(S10Puppet *obj) {
     func_8004CE7C(&obj->chain, 0);
 }
 
-void func_801251E0(void) {
+void func_801251E0(void)
+{
 }
 
-void func_801251E8(S10Obj_801248B4 *arg0) {
-    if (arg0->unk38 != 0) {
+void func_801251E8(S10Obj_801248B4 *arg0)
+{
+    if (arg0->unk38 != 0)
+    {
         func_8004CF44((u8 *) arg0 + 0x24, 0x208080);
     }
 }

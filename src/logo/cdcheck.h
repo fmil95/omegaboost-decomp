@@ -3,29 +3,34 @@
 
 #include "common.h"
 
-typedef struct {
+typedef struct
+{
     s8 x;
     s8 y;
 } Dir8;
 
-typedef struct {
+typedef struct
+{
     Dir8 dirs[4];
 } Dirs;
 
-typedef struct {
+typedef struct
+{
     u32 tag;
     u32 color;
     u32 xy[4];
 } PolyF4;
 
-typedef struct {
+typedef struct
+{
     s16 x;
     s16 y;
     s16 w;
     s16 h;
 } Rect;
 
-typedef struct {
+typedef struct
+{
     Rect clip;
     s16 ofs[2];
     Rect tw;
@@ -37,7 +42,8 @@ typedef struct {
     u32 dr_env[16];
 } DrawEnv;
 
-typedef struct {
+typedef struct
+{
     Rect disp;
     Rect screen;
     u8 isinter;
@@ -45,7 +51,8 @@ typedef struct {
     u8 pad0, pad1;
 } DispEnv;
 
-typedef struct {
+typedef struct
+{
     u32 tag;
     u32 code[2];
 } DrStp;
@@ -58,7 +65,8 @@ void func_80121C4C(void);
 void func_80121ED4(u16 *out, u8 *bits, u32 range, s32 rows);
 void func_80121F48(void);
 /* a command of the CD drive */
-typedef struct {
+typedef struct
+{
     u8 command;
     u8 paramCount;
     u8 resultCount;

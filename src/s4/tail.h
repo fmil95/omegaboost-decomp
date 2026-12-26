@@ -6,7 +6,8 @@
 /* Bolts that drag a tail of spheres: a point walks along the tail and is turned by the matrix of the bolt. */
 
 /* scratchpad: the point that walks along the tail, and the matrix of the bolt */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ SVec4 point;
     /* 0x2C */ MATRIX matrix;
@@ -25,17 +26,20 @@ typedef struct {
 #define TAIL_M21 (((SVec4 *) 0x1F80003A)->x)
 #define TAIL_M22 (((SVec4 *) 0x1F80003C)->x)
 
-static __inline__ void loadMatrix(MATRIX *matrix) {
+static __inline__ void loadMatrix(MATRIX *matrix)
+{
     gte_SetRotMatrix(matrix);
     gte_SetTransMatrix(matrix);
 }
 
-static __inline__ void setTailPoint(SVec4 *point, s32 x) {
+static __inline__ void setTailPoint(SVec4 *point, s32 x)
+{
     *(s32 *) &point->x = 0;
     point->x = x;
 }
 
-static __inline__ void moveTail(SVec4 *p, Vec3 *out) {
+static __inline__ void moveTail(SVec4 *p, Vec3 *out)
+{
     gte_ldv0(p);
     gte_rtv0tr();
     gte_stlvnl(out);

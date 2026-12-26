@@ -7,8 +7,10 @@ const char D_80120634[] IN_RODATA = "%s  %d:%02d.%02d";
 
 u8 D_80120648[12] IN_RODATA = "%s %d/%d";
 
-void func_8012217C(TuObj_80121F40 *arg0) {
-    if (arg0->unk4 != 0) {
+void func_8012217C(TuObj_80121F40 *arg0)
+{
+    if (arg0->unk4 != 0)
+    {
         func_8003D3B8();
         func_8003D22C(1, 0);
         func_8003D2EC(0xE0E020);

@@ -3,15 +3,18 @@
 #include "helpers.h"
 #include "debug.h"
 
-static __inline__ s32 takeBonus(void) {
-    if (D_8009C048.unk4 != 0) {
+static __inline__ s32 takeBonus(void)
+{
+    if (D_8009C048.unk4 != 0)
+    {
         D_8009C048.unk4 = 0;
         return 1;
     }
     return 0;
 }
 
-void func_80038BFC(void) {
+void func_80038BFC(void)
+{
     s32 score = D_8009C048.unk0;
     char **names;
     char *title;
@@ -21,9 +24,12 @@ void func_80038BFC(void) {
     func_8003D3B8();
     func_8003D22C(0, 0);
     func_8003D194(0x140 - (strlen(D_80096C1C[D_800A7DB4]) + 9) * 8, 8);
-    if (takeBonus()) {
+    if (takeBonus())
+    {
         func_8003D2EC(0xFFD0D0);
-    } else {
+    }
+    else
+    {
         func_8003D2EC(0xA07070);
     }
     func_8003CAE0("%s %08d", D_80096C1C[D_800A7D90.stage], score);
@@ -31,19 +37,24 @@ void func_80038BFC(void) {
     func_8003D2EC(0xA07070);
     names = &D_80096C38[D_800A7D90.stage];
     func_8003CAE0("%s %c", *names, func_800561D8(D_800A7EE0.index));
-    if (D_800A7A10.unk0 != 0 && getStageKind(D_800A7C30.unk0) >= 0 && getStageKind(D_800A7C30.unk0) < 0x15) {
+    if (D_800A7A10.unk0 != 0 && getStageKind(D_800A7C30.unk0) >= 0 && getStageKind(D_800A7C30.unk0) < 0x15)
+    {
         func_8003D2EC(0x70A070);
         func_8003D194(0x108 - strlen(D_80097E48[getStageKind(D_800A7C30.unk0)][D_800A7D90.stage]) * 8, 0x1B);
-        do {
+        do
+        {
             kind = getStageKind(D_800A7C30.unk0);
         } while (0);
         title = D_80096C8C[D_800A7D90.stage];
         progress = &D_800A7D90;
         func_8003CAE0("%s %s", D_80097E48[kind][progress->stage], title);
         func_8003D194(0x100, 0x24);
-        if (D_800A7C30.unk4 != 0) {
+        if (D_800A7C30.unk4 != 0)
+        {
             func_8003CAE0(D_80096C70[progress->stage]);
-        } else {
+        }
+        else
+        {
             func_8003CAE0(D_80096C54[progress->stage]);
         }
         func_8003D194(0x108, 0x2D);
@@ -54,15 +65,18 @@ void func_80038BFC(void) {
     func_8003D410();
 }
 
-static __inline__ void aimAtPlayer(void) {
-    if (D_8009C030->unk3C == NULL) {
+static __inline__ void aimAtPlayer(void)
+{
+    if (D_8009C030->unk3C == NULL)
+    {
         D_8009C030->unk0 = D_8009C064->unk60;
         D_8009C030->unk4 = D_8009C064->unk64;
         D_8009C030->unk8 = D_8009C064->unk68;
     }
 }
 
-static __inline__ void resetAim(GameState *game, Obj7F4 *player) {
+static __inline__ void resetAim(GameState *game, Obj7F4 *player)
+{
     void *target = game->unk3C;
 
     game->unkC.x = 0;
@@ -77,7 +91,8 @@ static __inline__ void resetAim(GameState *game, Obj7F4 *player) {
     game->unk24.z = player->unk68;
 }
 
-void func_80038F68(void) {
+void func_80038F68(void)
+{
     aimAtPlayer();
     resetAim(D_8009C030, D_8009C064);
 }

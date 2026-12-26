@@ -31,7 +31,10 @@ const BracketShape D_80013208[2][3] = {
 };
 
 const ArrowShape D_80013268 = { {
-    { 0, 0, 192, 0 }, { -38, -38, -153, 0 }, { 38, -38, -153, 0 }, { -38, 38, -153, 0 },
+    { 0, 0, 192, 0 },
+    { -38, -38, -153, 0 },
+    { 38, -38, -153, 0 },
+    { -38, 38, -153, 0 },
     { 38, 38, -153, 0 },
 } };
 
@@ -46,7 +49,8 @@ const char D_800132C4[] IN_RODATA = "primitive : %d, %xh\n";
 char D_8009BBF8[] = "(%4d)\n";
 
 /* square of the distance to the player */
-s32 func_80039008(Vec3 *pos) {
+s32 func_80039008(Vec3 *pos)
+{
     Vec3 *rel = (Vec3 *) 0x1F800000;
     s32 shift;
     s32 sum;
@@ -66,7 +70,8 @@ s32 func_80039008(Vec3 *pos) {
     return sum << shift;
 }
 
-void func_80039128(s32 arg0) {
+void func_80039128(s32 arg0)
+{
     GameState *game = func_8007A198(arg0, 0xB8, func_80039228, func_8003AEF0, 0);
 
     D_8009C030 = game;
@@ -126,7 +131,8 @@ void func_80039128(s32 arg0) {
 #define AIM_Z (((Vec3 *) 0x1F800368)->x)
 
 /* the transpose of a rotation is its inverse */
-static __inline__ void invertAim(void) {
+static __inline__ void invertAim(void)
+{
     s32 a, b, c, d;
 
     d = WORK_ROTATION->m[3];
@@ -139,7 +145,8 @@ static __inline__ void invertAim(void) {
     WORK_ROTATION->m[2] = (u16) c | (d & 0xFFFF0000);
 }
 
-static __inline__ s32 getWorkRoll(void) {
+static __inline__ s32 getWorkRoll(void)
+{
     return func_8007A858(-WORK_SHORTS->m[1][0], WORK_SHORTS->m[1][1]);
 }
 
@@ -154,7 +161,8 @@ static __inline__ s32 getWorkRoll(void) {
     }
 
 /* pulls the view toward the angles */
-static __inline__ void pullAim(Aim *aim, s32 factor) {
+static __inline__ void pullAim(Aim *aim, s32 factor)
+{
     Vec3 pull;
 
     pull.x = aim->angle.x - aim->turn.pos.x;
@@ -168,26 +176,31 @@ static __inline__ void pullAim(Aim *aim, s32 factor) {
     aim->turn.accel.z += pull.z;
 }
 
-static __inline__ void moveAim(Aim *aim) {
+static __inline__ void moveAim(Aim *aim)
+{
     updateSpin(&aim->turn, 0x666);
 }
 
-static __inline__ void moveArrow(Aim *aim) {
+static __inline__ void moveArrow(Aim *aim)
+{
     updateSpin(&aim->arrow, 0x666);
 }
 
 /* angles are too large to be multiplied, so they lose their low bits first */
-static __inline__ s32 getArrowPull(s32 pos, s32 goal, s32 factor) {
+static __inline__ s32 getArrowPull(s32 pos, s32 goal, s32 factor)
+{
     goal -= pos;
     goal = (goal >> 12) * factor;
     return goal;
 }
 
-static __inline__ s32 isBefore(Vec3 *spring, s32 min) {
+static __inline__ s32 isBefore(Vec3 *spring, s32 min)
+{
     return spring->z < min;
 }
 
-static __inline__ s32 pullTo(s32 pos, s32 goal, s32 factor) {
+static __inline__ s32 pullTo(s32 pos, s32 goal, s32 factor)
+{
     s32 pull = goal - pos;
 
     pull *= factor;
@@ -198,57 +211,67 @@ static __inline__ s32 pullTo(s32 pos, s32 goal, s32 factor) {
 #define aimAt(target) \
     { \
         Vec3 *to = (target)->pos; \
-    \
+\
         AIM_X = to->x - D_8009C064->unk34; \
         AIM_Y = to->y - D_8009C064->unk38; \
         AIM_Z = to->z - D_8009C064->unk3C; \
     }
 
 /* aims at the closest target */
-static __inline__ void findTarget(Aim *aim) {
+static __inline__ void findTarget(Aim *aim)
+{
     Target *node = aim->first;
     Target *nearest;
     s32 best;
 
-    if (node == NULL) {
+    if (node == NULL)
+    {
         aim->next = NULL;
         return;
     }
-    if (node->next == NULL) {
+    if (node->next == NULL)
+    {
         aim->next = node;
         return;
     }
     best = 0x10000000;
     nearest = NULL;
-    do {
-        if (node->active != 0) {
+    do
+    {
+        if (node->active != 0)
+        {
             s32 distance = func_80039008(node->pos);
 
-            if (node->hidden != 0) {
+            if (node->hidden != 0)
+            {
                 distance <<= 5;
             }
-            if (distance < best) {
+            if (distance < best)
+            {
                 nearest = node;
                 best = distance;
             }
         }
         node = node->next;
     } while (node != NULL);
-    if (nearest == NULL) {
+    if (nearest == NULL)
+    {
         nearest = aim->first;
     }
     aim->next = nearest;
 }
 
 /* moves a position from the view into the world */
-static __inline__ void addView(Vec3 *pos) {
+static __inline__ void addView(Vec3 *pos)
+{
     pos->x += D_800A7D18.unk0;
     pos->y += D_800A7D18.unk4;
     pos->z += D_800A7D18.unk8;
 }
 
 /* a point in the direction of the target */
-static __inline__ void pointTo(Vec3 *pos, Target *target) {
+static __inline__ void pointTo(Vec3 *pos, Target *target)
+{
     Vec3 dir;
 
     aimAt(target);
@@ -256,7 +279,8 @@ static __inline__ void pointTo(Vec3 *pos, Target *target) {
     func_8007897C(pos, 0x1000, dir.x, dir.y);
 }
 
-void func_80039228(Aim *arg0) {
+void func_80039228(Aim *arg0)
+{
     Vec3 old;
     Vec3 *angles;
 
@@ -265,24 +289,32 @@ void func_80039228(Aim *arg0) {
     old.y = arg0->angle.y;
     old.z = arg0->angle.z;
     angles = &old;
-    if (D_8009C064->unk168 != 0) {
-        if (arg0->target != NULL) {
+    if (D_8009C064->unk168 != 0)
+    {
+        if (arg0->target != NULL)
+        {
             func_80078A9C(&arg0->angle, (Vec3 *) &D_8009C064->unk34, arg0->target->pos);
-            if (arg0->time < 0x18) {
+            if (arg0->time < 0x18)
+            {
                 getRoll(arg0->angle.z, angles, arg0->angle);
             }
         }
         arg0->zoom.x += pullTo(arg0->zoom.z, 0xA000, 0x333);
         arg0->time++;
-    } else {
+    }
+    else
+    {
         arg0->zoom.x += pullTo(arg0->zoom.z, 0x18000, 0x51);
     }
-    if (arg0->time < 0x18) {
+    if (arg0->time < 0x18)
+    {
         pullAim(arg0, 0xA3);
         moveAim(arg0);
         pullAim(arg0, 0xA3);
         moveAim(arg0);
-    } else {
+    }
+    else
+    {
         old.x = arg0->turn.pos.x;
         old.y = arg0->turn.pos.y;
         old.z = arg0->turn.pos.z;
@@ -292,18 +324,23 @@ void func_80039228(Aim *arg0) {
     arg0->pos.x = D_8009C064->unk34;
     arg0->pos.y = D_8009C064->unk38;
     arg0->pos.z = D_8009C064->unk3C + arg0->height;
-    if (D_800A7E90.unkC[1] != 0 && D_800A7D90.unk0 != 0) {
-        if (arg0->next != NULL) {
+    if (D_800A7E90.unkC[1] != 0 && D_800A7D90.unk0 != 0)
+    {
+        if (arg0->next != NULL)
+        {
             Vec3 dir;
 
             aimAt(arg0->next);
             func_80078CBC(&dir, &AIM_DIR);
             arg0->arrow.accel.x += getArrowPull(arg0->arrow.pos.x, dir.x, 0x199);
             arg0->arrow.accel.y += getArrowPull(arg0->arrow.pos.y, dir.y, 0x199);
-            if (arg0->target != arg0->next) {
+            if (arg0->target != arg0->next)
+            {
                 arg0->arrow.accel.z += 0x329161F;
             }
-        } else {
+        }
+        else
+        {
             arg0->arrow.accel.x += getArrowPull(arg0->arrow.pos.x, D_8009C064->unk60, 0x199);
             arg0->arrow.accel.y += getArrowPull(arg0->arrow.pos.y, D_8009C064->unk64, 0x199);
         }
@@ -317,19 +354,24 @@ void func_80039228(Aim *arg0) {
         arg0->zoom.z += speed >> 12;
         arg0->zoom.y = speed;
     }
-    if (arg0->zoom.z > 0x18000) {
+    if (arg0->zoom.z > 0x18000)
+    {
         arg0->zoom.z = 0x18000;
         arg0->zoom.y = 0;
         arg0->zoom.x = 0;
     }
-    if (isBefore(&arg0->zoom, 0x10000)) {
+    if (isBefore(&arg0->zoom, 0x10000))
+    {
         arg0->zoom.z = 0x10000;
         arg0->zoom.y = 0;
         arg0->zoom.x = 0;
     }
-    if (arg0->next != NULL && arg0->target != arg0->next) {
-        if (arg0->found == 0) {
-            if (D_8009C034->unk68 == 0 && D_8009C054 == NULL && D_800A7E90.unk4 == 0) {
+    if (arg0->next != NULL && arg0->target != arg0->next)
+    {
+        if (arg0->found == 0)
+        {
+            if (D_8009C034->unk68 == 0 && D_8009C054 == NULL && D_800A7E90.unk4 == 0)
+            {
                 Vec3 pos;
 
                 pointTo(&pos, arg0->next);
@@ -338,18 +380,23 @@ void func_80039228(Aim *arg0) {
             }
             arg0->found = 1;
         }
-    } else {
+    }
+    else
+    {
         arg0->found = 0;
     }
 }
 
-s32 func_8003A0E0(Vec3 *arg0) {
+s32 func_8003A0E0(Vec3 *arg0)
+{
     Vec3 *rel = (Vec3 *) 0x1F800000;
 
-    if (D_8009C030->unk4C == 0 && D_8009C030->unk38 != 0) {
+    if (D_8009C030->unk4C == 0 && D_8009C030->unk38 != 0)
+    {
         Vec3 *target = *(Vec3 **) D_8009C030->unk38;
 
-        if (target != NULL) {
+        if (target != NULL)
+        {
             s32 shift;
             s32 sum;
             s32 distance;
@@ -366,7 +413,8 @@ s32 func_8003A0E0(Vec3 *arg0) {
             sum += readMac2();
             sum += readMac3();
             distance = func_8007A9B0(sum, 0) << shift;
-            if (distance != 0) {
+            if (distance != 0)
+            {
                 return ((arg0->x >> 12) * arg0->x + (arg0->y >> 12) * arg0->y) / distance << 7;
             }
         }
@@ -376,7 +424,8 @@ s32 func_8003A0E0(Vec3 *arg0) {
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and ten copies are missing */
-void func_8003A2CC(ListNode *node, Vec3 *out) {
+void func_8003A2CC(ListNode *node, Vec3 *out)
+{
     Pull *pull = (Pull *) node;
     s32 radius = pull->radius;
     PullWork *work = (PullWork *) 0x1F800000;
@@ -395,36 +444,44 @@ void func_8003A2CC(ListNode *node, Vec3 *out) {
     work->radius = radius;
     dx = pos->x - player->unk34;
     extent = dx;
-    if (extent < 0) {
+    if (extent < 0)
+    {
         extent = -extent;
     }
     least = extent;
     work->rel.x = dx;
     dy = pos->y - player->unk38;
     y = dy;
-    if (y < 0) {
+    if (y < 0)
+    {
         y = -y;
     }
     closer = y < extent;
     work->rel.y = dy;
     z = pos->z - player->unk3C;
     work->rel.z = z;
-    if (z < 0) {
+    if (z < 0)
+    {
         z = -z;
     }
-    if (closer) {
+    if (closer)
+    {
         least = y;
     }
-    if (extent < y) {
+    if (extent < y)
+    {
         extent = y;
     }
-    if (z < least) {
+    if (z < least)
+    {
         least = z;
     }
-    if (extent < z) {
+    if (extent < z)
+    {
         extent = z;
     }
-    if (radius >= extent) {
+    if (radius >= extent)
+    {
         gte_ldlzc(extent);
         shift = getFarShift(readZeros());
         work->rel.x >>= shift;
@@ -440,7 +497,8 @@ void func_8003A2CC(ListNode *node, Vec3 *out) {
         sum = readMac1();
         sum += readMac2();
         sum += readMac3();
-        if (sum < radius) {
+        if (sum < radius)
+        {
             sum -= radius;
             sum <<= shift;
             work->dir.vx = work->rel.x;
@@ -472,12 +530,14 @@ INCLUDE_ASM("asm/nonmatchings/main/arrow", func_8003A2CC);
         depth -= readMac3(); \
     }
 
-static __inline__ void addPush(Obj7F4 *player, s32 x, s32 y) {
+static __inline__ void addPush(Obj7F4 *player, s32 x, s32 y)
+{
     player->unk104 += x;
     player->unk108 += y;
 }
 
-static __inline__ void shakeView(void) {
+static __inline__ void shakeView(void)
+{
     u32 i = nextRandom() >> 19;
     s32 x = lookUpSine(i + 0x800) * 0x7E6B;
     s32 y = lookUpSine(i) * 0x7E6B;
@@ -485,8 +545,10 @@ static __inline__ void shakeView(void) {
     addPush(D_8009C064, x, y);
 }
 
-static __inline__ void hurtByWall(void) {
-    if (D_8009C064->unk18C <= 0) {
+static __inline__ void hurtByWall(void)
+{
+    if (D_8009C064->unk18C <= 0)
+    {
         playSoundB(4, 0xC);
         D_8009C064->unk18C = 0x1E;
     }
@@ -494,7 +556,8 @@ static __inline__ void hurtByWall(void) {
 }
 
 /* how much the player's ship is pushed: by the wind of the stage and by its walls */
-void func_8003A504(Vec3 *out) {
+void func_8003A504(Vec3 *out)
+{
     GameState *game = D_8009C030;
     Vec3 *pos;
     Vec3 spark;
@@ -508,24 +571,30 @@ void func_8003A504(Vec3 *out) {
     out->y += game->unk44;
     player = D_8009C064;
     pos = (Vec3 *) &player->unk34;
-    if (game->unk40 != 0) {
+    if (game->unk40 != 0)
+    {
         s32 height = 0x1000 - player->unk38;
 
-        if (height > 0) {
+        if (height > 0)
+        {
             out->y += height << 5;
         }
         height = 0x8000 - player->unk38;
-        if (height < 0) {
+        if (height < 0)
+        {
             out->y += height * 4;
         }
     }
-    if (D_8009C030->unk48 != NULL) {
+    if (D_8009C030->unk48 != NULL)
+    {
         s32 radius = func_800714DC((Obj_800714DC *) D_8009C030->unk48);
 
-        if (radius > 0) {
+        if (radius > 0)
+        {
             radius -= 0x400;
             getDepthOutside(depth, &pos->x, &pos->y, radius);
-            if (depth > 0) {
+            if (depth > 0)
+            {
                 s32 sine;
                 s32 cosine;
 
@@ -533,33 +602,41 @@ void func_8003A504(Vec3 *out) {
                 sinCos(&sine, &cosine, angle);
                 out->y += (-depth * sine) >> 3;
                 out->x += (-depth * cosine) >> 3;
-                if (((nextRandom() >> 16) & 3) == 0) {
+                if (((nextRandom() >> 16) & 3) == 0)
+                {
                     spark.x = ((cosine * 0x400) >> 12) + pos->x;
                     spark.y = ((sine * 0x400) >> 12) + pos->y;
                     spark.z = pos->z;
                     func_80073B30(game, &spark, angle + 0x40000000, D_80017058);
-                    if (getStageKind(D_800A7C30.unk0) == 4) {
+                    if (getStageKind(D_800A7C30.unk0) == 4)
+                    {
                         playSoundAt(&D_8009C064->unk34, 3, 2);
                     }
                 }
-                if (depth > 0x1000) {
+                if (depth > 0x1000)
+                {
                     shakeView();
                     hurtByWall();
                     func_8005C0A4(game, (Vec3 *) &D_8009C064->unk34, (SparkConfig *) D_80015208);
-                    if (getStageKind(D_800A7C30.unk0) == 4) {
+                    if (getStageKind(D_800A7C30.unk0) == 4)
+                    {
                         playSoundAt(&D_8009C064->unk34, 3, 1);
-                    } else {
+                    }
+                    else
+                    {
                         playSoundAtB(&D_8009C064->unk34, 1, 0xD);
                     }
                 }
             }
         }
     }
-    if (D_8009C030->unk50 != 0) {
+    if (D_8009C030->unk50 != 0)
+    {
         s32 radius = 0x7400;
 
         getDepthOutside(depth, &pos->x, &pos->z, radius);
-        if (depth > 0) {
+        if (depth > 0)
+        {
             s32 sine;
             s32 cosine;
 
@@ -567,7 +644,8 @@ void func_8003A504(Vec3 *out) {
             sinCos(&sine, &cosine, angle);
             out->z += (-depth * sine) >> 3;
             out->x += (-depth * cosine) >> 3;
-            if (((nextRandom() >> 16) & 3) == 0) {
+            if (((nextRandom() >> 16) & 3) == 0)
+            {
                 spark.x = ((cosine * 0x400) >> 12) + pos->x;
                 spark.y = pos->y;
                 spark.z = ((sine * 0x400) >> 12) + pos->z;
@@ -577,11 +655,13 @@ void func_8003A504(Vec3 *out) {
         {
             s32 height = D_8009C030->unk54 - pos->y;
 
-            if (height > 0) {
+            if (height > 0)
+            {
                 out->y += height << 6;
             }
             height = D_8009C030->unk58 - pos->y;
-            if (height < 0) {
+            if (height < 0)
+            {
                 out->y += height << 6;
             }
         }
@@ -592,14 +672,20 @@ INCLUDE_ASM("asm/nonmatchings/main/arrow", func_8003A504);
 #endif
 
 /* takes the node of the view itself out of the list */
-static __inline__ void unlinkAim(AimState *game, ListNode *node) {
-    if (D_8009C030->unk34 == node) {
+static __inline__ void unlinkAim(AimState *game, ListNode *node)
+{
+    if (D_8009C030->unk34 == node)
+    {
         D_8009C030->unk34 = game->node.next;
-    } else {
+    }
+    else
+    {
         ListNode *p;
 
-        for (p = D_8009C030->unk34; p->next != NULL; p = p->next) {
-            if (p->next == node) {
+        for (p = D_8009C030->unk34; p->next != NULL; p = p->next)
+        {
+            if (p->next == node)
+            {
                 p->next = node->next;
                 break;
             }
@@ -607,8 +693,10 @@ static __inline__ void unlinkAim(AimState *game, ListNode *node) {
     }
 }
 
-static __inline__ void clearAim(void *arg0) {
-    if (D_8009C030->unk38 == arg0) {
+static __inline__ void clearAim(void *arg0)
+{
+    if (D_8009C030->unk38 == arg0)
+    {
         D_8009C030->unk38 = NULL;
         D_8009C030->unk3C = NULL;
         D_8009C030->unk0 = D_8009C064->unk60;
@@ -617,14 +705,16 @@ static __inline__ void clearAim(void *arg0) {
     }
 }
 
-static __inline__ void detachAim(AimState *game) {
+static __inline__ void detachAim(AimState *game)
+{
     ListNode *node = (ListNode *) &game->node;
 
     unlinkAim(game, node);
     clearAim(node);
 }
 
-static __inline__ void addAim(AimState *state, void *target, ListNode *first) {
+static __inline__ void addAim(AimState *state, void *target, ListNode *first)
+{
     state->node.unk0 = target;
     state->node.unk8 = 1;
     state->node.unk4 = 0;
@@ -633,11 +723,14 @@ static __inline__ void addAim(AimState *state, void *target, ListNode *first) {
     D_8009C030->unk34 = (ListNode *) &state->node;
 }
 
-void func_8003AB8C(void) {
+void func_8003AB8C(void)
+{
     AimState *state = (AimState *) D_8009C030;
 
-    if (isLinked((ListNode *) &state->node)) {
-        if (state->unk78 > 0x1000) {
+    if (isLinked((ListNode *) &state->node))
+    {
+        if (state->unk78 > 0x1000)
+        {
             return;
         }
         detachAim(state);
@@ -646,11 +739,14 @@ void func_8003AB8C(void) {
     addAim(state, state->unk6C, D_8009C030->unk34);
 }
 
-void func_8003ACC8(void) {
+void func_8003ACC8(void)
+{
     AimState *state = (AimState *) D_8009C030;
 
-    if (isLinked((ListNode *) &state->node)) {
-        if (state->unk78 < 0) {
+    if (isLinked((ListNode *) &state->node))
+    {
+        if (state->unk78 < 0)
+        {
             return;
         }
         detachAim(state);
@@ -660,14 +756,20 @@ void func_8003ACC8(void) {
 }
 
 /* takes the node of the view itself out of the list */
-static __inline__ void unlinkView(GameState *game, ListNode *node) {
-    if (D_8009C030->unk34 == node) {
+static __inline__ void unlinkView(GameState *game, ListNode *node)
+{
+    if (D_8009C030->unk34 == node)
+    {
         D_8009C030->unk34 = (ListNode *) game->unk68;
-    } else {
+    }
+    else
+    {
         ListNode *p;
 
-        for (p = D_8009C030->unk34; p->next != NULL; p = p->next) {
-            if (p->next == node) {
+        for (p = D_8009C030->unk34; p->next != NULL; p = p->next)
+        {
+            if (p->next == node)
+            {
                 p->next = node->next;
                 break;
             }
@@ -675,17 +777,20 @@ static __inline__ void unlinkView(GameState *game, ListNode *node) {
     }
 }
 
-static __inline__ void detachView(GameState *game) {
+static __inline__ void detachView(GameState *game)
+{
     ListNode *node = (ListNode *) &game->node5C;
 
     unlinkView(game, node);
     clearAim(node);
 }
 
-void func_8003AE00(void) {
+void func_8003AE00(void)
+{
     GameState *game = D_8009C030;
 
-    if (isLinked(&game->node5C)) {
+    if (isLinked(&game->node5C))
+    {
         detachView(game);
     }
 }
@@ -718,7 +823,8 @@ void func_8003AE00(void) {
     }
 
 /* keeps the matrix, a copy of it is the new one */
-static __inline__ void pushMatrix(void) {
+static __inline__ void pushMatrix(void)
+{
     Matrix *m = D_8009C010;
     s32 a, b, c, d;
 
@@ -744,13 +850,15 @@ static __inline__ void pushMatrix(void) {
 #define drawBrackets(prim, shapes) \
     { \
         s32 i, j; \
-    \
+\
         b->x = b->offset + 0x20; \
-        for (i = 1; i >= 0; i--) { \
-            for (j = 2; j >= 0; j--) { \
+        for (i = 1; i >= 0; i--) \
+        { \
+            for (j = 2; j >= 0; j--) \
+            { \
                 const BracketShape *shape = &shapes[i][j]; \
                 s32 w0, w1, w2, w3; \
-    \
+\
                 b->xy[0].vx = shape->xy[0].vx + b->x; \
                 b->xy[1].vx = shape->xy[1].vx + b->x; \
                 b->xy[2].vx = shape->xy[2].vx + b->x; \
@@ -776,21 +884,26 @@ static __inline__ void pushMatrix(void) {
     }
 
 /* draws the arrow that shows where the target is */
-void func_8003AEF0(GameState *arg0) {
+void func_8003AEF0(GameState *arg0)
+{
     ArrowScratch *s;
     s32 i;
 
-    if (D_800A7E90.unkC[1] == 0 || D_800A7D90.unk0 == 0 || D_800A7E90.unk1C != 0) {
+    if (D_800A7E90.unkC[1] == 0 || D_800A7D90.unk0 == 0 || D_800A7E90.unk1C != 0)
+    {
         return;
     }
     s = (ArrowScratch *) 0x1F800000;
-    if (arg0->unk3C != NULL && arg0->unk38 != arg0->unk3C) {
+    if (arg0->unk3C != NULL && arg0->unk38 != arg0->unk3C)
+    {
         arg0->unkA4 += 0x19999999;
         ARROW_LIGHT = (getSine(arg0->unkA4) + 0x1000) / 2;
         ARROW_SIDE_COLOR = func_80079AF4(0x30C0FF00, 0x30FFC000, ARROW_LIGHT);
         ARROW_BASE_COLOR = func_80079AF4(0x28206000, 0x28602000, ARROW_LIGHT);
         ARROW_LIGHT_COLOR = func_80079AF4(0x28FFC000, 0x28C0FF00, ARROW_LIGHT);
-    } else {
+    }
+    else
+    {
         arg0->unkA4 += 0xCCCCCCC;
         s->light = (getSine(arg0->unkA4) + 0x1000) / 2;
         s->sideColor = func_80079AF4(0x3080C000, 0x30C08000, s->light);
@@ -838,7 +951,8 @@ void func_8003AEF0(GameState *arg0) {
 
         gte_ldv0(&s->shape.points[0]);
         prim = (ArrowG3 *) D_8009C08C;
-        for (i = 3; i >= 0; i--) {
+        for (i = 3; i >= 0; i--)
+        {
             gte_ldv1(&s->shape.points[D_80013290[i][1]]);
             gte_ldv2(&s->shape.points[D_80013290[i][2]]);
             gte_rtpt();
@@ -850,7 +964,8 @@ void func_8003AEF0(GameState *arg0) {
             gte_nclip_b();
             prim->color2 = s->baseColor;
             gte_stopz(&s->winding);
-            if (s->winding > 0) {
+            if (s->winding > 0)
+            {
                 addPrimTop(prim, 6);
                 prim++;
             }
@@ -864,7 +979,8 @@ void func_8003AEF0(GameState *arg0) {
         gte_stsxy3c(&base->xy[0]);
         gte_nclip_b();
         gte_stopz(&s->winding);
-        if (s->winding > 0) {
+        if (s->winding > 0)
+        {
             gte_ldv0(&s->shape.points[4]);
             gte_rtps();
             gte_stsxy(&base->xy[3]);
@@ -883,9 +999,12 @@ void func_8003AEF0(GameState *arg0) {
         BracketF4 *prim;
         s32 color;
 
-        if (D_8009C064->unk13C != 0 || (arg0->unk3C != NULL && arg0->unk38 != arg0->unk3C)) {
+        if (D_8009C064->unk13C != 0 || (arg0->unk3C != NULL && arg0->unk38 != arg0->unk3C))
+        {
             color = 0x282020A0;
-        } else {
+        }
+        else
+        {
             color = func_80079AF4(0x2880C000, 0x28C08000, s->light);
         }
         b = (BracketScratch *) 0x1F800000;
@@ -894,18 +1013,17 @@ void func_8003AEF0(GameState *arg0) {
         BRACKET_SHADE = func_80079AF4(color, 0x28000000, 0x800);
         BRACKET_Y = 0xC0;
         prim = (BracketF4 *) D_8009C08C;
-        drawBrackets(prim, D_800131A8)
-        b->color = b->shadeColor;
+        drawBrackets(prim, D_800131A8) b->color = b->shadeColor;
         b->offset = D_8009C064->unk168 == 0 ? 0x13 : 0x10;
-        drawBrackets(prim, D_80013208)
-        D_8009C08C = (u8 *) prim;
+        drawBrackets(prim, D_80013208) D_8009C08C = (u8 *) prim;
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/main/arrow", func_8003AEF0);
 #endif
 
-void func_8003B7A8(void *arg0, Vec3 *pos, s32 radius) {
+void func_8003B7A8(void *arg0, Vec3 *pos, s32 radius)
+{
     Pull *pull = arg0;
     ListNode *first = D_8009C030->unk34;
 
@@ -917,15 +1035,21 @@ void func_8003B7A8(void *arg0, Vec3 *pos, s32 radius) {
     D_8009C030->unk34 = (ListNode *) pull;
 }
 
-static __inline__ void unlinkNode(ListNode *arg0) {
+static __inline__ void unlinkNode(ListNode *arg0)
+{
     ListNode *first = D_8009C030->unk34;
     ListNode *node;
 
-    if (first == arg0) {
+    if (first == arg0)
+    {
         D_8009C030->unk34 = arg0->next;
-    } else {
-        for (node = first; node->next != NULL; node = node->next) {
-            if (node->next == arg0) {
+    }
+    else
+    {
+        for (node = first; node->next != NULL; node = node->next)
+        {
+            if (node->next == arg0)
+            {
                 node->next = arg0->next;
                 break;
             }
@@ -933,13 +1057,16 @@ static __inline__ void unlinkNode(ListNode *arg0) {
     }
 }
 
-void func_8003B7D8(void *arg0) {
+void func_8003B7D8(void *arg0)
+{
     unlinkNode(arg0);
     clearAim(arg0);
 }
 
-void func_8003B880(Obj_8003B880 *arg0) {
-    if (D_8009C030->unk38 == arg0) {
+void func_8003B880(Obj_8003B880 *arg0)
+{
+    if (D_8009C030->unk38 == arg0)
+    {
         D_8009C030->unk38 = NULL;
         D_8009C030->unk3C = NULL;
         D_8009C030->unk0 = D_8009C064->unk60;
@@ -949,14 +1076,17 @@ void func_8003B880(Obj_8003B880 *arg0) {
     arg0->unk8 = 0;
 }
 
-s32 func_8003B8D8(Vec3 *arg0) {
+s32 func_8003B8D8(Vec3 *arg0)
+{
     GameState *game = D_8009C030;
     s32 y = arg0->y;
 
-    if (y > game->unk58) {
+    if (y > game->unk58)
+    {
         return 0;
     }
-    if (y < game->unk54) {
+    if (y < game->unk54)
+    {
         return 0;
     }
     gte_lwIR1(&arg0->x);
@@ -968,13 +1098,15 @@ s32 func_8003B8D8(Vec3 *arg0) {
     return y <= readMac3();
 }
 
-void func_8003B964(Vec3 *out) {
+void func_8003B964(Vec3 *out)
+{
     ListNode *node = D_8009C030->unk34;
 
     out->x = 0;
     out->y = 0;
     out->z = 0;
-    while (node != NULL) {
+    while (node != NULL)
+    {
         func_8003A2CC(node, out);
         node = node->next;
     }

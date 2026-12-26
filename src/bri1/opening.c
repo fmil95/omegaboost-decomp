@@ -28,38 +28,45 @@ u32 D_80127CE0 = 0;
         s32 less, more; \
         s32 limit; \
         s32 length; \
- \
+\
         min = max = (p)[0].axis; \
         less = (p)[1].axis < min; \
         v1 = (p)[1].axis; \
         more = max < v1; \
-        if (less) { \
+        if (less) \
+        { \
             min = v1; \
         } \
         less = (p)[2].axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v1; \
         } \
         v2 = (p)[2].axis; \
         more = max < v2; \
-        if (less) { \
+        if (less) \
+        { \
             min = v2; \
         } \
         less = (p)[3].axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v2; \
         } \
         v3 = (p)[3].axis; \
         more = max < v3; \
-        if (less) { \
+        if (less) \
+        { \
             min = v3; \
         } \
         limit = (span); \
-        if (more) { \
+        if (more) \
+        { \
             max = v3; \
         } \
         length = max - min; \
-        if (max <= 0 || min >= (size) || length > limit) { \
+        if (max <= 0 || min >= (size) || length > limit) \
+        { \
             reject; \
         } \
     }
@@ -68,51 +75,63 @@ u32 D_80127CE0 = 0;
 #define gte_ldmem(reg, p) __asm__ volatile("lwc2 $" #reg ", 0(%0)" : : "r"(p))
 
 #define toDiscDepth(z) \
-    if ((z) < 0x4000) { \
+    if ((z) < 0x4000) \
+    { \
         depth = (z) >> 5; \
-    } else { \
+    } \
+    else \
+    { \
         depth = (((z) - 0x4000) >> 8) + 0x200; \
     } \
     depth++; \
-    if (depth >= 0x400) { \
+    if (depth >= 0x400) \
+    { \
         depth = 0x3FF; \
     } \
     (z) = depth;
 
-static __inline__ s32 getPosShift(s32 x, s32 y, s32 z) {
+static __inline__ s32 getPosShift(s32 x, s32 y, s32 z)
+{
     s32 a, b;
 
     a = x;
-    if (a < 0) {
+    if (a < 0)
+    {
         a = -a;
     }
     b = y;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
     b = z;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
     return getFarShift(countZeros(a));
 }
 
-static __inline__ s32 isTooClose(s32 z) {
-    if ((D_8009C084 >> 1) >= z) {
+static __inline__ s32 isTooClose(s32 z)
+{
+    if ((D_8009C084 >> 1) >= z)
+    {
         return 1;
     }
     return 0;
 }
 
 /* whether a sphere is outside of what the camera sees */
-static __inline__ s32 isSphereHidden(Vec3 *pos, s32 radius) {
+static __inline__ s32 isSphereHidden(Vec3 *pos, s32 radius)
+{
     s32 x, y, z;
     s32 shift;
 
     z = pos->z + radius;
-    if (isTooClose(z)) {
+    if (isTooClose(z))
+    {
         return 1;
     }
     x = pos->x - radius;
@@ -120,11 +139,13 @@ static __inline__ s32 isSphereHidden(Vec3 *pos, s32 radius) {
     shift = getPosShift(x, y, z);
     x >>= shift;
     z >>= shift;
-    if (x * -D_8009C084 + z * 0xA0 < 0) {
+    if (x * -D_8009C084 + z * 0xA0 < 0)
+    {
         return 1;
     }
     y >>= shift;
-    if (y * -D_8009C084 + z * 0x70 < 0) {
+    if (y * -D_8009C084 + z * 0x70 < 0)
+    {
         return 1;
     }
     x = pos->x + radius;
@@ -133,18 +154,21 @@ static __inline__ s32 isSphereHidden(Vec3 *pos, s32 radius) {
     shift = getPosShift(x, y, z);
     x >>= shift;
     z >>= shift;
-    if (x * D_8009C084 + z * 0xA0 < 0) {
+    if (x * D_8009C084 + z * 0xA0 < 0)
+    {
         return 1;
     }
     y >>= shift;
     return y * D_8009C084 + z * 0x70 < 0;
 }
 
-static __inline__ void shiftBy(s32 *v, s32 shift) {
+static __inline__ void shiftBy(s32 *v, s32 shift)
+{
     *v <<= shift;
 }
 
-static __inline__ void placeDisc(Matrix *m, s32 shift) {
+static __inline__ void placeDisc(Matrix *m, s32 shift)
+{
     ((SVECTOR *) 0x1F80036C)->vx = DISC_REL_X >> shift;
     ((SVECTOR *) 0x1F80036C)->vy = DISC_REL_Y >> shift;
     ((SVECTOR *) 0x1F80036C)->vz = DISC_REL_Z >> shift;
@@ -160,7 +184,8 @@ static __inline__ void placeDisc(Matrix *m, s32 shift) {
 }
 
 /* gives a matrix to the GTE, shifted right so that the translation fits; returns the shift */
-static __inline__ s32 loadDiscMatrix(Matrix *m) {
+static __inline__ s32 loadDiscMatrix(Matrix *m)
+{
     s32 shift = getFarShift(countZeros(m->t[2]));
 
     gte_ldcontrol(((((s16 *) m)[1] >> shift) << 0x10) | ((((s16 *) m)[0] >> shift) & 0xFFFF), 0);
@@ -179,7 +204,7 @@ static __inline__ s32 loadDiscMatrix(Matrix *m) {
     { \
         u32 index; \
         s32 sine, cosine; \
- \
+\
         (s)->angle += 0xF0000000; \
         index = (s)->angle >> 19; \
         sine = D_80018338[index]; \
@@ -191,7 +216,8 @@ static __inline__ s32 loadDiscMatrix(Matrix *m) {
         gte_gpf12(); \
     }
 
-void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius) {
+void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius)
+{
     DiscScratch *s = DISC_SCRATCH;
     Matrix *m;
     POLY_G4 *prim;
@@ -210,16 +236,19 @@ void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius) {
     DISC_SCRATCH->color = color;
     DISC_SCRATCH->rimColor = rimColor;
     x = DISC_REL_X;
-    if (x < 0) {
+    if (x < 0)
+    {
         x = -x;
     }
     y = DISC_REL_Y;
-    if (y < 0) {
+    if (y < 0)
+    {
         y = -y;
     }
     x |= y;
     y = DISC_REL_Z;
-    if (y < 0) {
+    if (y < 0)
+    {
         y = -y;
     }
     x |= y;
@@ -232,7 +261,8 @@ void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius) {
     shiftBy(&DISC_MATRIX->t[0], shift);
     shiftBy(&DISC_MATRIX->t[1], shift);
     shiftBy(&DISC_MATRIX->t[2], shift);
-    if (isSphereHidden((Vec3 *) DISC_MATRIX->t, s->radius)) {
+    if (isSphereHidden((Vec3 *) DISC_MATRIX->t, s->radius))
+    {
         return;
     }
     shift = loadDiscMatrix(DISC_MATRIX);
@@ -243,7 +273,8 @@ void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius) {
     s->depth = z;
     s->depth = z - s->radius;
     gte_rtps();
-    if (s->depth < 0) {
+    if (s->depth < 0)
+    {
         s->depth = 0;
     }
     toDiscDepth(s->depth);
@@ -253,7 +284,8 @@ void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius) {
     s->points[0].vx = s->points[2].vx;
     s->points[0].vy = s->points[2].vy + size;
     prim = (POLY_G4 *) D_8009C08C;
-    for (i = 8; i > 0; i--) {
+    for (i = 8; i > 0; i--)
+    {
         s32 part;
         u32 c;
 
@@ -273,8 +305,10 @@ void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius) {
         s->points[3].vx = s->points[2].vx + part;
         gte_read(part, 26);
         s->points[3].vy = s->points[2].vy + part;
-        rejectOutsideSpan(s->points, vx, 0x280, 0x400, *(s32 *) &s->points[0] = *(s32 *) &s->points[3]; continue);
-        rejectOutsideSpan(s->points, vy, 0x1E0, 0x200, *(s32 *) &s->points[0] = *(s32 *) &s->points[3]; continue);
+        rejectOutsideSpan(s->points, vx, 0x280, 0x400, *(s32 *) &s->points[0] = *(s32 *) &s->points[3];
+                          continue);
+        rejectOutsideSpan(s->points, vy, 0x1E0, 0x200, *(s32 *) &s->points[0] = *(s32 *) &s->points[3];
+                          continue);
         {
             s32 b = *(s32 *) &s->points[1];
             s32 a = *(s32 *) &s->points[0];
@@ -307,7 +341,8 @@ void func_80121F54(Vec3 *pos, u32 color, u32 rimColor, s32 radius) {
 INCLUDE_ASM("asm/bri1/nonmatchings/opening", func_80121F54);
 #endif
 
-static __inline__ void initSpring(Bri1Obj_80122A44 *obj, s32 pos, s32 arg1) {
+static __inline__ void initSpring(Bri1Obj_80122A44 *obj, s32 pos, s32 arg1)
+{
     obj->turn = 0;
     obj->unk1CC = 0;
     obj->yaw = pos;
@@ -315,7 +350,8 @@ static __inline__ void initSpring(Bri1Obj_80122A44 *obj, s32 pos, s32 arg1) {
     obj->state = 0;
 }
 
-Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1) {
+Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1)
+{
     Bri1Obj_80122A44 *obj;
 
     obj = func_8007A198(arg0, sizeof(Bri1Obj_80122A44), func_80122A44, func_80123BFC, 0);
@@ -433,13 +469,15 @@ Bri1Obj_80122A44 *func_801227EC(void *arg0, s32 arg1) {
     return obj;
 }
 
-static __inline__ void pushBody(Bri1Obj_80122A44 *obj, Vec3 *push) {
+static __inline__ void pushBody(Bri1Obj_80122A44 *obj, Vec3 *push)
+{
     obj->body.accel.x += push->x;
     obj->body.accel.y += push->y;
     obj->body.accel.z += push->z;
 }
 
-static __inline__ void turnTarget(Bri1Obj_80122A44 *obj, Vec3 *angle, s32 factor) {
+static __inline__ void turnTarget(Bri1Obj_80122A44 *obj, Vec3 *angle, s32 factor)
+{
     Vec3 turn;
 
     turn.x = angle->x - obj->target.pos.x;
@@ -453,17 +491,20 @@ static __inline__ void turnTarget(Bri1Obj_80122A44 *obj, Vec3 *angle, s32 factor
     obj->target.accel.z += turn.z;
 }
 
-static __inline__ void nextState(Bri1Obj_80122A44 *obj, s32 time) {
+static __inline__ void nextState(Bri1Obj_80122A44 *obj, s32 time)
+{
     obj->state++;
     obj->timer = time;
 }
 
 /* a point around the ship */
-static __inline__ void getGoal(Bri1Obj_80122A44 *obj, Vec3 *goal) {
+static __inline__ void getGoal(Bri1Obj_80122A44 *obj, Vec3 *goal)
+{
     func_8007897C(goal, 0x2D00, obj->joints[4].pos.x, obj->joints[4].pos.y);
 }
 
-void func_80122A44(Bri1Obj_80122A44 *obj) {
+void func_80122A44(Bri1Obj_80122A44 *obj)
+{
     obj->turn += 0x2468AC;
     obj->unk1CC += 0x16C16C1;
     obj->yaw += 0xB60B60;
@@ -471,13 +512,15 @@ void func_80122A44(Bri1Obj_80122A44 *obj) {
     obj->joints[4].pos.y = obj->yaw;
     func_8007897C(&obj->joints[2].pos, 0x3200, obj->joints[4].pos.x, obj->joints[4].pos.y);
     {
-        Vec3 center = {0, 0, 0};
+        Vec3 center = { 0, 0, 0 };
 
         func_80078A9C(&obj->joints[3].pos, &center, &obj->joints[2].pos);
     }
-    switch (obj->state) {
+    switch (obj->state)
+    {
     case 0:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             nextState(obj, 300);
             obj->title = func_801271D0(obj, 0);
             playSound(1, 3);
@@ -486,7 +529,8 @@ void func_80122A44(Bri1Obj_80122A44 *obj) {
         }
         break;
     case 1:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             nextState(obj, 300);
             func_80124E00(obj, 0x140, 0xF0, 0x78);
             func_80125574(obj, 0x140, 0xF0, 0xB4);
@@ -496,7 +540,8 @@ void func_80122A44(Bri1Obj_80122A44 *obj) {
             playSound(0, 0);
         }
         break;
-    case 2: {
+    case 2:
+    {
         Vec3 aim;
         Vec3 push;
         Vec3 goal;
@@ -509,21 +554,24 @@ void func_80122A44(Bri1Obj_80122A44 *obj) {
         updateSpin(&obj->target, 0x999);
         updateMotion(&obj->body, 0x199);
         func_80078A9C(&obj->target.pos, &obj->body.pos, &obj->joints[2].pos);
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             nextState(obj, 300);
             playSound(1, 3);
             playSound(0, 3);
         }
         break;
     }
-    case 3: {
+    case 3:
+    {
         Vec3 aim;
 
         func_80078A9C(&aim, &obj->body.pos, &obj->joints[0].pos);
         turnTarget(obj, &aim, 0x28);
         updateSpin(&obj->target, 0x666);
         updateMotion(&obj->body, 0x199);
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             nextState(obj, 0x4E);
             playSound(1, 8);
             playSound(1, 9);
@@ -532,13 +580,15 @@ void func_80122A44(Bri1Obj_80122A44 *obj) {
         break;
     }
     case 4:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             nextState(obj, 0x3C);
             playSound(1, 0xB);
             playSound(1, 0xE);
         }
         break;
-    case 5: {
+    case 5:
+    {
         Vec3 angle = D_80120334;
         Vec3 goal = D_80120340;
         Vec3 aim;
@@ -550,7 +600,8 @@ void func_80122A44(Bri1Obj_80122A44 *obj) {
         turnTarget(obj, &angle, 0x28);
         updateSpin(&obj->target, 0x333);
         updateMotion(&obj->body, 0x4CC);
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             nextState(obj, 0xB4);
             obj->box = func_80126C64(obj, 0x64, 0x32, 0);
             obj->caption = func_80127398((Obj28_4 *) obj, 0);
@@ -558,7 +609,8 @@ void func_80122A44(Bri1Obj_80122A44 *obj) {
         break;
     }
     case 6:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             nextState(obj, 30);
             obj->step.x = 0;
             obj->step.y = (obj->body.pos.y - 2000) / 30;
@@ -573,17 +625,20 @@ void func_80122A44(Bri1Obj_80122A44 *obj) {
         obj->body.pos.x -= obj->step.x;
         obj->body.pos.y -= obj->step.y;
         obj->body.pos.z -= obj->step.z;
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             nextState(obj, 300);
             playSound(1, 0xF);
             obj->logo = func_80127590((Obj28_4 *) obj, 0);
         }
         break;
     case 8:
-        if (--obj->timer == 0xB4) {
+        if (--obj->timer == 0xB4)
+        {
             playSound(0, 4);
         }
-        if (obj->timer <= 0) {
+        if (obj->timer <= 0)
+        {
             obj->state++;
             killPart(obj->logo);
         }
@@ -599,8 +654,10 @@ void func_80122A44(Bri1Obj_80122A44 *obj) {
     D_800A7D18.unk14 = obj->target.pos.z;
 }
 
-void func_80123BFC(Bri1Obj_80122A44 *obj) {
-    switch (obj->state) {
+void func_80123BFC(Bri1Obj_80122A44 *obj)
+{
+    switch (obj->state)
+    {
     case 0:
         break;
     case 1:
@@ -676,10 +733,13 @@ const char D_80120478[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 s32 D_8012048C[6] IN_RODATA = { 0x6435255B, 0x3525202C, 0x25202C64, 0x205D6435, 0x29642528, 0x007F000A };
 
-void func_80124A70(Crosshair *obj) {
-    switch (obj->state) {
+void func_80124A70(Crosshair *obj)
+{
+    switch (obj->state)
+    {
     case 0:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 30;
             obj->state++;
             playSound(1, 4);
@@ -690,7 +750,8 @@ void func_80124A70(Crosshair *obj) {
         pushAxis(&obj->point.y, 0x58E38E);
         pullPoint(&obj->point, 0x140000, 0xF0000, 0x51, 0x7A);
         movePoint(&obj->point, 0xCC);
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0x48;
             obj->state++;
         }
@@ -698,14 +759,16 @@ void func_80124A70(Crosshair *obj) {
     case 2:
         pullPoint(&obj->point, 0x140000, 0xF0000, 0x51, 0x7A);
         movePoint(&obj->point, 0x333);
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             TASK(obj)->update = 0;
         }
         break;
     }
 }
 
-static __inline__ void drawCross(s32 x, s32 y) {
+static __inline__ void drawCross(s32 x, s32 y)
+{
     LINE_F2 *prim = (LINE_F2 *) D_8009C08C;
 
     prim->x0 = x;
@@ -753,16 +816,20 @@ static __inline__ void drawCross(s32 x, s32 y) {
     D_8009C08C = (u8 *) prim;
 }
 
-void func_80124CCC(Crosshair *arg0) {
-    if (arg0->state >= 3) {
+void func_80124CCC(Crosshair *arg0)
+{
+    if (arg0->state >= 3)
+    {
         return;
     }
-    if (arg0->state > 0 && arg0->point.x.pos > 0 && arg0->point.y.pos > 0) {
+    if (arg0->state > 0 && arg0->point.x.pos > 0 && arg0->point.y.pos > 0)
+    {
         drawCross(arg0->point.x.pos >> 12, arg0->point.y.pos >> 12);
     }
 }
 
-void func_80124E00(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_80124E00(void *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
     Crosshair *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Crosshair), func_80124A70, func_80124CCC, 0);
@@ -778,20 +845,24 @@ void func_80124E00(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_v0->timer = arg3;
 }
 
-static __inline__ s32 nextPulse(void) {
+static __inline__ s32 nextPulse(void)
+{
     u32 angle = D_80127CE0;
 
     D_80127CE0 += 0x0E38E38E;
     return getSine(angle) * 0x7F >> 12;
 }
 
-void func_80124E7C(OpeningFrame *obj) {
+void func_80124E7C(OpeningFrame *obj)
+{
     s32 level;
     s32 red;
 
-    switch (obj->state) {
+    switch (obj->state)
+    {
     case 0:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 12;
             obj->state++;
         }
@@ -805,7 +876,8 @@ void func_80124E7C(OpeningFrame *obj) {
         obj->cornerY[2] = obj->y + getFrameOffset(obj);
         obj->cornerX[3] = obj->x + getFrameOffset(obj);
         obj->cornerY[3] = obj->y + getFrameOffset(obj);
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0x5A;
             obj->state++;
             playSound(1, 5);
@@ -817,14 +889,16 @@ void func_80124E7C(OpeningFrame *obj) {
         obj->r = red;
         obj->g = level;
         obj->b = level;
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             TASK(obj)->update = 0;
         }
         break;
     }
 }
 
-static __inline__ void setWord(s32 *to, s32 word) {
+static __inline__ void setWord(s32 *to, s32 word)
+{
     *to = word;
 }
 
@@ -843,7 +917,9 @@ static __inline__ void setWord(s32 *to, s32 word) {
         prim->y1 = ((Bri1Scratch *) 0x1F800010)->half; \
         prim->x2 = ((Bri1Scratch *) 0x1F800008)->half; \
         prim->y2 = ((Bri1Scratch *) 0x1F800014)->half; \
-        setWord(&prim->color, 0x20000000 | ((((Bri1Scratch *) 0x1F80001A)->byte << 0x10) & 0xFF0000) | (((Bri1Scratch *) 0x1F800019)->byte << 8) | ((Bri1Scratch *) 0x1F800018)->byte); \
+        setWord(&prim->color, 0x20000000 | ((((Bri1Scratch *) 0x1F80001A)->byte << 0x10) & 0xFF0000) | \
+                                  (((Bri1Scratch *) 0x1F800019)->byte << 8) | \
+                                  ((Bri1Scratch *) 0x1F800018)->byte); \
         { \
             u8 *ot = D_8009C058; \
 \
@@ -852,30 +928,39 @@ static __inline__ void setWord(s32 *to, s32 word) {
         prim++; \
     }
 
-void func_801251A0(OpeningFrame *arg0) {
+void func_801251A0(OpeningFrame *arg0)
+{
     Bri1Scratch *x0 = (Bri1Scratch *) 0x1F800000;
     TriF3 *prim = (TriF3 *) D_8009C08C;
 
     ((Bri1Scratch *) 0x1F800018)->byte = arg0->r;
     ((Bri1Scratch *) 0x1F800019)->byte = arg0->g;
     ((Bri1Scratch *) 0x1F80001A)->byte = arg0->b;
-    if (arg0->state < 3) {
-    if (arg0->state > 0) {
-        drawCorner(arg0->cornerX[0], arg0->cornerY[0], arg0->cornerX[0], arg0->cornerY[0] - 10, arg0->cornerX[0] - 10, arg0->cornerY[0]);
-        drawCorner(arg0->cornerX[1], arg0->cornerY[1], arg0->cornerX[1] + 10, arg0->cornerY[1], arg0->cornerX[1], arg0->cornerY[1] - 10);
-        drawCorner(arg0->cornerX[2], arg0->cornerY[2], arg0->cornerX[2] - 10, arg0->cornerY[2], arg0->cornerX[2], arg0->cornerY[2] + 10);
-        drawCorner(arg0->cornerX[3], arg0->cornerY[3], arg0->cornerX[3], arg0->cornerY[3] + 10, arg0->cornerX[3] + 10, arg0->cornerY[3]);
-        D_8009C08C = (u8 *) prim;
-    }
+    if (arg0->state < 3)
+    {
+        if (arg0->state > 0)
+        {
+            drawCorner(arg0->cornerX[0], arg0->cornerY[0], arg0->cornerX[0], arg0->cornerY[0] - 10,
+                       arg0->cornerX[0] - 10, arg0->cornerY[0]);
+            drawCorner(arg0->cornerX[1], arg0->cornerY[1], arg0->cornerX[1] + 10, arg0->cornerY[1],
+                       arg0->cornerX[1], arg0->cornerY[1] - 10);
+            drawCorner(arg0->cornerX[2], arg0->cornerY[2], arg0->cornerX[2] - 10, arg0->cornerY[2],
+                       arg0->cornerX[2], arg0->cornerY[2] + 10);
+            drawCorner(arg0->cornerX[3], arg0->cornerY[3], arg0->cornerX[3], arg0->cornerY[3] + 10,
+                       arg0->cornerX[3] + 10, arg0->cornerY[3]);
+            D_8009C08C = (u8 *) prim;
+        }
     }
 }
 
-void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_80125574(void *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
     OpeningFrame *temp_v0;
     s32 i;
 
     temp_v0 = func_8007A198(arg0, sizeof(OpeningFrame), func_80124E7C, func_801251A0, 0);
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         temp_v0->cornerX[i] = arg1;
         temp_v0->cornerY[i] = arg2;
     }

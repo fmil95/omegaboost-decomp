@@ -6,7 +6,8 @@
 
 /* U8.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ s32 parts[4][4];
     /* 0x4C */ u8 pad4C[0xC];
@@ -19,12 +20,14 @@ typedef struct {
     /* 0x94 */ s32 b;
 } U8Body_8012A944;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 modelA;
     /* 0x04 */ s32 modelB;
     /* 0x08 */ u8 *unk8;
 } U8Part_8012AAD4;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ U8Part_8012AAD4 parts[4];
     /* 0x30 */ s32 unk30;
     /* 0x34 */ s32 unk34;
@@ -35,7 +38,8 @@ typedef struct {
     /* 0x48 */ s32 unk48;
 } U8Body_8012AAD4;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x50];
     /* 0x50 */ s32 unk50;
     /* 0x54 */ s32 unk54;
@@ -54,19 +58,22 @@ typedef struct {
     /* 0x94 */ s32 unk94;
 } U8Obj_80129ABC; /* size 0x98? */
 
-typedef struct {
+typedef struct
+{
     Vec3 accel;
     Vec3 speed;
     Vec3 pos;
 } U8Motion3;
 
-typedef struct {
+typedef struct
+{
     U8Motion3 move;
     U8Motion3 spin;
     s32 rest[29];
 } U8Body;
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s32 index;
     U8Body *bodies;
@@ -91,30 +98,35 @@ extern const u8 D_80014DD4[];
 void func_80039128();
 void func_800769C0();
 void func_80128D84(void *arg0);
-typedef struct {
+typedef struct
+{
     s32 accel;
     s32 speed;
     s32 value;
 } U8Color;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ U8Motion3 move;
     /* 0x24 */ U8Motion3 spin;
     /* 0x48 */ u8 pad48[0x18];
     /* 0x60 */ HitBox hit;
     /* 0x7C */ Lock lock;
 } U8Part; /* size 0xBC */
-typedef struct {
+typedef struct
+{
     u16 unk0;
     u16 count;
 } U8PartModel;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ U8PartModel *model;
     /* 0x4 */ s32 index;
     /* 0x8 */ U8Part *parts;
     /* 0xC */ s32 unkC;
 } U8Group; /* size 0x10 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ U8Group groups[3];
     /* 0x3C */ u8 node[0x10];
@@ -144,7 +156,8 @@ extern u8 D_80128C0C[];
 void func_8012A318(U8Boss *obj);
 void func_8004CE7C(U8Group *group, s32 isAlive);
 void func_80129234(U8Boss *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Vec3 push;
     /* 0x30 */ u8 pad30[0x14];

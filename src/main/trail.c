@@ -155,13 +155,14 @@ char D_8009BCFC[] = "(%4d)\n";
     { \
         s32 z = (m)->t[2]; \
         s32 zeros; \
-    \
+\
         gte_ldlzc(z); \
         gte_nop(); \
         gte_nop(); \
         gte_readClean(zeros, 31); \
         shift = 0; \
-        if (zeros < 0x13) { \
+        if (zeros < 0x13) \
+        { \
             shift = 0x13 - zeros; \
         } \
         gte_ldcontrol((m)->t[0] >> shift, 5); \
@@ -170,7 +171,8 @@ char D_8009BCFC[] = "(%4d)\n";
     }
 
 /* projects the origin of the matrix; the depth cue gives the size of the ribbon there */
-static __inline__ void projectOrigin(s32 scale) {
+static __inline__ void projectOrigin(s32 scale)
+{
     gte_ldcontrol(scale, 27);
     gte_ldVXY0(0);
     gte_ldVZ0(0);
@@ -178,17 +180,23 @@ static __inline__ void projectOrigin(s32 scale) {
 }
 
 /* fine steps up close, coarse ones far away */
-static __inline__ s32 getRibbonDepth(s32 z) {
-    if (z < 0) {
+static __inline__ s32 getRibbonDepth(s32 z)
+{
+    if (z < 0)
+    {
         z = 0;
     }
-    if (z < 0x4000) {
+    if (z < 0x4000)
+    {
         z = z >> 5;
-    } else {
+    }
+    else
+    {
         z = ((z - 0x4000) >> 8) + 0x200;
     }
     z++;
-    if (z >= 0x400) {
+    if (z >= 0x400)
+    {
         z = 0x3FF;
     }
     return z;
@@ -217,7 +225,8 @@ static __inline__ s32 getRibbonDepth(s32 z) {
         (s)->nodes[i].right.vy = (s)->nodes[i].pos.vy - (s)->y; \
     }
 
-static __inline__ void getSineCosine(s32 *sine, s32 *cosine, u32 angle) {
+static __inline__ void getSineCosine(s32 *sine, s32 *cosine, u32 angle)
+{
     s32 index = angle >> 0x13;
     s32 a = D_80018338[index];
     s32 b = D_80018338[index + 0x800];
@@ -246,37 +255,44 @@ static __inline__ void getSineCosine(s32 *sine, s32 *cosine, u32 angle) {
         s32 v1, v2, v3; \
         s32 less, more; \
         s32 limit; \
-    \
+\
         min = max = (s)->nodes[i].left.axis; \
         less = (s)->nodes[i].right.axis < min; \
         v1 = (s)->nodes[i].right.axis; \
         more = max < v1; \
-        if (less) { \
+        if (less) \
+        { \
             min = v1; \
         } \
         less = (s)->nodes[(i) + 1].left.axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v1; \
         } \
         v2 = (s)->nodes[(i) + 1].left.axis; \
         more = max < v2; \
-        if (less) { \
+        if (less) \
+        { \
             min = v2; \
         } \
         less = (s)->nodes[(i) + 1].right.axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v2; \
         } \
         v3 = (s)->nodes[(i) + 1].right.axis; \
         more = max < v3; \
-        if (less) { \
+        if (less) \
+        { \
             min = v3; \
         } \
         limit = size; \
-        if (more) { \
+        if (more) \
+        { \
             max = v3; \
         } \
-        if (max <= 0 || min >= limit) { \
+        if (max <= 0 || min >= limit) \
+        { \
             skip; \
         } \
     }
@@ -301,7 +317,8 @@ static __inline__ void getSineCosine(s32 *sine, s32 *cosine, u32 angle) {
         COLOR_WORD((prim)->r3) = (d); \
     }
 
-static __inline__ void linkRibbon(void *prim, s32 z, s32 words) {
+static __inline__ void linkRibbon(void *prim, s32 z, s32 words)
+{
     u8 *ot = D_8009C058;
     s32 offset = z * 4 + 0x90;
 
@@ -324,17 +341,22 @@ static __inline__ void linkRibbon(void *prim, s32 z, s32 words) {
         s32 color = (s)->colors[i]; \
         s32 next = (s)->colors[(i) + 1]; \
         s32 edge = (s)->edgeColor; \
-        if ((s)->isInverted != 0) { \
+        if ((s)->isInverted != 0) \
+        { \
             setQuadColors(prim, edge, color, edge, next); \
-        } else { \
+        } \
+        else \
+        { \
             setQuadColors(prim, (color & 0xFFFFFF) | 0x3A000000, edge, next, edge); \
         } \
-        setQuadPoints(prim, (s)->nodes[i].pos, (s)->nodes[i].side, (s)->nodes[(i) + 1].pos, (s)->nodes[(i) + 1].side); \
+        setQuadPoints(prim, (s)->nodes[i].pos, (s)->nodes[i].side, (s)->nodes[(i) + 1].pos, \
+                      (s)->nodes[(i) + 1].side); \
         linkQuad(prim, (s)->nodes[i].depth); \
         prim++; \
     }
 
-static __inline__ void setupRibbon(Ribbon *strip, s32 size, s32 *colors) {
+static __inline__ void setupRibbon(Ribbon *strip, s32 size, s32 *colors)
+{
     TRAIL_SCRATCH->size = size;
     TRAIL_SCRATCH->isInverted = strip->style->isInverted;
     TRAIL_SCRATCH->isOpen = strip->style->isOpen;
@@ -354,20 +376,24 @@ static __inline__ void setupRibbon(Ribbon *strip, s32 size, s32 *colors) {
 
 #define gte_readClean(r0, reg) __asm__ volatile("mfc2 %0, $" #reg : "=r"(r0) : "r"(0))
 
-static __inline__ s32 getRelShift(s32 x, s32 y, s32 z) {
+static __inline__ s32 getRelShift(s32 x, s32 y, s32 z)
+{
     s32 bits, n;
 
     bits = x;
-    if (bits < 0) {
+    if (bits < 0)
+    {
         bits = -bits;
     }
     n = y;
-    if (n < 0) {
+    if (n < 0)
+    {
         n = -n;
     }
     bits |= n;
     n = z;
-    if (n < 0) {
+    if (n < 0)
+    {
         n = -n;
     }
     bits |= n;
@@ -376,13 +402,15 @@ static __inline__ s32 getRelShift(s32 x, s32 y, s32 z) {
     gte_nop();
     gte_readClean(n, 31);
     bits = 0;
-    if (n < 0x13) {
+    if (n < 0x13)
+    {
         bits = 0x13 - n;
     }
     return bits;
 }
 
-static __inline__ void pushNode(Vec3 *pos) {
+static __inline__ void pushNode(Vec3 *pos)
+{
     Matrix *m = D_8009C010;
 
     REL_X = pos->x - m->t[0];
@@ -392,23 +420,28 @@ static __inline__ void pushNode(Vec3 *pos) {
 }
 
 /* projects a point of the trail */
-static __inline__ void placeNode(TrailScratch *s, s32 i) {
+static __inline__ void placeNode(TrailScratch *s, s32 i)
+{
     s32 index = s->offset + (i << s->shift);
     s32 total = s->count << s->shift;
     Vec3 *points = s->points;
     Vec3 *point;
     Matrix *m;
 
-    if (index >= total) {
+    if (index >= total)
+    {
         index -= total;
     }
     point = &points[index];
     pushNode(point);
     m = D_8009C010;
-    if (m->t[2] < 0) {
+    if (m->t[2] < 0)
+    {
         s->nodes[i].size = 0;
         popMatrix();
-    } else {
+    }
+    else
+    {
         s32 shift;
 
         s->nodes[i].depth = m->t[2];
@@ -423,7 +456,8 @@ static __inline__ void placeNode(TrailScratch *s, s32 i) {
 }
 
 /* draws a glowing ribbon through the points of a trail */
-void func_8004B9D8(void *arg0, s32 size, s32 arg2) {
+void func_8004B9D8(void *arg0, s32 size, s32 arg2)
+{
     Ribbon *strip = arg0;
     s32 *colors = (s32 *) arg2;
     TrailScratch *s;
@@ -432,76 +466,98 @@ void func_8004B9D8(void *arg0, s32 size, s32 arg2) {
 
     setupRibbon(strip, size, colors);
     s = TRAIL_SCRATCH;
-    for (i = TRAIL_SCRATCH->start; i < TRAIL_SCRATCH->count; i++) {
+    for (i = TRAIL_SCRATCH->start; i < TRAIL_SCRATCH->count; i++)
+    {
         placeNode(s, i);
     }
-    for (i = s->start; i < s->count - 1; i++) {
-        if (s->nodes[i].size > 0) {
+    for (i = s->start; i < s->count - 1; i++)
+    {
+        if (s->nodes[i].size > 0)
+        {
             s16 *node = &s->nodes[i].size;
 
-            if (s->nodes[i + 1].size > 0) {
+            if (s->nodes[i + 1].size > 0)
+            {
                 s32 dx = s->nodes[i + 1].pos.vx - s->nodes[i].pos.vx;
                 s32 dy = s->nodes[i + 1].pos.vy - s->nodes[i].pos.vy;
                 u32 angle = func_8007A858(dy, dx);
 
                 setRibbonAngle(s, angle);
-                if (i == 0) {
+                if (i == 0)
+                {
                     s->angle = angle;
                 }
                 scaleSide(s, node);
-                if (dx < 0) {
+                if (dx < 0)
+                {
                     dx = -dx;
                 }
-                if (dy < 0) {
+                if (dy < 0)
+                {
                     dy = -dy;
                 }
-                if (dx >= 0x400 || dy >= 0x200) {
+                if (dx >= 0x400 || dy >= 0x200)
+                {
                     s->nodes[i].size = 0;
                 }
-                if (dx + dy < s->nodes[i].size / 2) {
+                if (dx + dy < s->nodes[i].size / 2)
+                {
                     s->nodes[i].isCorner = 1;
                 }
                 storeSide(s);
                 setSides(s, i);
-                if (i == 0) {
+                if (i == 0)
+                {
                     s->corners[0].vx = s->nodes[0].left.vx - s->y;
                     s->corners[0].vy = s->nodes[0].left.vy - s->x;
                     s->corners[1].vx = s->nodes[0].right.vx - s->y;
                     s->corners[1].vy = s->nodes[0].right.vy - s->x;
                 }
-            } else {
+            }
+            else
+            {
                 scaleSide(s, node);
                 storeSide(s);
                 setSides(s, i);
             }
         }
     }
-    if (s->nodes[i].size > 0) {
+    if (s->nodes[i].size > 0)
+    {
         scaleSide(s, &s->nodes[i].size);
         storeSide(s);
         setSides(s, i);
     }
     s->prim = (POLY_G4 *) D_8009C08C;
-    if (s->isOpen == 0 && s->start == 0 && s->nodes[0].size > 0 && s->nodes[0].isCorner == 0 && s->nodes[1].size > 0 && s->nodes[1].isCorner == 0) {
+    if (s->isOpen == 0 && s->start == 0 && s->nodes[0].size > 0 && s->nodes[0].isCorner == 0 &&
+        s->nodes[1].size > 0 && s->nodes[1].isCorner == 0)
+    {
         skipRibbon(s, 0, vx, s->width, goto drawn);
         skipRibbon(s, 0, vy, s->height, goto drawn);
         prim = s->prim;
         XY_WORD(s->last) = XY_WORD(s->nodes[0].left);
-        for (s->side = 3; s->side >= 0; s->side--) {
+        for (s->side = 3; s->side >= 0; s->side--)
+        {
             s32 color, edge;
 
             turnCorner(s, 0x10000000, 0, 0);
-            if (s->side != 0) {
+            if (s->side != 0)
+            {
                 turnCorner(s, 0x10000000, 0, 1);
-            } else {
+            }
+            else
+            {
                 XY_WORD(s->corners[1]) = XY_WORD(s->nodes[0].right);
             }
             setQuadPoints(prim, s->last, s->corners[0], s->nodes[0].pos, s->corners[1]);
             XY_WORD(s->last) = XY_WORD(s->corners[1]);
-            if (s->isInverted != 0) {
+            if (s->isInverted != 0)
+            {
                 edge = (s->colors[0] & 0xFFFFFF) | 0x3A000000;
                 color = s->edgeColor;
-            } else {
+            }
+            else
+            {
                 color = s->colors[0];
                 edge = s->edgeColor;
             }
@@ -512,14 +568,18 @@ void func_8004B9D8(void *arg0, s32 size, s32 arg2) {
         linkDrawMode(s, prim, s->nodes[0].depth);
     }
 drawn:
-    if ((u16) s->start >= 20) {
+    if ((u16) s->start >= 20)
+    {
         printf(D_8009BCAC, s->start, s->count);
     }
-    for (i = s->start; i < s->count - 1; i++) {
-        if (s->nodes[i].size > 0 && s->nodes[i + 1].size > 0) {
+    for (i = s->start; i < s->count - 1; i++)
+    {
+        if (s->nodes[i].size > 0 && s->nodes[i + 1].size > 0)
+        {
             skipRibbon(s, i, vx, s->width, continue);
             skipRibbon(s, i, vy, s->height, continue);
-            if (s->nodes[i].isCorner != 0) {
+            if (s->nodes[i].isCorner != 0)
+            {
                 prim = s->prim;
                 COLOR_WORD(s->halfColor) = s->colors[i];
                 s->halfColor.cd = 0x3A;
@@ -529,17 +589,21 @@ drawn:
                 s->last.vx = s->nodes[i].pos.vx;
                 s->last.vy = s->nodes[i].pos.vy + s->nodes[i].size;
                 s->angle = 0;
-                for (s->side = 3; s->side >= 0; s->side--) {
+                for (s->side = 3; s->side >= 0; s->side--)
+                {
                     s32 color, edge;
 
                     turnCorner(s, 0xE0000000, i, 0);
                     turnCorner(s, 0xE0000000, i, 1);
                     setQuadPoints(prim, s->last, s->corners[0], s->nodes[i].pos, s->corners[1]);
                     XY_WORD(s->last) = XY_WORD(s->corners[1]);
-                    if (s->isInverted != 0) {
+                    if (s->isInverted != 0)
+                    {
                         edge = COLOR_WORD(s->halfColor);
                         color = s->edgeColor;
-                    } else {
+                    }
+                    else
+                    {
                         color = COLOR_WORD(s->halfColor);
                         edge = s->edgeColor;
                     }
@@ -548,7 +612,9 @@ drawn:
                     prim++;
                 }
                 linkDrawMode(s, prim, s->nodes[i].depth);
-            } else {
+            }
+            else
+            {
                 prim = s->prim;
                 addHalf(s, prim, i, left);
                 addHalf(s, prim, i, right);
@@ -562,7 +628,8 @@ drawn:
 INCLUDE_ASM("asm/nonmatchings/main/trail", func_8004B9D8);
 #endif
 
-static __inline__ void setPart(Obj_8004D030 *part, Vec3 *at, Vec3 *angle) {
+static __inline__ void setPart(Obj_8004D030 *part, Vec3 *at, Vec3 *angle)
+{
     part->accel.x = 0;
     part->accel.y = 0;
     part->accel.z = 0;
@@ -583,13 +650,15 @@ static __inline__ void setPart(Obj_8004D030 *part, Vec3 *at, Vec3 *angle) {
     part->angle.z = angle->z;
 }
 
-static __inline__ void addPos(Vec3 *out, Vec3 *a, Vec3 *b) {
+static __inline__ void addPos(Vec3 *out, Vec3 *a, Vec3 *b)
+{
     out->x = a->x + b->x;
     out->y = a->y + b->y;
     out->z = a->z + b->z;
 }
 
-void func_8004CBAC(void *arg0, void *arg1, void *arg2) {
+void func_8004CBAC(void *arg0, void *arg1, void *arg2)
+{
     Obj_8004CE7C *cloud = arg0;
     Vec3 *pos = arg1;
     Vec3 *angle = arg2;
@@ -603,60 +672,72 @@ void func_8004CBAC(void *arg0, void *arg1, void *arg2) {
     matrix.t[2] = pos->z;
     gte_SetRotMatrix(&matrix);
     gte_SetTransMatrix(&matrix);
-    for (i = 0; i < cloud->model->partCount; i++) {
+    for (i = 0; i < cloud->model->partCount; i++)
+    {
         addPos(&at, &cloud->model->parts[i].offset, pos);
 
         setPart(&cloud->parts[i], &at, angle);
     }
 }
 
-void func_8004CD58(Obj_8004CE7C *arg0, Obj_8004CE7C_2 *model, s32 arg2) {
+void func_8004CD58(Obj_8004CE7C *arg0, Obj_8004CE7C_2 *model, s32 arg2)
+{
     s32 i;
 
     arg0->parts = func_8007A53C(model->partCount * sizeof(Obj_8004D030));
     arg0->model = model;
     arg0->unk4 = model->unk4;
-    for (i = 0; i < arg0->model->partCount; i++) {
+    for (i = 0; i < arg0->model->partCount; i++)
+    {
         func_8004D030(&arg0->parts[i], &arg0->model->parts[i], arg2);
     }
     arg0->vectors = func_8007A53C(model->vectorCount * sizeof(Vec3));
 }
 
-void func_8004CE44(void *arg0) {
+void func_8004CE44(void *arg0)
+{
     Obj_8004CE44 *obj = arg0;
 
     func_8007A6BC(obj->unkC);
     func_8007A6BC(obj->unk8);
 }
 
-void func_8004CE7C(Obj_8004CE7C *arg0, void *arg1) {
+void func_8004CE7C(Obj_8004CE7C *arg0, void *arg1)
+{
     s32 i;
 
-    for (i = 0; i < arg0->model->meshCount; i++) {
+    for (i = 0; i < arg0->model->meshCount; i++)
+    {
         func_8004DBF8(arg0->model->meshes[i], arg0->parts);
     }
-    for (i = 0; i < arg0->model->partCount; i++) {
+    for (i = 0; i < arg0->model->partCount; i++)
+    {
         func_8004D0F0(&arg0->parts[i], arg1);
     }
 }
 
-static __inline__ void updateHit(Obj_8004D030 *part) {
-    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && part->unkA0 > 0) {
+static __inline__ void updateHit(Obj_8004D030 *part)
+{
+    if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && part->unkA0 > 0)
+    {
         func_80065B0C(part->unk8C, &part->unkB0);
     }
 }
 
-void func_8004CF44(Obj_8004CE7C *arg0, s32 arg1) {
+void func_8004CF44(Obj_8004CE7C *arg0, s32 arg1)
+{
     s32 i;
 
-    for (i = 0; i < arg0->model->partCount; i++) {
+    for (i = 0; i < arg0->model->partCount; i++)
+    {
         func_8004D4C8(&arg0->parts[i], arg0->model->unkC, arg0->model->unk10, arg0->vectors);
         updateHit(&arg0->parts[i]);
     }
     func_8004E270(arg0->model, arg0->vectors, arg1);
 }
 
-void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2) {
+void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2)
+{
     arg0->unk48 = arg1->unk24;
     arg0->unk4C = arg1->unk28;
     arg0->unk54 = arg1->unk3C;
@@ -694,7 +775,7 @@ void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2) {
 #define turnBy(accel, speed, pos, factor) \
     { \
         Vec3 drag; \
-    \
+\
         speed.x += accel.x; \
         speed.y += accel.y; \
         speed.z += accel.z; \
@@ -715,7 +796,7 @@ void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2) {
 #define moveBy(accel, speed, pos, factor) \
     { \
         Vec3 drag; \
-    \
+\
         speed.x += accel.x; \
         speed.y += accel.y; \
         speed.z += accel.z; \
@@ -731,15 +812,19 @@ void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2) {
         accel.z = 0; \
     }
 
-void func_8004D0F0(Obj_8004D030 *arg0, void *arg1) {
+void func_8004D0F0(Obj_8004D030 *arg0, void *arg1)
+{
     PartLock *lock;
 
-    if (arg1 != NULL) {
-        if (arg0->unk54 > 0) {
+    if (arg1 != NULL)
+    {
+        if (arg0->unk54 > 0)
+        {
             u8 *node = &arg0->unk60;
 
             arg0->unk61 = 0;
-            if (!(arg0->unk62 & 2)) {
+            if (!(arg0->unk62 & 2))
+            {
                 Obj20 *list = &D_800A7EF8;
 
                 arg0->unk6C = list->unkC;
@@ -748,19 +833,23 @@ void func_8004D0F0(Obj_8004D030 *arg0, void *arg1) {
         }
         lock = (PartLock *) &arg0->unk7C;
         arg0->unk7D = 0;
-        if (!(arg0->unk7E & 2)) {
+        if (!(arg0->unk7E & 2))
+        {
             Obj20 *list = &D_800A7EF8;
 
             arg0->unk88 = list->unk1C;
             list->unk1C = (s32) lock;
-            if (arg0->unkA0 > 0 && arg0->unkAC <= 0) {
-                if (--arg0->unkA4 < 0) {
+            if (arg0->unkA0 > 0 && arg0->unkAC <= 0)
+            {
+                if (--arg0->unkA4 < 0)
+                {
                     ((Obj18_2 *) list->unk4)->unk14 -= arg0->unkA0;
                     arg0->unkA0 = 0;
                     arg0->unkA8 = 0;
                 }
             }
-            if (lock->flash > 0) {
+            if (lock->flash > 0)
+            {
                 lock->flash--;
             }
         }
@@ -784,7 +873,11 @@ void func_8004D0F0(Obj_8004D030 *arg0, void *arg1) {
 #define MESH_END (((Vec3 *) 0x1F800034)->x)
 #define MESH_U (((Vec3 *) 0x1F80003C)->x)
 #define MESH_V (((Vec3 *) 0x1F800040)->x)
-#define gte_ldv3(r0) __asm__ volatile("lwc2 $0, 0(%0);lwc2 $1, 4(%0);lwc2 $2, 8(%0);lwc2 $3, 12(%0);lwc2 $4, 16(%0);lwc2 $5, 20(%0)" : : "r"(r0))
+#define gte_ldv3(r0) \
+    __asm__ volatile( \
+        "lwc2 $0, 0(%0);lwc2 $1, 4(%0);lwc2 $2, 8(%0);lwc2 $3, 12(%0);lwc2 $4, 16(%0);lwc2 $5, 20(%0)" \
+        : \
+        : "r"(r0))
 
 /* texture coordinates of a point in a sphere map, from its normal */
 #define setSphereUv(out, uv, normal) \
@@ -792,7 +885,7 @@ void func_8004D0F0(Obj_8004D030 *arg0, void *arg1) {
         s32 x; \
         s32 y; \
         s32 shift; \
-    \
+\
         gte_ldv0(normal); \
         gte_rtv0(); \
         gte_read(x, 9); \
@@ -804,7 +897,8 @@ void func_8004D0F0(Obj_8004D030 *arg0, void *arg1) {
     }
 
 /* the points of a part of a mesh, seen from the camera */
-void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPoint *out) {
+void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPoint *out)
+{
     MeshScratch *s;
     s32 i;
     s32 z0;
@@ -823,7 +917,8 @@ void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPo
     rotateMatrix(&part->angle);
     s->shift = loadShiftedMatrix(D_8009C010);
     popMatrix();
-    for (i = s->first; s->end >= i + 3; i += 3) {
+    for (i = s->first; s->end >= i + 3; i += 3)
+    {
         s32 flags;
         s32 uv;
 
@@ -831,9 +926,12 @@ void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPo
         gte_rtpt();
         gte_stsxy3(&s->out[i], &s->out[i + 1], &s->out[i + 2]);
         gte_readflag(flags);
-        if (flags & GTE_DEPTH_OVERFLOW) {
+        if (flags & GTE_DEPTH_OVERFLOW)
+        {
             z0 = z1 = z2 = -1;
-        } else {
+        }
+        else
+        {
             s32 depth0;
             s32 depth1;
             s32 depth2;
@@ -854,7 +952,8 @@ void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPo
         setSphereUv(s->out[i + 1].uv, uv, &s->normals[i + 1]);
         setSphereUv(s->out[i + 2].uv, uv, &s->normals[i + 2]);
     }
-    for (; i < s->end; i++) {
+    for (; i < s->end; i++)
+    {
         s32 flags;
         s32 uv;
 
@@ -862,9 +961,12 @@ void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPo
         gte_rtps();
         gte_stsxy(&s->out[i]);
         gte_readflag(flags);
-        if (flags & GTE_DEPTH_OVERFLOW) {
+        if (flags & GTE_DEPTH_OVERFLOW)
+        {
             z2 = -1;
-        } else {
+        }
+        else
+        {
             s32 z;
 
             gte_read(z, 19);
@@ -885,7 +987,7 @@ void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPo
     { \
         Vec3 force; \
         s32 factor = strength; \
-    \
+\
         subVec(force, pos, from); \
         force.x *= factor; \
         force.y *= factor; \
@@ -900,7 +1002,7 @@ void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPo
     { \
         Vec3 force; \
         s32 factor = strength; \
-    \
+\
         subVec(force, angle, from); \
         force.x = (force.x >> 12) * factor; \
         force.y = (force.y >> 12) * factor; \
@@ -911,12 +1013,14 @@ void func_8004D4C8(Obj_8004D030 *part, SVECTOR *points, SVECTOR *normals, MeshPo
     }
 
 /* pulls and turns two parts of a model that hang together */
-void func_8004DBF8(Joint *joint, Obj_8004D030 *parts) {
+void func_8004DBF8(Joint *joint, Obj_8004D030 *parts)
+{
     JointScratch *s = (JointScratch *) 0x1F800000;
     Obj_8004D030 *child = &parts[joint->child];
     Obj_8004D030 *parent = &parts[joint->parent];
 
-    if (joint->type == 1) {
+    if (joint->type == 1)
+    {
         func_80078014(&s->matrix, &parent->angle);
         gte_SetRotMatrix(&s->matrix);
         rotateFar(&joint->parentOffset, &s->offset);
@@ -929,11 +1033,14 @@ void func_8004DBF8(Joint *joint, Obj_8004D030 *parts) {
     gte_SetRotMatrix(&s->matrix);
     rotateFar(&joint->childOffset, &s->offset);
     subVec(s->pos, child->pos, s->offset);
-    if (joint->pull == 0x1000) {
+    if (joint->pull == 0x1000)
+    {
         parent->pos.x = s->pos.x;
         parent->pos.y = s->pos.y;
         parent->pos.z = s->pos.z;
-    } else {
+    }
+    else
+    {
         pullPart(parent->accel, s->pos, parent->pos, joint->pull);
     }
     s->angle.x = -joint->angle.x;
@@ -964,28 +1071,33 @@ void func_8004DBF8(Joint *joint, Obj_8004D030 *parts) {
         s32 greater; \
         s32 size; \
         s32 length; \
-    \
+\
         min = first; \
         max = min; \
         less = second < min; \
         greater = max < second; \
-        if (less) { \
+        if (less) \
+        { \
             min = second; \
         } \
         less = third < min; \
-        if (greater) { \
+        if (greater) \
+        { \
             max = second; \
         } \
         greater = max < third; \
-        if (less) { \
+        if (less) \
+        { \
             min = third; \
         } \
-        if (greater) { \
+        if (greater) \
+        { \
             max = third; \
         } \
         size = limit; \
         length = max - min; \
-        if (max <= 0 || min >= size || length >= maxSize) { \
+        if (max <= 0 || min >= size || length >= maxSize) \
+        { \
             continue; \
         } \
     }
@@ -998,36 +1110,43 @@ void func_8004DBF8(Joint *joint, Obj_8004D030 *parts) {
         s32 greater; \
         s32 size; \
         s32 length; \
-    \
+\
         min = first; \
         max = min; \
         less = second < min; \
         greater = max < second; \
-        if (less) { \
+        if (less) \
+        { \
             min = second; \
         } \
         less = third < min; \
-        if (greater) { \
+        if (greater) \
+        { \
             max = second; \
         } \
         greater = max < third; \
-        if (less) { \
+        if (less) \
+        { \
             min = third; \
         } \
         less = fourth < min; \
-        if (greater) { \
+        if (greater) \
+        { \
             max = third; \
         } \
         greater = max < fourth; \
-        if (less) { \
+        if (less) \
+        { \
             min = fourth; \
         } \
-        if (greater) { \
+        if (greater) \
+        { \
             max = fourth; \
         } \
         size = limit; \
         length = max - min; \
-        if (max <= 0 || min >= size || length >= maxSize) { \
+        if (max <= 0 || min >= size || length >= maxSize) \
+        { \
             continue; \
         } \
     }
@@ -1037,7 +1156,8 @@ void func_8004DBF8(Joint *joint, Obj_8004D030 *parts) {
 #define gte_ldsxy2m(r0) __asm__ volatile("lwc2 $14, 0(%0)" : : "r"(r0))
 
 /* draws the faces of a model, with a sphere map as texture */
-void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color) {
+void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color)
+{
     FaceScratch *s;
     s32 i;
     POLY_FT3 *triangle;
@@ -1055,7 +1175,8 @@ void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color) {
     FACE_HEIGHT = 224;
     FACE_NEXT = model->unk14 - sizeof(MeshFace);
     FACE_CODE = 0x24;
-    for (i = FACE_TRIANGLES - 1; i >= 0; i--) {
+    for (i = FACE_TRIANGLES - 1; i >= 0; i--)
+    {
         s32 a;
         s32 b;
         s32 c;
@@ -1105,7 +1226,8 @@ void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color) {
         gte_nclip_b();
         s->depth = sum * 0x555 >> 12;
         gte_read(side, 24);
-        if (side < 0) {
+        if (side < 0)
+        {
             continue;
         }
         a = *(s32 *) &s->color;
@@ -1130,7 +1252,8 @@ void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color) {
     }
     quad = (POLY_FT4 *) triangle;
     s->color.cd = 0x2C;
-    for (i = s->quadCount - 1; i >= 0; i--) {
+    for (i = s->quadCount - 1; i >= 0; i--)
+    {
         s32 a;
         s32 b;
         s32 c;
@@ -1213,7 +1336,8 @@ void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color) {
         *(s32 *) &quad->u3 = d;
         gte_read(value, 24);
         side &= value;
-        if (side < 0) {
+        if (side < 0)
+        {
             continue;
         }
         z = s->depth;
@@ -1225,9 +1349,11 @@ void func_8004E270(Obj_8004CE7C_2 *model, MeshPoint *points, s32 color) {
     D_8009C08C = (u8 *) quad;
 }
 
-void *func_8004EA58(void *arg0, void *target, void *arg2) {
+void *func_8004EA58(void *arg0, void *target, void *arg2)
+{
     OrbitConfig *config = arg2;
-    OrbitCamera *camera = func_8007A198(arg0, sizeof(OrbitCamera), func_8004EC40, func_8004EE14, func_8004EE5C);
+    OrbitCamera *camera =
+        func_8007A198(arg0, sizeof(OrbitCamera), func_8004EC40, func_8004EE14, func_8004EE5C);
 
     camera->accel.x = 0;
     camera->accel.y = 0;
@@ -1243,9 +1369,12 @@ void *func_8004EA58(void *arg0, void *target, void *arg2) {
     camera->pos.y += ((Vec3 *) target)->y;
     camera->pos.z += ((Vec3 *) target)->z;
     camera->target = target;
-    if (config->time < 0) {
+    if (config->time < 0)
+    {
         camera->timer = 0x1A5E0;
-    } else {
+    }
+    else
+    {
         camera->timer = config->time;
     }
     func_80078A9C(&camera->view, &camera->pos, camera->target);
@@ -1256,17 +1385,22 @@ void *func_8004EA58(void *arg0, void *target, void *arg2) {
     D_800A7D18.unk10 = camera->view.y;
     D_800A7D18.unk14 = camera->view.z;
     camera->config = config;
-    if (config->hidePlayer != 0) {
+    if (config->hidePlayer != 0)
+    {
         func_800341C0((Controls *) D_8009C064, config->time);
     }
-    if (D_800A7E90.unk4 == 0) {
-        if (D_8009C034 != NULL) {
+    if (D_800A7E90.unk4 == 0)
+    {
+        if (D_8009C034 != NULL)
+        {
             D_8009C034->unk68 = 1;
         }
         D_800A7E90.unkC[0] = 0;
         D_800A7E90.unk8 = 0;
         D_800A7E90.unkC[1] = 0;
-    } else {
+    }
+    else
+    {
         D_800A7DC0.unk0 = 1;
         camera->zoom = D_8009C084;
         D_8009C084 = 0x100;
@@ -1274,7 +1408,8 @@ void *func_8004EA58(void *arg0, void *target, void *arg2) {
     return camera;
 }
 
-void func_8004EC40(OrbitCamera *arg0) {
+void func_8004EC40(OrbitCamera *arg0)
+{
     Vec3 drag;
     OrbitConfig *config = arg0->config;
     Vec3 *target;
@@ -1305,14 +1440,18 @@ void func_8004EC40(OrbitCamera *arg0) {
     arg0->pos.y += target->y;
     arg0->pos.z += target->z;
     func_80078A9C(&arg0->view, &arg0->pos, target);
-    if (--arg0->timer < 0) {
+    if (--arg0->timer < 0)
+    {
         TASK(arg0)->update = 0;
-    } else {
+    }
+    else
+    {
         D_8009C064->unk784 = 0x12C;
     }
 }
 
-void func_8004EE14(Obj_8004EE14 *arg0) {
+void func_8004EE14(Obj_8004EE14 *arg0)
+{
     D_800A7D18.unk0 = arg0->pos.x;
     D_800A7D18.unk4 = arg0->pos.y;
     D_800A7D18.unk8 = arg0->pos.z;
@@ -1321,16 +1460,21 @@ void func_8004EE14(Obj_8004EE14 *arg0) {
     D_800A7D18.unk14 = arg0->angle.z;
 }
 
-void func_8004EE5C(Obj_8004EE5C *arg0) {
+void func_8004EE5C(Obj_8004EE5C *arg0)
+{
     D_8009C064->unk784 = -1;
-    if (D_800A7E90.unk4 == 0) {
+    if (D_800A7E90.unk4 == 0)
+    {
         D_800A7E90.unkC[1] = 1;
         D_800A7E90.unk8 = 1;
         D_800A7E90.unkC[0] = 1;
-        if (D_8009C034 != NULL) {
+        if (D_8009C034 != NULL)
+        {
             D_8009C034->unk68 = 0;
         }
-    } else {
+    }
+    else
+    {
         s32 next = arg0->unk48;
 
         D_800A7DC0.unk0 = 0;
@@ -1350,11 +1494,13 @@ void func_8004EE5C(Obj_8004EE5C *arg0) {
 #define gte_stv2(r0) __asm__ volatile("swc2 $4, 0(%0);swc2 $5, 4(%0)" : : "r"(r0) : "memory")
 
 /* the sides of the screen that a point is out of */
-static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height) {
+static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height)
+{
     s32 outside = (x >> 0x1F) & 2;
 
     outside |= (width < x) << 2;
-    if (y < 0) {
+    if (y < 0)
+    {
         outside |= 8;
     }
     return outside | (height < y) << 4;
@@ -1371,7 +1517,7 @@ static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height) {
 #define fadeCorner(out, reg) \
     { \
         s32 depth; \
-    \
+\
         readFogDepth(depth, reg); \
         gte_lddp_r(depth); \
         gte_dpcs(); \
@@ -1381,9 +1527,10 @@ static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height) {
 #define fadeCornerOr(out, reg, next) \
     { \
         s32 depth; \
-    \
+\
         readFogDepth(depth, reg); \
-        if ((u32) depth > 0x1000) { \
+        if ((u32) depth > 0x1000) \
+        { \
             goto next; \
         } \
         gte_lddp_r(depth); \
@@ -1397,7 +1544,7 @@ static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height) {
         s32 v1 = (b)->field; \
         s32 v2 = (c)->field; \
         s32 v3 = (d)->field; \
-    \
+\
         (m)->left.field = (u32) (v0 + v2) >> 1; \
         (m)->bottom.field = (u32) (v2 + v3) >> 1; \
         (m)->right.field = (u32) (v1 + v3) >> 1; \
@@ -1407,9 +1554,12 @@ static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height) {
 
 /* moves a point away from the centre, so that there are no holes between the pieces */
 #define pushOut(point, center) \
-    if ((center) < (point)) { \
+    if ((center) < (point)) \
+    { \
         (point)++; \
-    } else { \
+    } \
+    else \
+    { \
         (point)--; \
     }
 
@@ -1424,24 +1574,29 @@ static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height) {
         s32 low = s->screen[0].axis; \
         s32 high = low; \
         s32 i; \
-    \
-        for (i = 1; i < 4; i++) { \
+\
+        for (i = 1; i < 4; i++) \
+        { \
             s32 value = s->screen[i].axis; \
-    \
-            if (value < low) { \
+\
+            if (value < low) \
+            { \
                 low = value; \
             } \
-            if (high < value) { \
+            if (high < value) \
+            { \
                 high = value; \
             } \
         } \
-        if (high <= 0 || low >= (size)) { \
+        if (high <= 0 || low >= (size)) \
+        { \
             goto next; \
         } \
     }
 
 /* draws a tile that is near: splits it in four parts until they are small enough */
-static __inline__ GroundQuad *drawNearTile(GroundWork *s, GroundQuad *prim) {
+static __inline__ GroundQuad *drawNearTile(GroundWork *s, GroundQuad *prim)
+{
     GroundCorner **piece = s->pieces[0];
     GroundMiddles *m = s->middles;
     s32 level = 0;
@@ -1483,8 +1638,10 @@ split:
     fadeCorner(&m->left.color, 18);
     pushOutAll(m, vy);
     part = 3;
-    do {
-        while (part >= 0) {
+    do
+    {
+        while (part >= 0)
+        {
             GroundCorner *a;
             GroundCorner *b;
             GroundCorner *c;
@@ -1492,29 +1649,37 @@ split:
             s32 area;
             s32 side;
 
-            if (part == 0) {
+            if (part == 0)
+            {
                 a = piece[0];
                 b = &m->top;
                 c = &m->left;
                 d = &m->center;
-            } else if (part == 1) {
+            }
+            else if (part == 1)
+            {
                 a = &m->top;
                 b = piece[1];
                 c = &m->center;
                 d = &m->right;
-            } else if (part == 2) {
+            }
+            else if (part == 2)
+            {
                 a = &m->bottom;
                 b = piece[2];
                 c = &m->center;
                 d = &m->left;
-            } else {
+            }
+            else
+            {
                 a = piece[3];
                 b = &m->bottom;
                 c = &m->right;
                 d = &m->center;
             }
             part--;
-            if (a->outside & b->outside & c->outside & d->outside & 0x1F) {
+            if (a->outside & b->outside & c->outside & d->outside & 0x1F)
+            {
                 continue;
             }
             gte_ldsxy0m(&c->screen);
@@ -1533,10 +1698,12 @@ split:
             gte_read(side, 24);
             area -= side;
             gte_stsxy0(&prim->xy2);
-            if (area < 0) {
+            if (area < 0)
+            {
                 continue;
             }
-            if (area >= s->maxArea && level < s->maxDepth) {
+            if (area >= s->maxArea && level < s->maxDepth)
+            {
                 s->parts[level++] = part;
                 piece += 4;
                 m++;
@@ -1564,14 +1731,16 @@ split:
 }
 
 /* draws the ground around the camera */
-void func_8004EEC0(s32 arg0, s32 clut, s32 tpage) {
+void func_8004EEC0(s32 arg0, s32 clut, s32 tpage)
+{
     GroundMap *map = (GroundMap *) arg0;
     GroundWork *s;
     GroundQuad *prim;
     s32 x;
     s32 z;
 
-    if (D_800A7D18.unk4 < 0) {
+    if (D_800A7D18.unk4 < 0)
+    {
         return;
     }
     s = GROUND_WORK;
@@ -1602,10 +1771,12 @@ void func_8004EEC0(s32 arg0, s32 clut, s32 tpage) {
     s->shift = loadShiftedMatrix(D_8009C010);
     popMatrix();
     prim = (GroundQuad *) D_8009C08C;
-    for (z = -0x8000; z < 0x7000; z += GROUND_TILE) {
+    for (z = -0x8000; z < 0x7000; z += GROUND_TILE)
+    {
         s32 row = (((s->origin.z + z) >> 12) & (s->columns - 1)) << s->rowShift;
 
-        for (x = -0x8000; x < 0x7000; x += GROUND_TILE) {
+        for (x = -0x8000; x < 0x7000; x += GROUND_TILE)
+        {
             s32 image = s->images[s->cells[row + (((s->origin.x + x) >> 12) & (s->columns - 1))]];
             s32 u = image & 0xFF;
             s32 v = image & 0xFF00;
@@ -1626,7 +1797,8 @@ void func_8004EEC0(s32 arg0, s32 clut, s32 tpage) {
             prim->uv0 = s->clut | u | v;
             prim->uv1 = s->tpage | (u + s->lastU) | v;
             gte_readflag(flag);
-            if (flag & GTE_DEPTH_OVERFLOW) {
+            if (flag & GTE_DEPTH_OVERFLOW)
+            {
                 isNear = -1;
             }
             gte_stsxy0(&s->corners[0].screen);
@@ -1639,14 +1811,16 @@ void func_8004EEC0(s32 arg0, s32 clut, s32 tpage) {
             prim->uv2 = u | (v + s->lastV);
             prim->uv3 = (u + s->lastU) | (v + s->lastV);
             gte_readflag(flag);
-            if (flag & GTE_DEPTH_OVERFLOW) {
+            if (flag & GTE_DEPTH_OVERFLOW)
+            {
                 isNear = -1;
             }
             gte_stsxy(&s->screen[3]);
             gte_nclip();
             gte_read(side, 24);
             area -= side;
-            if (s->maxArea < area || isNear < 0) {
+            if (s->maxArea < area || isNear < 0)
+            {
                 gte_ldrgb(&s->color);
                 fadeCornerOr(&s->corners[0].color, 16, next);
                 fadeCornerOr(&s->corners[1].color, 17, next);
@@ -1669,7 +1843,9 @@ void func_8004EEC0(s32 arg0, s32 clut, s32 tpage) {
                 s->x = x;
                 s->z = z;
                 prim = drawNearTile(s, prim);
-            } else {
+            }
+            else
+            {
                 skipIfOff(vx, s->width, next);
                 skipIfOff(vy, s->height, next);
                 gte_ldrgb(&s->color);
@@ -1695,13 +1871,15 @@ INCLUDE_ASM("asm/nonmatchings/main/trail", func_8004EEC0);
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the position is copied in another order, registers differ */
-static __inline__ s32 centerRandom(u32 value, s32 size) {
+static __inline__ s32 centerRandom(u32 value, s32 size)
+{
     s32 range = size * 2;
 
     return ((s32) (value * range) >> 16) - size;
 }
 
-void func_80050244(void *arg0, Vec3 *pos, Vec3 *dir, BoltConfig *config) {
+void func_80050244(void *arg0, Vec3 *pos, Vec3 *dir, BoltConfig *config)
+{
     Bolt *bolt = func_8007A198(arg0, sizeof(Bolt), func_80050A4C, func_80050918, 0);
     s32 x, y, z;
     s32 i;
@@ -1714,7 +1892,8 @@ void func_80050244(void *arg0, Vec3 *pos, Vec3 *dir, BoltConfig *config) {
     z = dir->z >> 3;
     *(s32 *) &bolt->points[0].x = 0;
     *(s32 *) &bolt->points[0].z = 0;
-    for (i = 1; i < 8; i++) {
+    for (i = 1; i < 8; i++)
+    {
         bolt->points[i].x = x * i + centerRandom(nextRandom() >> 16, config->spread);
         bolt->points[i].y = y * i + centerRandom(nextRandom() >> 16, config->spread);
         bolt->points[i].z = z * i + centerRandom(nextRandom() >> 16, config->spread);
@@ -1730,22 +1909,28 @@ void func_80050244(void *arg0, Vec3 *pos, Vec3 *dir, BoltConfig *config) {
 INCLUDE_ASM("asm/nonmatchings/main/trail", func_80050244);
 #endif
 
-static __inline__ s32 toShapeDepth(s32 z) {
+static __inline__ s32 toShapeDepth(s32 z)
+{
     s32 depth;
 
-    if (z < 0x4000) {
+    if (z < 0x4000)
+    {
         depth = z >> 5;
-    } else {
+    }
+    else
+    {
         depth = ((z - 0x4000) >> 8) + 0x200;
     }
     depth++;
-    if (depth >= 0x400) {
+    if (depth >= 0x400)
+    {
         depth = 0x3FF;
     }
     return depth;
 }
 
-static __inline__ void loadMatrixShifted(Matrix *m, s32 shift) {
+static __inline__ void loadMatrixShifted(Matrix *m, s32 shift)
+{
     gte_ldcontrol(((((s16 *) m)[1] >> shift) << 0x10) | ((((s16 *) m)[0] >> shift) & 0xFFFF), 0);
     gte_ldcontrol(((((s16 *) m)[3] >> shift) << 0x10) | ((((s16 *) m)[2] >> shift) & 0xFFFF), 1);
     gte_ldcontrol(((((s16 *) m)[5] >> shift) << 0x10) | ((((s16 *) m)[4] >> shift) & 0xFFFF), 2);
@@ -1756,19 +1941,22 @@ static __inline__ void loadMatrixShifted(Matrix *m, s32 shift) {
     gte_ldcontrol(m->t[2] >> shift, 7);
 }
 
-static __inline__ s32 loadShiftedMatrixAt(Matrix *m, s32 z) {
+static __inline__ s32 loadShiftedMatrixAt(Matrix *m, s32 z)
+{
     s32 shift = getShiftFor(z);
 
     loadMatrixShifted(m, shift);
     return shift;
 }
 
-s32 func_80050448(SpriteShape *shape) {
+s32 func_80050448(SpriteShape *shape)
+{
     s32 z;
 
     pushTranslateFar(&shape->pos);
     z = D_8009C010->t[2];
-    if (z < D_8009C084 / 2) {
+    if (z < D_8009C084 / 2)
+    {
         popMatrix();
         return 0;
     }
@@ -1809,17 +1997,21 @@ s32 func_80050448(SpriteShape *shape) {
     (to)[i + 2] = c; \
     (to)[i + 3] = d
 
-void func_80050918(Obj_80050918 *arg0) {
+void func_80050918(Obj_80050918 *arg0)
+{
     LinePacket *line;
     u8 *ot;
 
     arg0->fade += arg0->fadeSpeed;
-    if (arg0->fade >= 0x1000) {
+    if (arg0->fade >= 0x1000)
+    {
         TASK(arg0)->update = 0;
         return;
     }
-    if (arg0->moved != 0) {
-        if (func_80050448(arg0) == 0) {
+    if (arg0->moved != 0)
+    {
+        if (func_80050448(arg0) == 0)
+        {
             TASK(arg0)->update = 0;
             return;
         }
@@ -1844,26 +2036,31 @@ void func_80050918(Obj_80050918 *arg0) {
     D_8009C08C = (u8 *) (line + 1);
 }
 
-void func_80050A4C(void) {
+void func_80050A4C(void)
+{
 }
 
-static __inline__ s32 randomBelow(s32 range) {
+static __inline__ s32 randomBelow(s32 range)
+{
     return (s32) ((nextRandom() >> 16) * range) >> 16;
 }
 
-static __inline__ s32 randomAround(s32 size) {
+static __inline__ s32 randomAround(s32 size)
+{
     return randomBelow(size * 2) - size;
 }
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the size is in another register */
-static __inline__ void placePoint(CloudPoint *point, s32 x, s32 y, s32 z) {
+static __inline__ void placePoint(CloudPoint *point, s32 x, s32 y, s32 z)
+{
     point->x = x;
     point->y = y;
     point->z = z;
 }
 
-void func_80050A54(void *arg0, void *arg1, CloudConfig *config) {
+void func_80050A54(void *arg0, void *arg1, CloudConfig *config)
+{
     Cloud *cloud = func_8007A198(arg0, sizeof(Cloud), func_80050BC4, func_80050D44, 0);
     s32 i;
 
@@ -1871,7 +2068,8 @@ void func_80050A54(void *arg0, void *arg1, CloudConfig *config) {
     cloud->time = config->time;
     cloud->shift = config->shift;
     cloud->size = config->size;
-    for (i = 63; i >= 0; i--) {
+    for (i = 63; i >= 0; i--)
+    {
         s32 size = cloud->size;
         s32 x = randomAround(size);
         s32 y = randomAround(size);
@@ -1890,10 +2088,12 @@ void func_80050A54(void *arg0, void *arg1, CloudConfig *config) {
 INCLUDE_ASM("asm/nonmatchings/main/trail", func_80050A54);
 #endif
 
-void func_80050BC4(Cloud *arg0) {
+void func_80050BC4(Cloud *arg0)
+{
     s32 i;
 
-    for (i = 0; i < 64; i++) {
+    for (i = 0; i < 64; i++)
+    {
         CloudPoint *point = &arg0->points[i];
         s32 shift = arg0->shift;
         s32 size = arg0->size;
@@ -1901,23 +2101,28 @@ void func_80050BC4(Cloud *arg0) {
         s32 y = point->y >> shift;
         s32 z = point->z >> shift;
 
-        if (x < 13 && y < 13 && z < 13) {
+        if (x < 13 && y < 13 && z < 13)
+        {
             point->x = randomAround(size);
             point->y = randomAround(size);
             point->z = randomAround(size);
             point->unkC = 1;
-        } else {
+        }
+        else
+        {
             point->x -= x;
             point->y -= y;
             point->z -= z;
         }
     }
-    if (--arg0->time < 0) {
+    if (--arg0->time < 0)
+    {
         TASK(arg0)->update = 0;
     }
 }
 
-void func_80050D44(Cloud *cloud) {
+void func_80050D44(Cloud *cloud)
+{
     Vec3 *pos;
     CloudPoint *point;
     u8 *next;
@@ -1928,7 +2133,8 @@ void func_80050D44(Cloud *cloud) {
 
     pos = cloud->unk400;
     pushTranslateFar(pos);
-    if (isFarOutOfView(cloud->size)) {
+    if (isFarOutOfView(cloud->size))
+    {
         cloud->unk414 = 1;
         popMatrix();
         return;
@@ -1941,44 +2147,48 @@ void func_80050D44(Cloud *cloud) {
     next = D_8009C08C;
     color = cloud->unk404;
 loop:
-    {
-        StreakPacket *line = (StreakPacket *) next;
-        s32 restart = cloud->unk414;
-        s32 screen;
-        s32 last;
-        s32 far;
-        s32 z;
+{
+    StreakPacket *line = (StreakPacket *) next;
+    s32 restart = cloud->unk414;
+    s32 screen;
+    s32 last;
+    s32 far;
+    s32 z;
 
-        gte_ldv0(point);
-        gte_nop();
-        gte_rtps_b();
-        line->color = color;
-        last = 0x52000000;
-        line->code = last;
-        last = point->unk8;
-        gte_read(screen, 14);
-        line->from = screen;
-        if (restart != 0 || point->unkC != 0) {
-            point->unkC = 0;
-            line->to = screen;
-        } else {
-            line->to = last;
-        }
-        point->unk8 = screen;
-        gte_read(far, 19);
-        z = far << shift;
-        line->tpage = tpage;
-        toLineDepth(z);
-        next = D_8009C058;
-        next += z * 4 + 0x90;
-        addPrimFast(next, line, 5);
-        next = (u8 *) (line + 1);
-        i++;
-        point++;
-        if (i < 64) {
-            goto loop;
-        }
+    gte_ldv0(point);
+    gte_nop();
+    gte_rtps_b();
+    line->color = color;
+    last = 0x52000000;
+    line->code = last;
+    last = point->unk8;
+    gte_read(screen, 14);
+    line->from = screen;
+    if (restart != 0 || point->unkC != 0)
+    {
+        point->unkC = 0;
+        line->to = screen;
     }
+    else
+    {
+        line->to = last;
+    }
+    point->unk8 = screen;
+    gte_read(far, 19);
+    z = far << shift;
+    line->tpage = tpage;
+    toLineDepth(z);
+    next = D_8009C058;
+    next += z * 4 + 0x90;
+    addPrimFast(next, line, 5);
+    next = (u8 *) (line + 1);
+    i++;
+    point++;
+    if (i < 64)
+    {
+        goto loop;
+    }
+}
     D_8009C08C = next;
     cloud->unk414 = 0;
 }
@@ -2002,29 +2212,34 @@ loop:
         s32 less, more; \
         s32 v1, v2; \
         s32 limit; \
-    \
+\
         min = s->xy[0].axis; \
         max = min; \
         less = s->xy[1].axis < min; \
         v1 = s->xy[1].axis; \
         more = max < v1; \
-        if (less) { \
+        if (less) \
+        { \
             min = v1; \
         } \
         less = s->xy[2].axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v1; \
         } \
         v2 = s->xy[2].axis; \
         more = max < v2; \
-        if (less) { \
+        if (less) \
+        { \
             min = v2; \
         } \
-        if (more) { \
+        if (more) \
+        { \
             max = v2; \
         } \
         limit = size; \
-        if (max <= 0 || min >= limit) { \
+        if (max <= 0 || min >= limit) \
+        { \
             goto next; \
         } \
         flag |= (large) - (max - min); \
@@ -2036,38 +2251,45 @@ loop:
         s32 less, more; \
         s32 v1, v2, v3; \
         s32 limit; \
-    \
+\
         min = s->xy[0].axis; \
         max = min; \
         less = s->xy[1].axis < min; \
         v1 = s->xy[1].axis; \
         more = max < v1; \
-        if (less) { \
+        if (less) \
+        { \
             min = v1; \
         } \
         less = s->xy[2].axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v1; \
         } \
         v2 = s->xy[2].axis; \
         more = max < v2; \
-        if (less) { \
+        if (less) \
+        { \
             min = v2; \
         } \
         less = s->xy[3].axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v2; \
         } \
         v3 = s->xy[3].axis; \
         more = max < v3; \
-        if (less) { \
+        if (less) \
+        { \
             min = v3; \
         } \
-        if (more) { \
+        if (more) \
+        { \
             max = v3; \
         } \
         limit = size; \
-        if (max <= 0 || min >= limit) { \
+        if (max <= 0 || min >= limit) \
+        { \
             goto next; \
         } \
         flag |= (large) - (max - min); \
@@ -2079,7 +2301,7 @@ loop:
         s32 v0 = (a)->field; \
         s32 v1 = (b)->field; \
         s32 v2 = (c)->field; \
-    \
+\
         (m)->right.field = (u32) (v0 + v2) >> 1; \
         (m)->top.field = (u32) (v2 + v1) >> 1; \
         (m)->center.field = (u32) (v1 + v0) >> 1; \
@@ -2091,10 +2313,12 @@ loop:
         gte_read(far, 17); \
         gte_read(z1, 18); \
         gte_read(z2, 19); \
-        if (far < z1) { \
+        if (far < z1) \
+        { \
             far = z1; \
         } \
-        if (far < z2) { \
+        if (far < z2) \
+        { \
             far = z2; \
         } \
     }
@@ -2104,10 +2328,11 @@ loop:
     { \
         gte_readflag(flag); \
         getFarDepth(); \
-        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        skipIf(next, flag &GTE_DEPTH_OVERFLOW); \
         gte_nclip_b(); \
         gte_read(side, 24); \
-        if (side <= 0 && !((flags) & 2)) { \
+        if (side <= 0 && !((flags) & 2)) \
+        { \
             goto next; \
         } \
     }
@@ -2118,20 +2343,22 @@ loop:
         gte_read(side, 24); \
         gte_readflag(flag); \
         getFarDepth(); \
-        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        skipIf(next, flag &GTE_DEPTH_OVERFLOW); \
         gte_rtps_b(); \
         gte_readflag(flag2); \
         flag |= flag2; \
-        skipIf(next, flag & GTE_DEPTH_OVERFLOW); \
+        skipIf(next, flag &GTE_DEPTH_OVERFLOW); \
         gte_stsxy(&s->xy[3]); \
         gte_read(z1, 19); \
         gte_nclip_b(); \
-        if (far < z1) { \
+        if (far < z1) \
+        { \
             far = z1; \
         } \
         gte_read(side2, 24); \
         side -= side2; \
-        if (side <= 0 && !((flags) & 2)) { \
+        if (side <= 0 && !((flags) & 2)) \
+        { \
             goto next; \
         } \
     }
@@ -2140,8 +2367,9 @@ loop:
 #define fadeFace(next) \
     { \
         s32 fog = far >> s->fogShift; \
-    \
-        if (fog >= 0x1000) { \
+\
+        if (fog >= 0x1000) \
+        { \
             goto next; \
         } \
         gte_lddp(fog); \
@@ -2159,7 +2387,8 @@ loop:
     }
 
 /* splits a triangle in four until the pieces are small enough */
-static __inline__ MeshFT4Packet *splitTriangle(void) {
+static __inline__ MeshFT4Packet *splitTriangle(void)
+{
     SplitScratch *s = SPLIT;
     PieceCorner **piece = s->pieces[0];
     PieceMiddles *m = s->middles;
@@ -2184,8 +2413,10 @@ split:
     checkCorner(m->top);
     checkCorner(m->right);
     part = 3;
-    do {
-        while (part >= 0) {
+    do
+    {
+        while (part >= 0)
+        {
             PieceCorner *a;
             PieceCorner *b;
             PieceCorner *c;
@@ -2193,29 +2424,37 @@ split:
             MeshFT4Packet *prim;
             s32 area;
 
-            if (part == 0) {
+            if (part == 0)
+            {
                 a = &m->center;
                 b = &m->top;
                 c = &m->right;
                 d = piece[2];
-            } else if (part == 1) {
+            }
+            else if (part == 1)
+            {
                 a = &m->right;
                 b = piece[0];
                 c = &m->center;
                 d = piece[1];
-            } else if (part == 2) {
+            }
+            else if (part == 2)
+            {
                 a = &m->center;
                 b = piece[1];
                 c = &m->top;
                 d = piece[2];
-            } else {
+            }
+            else
+            {
                 a = &m->top;
                 b = piece[2];
                 c = &m->right;
                 d = piece[0];
             }
             part--;
-            if (a->outside & b->outside & c->outside & d->outside & 0x1F) {
+            if (a->outside & b->outside & c->outside & d->outside & 0x1F)
+            {
                 continue;
             }
             gte_ldsxy0m(&a->screen);
@@ -2228,10 +2467,12 @@ split:
             prim->xy0 = WORD(a->screen);
             gte_read(area, 24);
             gte_stsxy0(&prim->xy0);
-            if (area <= 0) {
+            if (area <= 0)
+            {
                 continue;
             }
-            if (area >= s->maxArea && level < s->maxLevel) {
+            if (area >= s->maxArea && level < s->maxLevel)
+            {
                 s->parts[level++] = part;
                 piece += 4;
                 m++;
@@ -2255,7 +2496,8 @@ split:
 }
 
 /* splits a quad in four until the pieces are small enough */
-static __inline__ MeshFT4Packet *splitQuad(void) {
+static __inline__ MeshFT4Packet *splitQuad(void)
+{
     SplitScratch *s = SPLIT;
     PieceCorner **piece = s->pieces[0];
     PieceMiddles *m = s->middles;
@@ -2290,8 +2532,10 @@ split:
     pushOutAll(m, vx);
     pushOutAll(m, vy);
     part = 3;
-    do {
-        while (part >= 0) {
+    do
+    {
+        while (part >= 0)
+        {
             PieceCorner *a;
             PieceCorner *b;
             PieceCorner *c;
@@ -2300,29 +2544,37 @@ split:
             s32 area;
             s32 side;
 
-            if (part == 0) {
+            if (part == 0)
+            {
                 a = piece[0];
                 b = &m->top;
                 c = &m->left;
                 d = &m->center;
-            } else if (part == 1) {
+            }
+            else if (part == 1)
+            {
                 a = &m->top;
                 b = piece[1];
                 c = &m->center;
                 d = &m->right;
-            } else if (part == 2) {
+            }
+            else if (part == 2)
+            {
                 a = &m->bottom;
                 b = piece[2];
                 c = &m->center;
                 d = &m->left;
-            } else {
+            }
+            else
+            {
                 a = piece[3];
                 b = &m->bottom;
                 c = &m->right;
                 d = &m->center;
             }
             part--;
-            if (a->outside & b->outside & c->outside & d->outside & 0x1F) {
+            if (a->outside & b->outside & c->outside & d->outside & 0x1F)
+            {
                 continue;
             }
             gte_ldsxy0m(&c->screen);
@@ -2339,10 +2591,12 @@ split:
             gte_read(side, 24);
             area -= side;
             gte_stsxy0(&prim->xy2);
-            if (area < 0) {
+            if (area < 0)
+            {
                 continue;
             }
-            if (area >= s->maxArea && level < s->maxLevel) {
+            if (area >= s->maxArea && level < s->maxLevel)
+            {
                 s->parts[level++] = part;
                 piece += 4;
                 m++;
@@ -2366,7 +2620,8 @@ split:
 }
 
 /* draws the faces of a part of a model that is near: splits the ones with an image that are large */
-void func_800512B4(void *arg0) {
+void func_800512B4(void *arg0)
+{
     MeshPart *part = arg0;
     void *faces;
     s32 counts;
@@ -2382,7 +2637,8 @@ void func_800512B4(void *arg0) {
     counts = part->flatCounts;
     uvCounts = part->flatUvCounts;
     faces = part->faces;
-    if (counts != 0 || uvCounts != 0) {
+    if (counts != 0 || uvCounts != 0)
+    {
         s32 *all = &PART_COUNTS;
 
         *all = counts;
@@ -2393,7 +2649,8 @@ void func_800512B4(void *arg0) {
             s32 count = *(u16 *) all;
             SplitScratch *s = SPLIT;
 
-            for (; count != 0; face++) {
+            for (; count != 0; face++)
+            {
                 u32 corners = face->corners;
                 SVECTOR *points = s->points;
                 s32 flag, side;
@@ -2423,7 +2680,8 @@ void func_800512B4(void *arg0) {
             s32 count = *(u16 *) 0x1F80000A;
             SplitScratch *s = SPLIT;
 
-            for (; count != 0; face++) {
+            for (; count != 0; face++)
+            {
                 u32 corners = face->corners;
                 SVECTOR *last = PART_FOURTH;
                 SVECTOR *points = s->points;
@@ -2443,7 +2701,8 @@ void func_800512B4(void *arg0) {
                 skipFaceOff4(next2, vy, s->height);
                 far <<= s->shift;
                 fadeFace(next2);
-                copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]),
+                              WORD(s->xy[2]), WORD(s->xy[3]));
                 gte_strgb(&prim->color);
                 addFace(prim, far, 5);
             next2:;
@@ -2457,7 +2716,8 @@ void func_800512B4(void *arg0) {
             s32 count = *(u16 *) 0x1F80000C;
             SplitScratch *s = SPLIT;
 
-            for (; count != 0; face++) {
+            for (; count != 0; face++)
+            {
                 u32 corners = face->corners;
                 SVECTOR *points = s->points;
                 s32 flag, side;
@@ -2468,7 +2728,8 @@ void func_800512B4(void *arg0) {
                 count--;
                 copyWords3(prim->uv0, prim->uv1, prim->uv2, face->uv[0], face->uv[1], face->uv[2]);
                 testSplitTriangle(next3, corners >> 24);
-                if (side >= 0x800) {
+                if (side >= 0x800)
+                {
                     flag = -1;
                 }
                 gte_stsxy3c(s->xy);
@@ -2480,7 +2741,8 @@ void func_800512B4(void *arg0) {
                 prim->color = face->color;
                 copyWords3(prim->xy0, prim->xy1, prim->xy2, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]));
                 gte_strgb(&s->color);
-                if (flag < 0) {
+                if (flag < 0)
+                {
                     ((u8 *) &s->color)[3] = 0x2C;
                     s->prim = (MeshFT4Packet *) prim;
                     s->clut = face->uv[0] & 0xFFFF0000;
@@ -2501,7 +2763,9 @@ void func_800512B4(void *arg0) {
                     s = SPLIT;
                     face = s->face;
                     count = s->count;
-                } else {
+                }
+                else
+                {
                     prim->color = s->color;
                     addFace(prim, s->depth, 7);
                 }
@@ -2516,7 +2780,8 @@ void func_800512B4(void *arg0) {
             s32 count = *(u16 *) 0x1F80000E;
             SplitScratch *s = SPLIT;
 
-            for (; count != 0; face++) {
+            for (; count != 0; face++)
+            {
                 u32 corners = face->corners;
                 SVECTOR *last = PART_FOURTH;
                 SVECTOR *points = s->points;
@@ -2535,7 +2800,8 @@ void func_800512B4(void *arg0) {
                 gte_stsxy3c(s->xy);
                 gte_stsxy0(&s->corners[0].screen);
                 testSplitQuad(next4, face->uv[2] >> 24);
-                if (side >= 0x800) {
+                if (side >= 0x800)
+                {
                     flag = -1;
                 }
                 skipFaceOffOr4(next4, vx, s->width, SPLIT_WIDTH);
@@ -2544,7 +2810,8 @@ void func_800512B4(void *arg0) {
                 s->depth = far;
                 fadeFace(next4);
                 gte_strgb(&s->color);
-                if (flag < 0) {
+                if (flag < 0)
+                {
                     s->prim = (MeshFT4Packet *) prim;
                     s->clut = face->uv[0] & 0xFFFF0000;
                     s->tpage = face->uv[1] & 0xFFFF0000;
@@ -2566,9 +2833,12 @@ void func_800512B4(void *arg0) {
                     s = SPLIT;
                     face = s->face;
                     count = s->count;
-                } else {
+                }
+                else
+                {
                     prim->color = s->color;
-                    copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]), WORD(s->xy[2]), WORD(s->xy[3]));
+                    copyQuadWords(prim->xy0, prim->xy1, prim->xy2, prim->xy3, WORD(s->xy[0]), WORD(s->xy[1]),
+                                  WORD(s->xy[2]), WORD(s->xy[3]));
                     addFace(prim, s->depth, 9);
                 }
             next4:;
@@ -2582,19 +2852,23 @@ void func_800512B4(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/main/trail", func_800512B4);
 #endif
 
-void func_800530A8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_800530A8(void *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
     Obj_800530A8 *obj = func_8007A198(arg0, 0x14, func_80053184, func_8005318C, 0);
 
     obj->unk0 = arg1;
     obj->unk4 = arg2;
     obj->unk8 = arg3;
-    func_8007A030(&obj->vector, 0x4000, ((nextRandom() >> 16) << 15) + 0xC0000000, (nextRandom() >> 16) << 16);
+    func_8007A030(&obj->vector, 0x4000, ((nextRandom() >> 16) << 15) + 0xC0000000,
+                  (nextRandom() >> 16) << 16);
 }
 
-void func_80053184(void) {
+void func_80053184(void)
+{
 }
 
-void func_8005318C(Obj_8005318C *arg0) {
+void func_8005318C(Obj_8005318C *arg0)
+{
     SVec4 dir;
 
     func_80079F98(&dir, &arg0->unkC, arg0->unk8);

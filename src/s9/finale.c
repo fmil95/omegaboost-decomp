@@ -6,40 +6,48 @@
 
 u8 D_80120560[20] IN_RODATA = { 72, 88, 104, 36, 153, 0, 0, 0, 0, 4, 0, 0, 90, 0, 0, 0, 1, 0, 0, 0 };
 
-u8 D_80120574[24] IN_RODATA = { 255, 255, 192, 58, 0, 32, 0, 0, 199, 1, 0, 0, 9, 0, 0, 0, 45, 0, 0, 0, 2, 0, 0, 0 };
+u8 D_80120574[24] IN_RODATA = { 255, 255, 192, 58, 0,  32, 0, 0, 199, 1, 0, 0,
+                                9,   0,   0,   0,  45, 0,  0, 0, 2,   0, 0, 0 };
 
 u8 D_8012058C[36] IN_RODATA = {
-    170, 170, 170, 42, 0, 0, 0, 96, 0, 0, 0, 0, 0, 64, 255, 255, 0, 0, 0, 0, 19, 29, 10, 0, 0, 0, 0, 0,
-    153, 1, 0, 0, 240, 0, 1, 0,
+    170, 170, 170, 42, 0,  0, 0, 96, 0, 0, 0,   0, 0, 64, 255, 255, 0, 0,
+    0,   0,   19,  29, 10, 0, 0, 0,  0, 0, 153, 1, 0, 0,  240, 0,   1, 0,
 };
 
 u8 D_801205B0[16] IN_RODATA = { 41, 0, 0, 0, 255, 255, 255, 98, 30, 0, 0, 0, 136, 0, 0, 0 };
 
 u8 D_801205C0[20] IN_RODATA = { 40, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136, 0, 0, 0, 0, 0, 0, 0 };
 
-static __inline__ s32 randomSide(void) {
+static __inline__ s32 randomSide(void)
+{
     return ((nextRandom() >> 0x10) ^ 1) & 1;
 }
 
-static __inline__ void playMonoCycleB(s32 kind, s32 base) {
+static __inline__ void playMonoCycleB(s32 kind, s32 base)
+{
     playMonoB(kind, D_8009C018 + base);
-    if (++D_8009C018 >= 3) {
+    if (++D_8009C018 >= 3)
+    {
         D_8009C018 = 0;
     }
 }
 
-static __inline__ void setKeyOff(s32 voice, s32 level) {
-    if (voice >= 0) {
+static __inline__ void setKeyOff(s32 voice, s32 level)
+{
+    if (voice >= 0)
+    {
         func_8008BD34(voice, level, level);
     }
 }
 
-void func_801268BC(S9Finale *obj) {
+void func_801268BC(S9Finale *obj)
+{
     u8 mix[4];
     Vec3 spot;
     Vec3 speed;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->timer = 0x78;
         obj->step++;
@@ -51,16 +59,21 @@ void func_801268BC(S9Finale *obj) {
         mix[3] = 0;
         DsMix(mix);
     case 1:
-        if (obj->swing > 0) {
-            if (--obj->swing <= 0) {
+        if (obj->swing > 0)
+        {
+            if (--obj->swing <= 0)
+            {
                 D_8009C034->spin.accel.x += 0x3F35BA7;
                 obj->swing = 0;
             }
-        } else if (++obj->swing > 0) {
+        }
+        else if (++obj->swing > 0)
+        {
             D_8009C034->spin.accel.x += 0xFC0CA459;
             obj->swing = 1;
         }
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x96;
             obj->step++;
             setKeyOff(obj->voice, 0x800);
@@ -76,30 +89,37 @@ void func_801268BC(S9Finale *obj) {
         spot.x += obj->pos.x;
         spot.y += obj->pos.y;
         spot.z += obj->pos.z;
-        if (randomSide()) {
+        if (randomSide())
+        {
             func_8005E340(obj, &spot, D_80120574);
-            if (randomSide()) {
+            if (randomSide())
+            {
                 playMonoCycleB(2, 3);
-            } else {
+            }
+            else
+            {
                 playSoundB(1, 0xC);
             }
         }
         func_8005C0A4(obj, &spot, D_80120560);
-        if (obj->timer == 0x1E) {
+        if (obj->timer == 0x1E)
+        {
             speed.x = 0;
             speed.y = 0;
             speed.z = 0;
             func_80124768(obj, (S9Shape *) &obj->anim, &obj->pos, &speed, 0x3C);
             func_801374A4(obj);
         }
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x3B;
             obj->step++;
             func_800579BC(obj, D_801205B0);
         }
         break;
     case 3:
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x1E;
             obj->step++;
             func_800579BC(obj, D_801205C0);
@@ -117,7 +137,8 @@ void func_801268BC(S9Finale *obj) {
         }
         break;
     case 4:
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             stopVoice(obj->voice);
             func_80137558();
             func_8003B7D8(obj->node);
@@ -127,7 +148,8 @@ void func_801268BC(S9Finale *obj) {
     }
 }
 
-void func_80126D98(void *arg0) {
+void func_80126D98(void *arg0)
+{
     S9Finale *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(S9Finale), func_801268BC, 0, func_80126E30);
@@ -144,7 +166,8 @@ void func_80126D98(void *arg0) {
     temp_v0->voice = -1;
 }
 
-void func_80126E30(void) {
+void func_80126E30(void)
+{
     s8 sp10[4];
     s32 vol;
 

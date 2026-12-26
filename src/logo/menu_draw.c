@@ -6,11 +6,13 @@ u8 D_801201E4[16] IN_RODATA = { 18, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136,
 
 u8 D_801201F4[20] IN_RODATA = { 19, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136, 0, 0, 0, 0, 0, 0, 0 };
 
-static __inline__ u8 **getTable(void) {
+static __inline__ u8 **getTable(void)
+{
     return &D_8009C058;
 }
 
-void func_80120900(LogoSprite *sprite, s32 pos, s32 depth, u32 color) {
+void func_80120900(LogoSprite *sprite, s32 pos, s32 depth, u32 color)
+{
     StripScratch *s = STRIP_SCRATCH;
     POLY_FT4 *prim;
 
@@ -22,22 +24,30 @@ void func_80120900(LogoSprite *sprite, s32 pos, s32 depth, u32 color) {
     STRIP_TPAGE = sprite->mode;
     STRIP_CLUT = sprite->clut;
     STRIP_COLOR = color;
-    if (STRIP_CODE != 0x2C && STRIP_CODE != 0x2E) {
+    if (STRIP_CODE != 0x2C && STRIP_CODE != 0x2E)
+    {
         STRIP_CODE = 0x2C;
     }
     s->depth = depth;
-    if (((s->tpage >> 7) & 3) == 0) {
+    if (((s->tpage >> 7) & 3) == 0)
+    {
         s->strip = 0x40;
-    } else {
+    }
+    else
+    {
         s->strip = 0x20;
     }
     prim = (POLY_FT4 *) D_8009C08C;
     s->w = 0;
     s->h = sprite->h;
-    do {
-        if (s->strip < s->left) {
+    do
+    {
+        if (s->strip < s->left)
+        {
             s->w = s->strip;
-        } else {
+        }
+        else
+        {
             s->w = s->left;
         }
         *(u32 *) &prim->r0 = s->color;
@@ -73,7 +83,8 @@ void func_80120900(LogoSprite *sprite, s32 pos, s32 depth, u32 color) {
     D_8009C08C = (u8 *) prim;
 }
 
-static __inline__ void setNextMode(s32 mode) {
+static __inline__ void setNextMode(s32 mode)
+{
     Obj20_2 *game = &D_8009C5B0;
     s32 previous = game->unk0;
 
@@ -83,53 +94,78 @@ static __inline__ void setNextMode(s32 mode) {
     game->unk4 = previous;
 }
 
-static __inline__ void setMainStep(s32 step, s32 mode) {
+static __inline__ void setMainStep(s32 step, s32 mode)
+{
     MainTask *task = &D_800A7940;
 
     task->unk14 = mode;
     task->unk4 = step;
 }
 
-static __inline__ void setLanguage(s32 language) {
+static __inline__ void setLanguage(s32 language)
+{
     D_800A7DB4 = language;
 }
 
-void func_80120BA4(LogoLanguageMenu *menu) {
-    switch (menu->state) {
+void func_80120BA4(LogoLanguageMenu *menu)
+{
+    switch (menu->state)
+    {
     case 0:
         menu->state = 1;
         menu->timer = 0x1E;
         func_800579BC(menu, D_801201E4);
     case 1:
-        if (isPadRepeated(PADLup, 0x1E, 4)) {
+        if (isPadRepeated(PADLup, 0x1E, 4))
+        {
             playSoundB(8, 0);
             menu->idle = 0x708;
-            if (--menu->selected < 0) {
+            if (--menu->selected < 0)
+            {
                 menu->selected = 4;
             }
-        } else if (isPadRepeated(PADLdown, 0x1E, 4)) {
+        }
+        else if (isPadRepeated(PADLdown, 0x1E, 4))
+        {
             playSoundB(8, 0);
             menu->idle = 0x708;
-            if (++menu->selected >= 5) {
+            if (++menu->selected >= 5)
+            {
                 menu->selected = 0;
             }
-        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 4) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 4)) {
+        }
+        else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 4) &&
+                 !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 4))
+        {
             menu->selected = 1;
             menu->idle = 0x708;
-        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 8) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 8)) {
+        }
+        else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 8) &&
+                 !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 8))
+        {
             menu->selected = 2;
             menu->idle = 0x708;
-        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 1) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 1)) {
+        }
+        else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 1) &&
+                 !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 1))
+        {
             menu->selected = 3;
             menu->idle = 0x708;
-        } else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 2) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 2)) {
+        }
+        else if ((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 2) &&
+                 !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 2))
+        {
             menu->selected = 4;
             menu->idle = 0x708;
         }
         menu->idle--;
-        if (((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x20) && !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x20)) || menu->idle < 0) {
+        if (((((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x20) &&
+             !(((D_8009C5A0[0].buttons[0] << 8) | D_8009C5A0[0].buttons[1]) & 0x20)) ||
+            menu->idle < 0)
+        {
             playSoundB(8, 1);
-            switch (menu->selected) {
+            switch (menu->selected)
+            {
             case 0:
                 setLanguage(1);
                 break;
@@ -152,7 +188,8 @@ void func_80120BA4(LogoLanguageMenu *menu) {
         }
         break;
     case 2:
-        if (--menu->timer < 0) {
+        if (--menu->timer < 0)
+        {
             TASK(menu)->update = 0;
             setMainStep(1, 5);
             setNextMode(2);
@@ -162,23 +199,26 @@ void func_80120BA4(LogoLanguageMenu *menu) {
 }
 
 LogoSprite D_8012021C[5] IN_RODATA = {
-    { 0xE100029D, 0, 44, 30824, 100, 23 }, { 0xE100029D, 0, 67, 30888, 100, 23 },
-    { 0xE100029D, 0, 90, 30952, 100, 23 }, { 0xE100029D, 0, 113, 31016, 100, 23 },
+    { 0xE100029D, 0, 44, 30824, 100, 23 },  { 0xE100029D, 0, 67, 30888, 100, 23 },
+    { 0xE100029D, 0, 90, 30952, 100, 23 },  { 0xE100029D, 0, 113, 31016, 100, 23 },
     { 0xE100029D, 0, 136, 31080, 100, 23 },
 };
 
 char D_80120258[16] IN_RODATA = "SELECT LANGUAGE";
 
-static __inline__ u32 getItemColor(s32 *selected, s32 item) {
+static __inline__ u32 getItemColor(s32 *selected, s32 item)
+{
     u32 color = 0x202020;
 
-    if (*selected == item) {
+    if (*selected == item)
+    {
         color = 0x808080;
     }
     return color;
 }
 
-void func_80121230(s32 *selected) {
+void func_80121230(s32 *selected)
+{
     s32 i;
 
     func_8003D3B8();
@@ -199,7 +239,8 @@ void func_80121230(s32 *selected) {
     func_8003D410();
 }
 
-void func_80121398(void) {
+void func_80121398(void)
+{
     LogoLanguageMenu *temp_v0;
 
     temp_v0 = func_8007A198(func_8007A2A4(), sizeof(LogoLanguageMenu), func_80120BA4, func_80121230, 0);

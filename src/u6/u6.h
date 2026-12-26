@@ -6,7 +6,8 @@
 
 /* U6.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ Vec3 *unk4;
     /* 0x008 */ u8 pad8[0x28];
@@ -14,7 +15,8 @@ typedef struct {
     /* 0x050 */ u8 pad50[0xC8];
     /* 0x118 */ Shadow shadows[10];
 } U6Body_80126218_Part;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x28];
     /* 0x028 */ Vec3 pos;
     /* 0x034 */ u8 pad34[0x24];
@@ -27,12 +29,14 @@ typedef struct {
     /* 0x1EC */ U6Body_80126218_Part part;
 } U6Body_80126218;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } U6Obj_801208FC; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -40,7 +44,8 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } U6Obj_80122960; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
     /* 0x30 */ u8 pad30[0x10];
@@ -49,7 +54,8 @@ typedef struct {
     /* 0x54 */ s32 unk54;
 } U6Obj_8012310C; /* size 0x58? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -90,12 +96,14 @@ typedef struct {
     /* 0x80 */ s32 unk80;
 } U6Obj_80122C3C; /* size 0x84 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1D4];
     /* 0x1D4 */ s32 unk1D4;
 } U6Obj_8012690C; /* size 0x1D8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ Vec3 target; /* where it flies to */
@@ -151,7 +159,8 @@ void func_80039128();
 void func_800729F8();
 void func_800769C0();
 void func_80120C1C(void *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
@@ -162,7 +171,8 @@ typedef struct {
 } U6Hunter;
 void func_80124510(U6Hunter *obj);
 void func_80124AF4(U6Hunter *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ Vec3 rot;
     /* 0x18 */ Vec3 speed;
@@ -177,7 +187,8 @@ extern u8 D_8012090C[];
 extern const u8 D_80015A24[];
 struct U6Boss;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ struct U6Boss *owner;
     /* 0x004 */ Vec3 *pos;
     /* 0x008 */ Vec3 *angle;
@@ -189,13 +200,15 @@ typedef struct {
     /* 0x398 */ s32 visible;
 } U6Turret;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 pad0[0x8];
     /* 0x8 */ s16 isActive;
     /* 0xA */ u8 padA[0x6];
 } U6Node;
 
-typedef struct U6Boss {
+typedef struct U6Boss
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;

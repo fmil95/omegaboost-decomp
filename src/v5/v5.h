@@ -8,19 +8,22 @@
 
 /* V5.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s16 unk4;
     /* 0x06 */ u8 pad6[0x2];
     /* 0x08 */ s32 unk8;
 } V5Obj_801212C0; /* size 0xC? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ u16 unkC;
 } V5Obj_801212C0_2; /* size 0xE? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -37,7 +40,8 @@ typedef struct {
     /* 0x24 */ s32 unk24;
 } V5Obj_801212C0_3; /* size 0x28 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Vec3 pos;
     /* 0x00C */ Vec3 prev;
     /* 0x018 */ Vec3 points[8];
@@ -45,7 +49,8 @@ typedef struct {
     /* 0x158 */ Trail trails[2];
 } V5Barrier; /* size 0x180 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ MATRIX mtx;
     /* 0x20 */ s32 count;
     /* 0x24 */ s32 model;
@@ -53,7 +58,8 @@ typedef struct {
     /* 0x2C */ Glow *boxes;
 } V5Wall; /* size 0x30 */
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
     RenderState *colors;
     s32 count;
@@ -115,7 +121,8 @@ void func_80025BC8();
 void func_80039128();
 void func_800769C0();
 void func_80120F9C(void *arg0);
-typedef struct {
+typedef struct
+{
     s32 unk0;
     u8 shift;
     u8 unk5[3];
@@ -126,11 +133,13 @@ void func_80121DA4(void *arg0, Vec3 *arg1, Vec3 *arg2);
 extern CVECTOR D_80120994;
 void func_801214D8(RainField *field);
 extern u8 D_80120F80[];
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x39C];
     /* 0x39C */ s16 *sines;
 } V5Scratch;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 count;
     /* 0x4 */ s32 *sizes;
     /* 0x8 */ SVec4 *verts;

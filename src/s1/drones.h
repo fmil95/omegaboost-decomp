@@ -4,7 +4,8 @@
 /* Groups of enemies that follow a shared set of points (S1, S2 and S6). */
 
 /* what the drones of a group follow */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ Vec3 *points; /* where each drone should be */
     /* 0x08 */ s32 unk8;

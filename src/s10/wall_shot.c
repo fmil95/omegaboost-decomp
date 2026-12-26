@@ -6,7 +6,8 @@
 
 u8 D_80121468[12] IN_RODATA = { 128, 0, 0, 0, 255, 128, 0, 82, 15, 0, 0, 0 };
 
-void func_801264E4(void *arg0, Vec3 *arg1, S10Obj_801264E4 *arg2) {
+void func_801264E4(void *arg0, Vec3 *arg1, S10Obj_801264E4 *arg2)
+{
     Vec3 sp18;
     S10Obj_80126624 *temp_v0;
 
@@ -41,12 +42,14 @@ void func_801264E4(void *arg0, Vec3 *arg1, S10Obj_801264E4 *arg2) {
     temp_v0->unk4C = 1;
 }
 
-void func_80126624(S10Obj_80126624 *arg0) {
+void func_80126624(S10Obj_80126624 *arg0)
+{
     void *box;
     void *pos;
     Obj20 *list;
 
-    if (arg0->unk4C != 0) {
+    if (arg0->unk4C != 0)
+    {
         s32 scroll = D_8009C030->unk4C;
         arg0->pos.z -= scroll;
         arg0->unk4C = 0;
@@ -61,31 +64,36 @@ void func_80126624(S10Obj_80126624 *arg0) {
     arg0->accel.y = 0;
     arg0->accel.z = 0;
     arg0->pos.z += arg0->vel.z >> 0xC;
-    if (arg0->unk2D != 0) {
+    if (arg0->unk2D != 0)
+    {
         func_800735E0(arg0, pos, (s32) D_80121468);
         playSoundCycleB(pos, 1, 0xF);
         killTask(arg0);
         return;
     }
-    if (!isHit(D_8009C030, pos)) {
+    if (!isHit(D_8009C030, pos))
+    {
         hitWall((Motion *) arg0, &arg0->pos);
         killTask(arg0);
         return;
     }
-    if (--arg0->unk48 < 0) {
+    if (--arg0->unk48 < 0)
+    {
         killTask(arg0);
         return;
     }
     box = &arg0->unk2C;
     arg0->unk2D = 0;
-    if (!(arg0->unk2E & 2)) {
+    if (!(arg0->unk2E & 2))
+    {
         list = &D_800A7EF8;
         arg0->unk38 = list->unk10;
         list->unk10 = (s32) box;
     }
 }
 
-void func_8012683C(S10Obj_80126624 *arg0) {
+void func_8012683C(S10Obj_80126624 *arg0)
+{
     Vec3 sp10;
 
     sp10.x = arg0->pos.x + arg0->unk24;

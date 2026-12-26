@@ -50,11 +50,13 @@ u8 D_801207F4[24] IN_RODATA = {
     180, 27, 18, 128, 150, 0, 0, 0, 212, 27, 18, 128, 156, 255, 255, 255, 0, 0, 0, 0, 156, 255, 255, 255,
 };
 
-static __inline__ void setFlag(s32 v) {
+static __inline__ void setFlag(s32 v)
+{
     D_8009C5CC = v;
 }
 
-void func_8012089C(void *arg0) {
+void func_8012089C(void *arg0)
+{
     s32 ty;
     s32 clutX;
     s32 clutY;
@@ -81,7 +83,8 @@ void func_8012089C(void *arg0) {
     func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_801206E0);
 }
 
-void func_80120A70(void) {
+void func_80120A70(void)
+{
     func_80067244(&D_801206C8, 2, D_8009C03C);
     setMainTask(func_8012089C);
 }

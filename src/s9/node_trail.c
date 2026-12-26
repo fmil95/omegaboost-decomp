@@ -6,7 +6,8 @@
 
 u8 D_801208CC[12] IN_RODATA = { 128, 0, 0, 0, 255, 128, 0, 82, 15, 0, 0, 0 };
 
-void func_801280CC(void *arg0, Vec3 *arg1, S9Obj_801280CC *arg2) {
+void func_801280CC(void *arg0, Vec3 *arg1, S9Obj_801280CC *arg2)
+{
     u32 temp2;
     s32 temp9;
     s32 temp1;
@@ -61,7 +62,8 @@ void func_801280CC(void *arg0, Vec3 *arg1, S9Obj_801280CC *arg2) {
     temp_v0->unk50 = 1;
 }
 
-void func_8012821C(S9Obj_8012821C *arg0) {
+void func_8012821C(S9Obj_8012821C *arg0)
+{
     void *box;
     Obj20 *list;
     u32 screenPos;
@@ -70,13 +72,16 @@ void func_8012821C(S9Obj_8012821C *arg0) {
     arg0->unk24 = arg0->pos.x;
     arg0->unk28 = arg0->pos.y;
     arg0->unk2C = arg0->pos.z;
-    if (arg0->unk50 != 0) {
+    if (arg0->unk50 != 0)
+    {
         {
             s32 scroll = D_8009C030->unk4C;
             arg0->pos.z -= scroll;
         }
         arg0->unk50 = 0;
-    } else {
+    }
+    else
+    {
         arg0->unk2C += D_8009C030->unk4C;
     }
     arg0->vel.x += arg0->accel.x;
@@ -90,45 +95,54 @@ void func_8012821C(S9Obj_8012821C *arg0) {
     arg0->accel.z = 0;
     arg0->pos.z += arg0->vel.z >> 0xC;
     box = &arg0->unk34;
-    if (arg0->unk35 != 0) {
+    if (arg0->unk35 != 0)
+    {
         func_800735E0(arg0, pos, (s32) &D_801208CC);
         func_80028400(pos, &screenPos);
         playHitSound(screenPos, 0xF);
         killTask(arg0);
         return;
     }
-    if (D_8009C030->unk58 < arg0->pos.y) {
+    if (D_8009C030->unk58 < arg0->pos.y)
+    {
         func_80073868(arg0, pos, (s32) &D_80017058);
         killTask(arg0);
         return;
     }
-    if (arg0->pos.y < D_8009C030->unk54) {
+    if (arg0->pos.y < D_8009C030->unk54)
+    {
         func_80073720(arg0, pos, (s32) &D_80017058);
         killTask(arg0);
         return;
     }
-    if (func_8003B8D8(pos) == 0) {
-        func_80073B30(arg0, (s32) pos, func_8007A858(arg0->pos.y, arg0->pos.x) + 0x40000000, (s32) &D_80017058);
+    if (func_8003B8D8(pos) == 0)
+    {
+        func_80073B30(arg0, (s32) pos, func_8007A858(arg0->pos.y, arg0->pos.x) + 0x40000000,
+                      (s32) &D_80017058);
         killTask(arg0);
         return;
     }
-    if (--arg0->unk30 < 0) {
+    if (--arg0->unk30 < 0)
+    {
         killTask(arg0);
         return;
     }
     arg0->unk35 = 0;
-    if (!(arg0->unk36 & 2)) {
+    if (!(arg0->unk36 & 2))
+    {
         list = &D_800A7EF8;
         arg0->unk40 = list->unk10;
         list->unk10 = (s32) box;
     }
 }
 
-void func_8012848C(s32 arg0) {
+void func_8012848C(s32 arg0)
+{
     func_800493BC(arg0 + 0x18, arg0 + 0x24, 0x180, 0x2E4040C0);
 }
 
-void func_801284C0(NodeTrail *arg0, Vec3 *from, Vec3 *to) {
+void func_801284C0(NodeTrail *arg0, Vec3 *from, Vec3 *to)
+{
     Vec3 pos;
     Vec3 step;
     s32 i;
@@ -139,7 +153,8 @@ void func_801284C0(NodeTrail *arg0, Vec3 *from, Vec3 *to) {
     step.x = (to->x - from->x) >> 4;
     step.y = (to->y - from->y) >> 4;
     step.z = (to->z - from->z) >> 4;
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < 15; i++)
+    {
         initTrailNode(&arg0->nodes[i], &pos);
         pos.x += step.x;
         pos.y += step.y;
@@ -153,7 +168,8 @@ void func_801284C0(NodeTrail *arg0, Vec3 *from, Vec3 *to) {
     arg0->unk250 = 0;
 }
 
-static __inline__ void pullToTarget(TrailNode *node, Vec3 *to, s32 factor) {
+static __inline__ void pullToTarget(TrailNode *node, Vec3 *to, s32 factor)
+{
     Vec3 v;
 
     v.x = to->x - node->pos.x;
@@ -165,7 +181,8 @@ static __inline__ void pullToTarget(TrailNode *node, Vec3 *to, s32 factor) {
     node->unk0.z += v.z;
 }
 
-static __inline__ void initLastNode(NodeTrail *trail, Vec3 *target) {
+static __inline__ void initLastNode(NodeTrail *trail, Vec3 *target)
+{
     trail->nodes[15].unk0.x = 0;
     trail->nodes[15].unk0.y = 0;
     trail->nodes[15].unk0.z = 0;
@@ -177,7 +194,8 @@ static __inline__ void initLastNode(NodeTrail *trail, Vec3 *target) {
     trail->nodes[15].pos.z = target->z;
 }
 
-static __inline__ void pullNext(TrailNode *node, s32 factor) {
+static __inline__ void pullNext(TrailNode *node, s32 factor)
+{
     Vec3 v;
 
     v.x = node[1].pos.x - node->pos.x;
@@ -189,7 +207,8 @@ static __inline__ void pullNext(TrailNode *node, s32 factor) {
     node->unk0.z += v.z;
 }
 
-static __inline__ void pullNode(TrailNode *to, TrailNode *node, s32 factor) {
+static __inline__ void pullNode(TrailNode *to, TrailNode *node, s32 factor)
+{
     Vec3 v;
 
     v.x = to->pos.x - node->pos.x;
@@ -201,7 +220,8 @@ static __inline__ void pullNode(TrailNode *to, TrailNode *node, s32 factor) {
     node->unk0.z += v.z;
 }
 
-static __inline__ Vec3 *accelerate(TrailNode *node) {
+static __inline__ Vec3 *accelerate(TrailNode *node)
+{
     Vec3 *speed = &node->unkC;
 
     node->unkC.x += node->unk0.x;
@@ -210,7 +230,8 @@ static __inline__ Vec3 *accelerate(TrailNode *node) {
     return speed;
 }
 
-static __inline__ void moveNode(TrailNode *node, s32 factor) {
+static __inline__ void moveNode(TrailNode *node, s32 factor)
+{
     Vec3 drag;
 
     scaleFar(&drag, accelerate(node), factor);
@@ -225,35 +246,46 @@ static __inline__ void moveNode(TrailNode *node, s32 factor) {
     node->unk0.z = 0;
 }
 
-void func_80128610(NodeTrail *trail, Vec3 *from) {
+void func_80128610(NodeTrail *trail, Vec3 *from)
+{
     s32 i;
 
-    if (trail->unk250 != 0) {
+    if (trail->unk250 != 0)
+    {
         initTrailNode(&trail->nodes[0], from);
         initLastNode(trail, trail->target);
-        for (i = 1; i < 15; i++) {
+        for (i = 1; i < 15; i++)
+        {
             pullToTarget(&trail->nodes[i], trail->target, 0x333);
             moveNode(&trail->nodes[i], 0x666);
         }
-    } else if (trail->unk248 == 0) {
+    }
+    else if (trail->unk248 == 0)
+    {
         initTrailNode(&trail->nodes[0], from);
         initLastNode(trail, trail->target);
-        for (i = 1; i < 15; i++) {
+        for (i = 1; i < 15; i++)
+        {
             pullNode(&trail->nodes[i - 1], &trail->nodes[i], trail->count);
             pullNext(&trail->nodes[i], trail->count);
         }
-        for (i = 1; i < 15; i++) {
+        for (i = 1; i < 15; i++)
+        {
             moveNode(&trail->nodes[i], 0xCC);
         }
-    } else {
+    }
+    else
+    {
         initLastNode(trail, trail->target);
         pullNext(&trail->nodes[0], trail->count);
-        for (i = 1; i < 15; i++) {
+        for (i = 1; i < 15; i++)
+        {
             pullNode(&trail->nodes[i - 1], &trail->nodes[i], trail->count);
             pullNext(&trail->nodes[i], trail->count);
         }
         pullNode(&trail->nodes[i - 1], &trail->nodes[i], trail->count);
-        for (i = 0; i < 16; i++) {
+        for (i = 0; i < 16; i++)
+        {
             moveNode(&trail->nodes[i], 0xCC);
         }
     }

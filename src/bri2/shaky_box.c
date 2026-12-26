@@ -6,57 +6,70 @@
 
 Clip D_801213F8 IN_RODATA = { 0xE1000220, 0x62404040, 2 };
 
-void func_80129700(ShakyBox *obj) {
+void func_80129700(ShakyBox *obj)
+{
     s32 i;
 
-    switch (obj->state) {
+    switch (obj->state)
+    {
     case 0:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0xB4;
             obj->state++;
         }
         break;
     case 1:
-        for (i = 0; i < 4; i++) {
-            if (((nextRandom() >> 0x10) & 3) == 0) {
+        for (i = 0; i < 4; i++)
+        {
+            if (((nextRandom() >> 0x10) & 3) == 0)
+            {
                 pushAxis(&obj->parts[i].x, 0x1638E38);
             }
-            if (((nextRandom() >> 0x10) & 3) == 0) {
+            if (((nextRandom() >> 0x10) & 3) == 0)
+            {
                 pushAxis(&obj->parts[i].y, 0x1638E38);
             }
             pullPoint(&obj->parts[i], 0, 0, 0x28, 0x28);
             movePoint(&obj->parts[i], 0x199);
             clampPoint(&obj->parts[i], 0xC8000);
         }
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0xEA24;
             obj->state++;
             resetPoints(obj);
         }
         break;
     case 2:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->state++;
         }
         break;
     }
 }
 
-void func_801299DC(ShakyBox *arg0) {
+void func_801299DC(ShakyBox *arg0)
+{
     PolyFT4 *prim;
     u8 *ot;
 
-    if (arg0->state == 2) {
+    if (arg0->state == 2)
+    {
         Clip clip = D_801213F8;
         func_80037114(&clip, 0, 0x1E00280, clip.color);
     }
-    if (arg0->state == 0) {
+    if (arg0->state == 0)
+    {
         return;
     }
-    if (arg0->state < 0) {
+    if (arg0->state < 0)
+    {
         return;
     }
-    if (arg0->state < 4) {
+    if (arg0->state < 4)
+    {
         prim = (PolyFT4 *) D_8009C08C;
         prim->r = 0x40;
         prim->g = 0;
@@ -86,14 +99,16 @@ void func_801299DC(ShakyBox *arg0) {
     }
 }
 
-static __inline__ void initParts(ShakyBox *p, s32 n) {
+static __inline__ void initParts(ShakyBox *p, s32 n)
+{
     s32 i;
 
     p->x = 0x110;
     p->y = 0xF0;
     p->state = 0;
     p->timer = n;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         p->parts[i].x.accel = 0;
         p->parts[i].x.speed = 0;
         p->parts[i].x.pos = 0;
@@ -103,7 +118,8 @@ static __inline__ void initParts(ShakyBox *p, s32 n) {
     }
 }
 
-void *func_80129B90(void *arg0, s32 arg1) {
+void *func_80129B90(void *arg0, s32 arg1)
+{
     ShakyBox *obj = func_8007A198(arg0, sizeof(ShakyBox), func_80129700, func_801299DC, 0);
 
     initParts(obj, arg1);

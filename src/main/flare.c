@@ -7,8 +7,8 @@
 static s32 D_8009C090;
 
 const s32 D_80016F24[12] = {
-    0xFF9C0000, -1, -65535, 65436, 0x0001FFFF, -1, 0x00640000, 0x00010001, 0x0001FFFF, 100, -65535,
-    0x00010001,
+    0xFF9C0000, -1,         -65535,     65436, 0x0001FFFF, -1,
+    0x00640000, 0x00010001, 0x0001FFFF, 100,   -65535,     0x00010001,
 };
 
 s32 D_8009BEC4 = 0x3A000000;
@@ -17,7 +17,8 @@ s32 D_8009BEC8 = 0x3A808080;
 
 s32 D_8009BECC = 0x3AC0C0C0;
 
-static __inline__ void moveDamped(Vec3 *p, s32 rate) {
+static __inline__ void moveDamped(Vec3 *p, s32 rate)
+{
     s32 speed = p->y + p->x;
 
     speed -= (speed >> 12) * rate;
@@ -26,8 +27,10 @@ static __inline__ void moveDamped(Vec3 *p, s32 rate) {
     p->y = speed;
 }
 
-void func_80072438(Vec3 *arg0) {
-    if (((nextRandom() >> 16) & 0xF) == 0) {
+void func_80072438(Vec3 *arg0)
+{
+    if (((nextRandom() >> 16) & 0xF) == 0)
+    {
         s32 kick = (nextRandom() >> 16) * 0x329 + 0xFE6B74F1;
 
         arg0->x += kick;
@@ -38,24 +41,28 @@ void func_80072438(Vec3 *arg0) {
 
 #ifdef NON_MATCHING
 
-static __inline__ s32 isPointOnScreen(s32 xy) {
+static __inline__ s32 isPointOnScreen(s32 xy)
+{
     return (u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140;
 }
 
-static __inline__ void setFourColors(POLY_G4 *prim, s32 c0, s32 c1, s32 c2, s32 c3) {
+static __inline__ void setFourColors(POLY_G4 *prim, s32 c0, s32 c1, s32 c2, s32 c3)
+{
     *(s32 *) &prim->r0 = c0;
     *(s32 *) &prim->r1 = c1;
     *(s32 *) &prim->r2 = c2;
     *(s32 *) &prim->r3 = c3;
 }
 
-static __inline__ s32 toFlareDepth(s32 z) {
+static __inline__ s32 toFlareDepth(s32 z)
+{
     toLineDepth(z);
     return z;
 }
 
 /* the star of light around a flare */
-void func_80072520(FlarePulse *pulse) {
+void func_80072520(FlarePulse *pulse)
+{
     DVECTOR center;
     DVECTOR point;
     s32 turn[2];
@@ -89,10 +96,12 @@ void func_80072520(FlarePulse *pulse) {
     gte_ldcontrol(0, 5);
     gte_ldcontrol(0, 6);
     size = pulse->part.size;
-    if (size < 0) {
+    if (size < 0)
+    {
         size = -size;
     }
-    if (size > 0x1000) {
+    if (size > 0x1000)
+    {
         size = 0x1000;
     }
     gte_ldcontrol(size, 26);
@@ -103,7 +112,8 @@ void func_80072520(FlarePulse *pulse) {
     gte_ldcontrol(0, 24);
     gte_ldcontrol(0, 25);
     offset = depth * 4 + 0x90;
-    for (i = 0; i < 12; i += 3) {
+    for (i = 0; i < 12; i += 3)
+    {
         POLY_G4 *prim = (POLY_G4 *) D_8009C08C;
 
         gte_ldVXY0(D_80016F24[i]);
@@ -122,7 +132,11 @@ void func_80072520(FlarePulse *pulse) {
         prim->y2 = point.vy + center.vy;
         prim->x3 = center.vx;
         prim->y3 = center.vy;
-        if (!(xy = *(s32 *) &prim->x0, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)) && !(xy = *(s32 *) &prim->x1, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)) && !(xy = *(s32 *) &prim->x2, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)) && !(xy = *(s32 *) &prim->x3, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140))) {
+        if (!(xy = *(s32 *) &prim->x0, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)) &&
+            !(xy = *(s32 *) &prim->x1, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)) &&
+            !(xy = *(s32 *) &prim->x2, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)) &&
+            !(xy = *(s32 *) &prim->x3, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)))
+        {
             break;
         }
         D_8009C08C += sizeof(POLY_G4);
@@ -142,7 +156,8 @@ void func_80072520(FlarePulse *pulse) {
 INCLUDE_ASM("asm/nonmatchings/main/flare", func_80072520);
 #endif
 
-void func_800729F8(void *arg0) {
+void func_800729F8(void *arg0)
+{
     s32 *obj = func_8007A198(arg0, 0xC, func_80072438, 0, 0);
 
     obj[0] = 0;
@@ -150,6 +165,7 @@ void func_800729F8(void *arg0) {
     obj[2] = 0x15555555;
 }
 
-void func_80072A3C(s32 *arg0) {
+void func_80072A3C(s32 *arg0)
+{
     *arg0 = nextRandom() >> 16 << 16;
 }

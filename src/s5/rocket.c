@@ -5,8 +5,8 @@
 #include "debug_matrix.h"
 
 s32 D_80120CCC[10] IN_RODATA = {
-    0x3A4080FF, 0x3A3263E2, 0x3A2347C6, 0x3A152AAA, 0x3A070E8E, 0x3A030771, 0x3A000057, 0x3A00003E,
-    0x3A000025, 0x3A000000,
+    0x3A4080FF, 0x3A3263E2, 0x3A2347C6, 0x3A152AAA, 0x3A070E8E,
+    0x3A030771, 0x3A000057, 0x3A00003E, 0x3A000025, 0x3A000000,
 };
 
 S5Obj_80120CF4 D_80120CF4 IN_RODATA = { { 204, 12, 18, 128 }, 2 };
@@ -17,7 +17,8 @@ u8 D_80120CFA IN_RODATA = 1;
 
 u8 D_80120CFC[12] IN_RODATA = { 255, 128, 16, 78, 0, 1, 0, 0, 73, 2, 0, 0 };
 
-void func_80123D64(S5Obj_80123D64_2 *arg0, Vec3 *arg1, s32 arg2) {
+void func_80123D64(S5Obj_80123D64_2 *arg0, Vec3 *arg1, s32 arg2)
+{
     S5Obj_80123D64 *t;
     s32 i;
     u32 temp_v1_2;
@@ -49,8 +50,10 @@ void func_80123D64(S5Obj_80123D64_2 *arg0, Vec3 *arg1, s32 arg2) {
     t = &arg0->unk4C;
     arg0->unk54 = func_8007A53C((0xA << arg0->unk5C) * 0xC);
     i = 0;
-    if (i < (arg0->unk50 << arg0->unk5C)) {
-        do {
+    if (i < (arg0->unk50 << arg0->unk5C))
+    {
+        do
+        {
             Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
             p->x = ((Vec3 *) (arg1))->x;
             p->y = ((Vec3 *) (arg1))->y;
@@ -84,8 +87,9 @@ void func_80123D64(S5Obj_80123D64_2 *arg0, Vec3 *arg1, s32 arg2) {
     { \
         Trail *_trail = &(trail); \
         Vec3 *_point; \
-    \
-        if (--(trail).index < 0) { \
+\
+        if (--(trail).index < 0) \
+        { \
             (trail).index = ((trail).count << (trail).shift) - 1; \
         } \
         _point = (Vec3 *) (_trail->index * 0xC + (s32) _trail->points); \
@@ -105,7 +109,7 @@ void func_80123D64(S5Obj_80123D64_2 *arg0, Vec3 *arg1, s32 arg2) {
 #define turnToAngle(obj, angle, turn, factor) \
     { \
         s32 k = factor; \
- \
+\
         (turn).x = (angle).x - (obj)->spin.pos.x; \
         (turn).y = (angle).y - (obj)->spin.pos.y; \
         (turn).z = (angle).z - (obj)->spin.pos.z; \
@@ -117,11 +121,13 @@ void func_80123D64(S5Obj_80123D64_2 *arg0, Vec3 *arg1, s32 arg2) {
         (obj)->spin.accel.z += (turn).z; \
     }
 
-static __inline__ s32 dampen(s32 speed, s32 factor) {
+static __inline__ s32 dampen(s32 speed, s32 factor)
+{
     return (speed * factor) >> 12;
 }
 
-static __inline__ void pullFlame(void *owner, Vec3 *pos, Vec3 *dir) {
+static __inline__ void pullFlame(void *owner, Vec3 *pos, Vec3 *dir)
+{
     func_80050244(owner, pos, dir, D_80120CFC);
 }
 
@@ -129,7 +135,7 @@ static __inline__ void pullFlame(void *owner, Vec3 *pos, Vec3 *dir) {
     { \
         Vec3 *_source = (obj)->source; \
         void *_owner = (obj)->owner; \
-    \
+\
         dir.x = _source->x - pos.x; \
         dir.y = _source->y - pos.y; \
         dir.z = _source->z - pos.z; \
@@ -141,11 +147,14 @@ static __inline__ void pullFlame(void *owner, Vec3 *pos, Vec3 *dir) {
         Trail *_trail = &(trail); \
         s32 _i; \
         s32 _distance = distance; \
-    \
+\
         _i = 0; \
-        if (_i < ((trail).count << (trail).shift)) { \
-            do { \
-                if (_i != _trail->index) { \
+        if (_i < ((trail).count << (trail).shift)) \
+        { \
+            do \
+            { \
+                if (_i != _trail->index) \
+                { \
                     Vec3 *_point = (Vec3 *) (_i * 0xC + (s32) _trail->points); \
                     _point->z += _distance; \
                 } \
@@ -154,28 +163,35 @@ static __inline__ void pullFlame(void *owner, Vec3 *pos, Vec3 *dir) {
         } \
     }
 
-void func_80123F38(S5Rocket *obj) {
+void func_80123F38(S5Rocket *obj)
+{
     Vec3 pos;
     Vec3 dir;
     Vec3 turn;
     Vec3 *player;
 
-    if (obj->isOn == 0) {
+    if (obj->isOn == 0)
+    {
         return;
     }
-    if (obj->isFading == 0 && obj->hitTimer <= 0 && obj->glow.unk1 == 1) {
+    if (obj->isFading == 0 && obj->hitTimer <= 0 && obj->glow.unk1 == 1)
+    {
         playSoundAtB(&D_8009C064->unk34, 1, 0xD);
         obj->hitTimer = 7;
     }
-    if (obj->hitTimer > 0) {
+    if (obj->hitTimer > 0)
+    {
         obj->hitTimer--;
     }
-    if (obj->isFading == 0) {
-        if (obj->hitTimer <= 0) {
+    if (obj->isFading == 0)
+    {
+        if (obj->hitTimer <= 0)
+        {
             Glow *glow = &obj->glow;
 
             obj->glow.unk1 = 0;
-            if (!(obj->glow.unk2 & 2)) {
+            if (!(obj->glow.unk2 & 2))
+            {
                 Obj20 *list = &D_800A7EF8;
 
                 obj->glow.unkC = (s32) list->unk10;
@@ -188,7 +204,9 @@ void func_80123F38(S5Rocket *obj) {
         pos.z += D_8009C030->unk4C;
         drawExhaust(obj, pos, dir);
         drawExhaust(obj, pos, dir);
-    } else if (fadeTrail(&obj->trail)) {
+    }
+    else if (fadeTrail(&obj->trail))
+    {
         obj->isOn = 0;
         obj->isVisible = 0;
         return;
@@ -198,18 +216,25 @@ void func_80123F38(S5Rocket *obj) {
     obj->motion.accel.z -= dampen(obj->motion.speed.z, 0x199);
     func_80078A9C(&pos, &obj->motion.pos, player);
     turnToAngle(obj, pos, turn, 0x199);
-    if (obj->coast <= 0) {
-        if (D_800A7C34 != 0) {
+    if (obj->coast <= 0)
+    {
+        if (D_800A7C34 != 0)
+        {
             pushRocket(obj, dir, 0x471C7);
-        } else {
+        }
+        else
+        {
             pushRocket(obj, dir, 0x2AAAA);
         }
-    } else {
+    }
+    else
+    {
         obj->coast--;
     }
     updateSpin(&obj->spin, 0x199);
     updateMotion(&obj->motion, 0x199);
-    if (((nextRandom() >> 0x10) & 0x3F) == 0) {
+    if (((nextRandom() >> 0x10) & 0x3F) == 0)
+    {
         obj->coast = ((s32) ((nextRandom() >> 0x10) * 8) >> 0x10) + 7;
     }
     {

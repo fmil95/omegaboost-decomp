@@ -4,10 +4,20 @@
 #include "common.h"
 #include "gte.h"
 
-typedef struct { s32 x, y, z; } Vec3;
-typedef struct { s32 x, y, z, w; } Vec4;
-typedef struct { s16 x, y, z, w; } SVec4;
-typedef struct {
+typedef struct
+{
+    s32 x, y, z;
+} Vec3;
+typedef struct
+{
+    s32 x, y, z, w;
+} Vec4;
+typedef struct
+{
+    s16 x, y, z, w;
+} SVec4;
+typedef struct
+{
     void (*func)();
     s16 unk4;
     s16 unk6;
@@ -23,7 +33,8 @@ typedef struct {
 /* Callback slot the main EXE runs; every overlay installs its own function here. */
 extern MainTask D_800A7940;
 
-static __inline__ void setMainTask(void (*func)()) {
+static __inline__ void setMainTask(void (*func)())
+{
     D_800A7940.func = func;
     D_800A7940.unk4 = 0;
     D_800A7940.unk6 = 0;
@@ -38,14 +49,16 @@ static __inline__ void setMainTask(void (*func)()) {
 extern s32 D_8009C05C;
 extern u32 D_8009C020;
 
-static __inline__ u32 nextRandom(void) {
+static __inline__ u32 nextRandom(void)
+{
     D_8009C05C++;
     D_8009C020 = D_8009C020 * 0x5D588B65 + 1;
     return D_8009C020;
 }
 
 /* stack of render states: fog, colours and so on for the model functions */
-typedef struct {
+typedef struct
+{
     s16 mode;
     s16 unk2;
     s16 unk4;
@@ -67,15 +80,16 @@ extern u8 *D_8009C08C;
 #define addPrimFast(ot, prim, words) \
     { \
         u32 _new, _old; \
-        ((u8 *)(prim))[3] = (words); \
-        _new = (u32)(prim) << 8; \
-        LWL(_old, ((u8 *)(ot))[2]); \
-        SWL(_new, ((u8 *)(ot))[2]); \
-        SWL(_old, ((u8 *)(prim))[2]); \
+        ((u8 *) (prim))[3] = (words); \
+        _new = (u32) (prim) << 8; \
+        LWL(_old, ((u8 *) (ot))[2]); \
+        SWL(_new, ((u8 *) (ot))[2]); \
+        SWL(_old, ((u8 *) (prim))[2]); \
     }
 
 /* out = m->rotation * in + m->translation */
-static __inline__ void applyMatrix(void *out, void *in, void *m) {
+static __inline__ void applyMatrix(void *out, void *in, void *m)
+{
     gte_SetRotMatrix(m);
     gte_SetTransMatrix(m);
     gte_ldv0(in);
@@ -87,15 +101,17 @@ static __inline__ void applyMatrix(void *out, void *in, void *m) {
 extern const s16 D_80018338[];
 
 /* dst[0] = sin(angle), dst[1] = cos(angle) */
-static __inline__ void getSinCos(s32 *dst, s32 angle) {
-    u32 i = (u32)angle >> 19;
+static __inline__ void getSinCos(s32 *dst, s32 angle)
+{
+    u32 i = (u32) angle >> 19;
 
     dst[0] = D_80018338[i];
     dst[1] = D_80018338[i + 0x800];
 }
 
 /* Matrix stack: the first three levels are in the scratchpad, the rest in RAM. */
-typedef struct {
+typedef struct
+{
     s32 m[5]; /* 3x3 rotation, s16 each */
     s32 t[3];
 } Matrix;
@@ -106,7 +122,8 @@ extern s32 D_8009C02C;     /* current depth */
 #define WORK_MATRIX ((Matrix *) 0x1F800340)
 
 /* the rotation of a matrix as words, with two elements in each */
-typedef struct {
+typedef struct
+{
     s32 a;
     s32 b;
 } WordPair;
@@ -126,17 +143,22 @@ extern Matrix D_800A7C10[];
 void func_80078014();
 void func_80077CE0();
 
-static __inline__ void setMatrixDepth(s32 depth) {
+static __inline__ void setMatrixDepth(s32 depth)
+{
     D_8009C02C = depth;
-    if (depth < 3) {
+    if (depth < 3)
+    {
         D_8009C010 = (Matrix *) 0x1F8003A0 + depth;
-    } else {
+    }
+    else
+    {
         D_8009C010 = D_800A7C10 + depth;
     }
 }
 
 /* dst = src translated by offset */
-static __inline__ void translateMatrix(Matrix *dst, Matrix *src, void *offset) {
+static __inline__ void translateMatrix(Matrix *dst, Matrix *src, void *offset)
+{
     gte_SetRotMatrix(src);
     gte_SetTransMatrix(src);
     gte_ldv0(offset);
@@ -149,7 +171,8 @@ static __inline__ void translateMatrix(Matrix *dst, Matrix *src, void *offset) {
     gte_stlvnl(dst->t);
 }
 
-static __inline__ void pushTranslate(void *offset) {
+static __inline__ void pushTranslate(void *offset)
+{
     Matrix *old = D_8009C010;
 
     setMatrixDepth(D_8009C02C + 1);
@@ -157,14 +180,16 @@ static __inline__ void pushTranslate(void *offset) {
 }
 
 /* rotate the current matrix by a vector of angles */
-static __inline__ void rotateMatrix(void *angles) {
+static __inline__ void rotateMatrix(void *angles)
+{
     Matrix *m = D_8009C010;
 
     func_80078014(0x1F800320, angles);
     func_80077CE0(m, 0x1F800320);
 }
 
-static __inline__ void popMatrix(void) {
+static __inline__ void popMatrix(void)
+{
     setMatrixDepth(D_8009C02C - 1);
 }
 

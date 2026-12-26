@@ -38,11 +38,13 @@ s32 D_8009BDB8 = 0x3A000000;
 
 char D_8009BDBC[] = "(%4d)\n";
 
-static __inline__ void startSpark(Spark *spark, Vec3 *pos, s32 speed) {
+static __inline__ void startSpark(Spark *spark, Vec3 *pos, s32 speed)
+{
     spark->x = pos->x;
     spark->y = pos->y;
     spark->z = pos->z;
-    func_8007A030((SVec4 *) &spark->vx, speed, ((nextRandom() >> 16) << 15) + 0xC0000000, (nextRandom() >> 16) << 16);
+    func_8007A030((SVec4 *) &spark->vx, speed, ((nextRandom() >> 16) << 15) + 0xC0000000,
+                  (nextRandom() >> 16) << 16);
     spark->unk14 = 0;
     spark->unk18 = 0;
     spark->unk1C = 0;
@@ -50,26 +52,32 @@ static __inline__ void startSpark(Spark *spark, Vec3 *pos, s32 speed) {
     spark->unk24 = (nextRandom() >> 16) * 0x2F69 + 0xE84BDA13;
 }
 
-void func_8005C0A4(void *arg0, Vec3 *pos, SparkConfig *config) {
+void func_8005C0A4(void *arg0, Vec3 *pos, SparkConfig *config)
+{
     SparkGroup *group = func_8007A104(arg0, sizeof(SparkGroup), func_8005D7F4, func_8005C9AC, NULL);
     s32 i;
 
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         startSpark(&group->sparks[i], pos, config->speed);
     }
     group->unk280 = config->unk0;
     group->unk284 = config->unk8;
     group->timer = config->time;
     group->kind = config->kind;
-    if (group->kind == 0) {
+    if (group->kind == 0)
+    {
         TASK(group)->draw = func_8005C2F0;
-    } else if (group->kind == 1) {
+    }
+    else if (group->kind == 1)
+    {
         TASK(group)->draw = func_8005D080;
     }
 }
 
 /* the matrix of something that may be far away */
-static __inline__ void placeFar(Matrix *out, Spark *next) {
+static __inline__ void placeFar(Matrix *out, Spark *next)
+{
     Matrix *m = D_8009C010;
     s32 x = next[-1].x - m->t[0];
     s32 y = next[-1].y - m->t[1];
@@ -78,16 +86,19 @@ static __inline__ void placeFar(Matrix *out, Spark *next) {
     s32 shift;
 
     a = x;
-    if (x < 0) {
+    if (x < 0)
+    {
         a = -x;
     }
     b = y;
-    if (y < 0) {
+    if (y < 0)
+    {
         b = -y;
     }
     a |= b;
     b = z;
-    if (z < 0) {
+    if (z < 0)
+    {
         b = -z;
     }
     a |= b;
@@ -99,14 +110,16 @@ static __inline__ void placeFar(Matrix *out, Spark *next) {
 }
 
 /* whether a point seen from the camera is outside of the screen */
-static __inline__ s32 isPointOutOfView(PieceScratch *s) {
+static __inline__ s32 isPointOutOfView(PieceScratch *s)
+{
     Vec3 *pos = (Vec3 *) s->matrix.t;
     s32 a, b, c;
     s32 x, y, z;
     s32 shift;
     s32 flip;
 
-    if (s->matrix.t[2] < D_8009C084 >> 1) {
+    if (s->matrix.t[2] < D_8009C084 >> 1)
+    {
         return 1;
     }
     gte_ldcontrol(D_8009C084, 8);
@@ -115,15 +128,18 @@ static __inline__ s32 isPointOutOfView(PieceScratch *s) {
     a = pos->x;
     b = pos->y;
     c = pos->z;
-    if (a < 0) {
+    if (a < 0)
+    {
         a = -a;
     }
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
     b = c;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
@@ -139,15 +155,18 @@ static __inline__ s32 isPointOutOfView(PieceScratch *s) {
     gte_ldVZ0(z);
     gte_llv0();
     flip = (-y << 0x10) | (-x & 0xFFFF);
-    if (readMac2() < 0) {
+    if (readMac2() < 0)
+    {
         return 1;
     }
-    if (readMac1() < 0) {
+    if (readMac1() < 0)
+    {
         return 1;
     }
     gte_ldVXY0(flip);
     gte_llv0();
-    if (readMac2() < 0) {
+    if (readMac2() < 0)
+    {
         return 1;
     }
     return (u32) readMac1() >> 31;
@@ -163,7 +182,8 @@ static __inline__ s32 isPointOutOfView(PieceScratch *s) {
 #define PIECE_SHAPE(n) (((Vec3 *) (0x1F800048 + (n) * 4))->x)
 
 /* a triangle around the middle of the piece */
-static __inline__ void setPieceShape(s32 size) {
+static __inline__ void setPieceShape(s32 size)
+{
     s32 half;
 
     PIECE_SHAPE(0) = -size << 16;
@@ -179,33 +199,39 @@ static __inline__ void setPieceShape(s32 size) {
         s32 less; \
         s32 greater; \
         s32 size; \
-    \
+\
         min = first; \
         max = min; \
         less = second < min; \
         greater = max < second; \
-        if (less) { \
+        if (less) \
+        { \
             min = second; \
         } \
         less = third < min; \
-        if (greater) { \
+        if (greater) \
+        { \
             max = second; \
         } \
         greater = max < third; \
-        if (less) { \
+        if (less) \
+        { \
             min = third; \
         } \
         size = limit; \
-        if (greater) { \
+        if (greater) \
+        { \
             max = third; \
         } \
-        if (max <= 0 || min >= size) { \
+        if (max <= 0 || min >= size) \
+        { \
             continue; \
         } \
     }
 
 /* draws the pieces of an explosion */
-void func_8005C2F0(SparkGroup *arg0) {
+void func_8005C2F0(SparkGroup *arg0)
+{
     PieceScratch *s = (PieceScratch *) 0x1F800000;
     PieceF3 *prim;
     s32 i;
@@ -220,7 +246,8 @@ void func_8005C2F0(SparkGroup *arg0) {
         PIECE_COLOR = *color;
         PIECE_SPARK = (Spark *) color;
     }
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         Spark *spark = s->spark;
         s32 a, b, c;
         s32 z;
@@ -228,7 +255,8 @@ void func_8005C2F0(SparkGroup *arg0) {
         s->spark = spark - 1;
 
         placeFar(&s->matrix, spark);
-        if (isPointOutOfView(s)) {
+        if (isPointOutOfView(s))
+        {
             continue;
         }
         func_80078014(0x1F800320, &s->spark->unk14);
@@ -267,7 +295,8 @@ void func_8005C2F0(SparkGroup *arg0) {
 }
 
 /* prepares the scratchpad */
-static __inline__ s32 setPieces(SparkGroup *group) {
+static __inline__ s32 setPieces(SparkGroup *group)
+{
     s32 color;
 
     setPieceShape(group->unk284);
@@ -280,7 +309,8 @@ static __inline__ s32 setPieces(SparkGroup *group) {
 }
 
 /* draws the pieces of an explosion, with a drawing mode */
-void func_8005C9AC(SparkGroup *arg0) {
+void func_8005C9AC(SparkGroup *arg0)
+{
     KindScratch *s = (KindScratch *) 0x1F800000;
     PieceModeF3 *prim;
     s32 i;
@@ -288,7 +318,8 @@ void func_8005C9AC(SparkGroup *arg0) {
     setPieces(arg0);
     PIECE_KIND = arg0->kind;
     prim = (PieceModeF3 *) D_8009C08C;
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         Spark *spark = s->spark;
         s32 a, b, c;
         s32 z;
@@ -296,7 +327,8 @@ void func_8005C9AC(SparkGroup *arg0) {
         s->spark = spark - 1;
 
         placeFar(&s->matrix, spark);
-        if (isPointOutOfView((PieceScratch *) s)) {
+        if (isPointOutOfView((PieceScratch *) s))
+        {
             continue;
         }
         func_80078014(0x1F800320, &s->spark->unk14);
@@ -336,7 +368,8 @@ void func_8005C9AC(SparkGroup *arg0) {
 }
 
 /* draws the pieces of an explosion, with a texture */
-void func_8005D080(SparkGroup *arg0) {
+void func_8005D080(SparkGroup *arg0)
+{
     TexturedScratch *s = (TexturedScratch *) 0x1F800000;
     PieceFT3 *prim;
     s32 i;
@@ -349,7 +382,8 @@ void func_8005D080(SparkGroup *arg0) {
     PIECE_UV(3) = D_8001521C[3];
     PIECE_UV(4) = D_8001521C[4];
     PIECE_UV(5) = D_8001521C[5];
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         Spark *spark = s->spark;
         s32 a, b, c;
         s32 z;
@@ -357,7 +391,8 @@ void func_8005D080(SparkGroup *arg0) {
         s->spark = spark - 1;
 
         placeFar(&s->matrix, spark);
-        if (isPointOutOfView((PieceScratch *) s)) {
+        if (isPointOutOfView((PieceScratch *) s))
+        {
             continue;
         }
         func_80078014(0x1F800320, &s->spark->unk14);
@@ -391,7 +426,8 @@ void func_8005D080(SparkGroup *arg0) {
             prim->uv1 = uv1;
             prim->uv2 = uv2;
             gte_read(side, 24);
-            if (side < 0) {
+            if (side < 0)
+            {
                 prim->color = s->backColor;
             }
             a = WORD(s->xy[0]);
@@ -408,10 +444,12 @@ void func_8005D080(SparkGroup *arg0) {
     D_8009C08C = (u8 *) prim;
 }
 
-void func_8005D7F4(SparkGroup *arg0) {
+void func_8005D7F4(SparkGroup *arg0)
+{
     s32 i;
 
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         Spark *spark = &arg0->sparks[i];
         s32 dz;
 
@@ -422,7 +460,8 @@ void func_8005D7F4(SparkGroup *arg0) {
         spark->unk18 += spark->unk24;
         spark->z += spark->vz + dz;
     }
-    if (--arg0->timer < 0) {
+    if (--arg0->timer < 0)
+    {
         TASK(arg0)->update = 0;
     }
 }

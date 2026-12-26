@@ -3,7 +3,8 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-s32 D_801215B4[8] IN_RODATA = { 0x3A000000, 0x3A5C5C5C, 0x3A5C5C5C, 0x3A5C5C5C, 0x3A4E4E4E, 0x3A323232, 0x3A191919, 0x3A000000 };
+s32 D_801215B4[8] IN_RODATA = { 0x3A000000, 0x3A5C5C5C, 0x3A5C5C5C, 0x3A5C5C5C,
+                                0x3A4E4E4E, 0x3A323232, 0x3A191919, 0x3A000000 };
 
 S10Obj_801215D4 D_801215D4 IN_RODATA = { { 180, 21, 18, 128 }, 2 };
 
@@ -11,7 +12,8 @@ u8 D_801215D9 IN_RODATA = 0;
 
 u8 D_801215DA IN_RODATA = 1;
 
-void func_80126CCC(void *arg0, Vec3 *arg1) {
+void func_80126CCC(void *arg0, Vec3 *arg1)
+{
     S10Obj_80126CCC *t;
     s32 i;
     Vec4 sp18;
@@ -62,8 +64,10 @@ void func_80126CCC(void *arg0, Vec3 *arg1) {
     t = &temp_v0->unk64;
     temp_v0->unk6C = func_8007A53C((8 << temp_v0->unk74) * 0xC);
     i = 0;
-    if (i < (temp_v0->unk68 << temp_v0->unk74)) {
-        do {
+    if (i < (temp_v0->unk68 << temp_v0->unk74))
+    {
+        do
+        {
             Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
             p->x = ((Vec3 *) (arg1))->x;
             p->y = ((Vec3 *) (arg1))->y;
@@ -75,7 +79,8 @@ void func_80126CCC(void *arg0, Vec3 *arg1) {
     temp_v0->unk78 = 0x3C;
 }
 
-static __inline__ void explodeShell(S10Shell *obj) {
+static __inline__ void explodeShell(S10Shell *obj)
+{
     void *pos = &obj->pos;
 
     func_80064F04((s32) obj, pos, (s32) D_80015A24, 0x34);
@@ -83,14 +88,17 @@ static __inline__ void explodeShell(S10Shell *obj) {
     obj->exploded = 1;
 }
 
-static __inline__ s32 isInField(GameState *view, void *pos) {
-    if (view->unk48 == NULL) {
+static __inline__ s32 isInField(GameState *view, void *pos)
+{
+    if (view->unk48 == NULL)
+    {
         return 0;
     }
     return func_800713B4(view->unk48, pos);
 }
 
-void func_80126ED0(S10Shell *obj) {
+void func_80126ED0(S10Shell *obj)
+{
     Glow *box;
     Obj20 *list;
     void *pos;
@@ -100,11 +108,14 @@ void func_80126ED0(S10Shell *obj) {
     Vec3 tip;
     Vec3 last;
 
-    if (obj->exploded == 0) {
-        if (obj->glow.unk1 != 0) {
+    if (obj->exploded == 0)
+    {
+        if (obj->glow.unk1 != 0)
+        {
             explodeShell(obj);
         }
-        if (--obj->life < 0) {
+        if (--obj->life < 0)
+        {
             explodeShell(obj);
         }
         obj->pos.x += obj->speed.x >> 12;
@@ -116,45 +127,54 @@ void func_80126ED0(S10Shell *obj) {
         tip.y += obj->pos.y;
         tip.z += obj->pos.z;
         trail = &obj->trail;
-        if (--obj->trail.index < 0) {
+        if (--obj->trail.index < 0)
+        {
             obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
         }
         point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
         point->x = tip.x;
         point->y = tip.y;
         point->z = tip.z;
-        if (!isInField(D_8009C030, pos)) {
+        if (!isInField(D_8009C030, pos))
+        {
             explodeShell(obj);
         }
         box = &obj->glow;
         obj->glow.unk1 = 0;
-        if (!(obj->glow.unk2 & 2)) {
+        if (!(obj->glow.unk2 & 2))
+        {
             list = &D_800A7EF8;
             obj->glow.unkC = list->unk14;
             list->unk14 = (s32) box;
         }
-    } else {
+    }
+    else
+    {
         func_8007897C(&last, -0x280, obj->angle.x, obj->angle.y);
         last.x += obj->pos.x;
         last.y += obj->pos.y;
         last.z += obj->pos.z;
         trail = &obj->trail;
-        if (--obj->trail.index < 0) {
+        if (--obj->trail.index < 0)
+        {
             obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
         }
         lastPoint = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
         lastPoint->x = last.x;
         lastPoint->y = last.y;
         lastPoint->z = last.z;
-        if (isPast(++obj->trail.age, obj->trail.count - 1)) {
+        if (isPast(++obj->trail.age, obj->trail.count - 1))
+        {
             TASK(obj)->update = 0;
         }
     }
 }
 
-void func_8012734C(S10Obj_80126ED0 *arg0) {
+void func_8012734C(S10Obj_80126ED0 *arg0)
+{
     func_8004B9D8(&arg0->unk64, 0x10, *arg0->unk64);
-    if (arg0->unk7C == 0) {
+    if (arg0->unk7C == 0)
+    {
         pushTranslateFar((Vec3 *) (&arg0->unk18));
         rotateMatrix(&arg0->unk3C);
         func_80068FEC(D_8009C03C + 0x26BF8);
@@ -162,6 +182,7 @@ void func_8012734C(S10Obj_80126ED0 *arg0) {
     }
 }
 
-void func_801275E8(S10Obj_801275E8 *arg0) {
+void func_801275E8(S10Obj_801275E8 *arg0)
+{
     func_8007A6BC(arg0->unk6C);
 }

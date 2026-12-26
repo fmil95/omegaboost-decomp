@@ -8,24 +8,28 @@
 
 /* U4.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Vec3 center;
     /* 0x00C */ Star stars[0x100];
 } U4Body_80126534; /* size 0x100C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
 } U4Obj_80121624; /* size 0x30? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0xB4];
     /* 0xB4 */ s32 *unkB4;
     /* 0xB8 */ u8 padB8[0x10];
     /* 0xC8 */ s32 unkC8;
 } U4Obj_80122664; /* size 0xCC? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x28];
     /* 0x28 */ s32 unk28;
     /* 0x2C */ s32 unk2C;
@@ -89,14 +93,16 @@ void func_80025BC8();
 void func_80039128();
 void func_800769C0();
 void func_80121198(void *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ u8 pad48[0x5C];
     /* 0xA4 */ s32 mode;
     /* 0xA8 */ s32 step;
 } U4Glider;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0xC];
     /* 0x0C */ s32 current;
     /* 0x10 */ s32 previous;
@@ -105,7 +111,8 @@ typedef struct {
 extern U4Pad D_800A7960;
 extern u8 D_8010A048[]; /* button assignment, two bytes per action */
 void func_80123D7C(U4Glider *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ ModelAnim anim;
@@ -113,7 +120,8 @@ typedef struct {
     /* 0xA8 */ s32 step;
 } U4Swooper;
 void func_80123844(U4Swooper *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ ModelAnim anim;
     /* 0x10 */ Motion motion;
     /* 0x34 */ Motion spin;
@@ -131,7 +139,8 @@ typedef struct {
 } U4Crawler; /* size 0x108 */
 void func_801219F8(U4Crawler *obj);
 extern s32 D_80127020;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s16 unk8;
@@ -139,7 +148,8 @@ typedef struct {
     /* 0xC */ s32 unkC;
 } U4Node;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ Motion spin;
     /* 0x30 */ Vec3 tip;
@@ -153,7 +163,8 @@ typedef struct {
     /* 0x94 */ s32 length;
 } U4Link;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
     /* 0x048 */ ModelAnim anim;

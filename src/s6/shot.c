@@ -7,7 +7,8 @@ u8 D_80120D88[8] IN_RODATA = { 128, 128, 128, 58, 0, 0, 0, 58 };
 
 u8 D_80120D90[8] IN_RODATA = { 255, 16, 16, 58, 128, 16, 16, 58 };
 
-void func_80129DB0(void *arg0, Vec3 *arg1, Vec3 *arg2, S6Obj_80129DB0 *arg3) {
+void func_80129DB0(void *arg0, Vec3 *arg1, Vec3 *arg2, S6Obj_80129DB0 *arg3)
+{
     u32 temp5;
     s32 temp3;
     s32 temp1;
@@ -54,40 +55,47 @@ void func_80129DB0(void *arg0, Vec3 *arg1, Vec3 *arg2, S6Obj_80129DB0 *arg3) {
     playSoundAtB(arg1, 2, 2);
 }
 
-void func_80129F28(S6Obj_80129F28 *arg0) {
+void func_80129F28(S6Obj_80129F28 *arg0)
+{
     void *box;
     Obj20 *list;
     s32 temp_v0;
     s32 temp_v0_2;
     s32 temp_v1;
 
-    if (arg0->unk5C == 0) {
-        if (arg0->unk25 == 1) {
+    if (arg0->unk5C == 0)
+    {
+        if (arg0->unk25 == 1)
+        {
             func_80064F04((s32) arg0, arg0, (s32) D_80015A24, 0x34);
             playSoundAtB(arg0, 2, (s32) (D_8009C018 + 3));
             temp_v0 = (s32) D_8009C018 + 1;
             D_8009C018 = temp_v0;
-            if (temp_v0 >= 3) {
+            if (temp_v0 >= 3)
+            {
                 D_8009C018 = 0;
             }
             arg0->unk5C = 1;
         }
         box = &arg0->unk24;
         arg0->unk25 = 0U;
-        if (!(arg0->unk26 & 2)) {
+        if (!(arg0->unk26 & 2))
+        {
             list = &D_800A7EF8;
             arg0->unk30 = list->unk10;
             list->unk10 = (s32) box;
         }
     }
     temp_v1 = arg0->unk4C;
-    if (arg0->unk50 < temp_v1) {
+    if (arg0->unk50 < temp_v1)
+    {
         arg0->unk4C = (s32) (temp_v1 - arg0->unk54);
         func_8007A030((s32) (&arg0->unk40), (s32) (s16) arg0->unk4C, arg0->unk18, arg0->unk1C);
     }
     temp_v0_2 = arg0->unk58 - 1;
     arg0->unk58 = temp_v0_2;
-    if (temp_v0_2 < 0) {
+    if (temp_v0_2 < 0)
+    {
         TASK(arg0)->update = 0;
         return;
     }
@@ -96,7 +104,8 @@ void func_80129F28(S6Obj_80129F28 *arg0) {
     arg0->unk8 = (s32) (arg0->unk8 + arg0->unk14);
 }
 
-void func_8012A0BC(S6Obj_80129F28 *arg0) {
+void func_8012A0BC(S6Obj_80129F28 *arg0)
+{
     s32 temp_a3;
     s32 temp_s1;
     s32 temp_v0;

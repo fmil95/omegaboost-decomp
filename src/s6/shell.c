@@ -5,7 +5,8 @@
 
 u8 D_80120CF8[12] IN_RODATA = { 128, 0, 0, 0, 255, 128, 0, 82, 15, 0, 0, 0 };
 
-void func_80129ACC(void *arg0, Vec3 *arg1, S6Obj_80129ACC *arg2) {
+void func_80129ACC(void *arg0, Vec3 *arg1, S6Obj_80129ACC *arg2)
+{
     Vec4 sp18;
     Obj4C *temp_v0;
 
@@ -38,7 +39,8 @@ void func_80129ACC(void *arg0, Vec3 *arg1, S6Obj_80129ACC *arg2) {
     temp_v0->unk2C = 0x3C;
 }
 
-void func_80129BE8(Obj4C *arg0) {
+void func_80129BE8(Obj4C *arg0)
+{
     void *pos = &arg0->pos;
     void *box = &arg0->unk30;
     Obj20 *list;
@@ -52,7 +54,8 @@ void func_80129BE8(Obj4C *arg0) {
     arg0->accel.x = 0;
     arg0->accel.y = 0;
     arg0->accel.z = 0;
-    if (arg0->unk31 != 0) {
+    if (arg0->unk31 != 0)
+    {
         SoundState *snd;
         u32 rot;
         u32 yaw;
@@ -62,25 +65,29 @@ void func_80129BE8(Obj4C *arg0) {
         pitch = rot & 0xFFFF;
         yaw = rot >> 0x10;
         snd = &D_800A7C20;
-        if (snd->disabled == 0) {
+        if (snd->disabled == 0)
+        {
             func_8008B978(snd->banks[0], 1, 0xF, (s16) pitch, (s16) yaw, 0x1000);
         }
         TASK(arg0)->update = 0;
         return;
     }
-    if (--arg0->unk2C < 0) {
+    if (--arg0->unk2C < 0)
+    {
         TASK(arg0)->update = 0;
         return;
     }
     arg0->unk31 = 0;
-    if (!(arg0->unk32 & 2)) {
+    if (!(arg0->unk32 & 2))
+    {
         list = &D_800A7EF8;
         arg0->unk3C = list->unk10;
         list->unk10 = box;
     }
 }
 
-void func_80129D50(Obj4C *arg0) {
+void func_80129D50(Obj4C *arg0)
+{
     Vec3 sp10;
 
     sp10.x = arg0->pos.x + arg0->unk24;

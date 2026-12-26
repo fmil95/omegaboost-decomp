@@ -26,8 +26,10 @@ u8 D_80138808[1080] FILE_BSS = { 0 };
 
 u8 D_80138C40[600] FILE_BSS = { 0 };
 
-static __inline__ s32 getCardCommand(s32 command) {
-    switch (command) {
+static __inline__ s32 getCardCommand(s32 command)
+{
+    switch (command)
+    {
     case 1:
         return 0;
     case 2:
@@ -45,30 +47,36 @@ static __inline__ s32 getCardCommand(s32 command) {
     exit(-1);
 }
 
-static __inline__ s32 countUsedBlocks(void) {
+static __inline__ s32 countUsedBlocks(void)
+{
     s32 blocks = 0;
     s32 i;
 
-    for (i = 0; i < D_80138E98.count; i++) {
+    for (i = 0; i < D_80138E98.count; i++)
+    {
         blocks += D_80138E98.entries[i].size / 0x2000;
     }
     return blocks;
 }
 
-void func_8012FC28(void) {
+void func_8012FC28(void)
+{
     s32 command;
     s32 result;
     s32 status = MemCardSync(1, &command, &result);
 
-    switch (status) {
+    switch (status)
+    {
     case 0:
         D_801392D0.unk0 = getCardCommand(command);
         break;
     case 1:
         D_801392D0.unk0 = 9;
-        switch (command) {
+        switch (command)
+        {
         case 1:
-            if (result != 0 && result != 3 && D_80138170 < 5) {
+            if (result != 0 && result != 3 && D_80138170 < 5)
+            {
                 D_80138170++;
                 MemCardExist(D_80138E98.port);
                 D_80138168 = 1;
@@ -76,7 +84,8 @@ void func_8012FC28(void) {
             }
             D_80138168 = 0;
             D_801392D0.unk54 = result;
-            switch (result) {
+            switch (result)
+            {
             case 1:
                 D_801392D0.hasNoCard = 1;
                 break;
@@ -91,7 +100,8 @@ void func_8012FC28(void) {
             }
             break;
         case 2:
-            if (result != 0 && result != 3 && D_80138170 < 5) {
+            if (result != 0 && result != 3 && D_80138170 < 5)
+            {
                 D_80138170++;
                 MemCardAccept(D_80138E98.port);
                 D_80138168 = 1;
@@ -99,21 +109,27 @@ void func_8012FC28(void) {
             }
             D_80138168 = 0;
             D_801392D0.unk54 = result;
-            switch (result) {
+            switch (result)
+            {
             case 1:
                 D_801392D0.hasNoCard = 1;
                 break;
             case 0:
             case 3:
                 D_801392D0.hasNoCard = 0;
-                if (MemCardGetDirentry(D_80138E98.port, D_801212F8, D_80138E98.entries, &D_80138E98.count, 0, 15) == 0) {
+                if (MemCardGetDirentry(D_80138E98.port, D_801212F8, D_80138E98.entries, &D_80138E98.count, 0,
+                                       15) == 0)
+                {
                     s32 used = countUsedBlocks();
 
                     D_801391C8 = 15 - used;
-                } else {
+                }
+                else
+                {
                     D_80138E98.unk330 = -1;
                 }
-                MemCardGetDirentry(D_80138E98.port, D_80138E98.pattern, D_80138E98.entries, &D_80138E98.count, 0, 15);
+                MemCardGetDirentry(D_80138E98.port, D_80138E98.pattern, D_80138E98.entries, &D_80138E98.count,
+                                   0, 15);
                 break;
             }
             break;
@@ -125,28 +141,36 @@ void func_8012FC28(void) {
             break;
         }
         break;
-    case -1: {
+    case -1:
+    {
         s32 error;
         D_801392D0.unk0 = func_80130610();
         D_80138170 = 0;
-        switch (D_801392D0.unk0) {
+        switch (D_801392D0.unk0)
+        {
         case 1:
             MemCardAccept(D_80138E98.port);
             break;
-        case 2: {
+        case 2:
+        {
             CardRequest *card = &D_80138E98;
             char *path = card->path;
 
-            if (MemCardReadFile(D_80138E98.port, path, D_80138E98.buffer, D_80138E98.offset, D_80138E98.size) != 1) {
+            if (MemCardReadFile(D_80138E98.port, path, D_80138E98.buffer, D_80138E98.offset,
+                                D_80138E98.size) != 1)
+            {
                 printf(D_801212FC, path);
             }
             break;
         }
-        case 3: {
+        case 3:
+        {
             CardRequest *card = &D_80138E98;
             char *path = card->path;
 
-            if (MemCardWriteFile(D_80138E98.port, path, D_80138E98.buffer, D_80138E98.offset, D_80138E98.size) != 1) {
+            if (MemCardWriteFile(D_80138E98.port, path, D_80138E98.buffer, D_80138E98.offset,
+                                 D_80138E98.size) != 1)
+            {
                 printf(D_80121314, path);
             }
             break;
@@ -154,7 +178,8 @@ void func_8012FC28(void) {
         case 4:
             error = MemCardOpen(D_80138E98.port, D_80138E98.path, 1);
             D_80139324 = error;
-            if (error == 0) {
+            if (error == 0)
+            {
                 MemCardReadData(D_80138E98.buffer, D_80138E98.offset, D_80138E98.size);
             }
             MemCardClose();
@@ -162,19 +187,22 @@ void func_8012FC28(void) {
         case 5:
             error = MemCardOpen(D_80138E98.port, D_80138E98.path, 2);
             D_80139324 = error;
-            if (error == 0) {
+            if (error == 0)
+            {
                 MemCardWriteData(D_80138E98.buffer, D_80138E98.offset, D_80138E98.size);
             }
             MemCardClose();
             break;
         case 6:
-            D_80139324 = MemCardCreateFile(D_80138E98.port, D_80138E98.path, (D_80138E98.size + 0x1FFF) / 0x2000);
+            D_80139324 =
+                MemCardCreateFile(D_80138E98.port, D_80138E98.path, (D_80138E98.size + 0x1FFF) / 0x2000);
             break;
         case 7:
             D_80139324 = MemCardDeleteFile(D_80138E98.port, D_80138E98.path);
             break;
         default:
-            if (!D_801392D0.isWatched) {
+            if (!D_801392D0.isWatched)
+            {
                 break;
             }
         case 0:
@@ -189,11 +217,13 @@ void func_8012FC28(void) {
     }
 }
 
-void func_801301D4(void) {
+void func_801301D4(void)
+{
     func_8012FC28();
 }
 
-void func_801301F4(u8 *arg0, u8 *arg1, s32 arg2) {
+void func_801301F4(u8 *arg0, u8 *arg1, s32 arg2)
+{
     CardRequest *ptr = &D_80138E98;
 
     ptr->buffer = arg2;
@@ -204,32 +234,43 @@ void func_801301F4(u8 *arg0, u8 *arg1, s32 arg2) {
     ptr->unk324 = 0;
 }
 
-s32 func_80130258(void) {
+s32 func_80130258(void)
+{
     s32 r = func_8013064C();
 
-    if (r == 8 && D_80138168 == 0) {
-        if (D_801392D0.unk0 == 9 || D_801392D0.unk0 == 0 || D_801392D0.unk0 == r) {
+    if (r == 8 && D_80138168 == 0)
+    {
+        if (D_801392D0.unk0 == 9 || D_801392D0.unk0 == 0 || D_801392D0.unk0 == r)
+        {
             return 1;
         }
     }
     return 0;
 }
 
-void func_801302C4(void) {
-    if (D_8013816C <= 0) {
+void func_801302C4(void)
+{
+    if (D_8013816C <= 0)
+    {
         ((TitleSnapshot *) &D_80138808)[D_8013816C] = *(TitleSnapshot *) &D_80138E98;
         D_8013816C++;
-    } else {
+    }
+    else
+    {
         printf((s32) D_80121260, D_8013816C);
         exit(-1);
     }
 }
 
-void func_8013037C(void) {
-    if (D_8013816C > 0) {
+void func_8013037C(void)
+{
+    if (D_8013816C > 0)
+    {
         D_8013816C--;
         *(TitleSnapshot *) &D_80138E98 = ((TitleSnapshot *) &D_80138808)[D_8013816C];
-    } else {
+    }
+    else
+    {
         printf((s32) D_80121298, D_8013816C);
     }
 }

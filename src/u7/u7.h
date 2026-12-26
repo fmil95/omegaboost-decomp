@@ -6,24 +6,28 @@
 
 /* U7.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 model;
     /* 0x04 */ Motion motion;
     /* 0x28 */ WordPair offset;
 } U7Bone;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 model;
     /* 0x04 */ Vec3 angle;
     /* 0x10 */ WordPair offset;
 } U7Cover;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 model;
     /* 0x04 */ Motion motion;
     /* 0x28 */ WordPair offset;
     /* 0x30 */ Vec3 hand;
     /* 0x3C */ Vec3 direction;
 } U7Limb;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ U7Limb head;
     /* 0x048 */ U7Bone joints[10];
     /* 0x228 */ U7Cover covers[4];
@@ -40,13 +44,15 @@ typedef struct {
 } U7PilotBody;
 
 /* one of the four launchers of the boss */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x30];
     /* 0x30 */ Vec3 pos;
     /* 0x3C */ Vec3 dir;
 } U7Port; /* size 0x48 */
 
-typedef struct {
+typedef struct
+{
     u8 pad0[0x1C];
     Vec3 accel;
     Vec3 speed;
@@ -108,12 +114,14 @@ typedef struct {
     s32 unk8D0;
 } U7Boss; /* size 0x8D4? */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x1AC];
     /* 0x1AC */ Shadow shadows[6];
 } U7Body_80127144;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 x;
     /* 0x04 */ s32 z;
     /* 0x08 */ s16 radius;
@@ -124,23 +132,27 @@ typedef struct {
     /* 0x24 */ s32 timer;
 } U7Body_8012DAF0; /* size 0x28 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } U7Obj_801216F0; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } U7Obj_801216F8; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 pad4[0x8];
     /* 0x0C */ s32 unkC;
 } U7Obj_80127B78; /* size 0x10? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -148,23 +160,27 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } U7Obj_80122DC0; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ void *unk0;
     /* 0x04 */ Vec3 *unk4;
     /* 0x08 */ u8 pad8[0x8];
 } U7Obj_8012D63C; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ s32 *unk24;
 } U7Obj_80122A68; /* size 0x28? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
 } U7Obj_80122A94; /* size 0x30? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -193,13 +209,15 @@ typedef struct {
     /* 0x54 */ s32 unk54;
 } U7Obj_80122BFC; /* size 0x58 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x80];
     /* 0x80 */ s32 unk80;
     /* 0x84 */ s32 unk84;
 } U7Obj_8012C5B0; /* size 0x88? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x70];
     /* 0x70 */ s32 unk70;
     /* 0x74 */ s32 unk74;
@@ -214,7 +232,8 @@ typedef struct {
     /* 0x98 */ s32 unk98;
 } U7Obj_8012C28C; /* size 0x9C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x70];
     /* 0x70 */ s32 unk70;
     /* 0x74 */ s32 unk74;
@@ -229,7 +248,8 @@ typedef struct {
     /* 0x98 */ s32 unk98;
 } U7Obj_8012C580; /* size 0x9C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1C];
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ u8 pad20[0xAC];
@@ -237,7 +257,8 @@ typedef struct {
     /* 0xD0 */ s32 unkD0;
 } U7Obj_8012CFA4; /* size 0xD4? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 pad4[0x10];
     /* 0x14 */ s32 *unk14;
@@ -247,21 +268,24 @@ typedef struct {
     /* 0xD0 */ s32 unkD0;
 } U7Obj_8012D080; /* size 0xD4? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x104];
     /* 0x104 */ s32 unk104;
     /* 0x108 */ s32 unk108;
     /* 0x10C */ s32 unk10C;
 } U7Obj_80129A70; /* size 0x110? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x104];
     /* 0x104 */ s32 unk104;
     /* 0x108 */ s32 unk108;
     /* 0x10C */ s32 unk10C;
 } U7Obj_80129E08; /* size 0x110? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0xB8];
     /* 0xB8 */ s16 unkB8;
     /* 0xBA */ s16 unkBA;
@@ -275,7 +299,8 @@ typedef struct {
     /* 0x134 */ s32 unk134;
 } U7Obj_8012505C; /* size 0x138? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x134];
     /* 0x134 */ s32 unk134;
     /* 0x138 */ u8 pad138[0x8];
@@ -286,7 +311,8 @@ typedef struct {
     /* 0x150 */ s32 unk150;
 } U7Obj_801271E0; /* size 0x154? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x158];
     /* 0x158 */ s32 unk158;
     /* 0x15C */ s32 unk15C;
@@ -297,7 +323,8 @@ typedef struct {
     /* 0x170 */ s32 unk170;
 } U7Obj_80127234; /* size 0x174? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0xE0];
     /* 0xE0 */ s32 unkE0;
     /* 0xE4 */ s32 unkE4;
@@ -322,18 +349,8 @@ typedef struct {
     /* 0x184 */ s32 unk184;
 } U7Obj_80126FA8; /* size 0x188? */
 
-
-
-
-
-
-
-
-
-
-
-
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x434];
     /* 0x434 */ s32 unk434;
     /* 0x438 */ s32 unk438;
@@ -344,7 +361,8 @@ typedef struct {
     /* 0x46C */ s32 unk46C;
 } U7Obj_80129844; /* size 0x470? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x494];
     /* 0x494 */ s32 unk494;
     /* 0x498 */ s32 unk498;
@@ -355,7 +373,8 @@ typedef struct {
     /* 0x4CC */ s32 unk4CC;
 } U7Obj_80129A70_2; /* size 0x4D0? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x494];
     /* 0x494 */ s32 unk494;
     /* 0x498 */ s32 unk498;
@@ -366,7 +385,8 @@ typedef struct {
     /* 0x4CC */ s32 unk4CC;
 } U7Obj_80129E08_2; /* size 0x4D0? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8DC];
     /* 0x8DC */ s32 unk8DC;
     /* 0x8E0 */ u8 pad8E0[0x10];
@@ -379,7 +399,8 @@ typedef struct {
     /* 0x92C */ s32 unk92C;
 } U7Obj_80123B90; /* size 0x930? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8C8];
     /* 0x8C8 */ s32 unk8C8;
     /* 0x8CC */ s32 unk8CC;
@@ -416,7 +437,8 @@ typedef struct {
     /* 0x936 */ s16 unk936;
 } U7Obj_80123248; /* size 0x938 */
 
-typedef struct {
+typedef struct
+{
     Motion spin;
     u8 pad24[0x24];
 } Joint;
@@ -437,7 +459,8 @@ extern s32 D_8012DE1C;
 extern s32 D_8012DE20;
 extern s32 D_8012DE24;
 /* which buttons the player chose for each action */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 holdToThrust;
     /* 0x08 */ s32 unk8;
@@ -516,22 +539,26 @@ void func_80039128();
 void func_800769C0();
 void func_80121EC4(void *arg0);
 void func_8012D868(DebrisField *arg0);
-typedef struct {
+typedef struct
+{
     s32 unk0;
     u8 shift;
     u8 unk5[3];
 } U7TrailDef;
-typedef struct {
+typedef struct
+{
     s32 index;
 } U7Level;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 beatShift;
     /* 0x14 */ s32 time;
     /* 0x18 */ s32 unk18;
     /* 0x1C */ s32 damage;
 } U7Rules;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Trail trail;
     /* 0x38 */ s32 state;
@@ -547,12 +574,14 @@ typedef struct {
 extern U7Rules D_800A7EB8;
 
 void func_80122244(void *arg0, s32 arg1, s32 delay);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ u8 padC[0x3C];
 } U7RigPart; /* size 0x48 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x13C];
     /* 0x13C */ s32 hidden;
     /* 0x140 */ u8 pad140[0x20C];
@@ -564,15 +593,18 @@ typedef struct {
 } U7Rig; /* size 0x938 */
 void func_801236A4(U7Rig *obj);
 extern u8 D_801216DC[];
-typedef struct {
-    union {
+typedef struct
+{
+    union
+    {
         s32 words[5];
         s16 m[3][3];
     } rot;
     Vec3 pos;
 } U7Matrix;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Glow glow;
     /* 0x01C */ Motion motion;
     /* 0x040 */ U7Matrix matrix;
@@ -619,7 +651,8 @@ void func_80126958(U7Pilot *obj);
 void func_80126308(U7Pilot *obj);
 void func_801224F4(U7Missile *obj);
 extern const u8 D_80016174[];
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 step;
     /* 0x04 */ s32 timer;
     /* 0x08 */ s32 unk8;
@@ -642,7 +675,8 @@ extern s32 D_80121B6C[];
 extern s32 D_80121B80[];
 void func_80026FD0();
 s32 func_8012D13C(s32 *timer);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1C];
     /* 0x1C */ Vec3 angle;
     /* 0x28 */ PackedVec elbow;
@@ -654,7 +688,8 @@ extern SVec4 D_80121910[];
 extern SVec4 D_80121920[];
 void func_80078014();
 void func_800796BC(Vec3 *arg0, Vec3 *arg1, s32 arg2);
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x1C];
     /* 0x01C */ Vec3 offset;
     /* 0x028 */ u8 pad28[0xC];
@@ -677,7 +712,8 @@ extern SVECTOR D_80121700;
 extern u8 D_80121708[];
 void func_80123248(U7Rig *obj);
 /* pilot at the start of a boost */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x8C];
     /* 0x08C */ Vec3 aim;
     /* 0x098 */ u8 pad98[0x20];
@@ -690,13 +726,15 @@ typedef struct {
     /* 0x144 */ Vec3 boost;
     /* 0x150 */ s32 roll;
 } U7Boost;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x20];
     /* 0x20 */ s32 unk20[16];
     /* 0x60 */ s32 unk60;
     /* 0x64 */ s32 unk64;
 } U7Marks;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x70];
     /* 0x70 */ s32 unk70;
     /* 0x74 */ s32 unk74;
@@ -711,7 +749,8 @@ void func_8012C8BC(U7Beams *obj);
 extern u8 D_80121AA0[];
 extern u8 D_80121AAC[];
 void func_80026EC8();
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Vec3 last;
     /* 0x30 */ Glow glow;
@@ -721,12 +760,14 @@ typedef struct {
 } U7Bullet; /* size 0x58 */
 void func_80122BFC(U7Bullet *obj);
 void func_80122D78(U7Bullet *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 accel;
     /* 0x0C */ Vec3 speed;
     /* 0x18 */ Vec3 pos;
 } U7Kick;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ SVec4 *angles;
     /* 0x4 */ U7Kick *kick;
     /* 0x8 */ SVec4 step;
@@ -738,7 +779,8 @@ void func_80125AD4(U7Pilot *obj);
 void func_8007A030();
 void func_80078CBC();
 /* scratchpad: working values of the pose */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x28];
     /* 0x28 */ Vec3 angle;
     /* 0x34 */ Vec3 offset;

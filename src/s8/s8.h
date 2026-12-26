@@ -9,13 +9,15 @@
 /* S8.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
 /* angle that is pushed, damped and pulled back */
-typedef struct {
+typedef struct
+{
     s32 accel;
     s32 vel;
     s32 pos;
 } S8Pitch;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x28];
     /* 0x028 */ Vec3 pos;
     /* 0x034 */ u8 pad34[0x54];
@@ -32,7 +34,8 @@ typedef struct {
     /* 0x310 */ s32 unk310;
 } S8Body_8012739C;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 unk0;
     /* 0x004 */ s32 unk4;
     /* 0x008 */ s32 unk8;
@@ -55,7 +58,8 @@ typedef struct {
     /* 0x210 */ s32 unk210;
 } S8Body_801329A8;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ Vec3 pos;
     /* 0x01C */ u8 pad1C[0xC];
@@ -71,7 +75,8 @@ typedef struct {
     /* 0x204 */ void *parts[3];
 } S8Body_801322F4;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 x;
     /* 0x04 */ s32 z;
     /* 0x08 */ s16 radius;
@@ -82,27 +87,32 @@ typedef struct {
     /* 0x24 */ s32 timer;
 } S8Body_80133158; /* size 0x28 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x204];
     /* 0x204 */ void *children[3];
 } S8Parent;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x6C];
     /* 0x06C */ u8 unk6C[0xCC];
     /* 0x138 */ S8Parent *parent;
 } S8Body_801359BC;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S8Obj_80120B4C; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S8Obj_80122EBC; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -110,7 +120,8 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } S8Obj_80135A58; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
@@ -118,23 +129,27 @@ typedef struct {
     /* 0x14 */ s32 unk14;
 } S8Obj_80127B98; /* size 0x18? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 *unk2C;
 } S8Obj_80124EEC; /* size 0x30? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
 } S8Obj_80128564; /* size 0x30? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x34];
     /* 0x34 */ s32 unk34;
 } S8Obj_80124F18; /* size 0x38? */
 
 /* wall of light that opens at a point: height and width follow the target like springs */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ u8 glow[0x10];
     /* 0x1C */ s32 heightAccel;
@@ -147,7 +162,8 @@ typedef struct {
     /* 0x38 */ s32 timer;
 } S8Obj_80123258;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -175,7 +191,8 @@ typedef struct {
     /* 0x50 */ s32 unk50;
 } S8Obj_80127B1C; /* size 0x54? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
@@ -185,12 +202,14 @@ typedef struct {
     /* 0x50 */ s32 unk50;
 } S8Obj_8013250C; /* size 0x54? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x6C];
     /* 0x6C */ s32 unk6C;
 } S8Obj_80136850; /* size 0x70? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -230,7 +249,8 @@ typedef struct {
     /* 0x7C */ s32 unk7C;
 } S8Obj_80135CA8; /* size 0x80 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -266,7 +286,8 @@ typedef struct {
     /* 0xC8 */ s32 unkC8;
 } S8Obj_80128564_2; /* size 0xCC? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ Glow glow;
@@ -277,7 +298,8 @@ typedef struct {
     /* 0xCC */ s32 alive;
 } S8Arm; /* size 0xD0 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x74];
     /* 0x74 */ s32 *unk74;
     /* 0x78 */ u8 pad78[0x10];
@@ -286,18 +308,21 @@ typedef struct {
     /* 0xCC */ s32 unkCC;
 } S8Obj_801287AC; /* size 0xD0? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x108];
     /* 0x108 */ s32 unk108;
 } S8Obj_801359B0; /* size 0x10C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10C];
     /* 0x10C */ s32 unk10C;
     /* 0x110 */ s32 unk110;
 } S8Obj_801358F4; /* size 0x114? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1DC];
     /* 0x1DC */ s32 unk1DC;
     /* 0x1E0 */ u8 pad1E0[0x4];
@@ -305,12 +330,14 @@ typedef struct {
     /* 0x1E8 */ s32 unk1E8;
 } S8Obj_80127234; /* size 0x1EC? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x224];
     /* 0x224 */ s32 unk224;
 } S8Obj_80127780; /* size 0x228? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x238];
     /* 0x238 */ s32 unk238;
     /* 0x23C */ u8 pad23C[0x10];
@@ -321,7 +348,8 @@ typedef struct {
     /* 0x274 */ s32 unk274;
 } S8Obj_8012F8CC; /* size 0x278? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x230];
     /* 0x230 */ s32 *unk230;
     /* 0x234 */ u8 pad234[0x10];
@@ -341,7 +369,8 @@ typedef struct {
     /* 0x364 */ s32 unk364;
 } S8Obj_8012B754; /* size 0x368? */
 
-typedef struct {
+typedef struct
+{
     s16 id;
     s16 unk2;
 } S8SoundHandle;
@@ -380,7 +409,8 @@ void func_80123128(void);
 void func_80123188(void *arg0);
 void func_80123258(S8Obj_80123258 *arg0);
 void func_80123D54(void *arg0, Vec3 *arg1, Vec3 *arg2);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ s32 roll;
@@ -404,7 +434,8 @@ void func_801287AC(S8Obj_801287AC *arg0);
 void func_8012A8EC(void *arg0);
 void func_8012F7A4(S8Obj_8012B754 *arg0);
 void func_8012F91C(void *arg0, Vec3 *arg1);
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
@@ -470,12 +501,14 @@ void func_80039128();
 void func_800769C0();
 void func_80122F54(void *arg0);
 void func_80132EF4(DebrisField *arg0);
-typedef struct {
+typedef struct
+{
     s32 unk0;
     u8 shift;
     u8 unk5[3];
 } S8TrailDef;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ s32 unk24;
     /* 0x28 */ s32 unk28;
@@ -495,7 +528,8 @@ void func_80124B10(S8Homing *obj);
 extern SVec4 D_80120A6C;
 extern SVec4 D_80120A84;
 extern SVec4 D_80120A9C;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x2C];
     /* 0x02C */ Shadow shadow;
     /* 0x06C */ u8 pad6C[0x28];
@@ -516,12 +550,14 @@ typedef struct {
 } S8Drone;
 void func_80135450(S8Drone *obj);
 void func_8005BA3C();
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 color[5];
     /* 0x14 */ Vec3 end;
     /* 0x20 */ Motion aim;
 } S8Beam; /* size 0x44 */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Glow glow;
     /* 0x02C */ Lock lock;
@@ -539,7 +575,8 @@ typedef struct {
     /* 0x134 */ s32 beamPhase;
     /* 0x138 */ void *owner;
 } S8Turret;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 models[4];
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
@@ -563,11 +600,13 @@ typedef struct {
 void func_80131220(void *arg0, Vec3 *offset);
 void func_80132D98();
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x28];
     /* 0x28 */ Vec3 pos;
 } S8Placed;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ u8 pad10[0x5C];
     /* 0x06C */ u8 node[0x10];
@@ -583,12 +622,14 @@ typedef struct {
     /* 0x114 */ s32 timer;
 } S8Walker;
 void func_801347C0(S8Walker *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Spring spring;
     /* 0x10 */ u8 pad10[0x44];
 } S8StriderLeg; /* size 0x54 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
     /* 0x048 */ u8 pad48[0x33C];
@@ -605,7 +646,8 @@ void func_80129DB0(S8Strider *obj);
 extern Vec3 D_80120E28[4];
 extern SVec4 D_80120E58;
 void func_80079DA8();
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
     /* 0x048 */ Glow glow;
@@ -632,7 +674,8 @@ void func_80065954();
 void func_80079BD0();
 S8Turret *func_801336EC(void *arg0, Vec3 *pos, void *owner);
 void func_8005C090();
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ u8 pad10[0x6C];
     /* 0x07C */ Motion motion;
@@ -649,7 +692,8 @@ typedef struct {
 void func_80134138(S8Lander *obj);
 extern SVec4 D_80122E00;
 extern SVec4 D_80122E08;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anims[2];
     /* 0x020 */ Motion motion;
     /* 0x044 */ Motion spin;
@@ -689,7 +733,8 @@ extern s32 D_80136B88;
 extern s32 D_80136B8C;
 extern s32 D_80136B90;
 /* the shot of the boss: a trail with a glow on every point */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Vec3 *muzzle;
     /* 0x028 */ Trail trail;
@@ -700,7 +745,8 @@ typedef struct {
     /* 0x128 */ s32 owner;
     /* 0x12C */ s32 unk12C;
 } S8BossShot; /* size 0x130 */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ Motion motion;
     /* 0x034 */ Motion spin;
@@ -727,7 +773,8 @@ extern u8 D_8012285C[];
 extern u8 D_80122868[];
 void func_80130B18(S8Gunship *obj);
 /* an electric arc between a boss and one of its arms */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 length; /* spring: accel, speed, position */
     /* 0x0C */ Vec3 end;
     /* 0x18 */ Vec3 middle;
@@ -776,7 +823,8 @@ void func_8012B754();
 void func_8012F8CC();
 extern S8TrailDef D_801226D4;
 /* a line with its own draw mode */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 mode;
     /* 0x08 */ u8 r0, g0, b0, code;
@@ -784,12 +832,14 @@ typedef struct {
     /* 0x10 */ u8 r1, g1, b1, p1;
     /* 0x14 */ s16 x1, y1;
 } SparkLine; /* size 0x18 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVECTOR pos;
     /* 0x08 */ SVECTOR speed;
     /* 0x10 */ DVECTOR last; /* on the screen, one frame before */
 } Spark; /* size 0x14 */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Spark sparks[16];
     /* 0x140 */ Vec3 pos;
     /* 0x14C */ Vec3 speed;
@@ -802,7 +852,8 @@ typedef struct {
 #define SPARK_COLOR (*(s32 *) 0x1F800008)
 #define SPARK_SHIFT (*(s32 *) 0x1F80000C)
 #define SPARK_IS_NEW (*(s32 *) 0x1F800010)
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 mode;
     /* 0x04 */ s32 farColor;
     /* 0x08 */ s32 color;
@@ -817,7 +868,8 @@ void func_80125C3C(S8Boss *obj);
 void func_80126428(S8Boss *obj);
 void func_80126AF4(S8Boss *obj);
 /* the scratchpad holds a pointer to the sine table */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 *sine;
 } S8SineTable;
 extern u8 D_80120B54[];
@@ -829,29 +881,34 @@ extern u8 D_80122834[];
 void func_8012FBD8(S8Gunship *obj);
 void func_80134D44(S8Walker *obj);
 void func_801309C4(S8Gunship *obj);
-typedef struct {
+typedef struct
+{
     s32 color;
     s32 light;
 } SparkLook;
-typedef union {
+typedef union
+{
     s32 word;
     s16 speed;
 } SparkForce4;
 extern SparkForce4 D_80120CA8;
 extern const SparkLook D_80120CAC;
 void func_80127C48(void *parent, Vec3 *pos, Vec3 *speed);
-typedef struct {
+typedef struct
+{
     s32 xy;
     s32 z;
 } S8Packed;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ S8Packed pos;
     /* 0x08 */ S8Packed vel;
     /* 0x10 */ s32 unk10;
 } S8Shard;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ S8Shard shards[16];
     /* 0x140 */ Vec3 pos;
     /* 0x14C */ Vec3 vel;
@@ -860,7 +917,8 @@ typedef struct {
 } S8Shards;
 void func_80128384(S8Shards *obj);
 /* the scratchpad while the wall is drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ SVECTOR points[12];
     /* 0x60 */ DVECTOR corners[4];
     /* 0x70 */ s32 shift;
@@ -874,7 +932,8 @@ typedef struct {
 } WallScratch;
 #define WALL_SCRATCH ((WallScratch *) 0x1F800000)
 /* quad of four colours that brings its own texture page word */
-typedef struct {
+typedef struct
+{
     u32 tag;
     s32 mode;
     s32 color0;
@@ -886,7 +945,8 @@ typedef struct {
     s32 color3;
     s32 xy3;
 } WallQuad;
-typedef struct {
+typedef struct
+{
     u32 tag;
     s32 color;
     s32 xy0;
@@ -896,7 +956,8 @@ typedef struct {
 } WallFlat;
 extern u8 D_801207C4[][4];
 void func_801233C4(S8Obj_80123258 *obj);
-typedef struct {
+typedef struct
+{
     s32 xy0;
     s32 xy1;
     s32 xy2;

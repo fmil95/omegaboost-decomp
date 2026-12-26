@@ -10,7 +10,8 @@ u8 D_80120838[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
 
 u8 D_80120840[8] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58 };
 
-void func_80127CFC(void *arg0, Vec3 *arg1, s32 *arg2) {
+void func_80127CFC(void *arg0, Vec3 *arg1, s32 *arg2)
+{
     Vec3 speed;
     S9Body_80127CFC *obj;
 
@@ -35,9 +36,12 @@ void func_80127CFC(void *arg0, Vec3 *arg1, s32 *arg2) {
     obj->pos.x = arg1->x;
     obj->pos.y = arg1->y;
     obj->pos.z = arg1->z;
-    if (((Obj4 *) &D_800A7C34)->unk0 != 0) {
+    if (((Obj4 *) &D_800A7C34)->unk0 != 0)
+    {
         func_8007897C(&speed, 0x500000, arg2[0], arg2[1]);
-    } else {
+    }
+    else
+    {
         func_8007897C(&speed, 0x355555, arg2[0], arg2[1]);
     }
     obj->speed.x = speed.x;
@@ -49,7 +53,8 @@ void func_80127CFC(void *arg0, Vec3 *arg1, s32 *arg2) {
     obj->timer = 0xF0;
 }
 
-void func_80127E54(S9Body_80127CFC *arg0) {
+void func_80127E54(S9Body_80127CFC *arg0)
+{
     void *box;
     Obj20 *list;
     u32 screenPos;
@@ -66,41 +71,48 @@ void func_80127E54(S9Body_80127CFC *arg0) {
     arg0->unk8 = 0;
     arg0->pos.z += arg0->speed.z >> 0xC;
     box = &arg0->glow;
-    if (arg0->glow.unk1 != 0) {
+    if (arg0->glow.unk1 != 0)
+    {
         func_800735E0(arg0, pos, &D_8012082C);
         func_80028400(pos, &screenPos);
         playHitSound(screenPos, 0xF);
         killTask(arg0);
         return;
     }
-    if (D_8009C030->unk58 < arg0->pos.y) {
+    if (D_8009C030->unk58 < arg0->pos.y)
+    {
         func_80073868(arg0, pos, &D_80017058);
         killTask(arg0);
         return;
     }
-    if (arg0->pos.y < D_8009C030->unk54) {
+    if (arg0->pos.y < D_8009C030->unk54)
+    {
         func_80073720(arg0, pos, &D_80017058);
         killTask(arg0);
         return;
     }
-    if (func_8003B8D8(pos) == 0) {
+    if (func_8003B8D8(pos) == 0)
+    {
         func_80073B30(arg0, pos, func_8007A858(arg0->pos.y, arg0->pos.x) + 0x40000000, &D_80017058);
         killTask(arg0);
         return;
     }
-    if (--arg0->timer < 0) {
+    if (--arg0->timer < 0)
+    {
         killTask(arg0);
         return;
     }
     arg0->glow.unk1 = 0;
-    if (!(arg0->glow.unk2 & 2)) {
+    if (!(arg0->glow.unk2 & 2))
+    {
         list = &D_800A7EF8;
         arg0->glow.unkC = list->unk10;
         list->unk10 = box;
     }
 }
 
-void func_80128064(s32 arg0) {
+void func_80128064(s32 arg0)
+{
     s32 temp_s0;
     s32 temp_s1;
 

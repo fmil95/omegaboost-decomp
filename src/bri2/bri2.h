@@ -9,7 +9,8 @@
 
 /* BRI2.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s16 unk0;
     /* 0x002 */ s16 unk2;
     /* 0x004 */ s32 unk4;
@@ -22,7 +23,8 @@ typedef struct {
     /* 0x020 */ s32 unk20;
 } BRI2Body_801275DC;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -30,7 +32,8 @@ typedef struct {
     /* 0x10 */ s32 unk10[5];
 } Bri2Body_80127EC8; /* size 0x24 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 x;
     /* 0x04 */ s32 y;
     /* 0x08 */ s32 unk8;
@@ -40,7 +43,8 @@ typedef struct {
     /* 0x16 */ u8 b[3];
 } Bri2Body_80126F18; /* size 0x1C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 texturePage;
     /* 0x08 */ s32 color0;
@@ -56,31 +60,37 @@ typedef struct {
     /* 0x24 */ s16 x3;
     /* 0x26 */ s16 y3;
 } Bri2Gradient; /* size 0x28 */
-typedef struct {
+typedef struct
+{
     s32 y;
 } Bri2ScratchY;
-typedef struct {
+typedef struct
+{
     s32 y;
     s32 state;
 } Bri2Body_80126A84;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 state;
     /* 0x0C */ s32 timer;
     /* 0x10 */ s8 colour[3];
 } Bri2Body_80126C14;
-typedef struct {
+typedef struct
+{
     s16 *sine;
 } Bri2SineTable;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
 } Bri2Obj_80120E48; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 unk0;
     /* 0x02 */ u16 unk2;
     /* 0x04 */ s32 unk4;
@@ -88,13 +98,15 @@ typedef struct {
     /* 0x0C */ s32 unkC;
 } Bri2Obj_801277A4; /* size 0x10? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 pad8[0x4];
 } Bri2Obj_80128F84; /* size 0xC */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 unk8;
@@ -104,7 +116,8 @@ typedef struct {
     /* 0x0C */ s32 unkC;
 } Bri2Obj_8012783C; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ void *unk4;
     /* 0x08 */ void *unk8;
@@ -114,7 +127,8 @@ typedef struct {
     /* 0x18 */ s32 unk18;
 } Bri2Obj_80122D90; /* size 0x1C */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
@@ -124,7 +138,8 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
 } Bri2Obj_80127B90; /* size 0x20? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -135,7 +150,8 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
 } Bri2Obj_80127D28; /* size 0x20? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -146,7 +162,8 @@ typedef struct {
     /* 0x1C */ u8 pad1C[0x4];
 } Bri2Obj_80129C1C; /* size 0x20 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 unk0;
     /* 0x02 */ u16 unk2;
     /* 0x04 */ s32 unk4;
@@ -159,7 +176,8 @@ typedef struct {
     /* 0x20 */ s32 unk20;
 } Bri2Obj_801273D0; /* size 0x24 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 step;
     /* 0x04 */ s32 timer;
     /* 0x08 */ s32 x;
@@ -175,7 +193,8 @@ typedef struct {
 } Bri2Obj_801215FC; /* size 0x30 */
 
 /* a frame that opens from a point to the whole screen */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 x[4];
     /* 0x10 */ s32 y[4];
     /* 0x20 */ s32 targetX;
@@ -184,7 +203,8 @@ typedef struct {
     /* 0x2C */ s32 timer;
 } Bri2Zoom; /* size 0x30 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -203,7 +223,8 @@ typedef struct {
     /* 0x3C */ s32 unk3C;
 } Bri2Obj_801226A4; /* size 0x40 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
     /* 0x0C */ u8 padC[0x8];
@@ -225,15 +246,18 @@ typedef struct {
     /* 0x68 */ s32 unk68;
 } Bri2Obj_801299DC; /* size 0x6C? */
 
-typedef struct {
+typedef struct
+{
     s32 words[3];
 } Bri2Text;
-typedef struct {
+typedef struct
+{
     s32 mode;
     s32 color;
     s32 size;
 } Bri2Prim;
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 state;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ u8 r;
@@ -241,12 +265,14 @@ typedef struct {
     /* 0xA */ u8 b;
 } Bri2Caption; /* size 0xC */
 
-typedef struct {
+typedef struct
+{
     s32 unk0;
     s32 color;
     s32 unk8;
 } Clip;
-typedef struct {
+typedef struct
+{
     u32 tag;
     u8 r, g, b, code;
     s16 x0, y0;
@@ -363,7 +389,8 @@ void *func_80129B90(void *arg0, s32 arg1);
 void func_80129D50(Bri2Obj_80129C1C *arg0);
 void *func_80129E18(void *arg0, s32 arg1);
 void *func_8012A400(void *arg0, s32 arg1);
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 models[4];
     /* 0x010 */ void *title;
     /* 0x014 */ void *subtitle;
@@ -377,7 +404,8 @@ typedef struct {
     /* 0x034 */ Motion body;
     /* 0x058 */ Motion target;
     /* 0x07C */ Motion joints[2];
-    /* 0x0C4 */ struct {
+    /* 0x0C4 */ struct
+    {
         Motion motion;
         Motion angle;
     } parts[20];
@@ -396,7 +424,8 @@ extern Vec3 D_80120524;
 Bri2Obj_801231A4 *func_80122F70(void *arg0, s32 unused);
 
 /* corners of a screen area as four x, y pairs of 32-bit values */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 left, pad2;
     /* 0x04 */ u16 right, pad6;
     /* 0x08 */ u8 pad8[0x8];
@@ -404,14 +433,16 @@ typedef struct {
     /* 0x14 */ u8 pad14[0x4];
     /* 0x18 */ u16 bottom, pad1A;
 } ScreenBox;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ Vec3 pos;
     /* 0x24 */ u8 pad24[0x18];
     /* 0x3C */ Vec3 angle;
 } Bri2Part; /* size 0x48 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ void *models[4];
     /* 0x010 */ u8 pad10[0x84];
     /* 0x094 */ Vec3 pos;
@@ -425,7 +456,8 @@ void func_80124B0C(Bri2Wreck *obj);
 void func_8003721C();
 void func_800674D0();
 /* corners and colours of a row of triangles, kept in the scratchpad */
-typedef struct {
+typedef struct
+{
     s32 x[3];
     s32 y[3];
     u8 r[3];
@@ -434,7 +466,8 @@ typedef struct {
 } TriangleScratch;
 void func_80126CEC(Bri2Body_80126F18 *obj);
 /* line through five points; the PsyQ header stops at four */
-typedef struct {
+typedef struct
+{
     u32 tag;
     u8 r0, g0, b0, code;
     s16 x0, y0;
@@ -452,7 +485,8 @@ extern u8 D_801212BC[];
 extern u8 D_801212C0[];
 extern u8 D_801212CC[];
 extern u8 D_801212D8[];
-typedef struct {
+typedef struct
+{
     /* 0x0 */ Vec3 center;
     /* 0xC */ Star stars[0x80];
 } StarField;
@@ -463,7 +497,8 @@ void func_80125CD0(OpeningFrame *obj);
 void func_80129700(ShakyBox *obj);
 void func_80129E78(ShakyBox *obj);
 /* pages of text of a briefing */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 step;
     /* 0x08 */ s32 page;
@@ -495,7 +530,8 @@ void func_801289C4(Bri2TextPage *obj);
 void func_80128264(Bri2Zoom *obj);
 s32 func_8008BBF4();
 void func_801215FC(Bri2Obj_801215FC *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ void *title;
     /* 0x08 */ void *box;
@@ -508,12 +544,14 @@ typedef struct {
 void func_801226A4(Bri2Camera *obj);
 extern Image D_80120160;
 void func_80121AA0(Bri2Obj_801215FC *obj);
-typedef union {
+typedef union
+{
     s32 word;
     s16 half;
     u8 byte;
 } Bri2Scratch;
-typedef struct {
+typedef struct
+{
     u32 tag;
     u32 color;
     s16 x0, y0;
@@ -522,7 +560,8 @@ typedef struct {
 } TriF3; /* size 0x14 */
 void func_8012601C(OpeningFrame *arg0);
 /* the scratchpad while a disc of light is drawn */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ DVECTOR points[4]; /* two on the rim, the centre and one more on the rim */
     /* 0x10 */ s32 depth;
     /* 0x14 */ u32 angle;
@@ -539,7 +578,8 @@ typedef struct {
 #define DISC_REL_Z (((Vec3 *) 0x1F800368)->x)
 void func_80125034(Vec3 *pos, u32 color, u32 rimColor, s32 radius);
 /* line that shakes up and down */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ ScreenAxis y;
     /* 0x0C */ s32 left;
     /* 0x10 */ s32 top;

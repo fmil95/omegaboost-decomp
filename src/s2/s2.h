@@ -9,7 +9,8 @@
 
 /* S2.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ s32 unk10;
     /* 0x014 */ u8 pad14[0x24];
@@ -29,38 +30,45 @@ typedef struct {
     /* 0x338 */ u32 unk338;
 } S2Body_801292CC;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 unk0;
     /* 0x04 */ u32 unk4;
 } S2Obj_801315F4; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ void *unk8;
 } S2Obj_8012BE8C; /* size 0xC? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ void *unk8;
 } S2Obj_8012F4BC; /* size 0xC? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
 } S2Obj_8012BE8C_2; /* size 0x30? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
 } S2Obj_8012F4BC_2; /* size 0x30? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x30];
     /* 0x30 */ s32 unk30;
 } S2Obj_8012BE8C_3; /* size 0x34? */
 
 /* gun turret of the stage 2 boss */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 *model;
     /* 0x04 */ Glow glow;
     /* 0x20 */ Lock lock;
@@ -74,7 +82,8 @@ typedef struct {
     /* 0xC0 */ s32 isActive;
 } S2Turret; /* size 0xC4 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s8 unk0;
     /* 0x01 */ s8 unk1;
     /* 0x02 */ s8 unk2;
@@ -131,7 +140,8 @@ typedef struct {
 
 /* drone that flies at the player */
 /* drone that flies at the player */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 model[0x10];
     /* 0x10 */ Motion motion;
     /* 0x34 */ Motion spin;
@@ -143,7 +153,8 @@ typedef struct {
     /* 0xC8 */ s32 timer;
 } S2Drone; /* size 0xCC */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -251,7 +262,8 @@ void func_800769C0();
 void func_80123474(void *arg0);
 
 /* a gun of the boss */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ u8 *model;
@@ -264,7 +276,8 @@ typedef struct {
     /* 0xB8 */ s32 unkB8;
 } S2Gun; /* size 0xBC */
 /* the flame of an engine; it goes out with the gun it belongs to */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 gun;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -272,7 +285,8 @@ typedef struct {
     /* 0x10 */ s32 color;
     /* 0x14 */ s32 unk14;
 } S2Engine; /* size 0x18 */
-typedef struct {
+typedef struct
+{
     /* 0x0000 */ u8 anim[0x10];
     /* 0x0010 */ Motion motion;
     /* 0x0034 */ Motion spin;
@@ -313,21 +327,24 @@ extern u8 D_801214DC[];
 extern u8 D_801214F4[];
 extern u8 D_8012150C[];
 /* one axis: acceleration, speed and value */
-typedef struct {
+typedef struct
+{
     s32 accel;
     s32 speed;
     s32 value;
 } S2Axis;
 
 /* target that the player can fly around: where it is and how far to stay from it */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 pos;
     /* 0x4 */ s32 range;
     /* 0x8 */ s32 unk8;
     /* 0xC */ s32 unkC;
 } S2Target;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ ModelAnim turretAnim;
     /* 0x020 */ Motion motion;
@@ -371,7 +388,8 @@ void func_8012BC3C();
 extern Vec3 D_80122BEC;
 s32 func_80128A2C(void *arg0);
 /* enemy that flies in a group */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Glow glow;
     /* 0x1C */ Lock lock;
     /* 0x5C */ u8 pad5C[0x4];
@@ -386,7 +404,8 @@ extern u8 D_8012307C[];
 void func_80131C48(Drone *obj);
 
 /* the three coupled parts of a worm: head, body and tail */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
     /* 0x048 */ Matrix matrix;
@@ -407,7 +426,8 @@ typedef struct {
     /* 0x3AC */ s32 isHit;
     /* 0x3B0 */ void *owner;
 } S2WormHead;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
     /* 0x048 */ Matrix matrix;
@@ -425,7 +445,8 @@ typedef struct {
     /* 0x220 */ s32 isHit;
     /* 0x224 */ void *owner;
 } S2WormBody;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ Matrix matrix;
@@ -439,7 +460,8 @@ typedef struct {
     /* 0xF0 */ s32 isGone;
     /* 0xF4 */ void *owner;
 } S2WormTail;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ S2WormHead head;
     /* 0x3B4 */ S2WormBody body;
     /* 0x5DC */ S2WormTail tail;
@@ -468,7 +490,8 @@ void func_8012B1A0(S2Tank *obj);
 extern u8 D_80122C5C[];
 extern u8 D_80122C68[];
 /* scratchpad of the ring renderer */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 center;
     /* 0x0C */ s32 inner;
     /* 0x10 */ s32 outer;
@@ -498,7 +521,8 @@ typedef struct {
 #define RING_Z (((Vec3 *) 0x1F800008)->x)
 void func_80130D00(Vec3 *center, s32 inner, s32 outer);
 s32 func_8007A938();
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ Vec3 target;
@@ -572,8 +596,8 @@ extern u8 D_801214A4[];
     { \
         (turret).model = base; \
         initPartGlow((turret).glow, &(turret).pos, 0x800, 0) \
-        initPartLock((turret).lock, &(turret).pos, 0x8000, 4, boss) \
-        (turret).pos.x = 0; \
+            initPartLock((turret).lock, &(turret).pos, 0x8000, 4, boss)(turret) \
+                .pos.x = 0; \
         (turret).pos.y = 0; \
         (turret).pos.z = 0; \
         (turret).spin.accel.x = 0; \

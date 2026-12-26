@@ -5,7 +5,8 @@
 
 u8 D_801220D0[12] IN_RODATA = { 128, 0, 0, 0, 32, 32, 32, 82, 0, 0, 0, 0 };
 
-void func_80136F5C(Obj1C *arg0) {
+void func_80136F5C(Obj1C *arg0)
+{
     Vec3 sp10;
     Vec3 *p = &sp10;
 
@@ -21,7 +22,8 @@ void func_80136F5C(Obj1C *arg0) {
     func_8005D88C(p, 0x3A4080FF, 0x3A000000, 0xC00);
 }
 
-void func_80137060(void *arg0) {
+void func_80137060(void *arg0)
+{
     Obj1C *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj1C), func_801370C8, func_80136F5C, 0);
@@ -34,7 +36,8 @@ void func_80137060(void *arg0) {
     temp_v0->unk18 = 0x8000;
 }
 
-void func_801370C8(Obj1C *arg0) {
+void func_801370C8(Obj1C *arg0)
+{
     void *ptr1;
     s32 temp_v1_2;
     u32 temp_v1;
@@ -44,7 +47,8 @@ void func_801370C8(Obj1C *arg0) {
     ptr1 = ptr1 + 0x54C;
     func_80073CB0(arg0, ptr1, D_801220D0);
     temp_v1_2 = arg0->unk8;
-    if (temp_v1_2 >= 0x3201) {
+    if (temp_v1_2 >= 0x3201)
+    {
         arg0->unk8 = (s32) (temp_v1_2 - 2);
         arg0->unk14 = (s32) (arg0->unk14 - 1);
     }

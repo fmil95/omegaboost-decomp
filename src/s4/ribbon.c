@@ -11,7 +11,8 @@ s32 D_80120AA0 IN_RODATA = 0x3A000000;
 #define COLOR_WORD(field) (*(s32 *) &(field))
 #define XY_WORD(field) (*(s32 *) &(field))
 
-static __inline__ s32 getTransShift(s32 z) {
+static __inline__ s32 getTransShift(s32 z)
+{
     s32 zeros;
 
     gte_ldlzc(z);
@@ -22,7 +23,8 @@ static __inline__ s32 getTransShift(s32 z) {
 }
 
 /* gives a translation to the GTE, shifted right so that it fits; returns the shift */
-static __inline__ s32 loadTransFar(Matrix *m) {
+static __inline__ s32 loadTransFar(Matrix *m)
+{
     s32 shift = getTransShift(m->t[2]);
 
     gte_ldcontrol(m->t[0] >> shift, 5);
@@ -32,7 +34,8 @@ static __inline__ s32 loadTransFar(Matrix *m) {
 }
 
 /* projects the origin of the matrix; the depth cue gives the size of the ribbon there */
-static __inline__ void projectOrigin(s32 scale) {
+static __inline__ void projectOrigin(s32 scale)
+{
     gte_ldcontrol(scale, 27);
     gte_ldVXY0(0);
     gte_ldVZ0(0);
@@ -40,17 +43,23 @@ static __inline__ void projectOrigin(s32 scale) {
 }
 
 /* fine steps up close, coarse ones far away */
-static __inline__ s32 getRibbonDepth(s32 z) {
-    if (z < 0) {
+static __inline__ s32 getRibbonDepth(s32 z)
+{
+    if (z < 0)
+    {
         z = 0;
     }
-    if (z < 0x4000) {
+    if (z < 0x4000)
+    {
         z = z >> 5;
-    } else {
+    }
+    else
+    {
         z = ((z - 0x4000) >> 8) + 0x200;
     }
     z++;
-    if (z >= 0x400) {
+    if (z >= 0x400)
+    {
         z = 0x3FF;
     }
     return z;
@@ -79,7 +88,8 @@ static __inline__ s32 getRibbonDepth(s32 z) {
         (s)->nodes[i].right.vy = (s)->nodes[i].pos.vy - (s)->y; \
     }
 
-static __inline__ void getSineCosine(s32 *sine, s32 *cosine, u32 angle) {
+static __inline__ void getSineCosine(s32 *sine, s32 *cosine, u32 angle)
+{
     s32 index = angle >> 0x13;
     s32 a = D_80018338[index];
     s32 b = D_80018338[index + 0x800];
@@ -104,10 +114,12 @@ static __inline__ void getSineCosine(s32 *sine, s32 *cosine, u32 angle) {
 /* widens a range so that it takes in a value */
 #define stretchRange(low, high, v) \
     { \
-        if ((v) < low) { \
+        if ((v) < low) \
+        { \
             low = (v); \
         } \
-        if (high < (v)) { \
+        if (high < (v)) \
+        { \
             high = (v); \
         } \
     }
@@ -141,7 +153,8 @@ static __inline__ void getSineCosine(s32 *sine, s32 *cosine, u32 angle) {
         COLOR_WORD((prim)->r3) = (d); \
     }
 
-static __inline__ void linkRibbon(void *prim, s32 z, s32 words) {
+static __inline__ void linkRibbon(void *prim, s32 z, s32 words)
+{
     u8 *ot = D_8009C058;
     s32 offset = z * 4 + 0x90;
 
@@ -163,17 +176,22 @@ static __inline__ void linkRibbon(void *prim, s32 z, s32 words) {
     { \
         s32 color = (s)->color; \
         s32 edge = (s)->edgeColor; \
-        if ((s)->isInverted != 0) { \
+        if ((s)->isInverted != 0) \
+        { \
             setQuadColors(prim, edge, color, edge, color); \
-        } else { \
+        } \
+        else \
+        { \
             setQuadColors(prim, (color & 0xFFFFFF) | 0x3A000000, edge, color, edge); \
         } \
-        setQuadPoints(prim, (s)->nodes[i].pos, (s)->nodes[i].side, (s)->nodes[(i) + 1].pos, (s)->nodes[(i) + 1].side); \
+        setQuadPoints(prim, (s)->nodes[i].pos, (s)->nodes[i].side, (s)->nodes[(i) + 1].pos, \
+                      (s)->nodes[(i) + 1].side); \
         linkQuad(prim, (s)->nodes[i].depth); \
         prim++; \
     }
 
-static __inline__ void setupRibbon(RibbonScratch *s, S4Strip *strip, s32 size) {
+static __inline__ void setupRibbon(RibbonScratch *s, S4Strip *strip, s32 size)
+{
     s->size = size;
     s->isInverted = strip->frames[1];
     s->isOpen = strip->frames[2];
@@ -192,24 +210,30 @@ static __inline__ void setupRibbon(RibbonScratch *s, S4Strip *strip, s32 size) {
 }
 
 /* projects the points of the trail */
-static __inline__ void placeNodes(RibbonScratch *s) {
+static __inline__ void placeNodes(RibbonScratch *s)
+{
     s32 i;
 
-    for (i = s->start; i < s->count; i++) {
+    for (i = s->start; i < s->count; i++)
+    {
         s32 index = s->offset + (i << s->shift);
         Motion *motion;
         Matrix *m;
 
-        if (index >= s->count << s->shift) {
+        if (index >= s->count << s->shift)
+        {
             index -= s->count << s->shift;
         }
         motion = &s->first[index];
         pushTranslateFar(&motion->pos);
         m = D_8009C010;
-        if (m->t[2] < 0) {
+        if (m->t[2] < 0)
+        {
             s->nodes[i].size = 0;
             popMatrix();
-        } else {
+        }
+        else
+        {
             s32 shift;
 
             s->nodes[i].depth = m->t[2];
@@ -225,7 +249,8 @@ static __inline__ void placeNodes(RibbonScratch *s) {
 }
 
 /* draws a glowing ribbon through the points of a trail */
-void func_80125F3C(S4Strip *strip, s32 size) {
+void func_80125F3C(S4Strip *strip, s32 size)
+{
     RibbonScratch *s;
     POLY_G4 *prim;
     s32 i;
@@ -234,73 +259,96 @@ void func_80125F3C(S4Strip *strip, s32 size) {
     setupRibbon(RIBBON, strip, size);
     s = RIBBON;
     placeNodes(s);
-    for (i = s->start; i < s->count - 1; i++) {
-        if (s->nodes[i].size > 0) {
-            if (s->nodes[i + 1].size > 0) {
+    for (i = s->start; i < s->count - 1; i++)
+    {
+        if (s->nodes[i].size > 0)
+        {
+            if (s->nodes[i + 1].size > 0)
+            {
                 s32 dx = s->nodes[i + 1].pos.vx - s->nodes[i].pos.vx;
                 s32 dy = s->nodes[i + 1].pos.vy - s->nodes[i].pos.vy;
                 u32 angle = func_8007A858(dy, dx);
 
                 setRibbonAngle(s, angle);
-                if (i == 0) {
+                if (i == 0)
+                {
                     s->angle = angle;
                 }
                 scaleSide(s, &s->nodes[i].size);
-                if (dx < 0) {
+                if (dx < 0)
+                {
                     dx = -dx;
                 }
-                if (dy < 0) {
+                if (dy < 0)
+                {
                     dy = -dy;
                 }
-                if (dx >= 0x400 || dy >= 0x200) {
+                if (dx >= 0x400 || dy >= 0x200)
+                {
                     s->nodes[i].size = 0;
                 }
-                if (dx + dy < s->nodes[i].size / 2) {
+                if (dx + dy < s->nodes[i].size / 2)
+                {
                     s->nodes[i].isCorner = 1;
                 }
                 storeSide(s);
                 setSides(s, i);
-                if (i == 0) {
+                if (i == 0)
+                {
                     s->corners[0].vx = s->nodes[0].left.vx - s->y;
                     s->corners[0].vy = s->nodes[0].left.vy - s->x;
                     s->corners[1].vx = s->nodes[0].right.vx - s->y;
                     s->corners[1].vy = s->nodes[0].right.vy - s->x;
                 }
-            } else {
+            }
+            else
+            {
                 scaleSide(s, &s->nodes[i].size);
                 storeSide(s);
                 setSides(s, i);
             }
         }
     }
-    if (s->nodes[i].size > 0) {
+    if (s->nodes[i].size > 0)
+    {
         scaleSide(s, &s->nodes[i].size);
         storeSide(s);
         setSides(s, i);
     }
     s->prim = (POLY_G4 *) D_8009C08C;
-    if (s->isOpen == 0 && s->start == 0 && s->nodes[0].size > 0 && s->nodes[0].isCorner == 0 && s->nodes[1].size > 0 && s->nodes[1].isCorner == 0) {
+    if (s->isOpen == 0 && s->start == 0 && s->nodes[0].size > 0 && s->nodes[0].isCorner == 0 &&
+        s->nodes[1].size > 0 && s->nodes[1].isCorner == 0)
+    {
         getRange(s, 0, vx, low, high);
-        if (high > 0 && low < s->width) {
+        if (high > 0 && low < s->width)
+        {
             getRange(s, 0, vy, low, high);
-            if (high > 0 && low < s->height) {
+            if (high > 0 && low < s->height)
+            {
                 prim = s->prim;
                 XY_WORD(s->last) = XY_WORD(s->nodes[0].left);
-                for (s->side = 3; s->side >= 0; s->side--) {
+                for (s->side = 3; s->side >= 0; s->side--)
+                {
                     s32 color, edge;
 
                     turnCorner(s, 0x10000000, 0, 0);
-                    if (s->side != 0) {
+                    if (s->side != 0)
+                    {
                         turnCorner(s, 0x10000000, 0, 1);
-                    } else {
+                    }
+                    else
+                    {
                         XY_WORD(s->corners[1]) = XY_WORD(s->nodes[0].right);
                     }
                     setQuadPoints(prim, s->last, s->corners[0], s->nodes[0].pos, s->corners[1]);
                     XY_WORD(s->last) = XY_WORD(s->corners[1]);
-                    if (s->isInverted != 0) {
+                    if (s->isInverted != 0)
+                    {
                         edge = (s->color & 0xFFFFFF) | 0x3A000000;
                         color = s->edgeColor;
-                    } else {
+                    }
+                    else
+                    {
                         color = s->color;
                         edge = s->edgeColor;
                     }
@@ -312,13 +360,18 @@ void func_80125F3C(S4Strip *strip, s32 size) {
             }
         }
     }
-    for (i = s->start; i < s->count - 1; i++) {
-        if (s->nodes[i].size > 0 && s->nodes[i + 1].size > 0) {
+    for (i = s->start; i < s->count - 1; i++)
+    {
+        if (s->nodes[i].size > 0 && s->nodes[i + 1].size > 0)
+        {
             getRange(s, i, vx, low, high);
-            if (high > 0 && low < s->width) {
+            if (high > 0 && low < s->width)
+            {
                 getRange(s, i, vy, low, high);
-                if (high > 0 && low < s->height) {
-                    if (s->nodes[i].isCorner != 0) {
+                if (high > 0 && low < s->height)
+                {
+                    if (s->nodes[i].isCorner != 0)
+                    {
                         prim = s->prim;
                         COLOR_WORD(s->halfColor) = s->color;
                         s->halfColor.cd = 0x3A;
@@ -328,17 +381,21 @@ void func_80125F3C(S4Strip *strip, s32 size) {
                         s->last.vx = s->nodes[i].pos.vx;
                         s->last.vy = s->nodes[i].pos.vy + s->nodes[i].size;
                         s->angle = 0;
-                        for (s->side = 3; s->side >= 0; s->side--) {
+                        for (s->side = 3; s->side >= 0; s->side--)
+                        {
                             s32 color, edge;
 
                             turnCorner(s, 0xE0000000, i, 0);
                             turnCorner(s, 0xE0000000, i, 1);
                             setQuadPoints(prim, s->last, s->corners[0], s->nodes[i].pos, s->corners[1]);
                             XY_WORD(s->last) = XY_WORD(s->corners[1]);
-                            if (s->isInverted != 0) {
+                            if (s->isInverted != 0)
+                            {
                                 edge = COLOR_WORD(s->halfColor);
                                 color = s->edgeColor;
-                            } else {
+                            }
+                            else
+                            {
                                 color = COLOR_WORD(s->halfColor);
                                 edge = s->edgeColor;
                             }
@@ -347,7 +404,9 @@ void func_80125F3C(S4Strip *strip, s32 size) {
                             prim++;
                         }
                         linkMode(s, prim, s->nodes[i].depth);
-                    } else {
+                    }
+                    else
+                    {
                         prim = s->prim;
                         addHalf(s, prim, i, left);
                         addHalf(s, prim, i, right);

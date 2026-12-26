@@ -9,17 +9,18 @@ u8 D_80120D3C[8] IN_RODATA = { 255, 255, 192, 58, 0, 8, 0, 0 };
 u8 D_80120D44[20] IN_RODATA = { 128, 128, 64, 36, 153, 0, 0, 0, 0, 2, 0, 0, 90, 0, 0, 0, 1, 0, 0, 0 };
 
 u8 D_80120D58[112] IN_RODATA = {
-    0, 0, 59, 1, 22, 0, 0, 0, 144, 253, 195, 255, 10, 1, 0, 0, 102, 254, 185, 3, 134, 253, 0, 0, 253, 251,
-    195, 255, 181, 252, 0, 0, 0, 0, 66, 2, 181, 5, 0, 0, 0, 0, 16, 3, 140, 251, 0, 0, 154, 1, 185, 3, 134,
-    253, 0, 0, 3, 4, 195, 255, 181, 252, 0, 0, 112, 2, 195, 255, 10, 1, 0, 0, 0, 0, 166, 4, 151, 5, 0, 0,
-    0, 0, 218, 255, 161, 12, 0, 0, 0, 0, 226, 255, 106, 243, 0, 0, 144, 253, 2, 255, 10, 1, 0, 0, 112, 2,
-    2, 255, 10, 1, 0, 0,
+    0,   0,   59,  1,   22,  0,   0,   0,   144, 253, 195, 255, 10,  1,  0,   0,   102, 254, 185,
+    3,   134, 253, 0,   0,   253, 251, 195, 255, 181, 252, 0,   0,   0,  0,   66,  2,   181, 5,
+    0,   0,   0,   0,   16,  3,   140, 251, 0,   0,   154, 1,   185, 3,  134, 253, 0,   0,   3,
+    4,   195, 255, 181, 252, 0,   0,   112, 2,   195, 255, 10,  1,   0,  0,   0,   0,   166, 4,
+    151, 5,   0,   0,   0,   0,   218, 255, 161, 12,  0,   0,   0,   0,  226, 255, 106, 243, 0,
+    0,   144, 253, 2,   255, 10,  1,   0,   0,   112, 2,   2,   255, 10, 1,   0,   0,
 };
 
 u8 D_80120DC8[72] IN_RODATA = {
-    126, 240, 28, 252, 142, 0, 0, 0, 121, 246, 1, 12, 106, 251, 0, 0, 130, 240, 50, 252, 210, 254, 0, 0,
-    0, 0, 64, 1, 243, 15, 0, 0, 177, 255, 249, 13, 55, 248, 0, 0, 135, 9, 1, 12, 106, 251, 0, 0, 126, 15,
-    50, 252, 210, 254, 0, 0, 130, 15, 28, 252, 142, 0, 0, 0, 0, 0, 205, 15, 130, 2, 0, 0,
+    126, 240, 28, 252, 142, 0,   0, 0, 121, 246, 1,   12,  106, 251, 0, 0, 130, 240, 50,  252, 210, 254, 0, 0,
+    0,   0,   64, 1,   243, 15,  0, 0, 177, 255, 249, 13,  55,  248, 0, 0, 135, 9,   1,   12,  106, 251, 0, 0,
+    126, 15,  50, 252, 210, 254, 0, 0, 130, 15,  28,  252, 142, 0,   0, 0, 0,   0,   205, 15,  130, 2,   0, 0,
 };
 
 Vec3 D_80120E10 IN_RODATA = { 0, 8192, 40960 };
@@ -27,13 +28,16 @@ Vec3 D_80120E10 IN_RODATA = { 0, 8192, 40960 };
 Vec3 D_80120E1C IN_RODATA = { 0, 0x80000000, 0 };
 
 Vec3 D_80120E28[4] IN_RODATA = {
-    { 0, 0x071C71C7, 0 }, { 0, 0xF8E38E39, 0 }, { 0xF8E38E39, 0x071C71C7, 0 },
+    { 0, 0x071C71C7, 0 },
+    { 0, 0xF8E38E39, 0 },
+    { 0xF8E38E39, 0x071C71C7, 0 },
     { 0xF8E38E39, 0xF8E38E39, 0 },
 };
 
 SVec4 D_80120E58 IN_RODATA = { 0, -1664, -3222, 0 };
 
-void func_80128438(S8Arm *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
+void func_80128438(S8Arm *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3)
+{
     void *temp_a1;
 
     arg0->motion.accel.x = 0;
@@ -95,7 +99,8 @@ void func_80128438(S8Arm *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
     arg0->alive = 1;
 }
 
-void func_80128564(S8Obj_80128564_2 *arg0, Vec3 *arg1, Vec3 *arg2) {
+void func_80128564(S8Obj_80128564_2 *arg0, Vec3 *arg1, Vec3 *arg2)
+{
     S8Obj_80128564 *box2;
     Obj20 *list2;
     void *box;
@@ -120,10 +125,12 @@ void func_80128564(S8Obj_80128564_2 *arg0, Vec3 *arg1, Vec3 *arg2) {
     arg0->unkB8 = ((Vec3 *) (&arg0->unk18))->x;
     arg0->unkBC = ((Vec3 *) (&arg0->unk18))->y;
     arg0->unkC0 = ((Vec3 *) (&arg0->unk18))->z;
-    if (arg0->unkC8 > 0) {
+    if (arg0->unkC8 > 0)
+    {
         box = (u8 *) arg0 + 0x48;
         arg0->unk49 = 0U;
-        if (!(arg0->unk4A & 2)) {
+        if (!(arg0->unk4A & 2))
+        {
             list = &D_800A7EF8;
             arg0->unk54 = list->unkC;
             list->unkC = (s32) box;
@@ -131,11 +138,13 @@ void func_80128564(S8Obj_80128564_2 *arg0, Vec3 *arg1, Vec3 *arg2) {
         temp_a1 = (u8 *) arg0 + 0x64;
         box2 = temp_a1;
         arg0->unk65 = 0U;
-        if (!(arg0->unk66 & 2)) {
+        if (!(arg0->unk66 & 2))
+        {
             list2 = &D_800A7EF8;
             arg0->unk70 = list2->unk1C;
             list2->unk1C = (s32) box2;
-            if (((arg0->unk88 > 0) && (arg0->unk94 <= 0)) && (--arg0->unk8C < 0)) {
+            if (((arg0->unk88 > 0) && (arg0->unk94 <= 0)) && (--arg0->unk8C < 0))
+            {
                 {
                     ((Obj18 *) D_800A7EF8.unk4)->unk14 -= arg0->unk88;
                     arg0->unk88 = 0;
@@ -143,28 +152,34 @@ void func_80128564(S8Obj_80128564_2 *arg0, Vec3 *arg1, Vec3 *arg2) {
                 }
             }
             temp_v0_4 = temp_a1->unk2C;
-            if (temp_v0_4 > 0) {
+            if (temp_v0_4 > 0)
+            {
                 temp_a1->unk2C = (s32) (temp_v0_4 - 1);
             }
         }
     }
 }
 
-void func_801287AC(S8Obj_801287AC *arg0) {
-    if (arg0->unkCC != 0) {
+void func_801287AC(S8Obj_801287AC *arg0)
+{
+    if (arg0->unkCC != 0)
+    {
         pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x18));
-        if (!isOutOfView(0x1000)) {
+        if (!isOutOfView(0x1000))
+        {
             func_80077CE0(D_8009C010, (u8 *) arg0 + 0xA4);
             func_80068FEC(D_8009C03C + 0x159D0);
         }
         popMatrix();
-        if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk88 > 0)) {
+        if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk88 > 0))
+        {
             func_80065B0C(arg0->unk74, (s32) ((u8 *) arg0 + 0x98));
         }
     }
 }
 
-static __inline__ void initCoreGlow(S8Core *obj, s32 size, s32 strength) {
+static __inline__ void initCoreGlow(S8Core *obj, s32 size, s32 strength)
+{
     obj->glow.type = 1;
     obj->glow.unk1 = 0;
     obj->glow.unk2 = 0;
@@ -178,13 +193,15 @@ static __inline__ void initCoreGlow(S8Core *obj, s32 size, s32 strength) {
     obj->glow.unk18 = 1;
 }
 
-static __inline__ void setTranslation(S8Core *obj, s32 x, s32 y, s32 z) {
+static __inline__ void setTranslation(S8Core *obj, s32 x, s32 y, s32 z)
+{
     obj->matrix.t[0] = x;
     obj->matrix.t[1] = y;
     obj->matrix.t[2] = z;
 }
 
-void func_80128B14(void *arg0) {
+void func_80128B14(void *arg0)
+{
     s32 i;
     Vec3 *pos;
     void *defs;
@@ -210,7 +227,8 @@ void func_80128B14(void *arg0) {
     obj->spin.pos.y = D_80120E1C.y;
     obj->spin.pos.z = D_80120E1C.z;
     initCoreGlow(obj, 0x698, 0);
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < 9; i++)
+    {
         setupLock(&obj->locks[i], &obj->points[i + 1], 0x8000, 1, obj);
     }
     func_80078014(&obj->matrix, &obj->spin.pos);
@@ -234,10 +252,12 @@ void func_80128B14(void *arg0) {
     countSpawn();
 }
 
-static __inline__ void rewardLocks(S8Core *obj) {
+static __inline__ void rewardLocks(S8Core *obj)
+{
     s32 i;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < 9; i++)
+    {
         rewardLock(&obj->locks[i], obj->locks[i].unk30);
     }
 }
@@ -246,7 +266,7 @@ static __inline__ void rewardLocks(S8Core *obj) {
     { \
         Obj20 *list = &D_800A7EF8; \
         s32 left = (obj)->arms[n].lock.unk24 - (obj)->arms[n].lock.unk30; \
-    \
+\
         (obj)->arms[n].lock.unk1 = 0; \
         ((Obj18 *) list->unk4)->unk14 -= left; \
         (obj)->arms[n].lock.unk28 = 0; \
@@ -256,11 +276,13 @@ static __inline__ void rewardLocks(S8Core *obj) {
         (obj)->arms[n].lock.unk2 |= 2; \
     }
 
-static __inline__ void linkCoreGlow(S8Core *obj) {
+static __inline__ void linkCoreGlow(S8Core *obj)
+{
     Glow *glow = &obj->glow;
 
     obj->glow.unk1 = 0;
-    if (!(obj->glow.unk2 & 2)) {
+    if (!(obj->glow.unk2 & 2))
+    {
         Obj20 *list = &D_800A7EF8;
 
         obj->glow.unkC = list->unkC;
@@ -272,14 +294,17 @@ static __inline__ void linkCoreGlow(S8Core *obj) {
     { \
         S8Arm *arm = &(obj)->arms[n]; \
         s32 hits = 0; \
-    \
-        if ((obj)->arms[n].health > 0) { \
-            if ((obj)->arms[n].glow.unk1 == 2) { \
+\
+        if ((obj)->arms[n].health > 0) \
+        { \
+            if ((obj)->arms[n].glow.unk1 == 2) \
+            { \
                 func_800735E0((obj)->arms[n].owner, &arm->motion.pos, D_80017058); \
                 playSoundCycleB(&arm->motion.pos, 1, 4); \
                 hits += arm->glow.unk6; \
             } \
-            switch (arm->lock.unk1) { \
+            switch (arm->lock.unk1) \
+            { \
             case 7: \
             case 8: \
                 playSoundCycleB(&arm->motion.pos, 2, 3); \
@@ -291,41 +316,51 @@ static __inline__ void linkCoreGlow(S8Core *obj) {
         total += hits; \
     }
 
-static __inline__ void linkCore(S8Core *obj) {
+static __inline__ void linkCore(S8Core *obj)
+{
     s32 i;
 
     linkCoreGlow(obj);
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < 9; i++)
+    {
         linkLock(&obj->locks[i]);
     }
 }
 
-static __inline__ void unlockCore(S8Core *obj) {
+static __inline__ void unlockCore(S8Core *obj)
+{
     s32 i;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < 9; i++)
+    {
         unlock(&obj->locks[i]);
     }
 }
 
-void func_80128EBC(S8Core *obj) {
+void func_80128EBC(S8Core *obj)
+{
     Vec3 *angle;
     s32 damage;
     s32 lift;
     s32 i;
 
-    if (obj->health > 0) {
-        if (obj->glow.unk1 == 2) {
+    if (obj->health > 0)
+    {
+        if (obj->glow.unk1 == 2)
+        {
             func_800735E0(obj, &obj->motion.pos, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             obj->health -= obj->glow.unk6;
             setGauge(obj->health);
-            if (obj->health <= 0) {
+            if (obj->health <= 0)
+            {
                 rewardLocks(obj);
             }
         }
-        for (i = 0; i < 9; i++) {
-            switch (obj->locks[i].unk1) {
+        for (i = 0; i < 9; i++)
+        {
+            switch (obj->locks[i].unk1)
+            {
             case 7:
             case 8:
                 playSoundCycleB(&obj->points[i], 2, 3);
@@ -338,11 +373,13 @@ void func_80128EBC(S8Core *obj) {
         damage = 0;
         hitCoreArm(obj, 0, damage);
         hitCoreArm(obj, 1, damage);
-        if (damage > 0) {
+        if (damage > 0)
+        {
             obj->health -= damage;
             setGauge(obj->health);
         }
-        if (obj->health <= 0) {
+        if (obj->health <= 0)
+        {
             obj->unk380 = 1;
             obj->step = 0;
             unlockCore(obj);
@@ -358,13 +395,15 @@ void func_80128EBC(S8Core *obj) {
             stopSound(&obj->sound);
         }
     }
-    switch (obj->unk380) {
+    switch (obj->unk380)
+    {
     case 0:
         func_80129DB0((S8Strider *) obj);
         break;
     case 1:
         func_8012A3D8(obj);
-        if (TASK(obj)->update == 0) {
+        if (TASK(obj)->update == 0)
+        {
             return;
         }
         break;
@@ -374,29 +413,35 @@ void func_80128EBC(S8Core *obj) {
     updateMotion(&obj->motion, 0xCC);
     updateSpin(&obj->spin, 0x199);
     angle = &obj->spin.pos;
-    if (obj->motion.pos.y < 0x400) {
+    if (obj->motion.pos.y < 0x400)
+    {
         obj->motion.pos.y = 0x400;
     }
     func_80078014(&obj->matrix, angle);
     setTranslation(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
     placeLocks(obj->points, obj->locks, D_80120D58, D_80120DC8, 14, 9, &obj->matrix);
-    if (obj->health > 0) {
+    if (obj->health > 0)
+    {
         linkCore(obj);
     }
     obj->motion.accel.y -= 0x1C71C;
     lift = 0x680 - obj->points[10].y;
-    if (lift > 0) {
+    if (lift > 0)
+    {
         obj->motion.speed.y = 0;
         obj->motion.pos.y += lift;
-        for (i = 0; i < 14; i++) {
+        for (i = 0; i < 14; i++)
+        {
             obj->points[i].y += lift;
         }
     }
     lift = 0x680 - obj->points[11].y;
-    if (lift > 0) {
+    if (lift > 0)
+    {
         obj->motion.speed.y = 0;
         obj->motion.pos.y += lift;
-        for (i = 0; i < 14; i++) {
+        for (i = 0; i < 14; i++)
+        {
             obj->points[i].y += lift;
         }
     }
@@ -406,22 +451,26 @@ void func_80128EBC(S8Core *obj) {
     func_801277A4((S8Arc *) &obj->trails[1], &obj->points[13], (MATRIX *) &obj->matrix);
 }
 
-static __inline__ s32 getPull(s32 target, s32 value, s32 factor) {
+static __inline__ s32 getPull(s32 target, s32 value, s32 factor)
+{
     s32 pull = target - value;
 
     pull = pull * factor;
     return pull;
 }
 
-static __inline__ void aimShot(Vec3 *dir, s32 speed, S8Strider *obj) {
+static __inline__ void aimShot(Vec3 *dir, s32 speed, S8Strider *obj)
+{
     func_8007897C(dir, speed, obj->spin.pos.x, obj->spin.pos.y);
 }
 
-static __inline__ s32 getPlayerHeading(S8Strider *obj) {
+static __inline__ s32 getPlayerHeading(S8Strider *obj)
+{
     return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
 }
 
-void func_80129DB0(S8Strider *obj) {
+void func_80129DB0(S8Strider *obj)
+{
     Vec3 step;
     Vec3 angle;
     Vec3 muzzle;
@@ -431,98 +480,117 @@ void func_80129DB0(S8Strider *obj) {
     s32 diff;
     s32 i;
 
-    switch (obj->step) {
-        case 0:
-            obj->step = 1;
-            obj->timer = 0;
-        case 1:
-            pos = &obj->motion.pos;
-            diff = getPlayerHeading(obj);
-            diff -= obj->spin.pos.y;
-            if (diff > -0x71C71C7 && diff < 0x71C71C7) {
-                obj->step++;
-                playSoundAt(pos, 1, 2);
-                playSoundAt(&obj->motion.pos, 1, 1);
-            }
-            if (diff > 0) {
-                obj->spin.accel.y += 0x50E89C;
-                obj->spin.accel.z -= 0x50E89C;
-            } else {
-                obj->spin.accel.y -= 0x50E89C;
-                obj->spin.accel.z += 0x50E89C;
-            }
-            func_8007897C(&step, 0x71C7, obj->spin.pos.x, obj->spin.pos.y);
-            obj->motion.accel.x += step.x;
-            obj->motion.accel.y += step.y;
-            obj->motion.accel.z += step.z;
-            obj->unk3B8 += 0x01948B0F;
-            obj->unk488 += 0x0329161F;
-            if (obj->timer > 0) {
-                if (((nextRandom() >> 0x10) & 0xF) == 0) {
-                    for (i = 0; i < 4; i++) {
-                        angle.x = obj->spin.pos.x + D_80120E28[i].x;
-                        angle.y = obj->spin.pos.y + D_80120E28[i].y;
-                        angle.z = obj->spin.pos.z + D_80120E28[i].z;
-                        func_80135A58(obj, &obj->motion.pos, &angle);
-                    }
-                    playSoundAt(&obj->motion.pos, 1, 6);
+    switch (obj->step)
+    {
+    case 0:
+        obj->step = 1;
+        obj->timer = 0;
+    case 1:
+        pos = &obj->motion.pos;
+        diff = getPlayerHeading(obj);
+        diff -= obj->spin.pos.y;
+        if (diff > -0x71C71C7 && diff < 0x71C71C7)
+        {
+            obj->step++;
+            playSoundAt(pos, 1, 2);
+            playSoundAt(&obj->motion.pos, 1, 1);
+        }
+        if (diff > 0)
+        {
+            obj->spin.accel.y += 0x50E89C;
+            obj->spin.accel.z -= 0x50E89C;
+        }
+        else
+        {
+            obj->spin.accel.y -= 0x50E89C;
+            obj->spin.accel.z += 0x50E89C;
+        }
+        func_8007897C(&step, 0x71C7, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += step.x;
+        obj->motion.accel.y += step.y;
+        obj->motion.accel.z += step.z;
+        obj->unk3B8 += 0x01948B0F;
+        obj->unk488 += 0x0329161F;
+        if (obj->timer > 0)
+        {
+            if (((nextRandom() >> 0x10) & 0xF) == 0)
+            {
+                for (i = 0; i < 4; i++)
+                {
+                    angle.x = obj->spin.pos.x + D_80120E28[i].x;
+                    angle.y = obj->spin.pos.y + D_80120E28[i].y;
+                    angle.z = obj->spin.pos.z + D_80120E28[i].z;
+                    func_80135A58(obj, &obj->motion.pos, &angle);
                 }
-                if (--obj->timer <= 0) {
-                    obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) - 0x2D;
-                }
-            } else {
-                if (++obj->timer > 0) {
-                    obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x3C;
-                }
+                playSoundAt(&obj->motion.pos, 1, 6);
             }
-            if (((nextRandom() >> 0x10) & 3) == 0) {
-                    func_80079DA8(&muzzle, &D_80120E58, &obj->spin.pos);
-                    muzzle.x += obj->motion.pos.x;
-                    muzzle.y += obj->motion.pos.y;
-                    muzzle.z += obj->motion.pos.z;
-                    if (muzzle.y < 0x700) {
-                        aimShot(&dir, -0x100, obj);
-                        func_80127C48(obj, &muzzle, &dir);
-                        playSoundAt(&muzzle, 1, 7);
-                    }
+            if (--obj->timer <= 0)
+            {
+                obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) - 0x2D;
             }
-            break;
-        case 2:
-            heading = getPlayerHeading(obj);
-            obj->spin.accel.y += getTurn(heading, obj->spin.pos.y, 4);
-            heading -= obj->spin.pos.y;
-            if (heading < -0x40000000 || heading > 0x40000000) {
-                obj->step--;
+        }
+        else
+        {
+            if (++obj->timer > 0)
+            {
+                obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x3C;
             }
-            func_8007897C(&dir, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
-            obj->motion.accel.x += dir.x;
-            obj->motion.accel.y += dir.y;
-            obj->motion.accel.z += dir.z;
-            obj->unk3B8 += 0x50E89C;
-            obj->unk488 += 0x0329161F;
-            obj->spin.accel.x -= 0x50E89C;
-            obj->springs[0].spring.accel += getPull(0x1800, obj->springs[0].spring.pos, 0xCC);
-            obj->springs[1].spring.accel += getPull(0x1800, obj->springs[1].spring.pos, 0xCC);
-            break;
+        }
+        if (((nextRandom() >> 0x10) & 3) == 0)
+        {
+            func_80079DA8(&muzzle, &D_80120E58, &obj->spin.pos);
+            muzzle.x += obj->motion.pos.x;
+            muzzle.y += obj->motion.pos.y;
+            muzzle.z += obj->motion.pos.z;
+            if (muzzle.y < 0x700)
+            {
+                aimShot(&dir, -0x100, obj);
+                func_80127C48(obj, &muzzle, &dir);
+                playSoundAt(&muzzle, 1, 7);
+            }
+        }
+        break;
+    case 2:
+        heading = getPlayerHeading(obj);
+        obj->spin.accel.y += getTurn(heading, obj->spin.pos.y, 4);
+        heading -= obj->spin.pos.y;
+        if (heading < -0x40000000 || heading > 0x40000000)
+        {
+            obj->step--;
+        }
+        func_8007897C(&dir, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
+        obj->motion.accel.x += dir.x;
+        obj->motion.accel.y += dir.y;
+        obj->motion.accel.z += dir.z;
+        obj->unk3B8 += 0x50E89C;
+        obj->unk488 += 0x0329161F;
+        obj->spin.accel.x -= 0x50E89C;
+        obj->springs[0].spring.accel += getPull(0x1800, obj->springs[0].spring.pos, 0xCC);
+        obj->springs[1].spring.accel += getPull(0x1800, obj->springs[1].spring.pos, 0xCC);
+        break;
     }
 }
 
-static __inline__ s32 randomSwing(void) {
+static __inline__ s32 randomSwing(void)
+{
     return (nextRandom() >> 0x10) * 0x653 - 0x329161F;
 }
 
-void func_8012A3D8(S8Core *obj) {
+void func_8012A3D8(S8Core *obj)
+{
     Vec3 spot;
     Vec3 push;
     Vec3 burst;
     Vec3 *pos;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->step = 1;
         obj->timer = 0x5A;
     case 1:
-        if (((nextRandom() >> 0x10) & 3) == 0) {
+        if (((nextRandom() >> 0x10) & 3) == 0)
+        {
             spot.x = (nextRandom() >> 0x14) - 0x800;
             spot.y = (nextRandom() >> 0x14) - 0x800;
             spot.z = (nextRandom() >> 0x14) - 0x800;
@@ -533,20 +601,24 @@ void func_8012A3D8(S8Core *obj) {
             func_80064F04((s32) obj, &spot, (s32) D_80016174, 0x1A);
             obj->spin.accel.z += randomSwing();
         }
-        obj->spin.accel.y += getTurn(func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z), obj->spin.pos.y, 4);
+        obj->spin.accel.y += getTurn(
+            func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z),
+            obj->spin.pos.y, 4);
         func_8007897C(&push, 0x4444, obj->spin.pos.x, obj->spin.pos.y);
         obj->motion.accel.x += push.x;
         obj->motion.accel.y += push.y;
         obj->motion.accel.z += push.z;
         obj->arms[0].spin.accel.z += 0x50E89C;
         obj->arms[1].spin.accel.z += 0x50E89C;
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x1E;
             obj->step++;
         }
         break;
     case 2:
-        if (randomSide()) {
+        if (randomSide())
+        {
             pos = &burst;
             burst.x = (nextRandom() >> 0x14) - 0x800;
             burst.y = (nextRandom() >> 0x14) - 0x800;
@@ -558,7 +630,8 @@ void func_8012A3D8(S8Core *obj) {
             func_8005C0A4(obj, pos, D_80120D44);
             playSoundCycleB(pos, 2, 3);
         }
-        if (obj->timer == 0xF) {
+        if (obj->timer == 0xF)
+        {
             Vec3 *angle = &obj->arms[0].spin.pos;
 
             obj->arms[0].alive = 0;
@@ -566,7 +639,8 @@ void func_8012A3D8(S8Core *obj) {
             obj->arms[1].alive = 0;
             func_80125804(obj, &obj->arms[1].motion.pos, angle, 1);
         }
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->step++;
         }
         break;
@@ -577,17 +651,20 @@ void func_8012A3D8(S8Core *obj) {
     }
 }
 
-void func_8012A8EC(void *arg0) {
+void func_8012A8EC(void *arg0)
+{
     s32 var_s0;
 
     pushTranslateFar((Vec3 *) (arg0 + 0x18));
     func_80028658(arg0 + 0x5D4);
-    if (!isOutOfView(0x1000)) {
+    if (!isOutOfView(0x1000))
+    {
         func_80077CE0(D_8009C010, arg0 + 0x34C);
         func_80068FEC(D_8009C03C + 0x163BC);
     }
     popMatrix();
-    for (var_s0 = 0; var_s0 < 9; var_s0++) {
+    for (var_s0 = 0; var_s0 < 9; var_s0++)
+    {
         drawShadow(arg0 + var_s0 * 0x40 + 0x64);
     }
     func_801287AC(arg0 + 0x38C);

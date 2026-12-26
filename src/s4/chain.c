@@ -5,20 +5,23 @@
 #include "debug_matrix.h"
 
 u8 D_80120BB0[56] IN_RODATA = {
-    0, 0, 3, 5, 0, 0, 0, 0, 100, 252, 194, 4, 1, 0, 0, 0, 253, 255, 195, 4, 155, 3, 0, 0, 150, 3, 195, 4,
-    1, 0, 0, 0, 253, 255, 195, 4, 105, 252, 0, 0, 0, 0, 67, 8, 0, 0, 0, 0, 254, 255, 41, 1, 1, 0, 0, 0,
+    0, 0,   3, 5, 0,  0,   0, 0,   100, 252, 194, 4,   1,  0,   0,   0,   253, 255, 195,
+    4, 155, 3, 0, 0,  150, 3, 195, 4,   1,   0,   0,   0,  253, 255, 195, 4,   105, 252,
+    0, 0,   0, 0, 67, 8,   0, 0,   0,   0,   254, 255, 41, 1,   1,   0,   0,   0,
 };
 
 u8 D_80120BE8[48] IN_RODATA = {
-    0, 240, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 240, 0, 0,
-    0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 240, 0, 0, 0, 0,
+    0, 240, 0, 0, 0, 0,   0, 0, 0, 0, 0, 0,  0, 16, 0, 0, 0, 16, 0, 0,   0, 0, 0, 0,
+    0, 0,   0, 0, 0, 240, 0, 0, 0, 0, 0, 16, 0, 0,  0, 0, 0, 0,  0, 240, 0, 0, 0, 0,
 };
 
 u8 D_80120C18[8] IN_RODATA = { 0, 0, 0, 0, 0, 48, 0, 0 };
 
-u8 D_80120C20[28] IN_RODATA = { 255, 255, 192, 58, 0, 16, 0, 0, 227, 0, 0, 0, 9, 0, 0, 0, 45, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0 };
+u8 D_80120C20[28] IN_RODATA = { 255, 255, 192, 58, 0, 16, 0, 0, 227, 0, 0, 0, 9, 0,
+                                0,   0,   45,  0,  0, 0,  2, 0, 0,   0, 0, 0, 0, 0 };
 
-static __inline__ void pullNode(Motion *other, Motion *node) {
+static __inline__ void pullNode(Motion *other, Motion *node)
+{
     Vec3 pull;
 
     pull.x = other->pos.x - node->pos.x;
@@ -30,7 +33,8 @@ static __inline__ void pullNode(Motion *other, Motion *node) {
     node->accel.z += pull.z;
 }
 
-static __inline__ Vec3 *accelerate(Motion *node) {
+static __inline__ Vec3 *accelerate(Motion *node)
+{
     Vec3 *speed = &node->speed;
 
     node->speed.x += node->accel.x;
@@ -39,7 +43,8 @@ static __inline__ Vec3 *accelerate(Motion *node) {
     return speed;
 }
 
-static __inline__ void moveNode(Motion *node, s32 factor) {
+static __inline__ void moveNode(Motion *node, s32 factor)
+{
     Vec3 drag;
 
     scaleFar(&drag, accelerate(node), factor);
@@ -54,7 +59,8 @@ static __inline__ void moveNode(Motion *node, s32 factor) {
     node->accel.z = 0;
 }
 
-void func_8012718C(S4Whip *obj) {
+void func_8012718C(S4Whip *obj)
+{
     s32 i;
     Vec3 *anchor;
 
@@ -68,23 +74,29 @@ void func_8012718C(S4Whip *obj) {
     obj->nodes[15].pos.x = anchor->x;
     obj->nodes[15].pos.y = anchor->y;
     obj->nodes[15].pos.z = anchor->z;
-    for (i = 14; i >= 0; i--) {
+    for (i = 14; i >= 0; i--)
+    {
         pullNode(&obj->nodes[i + 1], &obj->nodes[i]);
     }
-    for (i = 14; i > 0; i--) {
+    for (i = 14; i > 0; i--)
+    {
         pullNode(&obj->nodes[i - 1], &obj->nodes[i]);
     }
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         moveNode(&obj->nodes[i], 0x147);
     }
-    if (obj->active != 0) {
-        for (i = 15; i >= 0; i--) {
+    if (obj->active != 0)
+    {
+        for (i = 15; i >= 0; i--)
+        {
             linkGlow(&obj->glows[i]);
         }
     }
 }
 
-void func_801275AC(S4Trail *trail) {
+void func_801275AC(S4Trail *trail)
+{
     S4Strip *strip;
 
     strip = &trail->strip;
@@ -92,11 +104,13 @@ void func_801275AC(S4Trail *trail) {
     func_80125F3C(strip, 0x10);
 }
 
-static __inline__ void setLockKind(Lock *lock, s32 kind) {
+static __inline__ void setLockKind(Lock *lock, s32 kind)
+{
     lock->unk38 = kind;
 }
 
-static __inline__ void initCoreGlow(S4Core *obj, s32 size, s32 strength) {
+static __inline__ void initCoreGlow(S4Core *obj, s32 size, s32 strength)
+{
     obj->glow.type = 1;
     obj->glow.unk1 = 0;
     obj->glow.unk2 = 0;
@@ -110,7 +124,8 @@ static __inline__ void initCoreGlow(S4Core *obj, s32 size, s32 strength) {
     obj->glow.unk18 = 1;
 }
 
-void func_801275E4(S4Core *obj, Vec3 *pos, Vec3 *angle, s32 owner) {
+void func_801275E4(S4Core *obj, Vec3 *pos, Vec3 *angle, s32 owner)
+{
     s32 i;
     Vec3 *rot;
     Vec3 *at;
@@ -134,7 +149,8 @@ void func_801275E4(S4Core *obj, Vec3 *pos, Vec3 *angle, s32 owner) {
     obj->matrix.t[2] = at->z;
     placeLocks(obj->points, obj->locks, D_80120BB0, D_80120BE8, 7, 6, &obj->matrix);
     initCoreGlow(obj, 0x400, 0);
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < 6; i++)
+    {
         setupLock(&obj->locks[i], &obj->points[i + 1], 0xA000, 4, owner);
         setLockKind(&obj->locks[i], 4);
     }
@@ -156,35 +172,42 @@ void func_801275E4(S4Core *obj, Vec3 *pos, Vec3 *angle, s32 owner) {
     setFlag1();
 }
 
-static __inline__ s32 isNearPlayer(Obj7F4 *player, Vec3 *pos, s32 range) {
+static __inline__ s32 isNearPlayer(Obj7F4 *player, Vec3 *pos, s32 range)
+{
     s32 d;
 
     d = pos->x - player->unk34;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = pos->y - player->unk38;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = pos->z - player->unk3C;
     return abs(d) <= range;
 }
 
-static __inline__ void addSpeed(S4Node9 *n, s32 speed) {
+static __inline__ void addSpeed(S4Node9 *n, s32 speed)
+{
     n->speed += speed;
 }
 
-void func_801278A0(S4Obj_801278A0 *arg0) {
+void func_801278A0(S4Obj_801278A0 *arg0)
+{
     s32 i;
     S4Chain *chain;
 
-    if (isNearPlayer(D_8009C064, arg0->unk0, 0x4000)) {
+    if (isNearPlayer(D_8009C064, arg0->unk0, 0x4000))
+    {
         arg0->unk688 = 1;
         arg0->unk68C = 0;
     }
     chain = (u8 *) arg0 + 0x258;
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         addSpeed(&chain->nodes[i], 0x2D82);
     }
     {
@@ -202,34 +225,40 @@ void func_801278A0(S4Obj_801278A0 *arg0) {
     updateSpin((S4Spin3 *) ((u8 *) arg0 + 4), 0x51);
 }
 
-static __inline__ s32 multiply(s32 v, s32 factor) {
+static __inline__ s32 multiply(s32 v, s32 factor)
+{
     return v * factor;
 }
 
 /* is the end of the chain near the player? */
-static __inline__ s32 isChainNear(S4Grabber *obj, Obj7F4 *player, s32 range) {
+static __inline__ s32 isChainNear(S4Grabber *obj, Obj7F4 *player, s32 range)
+{
     s32 d;
 
     d = obj->trail.drops[0].pos.x - player->unk34;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->trail.drops[0].pos.y - player->unk38;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->trail.drops[0].pos.z - player->unk3C;
     return abs(d) <= range;
 }
 
-void func_80127AE0(S4Grabber *obj) {
+void func_80127AE0(S4Grabber *obj)
+{
     Vec3 target;
     Vec3 *pos;
     StageSelection *settings;
     s32 i;
     S4Chain *chain;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->step = 1;
         obj->timer = 0x1E;
@@ -253,11 +282,15 @@ void func_80127AE0(S4Grabber *obj) {
             obj->trail.drops[0].accel.y += f.y;
             obj->trail.drops[0].accel.z += f.z;
         }
-        if (--obj->timer < 0 && isChainNear(obj, D_8009C064, 0xA000)) {
+        if (--obj->timer < 0 && isChainNear(obj, D_8009C064, 0xA000))
+        {
             obj->step++;
-            if (D_800A7C30.unk4 != 0) {
+            if (D_800A7C30.unk4 != 0)
+            {
                 obj->timer = 7;
-            } else {
+            }
+            else
+            {
                 obj->timer = 0xF;
             }
             obj->aim.x = D_8009C064->unk34;
@@ -283,24 +316,30 @@ void func_80127AE0(S4Grabber *obj) {
             obj->trail.drops[0].accel.y += f.y;
             obj->trail.drops[0].accel.z += f.z;
         }
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->trail.strip.color = 0x3A804040;
             obj->step = 1;
-            if (settings->unk4 != 0) {
+            if (settings->unk4 != 0)
+            {
                 obj->timer = 0xF;
-            } else {
+            }
+            else
+            {
                 obj->timer = 0x1E;
             }
         }
         break;
     }
-    if (isChainNear(obj, D_8009C064, 0x400)) {
+    if (isChainNear(obj, D_8009C064, 0x400))
+    {
         obj->mode = 2;
         obj->step = 0;
         obj->trail.strip.color = 0x3A408080;
     }
     chain = (S4Chain *) &obj->trail;
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         addSpeed(&chain->nodes[i], 0x2D82);
     }
     {
@@ -319,23 +358,27 @@ void func_80127AE0(S4Grabber *obj) {
     updateSpin(&obj->spin, 0x51);
 }
 
-void func_801280AC(S4Grabber *obj) {
+void func_801280AC(S4Grabber *obj)
+{
     Vec3 hand;
     s32 i;
     Obj7F4 *player;
     S4Chain *chain;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->timer = 0x12;
         obj->step = 1;
         obj->holdTime = 0x12C;
         obj->startHealth = obj->health;
     case 1:
-        if (--obj->timer == 0xF) {
+        if (--obj->timer == 0xF)
+        {
             playSound(1, 0);
         }
-        if (obj->timer < 0) {
+        if (obj->timer < 0)
+        {
             obj->timer = 6;
             obj->trail.strip.unk18 = 1;
             obj->trail.strip.color = 0x3A8080FF;
@@ -343,11 +386,15 @@ void func_801280AC(S4Grabber *obj) {
         }
         break;
     case 2:
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->step--;
-            if (D_800A7C30.unk4 != 0) {
+            if (D_800A7C30.unk4 != 0)
+            {
                 obj->timer = 0x12;
-            } else {
+            }
+            else
+            {
                 obj->timer = 0x18;
             }
             obj->trail.strip.unk18 = 0;
@@ -370,7 +417,8 @@ void func_801280AC(S4Grabber *obj) {
         obj->trail.drops[0].accel.z += f.z;
     }
     chain = (S4Chain *) &obj->trail;
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         addSpeed(&chain->nodes[i], 0x2D82);
     }
     player = D_8009C064;
@@ -402,7 +450,9 @@ void func_801280AC(S4Grabber *obj) {
         player->accel.z += f.z;
     }
     obj->holdTime--;
-    if (obj->health < obj->startHealth - 0x96 || obj->holdTime < 0 || player->unk72C != 0 || (obj->holdTime < 0xF0 && player->unk140 != 0)) {
+    if (obj->health < obj->startHealth - 0x96 || obj->holdTime < 0 || player->unk72C != 0 ||
+        (obj->holdTime < 0xF0 && player->unk140 != 0))
+    {
         obj->mode = 3;
         obj->step = 0;
         obj->trail.strip.unk18 = 0;
@@ -424,17 +474,20 @@ void func_801280AC(S4Grabber *obj) {
     updateSpin(&obj->spin, 0x51);
 }
 
-void func_80128624(S4Obj_80128624 *arg0) {
+void func_80128624(S4Obj_80128624 *arg0)
+{
     s32 i;
     S4Chain *chain;
     S4Spin3 *m;
 
-    switch (arg0->unk68C) {
+    switch (arg0->unk68C)
+    {
     case 0:
         arg0->unk68C = 1;
         arg0->unk690 = 0x1E;
     case 1:
-        if (--arg0->unk690 < 0) {
+        if (--arg0->unk690 < 0)
+        {
             arg0->unk670 = 0x3A804040;
             arg0->unk688 = 0;
             arg0->unk68C = 0;
@@ -443,7 +496,8 @@ void func_80128624(S4Obj_80128624 *arg0) {
     }
     m = (u8 *) arg0 + 4;
     chain = (u8 *) arg0 + 0x258;
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         addSpeed(&(chain)->nodes[i], 0x2D82);
     }
     {
@@ -461,13 +515,15 @@ void func_80128624(S4Obj_80128624 *arg0) {
     updateSpin(((S4Spin3 *) ((u8 *) arg0 + 4)), 0x51);
 }
 
-static __inline__ void scaleTurnVec(Vec3 *v, s32 k) {
+static __inline__ void scaleTurnVec(Vec3 *v, s32 k)
+{
     v->x = (v->x >> 12) * k;
     v->y = (v->y >> 12) * k;
     v->z = (v->z >> 12) * k;
 }
 
-static __inline__ void settleTurret(S4Turret *obj, s32 k) {
+static __inline__ void settleTurret(S4Turret *obj, s32 k)
+{
     Vec3 turn;
 
     turn.x = -obj->spin.pos.x;
@@ -479,62 +535,72 @@ static __inline__ void settleTurret(S4Turret *obj, s32 k) {
     obj->spin.accel.z += turn.z;
 }
 
-static __inline__ void liftPuff(S4Puff *puff) {
+static __inline__ void liftPuff(S4Puff *puff)
+{
     puff->pos.y += 0x2D82;
 }
 
-static __inline__ void liftBurst(S4Burst *burst) {
+static __inline__ void liftBurst(S4Burst *burst)
+{
     s32 i;
 
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         liftPuff(&burst->puffs[i]);
     }
 }
 
-void func_80128828(S4Turret *obj) {
+void func_80128828(S4Turret *obj)
+{
     s32 i;
 
-    switch (obj->step) {
-        case 0:
-            obj->color = 0x3A404040;
-            obj->step = 0;
-            obj->timer = 0x3C;
-            obj->unk674 = 0;
+    switch (obj->step)
+    {
+    case 0:
+        obj->color = 0x3A404040;
+        obj->step = 0;
+        obj->timer = 0x3C;
+        obj->unk674 = 0;
+        obj->turnTimer = 6;
+        obj->step++;
+        clearFlag1();
+        setFocus(obj->pos);
+    case 1:
+        obj->spin.accel.x += 0x01948B0F;
+        if (--obj->turnTimer < 0)
+        {
             obj->turnTimer = 6;
             obj->step++;
-            clearFlag1();
-            setFocus(obj->pos);
-        case 1:
-            obj->spin.accel.x += 0x01948B0F;
-            if (--obj->turnTimer < 0) {
-                obj->turnTimer = 6;
-                obj->step++;
-            }
-            break;
-        case 2:
-            obj->spin.accel.z += 0x01948B0F;
-            if (--obj->turnTimer < 0) {
-                obj->turnTimer = 6;
-                obj->step++;
-            }
-            break;
-        case 3:
-            obj->spin.accel.x -= 0x01948B0F;
-            if (--obj->turnTimer < 0) {
-                obj->turnTimer = 6;
-                obj->step++;
-            }
-            break;
-        case 4:
-            obj->spin.accel.z -= 0x01948B0F;
-            if (--obj->turnTimer < 0) {
-                obj->step = 1;
-                obj->turnTimer = 6;
-            }
-            break;
+        }
+        break;
+    case 2:
+        obj->spin.accel.z += 0x01948B0F;
+        if (--obj->turnTimer < 0)
+        {
+            obj->turnTimer = 6;
+            obj->step++;
+        }
+        break;
+    case 3:
+        obj->spin.accel.x -= 0x01948B0F;
+        if (--obj->turnTimer < 0)
+        {
+            obj->turnTimer = 6;
+            obj->step++;
+        }
+        break;
+    case 4:
+        obj->spin.accel.z -= 0x01948B0F;
+        if (--obj->turnTimer < 0)
+        {
+            obj->step = 1;
+            obj->turnTimer = 6;
+        }
+        break;
     }
     liftBurst(&obj->burst);
-    if (--obj->timer < 0) {
+    if (--obj->timer < 0)
+    {
         playSoundAtB(obj->pos, 1, 0xC);
         func_8005E340(obj->owner, obj->pos, D_80120C20);
         shakePad(0x1E, 0x58);
@@ -556,7 +622,8 @@ MoveRect D_80120C50[8] IN_RODATA = {
 
 s32 D_80120C90 IN_RODATA = 0;
 
-void func_80128C0C(void *arg0, Vec3 *arg1) {
+void func_80128C0C(void *arg0, Vec3 *arg1)
+{
     S4Pod *obj;
     void *rot;
     void *mtx;
@@ -595,7 +662,8 @@ void func_80128C0C(void *arg0, Vec3 *arg1) {
     func_801275E4(&obj->core, vec, rot, (s32) obj);
 }
 
-static __inline__ void unlockCore(Lock *lock) {
+static __inline__ void unlockCore(Lock *lock)
+{
     Obj20 *list = &D_800A7EF8;
     s32 left = lock->unk24 - lock->unk30;
 
@@ -608,11 +676,13 @@ static __inline__ void unlockCore(Lock *lock) {
     lock->unk2 |= 2;
 }
 
-static __inline__ void linkCoreGlow(S4Core *core) {
+static __inline__ void linkCoreGlow(S4Core *core)
+{
     Glow *glow = &core->glow;
 
     core->glow.unk1 = 0;
-    if (!(core->glow.unk2 & 2)) {
+    if (!(core->glow.unk2 & 2))
+    {
         Obj20 *list = &D_800A7EF8;
 
         core->glow.unkC = list->unkC;
@@ -620,29 +690,34 @@ static __inline__ void linkCoreGlow(S4Core *core) {
     }
 }
 
-static __inline__ s32 randomRecoil(void) {
+static __inline__ s32 randomRecoil(void)
+{
     return (s32) (nextRandom() >> 0x10) * 0x7E7 + 0xFC0CA459;
 }
 
-static __inline__ void placeCore(S4Core *core, Vec3 *pos) {
+static __inline__ void placeCore(S4Core *core, Vec3 *pos)
+{
     core->matrix.t[0] = pos->x;
     core->matrix.t[1] = pos->y;
     core->matrix.t[2] = pos->z;
 }
 
-static __inline__ void placePod(S4Pod *obj, s32 x, s32 y, s32 z) {
+static __inline__ void placePod(S4Pod *obj, s32 x, s32 y, s32 z)
+{
     obj->matrix.t[0] = x;
     obj->matrix.t[1] = y;
     obj->matrix.t[2] = z;
 }
 
-void func_80128DA0(S4Pod *obj) {
+void func_80128DA0(S4Pod *obj)
+{
     Vec3 vec;
     S4Core *core;
     Glow *glow;
     s32 i;
 
-    if (obj->core.unk688 == 0) {
+    if (obj->core.unk688 == 0)
+    {
         Vec3 push;
 
         func_80078A9C(&vec, &obj->motion.pos, &D_8009C064->unk34);
@@ -651,7 +726,9 @@ void func_80128DA0(S4Pod *obj) {
         obj->motion.accel.x += push.x;
         obj->motion.accel.y += push.y;
         obj->motion.accel.z += push.z;
-    } else if (obj->core.unk688 == 1) {
+    }
+    else if (obj->core.unk688 == 1)
+    {
         Vec3 push;
 
         func_80078A9C(&vec, &obj->motion.pos, &D_8009C064->unk34);
@@ -661,15 +738,21 @@ void func_80128DA0(S4Pod *obj) {
         obj->motion.accel.y += push.y;
         obj->motion.accel.z += push.z;
     }
-    if (obj->core.unk688 != 3) {
+    if (obj->core.unk688 != 3)
+    {
         obj->anim.frame += obj->anim.model->stride;
-        if (obj->anim.frame >= obj->anim.end) {
+        if (obj->anim.frame >= obj->anim.end)
+        {
             obj->anim.frame = obj->anim.start;
         }
-        if (((nextRandom() >> 0x10) & 7) == 0) {
-            if (isEven(nextRandom() >> 0x10)) {
+        if (((nextRandom() >> 0x10) & 7) == 0)
+        {
+            if (isEven(nextRandom() >> 0x10))
+            {
                 playSoundAt(&obj->motion.pos, 1, 1);
-            } else {
+            }
+            else
+            {
                 playSoundAt(&obj->motion.pos, 1, 2);
             }
         }
@@ -694,14 +777,18 @@ void func_80128DA0(S4Pod *obj) {
     placePod(obj, obj->motion.pos.x, obj->motion.pos.y, obj->motion.pos.z);
     applyMatrix(&obj->corePos, obj->anim.frame, &obj->matrix);
     core = &obj->core;
-    if (obj->core.health > 0) {
+    if (obj->core.health > 0)
+    {
         glow = &core->glow;
-        if (obj->core.glow.unk1 == 2) {
+        if (obj->core.glow.unk1 == 2)
+        {
             func_800735E0(obj->core.owner, obj->core.glow.unk8, D_80017058);
             playSoundCycleB((void *) glow->unk8, 1, 4);
             core->health -= core->glow.unk6;
-            if (core->health <= 0) {
-                for (i = 0; i < 6; i++) {
+            if (core->health <= 0)
+            {
+                for (i = 0; i < 6; i++)
+                {
                     scoreIfLocked(&core->locks[i], core->locks[i].unk30);
                 }
             }
@@ -709,8 +796,10 @@ void func_80128DA0(S4Pod *obj) {
             core->spin.accel.x += randomShiver();
             core->spin.accel.z += randomShiver();
         }
-        for (i = 0; i < 6; i++) {
-            switch (core->locks[i].unk1) {
+        for (i = 0; i < 6; i++)
+        {
+            switch (core->locks[i].unk1)
+            {
             case 7:
             case 8:
                 playSoundCycleB(&core->points[i], 2, 3);
@@ -722,13 +811,16 @@ void func_80128DA0(S4Pod *obj) {
                 break;
             }
         }
-        if (core->health <= 0) {
+        if (core->health <= 0)
+        {
             core->unk688 = 4;
             core->unk68C = 0;
-            for (i = 0; i < 6; i++) {
+            for (i = 0; i < 6; i++)
+            {
                 unlockCore(&core->locks[i]);
             }
-            if (D_8009C054 != NULL) {
+            if (D_8009C054 != NULL)
+            {
                 D_8009C054->unk20 = 2;
                 D_8009C054->unk0 = 0;
             }
@@ -736,7 +828,8 @@ void func_80128DA0(S4Pod *obj) {
             D_8009C048.unk0 += 0x1B58;
         }
     }
-    switch (core->unk688) {
+    switch (core->unk688)
+    {
     case 0:
         func_801278A0((S4Grabber *) core);
         break;
@@ -756,56 +849,70 @@ void func_80128DA0(S4Pod *obj) {
     func_80078014(&core->matrix, &core->spin.pos);
     placeCore(core, core->target);
     placeLocks(core->points, core->locks, D_80120BB0, D_80120BE8, 7, 6, &core->matrix);
-    if (core->health > 0) {
+    if (core->health > 0)
+    {
         linkCoreGlow(core);
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < 6; i++)
+        {
             linkLock(&core->locks[i]);
         }
     }
     func_8012718C(&core->trail);
-    if (obj->core.unk688 == 4 && obj->core.unk68C == 0x64) {
+    if (obj->core.unk688 == 4 && obj->core.unk68C == 0x64)
+    {
         func_8005E70C(obj, &obj->anim, &obj->motion.pos, &obj->spin.pos, 0x3C);
         TASK(obj)->update = 0;
     }
 }
 
-static __inline__ void drawCore(S4Pod *obj) {
+static __inline__ void drawCore(S4Pod *obj)
+{
     S4Core *core = &obj->core;
     s32 i;
     Vec3 *pos;
 
-    if (--obj->core.unk6A0 < 0) {
+    if (--obj->core.unk6A0 < 0)
+    {
         obj->core.unk6A0 = 2;
-        if (++obj->core.unk6A4 >= 8) {
+        if (++obj->core.unk6A4 >= 8)
+        {
             obj->core.unk6A4 = 0;
         }
         addMoveImage(&D_80120C50[core->unk6A4], 0xDA0340);
     }
     pos = core->target;
     pushTranslateFar(pos);
-    if (!isOutOfView(0x400)) {
+    if (!isOutOfView(0x400))
+    {
         func_80077CE0(D_8009C010, &core->matrix);
         func_80066718(&core->anim);
     }
     popMatrix();
     func_801275AC(&core->trail);
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < 6; i++)
+    {
         drawLock(&core->locks[i]);
     }
-    if (core->unk688 == 2) {
-        if (core->unk68C == 2) {
+    if (core->unk688 == 2)
+    {
+        if (core->unk68C == 2)
+        {
             func_8005D88C(&D_8009C064->unk34, 0x3A000000, 0x3A404080, 0x500);
             func_8005D88C(&D_8009C064->unk34, 0x3A000000, 0x3A404080, 0x500);
-        } else {
+        }
+        else
+        {
             func_8005D88C(&D_8009C064->unk34, 0x3A000000, 0x3A204040, 0x500);
             func_8005D88C(&D_8009C064->unk34, 0x3A000000, 0x3A204040, 0x500);
         }
     }
 }
 
-void func_80129B9C(S4Pod *obj) {
+void func_80129B9C(S4Pod *obj)
+{
     pushTranslateFar(&obj->motion.pos);
-    if (!isOutOfView(0x1000)) {
+    if (!isOutOfView(0x1000))
+    {
         func_80077CE0(D_8009C010, &obj->matrix);
         func_80066718(&obj->anim);
     }

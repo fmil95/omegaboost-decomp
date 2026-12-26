@@ -4,7 +4,8 @@
 /* Missiles that turn towards the player (S3, S6 and S8). */
 
 /* missile that turns towards the player while it flies */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ Glow glow;
@@ -17,7 +18,7 @@ typedef struct {
 #define turnMissile(obj, target, factor) \
     { \
         s32 scale = factor; \
- \
+\
         turn.x = (target)->x - (obj)->spin.pos.x; \
         turn.y = (target)->y - (obj)->spin.pos.y; \
         turn.z = (target)->z - (obj)->spin.pos.z; \
@@ -29,7 +30,8 @@ typedef struct {
         (obj)->spin.accel.z += turn.z; \
     }
 
-static __inline__ void explodeMissile(Missile *obj) {
+static __inline__ void explodeMissile(Missile *obj)
+{
     Vec3 *pos = &obj->motion.pos;
 
     func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
@@ -43,13 +45,14 @@ static __inline__ void explodeMissile(Missile *obj) {
         Vec3 tail; \
         Trail *trail; \
         Vec3 *point; \
- \
+\
         func_8007897C(&tail, -0x280, (obj)->spin.pos.x, (obj)->spin.pos.y); \
         tail.x += (obj)->motion.pos.x; \
         tail.y += (obj)->motion.pos.y; \
         tail.z += (obj)->motion.pos.z; \
         trail = &(obj)->trail; \
-        if (--(obj)->trail.index < 0) { \
+        if (--(obj)->trail.index < 0) \
+        { \
             (obj)->trail.index = ((obj)->trail.count << (obj)->trail.shift) - 1; \
         } \
         point = (Vec3 *) (trail->index * sizeof(Vec3) + (s32) trail->points); \
@@ -60,7 +63,8 @@ static __inline__ void explodeMissile(Missile *obj) {
 
 /* adds the point right behind the missile to its trail */
 /* now and then a missile turns a little at random */
-static __inline__ s32 randomSwerve(void) {
+static __inline__ s32 randomSwerve(void)
+{
     return (nextRandom() >> 0x10) * 0x329 - 0x1948B0F;
 }
 

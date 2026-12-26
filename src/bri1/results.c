@@ -48,24 +48,29 @@ Image D_80120694 IN_RODATA = { 0xE1000240, 0x62202020, 1 };
 
 Image D_801206A0 IN_RODATA = { 0xE1000240, 0x62202020, 1 };
 
-static __inline__ void stopSound(s16 voice) {
-    if (voice >= 0 && voice < 0x18) {
+static __inline__ void stopSound(s16 voice)
+{
+    if (voice >= 0 && voice < 0x18)
+    {
         func_8008BA70(voice);
     }
 }
 
-static __inline__ void pushBar(Vec3 *bar, s32 force) {
+static __inline__ void pushBar(Vec3 *bar, s32 force)
+{
     bar->x += force;
 }
 
-static __inline__ void pullBar(Vec3 *bar, s32 strength) {
+static __inline__ void pullBar(Vec3 *bar, s32 strength)
+{
     s32 pull = -bar->z;
 
     pull *= strength;
     bar->x += pull;
 }
 
-static __inline__ void moveBar(Vec3 *bar, s32 factor) {
+static __inline__ void moveBar(Vec3 *bar, s32 factor)
+{
     s32 speed = bar->y + bar->x;
 
     bar->x = 0;
@@ -74,36 +79,45 @@ static __inline__ void moveBar(Vec3 *bar, s32 factor) {
     bar->z += speed >> 12;
 }
 
-static __inline__ void limitBar(Vec3 *bar, s32 max) {
-    if (bar->z > max) {
+static __inline__ void limitBar(Vec3 *bar, s32 max)
+{
+    if (bar->z > max)
+    {
         bar->z = max;
         bar->y = 0;
         bar->x = 0;
     }
 }
 
-static __inline__ void stopBar(Vec3 *bar) {
-    if (bar->z < 0) {
+static __inline__ void stopBar(Vec3 *bar)
+{
+    if (bar->z < 0)
+    {
         bar->z = 0;
         bar->y = 0;
         bar->x = 0;
     }
 }
 
-static __inline__ void turnPage(Bri1StageInfo *obj) {
-    if (--obj->unk1C <= 0) {
+static __inline__ void turnPage(Bri1StageInfo *obj)
+{
+    if (--obj->unk1C <= 0)
+    {
         obj->unk1C = 3;
         obj->page++;
     }
 }
 
 /* the results of a stage: the bars bounce until the text is complete */
-void func_8012560C(Bri1StageInfo *obj) {
+void func_8012560C(Bri1StageInfo *obj)
+{
     s32 i;
 
-    switch (obj->state) {
+    switch (obj->state)
+    {
     case 0:
-        if (--obj->unk18 <= 0) {
+        if (--obj->unk18 <= 0)
+        {
             obj->unk18 = 0x78;
             obj->state++;
             obj->unk24 = playSound(1, 6);
@@ -111,33 +125,41 @@ void func_8012560C(Bri1StageInfo *obj) {
         }
         break;
     case 1:
-        for (i = 0; i < 9; i++) {
-            if (((nextRandom() >> 0x10) & 3) == 0) {
+        for (i = 0; i < 9; i++)
+        {
+            if (((nextRandom() >> 0x10) & 3) == 0)
+            {
                 pushBar(&obj->bars[i], 0x1638E38);
             }
         }
-        for (i = 3; i < 6; i++) {
-            if (((nextRandom() >> 0x10) & 3) == 0) {
+        for (i = 3; i < 6; i++)
+        {
+            if (((nextRandom() >> 0x10) & 3) == 0)
+            {
                 pushBar(&obj->bars[i], 0x10AAAAA);
             }
         }
-        if (((nextRandom() >> 0x10) & 3) == 0) {
+        if (((nextRandom() >> 0x10) & 3) == 0)
+        {
             pushBar(&obj->bars[4], 0x10AAAAA);
         }
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < 9; i++)
+        {
             pullBar(&obj->bars[i], 0x28);
             moveBar(&obj->bars[i], 0x199);
             limitBar(&obj->bars[i], 0xC8000);
             stopBar(&obj->bars[i]);
         }
-        if (--obj->unk18 <= 0) {
+        if (--obj->unk18 <= 0)
+        {
             stopSound(obj->unk24);
             stopSound(obj->unk28);
             killTask(obj);
         }
         break;
     }
-    switch (obj->page) {
+    switch (obj->page)
+    {
     case 0:
         turnPage(obj);
         break;
@@ -150,30 +172,36 @@ void func_8012560C(Bri1StageInfo *obj) {
     }
 }
 
-static __inline__ s32 isBarUp(Vec3 *bar) {
+static __inline__ s32 isBarUp(Vec3 *bar)
+{
     return bar->z > 0;
 }
 
-static __inline__ void drawImage(Image *image, s16 x, s16 y, s16 w, s16 h) {
+static __inline__ void drawImage(Image *image, s16 x, s16 y, s16 w, s16 h)
+{
     func_80037114(image, (y << 0x10) | (x & 0xFFFF), (h << 0x10) | w, image->uvClut);
 }
 
-static __inline__ void fillBox(s16 x, s16 y, s16 w, s16 h, s32 color) {
+static __inline__ void fillBox(s16 x, s16 y, s16 w, s16 h, s32 color)
+{
     func_80037080((y << 0x10) | (x & 0xFFFF), (h << 0x10) | w, color, 1);
 }
 
-static __inline__ void drawTimeBar(s16 x, s16 y, Vec3 *bar) {
+static __inline__ void drawTimeBar(s16 x, s16 y, Vec3 *bar)
+{
     s32 height = bar->z >> 12;
 
     fillBox(x, y - height, 8, height, 0x4C00FF00);
 }
 
-void func_801259B0(Bri1StageInfo *obj) {
+void func_801259B0(Bri1StageInfo *obj)
+{
     LINE_F2 *prim;
     DVECTOR pos;
     s32 i;
 
-    if (obj->state == 1) {
+    if (obj->state == 1)
+    {
         func_8003D3B8();
         func_8003D22C(0, 0);
         setTextAt(obj->x + 8, obj->y + 0xA, 0x2020E0);
@@ -194,7 +222,8 @@ void func_801259B0(Bri1StageInfo *obj) {
         setTextAt(obj->x + 0x10, obj->y - 0x12, 0x2020E0);
         func_8003CAE0(D_8012055C);
         func_8003D410();
-        switch (obj->page) {
+        switch (obj->page)
+        {
         case 3:
             func_8003D3B8();
             func_8003D22C(0, 0);
@@ -270,8 +299,10 @@ void func_801259B0(Bri1StageInfo *obj) {
         drawImage(&D_801206A0, obj->x, obj->y + 0x50, 0xE6, 0x3E);
         pos.vx = 0x7D;
         pos.vy = 0x12C;
-        for (i = 0; i < 9; i++) {
-            if (isBarUp(&obj->bars[i])) {
+        for (i = 0; i < 9; i++)
+        {
+            if (isBarUp(&obj->bars[i]))
+            {
                 drawTimeBar(pos.vx, pos.vy, &obj->bars[i]);
             }
             pos.vx += 13;
@@ -279,7 +310,8 @@ void func_801259B0(Bri1StageInfo *obj) {
     }
 }
 
-void func_80126058(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void func_80126058(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6)
+{
     s32 var_a0;
     s32 var_a1;
     Bri1StageInfo *temp_v0;
@@ -299,7 +331,8 @@ void func_80126058(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
     temp_v0->unk18 = arg5;
     temp_v0->unk1C = arg5;
     temp_v0->times = (s32 *) arg6;
-    do {
+    do
+    {
         temp_v0_2 = (void *) (var_a0 + (s32) temp_v0);
         temp_v0_2 = (u8 *) temp_v0_2 + 0x2C;
         var_a1 += 1;

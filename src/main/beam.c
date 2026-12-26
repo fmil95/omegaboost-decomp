@@ -27,12 +27,14 @@ char D_8009BC98[] = "(%4d)\n";
 #define LASER_OFFSET_Z (((SVec4 *) 0x1F800044)->x)
 #define LASER_COLOR (((Vec3 *) 0x1F80004C)->x)
 
-static __inline__ void ldControl27(s32 *p) {
+static __inline__ void ldControl27(s32 *p)
+{
     gte_ldcontrol(*p, 27);
 }
 
 /* a textured beam between two points */
-void func_800493BC(Vec3 *from, Vec3 *to, s32 radius, s32 color) {
+void func_800493BC(Vec3 *from, Vec3 *to, s32 radius, s32 color)
+{
     LaserScratch *s;
     POLY_FT4 *prim;
     s32 dx;
@@ -51,15 +53,19 @@ void func_800493BC(Vec3 *from, Vec3 *to, s32 radius, s32 color) {
     s = (LaserScratch *) 0x1F800000;
     pushTranslateFar(from);
     s->z = D_8009C010->t[2];
-    if (s->z < D_8009C084 >> 1) {
+    if (s->z < D_8009C084 >> 1)
+    {
         popMatrix();
         return;
     }
     s->shift = loadShiftedMatrix(D_8009C010);
     popMatrix();
-    if (s->z < 0x1000) {
+    if (s->z < 0x1000)
+    {
         s->texture = D_80013B38;
-    } else {
+    }
+    else
+    {
         s->texture = D_80013B28;
     }
     prim = (POLY_FT4 *) D_8009C08C;
@@ -90,7 +96,8 @@ void func_800493BC(Vec3 *from, Vec3 *to, s32 radius, s32 color) {
     gte_stIR0(&s->startRadius);
     dx = subtract(&s->end.vx, &s->start.vx);
     dy = subtract(&s->end.vy, &s->start.vy);
-    if (dx > 0x400 || dy > 0x200) {
+    if (dx > 0x400 || dy > 0x200)
+    {
         return;
     }
     angle = func_8007A858(dy, dx);
@@ -98,10 +105,9 @@ void func_800493BC(Vec3 *from, Vec3 *to, s32 radius, s32 color) {
     sinCos(&s->rightSine, &s->rightCosine, angle - 0x20000000);
     getSides(s->corners[0], s->corners[1], &s->start.vx, &s->start.vy, s->startRadius, s->leftSine,
              s->leftCosine, s->rightSine, s->rightCosine);
-    getSides(s->corners[2], s->corners[3], &s->end.vx, &s->end.vy, s->endRadius, s->rightSine,
-             s->rightCosine, s->leftSine, s->leftCosine);
-    rejectOffScreen(s->corners, 0x140, 0xE0, return)
-    w0 = WORD(s->corners[0]);
+    getSides(s->corners[2], s->corners[3], &s->end.vx, &s->end.vy, s->endRadius, s->rightSine, s->rightCosine,
+             s->leftSine, s->leftCosine);
+    rejectOffScreen(s->corners, 0x140, 0xE0, return) w0 = WORD(s->corners[0]);
     w1 = WORD(s->corners[1]);
     w2 = WORD(s->corners[2]);
     w3 = WORD(s->corners[3]);
@@ -121,7 +127,8 @@ void func_800493BC(Vec3 *from, Vec3 *to, s32 radius, s32 color) {
 }
 
 /* gives a matrix to the GTE, shifted right so that the translation fits */
-static __inline__ void loadShifted(Matrix *m) {
+static __inline__ void loadShifted(Matrix *m)
+{
     s32 far = m->t[2];
     s32 zeros;
     s32 shift;
@@ -141,7 +148,8 @@ static __inline__ void loadShifted(Matrix *m) {
     gte_ldcontrol(m->t[2] >> shift, 7);
 }
 
-static __inline__ void rotateSpritePos(s32 shift) {
+static __inline__ void rotateSpritePos(s32 shift)
+{
     ((SVECTOR *) 0x1F80036C)->vx = SPRITE_REL_X >> shift;
     ((SVECTOR *) 0x1F80036C)->vy = SPRITE_REL_Y >> shift;
     ((SVECTOR *) 0x1F80036C)->vz = SPRITE_REL_Z >> shift;
@@ -150,7 +158,8 @@ static __inline__ void rotateSpritePos(s32 shift) {
     gte_rtv0();
 }
 
-void func_80049D14(FlatSprite *sprite, Vec3 *pos) {
+void func_80049D14(FlatSprite *sprite, Vec3 *pos)
+{
     SpriteScratch *s = (SpriteScratch *) 0x1F800000;
     Matrix *m = D_8009C010;
     POLY_FT4 *prim;
@@ -166,16 +175,19 @@ void func_80049D14(FlatSprite *sprite, Vec3 *pos) {
     SPRITE_REL_Y = pos->y - m->t[1];
     SPRITE_REL_Z = pos->z - m->t[2];
     a = SPRITE_REL_X;
-    if (a < 0) {
+    if (a < 0)
+    {
         a = -a;
     }
     b = SPRITE_REL_Y;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
     b = SPRITE_REL_Z;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
@@ -195,7 +207,8 @@ void func_80049D14(FlatSprite *sprite, Vec3 *pos) {
     s->matrix.t[1] <<= shift;
     s->matrix.t[2] <<= shift;
     s->depth = s->matrix.t[2];
-    if (s->depth < D_8009C084 >> 1) {
+    if (s->depth < D_8009C084 >> 1)
+    {
         return;
     }
     loadShifted(&s->matrix);
@@ -231,15 +244,18 @@ void func_80049D14(FlatSprite *sprite, Vec3 *pos) {
     *(s32 *) &prim->x2 = w2;
     *(s32 *) &prim->x3 = w3;
     s->depth -= sprite->bottomRight.vx;
-    if (s->depth < 0) {
+    if (s->depth < 0)
+    {
         s->depth = 0;
     }
     z = s->depth >> 5;
-    if (s->depth >= 0x4000) {
+    if (s->depth >= 0x4000)
+    {
         z = ((s->depth - 0x4000) >> 8) + 0x200;
     }
     z++;
-    if (z >= 0x400) {
+    if (z >= 0x400)
+    {
         z = 0x3FF;
     }
     ot = D_8009C058;
@@ -248,7 +264,8 @@ void func_80049D14(FlatSprite *sprite, Vec3 *pos) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-void func_8004A26C(TurnedSprite *sprite, Vec3 *pos, u32 angle) {
+void func_8004A26C(TurnedSprite *sprite, Vec3 *pos, u32 angle)
+{
     TurnedScratch *s = (TurnedScratch *) 0x1F800000;
     Matrix *m = D_8009C010;
     POLY_FT4 *prim;
@@ -266,16 +283,19 @@ void func_8004A26C(TurnedSprite *sprite, Vec3 *pos, u32 angle) {
     SPRITE_REL_Y = pos->y - m->t[1];
     SPRITE_REL_Z = pos->z - m->t[2];
     a = SPRITE_REL_X;
-    if (a < 0) {
+    if (a < 0)
+    {
         a = -a;
     }
     b = SPRITE_REL_Y;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
     b = SPRITE_REL_Z;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
@@ -300,7 +320,8 @@ void func_8004A26C(TurnedSprite *sprite, Vec3 *pos, u32 angle) {
     s->matrix.pos.y <<= shift;
     s->matrix.pos.z <<= shift;
     s->depth = s->matrix.pos.z;
-    if (s->depth < D_8009C084 >> 1) {
+    if (s->depth < D_8009C084 >> 1)
+    {
         return;
     }
     loadShifted((Matrix *) &s->matrix);
@@ -340,15 +361,18 @@ void func_8004A26C(TurnedSprite *sprite, Vec3 *pos, u32 angle) {
     *(s32 *) &prim->x2 = w2;
     *(s32 *) &prim->x3 = w3;
     s->depth -= sprite->bottomRight.vx;
-    if (s->depth < 0) {
+    if (s->depth < 0)
+    {
         s->depth = 0;
     }
     z = s->depth >> 5;
-    if (s->depth >= 0x4000) {
+    if (s->depth >= 0x4000)
+    {
         z = ((s->depth - 0x4000) >> 8) + 0x200;
     }
     z++;
-    if (z >= 0x400) {
+    if (z >= 0x400)
+    {
         z = 0x3FF;
     }
     ot = D_8009C058;
@@ -357,7 +381,8 @@ void func_8004A26C(TurnedSprite *sprite, Vec3 *pos, u32 angle) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-void func_8004A828(FlatSprite *sprite, Vec3 *pos) {
+void func_8004A828(FlatSprite *sprite, Vec3 *pos)
+{
     SpriteScratch *s = (SpriteScratch *) 0x1F800000;
     Matrix *m = D_8009C010;
     POLY_FT4 *prim;
@@ -374,16 +399,19 @@ void func_8004A828(FlatSprite *sprite, Vec3 *pos) {
     SPRITE_REL_Y = pos->y - m->t[1];
     SPRITE_REL_Z = pos->z - m->t[2];
     a = SPRITE_REL_X;
-    if (a < 0) {
+    if (a < 0)
+    {
         a = -a;
     }
     b = SPRITE_REL_Y;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
     b = SPRITE_REL_Z;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
@@ -403,7 +431,8 @@ void func_8004A828(FlatSprite *sprite, Vec3 *pos) {
     s->matrix.t[1] <<= shift;
     s->matrix.t[2] <<= shift;
     s->depth = s->matrix.t[2];
-    if (s->depth < D_8009C084 >> 1) {
+    if (s->depth < D_8009C084 >> 1)
+    {
         return;
     }
     loadShifted(&s->matrix);
@@ -427,7 +456,8 @@ void func_8004A828(FlatSprite *sprite, Vec3 *pos) {
     s->corners[2].vy = s->corners[3].vy;
     rejectOffScreen(s->corners, 0x140, 0xE0, return);
     fog = s->depth >> 3;
-    if (fog >= 0x1000) {
+    if (fog >= 0x1000)
+    {
         return;
     }
     gte_lddp(fog);
@@ -444,15 +474,18 @@ void func_8004A828(FlatSprite *sprite, Vec3 *pos) {
     *(s32 *) &prim->x2 = w2;
     *(s32 *) &prim->x3 = w3;
     s->depth -= sprite->bottomRight.vx;
-    if (s->depth < 0) {
+    if (s->depth < 0)
+    {
         s->depth = 0;
     }
     z = s->depth >> 5;
-    if (s->depth >= 0x4000) {
+    if (s->depth >= 0x4000)
+    {
         z = ((s->depth - 0x4000) >> 8) + 0x200;
     }
     z++;
-    if (z >= 0x400) {
+    if (z >= 0x400)
+    {
         z = 0x3FF;
     }
     ot = D_8009C058;
@@ -461,7 +494,8 @@ void func_8004A828(FlatSprite *sprite, Vec3 *pos) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-static __inline__ s32 getPositionShift(s32 z) {
+static __inline__ s32 getPositionShift(s32 z)
+{
     s32 zeros;
 
     gte_ldlzc(z);
@@ -472,7 +506,8 @@ static __inline__ s32 getPositionShift(s32 z) {
 }
 
 /* gives the position of a matrix to the GTE, shifted right so that it fits; returns the shift */
-static __inline__ s32 loadFarPosition(Matrix *m) {
+static __inline__ s32 loadFarPosition(Matrix *m)
+{
     s32 z = m->t[2];
     s32 shift = getPositionShift(z);
 
@@ -489,7 +524,8 @@ static __inline__ s32 loadFarPosition(Matrix *m) {
 #define STRETCH_SPRITE (*(FlatSprite **) 0x1F800058)
 
 /* a picture stretched between two points of the world */
-void func_8004ADB0(FlatSprite *sprite, Vec3 *from, Vec3 *to, s32 size) {
+void func_8004ADB0(FlatSprite *sprite, Vec3 *from, Vec3 *to, s32 size)
+{
     StretchScratch *s = (StretchScratch *) 0x1F800000;
     Matrix *old = D_8009C010;
     FlatSprite *picture;
@@ -505,7 +541,8 @@ void func_8004ADB0(FlatSprite *sprite, Vec3 *from, Vec3 *to, s32 size) {
     STRETCH_TO = to;
     STRETCH_SPRITE = sprite;
     STRETCH_DEPTH = 0;
-    for (i = 1; i >= 0; i--) {
+    for (i = 1; i >= 0; i--)
+    {
         Matrix *matrix = &STRETCH_MATRIX;
         Vec3 *pos = s->points[i];
         Matrix *m = D_8009C010;
@@ -518,16 +555,19 @@ void func_8004ADB0(FlatSprite *sprite, Vec3 *from, Vec3 *to, s32 size) {
         Matrix *inner;
 
         a = x;
-        if (a < 0) {
+        if (a < 0)
+        {
             a = -a;
         }
         b = y;
-        if (b < 0) {
+        if (b < 0)
+        {
             b = -b;
         }
         a |= b;
         b = z;
-        if (b < 0) {
+        if (b < 0)
+        {
             b = -b;
         }
         a |= b;
@@ -566,7 +606,8 @@ void func_8004ADB0(FlatSprite *sprite, Vec3 *from, Vec3 *to, s32 size) {
         depth = s->matrix.t[2];
         s->depths[i] = depth;
         inner = &s->matrix;
-        if (depth < 0) {
+        if (depth < 0)
+        {
             return;
         }
         shift = loadFarPosition(inner);
@@ -612,11 +653,13 @@ void func_8004ADB0(FlatSprite *sprite, Vec3 *from, Vec3 *to, s32 size) {
     *(u32 *) &prim->u3 = w3;
     *(u32 *) &prim->r0 = sprite->color;
     z = s->depth >> 5;
-    if (s->depth >= 0x4000) {
+    if (s->depth >= 0x4000)
+    {
         z = ((s->depth - 0x4000) >> 8) + 0x200;
     }
     z++;
-    if (z >= 0x400) {
+    if (z >= 0x400)
+    {
         z = 0x3FF;
     }
     ot = D_8009C058;
@@ -626,7 +669,8 @@ void func_8004ADB0(FlatSprite *sprite, Vec3 *from, Vec3 *to, s32 size) {
 }
 
 /* a line from a point in the world to an offset from it */
-void func_8004B3D8(Vec3 *pos, SVECTOR *offset, s32 fromColor, s32 toColor) {
+void func_8004B3D8(Vec3 *pos, SVECTOR *offset, s32 fromColor, s32 toColor)
+{
     GradientLine *line;
     GradientLinePacket *packet;
     DR_TPAGE *mode;
@@ -640,7 +684,8 @@ void func_8004B3D8(Vec3 *pos, SVECTOR *offset, s32 fromColor, s32 toColor) {
 
     pushTranslateFar(pos);
     depth = D_8009C010->t[2];
-    if (depth < D_8009C084 >> 1) {
+    if (depth < D_8009C084 >> 1)
+    {
         popMatrix();
         return;
     }
@@ -677,7 +722,8 @@ visible:
     addPrimPair(ot, line, 4, mode, 1);
 }
 
-static __inline__ void setMarkSprite(ModeSprite16 *prim, s32 tpage, s32 color, s32 xy, s32 uvClut) {
+static __inline__ void setMarkSprite(ModeSprite16 *prim, s32 tpage, s32 color, s32 xy, s32 uvClut)
+{
     prim->tpage = tpage;
     prim->color = color;
     setWord(&prim->xy, xy);
@@ -685,7 +731,8 @@ static __inline__ void setMarkSprite(ModeSprite16 *prim, s32 tpage, s32 color, s
 }
 
 /* draws the marker of a target, in one of 16 colours */
-void func_8004B8CC(void *arg0, s32 arg1) {
+void func_8004B8CC(void *arg0, s32 arg1)
+{
     s32 *uvClut = (s32 *) 0x1F800018;
     s32 *xy;
     s32 pos;
@@ -694,11 +741,13 @@ void func_8004B8CC(void *arg0, s32 arg1) {
 
     *uvClut = ((arg1 * 4 + 0x2E0) & 0x3F) << 2 | 0x3DB4F000;
     xy = (s32 *) 0x1F800014;
-    if (func_800799AC(arg0, 0x1F800014) == 0) {
+    if (func_800799AC(arg0, 0x1F800014) == 0)
+    {
         return;
     }
     pos = *xy;
-    if ((u32) (pos >> 16) <= 0xE0 && (s16) pos >= 0 && (s16) pos <= 0x140) {
+    if ((u32) (pos >> 16) <= 0xE0 && (s16) pos >= 0 && (s16) pos <= 0x140)
+    {
         TextPos *left = (TextPos *) 0x1F800014;
         TextPos *top = (TextPos *) 0x1F800016;
 

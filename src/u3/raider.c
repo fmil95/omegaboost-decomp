@@ -17,7 +17,8 @@ u8 D_8012082C[8] IN_RODATA = { 255, 255, 128, 58, 0, 6, 0, 0 };
 
 Obj8_2 *D_8012358C = 0;
 
-void func_80121564(Obj8_2 *arg0, Vec3 *arg1) {
+void func_80121564(Obj8_2 *arg0, Vec3 *arg1)
+{
     s32 temp2;
     u32 temp1;
     U3Obj_80121564 *t;
@@ -93,8 +94,10 @@ void func_80121564(Obj8_2 *arg0, Vec3 *arg1) {
     temp_v0->unk68 = func_8007A53C((5 << temp_v0->unk70) * 0xC);
     pos = (Vec3 *) (sp18_p);
     i = 0;
-    if (i < (temp_v0->unk64 << temp_v0->unk70)) {
-        do {
+    if (i < (temp_v0->unk64 << temp_v0->unk70))
+    {
+        do
+        {
             Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
             p->x = pos->x;
             temp2 = pos->y;
@@ -116,7 +119,8 @@ void func_80121564(Obj8_2 *arg0, Vec3 *arg1) {
     countSpawn();
 }
 
-static __inline__ void unlockRaider(U3Raider *obj) {
+static __inline__ void unlockRaider(U3Raider *obj)
+{
     s32 damage = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
@@ -128,7 +132,8 @@ static __inline__ void unlockRaider(U3Raider *obj) {
     obj->lock.unk2 |= 2;
 }
 
-void func_80121844(U3Raider *obj) {
+void func_80121844(U3Raider *obj)
+{
     Glow *box;
     Lock *lock;
     Lock *lock2;
@@ -141,36 +146,44 @@ void func_80121844(U3Raider *obj) {
     Vec3 *point;
     Vec3 tip;
 
-    if (obj->health > 0) {
+    if (obj->health > 0)
+    {
         falls = 0;
-        switch (obj->glow.unk1) {
-            case 2:
-                playSoundCycleB(&obj->motion.pos, 1, 4);
-                falls = 1;
-                obj->health -= obj->glow.unk6;
-                break;
-            case 1:
-                playSoundCycleB(&obj->motion.pos, 2, 3);
-                obj->health = 0;
-                func_8005E150((s32) obj, &obj->motion.pos, D_8012082C, 0x1E);
-                break;
+        switch (obj->glow.unk1)
+        {
+        case 2:
+            playSoundCycleB(&obj->motion.pos, 1, 4);
+            falls = 1;
+            obj->health -= obj->glow.unk6;
+            break;
+        case 1:
+            playSoundCycleB(&obj->motion.pos, 2, 3);
+            obj->health = 0;
+            func_8005E150((s32) obj, &obj->motion.pos, D_8012082C, 0x1E);
+            break;
         }
-        if (obj->lock.unk1 != 0) {
+        if (obj->lock.unk1 != 0)
+        {
             obj->health -= obj->lock.damage;
             D_8009C05C += 1;
             D_8009C020 = D_8009C020 * 0x5D588B65 + 1;
-            if ((((u32) D_8009C020 >> 0x10) & 3) == 0) {
+            if ((((u32) D_8009C020 >> 0x10) & 3) == 0)
+            {
                 falls = 1;
             }
         }
-        if (obj->health <= 0) {
+        if (obj->health <= 0)
+        {
             unlockRaider(obj);
             countKill();
             D_8009C048.unk0 += 0x12C;
-            if (falls) {
+            if (falls)
+            {
                 obj->mode = 1;
                 obj->step = 0;
-            } else {
+            }
+            else
+            {
                 pos = &obj->motion.pos;
                 func_80064F04((s32) obj, pos, (s32) D_8001567C, 0x1A);
                 playSoundCycleB(pos, 2, 3);
@@ -180,33 +193,38 @@ void func_80121844(U3Raider *obj) {
             }
         }
     }
-    switch (obj->mode) {
-        case 0:
-            func_80121D60(obj);
-            break;
-        case 1:
-            func_80122474((U3Wreck *) obj);
-            if (TASK(obj)->update == 0) {
-                return;
-            }
-            break;
+    switch (obj->mode)
+    {
+    case 0:
+        func_80121D60(obj);
+        break;
+    case 1:
+        func_80122474((U3Wreck *) obj);
+        if (TASK(obj)->update == 0)
+        {
+            return;
+        }
+        break;
     }
     func_8007897C(&tip, -0x480, obj->spin.pos.x, obj->spin.pos.y);
     tip.x += obj->motion.pos.x;
     tip.y += obj->motion.pos.y;
     tip.z += obj->motion.pos.z;
     trail = &obj->trail;
-    if (--obj->trail.index < 0) {
+    if (--obj->trail.index < 0)
+    {
         obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
     }
     point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
     point->x = tip.x;
     point->y = tip.y;
     point->z = tip.z;
-    if (obj->health > 0) {
+    if (obj->health > 0)
+    {
         box = &obj->glow;
         obj->glow.unk1 = 0;
-        if (!(obj->glow.unk2 & 2)) {
+        if (!(obj->glow.unk2 & 2))
+        {
             list = &D_800A7EF8;
             obj->glow.unkC = list->unkC;
             list->unkC = (s32) box;
@@ -214,17 +232,20 @@ void func_80121844(U3Raider *obj) {
         lock = &obj->lock;
         lock2 = lock;
         obj->lock.unk1 = 0;
-        if (!(obj->lock.unk2 & 2)) {
+        if (!(obj->lock.unk2 & 2))
+        {
             list2 = &D_800A7EF8;
             obj->lock.unkC = list2->unk1C;
             list2->unk1C = (s32) lock2;
-            if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+            if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0)
+            {
                 ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
                 obj->lock.unk24 = 0;
                 obj->lock.unk2C = 0;
             }
             time = lock->unk2C;
-            if (time > 0) {
+            if (time > 0)
+            {
                 lock->unk2C = time - 1;
             }
         }
@@ -232,40 +253,52 @@ void func_80121844(U3Raider *obj) {
     obj->phase += 0x55555555;
 }
 
-static __inline__ s32 isRaiderNear(U3Raider *obj, Obj7F4 *b, s32 range) {
+static __inline__ s32 isRaiderNear(U3Raider *obj, Obj7F4 *b, s32 range)
+{
     s32 d = obj->motion.pos.x - b->unk34;
 
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.y - b->unk38;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.z - b->unk3C;
     return abs(d) <= range;
 }
 
-void func_80121D60(U3Raider *obj) {
+void func_80121D60(U3Raider *obj)
+{
     Vec3 target;
     Vec3 f;
     s32 factor;
 
-    if (obj->voiceDelay > 0) {
+    if (obj->voiceDelay > 0)
+    {
         obj->voiceDelay--;
-    } else if (isRaiderNear(obj, D_8009C064, 0x1800)) {
-        if (((nextRandom() >> 0x10) ^ 1) & 1) {
+    }
+    else if (isRaiderNear(obj, D_8009C064, 0x1800))
+    {
+        if (((nextRandom() >> 0x10) ^ 1) & 1)
+        {
             playSoundAt(&obj->motion.pos, 0, 0);
-        } else {
+        }
+        else
+        {
             playSoundAt(&obj->motion.pos, 0, 1);
         }
         obj->voiceDelay = 0x3C;
     }
-    if (((nextRandom() >> 0x10) & 0x3F) == 0) {
+    if (((nextRandom() >> 0x10) & 0x3F) == 0)
+    {
         func_80123098(D_8009C064, &obj->motion.pos, (Obj8_4 *) &obj->spin.pos, 5);
         playSoundAtB(&obj->motion.pos, 2, 0);
     }
-    if (obj->timer > 0) {
+    if (obj->timer > 0)
+    {
         func_80078A9C(&target, &obj->motion.pos, (Vec3 *) &D_8009C064->unk34);
         factor = 0x28;
         f.x = target.x - obj->spin.pos.x;
@@ -278,10 +311,13 @@ void func_80121D60(U3Raider *obj) {
         obj->spin.accel.y += f.y;
         obj->spin.accel.z += f.z;
         obj->spin.accel.z -= obj->spin.accel.y;
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) - 0x5A;
         }
-    } else if (++obj->timer > 0) {
+    }
+    else if (++obj->timer > 0)
+    {
         obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xE) + 0x1E;
     }
     func_8007897C(&f, 0x471C7, obj->spin.pos.x, obj->spin.pos.y);
@@ -293,21 +329,25 @@ void func_80121D60(U3Raider *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-static __inline__ s32 isEven(u32 v) {
+static __inline__ s32 isEven(u32 v)
+{
     return (v & 1) == 0;
 }
 
-void func_80122474(U3Wreck *obj) {
+void func_80122474(U3Wreck *obj)
+{
     Vec3 spot;
     Vec3 dir;
     void *pos;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->step = 1;
         obj->timer = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0xF) + 0x1E;
     case 1:
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             pos = &obj->motion.pos;
             func_80064F04(obj, (s32) pos, (s32) D_8001567C, 0x1A);
             playSoundCycleB(pos, 2, 3);
@@ -316,14 +356,15 @@ void func_80122474(U3Wreck *obj) {
         }
         break;
     }
-    if (isEven(nextRandom() >> 0x10)) {
-            spot.x = (nextRandom() >> 0x16) - 0x200;
-            spot.y = (nextRandom() >> 0x16) - 0x200;
-            spot.z = (nextRandom() >> 0x16) - 0x200;
-            spot.x += obj->motion.pos.x;
-            spot.y += obj->motion.pos.y;
-            spot.z += obj->motion.pos.z;
-            func_80064F04(obj, (s32) &spot, (s32) D_8001567C, 0x1A);
+    if (isEven(nextRandom() >> 0x10))
+    {
+        spot.x = (nextRandom() >> 0x16) - 0x200;
+        spot.y = (nextRandom() >> 0x16) - 0x200;
+        spot.z = (nextRandom() >> 0x16) - 0x200;
+        spot.x += obj->motion.pos.x;
+        spot.y += obj->motion.pos.y;
+        spot.z += obj->motion.pos.z;
+        func_80064F04(obj, (s32) &spot, (s32) D_8001567C, 0x1A);
     }
     obj->spin.accel.z += 0x01948B0F;
     obj->spin.accel.x += getTurn(0x20000000, obj->spin.pos.x, 0x28);
@@ -335,36 +376,46 @@ void func_80122474(U3Wreck *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-void func_80122A44(U3Obj_80121844 *arg0) {
+void func_80122A44(U3Obj_80121844 *arg0)
+{
     s32 isFar = 0;
     s32 visible = 0;
 
     pushTranslateFar((Vec3 *) (&arg0->unk8C));
-    if (D_8009C010->t[2] > 0xA000) {
+    if (D_8009C010->t[2] > 0xA000)
+    {
         isFar = 1;
-        if (!isOutOfView(0x80)) {
+        if (!isOutOfView(0x80))
+        {
             func_80072520((u8 *) arg0 + 0x5C);
         }
-    } else if (!isOutOfView(0x800)) {
+    }
+    else if (!isOutOfView(0x800))
+    {
         rotateMatrix(&arg0->unkB0);
         func_80068FEC(D_8009C03C + 0x10);
         visible = 1;
     }
     popMatrix();
-    if (visible != 0 && arg0->unkD0 != 1 && (D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk40 > 0)) {
+    if (visible != 0 && arg0->unkD0 != 1 && (D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) &&
+        (arg0->unk40 > 0))
+    {
         func_80065B0C(*(s32 **) &arg0->unk2C, (s32) ((u8 *) arg0 + 0x50));
     }
-    if (isFar == 0) {
+    if (isFar == 0)
+    {
         func_8004B9D8(&arg0->unk60, 0x18, **(s32 **) &arg0->unk60);
     }
 }
 
-void func_80122EB8(Obj8_2 *arg0) {
+void func_80122EB8(Obj8_2 *arg0)
+{
     Vec4 vel;
     Vec4 rot;
     Vec3 *p;
 
-    if (arg0->unk4 < 0x20) {
+    if (arg0->unk4 < 0x20)
+    {
         rot.x = ((nextRandom() >> 0x10) * 0xE39) + 0xF8E38E39;
         rot.y = nextRandom();
         rot.z = 0;
@@ -372,14 +423,16 @@ void func_80122EB8(Obj8_2 *arg0) {
         func_8007897C(p, 0xB000, rot.x, rot.y);
         func_80121564(arg0, p);
         arg0->unk4++;
-        if (--arg0->unk0 < 0) {
+        if (--arg0->unk0 < 0)
+        {
             TASK(arg0)->update = 0;
             D_8012358C = NULL;
         }
     }
 }
 
-void func_80122FB0(void *arg0) {
+void func_80122FB0(void *arg0)
+{
     Obj8_2 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj8_2), func_80122EB8, 0, 0);
@@ -388,7 +441,8 @@ void func_80122FB0(void *arg0) {
     temp_v0->unk4 = 0;
 }
 
-void func_80122FF4(U3Obj_80122FF4 *arg0) {
+void func_80122FF4(U3Obj_80122FF4 *arg0)
+{
     s32 tmp;
 
     func_8003B7D8((u8 *) arg0 + 0xBC);
@@ -404,8 +458,10 @@ void func_80122FF4(U3Obj_80122FF4 *arg0) {
     func_8012306C();
 }
 
-void func_8012306C(void) {
-    if (D_8012358C != NULL) {
+void func_8012306C(void)
+{
+    if (D_8012358C != NULL)
+    {
         D_8012358C->unk4--;
     }
 }

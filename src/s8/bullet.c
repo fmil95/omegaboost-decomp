@@ -10,7 +10,8 @@ u8 D_801209A8[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
 
 u8 D_801209B0[8] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58 };
 
-void func_80124560(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+void func_80124560(void *arg0, Vec3 *arg1, Vec3 *arg2)
+{
     Obj4C *temp_v0;
 
     temp_v0 = func_8007A104(arg0, sizeof(Obj4C), func_80124670, func_801247F8, 0);
@@ -37,13 +38,14 @@ void func_80124560(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->vel.x = arg2->x;
     temp_v0->vel.y = arg2->y;
     temp_v0->vel.z = arg2->z;
-    temp_v0->unk24 = (s16) -(temp_v0->vel.x >> 0xB);
-    temp_v0->unk26 = (s16) -(temp_v0->vel.y >> 0xB);
-    temp_v0->unk28 = (s16) -(temp_v0->vel.z >> 0xB);
+    temp_v0->unk24 = (s16) - (temp_v0->vel.x >> 0xB);
+    temp_v0->unk26 = (s16) - (temp_v0->vel.y >> 0xB);
+    temp_v0->unk28 = (s16) - (temp_v0->vel.z >> 0xB);
     temp_v0->unk2C = 0x5A;
 }
 
-void func_80124670(Obj4C *arg0) {
+void func_80124670(Obj4C *arg0)
+{
     void *box;
     Obj20 *list;
     u32 screenPos;
@@ -60,31 +62,36 @@ void func_80124670(Obj4C *arg0) {
     arg0->accel.z = 0;
     arg0->pos.z += arg0->vel.z >> 0xC;
     box = &arg0->unk30;
-    if (arg0->unk31 != 0) {
+    if (arg0->unk31 != 0)
+    {
         func_800735E0(arg0, pos, (s32) &D_8012099C);
         func_80028400(pos, &screenPos);
         playHitSound(screenPos, 0xF);
         killTask(arg0);
         return;
     }
-    if (arg0->pos.y <= 0) {
+    if (arg0->pos.y <= 0)
+    {
         func_80073720(arg0, pos, (s32) &D_8012099C);
         killTask(arg0);
         return;
     }
-    if (--arg0->unk2C < 0) {
+    if (--arg0->unk2C < 0)
+    {
         killTask(arg0);
         return;
     }
     arg0->unk31 = 0;
-    if (!(arg0->unk32 & 2)) {
+    if (!(arg0->unk32 & 2))
+    {
         list = &D_800A7EF8;
         arg0->unk3C = list->unk10;
         list->unk10 = (s32) box;
     }
 }
 
-void func_801247F8(s32 arg0) {
+void func_801247F8(s32 arg0)
+{
     s32 temp_s0;
     s32 temp_s1;
 

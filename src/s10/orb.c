@@ -4,11 +4,13 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-static __inline__ s16 sineS(u32 index) {
+static __inline__ s16 sineS(u32 index)
+{
     return ((S10SinTab *) 0x1F80039C)->sine[index];
 }
 
-static __inline__ void initGlow(S10Orb *obj, s32 size, s32 strength) {
+static __inline__ void initGlow(S10Orb *obj, s32 size, s32 strength)
+{
     obj->glow.type = 1;
     obj->glow.unk1 = 0;
     obj->glow.unk2 = 0;
@@ -22,7 +24,8 @@ static __inline__ void initGlow(S10Orb *obj, s32 size, s32 strength) {
     obj->glow.unk18 = 1;
 }
 
-static __inline__ void initLock(S10Orb *obj, s32 size, s32 kind) {
+static __inline__ void initLock(S10Orb *obj, s32 size, s32 kind)
+{
     obj->lock.type = 4;
     obj->lock.unk1 = 0;
     obj->lock.unk2 = 0;
@@ -41,7 +44,8 @@ static __inline__ void initLock(S10Orb *obj, s32 size, s32 kind) {
     obj->lock.unk3C = 1;
 }
 
-void func_80135B70(void *arg0, Vec3 *arg1, s32 *arg2, s32 arg3) {
+void func_80135B70(void *arg0, Vec3 *arg1, s32 *arg2, s32 arg3)
+{
     S10Orb *obj = func_8007A198(arg0, sizeof(S10Orb), func_80135D6C, func_80136810, 0);
 
     obj->motion.accel.x = 0;
@@ -88,7 +92,8 @@ void func_80135B70(void *arg0, Vec3 *arg1, s32 *arg2, s32 arg3) {
     obj->unkF8 = 0;
 }
 
-static __inline__ void unlockOrb(S10Orb *obj) {
+static __inline__ void unlockOrb(S10Orb *obj)
+{
     s32 left = obj->lock.unk24 - obj->lock.unk30;
 
     obj->lock.unk1 = 0;
@@ -100,11 +105,13 @@ static __inline__ void unlockOrb(S10Orb *obj) {
     obj->lock.unk2 |= 2;
 }
 
-static __inline__ void linkOrbGlow(S10Orb *obj) {
+static __inline__ void linkOrbGlow(S10Orb *obj)
+{
     Glow *glow = &obj->glow;
 
     obj->glow.unk1 = 0;
-    if (!(obj->glow.unk2 & 2)) {
+    if (!(obj->glow.unk2 & 2))
+    {
         Obj20 *list = &D_800A7EF8;
 
         obj->glow.unkC = list->unkC;
@@ -112,40 +119,48 @@ static __inline__ void linkOrbGlow(S10Orb *obj) {
     }
 }
 
-static __inline__ void linkOrbLock(S10Orb *obj) {
+static __inline__ void linkOrbLock(S10Orb *obj)
+{
     Lock *lock = &obj->lock;
 
     obj->lock.unk1 = 0;
-    if (!(obj->lock.unk2 & 2)) {
+    if (!(obj->lock.unk2 & 2))
+    {
         Obj20 *list = &D_800A7EF8;
 
         obj->lock.unkC = list->unk1C;
         list->unk1C = (s32) lock;
-        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0) {
+        if (obj->lock.unk24 > 0 && obj->lock.unk30 <= 0 && --obj->lock.unk28 < 0)
+        {
             ((Obj18_2 *) list->unk4)->unk14 -= obj->lock.unk24;
             obj->lock.unk24 = 0;
             obj->lock.unk2C = 0;
         }
-        if (lock->unk2C > 0) {
+        if (lock->unk2C > 0)
+        {
             lock->unk2C--;
         }
     }
 }
 
-static __inline__ void moveOrbSize(S10Orb *obj, s32 factor) {
+static __inline__ void moveOrbSize(S10Orb *obj, s32 factor)
+{
     obj->size.y += obj->size.x;
     obj->size.y -= springDrag(obj->size.y, factor);
     obj->size.z += obj->size.y >> 12;
     obj->size.x = 0;
 }
 
-void func_80135D6C(S10Orb *obj) {
+void func_80135D6C(S10Orb *obj)
+{
     Vec3 angle;
     Vec3 pull;
     s32 factor;
 
-    if (obj->health > 0) {
-        switch (obj->glow.unk1) {
+    if (obj->health > 0)
+    {
+        switch (obj->glow.unk1)
+        {
         case 1:
             break;
         case 2:
@@ -158,7 +173,8 @@ void func_80135D6C(S10Orb *obj) {
             obj->color[2].accel = 0;
             obj->color[2].speed = 0;
             obj->color[2].value = 0x800;
-            if (obj->cooldown <= 0) {
+            if (obj->cooldown <= 0)
+            {
                 func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
                 func_80135784(obj, &obj->motion.pos, &angle);
                 playSoundAt(&obj->motion.pos, 0, 2);
@@ -167,7 +183,8 @@ void func_80135D6C(S10Orb *obj) {
             obj->health -= 2;
             break;
         }
-        switch ((u8) obj->lock.unk1) {
+        switch ((u8) obj->lock.unk1)
+        {
         case 7:
         case 8:
             obj->color[0].accel = 0;
@@ -184,10 +201,12 @@ void func_80135D6C(S10Orb *obj) {
             obj->health -= obj->lock.damage;
             break;
         }
-        if (func_8013924C() == 0) {
+        if (func_8013924C() == 0)
+        {
             obj->health = 0;
         }
-        if (obj->health <= 0) {
+        if (obj->health <= 0)
+        {
             unlockOrb(obj);
             func_8005C0A4(obj, &obj->motion.pos, D_80123AC4);
             func_8005C0A4(obj, &obj->motion.pos, D_80123AD8);
@@ -199,7 +218,8 @@ void func_80135D6C(S10Orb *obj) {
             return;
         }
     }
-    if (obj->cooldown > 0) {
+    if (obj->cooldown > 0)
+    {
         obj->cooldown--;
     }
     obj->spot.x = sineS(((u32) ((obj->slot << 0x1D) + *obj->angle) >> 0x13) + 0x800);
@@ -219,12 +239,14 @@ void func_80135D6C(S10Orb *obj) {
     scrollBy(&obj->motion.pos.z, D_8009C030->unk4C);
     obj->size.x += 0xE38E;
     moveOrbSize(obj, 0x199);
-    if (isAbove(obj->size.z, 0x600)) {
+    if (isAbove(obj->size.z, 0x600))
+    {
         obj->size.z = 0x600;
         obj->size.y = 0;
         obj->size.x = 0;
     }
-    if (obj->size.z < 0) {
+    if (obj->size.z < 0)
+    {
         obj->size.z = 0;
         obj->size.y = 0;
         obj->size.x = 0;
@@ -238,25 +260,25 @@ void func_80135D6C(S10Orb *obj) {
     obj->echo[0].accel += getPull(0x333, obj->echo[0].value, 0x28);
     obj->echo[1].accel += getPull(0x333, obj->echo[1].value, 0x28);
     obj->echo[2].accel += getPull(0x333, obj->echo[2].value, 0x28);
-    updateSpring(&obj->color[0])
-    updateSpring(&obj->color[1])
-    updateSpring(&obj->color[2])
-    updateSpring(&obj->echo[0])
-    updateSpring(&obj->echo[1])
-    updateSpring(&obj->echo[2])
-    if (obj->health > 0) {
+    updateSpring(&obj->color[0]) updateSpring(&obj->color[1]) updateSpring(&obj->color[2])
+        updateSpring(&obj->echo[0]) updateSpring(&obj->echo[1])
+            updateSpring(&obj->echo[2]) if (obj->health > 0)
+    {
         linkOrbGlow(obj);
         linkOrbLock(obj);
     }
 }
 
-void func_80136810(S10Orb *obj) {
+void func_80136810(S10Orb *obj)
+{
     s32 tpage = getTPage(0, 1, 0x140, 0x100);
     s32 clut = getClut(0x280, 0xEA);
-    s32 color = 0x3A000000 | (((obj->color[2].value >> 4) & 0xFF) << 16) | (((obj->color[1].value >> 4) & 0xFF) << 8) | ((obj->color[0].value >> 4) & 0xFF);
+    s32 color = 0x3A000000 | (((obj->color[2].value >> 4) & 0xFF) << 16) |
+                (((obj->color[1].value >> 4) & 0xFF) << 8) | ((obj->color[0].value >> 4) & 0xFF);
 
     pushTranslateFar(&obj->motion.pos);
-    if (isOutOfView(0x1000)) {
+    if (isOutOfView(0x1000))
+    {
         popMatrix();
         return;
     }
@@ -266,7 +288,8 @@ void func_80136810(S10Orb *obj) {
     popRenderState();
     popMatrix();
     func_8005D88C(&obj->motion.pos, color, 0x3A000000, obj->size.z);
-    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (obj->lock.unk24 > 0)) {
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (obj->lock.unk24 > 0))
+    {
         func_80065B0C(obj->lock.pos, obj->lock.pad34);
     }
 }

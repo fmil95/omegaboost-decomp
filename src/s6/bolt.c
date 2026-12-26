@@ -7,8 +7,8 @@
 u8 D_80120A00[12] IN_RODATA = { 255, 255, 192, 58, 0, 4, 0, 24, 3, 0, 0, 0 };
 
 s32 D_80120A0C[10] IN_RODATA = {
-    0x3A80C0FF, 0x3A70A8DF, 0x3A6090BF, 0x3A50789F, 0x3A40607F, 0x3A30485F, 0x3A20303F, 0x3A10181F,
-    0x3A80C0FF, 0x3A000000,
+    0x3A80C0FF, 0x3A70A8DF, 0x3A6090BF, 0x3A50789F, 0x3A40607F,
+    0x3A30485F, 0x3A20303F, 0x3A10181F, 0x3A80C0FF, 0x3A000000,
 };
 
 const char D_80120A34[] IN_RODATA = "(%4d)\n";
@@ -27,13 +27,15 @@ const char D_80120AA0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
 s32 D_80120AB8[2] IN_RODATA = { 0x52FF8080, 0x52FF80FF };
 
-static __inline__ void copyVec(Vec3 *p, Vec3 *v) {
+static __inline__ void copyVec(Vec3 *p, Vec3 *v)
+{
     p->x = v->x;
     p->y = v->y;
     p->z = v->z;
 }
 
-void func_80124C30(void *arg0, Vec3 *arg1, S6Obj_80124C30 *arg2) {
+void func_80124C30(void *arg0, Vec3 *arg1, S6Obj_80124C30 *arg2)
+{
     s32 i;
     S6Bolt *obj = func_8007A104(arg0, sizeof(S6Bolt), func_80124DE4, func_801251F4, 0);
 
@@ -57,7 +59,8 @@ void func_80124C30(void *arg0, Vec3 *arg1, S6Obj_80124C30 *arg2) {
     obj->tail.accel.x = obj->motion.accel.x;
     obj->tail.accel.y = obj->motion.accel.y;
     obj->tail.accel.z = obj->motion.accel.z;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         setupGlow(&obj->glows[i], &obj->points[i], 0x1000, 0x64);
         copyVec(&obj->points[i], arg1);
     }
@@ -67,14 +70,17 @@ void func_80124C30(void *arg0, Vec3 *arg1, S6Obj_80124C30 *arg2) {
     setTarget(&obj->motion.pos);
 }
 
-static __inline__ Vec3 *getBoltPoint(Vec3 *point) {
+static __inline__ Vec3 *getBoltPoint(Vec3 *point)
+{
     return point;
 }
 
 /* puts a glow in the list of the ones that are drawn, unless it is there already */
-static __inline__ void showBoltGlow(Glow *glow) {
+static __inline__ void showBoltGlow(Glow *glow)
+{
     glow->unk1 = 0;
-    if (!(glow->unk2 & 2)) {
+    if (!(glow->unk2 & 2))
+    {
         Obj20 *list = &D_800A7EF8;
 
         glow->unkC = list->unk10;
@@ -82,7 +88,8 @@ static __inline__ void showBoltGlow(Glow *glow) {
     }
 }
 
-void func_80124DE4(S6Bolt *obj) {
+void func_80124DE4(S6Bolt *obj)
+{
     Vec3 pos;
     Vec3 *source;
     Vec3 *last;
@@ -101,12 +108,15 @@ void func_80124DE4(S6Bolt *obj) {
     obj->motion.accel.x = 0;
     obj->motion.accel.y = 0;
     obj->motion.accel.z = 0;
-    if (obj->timer >= 0x79) {
+    if (obj->timer >= 0x79)
+    {
         source = obj->source;
         obj->tail.pos.x = source->x;
         obj->tail.pos.y = source->y;
         obj->tail.pos.z = source->z;
-    } else {
+    }
+    else
+    {
         obj->tail.speed.x += obj->tail.accel.x;
         obj->tail.speed.y += obj->tail.accel.y;
         obj->tail.speed.z += obj->tail.accel.z;
@@ -117,9 +127,11 @@ void func_80124DE4(S6Bolt *obj) {
         obj->tail.accel.y = 0;
         obj->tail.accel.z = 0;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         hit = obj->glows[i].unk1;
-        if (hit == 1) {
+        if (hit == 1)
+        {
             pos.x = (nextRandom() >> 22) - 0x200;
             pos.y = (nextRandom() >> 22) - 0x200;
             pos.z = (nextRandom() >> 22) - 0x200;
@@ -142,12 +154,14 @@ void func_80124DE4(S6Bolt *obj) {
     obj->points[0].z = obj->motion.pos.z;
     glow = &obj->glows[0];
     obj->glows[0].unk1 = 0;
-    if (!(obj->glows[0].unk2 & 2)) {
+    if (!(obj->glows[0].unk2 & 2))
+    {
         list = &D_800A7EF8;
         obj->glows[0].unkC = list->unk10;
         list->unk10 = (s32) glow;
     }
-    for (i = 1; i < 4; i++) {
+    for (i = 1; i < 4; i++)
+    {
         point = getBoltPoint(&obj->points[i]);
         last = getBoltPoint(&obj->points[i - 1]);
         point->x = last->x + pos.x;
@@ -155,16 +169,19 @@ void func_80124DE4(S6Bolt *obj) {
         point->z = last->z + pos.z;
         showBoltGlow(&obj->glows[i]);
     }
-    if (--obj->timer < 0) {
+    if (--obj->timer < 0)
+    {
         TASK(obj)->update = 0;
     }
 }
 
-static __inline__ void drawPoint(Vec3 *p, s32 color) {
+static __inline__ void drawPoint(Vec3 *p, s32 color)
+{
     func_8005D88C(p, color, 0x3A000000, 0x1000);
 }
 
-void func_801251F4(S6Bolt *arg0) {
+void func_801251F4(S6Bolt *arg0)
+{
     Vec3 step[1];
     Vec3 pos[1];
     s32 i;
@@ -179,7 +196,8 @@ void func_801251F4(S6Bolt *arg0) {
     pos[0].y = arg0->motion.pos.y;
     pos[0].z = arg0->motion.pos.z;
     drawPoint(&pos[0], 0x3A80C0FF);
-    for (i = 1; i < 0x20; i++) {
+    for (i = 1; i < 0x20; i++)
+    {
         pos[0].x += step[0].x;
         pos[0].y += step[0].y;
         pos[0].z += step[0].z;
@@ -187,7 +205,8 @@ void func_801251F4(S6Bolt *arg0) {
     }
 }
 
-void func_8012531C(Obj14_2 *arg0, s32 arg1) {
+void func_8012531C(Obj14_2 *arg0, s32 arg1)
+{
     arg0->unk0 = arg1;
     arg0->unk10 = 1;
     arg0->unk4 = 0;
@@ -195,12 +214,14 @@ void func_8012531C(Obj14_2 *arg0, s32 arg1) {
     arg0->unkC = 0;
 }
 
-void func_80125338(S6Obj_80125338 *arg0) {
+void func_80125338(S6Obj_80125338 *arg0)
+{
     arg0->unk0 = 0;
     arg0->unk10 = 0;
 }
 
-void func_80125344(Spring *arg0, s32 force) {
+void func_80125344(Spring *arg0, s32 force)
+{
     s32 max = 0x2000;
     s32 damping;
 
@@ -211,31 +232,37 @@ void func_80125344(Spring *arg0, s32 force) {
     arg0->vel -= springDrag(arg0->vel, damping);
     arg0->pos += arg0->vel >> 12;
     arg0->accel = 0;
-    if (arg0->pos > max) {
+    if (arg0->pos > max)
+    {
         arg0->pos = max;
         arg0->vel = 0;
         arg0->accel = 0;
     }
-    if (arg0->pos < 0) {
+    if (arg0->pos < 0)
+    {
         arg0->pos = 0;
         arg0->vel = 0;
         arg0->accel = 0;
     }
 }
 
-void func_801253D4(Obj14_3 *arg0) {
+void func_801253D4(Obj14_3 *arg0)
+{
     s32 temp_a3;
 
-    if (arg0->unk10 != 0) {
+    if (arg0->unk10 != 0)
+    {
         temp_a3 = arg0->unkC;
-        if (temp_a3 > 0) {
+        if (temp_a3 > 0)
+        {
             func_8005D88C(arg0->unk0, 0x3A80C0FF, 0x3A000000, temp_a3);
             func_8005D88C(arg0->unk0, 0x3A80C0FF, 0x3A000000, arg0->unkC);
         }
     }
 }
 
-void func_8012543C(S6Obj_8012543C *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
+void func_8012543C(S6Obj_8012543C *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3)
+{
     Vec4 pos;
     Vec4 step;
     s32 i;
@@ -250,18 +277,19 @@ void func_8012543C(S6Obj_8012543C *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
     step.x = (arg2->x - arg1->x) >> arg3;
     step.y = (arg2->y - arg1->y) >> arg3;
     step.z = (arg2->z - arg1->z) >> arg3;
-    for (i = 0; i < (1 << arg3); i++) {
+    for (i = 0; i < (1 << arg3); i++)
+    {
         {
-        S6Obj_8012543C_2 *p = (void *) (i * 0x24 + (s32) arg0->unk8);
-    p->unk0 = 0;
-    p->unk4 = 0;
-    p->unk8 = 0;
-    p->unkC = 0;
-    p->unk10 = 0;
-    p->unk14 = 0;
-    p->unk18 = pos.x;
-    p->unk1C = pos.y;
-    p->unk20 = pos.z;
+            S6Obj_8012543C_2 *p = (void *) (i * 0x24 + (s32) arg0->unk8);
+            p->unk0 = 0;
+            p->unk4 = 0;
+            p->unk8 = 0;
+            p->unkC = 0;
+            p->unk10 = 0;
+            p->unk14 = 0;
+            p->unk18 = pos.x;
+            p->unk1C = pos.y;
+            p->unk20 = pos.z;
         }
         pos.x += step.x;
         pos.y += step.y;
@@ -269,19 +297,20 @@ void func_8012543C(S6Obj_8012543C *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
     }
     {
         S6Obj_8012543C_2 *p = (void *) (i * 0x24 + (s32) arg0->unk8);
-    p->unk0 = 0;
-    p->unk4 = 0;
-    p->unk8 = 0;
-    p->unkC = 0;
-    p->unk10 = 0;
-    p->unk14 = 0;
-    p->unk18 = pos.x;
-    p->unk1C = pos.y;
-    p->unk20 = pos.z;
+        p->unk0 = 0;
+        p->unk4 = 0;
+        p->unk8 = 0;
+        p->unkC = 0;
+        p->unk10 = 0;
+        p->unk14 = 0;
+        p->unk18 = pos.x;
+        p->unk1C = pos.y;
+        p->unk20 = pos.z;
     }
 }
 
-static __inline__ void initNode(S6ChainNode *node, Vec3 *pos) {
+static __inline__ void initNode(S6ChainNode *node, Vec3 *pos)
+{
     node->accel.x = 0;
     node->accel.y = 0;
     node->accel.z = 0;
@@ -293,7 +322,8 @@ static __inline__ void initNode(S6ChainNode *node, Vec3 *pos) {
     node->pos.z = pos->z;
 }
 
-static __inline__ void pullNode(S6ChainNode *to, S6ChainNode *node, s32 factor) {
+static __inline__ void pullNode(S6ChainNode *to, S6ChainNode *node, s32 factor)
+{
     Vec3 v;
 
     v.x = to->pos.x - node->pos.x;
@@ -305,7 +335,8 @@ static __inline__ void pullNode(S6ChainNode *to, S6ChainNode *node, s32 factor) 
     node->accel.z += v.z;
 }
 
-static __inline__ void pullToNext(S6ChainNode *node, s32 factor) {
+static __inline__ void pullToNext(S6ChainNode *node, s32 factor)
+{
     Vec3 v;
 
     v.x = node[1].pos.x - node->pos.x;
@@ -317,7 +348,8 @@ static __inline__ void pullToNext(S6ChainNode *node, s32 factor) {
     node->accel.z += v.z;
 }
 
-static __inline__ Vec3 *accelerate(S6ChainNode *node) {
+static __inline__ Vec3 *accelerate(S6ChainNode *node)
+{
     Vec3 *speed = &node->speed;
 
     node->speed.x += node->accel.x;
@@ -326,7 +358,8 @@ static __inline__ Vec3 *accelerate(S6ChainNode *node) {
     return speed;
 }
 
-static __inline__ void moveNode(S6ChainNode *node, s32 factor) {
+static __inline__ void moveNode(S6ChainNode *node, s32 factor)
+{
     Vec3 drag;
 
     scaleFar(&drag, accelerate(node), factor);
@@ -341,34 +374,44 @@ static __inline__ void moveNode(S6ChainNode *node, s32 factor) {
     node->accel.z = 0;
 }
 
-void func_80125600(S6Chain *chain, Vec3 *from, Vec3 *to) {
+void func_80125600(S6Chain *chain, Vec3 *from, Vec3 *to)
+{
     s32 i;
 
-    if (chain->nodes == NULL) {
+    if (chain->nodes == NULL)
+    {
         return;
     }
-    if (chain->isLoose == 0) {
+    if (chain->isLoose == 0)
+    {
         initNode(&chain->nodes[0], from);
         initNode(&chain->nodes[chain->count - 1], to);
-        for (i = 1; i < chain->count - 1; i++) {
+        for (i = 1; i < chain->count - 1; i++)
+        {
             pullNode(&chain->nodes[i - 1], &chain->nodes[i], 4);
             pullNode(&chain->nodes[i + 1], &chain->nodes[i], 4);
         }
-        for (i = 1; i < chain->count - 1; i++) {
+        for (i = 1; i < chain->count - 1; i++)
+        {
             moveNode(&chain->nodes[i], 0xCC);
         }
-    } else {
+    }
+    else
+    {
         pullToNext(chain->nodes, 0x28);
-        for (i = 1; i < chain->count - 1; i++) {
+        for (i = 1; i < chain->count - 1; i++)
+        {
             pullNode(&chain->nodes[i - 1], &chain->nodes[i], 0x28);
             pullNode(&chain->nodes[i + 1], &chain->nodes[i], 0x28);
         }
         pullNode(&chain->nodes[i - 1], &chain->nodes[i], 0x28);
-        for (i = 0; i < chain->count; i++) {
+        for (i = 0; i < chain->count; i++)
+        {
             moveNode(&chain->nodes[i], 0xCC);
         }
     }
-    if (chain->timer > 0) {
+    if (chain->timer > 0)
+    {
         chain->timer--;
     }
 }
@@ -378,22 +421,28 @@ void func_80125600(S6Chain *chain, Vec3 *from, Vec3 *to) {
 #define gte_ldVXY1(r0) __asm__ volatile("mtc2 %0, $2" : : "r"(r0))
 #define gte_ldVZ1(r0) __asm__ volatile("mtc2 %0, $3" : : "r"(r0))
 
-static __inline__ s32 toTrailDepth(s32 z) {
+static __inline__ s32 toTrailDepth(s32 z)
+{
     s32 depth;
 
-    if (z < 0x4000) {
+    if (z < 0x4000)
+    {
         depth = z >> 5;
-    } else {
+    }
+    else
+    {
         depth = ((z - 0x4000) >> 8) + 0x200;
     }
     depth++;
-    if (depth >= 0x400) {
+    if (depth >= 0x400)
+    {
         depth = 0x3FF;
     }
     return depth;
 }
 
-static __inline__ void translateFar2(Matrix *dst, Matrix *src, s32 shift) {
+static __inline__ void translateFar2(Matrix *dst, Matrix *src, s32 shift)
+{
     s32 a, b, c, d;
     s32 x, y, z;
 
@@ -416,13 +465,15 @@ static __inline__ void translateFar2(Matrix *dst, Matrix *src, s32 shift) {
     dst->t[2] = z;
 }
 
-static __inline__ void rotateFar(Matrix *out, Matrix *m, s32 x, s32 y, s32 z, s32 shift) {
+static __inline__ void rotateFar(Matrix *out, Matrix *m, s32 x, s32 y, s32 z, s32 shift)
+{
     gte_ldVXY0((y << 0x10) | (x & 0xFFFF));
     gte_ldVZ0(z);
     translateFar2(out, m, shift);
 }
 
-static __inline__ s32 readSz2(void) {
+static __inline__ s32 readSz2(void)
+{
     s32 z;
 
     gte_read(z, 18);
@@ -430,7 +481,8 @@ static __inline__ s32 readSz2(void) {
 }
 
 /* matrix of a point that may be far away */
-static __inline__ void placeFar(Matrix *out, Motion *point) {
+static __inline__ void placeFar(Matrix *out, Motion *point)
+{
     Matrix *m = D_8009C010;
     s32 x = point->pos.x - m->t[0];
     s32 y = point->pos.y - m->t[1];
@@ -441,16 +493,19 @@ static __inline__ void placeFar(Matrix *out, Motion *point) {
     s32 shift;
 
     size = x;
-    if (x < 0) {
+    if (x < 0)
+    {
         size = -x;
     }
     b = y;
-    if (y < 0) {
+    if (y < 0)
+    {
         b = -y;
     }
     size |= b;
     b = z;
-    if (z < 0) {
+    if (z < 0)
+    {
         b = -z;
     }
     size |= b;
@@ -465,7 +520,8 @@ static __inline__ void placeFar(Matrix *out, Motion *point) {
     rotateFar(out, D_8009C010, x, y, z, shift);
 }
 
-void func_80125F90(TrailStrip *obj) {
+void func_80125F90(TrailStrip *obj)
+{
     TrailScratch *s;
     TrailLine *prim;
     s32 i;
@@ -474,11 +530,13 @@ void func_80125F90(TrailStrip *obj) {
     *(s32 *) &s->color = 0x52FF8080;
     TRAIL_PLAIN_COLOR = 0x52FF8080;
     TRAIL_MODE = 0xE1000220;
-    do {
+    do
+    {
         TRAIL_IS_PLAIN = obj->isPlain;
     } while (0);
     prim = (TrailLine *) D_8009C08C;
-    for (i = obj->count - 2; i >= 0; i--) {
+    for (i = obj->count - 2; i >= 0; i--)
+    {
         Motion *point = &obj->points[i];
         Vec3 *from = &point[0].pos;
         Vec3 *to = &point[1].pos;
@@ -487,7 +545,8 @@ void func_80125F90(TrailStrip *obj) {
 
         placeFar(&s->matrix, point);
         s->depth = s->matrix.t[2];
-        if (s->depth < 0) {
+        if (s->depth < 0)
+        {
             continue;
         }
         s->shift = loadShiftedMatrix(&s->matrix);
@@ -499,10 +558,13 @@ void func_80125F90(TrailStrip *obj) {
         prim->mode = s->mode;
         gte_stsxy0(&s->from);
         gte_stsxy1(&s->to);
-        if (!((u16) s->from.vx <= 0x140 && s->from.vy >= 0 && s->from.vy <= 0xE0) && !((u16) s->to.vx <= 0x140 && s->to.vy >= 0 && s->to.vy <= 0xE0)) {
+        if (!((u16) s->from.vx <= 0x140 && s->from.vy >= 0 && s->from.vy <= 0xE0) &&
+            !((u16) s->to.vx <= 0x140 && s->to.vy >= 0 && s->to.vy <= 0xE0))
+        {
             continue;
         }
-        if (s->isPlain > 0) {
+        if (s->isPlain > 0)
+        {
             s32 next;
 
             fade = s->plainColor;
@@ -511,12 +573,15 @@ void func_80125F90(TrailStrip *obj) {
             next = readSz2() << s->shift;
             s->nextDepth = next;
             s->depth = toTrailDepth((s->depth + s->nextDepth) / 2);
-        } else {
+        }
+        else
+        {
             s32 next;
 
             gte_ldrgb(&s->color);
             fade = s->depth >> 3;
-            if ((u32) fade > 0x1000) {
+            if ((u32) fade > 0x1000)
+            {
                 continue;
             }
             gte_lddp(fade);
@@ -525,7 +590,8 @@ void func_80125F90(TrailStrip *obj) {
             next = readSz2() << s->shift;
             s->nextDepth = next;
             fade = next >> 3;
-            if ((u32) fade > 0x1000) {
+            if ((u32) fade > 0x1000)
+            {
                 continue;
             }
             gte_lddp(fade);
@@ -550,11 +616,13 @@ void func_80125F90(TrailStrip *obj) {
 INCLUDE_ASM("asm/s6/nonmatchings/bolt", func_80125F90);
 #endif
 
-void func_801264FC(S6Obj_801264FC *arg0) {
+void func_801264FC(S6Obj_801264FC *arg0)
+{
     s32 temp_a0;
 
     temp_a0 = arg0->unk8;
-    if (temp_a0 != 0) {
+    if (temp_a0 != 0)
+    {
         func_8007A6BC(temp_a0);
         arg0->unk8 = 0;
     }

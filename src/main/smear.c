@@ -10,20 +10,24 @@ s32 D_8009BDA4 = 0x3A000000;
     { \
         s32 _p = (screen); \
         s32 _v = _p >> 16; \
-    \
-        if (_v < 0 || _v > 0xE0) { \
+\
+        if (_v < 0 || _v > 0xE0) \
+        { \
             reject; \
         } \
         _v = (s16) _p; \
-        if (_v < 0) { \
+        if (_v < 0) \
+        { \
             reject; \
         } \
-        if (_v > 0x140) { \
+        if (_v > 0x140) \
+        { \
             reject; \
         } \
     }
 
-void func_8005BA3C(Smear *smear, Vec3 *pos, SVECTOR *offset) {
+void func_8005BA3C(Smear *smear, Vec3 *pos, SVECTOR *offset)
+{
     POLY_G4 *poly;
     s32 from;
     s32 to;
@@ -34,7 +38,8 @@ void func_8005BA3C(Smear *smear, Vec3 *pos, SVECTOR *offset) {
 
     pushTranslateFar(pos);
     depth = D_8009C010->t[2];
-    if (D_8009C084 / 2 >= depth) {
+    if (D_8009C084 / 2 >= depth)
+    {
         popMatrix();
         return;
     }
@@ -55,7 +60,8 @@ void func_8005BA3C(Smear *smear, Vec3 *pos, SVECTOR *offset) {
     *(s32 *) &poly->r3 = oldColor;
     gte_read(from, 12);
     gte_read(to, 13);
-    if (smear->restart != 0) {
+    if (smear->restart != 0)
+    {
         smear->from = from;
         smear->to = to;
         smear->restart = 0;
@@ -75,7 +81,8 @@ allHidden:
     smear->restart = 1;
     return;
 visible:
-    if (smear->from == from && smear->to == to) {
+    if (smear->from == from && smear->to == to)
+    {
         LineG2Packet *packet;
         DR_TPAGE *mode;
         s32 z;
@@ -93,7 +100,9 @@ visible:
         z = toDepth(depth);
         ot = D_8009C058 + (z * 4 + 0x90);
         addPrimPair(ot, poly, 4, mode, 1);
-    } else {
+    }
+    else
+    {
         SmearPacket *packet;
         DR_TPAGE *mode;
         s32 z;
@@ -117,7 +126,8 @@ visible:
     }
 }
 
-void func_8005C090(Obj_8005C090 *arg0, s32 arg1, s32 arg2) {
+void func_8005C090(Obj_8005C090 *arg0, s32 arg1, s32 arg2)
+{
     arg0->unkC = arg1;
     arg0->unk10 = arg2;
     arg0->unk8 = 1;

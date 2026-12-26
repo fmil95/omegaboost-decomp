@@ -26,7 +26,8 @@ s32 D_80016E8C IN_RODATA = 0;
         (to)[7] = d; \
     }
 
-static __inline__ void transposeTo(s32 *to, Matrix *from, Vec3 *pos) {
+static __inline__ void transposeTo(s32 *to, Matrix *from, Vec3 *pos)
+{
     *to = (u16) from->m[0] | (from->m[1] & 0xFFFF0000);
     to[1] = (u16) from->m[3] | (from->m[0] & 0xFFFF0000);
     to[2] = (u16) from->m[2] | (from->m[3] & 0xFFFF0000);
@@ -41,7 +42,7 @@ static __inline__ void transposeTo(s32 *to, Matrix *from, Vec3 *pos) {
     { \
         s32 b = (matrix).m[1]; \
         s32 d = (matrix).m[3]; \
-    \
+\
         (matrix).m[1] = (u16) d | ((matrix).m[0] & 0xFFFF0000); \
         (matrix).m[0] = (u16) (matrix).m[0] | (b & 0xFFFF0000); \
         (matrix).m[3] = (u16) b | ((matrix).m[2] & 0xFFFF0000); \
@@ -56,7 +57,7 @@ static __inline__ void transposeTo(s32 *to, Matrix *from, Vec3 *pos) {
         s16 c = lookUpSine(i + 0x800); \
         SVec4 axis; \
         SVec4 out; \
-    \
+\
         gte_SetRotMatrix(mtx); \
         axis.x = c; \
         axis.y = 0; \
@@ -80,7 +81,7 @@ static __inline__ void transposeTo(s32 *to, Matrix *from, Vec3 *pos) {
 #define tiltMatrix(matrix) \
     { \
         s16 value; \
-    \
+\
         value = (matrix).m[1][0]; \
         (matrix).m[1][0] = (matrix).m[2][0]; \
         (matrix).m[2][0] = -value; \
@@ -93,7 +94,8 @@ static __inline__ void transposeTo(s32 *to, Matrix *from, Vec3 *pos) {
     }
 
 /* sets the matrix of the view up for a frame */
-void func_80071F70(void) {
+void func_80071F70(void)
+{
     View *view = VIEW;
 
     view->unk68.x = view->unk0 - view->unk5C;
@@ -102,9 +104,12 @@ void func_80071F70(void) {
     view->unk5C = view->unk0;
     view->unk60 = view->unk4;
     view->unk64 = view->unk8;
-    if (view->unk38 == 0) {
+    if (view->unk38 == 0)
+    {
         func_80078014(&view->unk18.rot, &view->unkC);
-    } else {
+    }
+    else
+    {
         copyWords(view->unk18.words.m, view->unk3C.m);
         view->unkC = -func_8007A938(view->unk18.rot.m[1][2]);
         view->unk10 = func_8007A858(view->unk18.rot.m[0][2], view->unk18.rot.m[2][2]);
@@ -119,7 +124,8 @@ void func_80071F70(void) {
     view->unk18.rot.m[2][0] = -view->unk18.rot.m[2][0];
     view->unk18.rot.m[2][1] = -view->unk18.rot.m[2][1];
     transposeTo((s32 *) D_8009C010, &view->unk18.words, (Vec3 *) &view->unk0);
-    switch (view->unk70) {
+    switch (view->unk70)
+    {
     case 0:
         break;
     case 1:
@@ -129,7 +135,8 @@ void func_80071F70(void) {
         turnY(view->unk18.rot, view->unk10);
         transposeSelf(view->unk18.words);
         break;
-    case 3: {
+    case 3:
+    {
         s16 value;
 
         value = view->unk18.rot.m[2][1];
@@ -147,7 +154,8 @@ void func_80071F70(void) {
         tiltMatrix(view->unk18.rot);
         break;
     case 5:
-        if (view->unk74 != NULL) {
+        if (view->unk74 != NULL)
+        {
             tiltMatrix(view->unk18.rot);
             func_80077CE0(&view->unk18.rot, view->unk74);
         }
@@ -155,7 +163,8 @@ void func_80071F70(void) {
     }
 }
 
-void func_800723CC(Vec3 *pos, Vec3 *angle) {
+void func_800723CC(Vec3 *pos, Vec3 *angle)
+{
     D_800A7D18.unk0 = pos->x;
     D_800A7D18.unk4 = pos->y;
     D_800A7D18.unk8 = pos->z;

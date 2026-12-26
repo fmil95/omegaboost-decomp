@@ -9,24 +9,27 @@ static char D_8009C580[16];
 const char D_8001424C[12] = { 30, 0, 0, 0, 60, 0, 0, 0, 30, 0, 0, 0 };
 
 char **D_80097E48[19] = {
-    (void *)&D_80096CA8, (void *)&D_80096CC4, (void *)&D_80096CE0, (void *)&D_80096CFC,
-    (void *)&D_80096D18, (void *)&D_80096D34, (void *)&D_80096D50, (void *)&D_80096D6C,
-    (void *)&D_80096D88, (void *)&D_80096DA4, (void *)&D_80096DC0, (void *)&D_80096DDC,
-    (void *)&D_80096DF8, (void *)&D_80096E14, (void *)&D_80096E4C, (void *)&D_80096E68,
-    (void *)&D_80096E84, (void *)&D_80096EA0, (void *)&D_80096E30,
+    (void *) &D_80096CA8, (void *) &D_80096CC4, (void *) &D_80096CE0, (void *) &D_80096CFC,
+    (void *) &D_80096D18, (void *) &D_80096D34, (void *) &D_80096D50, (void *) &D_80096D6C,
+    (void *) &D_80096D88, (void *) &D_80096DA4, (void *) &D_80096DC0, (void *) &D_80096DDC,
+    (void *) &D_80096DF8, (void *) &D_80096E14, (void *) &D_80096E4C, (void *) &D_80096E68,
+    (void *) &D_80096E84, (void *) &D_80096EA0, (void *) &D_80096E30,
 };
 
 void *D_80097E94 IN_DATA = &D_80096B90;
 
-static __inline__ void stopClock(void) {
+static __inline__ void stopClock(void)
+{
     D_800A7E90.unkC[1] = 0;
     D_800A7E90.unk8 = 0;
     D_800A7E90.unkC[0] = 0;
 }
 
-void func_80054A34(void) {
+void func_80054A34(void)
+{
     D_8009C064->unk784 = 0x78;
-    switch (getStageKind(D_800A7C30.unk0)) {
+    switch (getStageKind(D_800A7C30.unk0))
+    {
     case 0:
     case 1:
     case 2:
@@ -44,7 +47,8 @@ void func_80054A34(void) {
     case 17:
     case 18:
     case 20:
-        if (D_800A7E90.unk4 == 0) {
+        if (D_800A7E90.unk4 == 0)
+        {
             func_80054B34(D_8009C064, 0x78, 0);
         }
         break;
@@ -52,13 +56,15 @@ void func_80054A34(void) {
         func_80054B34(D_8009C064, 0x78, 1);
         break;
     default:
-        if (D_800A7E90.unk4 == 0) {
+        if (D_800A7E90.unk4 == 0)
+        {
             func_80054B34(D_8009C064, 0x78, 2);
         }
         break;
     }
     stopClock();
-    if (D_800A7E90.unk4 == 0) {
+    if (D_800A7E90.unk4 == 0)
+    {
         D_800A7A10.unk8 = 1;
     }
 }
@@ -75,7 +81,8 @@ const char D_800142FC[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_80014310[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
-static __inline__ void resetTurn(CameraMotion *camera) {
+static __inline__ void resetTurn(CameraMotion *camera)
+{
     camera->turn.accel.x = 0;
     camera->turn.accel.y = 0;
     camera->turn.accel.z = 0;
@@ -87,7 +94,8 @@ static __inline__ void resetTurn(CameraMotion *camera) {
     camera->turn.pos.z = 0;
 }
 
-static __inline__ void resetMove(CameraMotion *camera) {
+static __inline__ void resetMove(CameraMotion *camera)
+{
     camera->motion.accel.x = 0;
     camera->motion.accel.y = 0;
     camera->motion.accel.z = 0;
@@ -99,24 +107,29 @@ static __inline__ void resetMove(CameraMotion *camera) {
     camera->motion.pos.z = 0;
 }
 
-static __inline__ void placeBehindPlayer(CameraMotion *camera, s32 distance) {
+static __inline__ void placeBehindPlayer(CameraMotion *camera, s32 distance)
+{
     func_8007897C(&camera->motion.pos, distance, camera->turn.pos.x, camera->turn.pos.y);
     camera->motion.pos.x += D_8009C064->unk34;
     camera->motion.pos.y += D_8009C064->unk38;
     camera->motion.pos.z += D_8009C064->unk3C;
 }
 
-static __inline__ s32 getKind(s32 id) {
-    if ((u32) (id - 3) < 0x15) {
+static __inline__ s32 getKind(s32 id)
+{
+    if ((u32) (id - 3) < 0x15)
+    {
         return id - 3;
     }
     return -1;
 }
 
-FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode) {
+FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode)
+{
     FinalCamera *camera;
 
-    switch (mode) {
+    switch (mode)
+    {
     case 0:
         camera = func_8007A198(arg0, sizeof(FinalCamera), func_800553BC, 0, 0);
         break;
@@ -126,7 +139,8 @@ FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode) {
         camera->place.turn.pos.x = 0x3C71C71C;
         resetMove(&camera->place);
         placeBehindPlayer(&camera->place, 0x9000);
-        if (D_800A7E90.unk4 != 0) {
+        if (D_800A7E90.unk4 != 0)
+        {
             D_800A7DC0.unk0 = mode;
         }
         break;
@@ -139,20 +153,26 @@ FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode) {
     }
     camera->duration = time;
     camera->timer = time;
-    if (D_8009C034 != NULL) {
+    if (D_8009C034 != NULL)
+    {
         D_8009C034->unk68 = 1;
     }
-    if (D_800A7E90.unk4 == 0 && D_800A7D90.unk0 != 0) {
+    if (D_800A7E90.unk4 == 0 && D_800A7D90.unk0 != 0)
+    {
         s32 kind = getKind(D_800A7C30.unk0);
 
-        if (kind == -1) {
+        if (kind == -1)
+        {
             kind = 0x13;
         }
-        if (kind == 0x13) {
+        if (kind == 0x13)
+        {
             s32 stage = D_800A7D90.stage;
 
             sprintf(D_8009C580, "%s", D_80097E48[0x13][stage]);
-        } else {
+        }
+        else
+        {
             s32 stage = D_800A7D90.stage;
 
             sprintf(D_8009C580, "%s %s", D_80097E48[kind][stage], D_80096C8C[stage]);
@@ -164,10 +184,12 @@ FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode) {
 
 char D_8009BD30[] = "(%4d)\n";
 
-void func_80054E6C(FinalCamera *arg0) {
+void func_80054E6C(FinalCamera *arg0)
+{
     Vec3 v;
 
-    if (--arg0->timer >= 0x1F) {
+    if (--arg0->timer >= 0x1F)
+    {
         arg0->place.turn.accel.y += 0x50E89C;
         arg0->place.turn.speed.x += arg0->place.turn.accel.x;
         arg0->place.turn.speed.y += arg0->place.turn.accel.y;
@@ -186,11 +208,14 @@ void func_80054E6C(FinalCamera *arg0) {
         arg0->place.turn.accel.z = 0;
         arg0->place.turn.pos.x = 0xAAAAAAA;
         placeBehindPlayer(&arg0->place, -0x800);
-    } else {
+    }
+    else
+    {
         s32 pull = (0x1E - arg0->timer) * 0x44;
         Vec3 *to = NULL;
 
-        if (D_8009C034 != NULL) {
+        if (D_8009C034 != NULL)
+        {
             to = &D_8009C034->place;
         }
         v.x = to->x - arg0->place.motion.pos.x;
@@ -206,7 +231,8 @@ void func_80054E6C(FinalCamera *arg0) {
         arg0->place.motion.accel.y = 0;
         arg0->place.motion.accel.z = 0;
         to = NULL;
-        if (D_8009C034 != NULL) {
+        if (D_8009C034 != NULL)
+        {
             to = &D_8009C034->angle;
         }
         v.x = to->x - arg0->place.turn.pos.x;
@@ -243,7 +269,8 @@ void func_80054E6C(FinalCamera *arg0) {
     v.x = arg0->place.motion.pos.x;
     v.y = arg0->place.motion.pos.y;
     v.z = arg0->place.motion.pos.z;
-    if (arg0->timer < 0x1F) {
+    if (arg0->timer < 0x1F)
+    {
         v.z += D_8009C030->unk4C;
     }
     D_800A7D18.unk0 = v.x;
@@ -252,21 +279,25 @@ void func_80054E6C(FinalCamera *arg0) {
     D_800A7D18.unkC = arg0->place.turn.pos.x;
     D_800A7D18.unk10 = arg0->place.turn.pos.y;
     D_800A7D18.unk14 = arg0->place.turn.pos.z;
-    if (arg0->timer <= 0) {
+    if (arg0->timer <= 0)
+    {
         TASK(arg0)->update = 0;
-        if (D_8009C034 != NULL && D_800A7E90.unk4 == 0) {
+        if (D_8009C034 != NULL && D_800A7E90.unk4 == 0)
+        {
             D_8009C034->unk68 = 0;
         }
         D_800A7E90.unkC[1] = 1;
         D_800A7E90.unk8 = 1;
         D_800A7E90.unkC[0] = 1;
     }
-    if (D_800A7C30.unk0 == 0x16) {
+    if (D_800A7C30.unk0 == 0x16)
+    {
         D_800A7E90.unkC[0] = 0;
     }
 }
 
-void func_80055324(Obj_800553BC *arg0) {
+void func_80055324(Obj_800553BC *arg0)
+{
     func_80078A9C(&arg0->angle, &arg0->pos, &D_8009C064->unk34);
     D_800A7D18.unk0 = arg0->pos.x;
     D_800A7D18.unk4 = arg0->pos.y;
@@ -274,25 +305,30 @@ void func_80055324(Obj_800553BC *arg0) {
     D_800A7D18.unkC = arg0->angle.x;
     D_800A7D18.unk10 = arg0->angle.y;
     D_800A7D18.unk14 = arg0->angle.z;
-    if (--arg0->timer <= 0) {
+    if (--arg0->timer <= 0)
+    {
         TASK(arg0)->update = 0;
     }
 }
 
-void func_800553BC(Obj_800553BC *arg0) {
-    if (--arg0->timer <= 0) {
+void func_800553BC(Obj_800553BC *arg0)
+{
+    if (--arg0->timer <= 0)
+    {
         TASK(arg0)->update = 0;
         stopSpin();
         D_800A7E90.unkC[1] = 1;
         D_800A7E90.unk8 = 1;
         D_800A7E90.unkC[0] = 1;
     }
-    if (D_800A7C30.unk0 == 0x16) {
+    if (D_800A7C30.unk0 == 0x16)
+    {
         D_800A7E90.unkC[0] = 0;
     }
 }
 
-void func_80055434(void *arg0, Vec3 *pos, Vec3 *target) {
+void func_80055434(void *arg0, Vec3 *pos, Vec3 *target)
+{
     Kick *kick = func_8007A198(arg0, sizeof(Kick), func_800555C0, 0, 0);
     Vec3 *at;
     Vec3 push;
@@ -311,7 +347,8 @@ void func_80055434(void *arg0, Vec3 *pos, Vec3 *target) {
     func_8007A030(&kick->speed, 0x19, angle.x, angle.y);
 }
 
-static __inline__ void addKickStep(SVec4 *a, SVec4 *b) {
+static __inline__ void addKickStep(SVec4 *a, SVec4 *b)
+{
     s32 step = *(s32 *) &b->x;
     s32 dy = step >> 0x10;
     s32 dx = (s16) step;
@@ -321,7 +358,8 @@ static __inline__ void addKickStep(SVec4 *a, SVec4 *b) {
 
     y += dy;
     y <<= 0x10;
-    do {
+    do
+    {
         x = (s16) xy;
         x += dx;
     } while (0);
@@ -329,10 +367,12 @@ static __inline__ void addKickStep(SVec4 *a, SVec4 *b) {
     *(s32 *) &a->z = (a->z + b->z) & 0xFFFF;
 }
 
-void func_800555C0(U7Drift *obj) {
+void func_800555C0(U7Drift *obj)
+{
     U7Kick *kick = obj->kick;
 
-    if (kick != 0) {
+    if (kick != 0)
+    {
         kick->speed.x += kick->accel.x;
         kick->speed.y += kick->accel.y;
         kick->speed.z += kick->accel.z;

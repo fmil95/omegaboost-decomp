@@ -10,75 +10,97 @@ char D_8009BE54[] = "(%4d)\n";
 
 char D_8009BE5C[] = "(%4d)\n";
 
-static __inline__ s32 canLock(LockOn *lock) {
+static __inline__ s32 canLock(LockOn *lock)
+{
     return lock->unk64 != 0 && lock->unk14 < lock->unk10 && lock->unk1C == 0;
 }
 
-static __inline__ s32 canBeHit(Speaker *target) {
+static __inline__ s32 canBeHit(Speaker *target)
+{
     return target->unk2C <= 0 && target->hits < target->maxHits;
 }
 
-void func_800652A4(void) {
+void func_800652A4(void)
+{
     LockOn *lock = D_800A7EF8.unk4;
     Speaker *target;
     s32 locked;
 
-    if (lock == NULL) {
+    if (lock == NULL)
+    {
         return;
     }
     locked = 0;
-    for (target = (Speaker *) D_800A7EF8.unk1C; target != NULL; target = target->next) {
-        if (!locked && canLock(lock) && canBeHit(target) && func_80065708(D_800A7EF8.unk4, target)) {
+    for (target = (Speaker *) D_800A7EF8.unk1C; target != NULL; target = target->next)
+    {
+        if (!locked && canLock(lock) && canBeHit(target) && func_80065708(D_800A7EF8.unk4, target))
+        {
             lock->unk1C = 2;
             lock->unk14++;
             target->unk28 = 0x3C;
             target->unk2C = 4;
             target->hits++;
-            if (D_800A7E90.unk8 != 0) {
-                if (D_800A7D90.unk0 != 0) {
+            if (D_800A7E90.unk8 != 0)
+            {
+                if (D_800A7D90.unk0 != 0)
+                {
                     func_800381D8(target->unk20, &target->unk34);
                 }
-                if (D_800A7C20.disabled == 0) {
+                if (D_800A7C20.disabled == 0)
+                {
                     func_8008B910(D_800A7C20.banks[0], 1, 2);
                 }
             }
             locked = 1;
         }
-        if (target->hits > 0) {
-            if (TASK(target->unk20)->update != NULL) {
-                if (lock->unk64 != 0) {
-                    if (lock->unk60 < 0x10) {
+        if (target->hits > 0)
+        {
+            if (TASK(target->unk20)->update != NULL)
+            {
+                if (lock->unk64 != 0)
+                {
+                    if (lock->unk60 < 0x10)
+                    {
                         lock->targets[lock->unk60] = target;
                         lock->unk60++;
                     }
-                } else {
+                }
+                else
+                {
                     target->unk28 = 0;
                 }
-            } else {
+            }
+            else
+            {
                 lock->unk14 -= target->hits - target->unk30;
             }
         }
     }
 }
 
-void func_800654B4(void) {
+void func_800654B4(void)
+{
     Speaker *node = (Speaker *) D_800A7EF8.unk1C;
     s32 total = 0;
     s32 i;
 
     D_800A7EF8.unk24 = 0;
-    if (node == NULL) {
+    if (node == NULL)
+    {
         D_800A7EF8.unk28 = 0;
         return;
     }
-    do {
+    do
+    {
         total += node->weight;
         node = node->next;
     } while (node != NULL);
     i = (s32) ((nextRandom() >> 16) * total) >> 16;
-    for (node = (Speaker *) D_800A7EF8.unk1C; node != NULL; node = node->next) {
+    for (node = (Speaker *) D_800A7EF8.unk1C; node != NULL; node = node->next)
+    {
         i -= node->weight;
-        if (i <= 0) {
+        if (i <= 0)
+        {
             break;
         }
     }
@@ -86,21 +108,25 @@ void func_800654B4(void) {
     D_800A7EF8.unk28 = (s32) node;
 }
 
-void func_8006557C(void) {
+void func_8006557C(void)
+{
     Speaker *nearest = NULL;
     Speaker *node;
     s32 best = 0x10000000;
     Obj7F4 *player;
 
     D_800A7EF8.unk24 = 0;
-    if (D_800A7EF8.unk1C == 0) {
+    if (D_800A7EF8.unk1C == 0)
+    {
         D_800A7EF8.unk28 = 0;
         return;
     }
     node = (Speaker *) D_800A7EF8.unk1C;
     player = D_8009C064;
-    for (; node != NULL; node = node->next) {
-        if (node->weight > 0) {
+    for (; node != NULL; node = node->next)
+    {
+        if (node->weight > 0)
+        {
             Vec3 *pos = node->pos;
             Vec3 rel;
             s32 shift;
@@ -119,7 +145,8 @@ void func_8006557C(void) {
             sum += readMac2();
             sum += readMac3();
             sum <<= shift;
-            if (sum < best) {
+            if (sum < best)
+            {
                 nearest = node;
                 best = sum;
             }
@@ -133,7 +160,8 @@ void func_8006557C(void) {
 #define gte_sqr0_b() GTE_CMD_B(0x4AA00428)
 
 /* squares of the IR vector and of a length at once */
-static __inline__ s32 squareLength(s32 *length) {
+static __inline__ s32 squareLength(s32 *length)
+{
     s32 square;
 
     startMul(*length, *length);
@@ -142,7 +170,8 @@ static __inline__ s32 squareLength(s32 *length) {
     return square;
 }
 
-static __inline__ s32 getRangeShift(s32 range) {
+static __inline__ s32 getRangeShift(s32 range)
+{
     gte_ldlzc(range);
     return getFarShift(readZeros());
 }
@@ -150,30 +179,36 @@ static __inline__ s32 getRangeShift(s32 range) {
 #define AHEAD_WORK ((AheadWork *) 0x1F800000)
 #define gte_sqr12_b() GTE_CMD_B(0x4AA80428)
 
-static __inline__ Vec3 *getPlayerPos(void) {
+static __inline__ Vec3 *getPlayerPos(void)
+{
     Vec3 *pos = NULL;
 
-    if (D_8009C034 != NULL) {
+    if (D_8009C034 != NULL)
+    {
         pos = &D_8009C034->place;
     }
     return pos;
 }
 
-static __inline__ Matrix *getPlayerMatrix(void) {
+static __inline__ Matrix *getPlayerMatrix(void)
+{
     Matrix *matrix = NULL;
 
-    if (D_8009C034 != NULL) {
+    if (D_8009C034 != NULL)
+    {
         matrix = &D_8009C034->mtx;
     }
     return matrix;
 }
 
-static __inline__ s32 isInCone(s32 x, s32 y, s32 z) {
+static __inline__ s32 isInCone(s32 x, s32 y, s32 z)
+{
     return (x + y) * 0xF84 < z * 0x7B;
 }
 
 /* is the target in front of the player, and near enough? */
-s32 func_80065708(void *arg0, Speaker *target) {
+s32 func_80065708(void *arg0, Speaker *target)
+{
     s32 isPositive;
     AheadWork *work = AHEAD_WORK;
     Vec3 *pos;
@@ -184,7 +219,8 @@ s32 func_80065708(void *arg0, Speaker *target) {
     s32 z;
 
     ((Vec3 *) 0x1F80000C)->x = target->radius;
-    if (target->unk18 >= -0x423) {
+    if (target->unk18 >= -0x423)
+    {
         return 0;
     }
     pos = getPlayerPos();
@@ -194,15 +230,18 @@ s32 func_80065708(void *arg0, Speaker *target) {
     work->rel.y = at->y - pos->y;
     y = ABS2(work->rel.y);
     work->rel.z = at->z - pos->z;
-    if (x < y) {
+    if (x < y)
+    {
         x = y;
     }
     isPositive = work->rel.z >= 0;
     y = isPositive ? work->rel.z : -work->rel.z;
-    if (x < y) {
+    if (x < y)
+    {
         x = y;
     }
-    if (work->range > 0 && work->range < x) {
+    if (work->range > 0 && work->range < x)
+    {
         return 0;
     }
     work->shift = getRangeShift(work->range);
@@ -216,21 +255,24 @@ s32 func_80065708(void *arg0, Speaker *target) {
     gte_ldir3(y);
     work->v.z = y;
     length = &work->range;
-    if (work->range > 0) {
+    if (work->range > 0)
+    {
         work->range >>= work->shift;
         z = squareLength(length);
         work->range = z;
         y = readMac1();
         y += readMac2();
         y += readMac3();
-        if (z < y) {
+        if (z < y)
+        {
             return 0;
         }
     }
     gte_SetRotMatrix(getPlayerMatrix());
     gte_ldv0(&work->v);
     gte_rtv0();
-    if (readMac3() < 0) {
+    if (readMac3() < 0)
+    {
         return 0;
     }
     gte_sqr12_b();
@@ -242,7 +284,8 @@ s32 func_80065708(void *arg0, Speaker *target) {
 #define gte_CR(v, reg) __asm__ volatile("ctc2 %0, $" #reg : : "r"(v))
 #define PACK(lo, hi, shift) ((((hi) >> (shift)) << 16) | (((lo) >> (shift)) & 0xFFFF))
 
-static __inline__ void setMatrixNear(MATRIX *matrix) {
+static __inline__ void setMatrixNear(MATRIX *matrix)
+{
     s32 shift;
 
     gte_ldlzc(matrix->t[2]);
@@ -257,14 +300,16 @@ static __inline__ void setMatrixNear(MATRIX *matrix) {
     gte_CR(matrix->t[2] >> shift, 7);
 }
 
-void func_80065954(LockPoint *out, SVec4 *in, s32 count, Matrix *matrix) {
+void func_80065954(LockPoint *out, SVec4 *in, s32 count, Matrix *matrix)
+{
     s32 i;
 
     setMatrixNear((MATRIX *) &PLAYER->mtx98);
     func_80077E68(matrix);
     gte_ldv0(&in[0]);
     gte_rtv0();
-    for (i = 1; i < count; i++) {
+    for (i = 1; i < count; i++)
+    {
         gte_stmac3(&out[i - 1].depth);
         gte_ldv0(&in[i]);
         gte_rtv0();
@@ -272,7 +317,8 @@ void func_80065954(LockPoint *out, SVec4 *in, s32 count, Matrix *matrix) {
     gte_stmac3(&out[i - 1].depth);
 }
 
-static __inline__ void setMarker(MarkerPacket *marker, s32 tpage, s32 color, s32 pos, s32 uv) {
+static __inline__ void setMarker(MarkerPacket *marker, s32 tpage, s32 color, s32 pos, s32 uv)
+{
     marker->tpage = tpage;
     marker->color = color;
     marker->pos = pos;
@@ -280,29 +326,38 @@ static __inline__ void setMarker(MarkerPacket *marker, s32 tpage, s32 color, s32
 }
 
 /* finds where a target is on the screen and marks it there, in another color while the lock is complete */
-void func_80065B0C(Vec3 *target, ScreenXY *out) {
+void func_80065B0C(Vec3 *target, ScreenXY *out)
+{
     s32 *xy = (s32 *) 0x1F800014;
     ScreenWork *work = (ScreenWork *) 0x1F800000;
     MarkerPacket *marker;
     u8 *ot;
     s32 pos;
 
-    if (func_800799AC(target, (s32 *) 0x1F800014) == 0) {
+    if (func_800799AC(target, (s32 *) 0x1F800014) == 0)
+    {
         out->word = *xy;
         return;
     }
     pos = *xy;
-    if ((u32) (pos >> 16) > 0xE0 || (s16) pos < 0 || (s16) pos > 0x140) {
+    if ((u32) (pos >> 16) > 0xE0 || (s16) pos < 0 || (s16) pos > 0x140)
+    {
         out->word = work->xy;
         return;
     }
-    if (D_800A7EE0.unk1C != NULL) {
-        if (D_800A7EE0.unk1C->unk10 == D_800A7EE0.unk1C->unk14) {
+    if (D_800A7EE0.unk1C != NULL)
+    {
+        if (D_800A7EE0.unk1C->unk10 == D_800A7EE0.unk1C->unk14)
+        {
             *(s32 *) 0x1F80001C = 0x7CFFFF80;
-        } else {
+        }
+        else
+        {
             *(s32 *) 0x1F80001C = 0x7C808000;
         }
-    } else {
+    }
+    else
+    {
         *(s32 *) 0x1F80001C = 0x7CC0C000;
     }
     work->corner.x = ((TextPos *) &work->xy)->x - 8;
@@ -315,14 +370,18 @@ void func_80065B0C(Vec3 *target, ScreenXY *out) {
     D_8009C08C = (u8 *) (marker + 1);
 }
 
-void func_80065C68(Obj_80065C68 *arg0) {
-    if (arg0 != NULL) {
+void func_80065C68(Obj_80065C68 *arg0)
+{
+    if (arg0 != NULL)
+    {
         func_8003CAE0(D_800167B0, arg0->unk14, arg0->unk18, arg0->unk60);
     }
 }
 
-void func_80065CA0(Obj_80065CA0 *arg0) {
-    if (arg0 != NULL) {
+void func_80065CA0(Obj_80065CA0 *arg0)
+{
+    if (arg0 != NULL)
+    {
         func_8003CAE0("lock   : %d, %d, %d, %d\n", arg0->unk24, arg0->unk30, arg0->unk28, arg0->unk2C);
     }
 }
@@ -365,10 +424,12 @@ const char D_80016910[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_80016924[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
-void func_80065CE0(void) {
+void func_80065CE0(void)
+{
     FrameNode *node;
 
-    for (node = D_800A7F14.first; node != NULL; node = node->next) {
+    for (node = D_800A7F14.first; node != NULL; node = node->next)
+    {
         node->unk3C = node->unk38;
     }
     D_800A7F14.unk4 = 0;
@@ -381,7 +442,8 @@ void func_80065CE0(void) {
 #define TOUCH_WORK ((TouchWork *) 0x1F800000)
 
 /* do two spheres touch? */
-s32 func_80065D18(Speaker *a, Speaker *b) {
+s32 func_80065D18(Speaker *a, Speaker *b)
+{
     TouchWork *work;
     s32 range;
     s32 x;
@@ -404,14 +466,17 @@ s32 func_80065D18(Speaker *a, Speaker *b) {
     range = a->radius + b->radius;
     SPHERE_RANGE = range;
     work = TOUCH_WORK;
-    if (x < y) {
+    if (x < y)
+    {
         x = y;
     }
     y = ABS2(z);
-    if (x < y) {
+    if (x < y)
+    {
         x = y;
     }
-    if (range < x) {
+    if (range < x)
+    {
         return 0;
     }
     shift = getRangeShift(x);
@@ -432,7 +497,8 @@ s32 func_80065D18(Speaker *a, Speaker *b) {
 }
 
 /* does a shot touch it? with a second radius for what is solid */
-s32 func_80065E9C(Speaker *a, Speaker *b) {
+s32 func_80065E9C(Speaker *a, Speaker *b)
+{
     TouchWork *work;
     s32 x;
     s32 y;
@@ -444,21 +510,27 @@ s32 func_80065E9C(Speaker *a, Speaker *b) {
     SPHERE_Y = a->pos->y - b->pos->y;
     SPHERE_Z = a->pos->z - b->pos->z;
     work = TOUCH_WORK;
-    if (a->maxHits != 0 && b->unk18 != 0) {
+    if (a->maxHits != 0 && b->unk18 != 0)
+    {
         SPHERE_RANGE = a->unk18 + b->radius;
-    } else {
+    }
+    else
+    {
         work->range = a->radius + b->radius;
     }
     x = ABS2(work->rel.x);
     y = ABS2(work->rel.y);
-    if (x < y) {
+    if (x < y)
+    {
         x = y;
     }
     y = ABS2(work->rel.z);
-    if (x < y) {
+    if (x < y)
+    {
         x = y;
     }
-    if (work->range < x) {
+    if (work->range < x)
+    {
         return 0;
     }
     shift = getRangeShift(x);
@@ -480,12 +552,16 @@ s32 func_80065E9C(Speaker *a, Speaker *b) {
 
 #define HIT_LISTS ((HitLists *) &D_800A7EF8)
 
-static __inline__ void hitPlayerTargets(void) {
+static __inline__ void hitPlayerTargets(void)
+{
     HitNode *node = HIT_LISTS->targets;
 
-    if (HIT_LISTS->player != NULL && node != NULL) {
-        do {
-            if (func_80065D18(HIT_LISTS->player, node) > 0) {
+    if (HIT_LISTS->player != NULL && node != NULL)
+    {
+        do
+        {
+            if (func_80065D18(HIT_LISTS->player, node) > 0)
+            {
                 HIT_LISTS->player->hit |= 3;
                 node->hit |= 1;
                 node->damage = HIT_LISTS->player->strength;
@@ -496,12 +572,16 @@ static __inline__ void hitPlayerTargets(void) {
     }
 }
 
-static __inline__ void hitPlayerBullets(void) {
+static __inline__ void hitPlayerBullets(void)
+{
     HitNode *node = HIT_LISTS->bullets;
 
-    if (HIT_LISTS->player != NULL && node != NULL) {
-        do {
-            if (func_80065D18(HIT_LISTS->player, node) != 0) {
+    if (HIT_LISTS->player != NULL && node != NULL)
+    {
+        do
+        {
+            if (func_80065D18(HIT_LISTS->player, node) != 0)
+            {
                 HIT_LISTS->player->hit |= 4;
                 node->hit |= 1;
                 HIT_LISTS->player->by = node->pos;
@@ -512,12 +592,16 @@ static __inline__ void hitPlayerBullets(void) {
     }
 }
 
-static __inline__ void hitPlayerWalls(void) {
+static __inline__ void hitPlayerWalls(void)
+{
     HitNode *node = HIT_LISTS->walls;
 
-    if (HIT_LISTS->player != NULL && node != NULL) {
-        do {
-            if (func_80065D18(HIT_LISTS->player, node) != 0) {
+    if (HIT_LISTS->player != NULL && node != NULL)
+    {
+        do
+        {
+            if (func_80065D18(HIT_LISTS->player, node) != 0)
+            {
                 HIT_LISTS->player->hit |= 5;
                 node->hit |= 1;
                 HIT_LISTS->player->by = node->pos;
@@ -528,19 +612,27 @@ static __inline__ void hitPlayerWalls(void) {
     }
 }
 
-static __inline__ void hitShotsWalls(void) {
+static __inline__ void hitShotsWalls(void)
+{
     HitNode *shot = HIT_LISTS->shots;
     HitNode *node;
 
-    if (shot != NULL && HIT_LISTS->walls != NULL) {
-        do {
-            for (node = HIT_LISTS->walls; node != NULL; node = node->next) {
-                if (func_80065E9C(shot, node) != 0) {
-                    if (shot->bounces != 0 && node->solid != 0) {
+    if (shot != NULL && HIT_LISTS->walls != NULL)
+    {
+        do
+        {
+            for (node = HIT_LISTS->walls; node != NULL; node = node->next)
+            {
+                if (func_80065E9C(shot, node) != 0)
+                {
+                    if (shot->bounces != 0 && node->solid != 0)
+                    {
                         shot->bounces = 0;
                         shot->hit |= 9;
                         shot->by = node->pos;
-                    } else {
+                    }
+                    else
+                    {
                         shot->hit |= 5;
                         node->hit |= 2;
                         shot->by = (void *) (s32) node->flags;
@@ -555,12 +647,16 @@ static __inline__ void hitShotsWalls(void) {
     }
 }
 
-static __inline__ void hitShotsModel(void) {
+static __inline__ void hitShotsModel(void)
+{
     HitNode *shot;
 
-    if (HIT_LISTS->model != NULL) {
-        for (shot = HIT_LISTS->shots; shot != NULL; shot = shot->next) {
-            if (func_80071314(HIT_LISTS->model->pos, (Obj_80071314 *) shot) != 0) {
+    if (HIT_LISTS->model != NULL)
+    {
+        for (shot = HIT_LISTS->shots; shot != NULL; shot = shot->next)
+        {
+            if (func_80071314(HIT_LISTS->model->pos, (Obj_80071314 *) shot) != 0)
+            {
                 HIT_LISTS->model->hit |= 2;
                 shot->hit |= 6;
                 shot->by = HIT_LISTS->model->pos;
@@ -569,19 +665,27 @@ static __inline__ void hitShotsModel(void) {
     }
 }
 
-static __inline__ void hitShotsTargets(void) {
+static __inline__ void hitShotsTargets(void)
+{
     HitNode *shot = HIT_LISTS->shots;
     HitNode *node;
 
-    if (shot != NULL && HIT_LISTS->targets != NULL) {
-        do {
-            for (node = HIT_LISTS->targets; node != NULL; node = node->next) {
-                if (func_80065E9C(shot, node) != 0) {
-                    if (shot->bounces != 0 && node->solid != 0) {
+    if (shot != NULL && HIT_LISTS->targets != NULL)
+    {
+        do
+        {
+            for (node = HIT_LISTS->targets; node != NULL; node = node->next)
+            {
+                if (func_80065E9C(shot, node) != 0)
+                {
+                    if (shot->bounces != 0 && node->solid != 0)
+                    {
                         shot->bounces = 0;
                         shot->hit |= 9;
                         shot->by = node->pos;
-                    } else {
+                    }
+                    else
+                    {
                         shot->hit |= 3;
                         node->hit |= 2;
                         shot->by = (void *) (s32) node->flags;
@@ -597,7 +701,8 @@ static __inline__ void hitShotsTargets(void) {
 }
 
 /* what has hit what in this frame */
-void func_8006607C(void) {
+void func_8006607C(void)
+{
     func_800652A4();
     hitPlayerTargets();
     hitPlayerBullets();
@@ -605,15 +710,18 @@ void func_8006607C(void) {
     hitShotsWalls();
     hitShotsModel();
     hitShotsTargets();
-    if (HIT_LISTS->unk20 != 0) {
+    if (HIT_LISTS->unk20 != 0)
+    {
         func_80065CE0();
     }
-    if (HIT_LISTS->unk24 != 0) {
+    if (HIT_LISTS->unk24 != 0)
+    {
         func_8006557C();
     }
 }
 
-void func_800664D8(void) {
+void func_800664D8(void)
+{
     D_800A7EF8.unk0 = 0;
     D_800A7EF8.unk4 = NULL;
     D_800A7EF8.unk8 = 0;
@@ -627,7 +735,8 @@ void func_800664D8(void) {
     D_800A7EF8.unk28 = 0;
 }
 
-void func_80066510(void) {
+void func_80066510(void)
+{
     D_800A7EF8.unk0 = 0;
     D_800A7EF8.unk8 = 0;
     D_800A7EF8.unkC = 0;

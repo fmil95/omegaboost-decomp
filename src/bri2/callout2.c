@@ -3,13 +3,15 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-void func_801271D8(Callout *arg0) {
+void func_801271D8(Callout *arg0)
+{
     LINE_F2 *prim;
     u8 *ot;
     s32 x;
     s32 y;
 
-    if (arg0->state == 1 && func_800799AC(D_80120B10, &arg0->x0) != 0) {
+    if (arg0->state == 1 && func_800799AC(D_80120B10, &arg0->x0) != 0)
+    {
         arg0->x1 = arg0->x0 + 130;
         arg0->y1 = arg0->y0 - 70;
         func_8003D3B8();
@@ -45,7 +47,8 @@ void func_801271D8(Callout *arg0) {
     }
 }
 
-void *func_80127340(Obj28_4 *arg0, s32 arg1) {
+void *func_80127340(Obj28_4 *arg0, s32 arg1)
+{
     CalloutTimer *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(CalloutTimer), func_80127394, func_801271D8, 0);
@@ -58,13 +61,16 @@ void *func_80127340(Obj28_4 *arg0, s32 arg1) {
     return temp_v0;
 }
 
-void func_80127394(Obj10_4 *arg0) {
+void func_80127394(Obj10_4 *arg0)
+{
     s32 temp_v0;
 
-    if (arg0->unk8 == 0) {
+    if (arg0->unk8 == 0)
+    {
         temp_v0 = arg0->unkC - 1;
         arg0->unkC = temp_v0;
-        if (temp_v0 <= 0) {
+        if (temp_v0 <= 0)
+        {
             arg0->unk8 = (s32) (arg0->unk8 + 1);
         }
     }

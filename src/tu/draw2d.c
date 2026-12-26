@@ -3,16 +3,18 @@
 #include "debug.h"
 
 const u16 D_801200DC[4][6] = {
-    { 0, 65531, 5, 0, 65531, 0 }, { 0, 4, 65531, 0, 5, 0 }, { 65531, 0, 1, 65532, 1, 4 },
+    { 0, 65531, 5, 0, 65531, 0 },
+    { 0, 4, 65531, 0, 5, 0 },
+    { 65531, 0, 1, 65532, 1, 4 },
     { 5, 0, 0, 4, 0, 65532 },
 };
 
 u8 D_8012010C[16] IN_RODATA = "%3d:%02d:%02d";
 
 u8 D_8012011C[72] IN_RODATA = {
-    14, 2, 0, 225, 0, 82, 170, 57, 192, 0, 19, 0, 14, 2, 0, 225, 0, 119, 170, 57, 192, 0, 19, 0, 14, 2, 0,
-    225, 0, 101, 170, 57, 192, 0, 19, 0, 14, 2, 0, 225, 0, 26, 170, 57, 192, 0, 19, 0, 14, 2, 0, 225, 0,
-    45, 170, 57, 192, 0, 19, 0, 14, 2, 0, 225, 0, 64, 170, 57, 192, 0, 19, 0,
+    14, 2, 0, 225, 0, 82,  170, 57, 192, 0, 19, 0, 14, 2, 0, 225, 0, 119, 170, 57, 192, 0, 19, 0,
+    14, 2, 0, 225, 0, 101, 170, 57, 192, 0, 19, 0, 14, 2, 0, 225, 0, 26,  170, 57, 192, 0, 19, 0,
+    14, 2, 0, 225, 0, 45,  170, 57, 192, 0, 19, 0, 14, 2, 0, 225, 0, 64,  170, 57, 192, 0, 19, 0,
 };
 
 Vec3 D_80120164[6] IN_RODATA = {
@@ -23,7 +25,8 @@ Vec3 D_80120164[6] IN_RODATA = {
 
 s32 D_801201AC[6] IN_RODATA = { 0x00C20092, 0x00C20042, 0x00C20092, 0x00C20042, 0x00C20092, 0x00BF00DC };
 
-void func_80120F70(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_80120F70(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
     POLY_F3 *prim;
     u8 *ot;
 
@@ -40,7 +43,8 @@ void func_80120F70(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-void func_8012101C(void) {
+void func_8012101C(void)
+{
     s32 time = D_800A7E80;
     s32 hour;
     s32 min;
@@ -59,14 +63,18 @@ void func_8012101C(void) {
     func_8003CAE0(D_8012010C, hour, min, sec);
 }
 
-void func_80121154(s32 arg0) {
+void func_80121154(s32 arg0)
+{
     s32 var_a0;
     s32 var_a1;
 
-    if (arg0 == 1) {
+    if (arg0 == 1)
+    {
         var_a0 = 0xC90015;
         var_a1 = 0x60076;
-    } else {
+    }
+    else
+    {
         var_a0 = 0xC9003D;
         var_a1 = 0x6004E;
     }
@@ -74,7 +82,8 @@ void func_80121154(s32 arg0) {
     func_80121280(0xC9008E, 0x6009E, 0x48C9, 2);
 }
 
-void func_801211C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_801211C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
     u8 *ot;
     LINE_F2 *prim;
 
@@ -89,7 +98,8 @@ void func_801211C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-void func_80121220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_80121220(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
     u8 *ot;
     LINE_F2 *prim;
 
@@ -104,7 +114,8 @@ void func_80121220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-void func_80121280(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_80121280(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
     u8 *ot;
     TILE *prim;
 
@@ -117,7 +128,8 @@ void func_80121280(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-void func_801212E0(s32 arg0) {
+void func_801212E0(s32 arg0)
+{
     u8 *ot;
     LINE_F2 *prim;
 
@@ -134,7 +146,8 @@ void func_801212E0(s32 arg0) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-void func_80121384(s32 arg0) {
+void func_80121384(s32 arg0)
+{
     Vec3 *t = D_80120164;
 
     func_80036F18(&t[arg0], D_801201AC[arg0], 1, 0x64808080);

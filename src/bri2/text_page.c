@@ -5,33 +5,40 @@
 
 s32 D_80120ED8 IN_RODATA = 0;
 
-void func_801286F4(Obj28_4 *arg0) {
-    switch (arg0->unk4) {
+void func_801286F4(Obj28_4 *arg0)
+{
+    switch (arg0->unk4)
+    {
     case 0:
-        if (--arg0->unkC <= 0) {
+        if (--arg0->unkC <= 0)
+        {
             arg0->unkC = 0xC;
             arg0->unk4++;
             arg0->unk24 = func_80127340(arg0, 0);
         }
         break;
     case 1:
-        if (--arg0->unkC <= 0) {
+        if (--arg0->unkC <= 0)
+        {
             arg0->unkC = 0xB4;
             arg0->unk4++;
         }
         break;
     case 2:
         arg0->unk0 = 0;
-        if (--arg0->unkC <= 0) {
+        if (--arg0->unkC <= 0)
+        {
             playSound(0, 4);
             arg0->unkC = 0x78;
             arg0->unk4++;
-            if (arg0->unk24 != NULL) {
+            if (arg0->unk24 != NULL)
+            {
                 TASK(arg0->unk24)->update = 0;
             }
             arg0->unk20 = func_80127114(arg0, 0);
         }
-        if (--arg0->unk10 <= 0) {
+        if (--arg0->unk10 <= 0)
+        {
             arg0->unk10 = 0x1E;
             arg0->unk0 = 1;
             arg0->unk14++;
@@ -39,47 +46,56 @@ void func_801286F4(Obj28_4 *arg0) {
         }
         break;
     case 3:
-        if (--arg0->unkC <= 0) {
+        if (--arg0->unkC <= 0)
+        {
             arg0->unkC = 0x3C;
             arg0->unk4++;
         }
         break;
     case 4:
-        if (--arg0->unkC <= 0) {
-            if (arg0 != NULL) {
+        if (--arg0->unkC <= 0)
+        {
+            if (arg0 != NULL)
+            {
                 TASK(arg0)->update = 0;
             }
         }
         break;
     }
-    switch (arg0->unk8) {
+    switch (arg0->unk8)
+    {
     case 0:
-        if (--arg0->unk18 <= 0) {
+        if (--arg0->unk18 <= 0)
+        {
             arg0->unk10 = 3;
             arg0->unk8++;
             playSound(1, 5);
         }
         break;
     case 1:
-        if (--arg0->unk18 <= 0) {
+        if (--arg0->unk18 <= 0)
+        {
             arg0->unk10 = 3;
             arg0->unk8++;
         }
         break;
     case 2:
-        if (--arg0->unk18 <= 0) {
+        if (--arg0->unk18 <= 0)
+        {
             arg0->unk10 = 3;
             arg0->unk8++;
         }
         break;
     case 3:
-        if (--arg0->unk18 <= 0) {
+        if (--arg0->unk18 <= 0)
+        {
             arg0->unk10 = 3;
             arg0->unk8++;
         }
         break;
     case 4:
-        if (arg0->unk4 == 3) {
+        if (arg0->unk4 == 3)
+        {
             arg0->unk8++;
         }
         break;
@@ -88,7 +104,8 @@ void func_801286F4(Obj28_4 *arg0) {
     }
 }
 
-static __inline__ void setTextAt(s32 x, s32 y, s32 color) {
+static __inline__ void setTextAt(s32 x, s32 y, s32 color)
+{
     func_8003D2EC(color);
     func_8003D194(x, y);
 }
@@ -125,10 +142,12 @@ u8 D_80121114[4] IN_RODATA = ".";
 
 u8 D_80121118[12] IN_RODATA = "RECOGNITION";
 
-void func_801289C4(Bri2TextPage *obj) {
+void func_801289C4(Bri2TextPage *obj)
+{
     s32 i;
 
-    switch (obj->page) {
+    switch (obj->page)
+    {
     case 3:
     case 4:
         func_8003D3B8();
@@ -191,11 +210,13 @@ void func_801289C4(Bri2TextPage *obj) {
     setTextAt(0x1E0, 0x96, 0x2020E0);
     func_8003CAE0(D_80121108);
     func_8003D410();
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 2:
         func_8003D3B8();
         func_8003D22C(5, 0);
-        for (i = 0; i < obj->dots; i++) {
+        for (i = 0; i < obj->dots; i++)
+        {
             setTextAt(0x1E0 + i * 10, 0xC8, 0x2020E0);
             func_8003CAE0(D_80121114);
         }
@@ -212,7 +233,8 @@ void func_801289C4(Bri2TextPage *obj) {
     }
 }
 
-void *func_80128DD8(void *arg0, s32 arg1) {
+void *func_80128DD8(void *arg0, s32 arg1)
+{
     Obj28_4 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Obj28_4), func_801286F4, func_801289C4, 0);

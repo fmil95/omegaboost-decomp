@@ -23,7 +23,8 @@ u8 D_80120C04[24] IN_RODATA = {
     40, 106, 18, 128, 150, 0, 0, 0, 72, 106, 18, 128, 156, 255, 255, 255, 0, 0, 0, 0, 156, 255, 255, 255,
 };
 
-void func_8012697C(void *arg0) {
+void func_8012697C(void *arg0)
+{
     ObjC_8 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(ObjC_8), func_801269BC, func_801269D4, 0);
@@ -32,19 +33,23 @@ void func_8012697C(void *arg0) {
     temp_v0->unk8 = 0;
 }
 
-void func_801269BC(ObjC_8 *arg0) {
+void func_801269BC(ObjC_8 *arg0)
+{
     arg0->unk4 = (s32) (arg0->unk4 + 0x1B4E81);
 }
 
-void func_801269D4(s32 arg0) {
+void func_801269D4(s32 arg0)
+{
     func_8006F448(D_8009C03C + 0x5D44, (s32) D_80120B74, arg0, 0x8000);
     func_8006F448(D_8009C03C + 0x3EE8, 0, 0, 0);
 }
 
-void func_80126A28(void *arg0) {
+void func_80126A28(void *arg0)
+{
     func_80063C5C(arg0, 0x96);
 }
 
-void func_80126A48(void *arg0) {
+void func_80126A48(void *arg0)
+{
     func_80123150(arg0);
 }

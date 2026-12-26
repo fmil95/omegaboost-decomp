@@ -5,13 +5,13 @@
 #include "debug_matrix.h"
 
 const u32 D_80014FA8[12] = {
-    0x00010A02, 0x02020002, 0x040A0302, 0x02000202, 0x0B0A0504, 0x01000202, 0x0B090A00, 0x01020002,
-    0x070B0605, 0x02010202, 0x07080B09, 0x02020102,
+    0x00010A02, 0x02020002, 0x040A0302, 0x02000202, 0x0B0A0504, 0x01000202,
+    0x0B090A00, 0x01020002, 0x070B0605, 0x02010202, 0x07080B09, 0x02020102,
 };
 
 const u32 D_80014FD8[16] = {
-    0x00010A02, 0x02020002, 0x040A0302, 0x02000202, 0x0D0A0E04, 514, 0x0B0D050E, 0x01000202, 0x0D0C0A00,
-    0x00020002, 0x0B090D0C, 0x01020002, 0x070B0605, 0x02010202, 0x07080B09, 0x02020102,
+    0x00010A02, 0x02020002, 0x040A0302, 0x02000202, 0x0D0A0E04, 514,        0x0B0D050E, 0x01000202,
+    0x0D0C0A00, 0x00020002, 0x0B090D0C, 0x01020002, 0x070B0605, 0x02010202, 0x07080B09, 0x02020102,
 };
 
 #define BEAM_START_COLOR (((Vec3 *) 0x1F800068)->x)
@@ -19,12 +19,14 @@ const u32 D_80014FD8[16] = {
 #define BEAM_OFFSET (*(SVECTOR **) &((Vec3 *) 0x1F800078)->x)
 #define BEAM_RADII (((Vec3 *) 0x1F80007C)->x)
 
-static __inline__ void loadV0(SVECTOR **v) {
+static __inline__ void loadV0(SVECTOR **v)
+{
     gte_ldv0(*v);
 }
 
 /* a beam with round ends */
-void func_8005911C(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
+void func_8005911C(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii)
+{
     BeamScratch *s;
     POLY_G4 *prim;
     DR_TPAGE *mode;
@@ -43,7 +45,8 @@ void func_8005911C(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
     s = (BeamScratch *) 0x1F800000;
     pushTranslateFar(pos);
     s->z = D_8009C010->t[2];
-    if (s->z < D_8009C084 / 2) {
+    if (s->z < D_8009C084 / 2)
+    {
         popMatrix();
         return;
     }
@@ -77,7 +80,8 @@ void func_8005911C(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
         s->endRadius = radius;
     }
     gte_read(s->depth, 19);
-    if (s->depth < D_8009C084 / 2) {
+    if (s->depth < D_8009C084 / 2)
+    {
         return;
     }
     s->z = (s->z + (s->depth << s->shift)) / 2;
@@ -87,31 +91,39 @@ void func_8005911C(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
     s->angle = func_8007A858(s->dy, s->dx) + 0x40000000;
     s->dx = abs(s->dx);
     s->dy = abs(s->dy);
-    if (s->dx + s->dy >= s->startRadius) {
+    if (s->dx + s->dy >= s->startRadius)
+    {
         s->radius = s->endRadius;
         WORD(s->center) = WORD(s->end);
         s->colors[1] = s->endColor;
-    } else {
+    }
+    else
+    {
         s->radius = s->startRadius;
         WORD(s->center) = WORD(s->start);
         s->colors[1] = s->startColor;
     }
-    for (i = 9; i >= 0; i--) {
+    for (i = 9; i >= 0; i--)
+    {
         sinCos(&s->sine, &s->cosine, s->angle);
         gte_lddpm(&s->radius);
         gte_ldIR1m(&s->cosine);
         gte_ldIR2m(&s->sine);
         gte_gpf12();
-        if (i == 5) {
+        if (i == 5)
+        {
             s->radius = s->startRadius;
-        } else {
+        }
+        else
+        {
             s->angle += 0xE0000000;
         }
         gte_read(step, 25);
         s->points[i].vx = s->center.vx + step;
         gte_read(step, 26);
         s->points[i].vy = s->center.vy + step;
-        if (i == 5) {
+        if (i == 5)
+        {
             WORD(s->center) = WORD(s->start);
         }
     }
@@ -120,7 +132,8 @@ void func_8005911C(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
     s->size.vy = 0xE0;
     WORD(s->points[10]) = WORD(s->start);
     WORD(s->points[11]) = WORD(s->end);
-    for (i = 5; i >= 0; i--) {
+    for (i = 5; i >= 0; i--)
+    {
         w3 = *(D_80014FA8 + i * 2);
         w0 = WORD(s->points[w3 & 0xFF]);
         w1 = WORD(s->points[(w3 >> 8) & 0xFF]);
@@ -130,8 +143,7 @@ void func_8005911C(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
         WORD(s->corners[1]) = w1;
         WORD(s->corners[2]) = w2;
         WORD(s->corners[3]) = w3;
-        rejectOffScreen(s->corners, s->size.vx, s->size.vy, continue)
-        w0 = WORD(s->corners[0]);
+        rejectOffScreen(s->corners, s->size.vx, s->size.vy, continue) w0 = WORD(s->corners[0]);
         w1 = WORD(s->corners[1]);
         w2 = WORD(s->corners[2]);
         w3 = WORD(s->corners[3]);
@@ -165,7 +177,8 @@ void func_8005911C(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
 #define WIDE_BEAM_RADII (((Vec3 *) 0x1F800088)->x)
 
 /* the same with quads along both sides, for wider beams */
-void func_80059ADC(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
+void func_80059ADC(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii)
+{
     WideBeamScratch *s;
     POLY_G4 *prim;
     DR_TPAGE *mode;
@@ -184,7 +197,8 @@ void func_80059ADC(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
     s = (WideBeamScratch *) 0x1F800000;
     pushTranslateFar(pos);
     s->z = D_8009C010->t[2];
-    if (s->z < D_8009C084 / 2) {
+    if (s->z < D_8009C084 / 2)
+    {
         popMatrix();
         return;
     }
@@ -218,7 +232,8 @@ void func_80059ADC(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
         s->endRadius = radius;
     }
     gte_read(s->depth, 19);
-    if (s->depth < D_8009C084 / 2) {
+    if (s->depth < D_8009C084 / 2)
+    {
         return;
     }
     s->z = (s->z + (s->depth << s->shift)) / 2;
@@ -228,31 +243,39 @@ void func_80059ADC(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
     s->angle = func_8007A858(s->dy, s->dx) + 0x40000000;
     s->dx = abs(s->dx);
     s->dy = abs(s->dy);
-    if (s->dx + s->dy >= s->startRadius) {
+    if (s->dx + s->dy >= s->startRadius)
+    {
         s->radius = s->endRadius;
         WORD(s->center) = WORD(s->end);
         s->colors[1] = s->endColor;
-    } else {
+    }
+    else
+    {
         s->radius = s->startRadius;
         WORD(s->center) = WORD(s->start);
         s->colors[1] = s->startColor;
     }
-    for (i = 9; i >= 0; i--) {
+    for (i = 9; i >= 0; i--)
+    {
         sinCos(&s->sine, &s->cosine, s->angle);
         gte_lddpm(&s->radius);
         gte_ldIR1m(&s->cosine);
         gte_ldIR2m(&s->sine);
         gte_gpf12();
-        if (i == 5) {
+        if (i == 5)
+        {
             s->radius = s->startRadius;
-        } else {
+        }
+        else
+        {
             s->angle += 0xE0000000;
         }
         gte_read(step, 25);
         s->points[i].vx = s->center.vx + step;
         gte_read(step, 26);
         s->points[i].vy = s->center.vy + step;
-        if (i == 5) {
+        if (i == 5)
+        {
             WORD(s->center) = WORD(s->start);
         }
     }
@@ -267,7 +290,8 @@ void func_80059ADC(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
     s->points[14].vy = (s->points[4].vy + s->points[5].vy) / 2;
     s->points[13].vx = (s->points[10].vx + s->points[11].vx) / 2;
     s->points[13].vy = (s->points[10].vy + s->points[11].vy) / 2;
-    for (i = 7; i >= 0; i--) {
+    for (i = 7; i >= 0; i--)
+    {
         w3 = *(D_80014FD8 + i * 2);
         w0 = WORD(s->points[w3 & 0xFF]);
         w1 = WORD(s->points[(w3 >> 8) & 0xFF]);
@@ -277,8 +301,7 @@ void func_80059ADC(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii) {
         WORD(s->corners[1]) = w1;
         WORD(s->corners[2]) = w2;
         WORD(s->corners[3]) = w3;
-        rejectOffScreen(s->corners, s->size.vx, s->size.vy, continue)
-        w0 = WORD(s->corners[0]);
+        rejectOffScreen(s->corners, s->size.vx, s->size.vy, continue) w0 = WORD(s->corners[0]);
         w1 = WORD(s->corners[1]);
         w2 = WORD(s->corners[2]);
         w3 = WORD(s->corners[3]);

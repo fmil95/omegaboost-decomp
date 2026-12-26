@@ -11,7 +11,8 @@ s32 D_80120794 IN_RODATA = 0;
 
 s32 D_80126A68 = 0;
 
-void func_80120E3C(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+void func_80120E3C(void *arg0, Vec3 *arg1, Vec3 *arg2)
+{
     MainTask *task;
     void *temp_a1;
     U6Drone *obj;
@@ -78,7 +79,8 @@ void func_80120E3C(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     D_80126A68 += 1;
 }
 
-void func_80121000(U6Drone *obj) {
+void func_80121000(U6Drone *obj)
+{
     Glow *hit;
     s32 damage;
     Lock *box2;
@@ -90,9 +92,11 @@ void func_80121000(U6Drone *obj) {
     Lock *temp_a1;
     void *temp_s0_3;
 
-    if (obj->health > 0) {
+    if (obj->health > 0)
+    {
         hit = &obj->glow;
-        switch (obj->glow.unk1) {
+        switch (obj->glow.unk1)
+        {
         case 1:
             break;
         case 2:
@@ -102,14 +106,16 @@ void func_80121000(U6Drone *obj) {
             break;
         }
         temp_v1_2 = obj->lock.unk1;
-        switch (temp_v1_2) {
+        switch (temp_v1_2)
+        {
         case 7:
         case 8:
             playSoundCycleB(&obj->motion.pos, 2, 3);
             obj->health -= obj->lock.damage;
             break;
         }
-        if (obj->health <= 0) {
+        if (obj->health <= 0)
+        {
             temp_s0_3 = &obj->motion.pos;
             damage = obj->lock.unk24 - obj->lock.unk30;
             obj->lock.unk1 = 0U;
@@ -130,13 +136,16 @@ void func_80121000(U6Drone *obj) {
         goto block_17;
     }
 block_17:
-    if (obj->unkD8 == 0) {
+    if (obj->unkD8 == 0)
+    {
         func_80121350(obj);
     }
-    if (obj->health > 0) {
+    if (obj->health > 0)
+    {
         box = &obj->glow;
         obj->glow.unk1 = 0U;
-        if (!(obj->glow.unk2 & 2)) {
+        if (!(obj->glow.unk2 & 2))
+        {
             list = &D_800A7EF8;
             obj->glow.unkC = list->unkC;
             list->unkC = (s32) box;
@@ -144,11 +153,13 @@ block_17:
         temp_a1 = &obj->lock;
         box2 = temp_a1;
         obj->lock.unk1 = 0U;
-        if (!(obj->lock.unk2 & 2)) {
+        if (!(obj->lock.unk2 & 2))
+        {
             list2 = &D_800A7EF8;
             obj->lock.unkC = list2->unk1C;
             list2->unk1C = (s32) box2;
-            if (((obj->lock.unk24 > 0) && (obj->lock.unk30 <= 0)) && (--obj->lock.unk28 < 0)) {
+            if (((obj->lock.unk24 > 0) && (obj->lock.unk30 <= 0)) && (--obj->lock.unk28 < 0))
+            {
                 {
                     ((Obj18 *) D_800A7EF8.unk4)->unk14 -= obj->lock.unk24;
                     obj->lock.unk24 = 0;
@@ -156,41 +167,49 @@ block_17:
                 }
             }
             temp_v0_4 = temp_a1->unk2C;
-            if (temp_v0_4 > 0) {
+            if (temp_v0_4 > 0)
+            {
                 temp_a1->unk2C = (s32) (temp_v0_4 - 1);
             }
         }
     }
 }
 
-static __inline__ void stepDroneAnim(U6Drone *obj) {
+static __inline__ void stepDroneAnim(U6Drone *obj)
+{
     u32 size = obj->anim.model->stride * sizeof(Vec3);
 
-    if ((u32) obj->anim.frame < (u32) obj->anim.end - size) {
+    if ((u32) obj->anim.frame < (u32) obj->anim.end - size)
+    {
         obj->anim.frame = (Vec3 *) ((u32) obj->anim.frame + size);
     }
 }
 
-static __inline__ s32 isAtTarget(U6Drone *obj, s32 range) {
+static __inline__ s32 isAtTarget(U6Drone *obj, s32 range)
+{
     s32 d;
 
     d = obj->motion.pos.x - obj->target.x;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.y - obj->target.y;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.z - obj->target.z;
     return abs(d) <= range;
 }
 
-static __inline__ s32 times(s32 v, s32 factor) {
+static __inline__ s32 times(s32 v, s32 factor)
+{
     return v * factor;
 }
 
-static __inline__ void pickTarget(U6Drone *obj) {
+static __inline__ void pickTarget(U6Drone *obj)
+{
     u32 pitch = nextRandom();
     u32 yaw = nextRandom();
 
@@ -201,26 +220,33 @@ static __inline__ void pickTarget(U6Drone *obj) {
 }
 
 /* how far an angle is from the one it turns to */
-static __inline__ s32 getGap(s32 target, s32 angle) {
+static __inline__ s32 getGap(s32 target, s32 angle)
+{
     s32 gap = -angle;
 
     gap += target;
     return gap;
 }
 
-static __inline__ void shoot(U6Drone *obj) {
+static __inline__ void shoot(U6Drone *obj)
+{
     Vec3 shot;
 
-    if (D_800A7C34 != 0) {
+    if (D_800A7C34 != 0)
+    {
         func_80079C58(&shot, &D_80120788, &obj->spin.pos);
-    } else {
+    }
+    else
+    {
         func_80079C58(&shot, &D_8012077C, &obj->spin.pos);
     }
     func_801226E0(obj, &obj->motion.pos, &shot);
 }
 
-void func_80121350(U6Drone *obj) {
-    switch (obj->step) {
+void func_80121350(U6Drone *obj)
+{
+    switch (obj->step)
+    {
     case 0:
         obj->timer = 0xF;
         obj->step++;
@@ -228,12 +254,14 @@ void func_80121350(U6Drone *obj) {
         obj->spin.accel.y += 0xCA4587;
         updateMotion(&obj->motion, 0x14);
         updateSpin(&obj->spin, 0x199);
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x1F;
             obj->step++;
         }
         break;
-    case 2: {
+    case 2:
+    {
         Vec3 aim;
         Vec3 turn;
 
@@ -265,13 +293,15 @@ void func_80121350(U6Drone *obj) {
         obj->spin.accel.x = 0;
         obj->spin.accel.y = 0;
         obj->spin.accel.z = 0;
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->step++;
             pickTarget(obj);
         }
         break;
     }
-    case 3: {
+    case 3:
+    {
         Vec3 way;
 
         way.x = obj->target.x - obj->motion.pos.x;
@@ -296,7 +326,8 @@ void func_80121350(U6Drone *obj) {
         obj->motion.accel.y = 0;
         obj->motion.accel.z = 0;
         func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->unk34);
-        if (isAtTarget(obj, 0x1000)) {
+        if (isAtTarget(obj, 0x1000))
+        {
             obj->timer = 7;
             obj->step++;
         }
@@ -305,7 +336,8 @@ void func_80121350(U6Drone *obj) {
     case 4:
         updateMotion(&obj->motion, 0x333);
         func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->unk34);
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0xF;
             obj->step++;
             playSoundAtB(&obj->motion.pos, 2, 2);
@@ -315,7 +347,8 @@ void func_80121350(U6Drone *obj) {
     case 5:
         updateMotion(&obj->motion, 0x333);
         func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->unk34);
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             pickTarget(obj);
             obj->step = 3;
         }
@@ -323,32 +356,41 @@ void func_80121350(U6Drone *obj) {
     }
 }
 
-void func_801222CC(U6Drone *obj) {
+void func_801222CC(U6Drone *obj)
+{
     pushTranslateFar(&obj->motion.pos);
-    if (isOutOfView(0x800)) {
+    if (isOutOfView(0x800))
+    {
         popMatrix();
         return;
     }
-    if (D_8009C010->t[2] > 0x10000) {
+    if (D_8009C010->t[2] > 0x10000)
+    {
         func_80072520(&obj->flare);
-    } else {
+    }
+    else
+    {
         rotateMatrix(&obj->spin.pos);
         func_80066718(&obj->anim);
     }
     popMatrix();
-    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (obj->lock.unk24 > 0)) {
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (obj->lock.unk24 > 0))
+    {
         func_80065B0C(obj->lock.pos, (s32) obj->lock.pad34);
     }
 }
 
-void func_801226AC(void) {
+void func_801226AC(void)
+{
     D_80126A68 = 0;
 }
 
-s32 func_801226B8(void) {
+s32 func_801226B8(void)
+{
     return D_80126A68;
 }
 
-void func_801226C8(void) {
+void func_801226C8(void)
+{
     D_80126A68 -= 1;
 }

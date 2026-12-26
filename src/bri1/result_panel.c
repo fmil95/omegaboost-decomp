@@ -3,46 +3,56 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-void func_80127620(ResultPanel *arg0) {
-    switch (arg0->state) {
+void func_80127620(ResultPanel *arg0)
+{
+    switch (arg0->state)
+    {
     case 0:
-        if (--arg0->timer <= 0) {
+        if (--arg0->timer <= 0)
+        {
             arg0->timer = 0x3C;
             arg0->state++;
         }
         break;
     case 1:
-        if (--arg0->timer <= 0) {
+        if (--arg0->timer <= 0)
+        {
             arg0->state++;
         }
         break;
     case 2:
-        if (--arg0->timer <= 0) {
+        if (--arg0->timer <= 0)
+        {
             arg0->state++;
         }
         break;
     case 3:
-        if (--arg0->timer <= 0) {
+        if (--arg0->timer <= 0)
+        {
             arg0->state = 1;
         }
         break;
     }
 }
 
-static __inline__ void setPanelTextAt(s32 x, s32 y, s32 color) {
+static __inline__ void setPanelTextAt(s32 x, s32 y, s32 color)
+{
     func_8003D2EC(color);
     func_8003D194(x, y);
 }
 
-void func_801276F0(ResultPanel *obj) {
+void func_801276F0(ResultPanel *obj)
+{
     LINE_F2 *line;
     s32 i;
     s32 state = obj->state;
 
-    if (state >= 4) {
+    if (state >= 4)
+    {
         return;
     }
-    if (state > 0) {
+    if (state > 0)
+    {
         Image title = D_80120D74;
 
         func_80036F18(&title, 0x15E0172, 1, 0x66808080);
@@ -61,7 +71,8 @@ void func_801276F0(ResultPanel *obj) {
         setPanelTextAt(obj->x + 0x50, obj->y + 0x3, 0x2020E0);
         func_8003CAE0(D_80120D94, obj->stage);
         func_8003D410();
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < 2; i++)
+        {
             s32 top = i - 4;
             s32 bottom = i + 0x4B;
             LINE_F5 *outline;
@@ -121,7 +132,8 @@ void func_801276F0(ResultPanel *obj) {
     }
 }
 
-void *func_80127B60(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3) {
+void *func_80127B60(void *arg0, Obj8_6 *arg1, s32 arg2, s32 arg3)
+{
     ResultPanel *panel;
 
     panel = func_8007A198(arg0, sizeof(ResultPanel), func_80127620, func_801276F0, 0);

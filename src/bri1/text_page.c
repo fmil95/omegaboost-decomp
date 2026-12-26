@@ -6,36 +6,44 @@
 
 s32 D_801209BC IN_RODATA = 0;
 
-void func_80126CFC(Bri1Obj_80126CFC_2 *arg0) {
-    switch (arg0->unk8) {
+void func_80126CFC(Bri1Obj_80126CFC_2 *arg0)
+{
+    switch (arg0->unk8)
+    {
     case 0:
-        if (--arg0->unk10 <= 0) {
+        if (--arg0->unk10 <= 0)
+        {
             arg0->unk8++;
         }
         break;
     }
-    switch (arg0->unkC) {
+    switch (arg0->unkC)
+    {
     case 0:
-        if (--arg0->unk14 <= 0) {
+        if (--arg0->unk14 <= 0)
+        {
             arg0->unk14 = 3;
             arg0->unkC++;
             playSound(1, 5);
         }
         break;
     case 1:
-        if (--arg0->unk14 <= 0) {
+        if (--arg0->unk14 <= 0)
+        {
             arg0->unk14 = 3;
             arg0->unkC++;
         }
         break;
     case 2:
-        if (--arg0->unk14 <= 0) {
+        if (--arg0->unk14 <= 0)
+        {
             arg0->unk14 = 0x3C;
             arg0->unkC++;
         }
         break;
     case 3:
-        if (--arg0->unk14 <= 0) {
+        if (--arg0->unk14 <= 0)
+        {
             arg0->unkC++;
             playSound(1, 5);
         }
@@ -45,10 +53,12 @@ void func_80126CFC(Bri1Obj_80126CFC_2 *arg0) {
     }
 }
 
-void func_80126E30(Bri1TextPage *obj) {
+void func_80126E30(Bri1TextPage *obj)
+{
     LINE_F2 *prim;
 
-    if (obj->state == 1 && func_800799AC(D_801209D4, &obj->x0) != 0) {
+    if (obj->state == 1 && func_800799AC(D_801209D4, &obj->x0) != 0)
+    {
         obj->x1 = obj->x0 + 90;
         obj->y1 = obj->y0 - 35;
         func_8003D3B8();
@@ -79,7 +89,8 @@ void func_80126E30(Bri1TextPage *obj) {
         }
         D_8009C08C = (u8 *) (prim + 1);
     }
-    switch (obj->page) {
+    switch (obj->page)
+    {
     case 4:
         func_8003D3B8();
         func_8003D22C(0, 0);
@@ -125,7 +136,8 @@ void func_80126E30(Bri1TextPage *obj) {
     }
 }
 
-void *func_801271D0(void *arg0, s32 arg1) {
+void *func_801271D0(void *arg0, s32 arg1)
+{
     Bri1Obj_80126CFC *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri1Obj_80126CFC), func_80126CFC, func_80126E30, 0);
@@ -145,9 +157,9 @@ u8 D_801209D4[12] IN_RODATA = { 0, 0, 0, 0, 208, 7, 0, 0, 0, 0, 0, 0 };
 u8 D_801209E0[4] IN_RODATA = "ETA";
 
 u8 D_801209E4[48] IN_RODATA = {
-    67, 79, 77, 80, 76, 69, 77, 69, 78, 84, 32, 58, 32, 80, 108, 97, 110, 101, 116, 129, 64, 99, 111, 114,
-    101, 129, 64, 101, 110, 101, 114, 103, 121, 32, 32, 101, 120, 104, 97, 117, 115, 116, 101, 100, 46, 0,
-    0, 0,
+    67,  79,  77,  80,  76,  69,  77,  69,  78,  84,  32,  58,  32,  80,  108, 97,
+    110, 101, 116, 129, 64,  99,  111, 114, 101, 129, 64,  101, 110, 101, 114, 103,
+    121, 32,  32,  101, 120, 104, 97,  117, 115, 116, 101, 100, 46,  0,   0,   0,
 };
 
 u8 D_80120A14[52] IN_RODATA = " Huge power supplying system detected.Sub Weapon";

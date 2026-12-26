@@ -4,13 +4,14 @@
 #include "debug_matrix.h"
 
 s32 D_80120A40[10] IN_RODATA = {
-    0x3A80FFFF, 0x3A63E2E2, 0x3A47C6C6, 0x3A2AB4AA, 0x3A0E8E8E, 0x3A007171, 0x3A005757, 0x3A003E3E,
-    0x3A002525, 0x3A000000,
+    0x3A80FFFF, 0x3A63E2E2, 0x3A47C6C6, 0x3A2AB4AA, 0x3A0E8E8E,
+    0x3A007171, 0x3A005757, 0x3A003E3E, 0x3A002525, 0x3A000000,
 };
 
 S3Obj_80120A68 D_80120A68 IN_RODATA = { { 64, 10, 18, 128 }, 0 };
 
-void func_80124FB0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
+void func_80124FB0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3)
+{
     S3Obj_80124FB0 *t;
     s32 i;
     Vec3 *pos;
@@ -59,8 +60,10 @@ void func_80124FB0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
     temp_v0->unk70 = func_8007A53C((0xA << temp_v0->unk78) * 0xC);
     pos = (Vec3 *) (temp_s0);
     i = 0;
-    if (i < (temp_v0->unk6C << temp_v0->unk78)) {
-        do {
+    if (i < (temp_v0->unk6C << temp_v0->unk78))
+    {
+        do
+        {
             Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
             p->x = pos->x;
             p->y = pos->y;
@@ -72,7 +75,8 @@ void func_80124FB0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3) {
     temp_v0->unk80 = 0;
 }
 
-void func_80125190(S3Obj_80125190 *arg0) {
+void func_80125190(S3Obj_80125190 *arg0)
+{
     Trail *trail;
     Vec3 *p;
 
@@ -82,13 +86,16 @@ void func_80125190(S3Obj_80125190 *arg0) {
     Vec3 sp10;
     Vec3 sp20;
     u8 temp_s1;
-    if (arg0->unk80 == 0) {
+    if (arg0->unk80 == 0)
+    {
         temp_s1 = arg0->unk4D;
-        if (temp_s1 == 1) {
+        if (temp_s1 == 1)
+        {
             func_80064F04(arg0, (s32) (&arg0->unk18), (s32) D_80015A24, 0x34);
             arg0->unk80 = (s32) temp_s1;
         }
-        if (arg0->unk7C >= 0x3D) {
+        if (arg0->unk7C >= 0x3D)
+        {
             func_80078A9C(&sp10, &arg0->unk18, &D_8009C064->unk34);
             arg0->unk24 += getTurn(sp10.x, arg0->unk3C, 0xCC);
             arg0->unk28 += getTurn(sp10.y, arg0->unk40, 0xCC);
@@ -101,23 +108,28 @@ void func_80125190(S3Obj_80125190 *arg0) {
         updateSpin((Motion *) (&arg0->unk24), 0x333);
         box = &arg0->unk4C;
         arg0->unk4D = 0U;
-        if (!(arg0->unk4E & 2)) {
+        if (!(arg0->unk4E & 2))
+        {
             list = &D_800A7EF8;
             arg0->unk58 = list->unk10;
             list->unk10 = (s32) box;
         }
     }
-    if (--arg0->unk7C < 0) {
+    if (--arg0->unk7C < 0)
+    {
         arg0->unk80 = 1;
     }
-    if (arg0->unk80 != 0) {
-        if (fadeTrail((Trail *) (&arg0->unk68))) {
+    if (arg0->unk80 != 0)
+    {
+        if (fadeTrail((Trail *) (&arg0->unk68)))
+        {
             TASK(arg0)->update = 0;
             return;
         }
     }
     trail = &arg0->unk68;
-    if (--arg0->unk74 < 0) {
+    if (--arg0->unk74 < 0)
+    {
         arg0->unk74 = (arg0->unk6C << arg0->unk78) - 1;
     }
     p = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
@@ -126,10 +138,12 @@ void func_80125190(S3Obj_80125190 *arg0) {
     p->z = arg0->unk20;
 }
 
-void func_8012569C(S3Obj_80125190 *arg0) {
+void func_8012569C(S3Obj_80125190 *arg0)
+{
     func_8004B9D8(&arg0->unk68, arg0->unk48, *arg0->unk68);
 }
 
-void func_801256C8(S3Obj_801256C8 *arg0) {
+void func_801256C8(S3Obj_801256C8 *arg0)
+{
     func_8007A6BC(arg0->unk70);
 }

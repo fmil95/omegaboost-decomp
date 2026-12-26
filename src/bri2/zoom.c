@@ -3,17 +3,21 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-void func_80128264(Bri2Zoom *obj) {
-    switch (obj->state) {
+void func_80128264(Bri2Zoom *obj)
+{
+    switch (obj->state)
+    {
     case 0:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0;
             obj->state++;
             playSound(1, 0xB);
         }
         break;
     case 1:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0x18;
             obj->state++;
         }
@@ -27,7 +31,8 @@ void func_80128264(Bri2Zoom *obj) {
         obj->y[1] = obj->targetY * obj->timer / 0x18;
         obj->y[2] = (0x1E0 - obj->targetY) * (0x18 - obj->timer) / 0x18 + obj->targetY;
         obj->y[3] = (0x1E0 - obj->targetY) * (0x18 - obj->timer) / 0x18 + obj->targetY;
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0x12;
             obj->state++;
         }
@@ -35,30 +40,36 @@ void func_80128264(Bri2Zoom *obj) {
     }
 }
 
-static __inline__ s32 packSize(s16 w, s32 h) {
+static __inline__ s32 packSize(s16 w, s32 h)
+{
     return (h << 0x10) | w;
 }
 
-static __inline__ s32 packPos(u16 x, s32 y) {
+static __inline__ s32 packPos(u16 x, s32 y)
+{
     return x | (y << 0x10);
 }
 
-static __inline__ void fillBox(ScreenBox *box, s32 color, s32 mode) {
+static __inline__ void fillBox(ScreenBox *box, s32 color, s32 mode)
+{
     u16 y = box->top;
     u16 x = box->left;
 
     func_80037080(packPos(x, y), packSize(box->right - x, box->bottom - y), color, mode);
 }
 
-static __inline__ void drawInBox(ScreenBox *box, Image *image) {
+static __inline__ void drawInBox(ScreenBox *box, Image *image)
+{
     u16 y = box->top;
     u16 x = box->left;
 
     func_80037114(image, packPos(x, y), packSize(box->right - x, box->bottom - y), image->uvClut);
 }
 
-void func_80128534(Bri2Zoom *arg0) {
-    switch (arg0->state) {
+void func_80128534(Bri2Zoom *arg0)
+{
+    switch (arg0->state)
+    {
     case 1:
         fillBox((ScreenBox *) arg0, 0x4C008000, 2);
         break;
@@ -72,7 +83,8 @@ void func_80128534(Bri2Zoom *arg0) {
     }
 }
 
-void *func_80128670(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void *func_80128670(void *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
     Bri2Zoom *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri2Zoom), func_80128264, func_80128534, 0);

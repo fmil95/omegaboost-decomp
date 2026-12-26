@@ -5,7 +5,8 @@
 
 s32 D_8012189C IN_RODATA = 0;
 
-void func_80126D1C(void *arg0, Vec3 *arg1) {
+void func_80126D1C(void *arg0, Vec3 *arg1)
+{
     MainTask *task;
     void *temp_a1;
     S1Obj_80126EB0_3 *temp_v0;
@@ -74,7 +75,8 @@ void func_80126D1C(void *arg0, Vec3 *arg1) {
     task->unkA++;
 }
 
-static __inline__ void addBonus(S1Obj_80126EB0_2 *lock) {
+static __inline__ void addBonus(S1Obj_80126EB0_2 *lock)
+{
     s32 *score = &D_8009C048;
     s32 hp = lock->unk30;
 
@@ -82,7 +84,8 @@ static __inline__ void addBonus(S1Obj_80126EB0_2 *lock) {
     D_8009C048.unk0 += hp * 0x280;
 }
 
-void func_80126EB0(S1Obj_80126EB0_3 *arg0) {
+void func_80126EB0(S1Obj_80126EB0_3 *arg0)
+{
     S1Obj_80126EB0 *box2;
     Obj20 *list2;
     void *box;
@@ -91,24 +94,30 @@ void func_80126EB0(S1Obj_80126EB0_3 *arg0) {
     S1Obj_80126EB0 *temp_a1;
     S1Obj_80126EB0_2 *lock;
 
-    if (arg0->unkC8 > 0) {
-        if (arg0->unk5D == 2) {
+    if (arg0->unkC8 > 0)
+    {
+        if (arg0->unk5D == 2)
+        {
             func_800735E0(arg0, &arg0->unk2C, (s32) D_80017058);
             playSoundCycleB(&arg0->unk2C, 1, 4);
             arg0->unkC8 -= arg0->unk62;
-            if (arg0->unkC8 <= 0) {
+            if (arg0->unkC8 <= 0)
+            {
                 lock = &arg0->unk78;
-                if (arg0->unkA8 > 0) {
+                if (arg0->unkA8 > 0)
+                {
                     addBonus(lock);
                 }
             }
         }
-        if (arg0->unk79 != 0) {
+        if (arg0->unk79 != 0)
+        {
             func_80064F04(arg0, &arg0->unk2C, (s32) D_8001567C, 0x1A);
             playSoundCycleB(&arg0->unk2C, 2, 3);
             arg0->unkC8 -= arg0->unk7E;
         }
-        if (arg0->unkC8 <= 0) {
+        if (arg0->unkC8 <= 0)
+        {
             func_800733D0(arg0, &arg0->unk2C, D_80016FD0);
             func_8005ECA4(arg0, arg0, &arg0->unk2C, &arg0->unk50, 0x3C);
             countKill();
@@ -117,15 +126,18 @@ void func_80126EB0(S1Obj_80126EB0_3 *arg0) {
             return;
         }
     }
-    if (arg0->unkCC == 0) {
+    if (arg0->unkCC == 0)
+    {
         func_80127254(arg0);
-        if (TASK(arg0)->update == 0) {
+        if (TASK(arg0)->update == 0)
+        {
             return;
         }
     }
     box = &arg0->unk5C;
     arg0->unk5D = 0U;
-    if (!(arg0->unk5E & 2)) {
+    if (!(arg0->unk5E & 2))
+    {
         list = &D_800A7EF8;
         arg0->unk68 = list->unkC;
         list->unkC = (s32) box;
@@ -133,11 +145,13 @@ void func_80126EB0(S1Obj_80126EB0_3 *arg0) {
     temp_a1 = &arg0->unk78;
     box2 = temp_a1;
     arg0->unk79 = 0U;
-    if (!(arg0->unk7A & 2)) {
+    if (!(arg0->unk7A & 2))
+    {
         list2 = &D_800A7EF8;
         arg0->unk84 = list2->unk1C;
         list2->unk1C = (s32) box2;
-        if (((arg0->unk9C > 0) && (arg0->unkA8 <= 0)) && (--arg0->unkA0 < 0)) {
+        if (((arg0->unk9C > 0) && (arg0->unkA8 <= 0)) && (--arg0->unkA0 < 0))
+        {
             {
                 ((Obj18 *) D_800A7EF8.unk4)->unk14 -= arg0->unk9C;
                 arg0->unk9C = 0;
@@ -145,7 +159,8 @@ void func_80126EB0(S1Obj_80126EB0_3 *arg0) {
             }
         }
         temp_v0_4 = temp_a1->unk2C;
-        if (temp_v0_4 > 0) {
+        if (temp_v0_4 > 0)
+        {
             temp_a1->unk2C = (s32) (temp_v0_4 - 1);
         }
     }
@@ -156,27 +171,33 @@ void func_80126EB0(S1Obj_80126EB0_3 *arg0) {
     arg0->unkEC += 0x55555555;
 }
 
-static __inline__ s32 randomTurn(void) {
+static __inline__ s32 randomTurn(void)
+{
     return (nextRandom() >> 0x10) * 0xFCD - 0x7E6B74F;
 }
 
-static __inline__ s32 isNearPlayer(S1Mine *obj, Obj7F4 *player, s32 range) {
+static __inline__ s32 isNearPlayer(S1Mine *obj, Obj7F4 *player, s32 range)
+{
     s32 d;
 
     d = obj->motion.pos.x - player->unk34;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.y - player->unk38;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.z - player->unk3C;
     return abs(d) <= range;
 }
 
-void func_80127254(S1Mine *obj) {
-    switch (obj->state) {
+void func_80127254(S1Mine *obj)
+{
+    switch (obj->state)
+    {
     case 0:
         obj->state++;
         obj->isFast = 0;
@@ -185,7 +206,8 @@ void func_80127254(S1Mine *obj) {
         obj->spin.accel.y += randomTurn();
         /* fallthrough */
     case 1:
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0xF;
             obj->isFast = 1;
             obj->state++;
@@ -202,13 +224,15 @@ void func_80127254(S1Mine *obj) {
         break;
     case 2:
         updateSpin(&obj->spin, 0x199);
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x1E;
             obj->isFast = 1;
             obj->state++;
         }
         break;
-    case 3: {
+    case 3:
+    {
         Vec3 push;
 
         func_8007897C(&push, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
@@ -216,17 +240,22 @@ void func_80127254(S1Mine *obj) {
         obj->motion.accel.y += push.y;
         obj->motion.accel.z += push.z;
         updateSpin(&obj->spin, 0x199);
-        if (isNearPlayer(obj, D_8009C064, 0x14000)) {
-            if (--obj->timer < 0) {
+        if (isNearPlayer(obj, D_8009C064, 0x14000))
+        {
+            if (--obj->timer < 0)
+            {
                 obj->state++;
             }
-        } else {
+        }
+        else
+        {
             TASK(obj)->update = 0;
             return;
         }
         break;
     }
-    case 4: {
+    case 4:
+    {
         Vec3 push;
 
         func_8007897C(&push, 0x71C71, obj->spin.pos.x, obj->spin.pos.y);
@@ -234,7 +263,8 @@ void func_80127254(S1Mine *obj) {
         obj->motion.accel.y += push.y;
         obj->motion.accel.z += push.z;
         updateSpin(&obj->spin, 0x199);
-        if (!isNearPlayer(obj, D_8009C064, 0x14000)) {
+        if (!isNearPlayer(obj, D_8009C064, 0x14000))
+        {
             TASK(obj)->update = 0;
             return;
         }
@@ -244,7 +274,8 @@ void func_80127254(S1Mine *obj) {
     updateMotion(&obj->motion, 0x199);
 }
 
-void func_80127B08(S1Obj_80126EB0_3 *arg0) {
+void func_80127B08(S1Obj_80126EB0_3 *arg0)
+{
     SVec4 sp10;
     s32 temp_s2;
     s32 var_s1;
@@ -252,20 +283,26 @@ void func_80127B08(S1Obj_80126EB0_3 *arg0) {
 
     var_s1 = 0;
     pushTranslateFar((Vec3 *) (&arg0->unk2C));
-    if (!isOutOfView(0x1000)) {
-        if (D_8009C010->t[2] > 0x10000) {
+    if (!isOutOfView(0x1000))
+    {
+        if (D_8009C010->t[2] > 0x10000)
+        {
             var_s1 = 1;
             func_80072520((u8 *) arg0 + 0x10);
-        } else {
+        }
+        else
+        {
             rotateMatrix(&arg0->unk50);
             func_80066718(arg0);
         }
     }
     popMatrix();
-    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk9C > 0)) {
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unk9C > 0))
+    {
         func_80065B0C(arg0->unk88, (s32) ((u8 *) arg0 + 0xAC));
     }
-    if ((arg0->unkE8 != 0) && (var_s1 == 0)) {
+    if ((arg0->unkE8 != 0) && (var_s1 == 0))
+    {
         temp_s2 = (getSine(arg0->unkEC) >> 5) + 0x400;
         getVectorBehind(&sp10, temp_s2, arg0->unk50, arg0->unk54);
         temp_s1 = &arg0->unkDC;
@@ -274,7 +311,8 @@ void func_80127B08(S1Obj_80126EB0_3 *arg0) {
     }
 }
 
-void func_80127F68(S1Obj_80127F68 *arg0) {
+void func_80127F68(S1Obj_80127F68 *arg0)
+{
     s32 tmp;
 
     arg0->unk79 = 0;

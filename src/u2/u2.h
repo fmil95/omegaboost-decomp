@@ -8,7 +8,8 @@
 
 /* U2.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ s32 unk10;
     /* 0x014 */ u8 pad14[0x24];
@@ -59,20 +60,23 @@ void func_801218C4(void *arg0);
 extern u8 D_801217EC[];
 void func_8005EFC0();
 /* flicker of a damaged machine: waits a time taken from a table, then goes on to the next */
-typedef struct {
+typedef struct
+{
     s32 index;
     s32 stopped;
     s32 wait;
 } Flicker;
 
 /* one axis: acceleration, speed and value */
-typedef struct {
+typedef struct
+{
     s32 accel;
     s32 speed;
     s32 value;
 } U2Axis;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ ModelAnim turretAnim;
     /* 0x020 */ Motion motion;
@@ -135,7 +139,8 @@ extern u8 D_801217C8[];
 extern u8 D_801217D4[];
 extern u8 D_801217E0[];
 /* scratchpad of the ring renderer */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 center;
     /* 0x0C */ s32 inner;
     /* 0x10 */ s32 outer;

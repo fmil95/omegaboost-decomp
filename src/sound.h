@@ -9,7 +9,8 @@
 /* types */
 
 /* the registers of the SPU */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u16 left;
     /* 0x2 */ u16 right;
     /* 0x4 */ u16 pitch;
@@ -20,7 +21,8 @@ typedef struct {
     /* 0xE */ u16 repeat;
 } SpuVoiceRegs; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ SpuVoiceRegs voices[24];
     /* 0x180 */ u16 mainLeft;
     /* 0x182 */ u16 mainRight;
@@ -54,14 +56,16 @@ typedef struct {
 } SpuRegs;
 
 /* a section of a bank or a song */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
     /* 0xC */ s32 unkC;
 } BankEntry;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u32 size;
     /* 0x08 */ s32 unk8;
@@ -70,7 +74,8 @@ typedef struct {
     /* 0x20 */ s32 unk20;
 } SoundBankHeader;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 pad0[2];
     /* 0x2 */ u8 unk2;
     /* 0x3 */ u8 unk3;
@@ -85,7 +90,8 @@ typedef struct {
     /* 0xF */ u8 padF;
 } SongTrack; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 volume;
     /* 0x01 */ u8 pad1;
     /* 0x02 */ u16 unk2;
@@ -96,20 +102,23 @@ typedef struct {
 } SongHeader;
 
 /* the effects of a bank: like a song, with a track for each voice and tones of its own */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ SongTrack tracks[24];
     /* 0x190 */ u8 tones[8];
 } EffectsHeader;
 
 /* where each tone is, from the start of the table */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u16 count;
     /* 0x2 */ u16 offsets[1];
 } ToneTable;
 
 /* a song or an effect that is being played */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 unk0;
     /* 0x001 */ u8 unk1;
     /* 0x002 */ u8 unk2;
@@ -189,12 +198,14 @@ typedef struct {
 } Song; /* size 0x120 */
 
 /* the same with the fades of the tracks as one array, to clear them */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x3A];
     /* 0x3A */ u8 fades[10][16];
 } SongFades;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 unk0;
     /* 0x01 */ u8 song; /* the one that is being played now */
     /* 0x02 */ u8 pad2;
@@ -234,22 +245,26 @@ typedef struct {
     /* 0x3E */ u16 unk3E;
 } SoundDriver;
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 unk0;
     /* 0x4 */ SoundBankHeader *bank;
     /* 0x8 */ s32 unk8;
 } BankSlot; /* size 0xC */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 words[3];
 } BankSlotWords; /* size 0xC */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ BankSlotWords slots[128];
 } AllBankSlotWords;
 
 /* a voice of the SPU and what it is used for */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 used;
     /* 0x02 */ u16 note;
     /* 0x04 */ u16 track;
@@ -303,28 +318,33 @@ typedef struct {
 } Voice; /* size 0x66 */
 
 /* the same as an array, to clear it or to index its fields */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u16 words[0x33];
 } VoiceWords; /* size 0x66 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ VoiceWords voices[24];
 } AllVoiceWords;
 
 /* a transfer to or from the memory of the SPU */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u32 ram;
     /* 0x4 */ u32 size; /* the top bit is set for one from the SPU */
     /* 0x8 */ u32 spu;
 } Transfer; /* size 0xC */
 
 /* the queue of transfers as an array, to move it */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u32 words[32][3];
 } TransferWords;
 
 /* the notes that a tone is used for, and how it sounds */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 low;
     /* 0x1 */ u8 high;
     /* 0x2 */ u8 center;
@@ -340,7 +360,8 @@ typedef struct {
     /* 0xF */ u8 unkF;
 } ToneRange; /* size 0x10 */
 
-typedef struct {
+typedef struct
+{
     /* 0x0 */ u8 unk0;
     /* 0x1 */ u8 unk1;
     /* 0x2 */ u8 unk2;

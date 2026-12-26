@@ -9,7 +9,8 @@ u8 D_80121760[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
 
 u8 D_80121768[8] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58 };
 
-void func_80124DE8(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+void func_80124DE8(void *arg0, Vec3 *arg1, Vec3 *arg2)
+{
     U9Obj_80124EFC_2 *temp_v0;
 
     temp_v0 = func_8007A104(arg0, sizeof(U9Obj_80124EFC_2), func_80124EFC, func_801250F0, 0);
@@ -36,35 +37,41 @@ void func_80124DE8(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->vel.x = arg2->x;
     temp_v0->vel.y = arg2->y;
     temp_v0->vel.z = arg2->z;
-    temp_v0->unk24 = (s16) -(temp_v0->vel.x >> 0xB);
-    temp_v0->unk26 = (s16) -(temp_v0->vel.y >> 0xB);
-    temp_v0->unk28 = (s16) -(temp_v0->vel.z >> 0xB);
+    temp_v0->unk24 = (s16) - (temp_v0->vel.x >> 0xB);
+    temp_v0->unk26 = (s16) - (temp_v0->vel.y >> 0xB);
+    temp_v0->unk28 = (s16) - (temp_v0->vel.z >> 0xB);
     temp_v0->unk48 = 0x5A;
     temp_v0->unk4C = 1;
 }
 
-static __inline__ void killTask(void *obj) {
+static __inline__ void killTask(void *obj)
+{
     TASK(obj)->update = 0;
 }
 
-static __inline__ s32 isHit(U9Obj_80124EFC *view, void *pos) {
-    if (view->unk48 == NULL) {
+static __inline__ s32 isHit(U9Obj_80124EFC *view, void *pos)
+{
+    if (view->unk48 == NULL)
+    {
         return 0;
     }
     return func_800713B4(view->unk48, pos);
 }
 
-static __inline__ void playHitSound(u32 pos, s32 id) {
+static __inline__ void playHitSound(u32 pos, s32 id)
+{
     SoundState *snd = &D_800A7C20;
     s32 x = pos & 0xFFFF;
     s32 y = pos >> 0x10;
 
-    if (snd->disabled == 0) {
+    if (snd->disabled == 0)
+    {
         func_8008B978(snd->banks[0], 1, id, (s16) x, (s16) y, 0x1000);
     }
 }
 
-static __inline__ void hitWallLoud(Motion *obj, void *pos) {
+static __inline__ void hitWallLoud(Motion *obj, void *pos)
+{
     u32 screenPos;
 
     func_80073B30(obj, (s32) pos, func_8007A858(obj->pos.y, obj->pos.x) + 0x40000000, (s32) D_80017058);
@@ -72,13 +79,15 @@ static __inline__ void hitWallLoud(Motion *obj, void *pos) {
     playHitSound(screenPos, 4);
 }
 
-void func_80124EFC(U9Obj_80124EFC_2 *arg0) {
+void func_80124EFC(U9Obj_80124EFC_2 *arg0)
+{
     void *box;
     void *pos;
     U9Obj_80124EFC *view;
     Obj20 *list;
 
-    if (arg0->unk4C != 0) {
+    if (arg0->unk4C != 0)
+    {
         s32 scroll = D_8009C030->unk4C;
         arg0->pos.z -= scroll;
         arg0->unk4C = 0;
@@ -100,30 +109,35 @@ void func_80124EFC(U9Obj_80124EFC_2 *arg0) {
     view = D_8009C030;
     arg0->pos.z += view->unk4C;
     pos = &arg0->pos;
-    if (arg0->unk2D != 0) {
+    if (arg0->unk2D != 0)
+    {
         func_800735E0(arg0, pos, (s32) D_80121754);
         killTask(arg0);
         return;
     }
-    if (!isHit(view, pos)) {
+    if (!isHit(view, pos))
+    {
         hitWallLoud((Motion *) arg0, &arg0->pos);
         killTask(arg0);
         return;
     }
-    if (--arg0->unk48 < 0) {
+    if (--arg0->unk48 < 0)
+    {
         killTask(arg0);
         return;
     }
     box = &arg0->unk2C;
     arg0->unk2D = 0;
-    if (!(arg0->unk2E & 2)) {
+    if (!(arg0->unk2E & 2))
+    {
         list = &D_800A7EF8;
         arg0->unk38 = list->unk10;
         list->unk10 = (s32) box;
     }
 }
 
-void func_801250F0(s32 arg0) {
+void func_801250F0(s32 arg0)
+{
     s32 temp_s0;
     s32 temp_s1;
 
@@ -133,9 +147,11 @@ void func_801250F0(s32 arg0) {
     func_8005911C(D_80121768, temp_s1, temp_s0, 0x01800180);
 }
 
-void func_80125158(void) {
+void func_80125158(void)
+{
 }
 
-void func_80125160(void *arg0) {
+void func_80125160(void *arg0)
+{
     func_80122290(arg0);
 }

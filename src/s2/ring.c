@@ -11,7 +11,8 @@ u8 D_80122FE8[8] IN_RODATA = { 0, 0, 0, 0, 0, 5, 0, 0 };
 
 u8 D_80122FF0[8] IN_RODATA = { 0, 0, 0, 0, 0, 253, 0, 0 };
 
-static __inline__ void setRingPoint(s16 *x, s16 *y, s32 sine, s32 cosine, s32 radius) {
+static __inline__ void setRingPoint(s16 *x, s16 *y, s32 sine, s32 cosine, s32 radius)
+{
     cosine *= radius;
     sine *= radius;
     *x = cosine >> 12;
@@ -19,7 +20,8 @@ static __inline__ void setRingPoint(s16 *x, s16 *y, s32 sine, s32 cosine, s32 ra
 }
 
 /* ring of 16 quads seen from its axis, from one radius to another, that fades outwards */
-void func_80130D00(Vec3 *center, s32 inner, s32 outer) {
+void func_80130D00(Vec3 *center, s32 inner, s32 outer)
+{
     RingScratch *s;
     s32 sine;
     s32 cosine;
@@ -41,7 +43,8 @@ void func_80130D00(Vec3 *center, s32 inner, s32 outer) {
     RING_Y = center->y + ((Vec3 *) &D_800A7D18)->y;
     RING_Z = center->z + ((Vec3 *) &D_800A7D18)->z;
     pushTranslateFarXYZ(s->center.x, RING_Y, RING_Z);
-    if (isFarOutOfView(outer)) {
+    if (isFarOutOfView(outer))
+    {
         popMatrix();
         return;
     }
@@ -62,7 +65,8 @@ void func_80130D00(Vec3 *center, s32 inner, s32 outer) {
     s->lastOuter.vy = 0;
     s->angle = 0;
     prim = (POLY_G4 *) D_8009C08C;
-    for (i = 15; i >= 0; i--) {
+    for (i = 15; i >= 0; i--)
+    {
         s->angle += 0x10000000;
         sinCos(&sine2, &cosine2, s->angle);
         setRingPoint(&s->nextInner.vx, &s->nextInner.vy, sine2, cosine2, s->innerRadius);
@@ -77,8 +81,7 @@ void func_80130D00(Vec3 *center, s32 inner, s32 outer) {
         gte_ldvertex0(&s->nextOuter, &s->outerZ);
         gte_rtps();
         gte_stsxy(&s->corners[3]);
-        rejectOffScreen(s->corners, s->width, s->height, continue)
-        w0 = *(s32 *) &s->corners[0];
+        rejectOffScreen(s->corners, s->width, s->height, continue) w0 = *(s32 *) &s->corners[0];
         w1 = *(s32 *) &s->corners[1];
         w2 = *(s32 *) &s->corners[2];
         w3 = *(s32 *) &s->corners[3];
@@ -107,7 +110,8 @@ void func_80130D00(Vec3 *center, s32 inner, s32 outer) {
     }
 }
 
-void func_801315F4(void *arg0, Vec3 *arg1, S2Obj_801315F4 *arg2) {
+void func_801315F4(void *arg0, Vec3 *arg1, S2Obj_801315F4 *arg2)
+{
     Vec4 sp18;
     Obj4C *temp_v0;
 
@@ -133,9 +137,12 @@ void func_801315F4(void *arg0, Vec3 *arg1, S2Obj_801315F4 *arg2) {
     temp_v0->pos.y = arg1->y;
     temp_v0->pos.z = arg1->z;
     func_8007A030((s32) (&temp_v0->unk24), -0x300, arg2->unk0, arg2->unk4);
-    if (D_800A7C34 != 0) {
+    if (D_800A7C34 != 0)
+    {
         func_8007897C(&sp18, 0x500000, arg2->unk0, arg2->unk4);
-    } else {
+    }
+    else
+    {
         func_8007897C(&sp18, 0x280000, arg2->unk0, arg2->unk4);
     }
     temp_v0->vel.x = sp18.x;
@@ -144,7 +151,8 @@ void func_801315F4(void *arg0, Vec3 *arg1, S2Obj_801315F4 *arg2) {
     temp_v0->unk2C = 0x3C;
 }
 
-void func_80131734(void *arg0, Vec3 *arg1, s32 arg2) {
+void func_80131734(void *arg0, Vec3 *arg1, s32 arg2)
+{
     Obj4C *temp_v0;
     void *vel;
     void *dir;
@@ -176,9 +184,12 @@ void func_80131734(void *arg0, Vec3 *arg1, s32 arg2) {
     gte_ldv0(D_80122FF0);
     gte_rtv0();
     gte_stsv(dir);
-    if (D_800A7C34 != 0) {
+    if (D_800A7C34 != 0)
+    {
         func_80079F48(vel, D_80122FE8, arg2);
-    } else {
+    }
+    else
+    {
         func_80079F48(vel, D_80122FE0, arg2);
     }
     temp_v0->vel.x <<= 0xC;
@@ -187,7 +198,8 @@ void func_80131734(void *arg0, Vec3 *arg1, s32 arg2) {
     temp_v0->unk2C = 0x3C;
 }
 
-void func_801318BC(Obj4C *arg0) {
+void func_801318BC(Obj4C *arg0)
+{
     void *pos = &arg0->pos;
     void *box = &arg0->unk30;
     Obj20 *list;
@@ -201,7 +213,8 @@ void func_801318BC(Obj4C *arg0) {
     arg0->accel.x = 0;
     arg0->accel.y = 0;
     arg0->accel.z = 0;
-    if (arg0->unk31 != 0) {
+    if (arg0->unk31 != 0)
+    {
         SoundState *snd;
         u32 rot;
         u32 yaw;
@@ -211,25 +224,29 @@ void func_801318BC(Obj4C *arg0) {
         pitch = rot & 0xFFFF;
         yaw = rot >> 0x10;
         snd = &D_800A7C20;
-        if (snd->disabled == 0) {
+        if (snd->disabled == 0)
+        {
             func_8008B978(snd->banks[0], 1, 0xF, (s16) pitch, (s16) yaw, 0x1000);
         }
         TASK(arg0)->update = 0;
         return;
     }
-    if (--arg0->unk2C < 0) {
+    if (--arg0->unk2C < 0)
+    {
         TASK(arg0)->update = 0;
         return;
     }
     arg0->unk31 = 0;
-    if (!(arg0->unk32 & 2)) {
+    if (!(arg0->unk32 & 2))
+    {
         list = &D_800A7EF8;
         arg0->unk3C = list->unk10;
         list->unk10 = box;
     }
 }
 
-void func_80131A24(Obj4C *arg0) {
+void func_80131A24(Obj4C *arg0)
+{
     Vec3 sp10;
 
     sp10.x = arg0->pos.x + arg0->unk24;

@@ -10,16 +10,19 @@ s32 D_80120088 IN_RODATA = 0;
 
 s32 D_8012008C[3] IN_RODATA = { 8068, 9024, 11212 };
 
-static __inline__ void setVolume(s32 v) {
+static __inline__ void setVolume(s32 v)
+{
     s16 volume = v;
 
-    if (volume >= 0x80) {
+    if (volume >= 0x80)
+    {
         volume = 0x7F;
     }
     func_8008AC04(D_800A7C20.unk0, volume);
 }
 
-void func_80120C10(void *arg0) {
+void func_80120C10(void *arg0)
+{
     s32 ty;
     s32 clutX;
     s32 clutY;
@@ -41,20 +44,25 @@ void func_80120C10(void *arg0) {
     func_80125C3C(arg0);
 }
 
-void func_80120D84(void) {
+void func_80120D84(void)
+{
     func_80067244(&D_80120088, 4, D_8009C03C);
     setMainTask(func_80120C10);
 }
 
-static __inline__ void drawBorder(void) {
+static __inline__ void drawBorder(void)
+{
     TILE *prim = (TILE *) D_8009C08C;
     u8 *ot;
     s32 x;
     s32 y;
 
-    for (y = 0; y < 0xE4; y += 0x13) {
-        for (x = 0; x < 0x140; x += 0x14) {
-            if (x == 0 || x == 0x12C || y == 0 || y == 0xD1) {
+    for (y = 0; y < 0xE4; y += 0x13)
+    {
+        for (x = 0; x < 0x140; x += 0x14)
+        {
+            if (x == 0 || x == 0x12C || y == 0 || y == 0xD1)
+            {
                 prim->y0 = y - 1;
                 *(s32 *) &prim->r0 = 0x60202020;
                 prim->x0 = x + 1;
@@ -71,13 +79,15 @@ static __inline__ void drawBorder(void) {
     D_8009C08C = prim;
 }
 
-static __inline__ void drawGrid(void) {
+static __inline__ void drawGrid(void)
+{
     LINE_F2 *prim = (LINE_F2 *) D_8009C08C;
     u8 *ot;
     s32 x;
     s32 y;
 
-    for (x = 0x28; x < 0x12C; x += 0x14) {
+    for (x = 0x28; x < 0x12C; x += 0x14)
+    {
         *(s32 *) &prim->r0 = 0x40202020;
         prim->x0 = x;
         prim->x1 = x;
@@ -87,7 +97,8 @@ static __inline__ void drawGrid(void) {
         addPrimFast(ot + 0x78, prim, 3);
         prim++;
     }
-    for (y = 0x26; y < 0xD1; y += 0x13) {
+    for (y = 0x26; y < 0xD1; y += 0x13)
+    {
         *(s32 *) &prim->r0 = 0x40202020;
         prim->x0 = 0x14;
         prim->y0 = y - 2;
@@ -102,7 +113,8 @@ static __inline__ void drawGrid(void) {
     D_8009C08C = prim;
 }
 
-void func_80120DE4(void) {
+void func_80120DE4(void)
+{
     drawBorder();
     drawGrid();
 }

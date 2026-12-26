@@ -23,11 +23,13 @@ u8 D_80121180[24] IN_RODATA = {
     224, 111, 18, 128, 150, 0, 0, 0, 0, 112, 18, 128, 156, 255, 255, 255, 0, 0, 0, 0, 156, 255, 255, 255,
 };
 
-static __inline__ void setDrawCallback(void (*func)()) {
+static __inline__ void setDrawCallback(void (*func)())
+{
     D_8009C078 = func;
 }
 
-s32 *func_80126F20(void *arg0) {
+s32 *func_80126F20(void *arg0)
+{
     s32 *obj = func_8007A198(arg0, sizeof(s32), func_80126F64, func_80126F6C, 0);
 
     *obj = 0;
@@ -35,15 +37,18 @@ s32 *func_80126F20(void *arg0) {
     return obj;
 }
 
-void func_80126F64(void) {
+void func_80126F64(void)
+{
 }
 
-void func_80126F6C(void) {
+void func_80126F6C(void)
+{
     func_8004EEC0(D_8009C03C + 0x7158, 0x3EA8, 0x1D);
     func_80074B90(0x60000000);
 }
 
-void func_80126FA4(void *arg0, ObjC_11 *arg1) {
+void func_80126FA4(void *arg0, ObjC_11 *arg1)
+{
     Vec3 sp10;
 
     sp10.x = arg1->unk0;
@@ -52,10 +57,12 @@ void func_80126FA4(void *arg0, ObjC_11 *arg1) {
     func_80073720(arg0, &sp10, D_801210F0);
 }
 
-void func_80126FE0(void *arg0) {
+void func_80126FE0(void *arg0)
+{
     func_80063C5C(arg0, 0x96);
 }
 
-void func_80127000(void *arg0) {
+void func_80127000(void *arg0)
+{
     func_801229CC(arg0);
 }

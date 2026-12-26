@@ -7,7 +7,8 @@ u8 D_801202E0[16] IN_RODATA = { 0, 32, 0, 0, 80, 35, 0, 0, 0, 0, 0, 0, 96, 104, 
 
 u8 D_801202F0[4] IN_RODATA = { 0 };
 
-void func_80121830(TuObj_80121F40 *arg0) {
+void func_80121830(TuObj_80121F40 *arg0)
+{
     void *temp_s1;
     Obj38 *temp_v0;
 

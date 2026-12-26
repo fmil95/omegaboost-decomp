@@ -5,7 +5,8 @@
 
 StarColors D_80120770 IN_RODATA = { { 32, 32, 32, 82 }, { 0, 0, 0, 82 } };
 
-void func_80120C18(void *arg0) {
+void func_80120C18(void *arg0)
+{
     s32 var_a2;
     u32 temp_a0;
     u32 temp_v1_2;
@@ -15,7 +16,8 @@ void func_80120C18(void *arg0) {
 
     temp_t2 = func_8007A198(arg0, 0x20C, func_8012155C, func_80120D1C, 0);
     var_a2 = 0;
-    do {
+    do
+    {
         temp_a0 = nextRandom();
         temp_a1 = (void *) ((var_a2 * 0x10) + (s32) temp_t2);
         temp_a1 = &temp_a1->unkC;
@@ -30,7 +32,8 @@ void func_80120C18(void *arg0) {
     } while (var_a2 < 0x20);
 }
 
-static __inline__ void drawStars(SmallStarScratch *s, Star *stars) {
+static __inline__ void drawStars(SmallStarScratch *s, Star *stars)
+{
     s32 i;
     Star *star;
     LINE_G2 *prim;
@@ -38,7 +41,8 @@ static __inline__ void drawStars(SmallStarScratch *s, Star *stars) {
 
     gte_ldrgb(&D_80120770.near);
     prim = (LINE_G2 *) D_8009C08C;
-    for (i = 0x1F; i >= 0; i--) {
+    for (i = 0x1F; i >= 0; i--)
+    {
         s32 fade;
         s32 depth;
         s32 here;
@@ -48,26 +52,35 @@ static __inline__ void drawStars(SmallStarScratch *s, Star *stars) {
 
         star = &stars[i];
         s->point.vx = star->x + s->moved.vx;
-        if (s->point.vx > s->limit) {
+        if (s->point.vx > s->limit)
+        {
             s->point.vx = s->point.vx - s->size;
             star->hidden = 1;
-        } else if (s->point.vx < -s->limit) {
+        }
+        else if (s->point.vx < -s->limit)
+        {
             s->point.vx = s->point.vx + s->size;
             star->hidden = 1;
         }
         s->point.vy = star->y + s->moved.vy;
-        if (s->point.vy > s->limit) {
+        if (s->point.vy > s->limit)
+        {
             s->point.vy = s->point.vy - s->size;
             star->hidden = 1;
-        } else if (s->point.vy < -s->limit) {
+        }
+        else if (s->point.vy < -s->limit)
+        {
             s->point.vy = s->point.vy + s->size;
             star->hidden = 1;
         }
         s->point.vz = star->z + s->moved.vz;
-        if (s->point.vz > s->limit) {
+        if (s->point.vz > s->limit)
+        {
             s->point.vz = s->point.vz - s->size;
             star->hidden = 1;
-        } else if (s->point.vz < -s->limit) {
+        }
+        else if (s->point.vz < -s->limit)
+        {
             s->point.vz = s->point.vz + s->size;
             star->hidden = 1;
         }
@@ -81,17 +94,22 @@ static __inline__ void drawStars(SmallStarScratch *s, Star *stars) {
         *(s32 *) &prim->r1 = code;
         *(s32 *) &s->last = old;
         gte_stsxy(&s->screen);
-        if (s->screen.vx < 0 || s->screen.vx > s->width || s->screen.vy < 0 || s->screen.vy > s->height) {
+        if (s->screen.vx < 0 || s->screen.vx > s->width || s->screen.vy < 0 || s->screen.vy > s->height)
+        {
             goto hide;
         }
-        if (star->hidden) {
+        if (star->hidden)
+        {
             here = *(s32 *) &s->screen;
             *(s32 *) &prim->x0 = here;
             *(s32 *) &prim->x1 = here;
             star->screen = here;
             star->hidden = 0;
-        } else {
-            if (s->last.vx < 0 || s->last.vx > s->width || s->last.vy < 0 || s->last.vy > s->height) {
+        }
+        else
+        {
+            if (s->last.vx < 0 || s->last.vx > s->width || s->last.vy < 0 || s->last.vy > s->height)
+            {
             hide:
                 star->hidden = 1;
                 continue;
@@ -123,7 +141,8 @@ static __inline__ void drawStars(SmallStarScratch *s, Star *stars) {
     }
 }
 
-void func_80120D1C(StarField *field) {
+void func_80120D1C(StarField *field)
+{
     s32 x, y, z;
     s32 i;
     Vec3 *angle = (Vec3 *) &D_800A7D18.unkC;
@@ -133,12 +152,16 @@ void func_80120D1C(StarField *field) {
     x = field->center.x - STAR_CENTER_X;
     y = field->center.y - STAR_CENTER_Y;
     z = field->center.z - STAR_CENTER_Z;
-    if (!(abs(x) <= 0x4000 && abs(y) <= 0x4000 && abs(z) <= 0x4000)) {
-        for (i = 0; i < 0x20; i++) {
+    if (!(abs(x) <= 0x4000 && abs(y) <= 0x4000 && abs(z) <= 0x4000))
+    {
+        for (i = 0; i < 0x20; i++)
+        {
             hideStar(&field->stars[i]);
         }
         clearMoved(STAR_SCRATCH);
-    } else {
+    }
+    else
+    {
         setMoved(STAR_SCRATCH, x, y, z);
     }
     copyStarCenter(&field->center, &STAR_SCRATCH->center);
@@ -152,5 +175,6 @@ void func_80120D1C(StarField *field) {
     drawStars(SMALL_STAR_SCRATCH, field->stars);
 }
 
-void func_8012155C(void) {
+void func_8012155C(void)
+{
 }

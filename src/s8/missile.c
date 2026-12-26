@@ -3,7 +3,8 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-s32 D_80122E9C[8] IN_RODATA = { 0x3A000000, 0x3A5C5C5C, 0x3A5C5C5C, 0x3A5C5C5C, 0x3A4E4E4E, 0x3A323232, 0x3A191919, 0x3A000000 };
+s32 D_80122E9C[8] IN_RODATA = { 0x3A000000, 0x3A5C5C5C, 0x3A5C5C5C, 0x3A5C5C5C,
+                                0x3A4E4E4E, 0x3A323232, 0x3A191919, 0x3A000000 };
 
 S8Obj_80122EBC D_80122EBC IN_RODATA = { { 156, 46, 18, 128 }, 2 };
 
@@ -11,7 +12,8 @@ u8 D_80122EC1 IN_RODATA = 0;
 
 u8 D_80122EC2 IN_RODATA = 1;
 
-void func_80135A58(void *arg0, Vec3 *arg1, Vec3 *arg2) {
+void func_80135A58(void *arg0, Vec3 *arg1, Vec3 *arg2)
+{
     S8Obj_80135A58 *t;
     s32 i;
     Vec3 *pos;
@@ -64,8 +66,10 @@ void func_80135A58(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     t = &temp_v0->unk64;
     temp_v0->unk6C = func_8007A53C((8 << temp_v0->unk74) * 0xC);
     i = 0;
-    if (i < (temp_v0->unk68 << temp_v0->unk74)) {
-        do {
+    if (i < (temp_v0->unk68 << temp_v0->unk74))
+    {
+        do
+        {
             Vec3 *p = (Vec3 *) (i * 0xC + (s32) t->unk8);
             p->x = pos->x;
             p->y = pos->y;
@@ -80,31 +84,39 @@ void func_80135A58(void *arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_v0->unk78 = (s32) (((s32) ((temp_v1_2 >> 0x10) * 0xF) >> 0xF) + 0x3C);
 }
 
-void func_80135CA8(Missile *obj) {
+void func_80135CA8(Missile *obj)
+{
     Vec3 angle;
     Vec3 turn;
     Vec3 *pos;
 
-    if (obj->dead == 0) {
+    if (obj->dead == 0)
+    {
         u8 hit = obj->glow.unk1;
 
-        if (hit) {
+        if (hit)
+        {
             explodeMissile(obj);
         }
-        if (--obj->life > 0) {
+        if (--obj->life > 0)
+        {
             func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
             turnMissile(obj, &angle, 0x51);
-        } else if (obj->life < -0x1E) {
+        }
+        else if (obj->life < -0x1E)
+        {
             explodeMissile(obj);
         }
         pos = &obj->motion.pos;
-        if (obj->motion.pos.y < 0) {
+        if (obj->motion.pos.y < 0)
+        {
             obj->motion.pos.y = 0;
             func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
             playSoundCycleB(pos, 2, 3);
             obj->dead = 1;
         }
-        if (((nextRandom() >> 0x10) & 3) == 0) {
+        if (((nextRandom() >> 0x10) & 3) == 0)
+        {
             obj->spin.accel.x += randomSwerve();
             obj->spin.accel.y += randomSwerve();
         }
@@ -120,26 +132,32 @@ void func_80135CA8(Missile *obj) {
         {
             Glow *glow = &obj->glow;
             obj->glow.unk1 = 0;
-            if (!(obj->glow.unk2 & 2)) {
+            if (!(obj->glow.unk2 & 2))
+            {
                 Obj20 *list = &D_800A7EF8;
 
                 obj->glow.unkC = list->unk14;
                 list->unk14 = (s32) glow;
             }
         }
-    } else {
+    }
+    else
+    {
         Vec3 unused; /* only takes up room on the stack */
 
         moveTrail(obj);
-        if (isPast(++obj->trail.age, obj->trail.count - 1)) {
+        if (isPast(++obj->trail.age, obj->trail.count - 1))
+        {
             TASK(obj)->update = 0;
         }
     }
 }
 
-void func_801365B4(S8Obj_80135CA8 *arg0) {
+void func_801365B4(S8Obj_80135CA8 *arg0)
+{
     func_8004B9D8(&arg0->unk64, 0x10, *arg0->unk64);
-    if (arg0->unk7C == 0) {
+    if (arg0->unk7C == 0)
+    {
         pushTranslateFar((Vec3 *) (&arg0->unk18));
         rotateMatrix(&arg0->unk3C);
         func_80068FEC(D_8009C03C + 0x171BC);
@@ -147,6 +165,7 @@ void func_801365B4(S8Obj_80135CA8 *arg0) {
     }
 }
 
-void func_80136850(S8Obj_80136850 *arg0) {
+void func_80136850(S8Obj_80136850 *arg0)
+{
     func_8007A6BC(arg0->unk6C);
 }

@@ -42,15 +42,15 @@ const char D_80120164[] IN_RODATA = "(%4d, %4d, %4d)\n";
 const char D_80120178[24] IN_RODATA = "primitive : %d, %xh\n";
 
 u8 D_80122BCC[248] = {
-    168, 1, 0, 0, 226, 1, 0, 0, 227, 1, 0, 0, 3, 2, 0, 0, 126, 2, 0, 0, 150, 2, 0, 0, 201, 2, 0, 0, 240,
-    2, 0, 0, 119, 3, 0, 0, 169, 3, 0, 0, 170, 3, 0, 0, 233, 3, 0, 0, 234, 3, 0, 0, 3, 4, 0, 0, 7, 4, 0, 0,
-    52, 4, 0, 0, 53, 4, 0, 0, 98, 4, 0, 0, 99, 4, 0, 0, 129, 4, 0, 0, 145, 4, 0, 0, 190, 4, 0, 0, 235, 4,
-    0, 0, 9, 5, 0, 0, 10, 5, 0, 0, 51, 5, 0, 0, 109, 5, 0, 0, 163, 5, 0, 0, 164, 5, 0, 0, 235, 5, 0, 0,
-    242, 5, 0, 0, 15, 6, 0, 0, 16, 6, 0, 0, 38, 6, 0, 0, 39, 6, 0, 0, 74, 6, 0, 0, 75, 6, 0, 0, 90, 6, 0,
-    0, 91, 6, 0, 0, 126, 6, 0, 0, 127, 6, 0, 0, 152, 6, 0, 0, 189, 6, 0, 0, 211, 6, 0, 0, 212, 6, 0, 0,
-    233, 6, 0, 0, 234, 6, 0, 0, 15, 7, 0, 0, 16, 7, 0, 0, 61, 7, 0, 0, 121, 7, 0, 0, 181, 7, 0, 0, 158,
-    10, 0, 0, 183, 10, 0, 0, 184, 10, 0, 0, 231, 10, 0, 0, 232, 10, 0, 0, 20, 11, 0, 0, 21, 11, 0, 0, 66,
-    11, 0, 0, 67, 11, 0, 0, 94, 11, 0, 0,
+    168, 1,  0, 0, 226, 1,  0, 0, 227, 1,  0, 0, 3,   2,  0, 0, 126, 2,  0, 0, 150, 2,  0, 0, 201, 2,  0, 0,
+    240, 2,  0, 0, 119, 3,  0, 0, 169, 3,  0, 0, 170, 3,  0, 0, 233, 3,  0, 0, 234, 3,  0, 0, 3,   4,  0, 0,
+    7,   4,  0, 0, 52,  4,  0, 0, 53,  4,  0, 0, 98,  4,  0, 0, 99,  4,  0, 0, 129, 4,  0, 0, 145, 4,  0, 0,
+    190, 4,  0, 0, 235, 4,  0, 0, 9,   5,  0, 0, 10,  5,  0, 0, 51,  5,  0, 0, 109, 5,  0, 0, 163, 5,  0, 0,
+    164, 5,  0, 0, 235, 5,  0, 0, 242, 5,  0, 0, 15,  6,  0, 0, 16,  6,  0, 0, 38,  6,  0, 0, 39,  6,  0, 0,
+    74,  6,  0, 0, 75,  6,  0, 0, 90,  6,  0, 0, 91,  6,  0, 0, 126, 6,  0, 0, 127, 6,  0, 0, 152, 6,  0, 0,
+    189, 6,  0, 0, 211, 6,  0, 0, 212, 6,  0, 0, 233, 6,  0, 0, 234, 6,  0, 0, 15,  7,  0, 0, 16,  7,  0, 0,
+    61,  7,  0, 0, 121, 7,  0, 0, 181, 7,  0, 0, 158, 10, 0, 0, 183, 10, 0, 0, 184, 10, 0, 0, 231, 10, 0, 0,
+    232, 10, 0, 0, 20,  11, 0, 0, 21,  11, 0, 0, 66,  11, 0, 0, 67,  11, 0, 0, 94,  11, 0, 0,
 };
 
 u8 D_80122CC4[20] = { 66, 4, 0, 0, 88, 4, 0, 0, 89, 4, 0, 0, 113, 4, 0, 0, 226, 4, 0, 0 };
@@ -667,10 +667,16 @@ s32 D_80134628[3] = { 0 };
 
 MovieObj_801229A0 D_80134634 = { 0 };
 
-void func_80120190(void) {
+void func_80120190(void)
+{
     MovieObj_80120190 *ptr;
 
-    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
+    struct
+    {
+        u8 pos[4];
+        u32 size;
+        char name[16];
+    } sp10;
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122D1C;
@@ -681,10 +687,16 @@ void func_80120190(void) {
     func_801217F0(&D_80122D1C, (s32) D_80122BCC, 0x1F);
 }
 
-void func_80120214(void) {
+void func_80120214(void)
+{
     MovieObj_80120190 *ptr;
 
-    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
+    struct
+    {
+        u8 pos[4];
+        u32 size;
+        char name[16];
+    } sp10;
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122D34;
@@ -695,10 +707,16 @@ void func_80120214(void) {
     func_801217F0(&D_80122D34, (s32) D_80122CC4, 0xB);
 }
 
-void func_80120298(void) {
+void func_80120298(void)
+{
     MovieObj_80120298 *ptr;
 
-    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
+    struct
+    {
+        u8 pos[4];
+        u32 size;
+        char name[16];
+    } sp10;
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122DAC;
@@ -709,10 +727,16 @@ void func_80120298(void) {
     func_80120A8C(&D_80122DAC);
 }
 
-void func_80120310(void) {
+void func_80120310(void)
+{
     MovieObj_80120190 *ptr;
 
-    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
+    struct
+    {
+        u8 pos[4];
+        u32 size;
+        char name[16];
+    } sp10;
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122D4C;
@@ -723,10 +747,16 @@ void func_80120310(void) {
     func_801217F0(&D_80122D4C, 0, 0);
 }
 
-void func_80120390(void) {
+void func_80120390(void)
+{
     MovieObj_80120190 *ptr;
 
-    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
+    struct
+    {
+        u8 pos[4];
+        u32 size;
+        char name[16];
+    } sp10;
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122D64;
@@ -737,10 +767,16 @@ void func_80120390(void) {
     func_801217F0(&D_80122D64, 0, 0);
 }
 
-void func_80120410(void) {
+void func_80120410(void)
+{
     MovieObj_80120190 *ptr;
 
-    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
+    struct
+    {
+        u8 pos[4];
+        u32 size;
+        char name[16];
+    } sp10;
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122D7C;
@@ -751,10 +787,16 @@ void func_80120410(void) {
     func_801217F0(&D_80122D7C, 0, 0);
 }
 
-void func_80120490(void) {
+void func_80120490(void)
+{
     MovieObj_80120190 *ptr;
 
-    struct { u8 pos[4]; u32 size; char name[16]; } sp10;
+    struct
+    {
+        u8 pos[4];
+        u32 size;
+        char name[16];
+    } sp10;
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122D94;
@@ -765,14 +807,17 @@ void func_80120490(void) {
     func_801217F0(&D_80122D94, 0, 0);
 }
 
-static __inline__ void swapFrameBuffers(void) {
+static __inline__ void swapFrameBuffers(void)
+{
     FrameBuffer *frame;
     u8 *current;
 
-    do {
+    do
+    {
         frame = &D_800A7F28[0];
         current = D_8009C058;
-        if (current == (u8 *) frame) {
+        if (current == (u8 *) frame)
+        {
             frame++;
         }
     } while (0);
@@ -782,7 +827,8 @@ static __inline__ void swapFrameBuffers(void) {
     D_8009C08C = frame->primitives;
 }
 
-static __inline__ void copyPad(PadState *to, PadState *from) {
+static __inline__ void copyPad(PadState *to, PadState *from)
+{
     to->status = from->status;
     to->type = from->type;
     to->buttons[0] = from->buttons[0];
@@ -793,19 +839,24 @@ static __inline__ void copyPad(PadState *to, PadState *from) {
     to->y = from->y;
 }
 
-static __inline__ void readPads(void) {
+static __inline__ void readPads(void)
+{
     s32 i;
     PadState *now;
     PadState *last;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++)
+    {
         last = &(&D_8009C5A0[0])[i];
         now = &(&D_8009C590[0])[i];
         copyPad(last, now);
         now->status = D_800A7DD8[i].status;
-        if (now->status != 0) {
+        if (now->status != 0)
+        {
             bzero(&now->type, 3);
-        } else {
+        }
+        else
+        {
             now->type = D_800A7DD8[i].type;
             now->buttons[0] = ~D_800A7DD8[i].buttons[0];
             now->buttons[1] = ~D_800A7DD8[i].buttons[1];
@@ -817,13 +868,15 @@ static __inline__ void readPads(void) {
     }
 }
 
-static __inline__ void drawFrame(FrameBuffer *frame) {
+static __inline__ void drawFrame(FrameBuffer *frame)
+{
     addPrims(&frame->frontOt[3], &frame->ot[0x3FF], &frame->ot[0]);
     DrawOTag(&frame->frontOt[7]);
     D_8009C038 = 0;
 }
 
-static __inline__ void showFrame(void) {
+static __inline__ void showFrame(void)
+{
     FrameBuffer *frame;
 
     DrawSync(0);
@@ -837,7 +890,8 @@ static __inline__ void showFrame(void) {
 #define PRESSED(pad, mask) ((((pad).buttons[0] << 8) | (pad).buttons[1]) & (mask))
 
 /* plays a movie; returns whether it was shown to the end */
-s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movie), s32 arg2, s32 arg3) {
+s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movie), s32 arg2, s32 arg3)
+{
     DslFILE file;
     DslLOC pos;
     DslATV volume;
@@ -850,7 +904,8 @@ s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movi
     s32 y = movie->y;
 
     SetDispMask(0);
-    if (DsSearchFile(&file, movie->name) == 0) {
+    if (DsSearchFile(&file, movie->name) == 0)
+    {
         PadStop();
         ResetGraph(3);
         StopCallback();
@@ -858,12 +913,16 @@ s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movi
     }
     func_8012287C(arg2, arg3);
     func_80121820(&D_80125048, x, y, x, y + height, isTrueColor);
-    if (isTrueColor) {
+    if (isTrueColor)
+    {
         func_80121934(&file, func_801213D0, movie);
-    } else {
+    }
+    else
+    {
         func_80121934(&file, func_80121500, movie);
     }
-    while (getFrame(&D_80125048, movie) == -1) {
+    while (getFrame(&D_80125048, movie) == -1)
+    {
         pos = file.pos;
         func_80121B98(&pos);
     }
@@ -877,20 +936,27 @@ s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movi
     ClearImage(&D_80120124, 0, 0, 0);
     DrawSync(0);
     VSync(0);
-    for (;;) {
+    for (;;)
+    {
         SetGeomScreen(D_8009C084);
         swapFrameBuffers();
         readPads();
         StRingStatus(&status, &sector);
-        if (movie->mode & 1) {
+        if (movie->mode & 1)
+        {
             DecDCTin(D_80125048.vlcbuf[D_80125048.vlcid], 3);
-        } else {
+        }
+        else
+        {
             DecDCTin(D_80125048.vlcbuf[D_80125048.vlcid], 2);
         }
-        DecDCTout(D_80125048.imgbuf[D_80125048.imgid], D_80125048.slice.w * ((D_80125048.slice.h + 0xF) & ~0xF) / 2);
-        while (getFrame(&D_80125048, movie) == -1) {
+        DecDCTout(D_80125048.imgbuf[D_80125048.imgid],
+                  D_80125048.slice.w * ((D_80125048.slice.h + 0xF) & ~0xF) / 2);
+        while (getFrame(&D_80125048, movie) == -1)
+        {
             backloc = StGetBackloc(&pos);
-            if (movie->endFrame < backloc || backloc <= 0) {
+            if (movie->endFrame < backloc || backloc <= 0)
+            {
                 pos = file.pos;
             }
             func_80121B98(&pos);
@@ -899,8 +965,10 @@ s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movi
         func_80121B04(&D_80125048, 0);
         showFrame();
         SetDispMask(1);
-        do {
-            if (D_8012507C == 1 || (PRESSED(D_8009C590[0], 0x800) && !PRESSED(D_8009C5A0[0], 0x800))) {
+        do
+        {
+            if (D_8012507C == 1 || (PRESSED(D_8009C590[0], 0x800) && !PRESSED(D_8009C5A0[0], 0x800)))
+            {
                 goto done;
             }
         } while (0);
@@ -908,7 +976,8 @@ s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movi
 done:
     func_801219D4();
     func_80122920();
-    if (D_8012507C != 0) {
+    if (D_8012507C != 0)
+    {
         return 1;
     }
     SetDispMask(0);
@@ -918,7 +987,8 @@ done:
     return 0;
 }
 
-static __inline__ void flipFrame(void) {
+static __inline__ void flipFrame(void)
+{
     FrameBuffer *frame;
 
     DrawSync(0);
@@ -929,7 +999,8 @@ static __inline__ void flipFrame(void) {
 }
 
 /* plays the movie behind the credits; returns whether it was shown to the end */
-s32 func_80120A8C(MovieInfo *movie) {
+s32 func_80120A8C(MovieInfo *movie)
+{
     DslFILE file;
     DslLOC pos;
     RECT bars[4]; /* above and below the movie, in both frame buffers */
@@ -944,7 +1015,8 @@ s32 func_80120A8C(MovieInfo *movie) {
     s32 y = movie->y;
 
     SetDispMask(0);
-    if (DsSearchFile(&file, movie->name) == 0) {
+    if (DsSearchFile(&file, movie->name) == 0)
+    {
         PadStop();
         ResetGraph(3);
         StopCallback();
@@ -960,7 +1032,8 @@ s32 func_80120A8C(MovieInfo *movie) {
     func_801224A4();
     func_80121820(&D_80125048, x, y, x, y + height, isTrueColor);
     func_80121934(&file, func_80121500, movie);
-    while (func_80121A6C(&D_80125048, movie) == -1) {
+    while (func_80121A6C(&D_80125048, movie) == -1)
+    {
         pos = file.pos;
         func_80121B98(&pos);
     }
@@ -972,7 +1045,8 @@ s32 func_80120A8C(MovieInfo *movie) {
     setRECT(&bars[1], 0, 0xF0, 0x140, 0x14);
     setRECT(&bars[2], 0, 0xCA, 0x140, 0x16);
     setRECT(&bars[3], 0, 0x1BA, 0x140, 0x16);
-    for (;;) {
+    for (;;)
+    {
         SetGeomScreen(D_8009C084);
         swapFrameBuffers();
         readPads();
@@ -980,27 +1054,35 @@ s32 func_80120A8C(MovieInfo *movie) {
         ClearImage(&bars[D_80125048.vlcid + 2], 0, 0, 0);
         StRingStatus(&status, &sector);
         DecDCTin(D_80125048.vlcbuf[D_80125048.vlcid], 2);
-        DecDCTout(D_80125048.imgbuf[D_80125048.imgid], D_80125048.slice.w * ((D_80125048.slice.h + 0xF) & ~0xF) / 2);
-        while (func_80121A6C(&D_80125048, movie) == -1) {
+        DecDCTout(D_80125048.imgbuf[D_80125048.imgid],
+                  D_80125048.slice.w * ((D_80125048.slice.h + 0xF) & ~0xF) / 2);
+        while (func_80121A6C(&D_80125048, movie) == -1)
+        {
             backloc = StGetBackloc(&pos);
-            if (movie->endFrame < backloc || backloc <= 0) {
+            if (movie->endFrame < backloc || backloc <= 0)
+            {
                 pos = file.pos;
             }
             func_80121B98(&pos);
         }
         func_80121B04(&D_80125048, 0);
-        if (D_80122DD0 != 0) {
+        if (D_80122DD0 != 0)
+        {
             D_80122DD0 = func_801225C8();
-        } else {
+        }
+        else
+        {
             printf(D_80120134);
         }
         drawFrame((FrameBuffer *) D_8009C058);
         flipFrame();
         SetDispMask(1);
-        if (D_8012507C == 1) {
+        if (D_8012507C == 1)
+        {
             break;
         }
-        if (PRESSED(D_8009C590[0], 0x800) && !PRESSED(D_8009C5A0[0], 0x800)) {
+        if (PRESSED(D_8009C590[0], 0x800) && !PRESSED(D_8009C5A0[0], 0x800))
+        {
             D_80122DCC = 1;
             break;
         }
@@ -1010,23 +1092,31 @@ s32 func_80120A8C(MovieInfo *movie) {
     ClearImage(&bars[2], 0, 0, 0);
     ClearImage(&bars[3], 0, 0, 0);
     func_801219D4();
-    while (D_80122DCC == 0) {
+    while (D_80122DCC == 0)
+    {
         SetGeomScreen(D_8009C084);
         swapFrameBuffers();
         readPads();
-        if (PRESSED(D_8009C590[0], 0xFFFF) && !PRESSED(D_8009C5A0[0], 0xFFFF)) {
+        if (PRESSED(D_8009C590[0], 0xFFFF) && !PRESSED(D_8009C5A0[0], 0xFFFF))
+        {
             break;
         }
-        if (((FrameBuffer *) D_8009C058)->disp.disp.y == 0) {
+        if (((FrameBuffer *) D_8009C058)->disp.disp.y == 0)
+        {
             ClearImage(&bars[0], 0, 0, 0);
             ClearImage(&bars[2], 0, 0, 0);
-        } else {
+        }
+        else
+        {
             ClearImage(&bars[1], 0, 0, 0);
             ClearImage(&bars[3], 0, 0, 0);
         }
-        if (D_80122DD4 != 0) {
+        if (D_80122DD4 != 0)
+        {
             D_80122DD4 = func_801225C8();
-        } else {
+        }
+        else
+        {
             printf(D_80120134);
         }
         DrawSync(0);
@@ -1040,7 +1130,8 @@ s32 func_80120A8C(MovieInfo *movie) {
         SetDispMask(1);
     }
     func_801225C0();
-    if (D_8012507C != 0) {
+    if (D_8012507C != 0)
+    {
         return 1;
     }
     SetDispMask(0);
@@ -1051,15 +1142,20 @@ s32 func_80120A8C(MovieInfo *movie) {
 }
 
 /* a slice of the picture is decoded: starts the next one and sends this one to VRAM */
-static __inline__ void showSlice(void) {
+static __inline__ void showSlice(void)
+{
     s32 id = D_80125048.imgid;
     Rect16 rect = D_80125048.slice;
 
     D_80125048.imgid = D_80125048.imgid == 0;
     D_80125048.slice.x += D_80125048.slice.w;
-    if (D_80125048.slice.x < D_80125048.rect[D_80125048.rectid].x + D_80125048.rect[D_80125048.rectid].w) {
-        DecDCTout(D_80125048.imgbuf[D_80125048.imgid], D_80125048.slice.w * (((D_80125048.slice.h) + 0xF) & ~0xF) / 2);
-    } else {
+    if (D_80125048.slice.x < D_80125048.rect[D_80125048.rectid].x + D_80125048.rect[D_80125048.rectid].w)
+    {
+        DecDCTout(D_80125048.imgbuf[D_80125048.imgid],
+                  D_80125048.slice.w * (((D_80125048.slice.h) + 0xF) & ~0xF) / 2);
+    }
+    else
+    {
         D_80125048.done = 1;
         D_80125048.rectid = D_80125048.rectid == 0;
         D_80125048.slice.x = D_80125048.rect[D_80125048.rectid].x;
@@ -1068,55 +1164,73 @@ static __inline__ void showSlice(void) {
     LoadImage(&rect, D_80125048.imgbuf[id]);
 }
 
-void func_801213D0(void) {
-    if (StCdIntrFlag != 0) {
+void func_801213D0(void)
+{
+    if (StCdIntrFlag != 0)
+    {
         StCdInterrupt();
         StCdIntrFlag = 0;
     }
     showSlice();
 }
 
-void func_80121500(void) {
+void func_80121500(void)
+{
     showSlice();
 }
 
-
-s32 func_80121614(DecEnv *dec, MovieInfo *info) {
+s32 func_80121614(DecEnv *dec, MovieInfo *info)
+{
     RECT rect;
     u_long *addr;
     StHEADER *sector;
     s32 cnt = 0x7D0;
 
-    if (dec->inMemory) {
-        while (StGetNextS(&addr, (u_long **) &sector)) {
-            if (--cnt == 0) {
+    if (dec->inMemory)
+    {
+        while (StGetNextS(&addr, (u_long **) &sector))
+        {
+            if (--cnt == 0)
+            {
                 return 0;
             }
         }
-    } else {
-        while (StGetNext(&addr, (u_long **) &sector)) {
-            if (--cnt == 0) {
+    }
+    else
+    {
+        while (StGetNext(&addr, (u_long **) &sector))
+        {
+            if (--cnt == 0)
+            {
                 return 0;
             }
         }
     }
     D_80125038.frame = sector->frameCount;
-    if (D_80125038.frame >= info->endFrame) {
+    if (D_80125038.frame >= info->endFrame)
+    {
         D_8012507C = 1;
     }
-    if (D_80122DC4 != sector->width || D_80122DC8 != sector->height) {
-        if (info->mode & 1) {
+    if (D_80122DC4 != sector->width || D_80122DC8 != sector->height)
+    {
+        if (info->mode & 1)
+        {
             setRECT(&rect, 0, 0, info->width * 3 / 2, info->height * 2);
-        } else {
+        }
+        else
+        {
             setRECT(&rect, 0, 0, info->width, info->height * 2);
         }
         ClearImage(&rect, 0, 0, 0);
         D_80122DC4 = sector->width;
         D_80122DC8 = sector->height;
     }
-    if (info->mode & 1) {
+    if (info->mode & 1)
+    {
         dec->rect[0].w = dec->rect[1].w = D_80122DC4 * 3 / 2;
-    } else {
+    }
+    else
+    {
         dec->rect[0].w = dec->rect[1].w = D_80122DC4;
     }
     dec->rect[0].h = dec->rect[1].h = D_80122DC8;
@@ -1124,18 +1238,21 @@ s32 func_80121614(DecEnv *dec, MovieInfo *info) {
     return (s32) addr;
 }
 
-void func_801217F0(MovieObj_80120190 *arg0, s32 arg1, s32 arg2) {
+void func_801217F0(MovieObj_80120190 *arg0, s32 arg1, s32 arg2)
+{
     func_80120510(arg0, func_80121A6C, arg1, arg2);
 }
 
-void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
     arg0->unk0 = func_8007A53C(0x28000);
     arg0->unk4 = func_8007A53C(0x28000);
     arg0->unk28 = 0;
     arg0->unk8 = func_8007A53C(0x2D00);
     arg0->unkC = func_8007A53C(0x2D00);
     arg0->unk2A = 0;
-    if ((arg0->unk0 == NULL) || (arg0->unk4 == NULL) || (arg0->unk8 == NULL) || (arg0->unkC == NULL)) {
+    if ((arg0->unk0 == NULL) || (arg0->unk4 == NULL) || (arg0->unk8 == NULL) || (arg0->unkC == NULL))
+    {
         exit(0);
     }
     arg0->unk10 = arg1;
@@ -1145,9 +1262,12 @@ void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 ar
     arg0->unk2C = 0;
     arg0->unk20 = arg1;
     arg0->unk22 = arg2;
-    if (arg5 != 0) {
+    if (arg5 != 0)
+    {
         arg0->unk24 = 0x18;
-    } else {
+    }
+    else
+    {
         arg0->unk24 = 0x10;
     }
     arg0->unk26 = 0xF0;
@@ -1155,11 +1275,13 @@ void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 ar
     arg0->unk30 = 0;
 }
 
-void func_80121934(s32 arg0, void (*callback)(), MovieInfo *info) {
+void func_80121934(s32 arg0, void (*callback)(), MovieInfo *info)
+{
     DecDCTReset(0);
     DecDCToutCallback(callback);
     D_80125080 = func_8007A53C(0x18000);
-    if (D_80125080 == 0) {
+    if (D_80125080 == 0)
+    {
         exit(0);
     }
     StSetRing(D_80125080, 0x30);
@@ -1167,7 +1289,8 @@ void func_80121934(s32 arg0, void (*callback)(), MovieInfo *info) {
     func_80121B98(arg0);
 }
 
-void func_801219D4(void) {
+void func_801219D4(void)
+{
     DecEnv *ptr = &D_80125048;
 
     func_8007A6BC(D_80125080);
@@ -1178,16 +1301,20 @@ void func_801219D4(void) {
     DecDCToutCallback(0);
     DecDCTinCallback(0);
     StUnSetRing();
-    do {
+    do
+    {
     } while (DsControlB(8, 0, 0) == 0);
 }
 
-s32 func_80121A6C(MovieDecEnv *arg0, void *arg1) {
+s32 func_80121A6C(MovieDecEnv *arg0, void *arg1)
+{
     s32 frame;
     s32 timeout = 0x7D0;
 
-    while ((frame = func_80121614(arg0, arg1)) == 0) {
-        if (--timeout == 0) {
+    while ((frame = func_80121614(arg0, arg1)) == 0)
+    {
+        if (--timeout == 0)
+        {
             return -1;
         }
     }
@@ -1197,19 +1324,6 @@ s32 func_80121A6C(MovieDecEnv *arg0, void *arg1) {
     return 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
 /* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
 /* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
@@ -1222,10 +1336,13 @@ s32 func_80121A6C(MovieDecEnv *arg0, void *arg1) {
 /* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
 /* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
 /* waits for a frame to be decoded; same loop as strSync() in PsyQ's movie sample */
-void func_80121B04(MovieDecodeState *dec, s32 mode) {
+void func_80121B04(MovieDecodeState *dec, s32 mode)
+{
     volatile u32 timeout = 0x800000;
-    while (dec->done == 0) {
-        if (--timeout == 0) {
+    while (dec->done == 0)
+    {
+        if (--timeout == 0)
+        {
             dec->done = 1;
             dec->rectId = dec->rectId == 0;
             dec->sliceX = dec->rect[dec->rectId].x;
@@ -1235,40 +1352,34 @@ void func_80121B04(MovieDecodeState *dec, s32 mode) {
     dec->done = 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-void func_80121B98(s32 arg0) {
+void func_80121B98(s32 arg0)
+{
     u8 sp10;
 
     sp10 = 0x80;
-    do {
-loop_1:
-        if (DsControl(2, arg0, 0) == 0) {
+    do
+    {
+    loop_1:
+        if (DsControl(2, arg0, 0) == 0)
+        {
             goto loop_1;
         }
-loop_3:
-        if (DsControl(0xE, (s32) &sp10, 0) == 0) {
+    loop_3:
+        if (DsControl(0xE, (s32) &sp10, 0) == 0)
+        {
             goto loop_3;
         }
         VSync(3);
     } while (DsRead2(arg0, 0x1E0) == 0);
 }
 
-void func_80121C0C(void) {
+void func_80121C0C(void)
+{
     D_80125078 = 1;
 }
 
-u8 *func_80121C1C(u8 *dst, u8 *src, u32 size) {
+u8 *func_80121C1C(u8 *dst, u8 *src, u32 size)
+{
     u8 *out = dst;
     u8 *from;
     s32 flags;
@@ -1278,33 +1389,44 @@ u8 *func_80121C1C(u8 *dst, u8 *src, u32 size) {
     u8 c;
     u8 d;
 
-    while (size != 0) {
+    while (size != 0)
+    {
         flags = *src++;
-        for (i = 7; i != -1; i--) {
-            if (size == 0) {
+        for (i = 7; i != -1; i--)
+        {
+            if (size == 0)
+            {
                 goto end;
             }
             c = *src++;
-            if (!(flags & 1)) {
+            if (!(flags & 1))
+            {
                 *out++ = c;
                 size--;
-            } else {
+            }
+            else
+            {
                 count = c;
                 offset = *src++;
-                if (!(offset & 0x80)) {
+                if (!(offset & 0x80))
+                {
                     offset &= 0x7F;
-                } else {
+                }
+                else
+                {
                     offset = ((offset & 0x7F) << 8) | *src++;
                 }
                 count += 3;
                 offset++;
                 from = out - offset;
 
-                if (size < count) {
+                if (size < count)
+                {
                     count = size;
                 }
                 size -= count;
-                while (count--) {
+                while (count--)
+                {
                     *out++ = *from++;
                 }
             }
@@ -1319,13 +1441,15 @@ end:
 #define skipBits(n) \
     bits <<= (n); \
     left -= (n); \
-    if (left <= 0) { \
+    if (left <= 0) \
+    { \
         left += 16; \
         bits |= *src++ << (16 - left); \
     }
 
 /* turns a compressed frame into the codes that the MDEC takes (dst: size, magic, codes) */
-void func_80121CEC(PackedFrame *frame, u16 *dst) {
+void func_80121CEC(PackedFrame *frame, u16 *dst)
+{
     u16 *out;
     u16 *src;
     u8 *high;
@@ -1354,30 +1478,40 @@ void func_80121CEC(PackedFrame *frame, u16 *dst) {
     high = unpacked;
     low = high + blocks;
     out = dst + 2;
-    while (--blocks != -1) {
+    while (--blocks != -1)
+    {
         *out++ = (*high++ << 8) | *low++;
-        for (;;) {
+        for (;;)
+        {
             gte_ldlzc(bits);
-            if ((s32) bits < 0) {
+            if ((s32) bits < 0)
+            {
                 prefix = bits >> 29;
                 length = 3;
-                if (prefix < 6) {
+                if (prefix < 6)
+                {
                     *out++ = 0xFE00;
                     skipBits(2);
                     break;
                 }
                 code = 0x3FF;
-                if (prefix == 6) {
+                if (prefix == 6)
+                {
                     code = 1;
                 }
                 *out++ = code;
-            } else {
+            }
+            else
+            {
                 gte_readlzc(zeros);
                 length = zeros << 8;
-                if (bits >> 23 == 0) {
+                if (bits >> 23 == 0)
+                {
                     skipBits(9);
                     zeros -= 9;
-                } else if (zeros == 5) {
+                }
+                else if (zeros == 5)
+                {
                     skipBits(6);
                     *out++ = bits >> 16;
                     length = 16;
@@ -1394,20 +1528,23 @@ void func_80121CEC(PackedFrame *frame, u16 *dst) {
         }
     }
     end = dst + (dst[0] * 2 + 2);
-    while (out < end) {
+    while (out < end)
+    {
         *out++ = 0xFE00;
     }
 }
 
 /* a speed of -0x8000 means that it does not move */
 #define moveCredit(p) \
-    if ((u16) (p)->speed.vy != 0x8000) { \
+    if ((u16) (p)->speed.vy != 0x8000) \
+    { \
         (p)->pos.vx += (p)->speed.vx; \
         (p)->pos.vy += (p)->speed.vy; \
     }
 
 /* moves a credit and draws it */
-s32 func_80121F74(CreditTask *obj) {
+s32 func_80121F74(CreditTask *obj)
+{
     Credit *p = &obj->credit;
     CreditShape *s = &p->shape;
     POLY_FT4 *prim = (POLY_FT4 *) D_8009C08C;
@@ -1415,24 +1552,31 @@ s32 func_80121F74(CreditTask *obj) {
     s32 y;
     u8 *ot;
 
-    switch (obj->credit.state) {
+    switch (obj->credit.state)
+    {
     case 1:
-        if (obj->credit.pos.vy < obj->credit.middle.vy) {
-            if (obj->credit.wait == -1) {
+        if (obj->credit.pos.vy < obj->credit.middle.vy)
+        {
+            if (obj->credit.wait == -1)
+            {
                 obj->credit.state = 3;
-            } else {
+            }
+            else
+            {
                 obj->credit.state = 2;
             }
         }
         moveCredit(p);
         break;
     case 2:
-        if (obj->credit.wait != -2 && obj->credit.wait-- < 0) {
+        if (obj->credit.wait != -2 && obj->credit.wait-- < 0)
+        {
             obj->credit.state = 3;
         }
         break;
     case 3:
-        if (obj->credit.pos.vy < obj->credit.end.vy) {
+        if (obj->credit.pos.vy < obj->credit.end.vy)
+        {
             obj->isActive = 0;
         }
         moveCredit(&obj->credit);
@@ -1469,7 +1613,8 @@ s32 func_80121F74(CreditTask *obj) {
     return 1;
 }
 
-void func_80122208(CreditTask *obj) {
+void func_80122208(CreditTask *obj)
+{
     Credit *p = &obj->credit;
     CreditShape *s = &p->shape;
     s32 x;
@@ -1492,8 +1637,8 @@ void func_80122208(CreditTask *obj) {
     p->end.vy = -h;
 }
 
-
-void func_80122354(CreditTask *obj) {
+void func_80122354(CreditTask *obj)
+{
     Credit *p = &obj->credit;
     CreditShape *s = &p->shape;
     s32 x;
@@ -1514,11 +1659,12 @@ void func_80122354(CreditTask *obj) {
     p->end.vy = -h;
 }
 
-
-void func_801224A4(void) {
+void func_801224A4(void)
+{
 }
 
-u32 func_801224AC(MovieObj_801224AC *arg0) {
+u32 func_801224AC(MovieObj_801224AC *arg0)
+{
     u16 temp_v0;
 
     temp_v0 = arg0->unkC;
@@ -1526,40 +1672,33 @@ u32 func_801224AC(MovieObj_801224AC *arg0) {
     return (u32) (temp_v0 << 0x10) >> 0x1F;
 }
 
-s32 func_801224C8(void *arg0, MovieObj_801224C8 *arg1) {
+s32 func_801224C8(void *arg0, MovieObj_801224C8 *arg1)
+{
     Vec4 *step;
     MovieObj_801224C8_2 *task;
     s32 next;
 
     arg1->unk0++;
     task = func_80122698(arg0, 0x14);
-    if (task == NULL) {
+    if (task == NULL)
+    {
         exit(-1);
     }
     step = (Vec4 *) (arg1->unk0 * 0x10 + (s32) D_801255E0);
-    if (step->y != 0) {
-        ((s32 (*)()) step->y)(task, step);
+    if (step->y != 0)
+    {
+        ((s32(*)()) step->y)(task, step);
     }
     next = ((Vec4 *) D_801255E0)[arg1->unk0].x;
-    if (next != 0) {
+    if (next != 0)
+    {
         task->unk4 = next;
     }
     return arg1->unk2 - arg1->unk0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-void func_80122578(s32 arg0, s16 arg1) {
+void func_80122578(s32 arg0, s16 arg1)
+{
     s32 i;
     MovieTask *p;
 
@@ -1568,56 +1707,31 @@ void func_80122578(s32 arg0, s16 arg1) {
     D_801255D4.count = arg1;
     D_801255D4.tasks = D_80125084;
     p = D_80125084;
-    for (i = 0; i < 20; i++) {
+    for (i = 0; i < 20; i++)
+    {
         p[i].func = 0;
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void func_801225C0(void) {
+void func_801225C0(void)
+{
 }
 
-s32 func_801225C8(void) {
+s32 func_801225C8(void)
+{
     s32 (*func)(MovieTask *);
     MovieTask *task;
     s32 i;
     task = D_80125084;
-    if (func_801226D0(D_80125084, &D_801255D4) != 0) {
+    if (func_801226D0(D_80125084, &D_801255D4) != 0)
+    {
         func_801224C8(D_80125084, &D_801255D4);
     }
-    for (i = 0; i < 20; i++) {
+    for (i = 0; i < 20; i++)
+    {
         func = task->func;
-        if (func != NULL) {
+        if (func != NULL)
+        {
             func(task);
         }
         task++;
@@ -1625,45 +1739,18 @@ s32 func_801225C8(void) {
     return func_80122658(D_80125084, &D_801255D4);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-s32 func_80122658(MovieTask *arg0, MovieList *arg1) {
+s32 func_80122658(MovieTask *arg0, MovieList *arg1)
+{
     s32 i;
 
-    if (arg1->current != arg1->count) {
+    if (arg1->current != arg1->count)
+    {
         return 1;
     }
-    for (i = 0; i < 20; i++) {
-        if (arg0->func != 0) {
+    for (i = 0; i < 20; i++)
+    {
+        if (arg0->func != 0)
+        {
             return 1;
         }
         arg0++;
@@ -1671,72 +1758,23 @@ s32 func_80122658(MovieTask *arg0, MovieList *arg1) {
     return 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void *func_80122698(void *arg0, s32 arg1) {
+void *func_80122698(void *arg0, s32 arg1)
+{
     MovieSlot *slots = arg0;
     s32 i;
 
-    for (i = 0; i < arg1; i++) {
-        if (slots[i].unk4 == 0) {
+    for (i = 0; i < arg1; i++)
+    {
+        if (slots[i].unk4 == 0)
+        {
             return &slots[i];
         }
     }
     return 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-s32 func_801226D0(MovieTask *arg0, MovieList *arg1) {
+s32 func_801226D0(MovieTask *arg0, MovieList *arg1)
+{
     s16 current;
     s32 var_v0;
     MovieStep *step;
@@ -1744,8 +1782,10 @@ s32 func_801226D0(MovieTask *arg0, MovieList *arg1) {
     current = arg1->current;
     step = &D_801255E0[current];
     var_v0 = 1;
-    if (current != -1) {
-        if (current != (arg1->count - 1)) {
+    if (current != -1)
+    {
+        if (current != (arg1->count - 1))
+        {
             return step->start(step, arg1, current) == 1;
         }
         var_v0 = 0;
@@ -1754,39 +1794,9 @@ s32 func_801226D0(MovieTask *arg0, MovieList *arg1) {
     return var_v0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* turns the gray pixels of the strip into 24-bit ones */
-void func_8012273C(void) {
+void func_8012273C(void)
+{
     MovieStrip *strip = D_80134640;
     u32 *dst;
     u8 *src;
@@ -1801,7 +1811,8 @@ void func_8012273C(void) {
     src = strip->pixels;
     size = (strip->size - 0xC) / 3;
     dst = (u32 *) D_801255E4.data[D_801255E4.unk14];
-    for (; i < size / 4; i++) {
+    for (; i < size / 4; i++)
+    {
         a = src[0];
         b = src[1];
         c = src[2];
@@ -1817,8 +1828,10 @@ void func_8012273C(void) {
     D_801255E4.unk14 = (D_801255E4.unk14 + 1) % 2;
 }
 
-void func_8012287C(s32 arg0, s32 arg1) {
-    if (arg1 != 0) {
+void func_8012287C(s32 arg0, s32 arg1)
+{
+    if (arg1 != 0)
+    {
         D_80134634.unk0 = 0;
         D_80134634.unk4 = arg1;
         D_80134634.unk6 = 0;
@@ -1841,17 +1854,22 @@ void func_8012287C(s32 arg0, s32 arg1) {
     D_80134638 = 0;
 }
 
-void func_80122920(void) {
+void func_80122920(void)
+{
 }
 
-void func_80122928(s32 arg0) {
+void func_80122928(s32 arg0)
+{
     D_80134634.unk0 = arg0;
     func_80122B74();
-    if (func_801229A0() == 0) {
-        if (func_80122AB4() != 0) {
+    if (func_801229A0() == 0)
+    {
+        if (func_80122AB4() != 0)
+        {
             func_80122B3C();
         }
-        if (func_80122A04() == 1) {
+        if (func_80122A04() == 1)
+        {
             func_80122A58();
             return;
         }
@@ -1861,125 +1879,77 @@ block_5:
     func_80122B8C();
 }
 
-s32 func_801229A0(void) {
+s32 func_801229A0(void)
+{
     MovieObj_801229A0 *p = &D_80134634;
 
-    if (p->unk4 != 0 && (func_80122A04() != 2 || p->unk6 < p->unk4)) {
+    if (p->unk4 != 0 && (func_80122A04() != 2 || p->unk6 < p->unk4))
+    {
         return 0;
     }
     return 1;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-s32 func_80122A04(void) {
+s32 func_80122A04(void)
+{
     MovieObj_801229A0 *ptr = &D_80134634;
     s32 *e = (s32 *) (ptr->unk8 + ptr->unk6 * 8);
     s32 t = ptr->unk0;
 
-    if (t < e[0]) {
+    if (t < e[0])
+    {
         return 0;
     }
-    if (t >= e[1]) {
+    if (t >= e[1])
+    {
         return 2;
     }
     return 1;
 }
 
-void func_80122A58(void) {
+void func_80122A58(void)
+{
     LoadImage(&D_801255E4.rects[D_801255E4.current], D_801255E4.data[D_801255E4.unk18]);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-static __inline__ s32 getState(void) {
+static __inline__ s32 getState(void)
+{
     MovieObj_801229A0 *p = &D_80134634;
     MovieObj_80122AB4 *q = p->unk8 + p->unk6 * 8;
 
-    if (p->unk0 < q->unk0) {
+    if (p->unk0 < q->unk0)
+    {
         return 0;
     }
-    if (p->unk0 >= q->unk4) {
+    if (p->unk0 >= q->unk4)
+    {
         return 2;
     }
     return 1;
 }
 
-static __inline__ s32 hasNext(void) {
+static __inline__ s32 hasNext(void)
+{
     MovieObj_801229A0 *p = &D_80134634;
 
-    if (p->unk6 < p->unk4 - 1) {
+    if (p->unk6 < p->unk4 - 1)
+    {
         return 1;
     }
     return 0;
 }
 
-s32 func_80122AB4(void) {
-    if (getState() == 2 && hasNext()) {
+s32 func_80122AB4(void)
+{
+    if (getState() == 2 && hasNext())
+    {
         return 1;
     }
     return 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-void func_80122B3C(void) {
+void func_80122B3C(void)
+{
     MovieObj_801229A0 *ptr;
 
     func_8012273C();
@@ -1987,10 +1957,12 @@ void func_80122B3C(void) {
     ptr->unk6++;
 }
 
-void func_80122B74(void) {
+void func_80122B74(void)
+{
     D_801255E4.current = !D_801255E4.current;
 }
 
-void func_80122B8C(void) {
+void func_80122B8C(void)
+{
     ClearImage(&D_801255E4.rects[D_801255E4.current], 0, 0, 0);
 }

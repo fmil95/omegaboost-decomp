@@ -16,28 +16,33 @@ const char D_80014668[16] = "\\OBBGM2.XA;1";
 
 const char D_80014678[16] = "gameloop exit\n";
 
-static __inline__ s32 getAverage(void) {
+static __inline__ s32 getAverage(void)
+{
     s32 total = 0;
     s32 i;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < 9; i++)
+    {
         total += D_800A7AA8.stages[i].accuracy;
     }
     return total / 9;
 }
 
 /* keeps the score if it is the best one so far */
-static __inline__ void updateBest(s32 stage) {
+static __inline__ void updateBest(s32 stage)
+{
     s32 average = getAverage();
 
-    if (D_8009C048.unk0 >= D_800A7AA8.best.score) {
+    if (D_8009C048.unk0 >= D_800A7AA8.best.score)
+    {
         D_800A7AA8.best.rank = stage;
         D_800A7AA8.best.level = average;
         D_800A7AA8.best.score = D_8009C048.unk0;
     }
 }
 
-static __inline__ void loseStage(s32 stage, s32 level, s32 score) {
+static __inline__ void loseStage(s32 stage, s32 level, s32 score)
+{
     Obj_800A7AA8 *results = &D_800A7AA8;
     StageResult *result = &results->stages[stage];
 
@@ -52,21 +57,28 @@ static __inline__ void loseStage(s32 stage, s32 level, s32 score) {
     result->unk20 = score;
 }
 
-static __inline__ s32 isAnyRepeated(s32 buttons, s32 delay, s32 interval) {
-    if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & buttons) {
-        if (!((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & buttons)) {
+static __inline__ s32 isAnyRepeated(s32 buttons, s32 delay, s32 interval)
+{
+    if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & buttons)
+    {
+        if (!((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & buttons))
+        {
             D_8009C028 = 0;
             D_8009C080 = 0;
             return 1;
         }
         D_8009C080++;
-        if (D_8009C028 == 0) {
-            if (D_8009C080 > delay) {
+        if (D_8009C028 == 0)
+        {
+            if (D_8009C080 > delay)
+            {
                 D_8009C028 = 1;
                 D_8009C080 = 0;
                 return 1;
             }
-        } else if (D_8009C080 > interval) {
+        }
+        else if (D_8009C080 > interval)
+        {
             D_8009C080 = 0;
             return 1;
         }
@@ -74,14 +86,16 @@ static __inline__ s32 isAnyRepeated(s32 buttons, s32 delay, s32 interval) {
     return 0;
 }
 
-static __inline__ void addPlayed(s32 stage) {
+static __inline__ void addPlayed(s32 stage)
+{
     Obj_800A7AA8 *results = &D_800A7AA8;
 
     results->unk14C--;
     results->unk164[results->unk14C] = stage;
 }
 
-static __inline__ void endGame(s32 arg0) {
+static __inline__ void endGame(s32 arg0)
+{
     MainTask *task = &D_800A7940;
 
     task->unk14 = arg0;
@@ -89,35 +103,48 @@ static __inline__ void endGame(s32 arg0) {
 }
 
 /* the game is over: counts down while the player may go on */
-void func_80056340(Obj_80057418 *arg0) {
-    if (arg0->counting != 0) {
+void func_80056340(Obj_80057418 *arg0)
+{
+    if (arg0->counting != 0)
+    {
         arg0->time--;
-        if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x800) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x800)) {
+        if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x800) &&
+            !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x800))
+        {
             updateBest(getStageKind(D_800A7C30.unk0));
             arg0->delay = 0x2A;
             arg0->counting = 0;
             arg0->again = 1;
             func_800579BC(func_8007A2A4(), D_80014DE4);
-            if (func_800259CC() != 0) {
+            if (func_800259CC() != 0)
+            {
                 playSoundB(1, 3);
                 func_80076CD4();
             }
         }
-        if (isAnyRepeated(0x860, 0x1E, 4)) {
+        if (isAnyRepeated(0x860, 0x1E, 4))
+        {
             arg0->time -= 60;
-            if (func_800259CC() != 0) {
-                playSoundB(7, 1);
-            }
-        } else if (arg0->time % 60 == 0) {
-            if (func_800259CC() != 0) {
+            if (func_800259CC() != 0)
+            {
                 playSoundB(7, 1);
             }
         }
-        if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x100) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x100)) {
+        else if (arg0->time % 60 == 0)
+        {
+            if (func_800259CC() != 0)
+            {
+                playSoundB(7, 1);
+            }
+        }
+        if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x100) &&
+            !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x100))
+        {
             arg0->time = 0;
             playSoundB(1, 1);
         }
-        if (arg0->time > 0) {
+        if (arg0->time > 0)
+        {
             goto draw;
         }
         arg0->delay = 0x2A;
@@ -125,17 +152,24 @@ void func_80056340(Obj_80057418 *arg0) {
         arg0->again = 0;
         D_800A7940.unk8 = 0;
         func_800579BC(func_8007A2A4(), D_80014DE4);
-    } else if (--arg0->delay == 0) {
-        if (arg0->again != 0 && func_800259CC() != 0) {
+    }
+    else if (--arg0->delay == 0)
+    {
+        if (arg0->again != 0 && func_800259CC() != 0)
+        {
             addPlayed(getStageKind(D_800A7C30.unk0));
             func_80056184();
-            if (func_800259DC() != 0) {
+            if (func_800259DC() != 0)
+            {
                 D_800A7EB8.unk4 = D_800A7EB8.unk0;
             }
             D_8009C048.unk0 = 0;
             D_800A7940.unk6 = 1;
-        } else {
-            if (D_800A7940.unk10 == 0) {
+        }
+        else
+        {
+            if (D_800A7940.unk10 == 0)
+            {
                 loseStage(getStageKind(D_800A7C30.unk0), D_800A7E90.unk0, D_8009C048.unk0);
                 updateBest(getStageKind(D_800A7C30.unk0));
             }
@@ -143,16 +177,19 @@ void func_80056340(Obj_80057418 *arg0) {
         }
         TASK(arg0)->update = 0;
     }
-    if (arg0->time < 0) {
+    if (arg0->time < 0)
+    {
         arg0->time = 0;
     }
 draw:
-    if (func_800259CC() != 0) {
+    if (func_800259CC() != 0)
+    {
         s32 left;
 
         func_8003D3B8();
         left = D_800A7AA8.unk14C;
-        if (arg0->again != 0) {
+        if (arg0->again != 0)
+        {
             left--;
         }
         func_8003D2EC(0xE0E020);
@@ -162,11 +199,14 @@ draw:
         func_8003D194(0xA0 - (u32) ((strlen(D_80096F10[D_800A7D90.stage]) + 2) * 13) / 2, 0x70);
         func_8003CAE0("%s:%d", D_80096F10[D_800A7D90.stage], left);
         func_8003D2EC(0x20E0E0);
-        if (arg0->again == 0) {
+        if (arg0->again == 0)
+        {
             func_8003D194(0x93, 0x90);
             func_8003CAE0("%2d", arg0->time / 60);
         }
-    } else {
+    }
+    else
+    {
         func_8003D3B8();
         func_8003D2EC(0xE0E020);
         func_8003D194(0x66, 0x70);
@@ -180,21 +220,30 @@ char D_8009BD64[] = "(%4d)\n";
 
 char D_8009BD6C[] = "(%4d)\n";
 
-void func_80056A30(Obj_80057418 *arg0) {
-    if (isPadPressed(0x1000)) {
-        if (arg0->cursor > 0) {
+void func_80056A30(Obj_80057418 *arg0)
+{
+    if (isPadPressed(0x1000))
+    {
+        if (arg0->cursor > 0)
+        {
             playSoundB(8, 0);
             arg0->cursor--;
         }
     }
-    if (isPadPressed(0x4000)) {
-        if (arg0->cursor < 2) {
+    if (isPadPressed(0x4000))
+    {
+        if (arg0->cursor < 2)
+        {
             playSoundB(8, 0);
             arg0->cursor++;
         }
     }
-    if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x60) && !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x60) && !((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 2)) {
-        switch (arg0->cursor) {
+    if (((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x60) &&
+        !((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x60) &&
+        !((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 2))
+    {
+        switch (arg0->cursor)
+        {
         case 0:
             func_80056184();
             D_8009C048.unk0 = 0;
@@ -216,23 +265,32 @@ void func_80056A30(Obj_80057418 *arg0) {
     }
     func_8003D3B8();
     func_8003D22C(1, 0);
-    if (arg0->cursor == 0) {
+    if (arg0->cursor == 0)
+    {
         func_8003D2EC(func_80079AF4(0xC0C0C0, 0xC0FFFF, arg0->light));
-    } else {
+    }
+    else
+    {
         func_8003D2EC(0x808080);
     }
     func_8003D194(0x6A, 0x80);
     func_8003CAE0(D_8009715C[D_800A7D90.stage]);
-    if (arg0->cursor == 1) {
+    if (arg0->cursor == 1)
+    {
         func_8003D2EC(func_80079AF4(0xC0C0C0, 0xC0FFFF, arg0->light));
-    } else {
+    }
+    else
+    {
         func_8003D2EC(0x808080);
     }
     func_8003D194(0x6A, 0x90);
     func_8003CAE0(D_800970B4[D_800A7D90.stage]);
-    if (arg0->cursor == 2) {
+    if (arg0->cursor == 2)
+    {
         func_8003D2EC(func_80079AF4(0xC0C0C0, 0xC0FFFF, arg0->light));
-    } else {
+    }
+    else
+    {
         func_8003D2EC(0x808080);
     }
     func_8003D194(0x8E, 0xA0);
@@ -241,41 +299,51 @@ void func_80056A30(Obj_80057418 *arg0) {
     func_80037178(2, 0x90, 0xB0, 1);
 }
 
-void func_80056ED8(void *arg0) {
+void func_80056ED8(void *arg0)
+{
     s32 *obj;
     s32 x;
 
     func_80076CD4();
-    if (D_800A7EB8.unk4 > 0) {
+    if (D_800A7EB8.unk4 > 0)
+    {
         obj = func_8007A198(arg0, 0xC, func_80056FCC, func_800574B0, 0);
         obj[0] = 0;
         obj[1] = 0;
-        if (D_800A7E90.unk4 == 0) {
+        if (D_800A7E90.unk4 == 0)
+        {
             x = 0xA0 - (u32) strlen(D_80097904[D_800A7D90.stage]) * 13 / 2;
             showText(&D_80014654, x, 0x4E, D_80097904[D_800A7D90.stage]);
         }
     }
 }
 
-static __inline__ s16 playSystemSound(s32 a, s32 b) {
-   if (D_800A7C20.disabled != 0) {
+static __inline__ s16 playSystemSound(s32 a, s32 b)
+{
+    if (D_800A7C20.disabled != 0)
+    {
         return -1;
     }
     return func_8008B910(D_800A7C20.banks[0], a, b);
 }
 
-static __inline__ void stopVoice(u16 voice) {
-    if (voice < 0x18) {
+static __inline__ void stopVoice(u16 voice)
+{
+    if (voice < 0x18)
+    {
         func_8008BA70(voice);
     }
 }
 
-void func_80056FCC(StageMusic *arg0) {
-    switch (arg0->state) {
+void func_80056FCC(StageMusic *arg0)
+{
+    switch (arg0->state)
+    {
     case 0:
         arg0->state = 1;
         arg0->timer = 0x78;
-        switch (D_800A7C30.unk0) {
+        switch (D_800A7C30.unk0)
+        {
         case 3:
             func_80076ABC(D_80014668, 0, 0x781E, 1);
             break;
@@ -303,12 +371,15 @@ void func_80056FCC(StageMusic *arg0) {
         }
         arg0->voice = (s16) playSystemSound(2, 7);
     case 1:
-        if (arg0->timer == 0x4B) {
+        if (arg0->timer == 0x4B)
+        {
             playSystemSound(4, 2);
         }
-        if (--arg0->timer < 0) {
+        if (--arg0->timer < 0)
+        {
             stopVoice(arg0->voice);
-            switch ((u32) D_800A7C30.unk0) {
+            switch ((u32) D_800A7C30.unk0)
+            {
             case 0:
             case 1:
             case 2:
@@ -353,7 +424,8 @@ const s32 D_800148FC[84] = {
 #include "assets/main/D_800148FC.inc"
 };
 
-void func_800571B8(void *arg0) {
+void func_800571B8(void *arg0)
+{
     Obj_8010A100 *pads;
     s32 mode;
 
@@ -378,14 +450,17 @@ void func_800571B8(void *arg0) {
     printf(D_8001461C, mode);
 }
 
-s32 func_80057258(void) {
-    if (D_800A7940.unkA == 0) {
+s32 func_80057258(void)
+{
+    if (D_800A7940.unkA == 0)
+    {
         return 0;
     }
     return D_800A7940.unkC * 100 * 0x1000 / D_800A7940.unkA;
 }
 
-void func_800572C8(s32 arg0) {
+void func_800572C8(s32 arg0)
+{
     MainTask *task;
     Obj_800572C8 *obj = func_8007A198(arg0, 0x1C, func_80057410, func_80057418, 0);
 
@@ -398,16 +473,19 @@ void func_800572C8(s32 arg0) {
     obj->light = 0;
     task = &D_800A7940;
     task->unk8 = 1;
-    if (task->unk18 == 0) {
+    if (task->unk18 == 0)
+    {
         func_800579BC(obj, D_80014634);
     }
     func_80076CD4();
-    if (task->unk10 == 0) {
+    if (task->unk10 == 0)
+    {
         func_800769C0(D_80014644, 1, 0xAEF, 0);
     }
 }
 
-void func_80057378(s32 arg0) {
+void func_80057378(s32 arg0)
+{
     Obj_800574C0 *obj = func_8007A198(func_8007A2A4(), 8, func_800574B8, func_800574C0, func_8005751C);
 
     obj->timer = 0x1E;
@@ -419,13 +497,16 @@ void func_80057378(s32 arg0) {
     func_800579BC(func_8007A2A4(), D_80014DE4);
 }
 
-void func_80057410(void) {
+void func_80057410(void)
+{
 }
 
-void func_80057418(Obj_80057418 *arg0) {
+void func_80057418(Obj_80057418 *arg0)
+{
     arg0->angle += 0x8888888;
     arg0->light = (getSine(arg0->angle) + 0x1000) / 2;
-    switch (D_800A7940.unk10) {
+    switch (D_800A7940.unk10)
+    {
     case 0:
         func_80056340(arg0);
         break;
@@ -435,46 +516,61 @@ void func_80057418(Obj_80057418 *arg0) {
     }
 }
 
-void func_800574B0(void) {
+void func_800574B0(void)
+{
 }
 
-void func_800574B8(void) {
+void func_800574B8(void)
+{
 }
 
-static __inline__ void endTask(s32 arg0) {
+static __inline__ void endTask(s32 arg0)
+{
     MainTask *task = &D_800A7940;
 
     task->unk4 = 1;
     task->unk14 = arg0;
 }
 
-void func_800574C0(Obj_800574C0 *arg0) {
-    if (--arg0->timer < 0) {
+void func_800574C0(Obj_800574C0 *arg0)
+{
+    if (--arg0->timer < 0)
+    {
         printf(D_80014678);
         endTask(arg0->unk4);
         TASK(arg0)->update = 0;
     }
 }
 
-void func_8005751C(Obj_800574C0 *arg0) {
+void func_8005751C(Obj_800574C0 *arg0)
+{
     endTask(arg0->unk4);
 }
 
-s32 func_80057538(u16 *uv, u8 c) {
+s32 func_80057538(u16 *uv, u8 c)
+{
     s32 u;
     s32 v;
 
-    if ((u8) (c - 'A') < 26) {
+    if ((u8) (c - 'A') < 26)
+    {
         u = (u8) c * 8 + 0xD00;
         v = 0x98;
-    } else if ((u8) (c - 'a') < 26) {
+    }
+    else if ((u8) (c - 'a') < 26)
+    {
         u = (u8) c * 8 + 0xC00;
         v = 0xA0;
-    } else if ((u8) (c - '0') < 10) {
+    }
+    else if ((u8) (c - '0') < 10)
+    {
         u = (u8) c * 8 + 0xD80;
         v = 0x90;
-    } else {
-        switch ((u8) c) {
+    }
+    else
+    {
+        switch ((u8) c)
+        {
         case ':':
             u = 0xF50;
             v = 0x90;
@@ -531,10 +627,12 @@ s32 func_80057538(u16 *uv, u8 c) {
     return 1;
 }
 
-s32 func_80057690(Glyph *glyph, u8 c) {
+s32 func_80057690(Glyph *glyph, u8 c)
+{
     s32 index;
 
-    switch (c) {
+    switch (c)
+    {
     case ' ':
         c = 0x40;
         break;
@@ -569,10 +667,12 @@ s32 func_80057690(Glyph *glyph, u8 c) {
         c = 0x3E;
         break;
     }
-    if ((u8) (c - '0') >= 0x55) {
+    if ((u8) (c - '0') >= 0x55)
+    {
         return 0;
     }
-    if ((u8) (c - 'a') < 26) {
+    if ((u8) (c - 'a') < 26)
+    {
         c -= 0x20;
     }
     index = (u8) (c - '0');
@@ -582,10 +682,12 @@ s32 func_80057690(Glyph *glyph, u8 c) {
 
 s32 D_80014B50 IN_RODATA = 0;
 
-s32 func_8005776C(Glyph *glyph, u8 c) {
+s32 func_8005776C(Glyph *glyph, u8 c)
+{
     u8 index;
 
-    switch (c) {
+    switch (c)
+    {
     case ':':
         c = 0x3A;
         break;
@@ -603,7 +705,8 @@ s32 func_8005776C(Glyph *glyph, u8 c) {
         break;
     }
     index = c - '0';
-    if (index >= 0xF) {
+    if (index >= 0xF)
+    {
         return 0;
     }
     *(s32 *) glyph = D_8001476C[index];
@@ -612,10 +715,12 @@ s32 func_8005776C(Glyph *glyph, u8 c) {
 
 s32 D_80014BC0 IN_RODATA = 0;
 
-s32 func_800577F8(Glyph *glyph, u8 c) {
+s32 func_800577F8(Glyph *glyph, u8 c)
+{
     u8 index;
 
-    switch (c) {
+    switch (c)
+    {
     case ' ':
         c = 0x40;
         break;
@@ -654,17 +759,20 @@ s32 func_800577F8(Glyph *glyph, u8 c) {
         break;
     }
     index = c - '0';
-    if (index >= 0x30) {
+    if (index >= 0x30)
+    {
         return 0;
     }
     *(s32 *) glyph = D_800147A8[index];
     return 1;
 }
 
-s32 func_800578BC(Glyph *glyph, u8 c) {
+s32 func_800578BC(Glyph *glyph, u8 c)
+{
     s32 index;
 
-    switch (c) {
+    switch (c)
+    {
     case ' ':
         c = 0x40;
         break;
@@ -705,11 +813,14 @@ s32 func_800578BC(Glyph *glyph, u8 c) {
         c = 0x40;
         break;
     }
-    if ((u8) (c - '0') >= 0x4B) {
+    if ((u8) (c - '0') >= 0x4B)
+    {
         return 0;
     }
-    if ((u8) (c - 'a') < 26) {
-        switch (c) {
+    if ((u8) (c - 'a') < 26)
+    {
+        switch (c)
+        {
         case 'n':
         case 'r':
         case 's':
@@ -736,8 +847,8 @@ u8 D_80014DD4[16] IN_RODATA = { 2, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 17, 1
 const char D_80014DE4[16] = { 3, 0, 0, 0, -1, -1, -1, 98, 15, 0, 0, 0, -120, 0, 0, 0 };
 
 const u8 D_80014DF4[32] = {
-    44, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136, 0, 0, 0, 45, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0,
-    136, 0, 0, 0,
+    44, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136, 0, 0, 0,
+    45, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 136, 0, 0, 0,
 };
 
 const char D_80014E14[] IN_RODATA = "(%d, %d, %d)\n";
@@ -752,16 +863,22 @@ const char D_80014E64[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_80014E78[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
-void func_800579BC(void *arg0, void *arg1) {
+void func_800579BC(void *arg0, void *arg1)
+{
     FadeConfig *config = arg1;
     void (*draw)();
     ScreenFade *fade;
 
-    if (config->flags & 4) {
+    if (config->flags & 4)
+    {
         draw = func_80057AF8;
-    } else if (config->flags & 0x10) {
+    }
+    else if (config->flags & 0x10)
+    {
         draw = func_80057E38;
-    } else {
+    }
+    else
+    {
         draw = func_80057D64;
     }
     fade = func_8007A198(arg0, 0x24, func_80057C74, draw, 0);
@@ -770,26 +887,36 @@ void func_800579BC(void *arg0, void *arg1) {
     fade->color = config->unk4;
     fade->unk4 = config->unk8;
     fade->unk8 = config->unkC;
-    if (config->flags & 2) {
+    if (config->flags & 2)
+    {
         fade->tpage = 0xE1000240;
-    } else {
+    }
+    else
+    {
         fade->tpage = 0xE1000220;
     }
-    if (config->flags & 8) {
+    if (config->flags & 8)
+    {
         fade->depth = 2;
-    } else {
+    }
+    else
+    {
         fade->depth = 0;
     }
     fade->unk4 = config->unk8;
     fade->done = 0;
-    if (config->flags & 1) {
+    if (config->flags & 1)
+    {
         fade->fade = 0x1000;
-    } else {
+    }
+    else
+    {
         fade->fade = 0;
     }
 }
 
-static __inline__ void setDrawMask(ScreenFade *fade, s32 code) {
+static __inline__ void setDrawMask(ScreenFade *fade, s32 code)
+{
     MaskPacket *mask = (MaskPacket *) D_8009C08C;
     u8 *ot;
 
@@ -800,15 +927,18 @@ static __inline__ void setDrawMask(ScreenFade *fade, s32 code) {
     addPrimFast(ot, mask, 2);
 }
 
-void func_80057AF8(ScreenFade *arg0) {
+void func_80057AF8(ScreenFade *arg0)
+{
     s32 *depth;
 
     setDrawMask(arg0, 0xE6000000);
-    if (arg0->paused == 0) {
+    if (arg0->paused == 0)
+    {
         arg0->update(arg0);
     }
     depth = &arg0->fade;
-    if (*depth < 0x1000) {
+    if (*depth < 0x1000)
+    {
         ModeTile *tile = (ModeTile *) D_8009C08C;
         u8 *ot;
 
@@ -826,46 +956,60 @@ void func_80057AF8(ScreenFade *arg0) {
     setDrawMask(arg0, 0xE6000002);
 }
 
-void func_80057C74(Obj_80057CC8 *arg0) {
-    if (arg0->unk10 != 0) {
+void func_80057C74(Obj_80057CC8 *arg0)
+{
+    if (arg0->unk10 != 0)
+    {
         arg0->func(arg0);
     }
-    if (arg0->done != 0) {
+    if (arg0->done != 0)
+    {
         TASK(arg0)->update = 0;
     }
 }
 
-void func_80057CC8(Obj_80057CC8 *arg0) {
-    if (arg0->delay > 0) {
+void func_80057CC8(Obj_80057CC8 *arg0)
+{
+    if (arg0->delay > 0)
+    {
         arg0->delay--;
         return;
     }
     arg0->size += arg0->speed;
-    if (arg0->size > 0x1000) {
+    if (arg0->size > 0x1000)
+    {
         arg0->size = 0x1000;
         arg0->done = 1;
     }
 }
 
-void func_80057D14(Obj_80057CC8 *arg0) {
-    if (arg0->size > 0) {
+void func_80057D14(Obj_80057CC8 *arg0)
+{
+    if (arg0->size > 0)
+    {
         arg0->size -= arg0->speed;
-        if (arg0->size < 0) {
+        if (arg0->size < 0)
+        {
             arg0->size = 0;
         }
-    } else if (--arg0->delay <= 0) {
+    }
+    else if (--arg0->delay <= 0)
+    {
         arg0->done = 1;
     }
 }
 
-void func_80057D64(ScreenFade *arg0) {
+void func_80057D64(ScreenFade *arg0)
+{
     s32 *depth;
 
-    if (arg0->paused == 0) {
+    if (arg0->paused == 0)
+    {
         arg0->update(arg0);
     }
     depth = &arg0->fade;
-    if (*depth < 0x1000) {
+    if (*depth < 0x1000)
+    {
         ModeTile *tile = (ModeTile *) D_8009C08C;
         u8 *ot;
 
@@ -882,14 +1026,17 @@ void func_80057D64(ScreenFade *arg0) {
     }
 }
 
-void func_80057E38(ScreenFade *arg0) {
+void func_80057E38(ScreenFade *arg0)
+{
     s32 *depth;
 
-    if (arg0->paused == 0) {
+    if (arg0->paused == 0)
+    {
         arg0->update(arg0);
     }
     depth = &arg0->fade;
-    if (*depth < 0x1000) {
+    if (*depth < 0x1000)
+    {
         ModeTile *tile = (ModeTile *) D_8009C08C;
         u8 *ot;
 
@@ -906,7 +1053,8 @@ void func_80057E38(ScreenFade *arg0) {
     }
 }
 
-void *func_80057F0C(void *arg0, void *arg1, s32 arg2, s32 arg3) {
+void *func_80057F0C(void *arg0, void *arg1, s32 arg2, s32 arg3)
+{
     MeshConfig *config = arg1;
     MeshEffect *mesh = func_8007A198(arg0, sizeof(MeshEffect), func_80058300, NULL, func_80058534);
     Vec3 *pos;
@@ -936,16 +1084,19 @@ void *func_80057F0C(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     func_80079BD0(mesh->worldPoints, mesh->points, mesh->count);
     func_8003B7A8(&mesh->pad40, (s32) pos, 0);
     mesh->unk10 = 1;
-    if (mesh->flags & 0x8000) {
+    if (mesh->flags & 0x8000)
+    {
         mesh->unk4A = 1;
     }
-    if (mesh->flags & 0x4000) {
+    if (mesh->flags & 0x4000)
+    {
         mesh->unk48 = 0;
     }
     return mesh;
 }
 
-void *func_80058104(void *arg0, void *arg1, s32 arg2, s32 arg3, void *arg4) {
+void *func_80058104(void *arg0, void *arg1, s32 arg2, s32 arg3, void *arg4)
+{
     MeshConfig *config = arg1;
     Vec3 *origin = arg4;
     MeshEffect *mesh = func_8007A198(arg0, sizeof(MeshEffect), func_80058300, NULL, func_80058534);
@@ -976,28 +1127,35 @@ void *func_80058104(void *arg0, void *arg1, s32 arg2, s32 arg3, void *arg4) {
     func_80079BD0(mesh->worldPoints, mesh->points, mesh->count);
     func_8003B7A8(&mesh->pad40, (s32) pos, 0);
     mesh->unk10 = 1;
-    if (mesh->flags & 0x8000) {
+    if (mesh->flags & 0x8000)
+    {
         mesh->unk4A = 1;
     }
-    if (mesh->flags & 0x4000) {
+    if (mesh->flags & 0x4000)
+    {
         mesh->unk48 = 0;
     }
     return mesh;
 }
 
-static __inline__ void turnMesh(MeshEffect *mesh, MeshFrame *frame) {
+static __inline__ void turnMesh(MeshEffect *mesh, MeshFrame *frame)
+{
     mesh->angle.x += frame->turn.x;
     mesh->angle.y += frame->turn.y;
     mesh->angle.z += frame->turn.z;
 }
 
-void func_80058300(MeshEffect *mesh) {
+void func_80058300(MeshEffect *mesh)
+{
     Vec3 step;
     Vec3 *angle;
 
-    if (mesh->unk10 != 0) {
-        if (--mesh->unk20 < 0) {
-            if (++mesh->frame >= mesh->unk18) {
+    if (mesh->unk10 != 0)
+    {
+        if (--mesh->unk20 < 0)
+        {
+            if (++mesh->frame >= mesh->unk18)
+            {
                 mesh->frame--;
                 func_8003B7D8(&mesh->pad40);
                 TASK(mesh)->update = 0;
@@ -1005,7 +1163,8 @@ void func_80058300(MeshEffect *mesh) {
             }
             mesh->unk20 = mesh->frames[mesh->frame].unk10;
             mesh->flags = mesh->frames[mesh->frame].flags;
-            if (mesh->flags & 0x8000) {
+            if (mesh->flags & 0x8000)
+            {
                 mesh->unk4A = 1;
             }
         }
@@ -1022,16 +1181,19 @@ void func_80058300(MeshEffect *mesh) {
         gte_SetRotMatrix(WORK_ROTATION);
         gte_SetTransMatrix(WORK_ROTATION);
         func_80079BD0(mesh->worldPoints, mesh->points, mesh->count);
-        if (mesh->unkC <= 0) {
+        if (mesh->unkC <= 0)
+        {
             func_8003B7D8(&mesh->pad40);
             mesh->unk10 = 0;
         }
     }
-    if (TASK(mesh)->children == NULL) {
+    if (TASK(mesh)->children == NULL)
+    {
         TASK(mesh)->update = 0;
     }
 }
 
-void func_80058534(Obj_80058534 *arg0) {
+void func_80058534(Obj_80058534 *arg0)
+{
     func_8007A6BC(arg0->unk4);
 }

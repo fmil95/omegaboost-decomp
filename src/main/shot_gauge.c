@@ -13,7 +13,8 @@ s32 D_8009BDF0 = 0x28C00000;
 #define BAR_COUNT (((Vec3 *) 0x1F80000C)->x)
 #define BAR_S16(address) (((TextPos *) (address))->x)
 
-static __inline__ void setCorners(BarPacket *bar, s32 a, s32 b, s32 c, s32 d) {
+static __inline__ void setCorners(BarPacket *bar, s32 a, s32 b, s32 c, s32 d)
+{
     bar->corners.xy[0] = a;
     bar->corners.xy[1] = b;
     bar->corners.xy[2] = c;
@@ -21,12 +22,14 @@ static __inline__ void setCorners(BarPacket *bar, s32 a, s32 b, s32 c, s32 d) {
 }
 
 /* draws a bar for each shot that is left; the ones that just got ready are brighter */
-void func_80061598(ShotGauge *arg0) {
+void func_80061598(ShotGauge *arg0)
+{
     BarWork *work = (BarWork *) 0x1F800000;
     s32 i;
     s32 count;
 
-    if (D_800A7EE0.unk10 != 0) {
+    if (D_800A7EE0.unk10 != 0)
+    {
         return;
     }
     count = arg0->count;
@@ -43,18 +46,23 @@ void func_80061598(ShotGauge *arg0) {
     BAR_S16(0x1F80001A) = BAR_S16(0x1F800012) + 6;
     BAR_S16(0x1F80001C) = BAR_S16(0x1F800014) - 6;
     BAR_S16(0x1F80001E) = BAR_S16(0x1F80001A);
-    for (i = 0; i < arg0->count; i++) {
+    for (i = 0; i < arg0->count; i++)
+    {
         BarPacket *bar;
         u8 *ot;
         s32 *color;
 
-        if (i >= work->full) {
+        if (i >= work->full)
+        {
             work->color = D_8009BDEC;
-        } else if (i >= work->high) {
+        }
+        else if (i >= work->high)
+        {
             work->color = D_8009BDF0;
         }
         bar = (BarPacket *) D_8009C08C;
-        setCorners(bar, *(s32 *) &work->corners[0], *(s32 *) &work->corners[1], *(s32 *) &work->corners[2], *(s32 *) &work->corners[3]);
+        setCorners(bar, *(s32 *) &work->corners[0], *(s32 *) &work->corners[1], *(s32 *) &work->corners[2],
+                   *(s32 *) &work->corners[3]);
         color = (s32 *) &bar->color;
         *color = work->color;
         ot = D_8009C058;
@@ -67,19 +75,24 @@ void func_80061598(ShotGauge *arg0) {
     }
 }
 
-void func_80061798(Obj_80061798 *arg0) {
-    if (D_800A7D90.unk0 != 0) {
+void func_80061798(Obj_80061798 *arg0)
+{
+    if (D_800A7D90.unk0 != 0)
+    {
         Settings *settings = &D_800A7E90;
 
-        if (settings->unk8 != 0) {
+        if (settings->unk8 != 0)
+        {
             func_8004B8CC((u8 *) arg0 + 0x88, arg0->unk94);
         }
-        if (settings->unkC[0] != 0) {
+        if (settings->unkC[0] != 0)
+        {
             func_80061598(arg0);
             func_80038BFC();
         }
     }
-    if (arg0->unk84 != 0) {
+    if (arg0->unk84 != 0)
+    {
         s32 *colors = (s32 *) D_80012FB4;
 
         func_8005D88C((u8 *) D_8009C064 + 0x504, colors[D_800A7EE0.index], 0x3A000000, 0x200);

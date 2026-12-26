@@ -6,18 +6,22 @@
 
 s32 D_8012011C IN_RODATA = 0;
 
-static __inline__ void endTask(void) {
+static __inline__ void endTask(void)
+{
     MainTask *task = &D_800A7940;
 
     task->unk14 = 0;
     task->unk4 = 1;
 }
 
-void func_801215FC(Bri2Obj_801215FC *obj) {
-    switch (obj->step) {
+void func_801215FC(Bri2Obj_801215FC *obj)
+{
+    switch (obj->step)
+    {
     case 5:
     case 6:
-        if (((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x800) {
+        if (((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x800)
+        {
             killPart(obj->part18);
             killPart(obj->part20);
             killPart(obj->part24);
@@ -29,7 +33,8 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
         }
         break;
     case 1:
-        if (((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x800) {
+        if (((D_8009C590[0].buttons[0] << 8) | D_8009C590[0].buttons[1]) & 0x800)
+        {
             killPart(obj->part1C);
             killPart(obj->part28);
             obj->step = 9;
@@ -38,20 +43,23 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
         }
         break;
     }
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->part1C = func_80122C34(obj, 0);
         obj->part28 = func_80121D50(obj);
         obj->step++;
     case 1:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 1;
             obj->step++;
             killPart(obj->part1C);
         }
         break;
     case 2:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0x18;
             obj->step++;
             playSound(0, 0);
@@ -61,7 +69,8 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
     case 3:
         obj->x -= 0xD;
         obj->width = (0x140 - obj->x) * 2;
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0x18;
             obj->step++;
             playSound(1, 1);
@@ -70,14 +79,16 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
     case 4:
         obj->y -= 0xA;
         obj->height = (0xF0 - obj->y) * 2;
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0x1EB;
             obj->step++;
             obj->part20 = func_80122F08(obj, 0x3C);
         }
         break;
     case 5:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0x528;
             obj->step++;
             killPart(obj->part20);
@@ -86,7 +97,8 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
         }
         break;
     case 6:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0x18;
             obj->step++;
             killPart(obj->part18);
@@ -99,7 +111,8 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
     case 7:
         obj->y += 0xA;
         obj->height = (0xF0 - obj->y) * 2;
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0x18;
             obj->step++;
             playSound(1, 0);
@@ -108,13 +121,15 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
     case 8:
         obj->x += 0xD;
         obj->width = (0x140 - obj->x) * 2;
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             obj->timer = 0x30;
             obj->step++;
         }
         break;
     case 9:
-        if (--obj->timer <= 0) {
+        if (--obj->timer <= 0)
+        {
             killTask(obj);
             endTask();
         }
@@ -128,26 +143,31 @@ Image D_80120160 IN_RODATA = { 0xE1000220, 0x60001800, 2 };
 
 s32 D_8012016C IN_RODATA = 0x4C000080;
 
-static __inline__ void fillRectS(u16 x, u16 y, s16 w, s16 h, s32 color, s32 depth) {
+static __inline__ void fillRectS(u16 x, u16 y, s16 w, s16 h, s32 color, s32 depth)
+{
     func_80037080((y << 16) | x, (h << 16) | w, color, depth);
 }
 
-static __inline__ void drawImageAt(Image *image, u16 x, u16 y, s16 w, s16 h) {
+static __inline__ void drawImageAt(Image *image, u16 x, u16 y, s16 w, s16 h)
+{
     func_80037114(image, (y << 16) | x, (h << 16) | w, image->uvClut);
 }
 
-static __inline__ void setDrawMode(s32 *code) {
+static __inline__ void setDrawMode(s32 *code)
+{
     *code = 0xE1000220;
 }
 
-void func_80121AA0(Bri2Obj_801215FC *obj) {
+void func_80121AA0(Bri2Obj_801215FC *obj)
+{
     Bri2Gradient *prim;
     Bri2Gradient *next;
     s32 color;
     u8 *ot;
     u8 *ot2;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 2:
     case 9:
         func_80074BE0(0x60000000);
@@ -220,7 +240,8 @@ const char D_801201E8[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_801201FC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
-void func_80121CE4(void *arg0) {
+void func_80121CE4(void *arg0)
+{
     Bri2Obj_801215FC *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(Bri2Obj_801215FC), func_801215FC, func_80121AA0, 0);
@@ -237,7 +258,8 @@ void func_80121CE4(void *arg0) {
     temp_v0->part28 = 0;
 }
 
-void *func_80121D50(void *arg0) {
+void *func_80121D50(void *arg0)
+{
     s32 var_a2;
     u32 temp_a0;
     u32 temp_v1_2;
@@ -247,7 +269,8 @@ void *func_80121D50(void *arg0) {
 
     temp_t2 = func_8007A198(arg0, 0x80C, func_8012269C, func_80121E54, 0);
     var_a2 = 0;
-    do {
+    do
+    {
         temp_a0 = nextRandom();
         temp_a1 = (void *) ((var_a2 * 0x10) + (s32) temp_t2);
         temp_a1 = &temp_a1->unkC;
@@ -263,7 +286,8 @@ void *func_80121D50(void *arg0) {
     return temp_t2;
 }
 
-static __inline__ void drawStars(StarScratch *s, Star *stars) {
+static __inline__ void drawStars(StarScratch *s, Star *stars)
+{
     s32 i;
     Star *star;
     LINE_G2 *prim;
@@ -271,7 +295,8 @@ static __inline__ void drawStars(StarScratch *s, Star *stars) {
 
     gte_ldrgbc(0x5200E0E0);
     prim = (LINE_G2 *) D_8009C08C;
-    for (i = 0x7F; i >= 0; i--) {
+    for (i = 0x7F; i >= 0; i--)
+    {
         s32 fade;
         s32 depth;
         s32 here;
@@ -281,26 +306,35 @@ static __inline__ void drawStars(StarScratch *s, Star *stars) {
 
         star = &stars[i];
         s->point.vx = star->x + s->moved.vx;
-        if (s->point.vx > s->limit) {
+        if (s->point.vx > s->limit)
+        {
             s->point.vx = s->point.vx - s->size;
             star->hidden = 1;
-        } else if (s->point.vx < -s->limit) {
+        }
+        else if (s->point.vx < -s->limit)
+        {
             s->point.vx = s->point.vx + s->size;
             star->hidden = 1;
         }
         s->point.vy = star->y + s->moved.vy;
-        if (s->point.vy > s->limit) {
+        if (s->point.vy > s->limit)
+        {
             s->point.vy = s->point.vy - s->size;
             star->hidden = 1;
-        } else if (s->point.vy < -s->limit) {
+        }
+        else if (s->point.vy < -s->limit)
+        {
             s->point.vy = s->point.vy + s->size;
             star->hidden = 1;
         }
         s->point.vz = star->z + s->moved.vz;
-        if (s->point.vz > s->limit) {
+        if (s->point.vz > s->limit)
+        {
             s->point.vz = s->point.vz - s->size;
             star->hidden = 1;
-        } else if (s->point.vz < -s->limit) {
+        }
+        else if (s->point.vz < -s->limit)
+        {
             s->point.vz = s->point.vz + s->size;
             star->hidden = 1;
         }
@@ -314,17 +348,22 @@ static __inline__ void drawStars(StarScratch *s, Star *stars) {
         *(s32 *) &prim->r1 = code;
         *(s32 *) &s->last = old;
         gte_stsxy(&s->screen);
-        if (s->screen.vx < 0 || s->screen.vx > s->width || s->screen.vy < 0 || s->screen.vy > s->height) {
+        if (s->screen.vx < 0 || s->screen.vx > s->width || s->screen.vy < 0 || s->screen.vy > s->height)
+        {
             goto hide;
         }
-        if (star->hidden) {
+        if (star->hidden)
+        {
             here = *(s32 *) &s->screen;
             *(s32 *) &prim->x0 = here;
             *(s32 *) &prim->x1 = here;
             star->screen = here;
             star->hidden = 0;
-        } else {
-            if (s->last.vx < 0 || s->last.vx > s->width || s->last.vy < 0 || s->last.vy > s->height) {
+        }
+        else
+        {
+            if (s->last.vx < 0 || s->last.vx > s->width || s->last.vy < 0 || s->last.vy > s->height)
+            {
             hide:
                 star->hidden = 1;
                 continue;
@@ -356,7 +395,8 @@ static __inline__ void drawStars(StarScratch *s, Star *stars) {
     }
 }
 
-void func_80121E54(StarField *field) {
+void func_80121E54(StarField *field)
+{
     s32 x, y, z;
     s32 i;
     Vec3 *angle = (Vec3 *) &D_800A7D18.unkC;
@@ -366,12 +406,16 @@ void func_80121E54(StarField *field) {
     x = field->center.x - STAR_CENTER_X;
     y = field->center.y - STAR_CENTER_Y;
     z = field->center.z - STAR_CENTER_Z;
-    if (!(abs(x) <= 0x1000 && abs(y) <= 0x1000 && abs(z) <= 0x1000)) {
-        for (i = 0; i < 0x80; i++) {
+    if (!(abs(x) <= 0x1000 && abs(y) <= 0x1000 && abs(z) <= 0x1000))
+    {
+        for (i = 0; i < 0x80; i++)
+        {
             hideStar(&field->stars[i]);
         }
         clearMoved(STAR_SCRATCH);
-    } else {
+    }
+    else
+    {
         setMoved(STAR_SCRATCH, x, y, z);
     }
     copyStarCenter(&field->center, &STAR_SCRATCH->center);
@@ -386,5 +430,6 @@ void func_80121E54(StarField *field) {
     drawStars(STAR_SCRATCH, field->stars);
 }
 
-void func_8012269C(void) {
+void func_8012269C(void)
+{
 }

@@ -7,12 +7,14 @@
 
 /* U3.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } U3Obj_80120810; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
     /* 0x04 */ s16 unk4;
@@ -21,7 +23,8 @@ typedef struct {
     /* 0x0C */ s32 unkC;
 } U3Obj_80120C18; /* size 0x10? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -29,7 +32,8 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } U3Obj_80121564; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x1D];
     /* 0x1D */ s8 unk1D;
     /* 0x1E */ u8 unk1E;
@@ -42,7 +46,8 @@ typedef struct {
     /* 0x68 */ s32 unk68;
 } U3Obj_80122FF4; /* size 0x6C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s8 unk0;
     /* 0x01 */ s8 unk1;
     /* 0x02 */ s8 unk2;
@@ -138,7 +143,8 @@ void func_80039128();
 void func_800729F8();
 void func_800769C0();
 void func_801209F8(void *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x74];
     /* 0x74 */ Motion motion;
     /* 0x98 */ Motion spin;
@@ -147,7 +153,8 @@ typedef struct {
     /* 0xD8 */ s32 timer;
 } U3Wreck;
 void func_80122474(U3Wreck *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Glow glow;
     /* 0x1C */ Lock lock;
     /* 0x5C */ u8 pad5C[0x4];
@@ -165,13 +172,15 @@ typedef struct {
 void func_80121844(U3Raider *obj);
 extern u8 D_80120818[];
 extern u8 D_8012082C[];
-typedef struct {
+typedef struct
+{
     /* 0x0 */ Vec3 center;
     /* 0xC */ Star stars[0x20];
 } StarField;
 void func_80120D1C(StarField *field);
 /* the scratchpad while the stars are drawn; one word less than in the briefings */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 center;
     /* 0x0C */ SVECTOR moved;
     /* 0x14 */ SVECTOR point;

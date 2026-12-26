@@ -89,32 +89,36 @@ char D_8009BF68[] = "title";
 char D_8009BF70[] = "logo";
 
 char *D_80097F20[40] = {
-    (void *)&D_8009BEF8, (void *)&D_8009BEFC, (void *)&D_8009BF00, (void *)&D_8009BF04,
-    (void *)&D_8009BF08, (void *)&D_8009BF0C, (void *)&D_8009BF10, (void *)&D_8009BF14,
-    (void *)&D_8009BF18, (void *)&D_8009BF1C, (void *)&D_8009BF20, (void *)&D_8009BF24,
-    (void *)&D_8009BF28, (void *)&D_8009BF2C, (void *)&D_8009BF30, (void *)&D_8009BF34,
-    (void *)&D_8009BF38, (void *)&D_8009BF3C, (void *)&D_8009BF40, (void *)&D_8009BF44,
-    (void *)&D_8009BF48, (void *)&D_80017184, (void *)&D_8009BF4C, (void *)&D_80017190,
-    (void *)&D_8001719C, (void *)&D_800171A8, (void *)&D_8009BF50, (void *)&D_800171B4,
-    (void *)&D_800171C4, (void *)&D_800171D4, (void *)&D_800171E4, (void *)&D_800171F0,
-    (void *)&D_800171FC, (void *)&D_80017208, (void *)&D_8009BF54, (void *)&D_80017214,
-    (void *)&D_8009BF5C, (void *)&D_8009BF60, (void *)&D_8009BF68, (void *)&D_8009BF70,
+    (void *) &D_8009BEF8, (void *) &D_8009BEFC, (void *) &D_8009BF00, (void *) &D_8009BF04,
+    (void *) &D_8009BF08, (void *) &D_8009BF0C, (void *) &D_8009BF10, (void *) &D_8009BF14,
+    (void *) &D_8009BF18, (void *) &D_8009BF1C, (void *) &D_8009BF20, (void *) &D_8009BF24,
+    (void *) &D_8009BF28, (void *) &D_8009BF2C, (void *) &D_8009BF30, (void *) &D_8009BF34,
+    (void *) &D_8009BF38, (void *) &D_8009BF3C, (void *) &D_8009BF40, (void *) &D_8009BF44,
+    (void *) &D_8009BF48, (void *) &D_80017184, (void *) &D_8009BF4C, (void *) &D_80017190,
+    (void *) &D_8001719C, (void *) &D_800171A8, (void *) &D_8009BF50, (void *) &D_800171B4,
+    (void *) &D_800171C4, (void *) &D_800171D4, (void *) &D_800171E4, (void *) &D_800171F0,
+    (void *) &D_800171FC, (void *) &D_80017208, (void *) &D_8009BF54, (void *) &D_80017214,
+    (void *) &D_8009BF5C, (void *) &D_8009BF60, (void *) &D_8009BF68, (void *) &D_8009BF70,
 };
 
-static __inline__ void initMatrices(void) {
+static __inline__ void initMatrices(void)
+{
     s32 i;
 
     *(const s16 **) 0x1F80039C = D_80018338;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++)
+    {
         setIdentity((Matrix *) 0x1F8003A0 + i);
     }
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++)
+    {
         setIdentity(&D_800A7C70[i]);
     }
     setMatrixDepth(0);
 }
 
-s32 func_80074D84(void) {
+s32 func_80074D84(void)
+{
     s32 result;
 
     func_8007A518(&D_80120000, 0x801F7F00);
@@ -124,7 +128,8 @@ s32 func_80074D84(void) {
     D_8010A178.timer = 0xF;
     D_8010A178.state = 0;
     func_800579BC(func_8007A2A4(), D_80017220);
-    for (;;) {
+    for (;;)
+    {
         startGameFrame();
         readPads();
         result = func_8007512C();
@@ -134,7 +139,8 @@ s32 func_80074D84(void) {
         func_800758D8();
         func_8003D0F4();
         endFrame();
-        if (result != 0x29) {
+        if (result != 0x29)
+        {
             break;
         }
     }
@@ -144,44 +150,57 @@ s32 func_80074D84(void) {
     return result;
 }
 
-s32 func_8007512C(void) {
+s32 func_8007512C(void)
+{
     StageSelect *menu = &D_8010A178;
 
-    switch (menu->state) {
+    switch (menu->state)
+    {
     case 0:
-        if (--menu->timer < 0) {
+        if (--menu->timer < 0)
+        {
             menu->state = 1;
         }
         break;
     case 1:
-        if (isPadRepeated(0x1000, 0x1E, 4)) {
+        if (isPadRepeated(0x1000, 0x1E, 4))
+        {
             playSoundB(8, 0);
-            if (--D_8010A178.cursor < 0) {
+            if (--D_8010A178.cursor < 0)
+            {
                 D_8010A178.cursor = 0x27;
             }
         }
-        if (isPadRepeated(0x4000, 0x1E, 4)) {
+        if (isPadRepeated(0x4000, 0x1E, 4))
+        {
             playSoundB(8, 0);
-            if (++D_8010A178.cursor >= 0x28) {
+            if (++D_8010A178.cursor >= 0x28)
+            {
                 D_8010A178.cursor = 0;
             }
         }
-        if (isPadPressed(0x8000)) {
+        if (isPadPressed(0x8000))
+        {
             playSoundB(8, 0);
             D_8010A178.cursor -= 23;
-            if (D_8010A178.cursor < 0) {
+            if (D_8010A178.cursor < 0)
+            {
                 D_8010A178.cursor += 23;
             }
         }
-        if (isPadPressed(0x2000)) {
+        if (isPadPressed(0x2000))
+        {
             playSoundB(8, 0);
             D_8010A178.cursor += 23;
-            if (D_8010A178.cursor >= 0x28) {
+            if (D_8010A178.cursor >= 0x28)
+            {
                 D_8010A178.cursor -= 23;
             }
         }
-        if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x860) {
-            if (!((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x860)) {
+        if ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & 0x860)
+        {
+            if (!((D_8009C5A0[0].buttons[0] << 8 | D_8009C5A0[0].buttons[1]) & 0x860))
+            {
                 playSoundB(8, 1);
                 D_8010A178.state++;
                 D_8010A178.timer = 0xF;
@@ -190,7 +209,8 @@ s32 func_8007512C(void) {
         }
         break;
     case 2:
-        if (--menu->timer < 0) {
+        if (--menu->timer < 0)
+        {
             return D_8010A178.cursor + 1;
         }
         break;
@@ -199,14 +219,19 @@ s32 func_8007512C(void) {
 }
 
 /* lists the stages, with a mark at the one that is selected */
-void func_800758D8(void) {
+void func_800758D8(void)
+{
     s32 i;
 
-    for (i = 0; i < 0x28; i++) {
+    for (i = 0; i < 0x28; i++)
+    {
         func_8003D194(i / 23 * 0x70 + 0x18, i % 23 * 8 + 0x18);
-        if (i == D_8010A178.cursor) {
+        if (i == D_8010A178.cursor)
+        {
             func_8003CAE0(" o ");
-        } else {
+        }
+        else
+        {
             func_8003CAE0("   ");
         }
         func_8003CAE0(D_8009BF80, D_80097F20[i]);
@@ -217,6 +242,7 @@ void func_800758D8(void) {
 
 char D_8009BF80[8] = { 37, 115, 10, 0, 0, 0, 40, 96 }; /* "%s\n" */
 
-void func_800759C0(void) {
+void func_800759C0(void)
+{
     D_8010A178.cursor = 0;
 }

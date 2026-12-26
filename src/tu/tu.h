@@ -6,7 +6,8 @@
 
 /* TU.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -15,7 +16,8 @@ typedef struct {
     /* 0x14 */ s32 unk14;
 } TuObj_80122264; /* size 0x18 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -26,7 +28,8 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
 } TuObj_80121F40; /* size 0x20 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -49,7 +52,8 @@ typedef struct {
     /* 0x3C */ s32 unk3C;
 } TuObj_80121524; /* size 0x40 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -82,7 +86,8 @@ typedef struct {
     /* 0x74 */ s32 unk74;
 } TuObj_80127578; /* size 0x78 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
@@ -116,11 +121,9 @@ typedef struct {
     /* 0x74 */ u8 pad74[0x10];
 } TuObj_80123954; /* size 0x84 */
 
-
-
-
 /* target that the player can fly around */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 pos;
     /* 0x4 */ s32 range;
     /* 0x8 */ s32 unk8;
@@ -128,7 +131,8 @@ typedef struct {
 } TuNode;
 
 /* machine that the player fights at the end of the training */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ ModelAnim anim;
     /* 0x10 */ Motion motion;
     /* 0x34 */ Motion spin;
@@ -141,7 +145,8 @@ typedef struct {
 } TuBoss; /* size 0xD0 */
 
 /* training target that keeps its place next to the player */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ ModelAnim anim;
     /* 0x10 */ Motion motion;
     /* 0x34 */ Motion spin;
@@ -155,7 +160,8 @@ typedef struct {
 } TuTarget; /* size 0xD4 */
 
 /* training target of a group that turns to one side of the player */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ ModelAnim anim;
     /* 0x10 */ Motion motion;
     /* 0x34 */ Motion spin;
@@ -289,18 +295,21 @@ void func_8008AC04(s16, s16);
 void func_80039128();
 void func_800729F8();
 void func_80120C10(void *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s32 tpage;
     /* 0x4 */ s32 uvClut;
     /* 0x8 */ s16 width;
     /* 0xA */ s16 height;
 } TuPicture; /* size 0xC */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ TuPicture button;
     /* 0x0C */ TuPicture title;
     /* 0x18 */ TuPicture picture;
 } TuLesson; /* size 0x24 */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 lesson;
     /* 0x04 */ u8 pad4[0x14];
     /* 0x18 */ s32 passed;
@@ -314,7 +323,8 @@ extern u8 *D_80096B58[];
 extern u8 *D_80096B74[];
 extern u8 *D_80096BAC[];
 void func_801270E4(TuLessonScreen *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 lesson;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;

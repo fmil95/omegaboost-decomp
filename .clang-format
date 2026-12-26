@@ -1,0 +1,23 @@
+# The style of all the C code in src/: run 'make format' (clang-format 19)
+BasedOnStyle: LLVM
+Language: Cpp
+IndentWidth: 4
+ColumnLimit: 110
+SortIncludes: Never
+ReflowComments: false
+SpaceAfterCStyleCast: true
+Cpp11BracedListStyle: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+IndentCaseLabels: false
+KeepEmptyLinesAtTheStartOfBlocks: true
+MaxEmptyLinesToKeep: 1
+SpacesBeforeTrailingComments: 1
+AlignTrailingComments: { Kind: Leave }
+ContinuationIndentWidth: 4
+AlignEscapedNewlines: DontAlign
+BreakBeforeBraces: Allman
+BreakStringLiterals: false

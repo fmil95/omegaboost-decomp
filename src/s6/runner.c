@@ -4,9 +4,11 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-u8 D_801208D4[24] IN_RODATA = { 255, 255, 192, 58, 0, 4, 0, 0, 170, 0, 0, 0, 9, 0, 0, 0, 15, 0, 0, 0, 2, 0, 0, 0 };
+u8 D_801208D4[24] IN_RODATA = { 255, 255, 192, 58, 0,  4, 0, 0, 170, 0, 0, 0,
+                                9,   0,   0,   0,  15, 0, 0, 0, 2,   0, 0, 0 };
 
-static __inline__ void initGlow(S6Target *obj, s32 size, s32 strength) {
+static __inline__ void initGlow(S6Target *obj, s32 size, s32 strength)
+{
     obj->glow.type = 1;
     obj->glow.unk1 = 0;
     obj->glow.unk2 = 0;
@@ -20,7 +22,8 @@ static __inline__ void initGlow(S6Target *obj, s32 size, s32 strength) {
     obj->glow.unk18 = 1;
 }
 
-static __inline__ void initLock(S6Target *obj, s32 size, s32 kind) {
+static __inline__ void initLock(S6Target *obj, s32 size, s32 kind)
+{
     obj->lock.type = 4;
     obj->lock.unk1 = 0;
     obj->lock.unk2 = 0;
@@ -39,7 +42,8 @@ static __inline__ void initLock(S6Target *obj, s32 size, s32 kind) {
     obj->lock.unk3C = 1;
 }
 
-void func_80122C94(void *arg0, s32 arg1, S6Obj_80122C94 *arg2, s32 arg3) {
+void func_80122C94(void *arg0, s32 arg1, S6Obj_80122C94 *arg2, s32 arg3)
+{
     void *temp_s1;
     S6Obj_80122ED4_4 *temp_v0;
 
@@ -47,7 +51,8 @@ void func_80122C94(void *arg0, s32 arg1, S6Obj_80122C94 *arg2, s32 arg3) {
     temp_s1 = (u8 *) temp_v0 + 4;
     temp_v0->unk0 = arg2;
     func_8006730C(temp_s1, (*(void **) &D_8009C03C));
-    switch (arg3) {
+    switch (arg3)
+    {
     case 0:
         break;
     case 1:
@@ -92,7 +97,8 @@ void func_80122C94(void *arg0, s32 arg1, S6Obj_80122C94 *arg2, s32 arg3) {
     countSpawn();
 }
 
-static __inline__ void addBonus(S6Obj_80122ED4_2 *lock) {
+static __inline__ void addBonus(S6Obj_80122ED4_2 *lock)
+{
     s32 *score = &D_8009C048;
     s32 hp = lock->unk30;
 
@@ -100,7 +106,8 @@ static __inline__ void addBonus(S6Obj_80122ED4_2 *lock) {
     D_8009C048.unk0 += hp * 0x280;
 }
 
-void func_80122ED4(S6Obj_80122ED4_4 *arg0) {
+void func_80122ED4(S6Obj_80122ED4_4 *arg0)
+{
     S6Obj_80122ED4 *box2;
     Obj20 *list2;
     void *box;
@@ -110,24 +117,30 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0) {
     S6Obj_80122ED4_2 *lock;
     S6Obj_80122ED4_3 *parent;
 
-    if (arg0->unkBC > 0) {
-        if (arg0->unk61 == 2) {
+    if (arg0->unkBC > 0)
+    {
+        if (arg0->unk61 == 2)
+        {
             func_800735E0(arg0, &arg0->unk30, (s32) D_80017058);
             playSoundCycleB(&arg0->unk30, 1, 4);
             arg0->unkBC -= arg0->unk66;
-            if (arg0->unkBC <= 0) {
+            if (arg0->unkBC <= 0)
+            {
                 lock = (u8 *) arg0 + 0x7C;
-                if (arg0->unkAC > 0) {
+                if (arg0->unkAC > 0)
+                {
                     addBonus(lock);
                 }
             }
         }
-        if (arg0->unk7D != 0) {
+        if (arg0->unk7D != 0)
+        {
             func_80064F04(arg0, &arg0->unk30, (s32) D_8001567C, 0x1A);
             playSoundCycleB(&arg0->unk30, 2, 3);
             arg0->unkBC -= arg0->unk82;
         }
-        if (arg0->unkBC <= 0) {
+        if (arg0->unkBC <= 0)
+        {
             func_8005E340(arg0, &arg0->unk30, D_801208D4);
             func_800733D0(arg0, &arg0->unk30, D_80016FD0);
             func_8005ECA4(arg0, (u8 *) arg0 + 4, &arg0->unk30, &arg0->unk54, 0x1E);
@@ -137,7 +150,8 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0) {
             return;
         }
     }
-    switch (arg0->unkC0) {
+    switch (arg0->unkC0)
+    {
     case 0:
         func_8012331C(arg0);
         break;
@@ -146,7 +160,8 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0) {
         break;
     case 2:
         func_80123F74(arg0);
-        if (TASK(arg0)->update == 0) {
+        if (TASK(arg0)->update == 0)
+        {
             return;
         }
         break;
@@ -158,7 +173,8 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0) {
     parent->unk44 += 1;
     box = (u8 *) arg0 + 0x60;
     arg0->unk61 = 0U;
-    if (!(arg0->unk62 & 2)) {
+    if (!(arg0->unk62 & 2))
+    {
         list = &D_800A7EF8;
         arg0->unk6C = list->unkC;
         list->unkC = (s32) box;
@@ -166,11 +182,13 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0) {
     temp_a1 = (u8 *) arg0 + 0x7C;
     box2 = temp_a1;
     arg0->unk7D = 0U;
-    if (!(arg0->unk7E & 2)) {
+    if (!(arg0->unk7E & 2))
+    {
         list2 = &D_800A7EF8;
         arg0->unk88 = list2->unk1C;
         list2->unk1C = (s32) box2;
-        if (((arg0->unkA0 > 0) && (arg0->unkAC <= 0)) && (--arg0->unkA4 < 0)) {
+        if (((arg0->unkA0 > 0) && (arg0->unkAC <= 0)) && (--arg0->unkA4 < 0))
+        {
             {
                 ((Obj18 *) D_800A7EF8.unk4)->unk14 -= arg0->unkA0;
                 arg0->unkA0 = 0;
@@ -178,7 +196,8 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0) {
             }
         }
         temp_v0_4 = temp_a1->unk2C;
-        if (temp_v0_4 > 0) {
+        if (temp_v0_4 > 0)
+        {
             temp_a1->unk2C = (s32) (temp_v0_4 - 1);
         }
     }
@@ -189,7 +208,8 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0) {
     arg0->unkE0 += 0x55555555;
 }
 
-static __inline__ void turnTowards(S6Fighter *obj, Vec3 *to, s32 k) {
+static __inline__ void turnTowards(S6Fighter *obj, Vec3 *to, s32 k)
+{
     Vec3 v;
 
     v.x = to->x - obj->spin.pos.x;
@@ -206,28 +226,37 @@ static __inline__ void turnTowards(S6Fighter *obj, Vec3 *to, s32 k) {
     { \
         s32 max = range; \
         s32 d; \
-    \
+\
         d = (obj)->motion.pos.x - target.x; \
-        if (abs(d) > max) { \
+        if (abs(d) > max) \
+        { \
             near = 0; \
-        } else { \
+        } \
+        else \
+        { \
             d = (obj)->motion.pos.y - target.y; \
-            if (abs(d) > max) { \
+            if (abs(d) > max) \
+            { \
                 near = 0; \
-            } else { \
+            } \
+            else \
+            { \
                 d = (obj)->motion.pos.z - target.z; \
                 near = max >= abs(d); \
             } \
         } \
     }
 
-void func_8012331C(S6Fighter *obj) {
-    switch (obj->step) {
+void func_8012331C(S6Fighter *obj)
+{
+    switch (obj->step)
+    {
     case 0:
         obj->step = 1;
         obj->isFast = 1;
         /* fallthrough */
-    case 1: {
+    case 1:
+    {
         Vec3 target;
         Vec3 dir;
         Vec3 angle;
@@ -243,12 +272,12 @@ void func_8012331C(S6Fighter *obj) {
         obj->motion.accel.x += dir.x;
         obj->motion.accel.y += dir.y;
         obj->motion.accel.z += dir.z;
-        checkNear(near, obj, target, 0x4000)
-        if (near) {
+        checkNear(near, obj, target, 0x4000) if (near)
+        {
             obj->isFast = 0;
         }
-        checkNear(near, obj, target, 0x2000)
-        if (near) {
+        checkNear(near, obj, target, 0x2000) if (near)
+        {
             obj->mode = 1;
             obj->step = 0;
         }
@@ -259,10 +288,12 @@ void func_8012331C(S6Fighter *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-static __inline__ void advanceAnim(S6Fighter *obj) {
+static __inline__ void advanceAnim(S6Fighter *obj)
+{
     s32 size = obj->anim.model->stride;
 
-    if (obj->anim.frame < obj->anim.end - size) {
+    if (obj->anim.frame < obj->anim.end - size)
+    {
         obj->anim.frame += size;
     }
 }
@@ -271,7 +302,7 @@ static __inline__ void advanceAnim(S6Fighter *obj) {
 #define turnTo(obj, turn, angle, factor) \
     { \
         s32 k = factor; \
-    \
+\
         turn.x = angle.x - (obj)->spin.pos.x; \
         turn.y = angle.y - (obj)->spin.pos.y; \
         turn.z = angle.z - (obj)->spin.pos.z; \
@@ -283,30 +314,35 @@ static __inline__ void advanceAnim(S6Fighter *obj) {
         (obj)->spin.accel.z += turn.z; \
     }
 
-static __inline__ s32 hasReached(S6Fighter *obj, s32 vertex) {
+static __inline__ s32 hasReached(S6Fighter *obj, s32 vertex)
+{
     return obj->anim.frame >= obj->anim.start + vertex;
 }
 
-static __inline__ void shoot(S6Fighter *obj, Vec3 *pos, Vec3 *angle, Vec3 *push) {
+static __inline__ void shoot(S6Fighter *obj, Vec3 *pos, Vec3 *angle, Vec3 *push)
+{
     func_8007897C(push, 0x355555, angle->x, angle->y);
     func_80122598(obj, pos, push);
     playSoundAtB(pos, 2, 0);
 }
 
-void func_80123898(S6Fighter *obj) {
+void func_80123898(S6Fighter *obj)
+{
     Vec3 target;
     Vec3 step;
     Vec3 angle;
     Vec3 push;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->step = 1;
         obj->timer = obj->route->unk24;
         obj->shots = -7;
         obj->isFast = 0;
         /* fallthrough */
-    case 1: {
+    case 1:
+    {
         S6Route *route = obj->route;
         Obj7F4 *player = D_8009C064;
 
@@ -324,7 +360,8 @@ void func_80123898(S6Fighter *obj) {
         obj->motion.accel.z += step.z;
         func_80078A9C(&step, &obj->motion.pos, &player->unk34);
         turnTo(obj, angle, step, 0x51);
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->mode = 2;
             obj->step = 0;
         }
@@ -333,16 +370,22 @@ void func_80123898(S6Fighter *obj) {
     }
     advanceAnim(obj);
     advanceAnim(obj);
-    if (obj->shots > 0 && hasReached(obj, 0x2D6)) {
-        if ((obj->timer & 7) == 0) {
+    if (obj->shots > 0 && hasReached(obj, 0x2D6))
+    {
+        if ((obj->timer & 7) == 0)
+        {
             func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
             shoot(obj, &obj->motion.pos, &angle, &push);
         }
-        if (--obj->shots <= 0) {
+        if (--obj->shots <= 0)
+        {
             obj->shots = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) - 0x1E;
         }
-    } else {
-        if (++obj->shots > 0) {
+    }
+    else
+    {
+        if (++obj->shots > 0)
+        {
             obj->shots = ((s32) ((nextRandom() >> 0x10) * 0xF) >> 0x10) + 0x1E;
         }
     }
@@ -355,7 +398,7 @@ void func_80123898(S6Fighter *obj) {
     { \
         S6Route *route = (obj)->route; \
         s32 k = factor; \
-    \
+\
         turn.x = route->exitAngle.x - (obj)->spin.pos.x; \
         turn.y = route->exitAngle.y - (obj)->spin.pos.y; \
         turn.z = route->exitAngle.z - (obj)->spin.pos.z; \
@@ -375,36 +418,44 @@ void func_80123898(S6Fighter *obj) {
         (obj)->motion.accel.z += push.z; \
     }
 
-static __inline__ s32 isNearPlayer(S6Fighter *obj, Obj7F4 *player, s32 range) {
+static __inline__ s32 isNearPlayer(S6Fighter *obj, Obj7F4 *player, s32 range)
+{
     s32 d;
 
     d = obj->motion.pos.x - player->unk34;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.y - player->unk38;
-    if (abs(d) > range) {
+    if (abs(d) > range)
+    {
         return 0;
     }
     d = obj->motion.pos.z - player->unk3C;
     return abs(d) <= range;
 }
 
-static __inline__ s32 isAfter(Vec3 *frame, Vec3 *start) {
+static __inline__ s32 isAfter(Vec3 *frame, Vec3 *start)
+{
     return start < frame;
 }
 
 /* plays the animation backwards */
-static __inline__ void rewindAnim(S6Fighter *obj) {
-    if (isAfter(obj->anim.frame, obj->anim.start)) {
+static __inline__ void rewindAnim(S6Fighter *obj)
+{
+    if (isAfter(obj->anim.frame, obj->anim.start))
+    {
         obj->anim.frame -= obj->anim.model->stride;
     }
 }
 
-void func_80123F74(S6Fighter *obj) {
+void func_80123F74(S6Fighter *obj)
+{
     Vec3 step;
 
-    switch (obj->step) {
+    switch (obj->step)
+    {
     case 0:
         obj->step = 1;
         obj->timer = 7;
@@ -412,7 +463,8 @@ void func_80123F74(S6Fighter *obj) {
         /* fallthrough */
     case 1:
         turnToExit(obj, step, 0x28);
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->timer = 0x3C;
             obj->isFast = 1;
             obj->step++;
@@ -421,16 +473,19 @@ void func_80123F74(S6Fighter *obj) {
     case 2:
         turnToExit(obj, step, 0x51);
         pushForward(obj, step, 0x55555);
-        if (--obj->timer < 0) {
+        if (--obj->timer < 0)
+        {
             obj->step++;
         }
         break;
-    case 3: {
+    case 3:
+    {
         Vec3 push;
 
         turnToExit(obj, push, 0x51);
         pushForward(obj, push, 0x8E38E);
-        if (!isNearPlayer(obj, D_8009C064, 0x14000)) {
+        if (!isNearPlayer(obj, D_8009C064, 0x14000))
+        {
             TASK(obj)->update = 0;
             return;
         }
@@ -443,7 +498,8 @@ void func_80123F74(S6Fighter *obj) {
     updateSpin(&obj->spin, 0x199);
 }
 
-void func_8012469C(S6Obj_80122ED4_4 *arg0) {
+void func_8012469C(S6Obj_80122ED4_4 *arg0)
+{
     SVec4 sp10;
     s32 temp_s2;
     s32 var_s1;
@@ -451,20 +507,26 @@ void func_8012469C(S6Obj_80122ED4_4 *arg0) {
 
     var_s1 = 0;
     pushTranslateFar((Vec3 *) (&arg0->unk30));
-    if (!isOutOfView(0x1000)) {
-        if (D_8009C010->t[2] > 0x10000) {
+    if (!isOutOfView(0x1000))
+    {
+        if (D_8009C010->t[2] > 0x10000)
+        {
             var_s1 = 1;
             func_80072520((u8 *) arg0 + 0x14);
-        } else {
+        }
+        else
+        {
             rotateMatrix(&arg0->unk54);
             func_80066718((u8 *) arg0 + 4);
         }
     }
     popMatrix();
-    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unkA0 > 0)) {
+    if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->unkA0 > 0))
+    {
         func_80065B0C(arg0->unk8C, (s32) ((u8 *) arg0 + 0xB0));
     }
-    if ((arg0->unkDC != 0) && (var_s1 == 0)) {
+    if ((arg0->unkDC != 0) && (var_s1 == 0))
+    {
         temp_s2 = (getSine(arg0->unkE0) >> 5) + 0x800;
         getVectorBehind(&sp10, temp_s2, arg0->unk54, arg0->unk58);
         temp_s1 = &arg0->unkD0;
@@ -473,11 +535,13 @@ void func_8012469C(S6Obj_80122ED4_4 *arg0) {
     }
 }
 
-void func_80124AFC(s32 arg0) {
+void func_80124AFC(s32 arg0)
+{
     func_8003B7D8(arg0 + 0x30);
 }
 
-void func_80124B1C(S6Obj_80124B1C_2 *arg0) {
+void func_80124B1C(S6Obj_80124B1C_2 *arg0)
+{
     s32 tmp;
     s32 temp_v0;
     S6Obj_80124B1C *temp_v1;
@@ -493,7 +557,8 @@ void func_80124B1C(S6Obj_80124B1C_2 *arg0) {
     arg0->unk7E = (u8) (arg0->unk7E | 2);
     temp_v0 = temp_v1->unk40 - 1;
     temp_v1->unk40 = temp_v0;
-    if (temp_v0 <= 0) {
+    if (temp_v0 <= 0)
+    {
         TASK(temp_v1)->update = 0;
     }
 }

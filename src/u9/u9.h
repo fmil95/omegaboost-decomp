@@ -7,12 +7,14 @@
 
 /* U9.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } U9Obj_8012079C; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -20,13 +22,15 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } U9Obj_80121AE0; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x48];
     /* 0x48 */ void *unk48;
     /* 0x4C */ s32 unk4C;
 } U9Obj_80124EFC; /* size 0x50? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -51,7 +55,8 @@ typedef struct {
     /* 0x4C */ s32 unk4C;
 } U9Obj_80124EFC_2; /* size 0x50 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x70];
     /* 0x70 */ s32 unk70;
 } U9Obj_8012226C; /* size 0x74? */
@@ -89,7 +94,8 @@ void func_80025BC8();
 void func_80039128();
 void func_800769C0();
 void func_801218B0(void *arg0);
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 models[2][4];
     /* 0x020 */ u8 pad20[0x18];
     /* 0x038 */ Vec3 pos;
@@ -103,13 +109,15 @@ typedef struct {
 void func_80122BA4(U9Boss *obj);
 void func_80066CAC();
 /* one axis: acceleration, speed and value */
-typedef struct {
+typedef struct
+{
     s32 accel;
     s32 speed;
     s32 value;
 } U9Axis;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ ModelAnim anim;
     /* 0x010 */ ModelAnim turretAnim;
     /* 0x020 */ Motion motion;

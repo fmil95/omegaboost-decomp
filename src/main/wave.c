@@ -31,36 +31,43 @@ s32 D_8009BD18 = 0x3A000000;
         s32 greater; \
         s32 longest; \
         s32 length; \
-    \
+\
         min = first; \
         max = min; \
         less = second < min; \
         greater = max < second; \
-        if (less) { \
+        if (less) \
+        { \
             min = second; \
         } \
         less = third < min; \
-        if (greater) { \
+        if (greater) \
+        { \
             max = second; \
         } \
         greater = max < third; \
-        if (less) { \
+        if (less) \
+        { \
             min = third; \
         } \
         less = fourth < min; \
-        if (greater) { \
+        if (greater) \
+        { \
             max = third; \
         } \
         greater = max < fourth; \
-        if (less) { \
+        if (less) \
+        { \
             min = fourth; \
         } \
         longest = maxSize; \
-        if (greater) { \
+        if (greater) \
+        { \
             max = fourth; \
         } \
         length = max - min; \
-        if (max <= 0 || min >= (limit) || length > longest) { \
+        if (max <= 0 || min >= (limit) || length > longest) \
+        { \
             continue; \
         } \
     }
@@ -78,14 +85,16 @@ s32 D_8009BD18 = 0x3A000000;
 #define SHOCK_FIRST_OUTER ((DVECTOR *) 0x1F80005C)
 #define SHOCK_FIRST_INNER ((DVECTOR *) 0x1F800060)
 
-static __inline__ s32 readScreenZ(void) {
+static __inline__ s32 readScreenZ(void)
+{
     s32 z;
 
     gte_read(z, 19);
     return z;
 }
 
-static __inline__ void copyShock(Matrix *m, s32 x, s32 y, s32 z, s32 shift) {
+static __inline__ void copyShock(Matrix *m, s32 x, s32 y, s32 z, s32 shift)
+{
     s32 word0, word1, word2, word3, word4;
     s32 tx, ty, tz;
 
@@ -112,7 +121,8 @@ static __inline__ void copyShock(Matrix *m, s32 x, s32 y, s32 z, s32 shift) {
 }
 
 /* the matrix of the wave, its position seen from the camera */
-static __inline__ void placeShock(Vec3 *pos) {
+static __inline__ void placeShock(Vec3 *pos)
+{
     Matrix *m = D_8009C010;
     s32 x = pos->x - m->t[0];
     s32 y = pos->y - m->t[1];
@@ -121,16 +131,19 @@ static __inline__ void placeShock(Vec3 *pos) {
     s32 shift;
 
     a = x;
-    if (a < 0) {
+    if (a < 0)
+    {
         a = -a;
     }
     b = y;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
     b = z;
-    if (b < 0) {
+    if (b < 0)
+    {
         b = -b;
     }
     a |= b;
@@ -145,7 +158,7 @@ static __inline__ void placeShock(Vec3 *pos) {
 #define getShockPoint(n, radius) \
     { \
         s32 part; \
-    \
+\
         gte_lddp(radius); \
         gte_ldir1(sine); \
         gte_ldir2(cosine); \
@@ -160,7 +173,7 @@ static __inline__ void placeShock(Vec3 *pos) {
 #define startShock(outer, inner) \
     { \
         s32 part; \
-    \
+\
         startMul(inner, cosine); \
         gte_ldVXY0((outer << 16) | (outer & 0xFFFF)); \
         gte_ldVZ0(inner); \
@@ -189,7 +202,8 @@ static __inline__ void placeShock(Vec3 *pos) {
     }
 
 /* draws a wave that spreads out on a plane */
-void func_800531D4(Obj_800539C8 *arg0) {
+void func_800531D4(Obj_800539C8 *arg0)
+{
     s32 sine;
     s32 cosine;
     ModeQuad *prim;
@@ -200,7 +214,8 @@ void func_800531D4(Obj_800539C8 *arg0) {
     s32 a, b, c, d;
 
     placeShock(&arg0->pos);
-    if (SHOCK_WORD(7) < D_8009C084 - arg0->unk2C) {
+    if (SHOCK_WORD(7) < D_8009C084 - arg0->unk2C)
+    {
         return;
     }
     func_80077CE0(SHOCK_MATRIX, &arg0->matrix);
@@ -214,7 +229,8 @@ void func_800531D4(Obj_800539C8 *arg0) {
     }
     shift = loadShiftedMatrix(SHOCK_MATRIX);
     prim = (ModeQuad *) D_8009C08C;
-    for (i = 31; i >= 0; i--) {
+    for (i = 31; i >= 0; i--)
+    {
         angle += 0x7D27D27;
         gte_ldvxy0(SHOCK_OUTER);
         gte_ldVZ0(0);
@@ -225,17 +241,23 @@ void func_800531D4(Obj_800539C8 *arg0) {
         xy1 = SHOCK_CORNER(1);
         xy2 = SHOCK_CORNER(2);
         xy3 = SHOCK_CORNER(3);
-        if (i == 0) {
+        if (i == 0)
+        {
             gte_ldvxy2(SHOCK_FIRST_OUTER);
             gte_ldVZ2(0);
-        } else {
+        }
+        else
+        {
             getShockPoint(0, arg0->unk2C);
             gte_ldvxy2(SHOCK_OUTER);
             gte_ldVZ2(0);
         }
-        if (arg0->unk3C > 0) {
+        if (arg0->unk3C > 0)
+        {
             a = arg0->unk38;
-        } else {
+        }
+        else
+        {
             gte_ldrgb(&arg0->unk38);
             gte_lddp(-arg0->unk3C << 8);
             gte_dpcs();
@@ -245,10 +267,13 @@ void func_800531D4(Obj_800539C8 *arg0) {
         prim->color0 = a;
         prim->color2 = a;
         gte_stsxy3c(SHOCK_CORNER(0));
-        if (i == 0) {
+        if (i == 0)
+        {
             gte_ldvxy0(SHOCK_FIRST_INNER);
             gte_ldVZ0(0);
-        } else {
+        }
+        else
+        {
             getShockPoint(2, arg0->unk2C - arg0->unk34);
             gte_ldvxy0(SHOCK_INNER);
             gte_ldVZ0(0);
@@ -260,7 +285,8 @@ void func_800531D4(Obj_800539C8 *arg0) {
         prim->color3 = b;
         gte_stsxy(SHOCK_CORNER(3));
         skipOutsideFar4(xy0->vx, xy1->vx, xy2->vx, xy3->vx, 0x140, 0x400);
-        skipOutsideFar4(SHOCK_CORNER_Y(0), SHOCK_CORNER_Y(1), SHOCK_CORNER_Y(2), SHOCK_CORNER_Y(3), 0xE0, 0x200);
+        skipOutsideFar4(SHOCK_CORNER_Y(0), SHOCK_CORNER_Y(1), SHOCK_CORNER_Y(2), SHOCK_CORNER_Y(3), 0xE0,
+                        0x200);
         {
             u8 *ot;
             s32 z;
@@ -284,7 +310,8 @@ void func_800531D4(Obj_800539C8 *arg0) {
     D_8009C08C = (u8 *) prim;
 }
 
-void func_800539C8(void *arg0, Vec3 *pos, Obj_80073478_2 *arg2, Vec3 *angle) {
+void func_800539C8(void *arg0, Vec3 *pos, Obj_80073478_2 *arg2, Vec3 *angle)
+{
     Obj_800539C8 *obj = func_8007A104(arg0, 0x40, func_80053A88, func_800531D4, 0);
 
     obj->pos.x = pos->x;
@@ -298,9 +325,11 @@ void func_800539C8(void *arg0, Vec3 *pos, Obj_80073478_2 *arg2, Vec3 *angle) {
     obj->unk3C = arg2->unk8;
 }
 
-void func_80053A88(Obj_80053A88 *arg0) {
+void func_80053A88(Obj_80053A88 *arg0)
+{
     arg0->unk2C += arg0->unk30;
-    if (--arg0->timer < -0xF) {
+    if (--arg0->timer < -0xF)
+    {
         TASK(arg0)->update = 0;
     }
 }
@@ -320,7 +349,8 @@ void func_80053A88(Obj_80053A88 *arg0) {
 #define BALL_SIZE (((Vec3 *) 0x1F800064)->x)
 
 /* the matrix of a point that may be far away */
-static __inline__ void placeModel(Matrix *out, s32 x, s32 y, s32 z) {
+static __inline__ void placeModel(Matrix *out, s32 x, s32 y, s32 z)
+{
     Matrix *m = D_8009C010;
     s32 a, b;
     s32 shift;
@@ -329,16 +359,19 @@ static __inline__ void placeModel(Matrix *out, s32 x, s32 y, s32 z) {
     y -= m->t[1];
     z -= m->t[2];
     a = x;
-    if (x < 0) {
+    if (x < 0)
+    {
         a = -x;
     }
     b = y;
-    if (y < 0) {
+    if (y < 0)
+    {
         b = -y;
     }
     a |= b;
     b = z;
-    if (z < 0) {
+    if (z < 0)
+    {
         b = -z;
     }
     a |= b;
@@ -349,20 +382,24 @@ static __inline__ void placeModel(Matrix *out, s32 x, s32 y, s32 z) {
     copyFar(out, D_8009C010, x, y, z, shift);
 }
 
-static __inline__ s32 getLongShift(s32 x, s32 y, s32 z) {
+static __inline__ s32 getLongShift(s32 x, s32 y, s32 z)
+{
     s32 a, b;
 
     a = x;
-    if (x < 0) {
+    if (x < 0)
+    {
         a = -x;
     }
     b = y;
-    if (y < 0) {
+    if (y < 0)
+    {
         b = -y;
     }
     a |= b;
     b = z;
-    if (z < 0) {
+    if (z < 0)
+    {
         b = -z;
     }
     a |= b;
@@ -370,13 +407,15 @@ static __inline__ s32 getLongShift(s32 x, s32 y, s32 z) {
 }
 
 /* whether a ball seen from the camera is outside of the screen, wherever it is */
-static __inline__ s32 isBallOutOfView(BallScratch *s, s32 radius) {
+static __inline__ s32 isBallOutOfView(BallScratch *s, s32 radius)
+{
     Vec3 *pos = (Vec3 *) s->matrix.t;
     s32 x, y, z;
     s32 shift;
 
     z = s->matrix.t[2] + radius;
-    if (D_8009C084 >> 1 >= z) {
+    if (D_8009C084 >> 1 >= z)
+    {
         return 1;
     }
     x = s->matrix.t[0] - radius;
@@ -385,10 +424,12 @@ static __inline__ s32 isBallOutOfView(BallScratch *s, s32 radius) {
     x >>= shift;
     y >>= shift;
     z >>= shift;
-    if (x * -D_8009C084 + z * 0xA0 < 0) {
+    if (x * -D_8009C084 + z * 0xA0 < 0)
+    {
         return 1;
     }
-    if (y * -D_8009C084 + z * 0x70 < 0) {
+    if (y * -D_8009C084 + z * 0x70 < 0)
+    {
         return 1;
     }
     x = pos->x + radius;
@@ -398,7 +439,8 @@ static __inline__ s32 isBallOutOfView(BallScratch *s, s32 radius) {
     x >>= shift;
     y >>= shift;
     z >>= shift;
-    if (x * D_8009C084 + z * 0xA0 < 0) {
+    if (x * D_8009C084 + z * 0xA0 < 0)
+    {
         return 1;
     }
     return y * D_8009C084 + z * 0x70 < 0;
@@ -411,7 +453,7 @@ static __inline__ s32 isBallOutOfView(BallScratch *s, s32 radius) {
         u32 index = (u32) (angle) >> 0x13; \
         s16 sine = lookUpSine(index); \
         s16 cosine = lookUpSine(index + 0x800); \
-    \
+\
         gte_SetRotMatrix(mtx); \
         axis.x = cosine; \
         axis.y = 0; \
@@ -440,7 +482,7 @@ static __inline__ s32 isBallOutOfView(BallScratch *s, s32 radius) {
         u32 index = (u32) (angle) >> 0x13; \
         s16 sine = lookUpSine(index); \
         s16 cosine = lookUpSine(index + 0x800); \
-    \
+\
         gte_SetRotMatrix(mtx); \
         axis.x = 0; \
         axis.y = cosine; \
@@ -469,43 +511,51 @@ static __inline__ s32 isBallOutOfView(BallScratch *s, s32 radius) {
         s32 less, more; \
         s32 v1, v2, v3; \
         s32 limit; \
- \
+\
         min = max = (p)[0].axis; \
         less = (p)[1].axis < min; \
         v1 = (p)[1].axis; \
         more = max < v1; \
-        if (less) { \
+        if (less) \
+        { \
             min = v1; \
         } \
         less = (p)[2].axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v1; \
         } \
         v2 = (p)[2].axis; \
         more = max < v2; \
-        if (less) { \
+        if (less) \
+        { \
             min = v2; \
         } \
         less = (p)[3].axis < min; \
-        if (more) { \
+        if (more) \
+        { \
             max = v2; \
         } \
         v3 = (p)[3].axis; \
         more = max < v3; \
-        if (less) { \
+        if (less) \
+        { \
             min = v3; \
         } \
         limit = (size); \
-        if (more) { \
+        if (more) \
+        { \
             max = v3; \
         } \
-        if (max <= 0 || min >= limit) { \
+        if (max <= 0 || min >= limit) \
+        { \
             reject; \
         } \
     }
 
 /* a glowing ball: half a disc that lies flat and half a disc that stands */
-void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size) {
+void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size)
+{
     Vec3 *pos = arg0;
     BallScratch *s = (BallScratch *) 0x1F800000;
     GlowQuad *prim;
@@ -525,14 +575,16 @@ void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size) {
     BALL_COLOR = color;
     BALL_EDGE_COLOR = edgeColor;
     placeModel((Matrix *) &s->matrix, BALL_X, BALL_Y, BALL_Z);
-    if (isBallOutOfView(s, s->size)) {
+    if (isBallOutOfView(s, s->size))
+    {
         return;
     }
     turnMatrixY(s->matrix, VIEW_ANGLES->y);
     s->shift = loadShiftedMatrix((Matrix *) &s->matrix);
     s->depth = s->matrix.t[2];
     s->depth -= s->size;
-    if (s->depth <= 0) {
+    if (s->depth <= 0)
+    {
         s->depth = 0;
     }
     {
@@ -542,8 +594,10 @@ void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size) {
         s->depth = z;
     }
     prim = (GlowQuad *) D_8009C08C;
-    for (i = 1; i >= 0; i--) {
-        if (i == 1) {
+    for (i = 1; i >= 0; i--)
+    {
+        if (i == 1)
+        {
             s->corners[0].vx = 0;
             s->corners[0].vy = 0;
             s->corners[0].vz = -s->size;
@@ -556,11 +610,14 @@ void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size) {
             s->corners[3].vx = s->size;
             s->corners[3].vy = 0;
             s->corners[3].vz = 0;
-            if (isViewFlipped()) {
+            if (isViewFlipped())
+            {
                 s->corners[0].vz = -s->corners[0].vz;
                 s->corners[1].vz = -s->corners[1].vz;
             }
-        } else {
+        }
+        else
+        {
             turnMatrixX(s->matrix, VIEW_ANGLES->x);
             loadShiftedMatrix((Matrix *) &s->matrix);
             s->corners[0].vx = 0;
@@ -569,15 +626,18 @@ void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size) {
             s->corners[1].vx = -(s->size * 0xB50) >> 12;
             s->corners[1].vy = s->size * 0xB50 >> 12;
             s->corners[1].vz = 0;
-            if (isViewFlipped()) {
+            if (isViewFlipped())
+            {
                 s->corners[0].vy = -s->corners[0].vy;
                 s->corners[1].vy = -s->corners[1].vy;
             }
         }
-        for (j = 1; j >= 0; j--) {
+        for (j = 1; j >= 0; j--)
+        {
             s32 flag;
 
-            if (j == 0) {
+            if (j == 0)
+            {
                 s->corners[1].vx = -s->corners[1].vx;
                 s->corners[3].vx = -s->corners[3].vx;
             }
@@ -591,7 +651,8 @@ void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size) {
             prim->color1 = a;
             prim->color3 = a;
             gte_readflag(flag);
-            if (flag & GTE_DEPTH_OVERFLOW) {
+            if (flag & GTE_DEPTH_OVERFLOW)
+            {
                 continue;
             }
             gte_stsxy3c(s->xy);
@@ -601,7 +662,8 @@ void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size) {
             gte_rtps_b();
             prim->color2 = a;
             gte_readflag(flag);
-            if (flag & GTE_DEPTH_OVERFLOW) {
+            if (flag & GTE_DEPTH_OVERFLOW)
+            {
                 continue;
             }
             gte_stsxy(&s->xy[3]);
@@ -612,18 +674,18 @@ void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size) {
             WORD(s->xy[0]) = WORD(s->xy[3]);
             continue;
         visible:
-            {
-                s32 c, d;
+        {
+            s32 c, d;
 
-                a = WORD(s->xy[0]);
-                b = WORD(s->xy[1]);
-                c = WORD(s->xy[2]);
-                d = WORD(s->xy[3]);
-                WORD(prim->xy0) = a;
-                WORD(prim->xy1) = b;
-                WORD(prim->xy2) = c;
-                WORD(prim->xy3) = d;
-            }
+            a = WORD(s->xy[0]);
+            b = WORD(s->xy[1]);
+            c = WORD(s->xy[2]);
+            d = WORD(s->xy[3]);
+            WORD(prim->xy0) = a;
+            WORD(prim->xy1) = b;
+            WORD(prim->xy2) = c;
+            WORD(prim->xy3) = d;
+        }
             ot = D_8009C058 + (s->depth * 4 + 0x90);
             addPrimFast(ot, prim, 8);
             prim++;
@@ -642,7 +704,8 @@ void func_80053ABC(void *arg0, s32 color, s32 edgeColor, s32 size) {
 INCLUDE_ASM("asm/nonmatchings/main/wave", func_80053ABC);
 #endif
 
-void func_800546C4(void *arg0, Vec3 *pos, s32 *arg2, s32 time) {
+void func_800546C4(void *arg0, Vec3 *pos, s32 *arg2, s32 time)
+{
     Obj_80054754 *obj = func_8007A104(arg0, 0x1C, func_80054878, func_800548A0, 0);
 
     obj->origin.x = pos->x;
@@ -654,7 +717,8 @@ void func_800546C4(void *arg0, Vec3 *pos, s32 *arg2, s32 time) {
     obj->timer = time;
 }
 
-void func_80054754(void *arg0, void *arg1, s32 *pos, s32 time) {
+void func_80054754(void *arg0, void *arg1, s32 *pos, s32 time)
+{
     Obj_80054754 *obj = func_8007A198(arg0, 0x1C, func_80054878, func_800548A0, 0);
 
     obj->pos = arg1;
@@ -663,7 +727,8 @@ void func_80054754(void *arg0, void *arg1, s32 *pos, s32 time) {
     obj->timer = time;
 }
 
-void func_800547C4(void *arg0, Vec3 *pos, Obj_800547C4_2 *arg2) {
+void func_800547C4(void *arg0, Vec3 *pos, Obj_800547C4_2 *arg2)
+{
     Obj_800547C4 *obj = func_8007A104(arg0, 0x24, func_80054928, func_80054988, 0);
 
     obj->pos.x = pos->x;
@@ -677,57 +742,74 @@ void func_800547C4(void *arg0, Vec3 *pos, Obj_800547C4_2 *arg2) {
     obj->count = arg2->count;
 }
 
-void func_80054878(Obj_80054878 *arg0) {
-    if (--arg0->timer < -0xF) {
+void func_80054878(Obj_80054878 *arg0)
+{
+    if (--arg0->timer < -0xF)
+    {
         TASK(arg0)->update = 0;
     }
 }
 
-void func_800548A0(Obj_80054754 *obj) {
+void func_800548A0(Obj_80054754 *obj)
+{
     s32 color;
 
-    if (obj->timer < 0) {
+    if (obj->timer < 0)
+    {
         gte_ldrgb(&obj->x);
         gte_lddp(-obj->timer << 8);
         gte_dpcs();
         gte_read(color, 22);
-    } else {
+    }
+    else
+    {
         color = obj->x;
     }
-    if (obj->pos != NULL) {
+    if (obj->pos != NULL)
+    {
         func_80053ABC(obj->pos, color, 0x3A000000, obj->y);
-    } else {
+    }
+    else
+    {
         func_80053ABC(obj, color, 0x3A000000, obj->y);
     }
 }
 
-void func_80054928(Obj_80054928 *arg0) {
-    if (arg0->grow > 0) {
+void func_80054928(Obj_80054928 *arg0)
+{
+    if (arg0->grow > 0)
+    {
         arg0->size += arg0->speed;
         arg0->grow--;
         return;
     }
-    if (--arg0->timer <= 0 && arg0->timer < -0xF) {
+    if (--arg0->timer <= 0 && arg0->timer < -0xF)
+    {
         TASK(arg0)->update = 0;
     }
 }
 
-void func_80054988(Obj_800547C4 *obj) {
+void func_80054988(Obj_800547C4 *obj)
+{
     s32 mode;
     s32 color;
     s32 i;
 
-    if (obj->timer < 0) {
+    if (obj->timer < 0)
+    {
         gte_ldrgb(&obj->color);
         gte_lddp(-obj->timer << 8);
         gte_dpcs();
         mode = 0x3A000000;
         gte_read(color, 22);
-    } else {
+    }
+    else
+    {
         color = obj->color;
         mode = 0x3A000000;
     }
-    for (i = obj->count; i > 0; i--) {
+    for (i = obj->count; i > 0; i--)
+    {
         func_80053ABC(obj, color, mode, obj->size);
     }
 }

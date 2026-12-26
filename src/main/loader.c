@@ -420,200 +420,715 @@ const char D_8001812C[20] = "[%s] reading now.\n";
 const char D_80018140[24] = "[%s] reading done.\n";
 
 char *D_80097FC0[41] = {
-    0, (void *)&D_80017308, (void *)&D_80017330, (void *)&D_8001738C, (void *)&D_800173E8,
-    (void *)&D_80017444, (void *)&D_800174A0, (void *)&D_800174FC, (void *)&D_80017558,
-    (void *)&D_800175B4, (void *)&D_80017610, (void *)&D_8001766C, (void *)&D_800176D0,
-    (void *)&D_80017700, (void *)&D_80017730, (void *)&D_80017760, (void *)&D_80017790,
-    (void *)&D_800177C0, (void *)&D_800177F0, (void *)&D_80017820, (void *)&D_80017850,
-    (void *)&D_80017880, (void *)&D_8001794C, (void *)&D_800179AC, (void *)&D_80017A10,
-    (void *)&D_80017A80, (void *)&D_80017AE0, (void *)&D_80017B18, (void *)&D_80017CA0,
-    (void *)&D_80017CA0, (void *)&D_80017CA0, (void *)&D_80017CA0, (void *)&D_80017CA0,
-    (void *)&D_80017CA0, (void *)&D_80017CA0, (void *)&D_80017CFC, (void *)&D_80017D3C,
-    (void *)&D_80017D70, (void *)&D_80017DA4, (void *)&D_80017EC8, (void *)&D_80017F24,
+    0,
+    (void *) &D_80017308,
+    (void *) &D_80017330,
+    (void *) &D_8001738C,
+    (void *) &D_800173E8,
+    (void *) &D_80017444,
+    (void *) &D_800174A0,
+    (void *) &D_800174FC,
+    (void *) &D_80017558,
+    (void *) &D_800175B4,
+    (void *) &D_80017610,
+    (void *) &D_8001766C,
+    (void *) &D_800176D0,
+    (void *) &D_80017700,
+    (void *) &D_80017730,
+    (void *) &D_80017760,
+    (void *) &D_80017790,
+    (void *) &D_800177C0,
+    (void *) &D_800177F0,
+    (void *) &D_80017820,
+    (void *) &D_80017850,
+    (void *) &D_80017880,
+    (void *) &D_8001794C,
+    (void *) &D_800179AC,
+    (void *) &D_80017A10,
+    (void *) &D_80017A80,
+    (void *) &D_80017AE0,
+    (void *) &D_80017B18,
+    (void *) &D_80017CA0,
+    (void *) &D_80017CA0,
+    (void *) &D_80017CA0,
+    (void *) &D_80017CA0,
+    (void *) &D_80017CA0,
+    (void *) &D_80017CA0,
+    (void *) &D_80017CA0,
+    (void *) &D_80017CFC,
+    (void *) &D_80017D3C,
+    (void *) &D_80017D70,
+    (void *) &D_80017DA4,
+    (void *) &D_80017EC8,
+    (void *) &D_80017F24,
 };
 
 char *D_80098064[7][41] = {
     {
-        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
-        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
-        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
-        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
-        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
-        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_800178A0, (void *)&D_8001798C,
-        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CB4, 0, 0, 0,
-        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017E04,
-        (void *)&D_80017F10,
+        (void *) &D_800172A4,
+        (void *) &D_800172F0,
+        (void *) &D_80017318,
+        (void *) &D_8001736C,
+        (void *) &D_800173C8,
+        (void *) &D_80017424,
+        (void *) &D_80017480,
+        (void *) &D_800174DC,
+        (void *) &D_80017538,
+        (void *) &D_80017594,
+        (void *) &D_800175F0,
+        (void *) &D_8001764C,
+        (void *) &D_800176B0,
+        (void *) &D_800176E0,
+        (void *) &D_80017710,
+        (void *) &D_80017740,
+        (void *) &D_80017770,
+        (void *) &D_800177A0,
+        (void *) &D_800177D0,
+        (void *) &D_80017800,
+        (void *) &D_80017830,
+        (void *) &D_80017860,
+        (void *) &D_800178A0,
+        (void *) &D_8001798C,
+        (void *) &D_800179E8,
+        (void *) &D_80017A58,
+        0,
+        (void *) &D_80017AF8,
+        0,
+        0,
+        (void *) &D_80017CB4,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_80017D10,
+        (void *) &D_80017D24,
+        (void *) &D_80017D50,
+        0,
+        (void *) &D_80017E04,
+        (void *) &D_80017F10,
     },
     {
-        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
-        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
-        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
-        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
-        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
-        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_800178B8, (void *)&D_8001798C,
-        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CE4, 0, 0, 0,
-        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017E20,
-        (void *)&D_80017F10,
+        (void *) &D_800172A4,
+        (void *) &D_800172F0,
+        (void *) &D_80017318,
+        (void *) &D_8001736C,
+        (void *) &D_800173C8,
+        (void *) &D_80017424,
+        (void *) &D_80017480,
+        (void *) &D_800174DC,
+        (void *) &D_80017538,
+        (void *) &D_80017594,
+        (void *) &D_800175F0,
+        (void *) &D_8001764C,
+        (void *) &D_800176B0,
+        (void *) &D_800176E0,
+        (void *) &D_80017710,
+        (void *) &D_80017740,
+        (void *) &D_80017770,
+        (void *) &D_800177A0,
+        (void *) &D_800177D0,
+        (void *) &D_80017800,
+        (void *) &D_80017830,
+        (void *) &D_80017860,
+        (void *) &D_800178B8,
+        (void *) &D_8001798C,
+        (void *) &D_800179E8,
+        (void *) &D_80017A58,
+        0,
+        (void *) &D_80017AF8,
+        0,
+        0,
+        (void *) &D_80017CE4,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_80017D10,
+        (void *) &D_80017D24,
+        (void *) &D_80017D50,
+        0,
+        (void *) &D_80017E20,
+        (void *) &D_80017F10,
     },
     {
-        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
-        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
-        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
-        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
-        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
-        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_800178D0, (void *)&D_8001798C,
-        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CE4, 0, 0, 0,
-        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017E3C,
-        (void *)&D_80017F10,
+        (void *) &D_800172A4,
+        (void *) &D_800172F0,
+        (void *) &D_80017318,
+        (void *) &D_8001736C,
+        (void *) &D_800173C8,
+        (void *) &D_80017424,
+        (void *) &D_80017480,
+        (void *) &D_800174DC,
+        (void *) &D_80017538,
+        (void *) &D_80017594,
+        (void *) &D_800175F0,
+        (void *) &D_8001764C,
+        (void *) &D_800176B0,
+        (void *) &D_800176E0,
+        (void *) &D_80017710,
+        (void *) &D_80017740,
+        (void *) &D_80017770,
+        (void *) &D_800177A0,
+        (void *) &D_800177D0,
+        (void *) &D_80017800,
+        (void *) &D_80017830,
+        (void *) &D_80017860,
+        (void *) &D_800178D0,
+        (void *) &D_8001798C,
+        (void *) &D_800179E8,
+        (void *) &D_80017A58,
+        0,
+        (void *) &D_80017AF8,
+        0,
+        0,
+        (void *) &D_80017CE4,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_80017D10,
+        (void *) &D_80017D24,
+        (void *) &D_80017D50,
+        0,
+        (void *) &D_80017E3C,
+        (void *) &D_80017F10,
     },
     {
-        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
-        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
-        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
-        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
-        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
-        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_800178E4, (void *)&D_8001798C,
-        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CE4, 0, 0, 0,
-        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017E58,
-        (void *)&D_80017F10,
+        (void *) &D_800172A4,
+        (void *) &D_800172F0,
+        (void *) &D_80017318,
+        (void *) &D_8001736C,
+        (void *) &D_800173C8,
+        (void *) &D_80017424,
+        (void *) &D_80017480,
+        (void *) &D_800174DC,
+        (void *) &D_80017538,
+        (void *) &D_80017594,
+        (void *) &D_800175F0,
+        (void *) &D_8001764C,
+        (void *) &D_800176B0,
+        (void *) &D_800176E0,
+        (void *) &D_80017710,
+        (void *) &D_80017740,
+        (void *) &D_80017770,
+        (void *) &D_800177A0,
+        (void *) &D_800177D0,
+        (void *) &D_80017800,
+        (void *) &D_80017830,
+        (void *) &D_80017860,
+        (void *) &D_800178E4,
+        (void *) &D_8001798C,
+        (void *) &D_800179E8,
+        (void *) &D_80017A58,
+        0,
+        (void *) &D_80017AF8,
+        0,
+        0,
+        (void *) &D_80017CE4,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_80017D10,
+        (void *) &D_80017D24,
+        (void *) &D_80017D50,
+        0,
+        (void *) &D_80017E58,
+        (void *) &D_80017F10,
     },
     {
-        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
-        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
-        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
-        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
-        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
-        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_800178F8, (void *)&D_8001798C,
-        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CE4, 0, 0, 0,
-        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017E74,
-        (void *)&D_80017F10,
+        (void *) &D_800172A4,
+        (void *) &D_800172F0,
+        (void *) &D_80017318,
+        (void *) &D_8001736C,
+        (void *) &D_800173C8,
+        (void *) &D_80017424,
+        (void *) &D_80017480,
+        (void *) &D_800174DC,
+        (void *) &D_80017538,
+        (void *) &D_80017594,
+        (void *) &D_800175F0,
+        (void *) &D_8001764C,
+        (void *) &D_800176B0,
+        (void *) &D_800176E0,
+        (void *) &D_80017710,
+        (void *) &D_80017740,
+        (void *) &D_80017770,
+        (void *) &D_800177A0,
+        (void *) &D_800177D0,
+        (void *) &D_80017800,
+        (void *) &D_80017830,
+        (void *) &D_80017860,
+        (void *) &D_800178F8,
+        (void *) &D_8001798C,
+        (void *) &D_800179E8,
+        (void *) &D_80017A58,
+        0,
+        (void *) &D_80017AF8,
+        0,
+        0,
+        (void *) &D_80017CE4,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_80017D10,
+        (void *) &D_80017D24,
+        (void *) &D_80017D50,
+        0,
+        (void *) &D_80017E74,
+        (void *) &D_80017F10,
     },
     {
-        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
-        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
-        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
-        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
-        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
-        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_8001790C, (void *)&D_8001798C,
-        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CE4, 0, 0, 0,
-        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017E90,
-        (void *)&D_80017F10,
+        (void *) &D_800172A4,
+        (void *) &D_800172F0,
+        (void *) &D_80017318,
+        (void *) &D_8001736C,
+        (void *) &D_800173C8,
+        (void *) &D_80017424,
+        (void *) &D_80017480,
+        (void *) &D_800174DC,
+        (void *) &D_80017538,
+        (void *) &D_80017594,
+        (void *) &D_800175F0,
+        (void *) &D_8001764C,
+        (void *) &D_800176B0,
+        (void *) &D_800176E0,
+        (void *) &D_80017710,
+        (void *) &D_80017740,
+        (void *) &D_80017770,
+        (void *) &D_800177A0,
+        (void *) &D_800177D0,
+        (void *) &D_80017800,
+        (void *) &D_80017830,
+        (void *) &D_80017860,
+        (void *) &D_8001790C,
+        (void *) &D_8001798C,
+        (void *) &D_800179E8,
+        (void *) &D_80017A58,
+        0,
+        (void *) &D_80017AF8,
+        0,
+        0,
+        (void *) &D_80017CE4,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_80017D10,
+        (void *) &D_80017D24,
+        (void *) &D_80017D50,
+        0,
+        (void *) &D_80017E90,
+        (void *) &D_80017F10,
     },
     {
-        (void *)&D_800172A4, (void *)&D_800172F0, (void *)&D_80017318, (void *)&D_8001736C,
-        (void *)&D_800173C8, (void *)&D_80017424, (void *)&D_80017480, (void *)&D_800174DC,
-        (void *)&D_80017538, (void *)&D_80017594, (void *)&D_800175F0, (void *)&D_8001764C,
-        (void *)&D_800176B0, (void *)&D_800176E0, (void *)&D_80017710, (void *)&D_80017740,
-        (void *)&D_80017770, (void *)&D_800177A0, (void *)&D_800177D0, (void *)&D_80017800,
-        (void *)&D_80017830, (void *)&D_80017860, (void *)&D_80017924, (void *)&D_8001798C,
-        (void *)&D_800179E8, (void *)&D_80017A58, 0, (void *)&D_80017AF8, 0, 0, (void *)&D_80017CCC, 0, 0, 0,
-        0, (void *)&D_80017D10, (void *)&D_80017D24, (void *)&D_80017D50, 0, (void *)&D_80017EAC,
-        (void *)&D_80017F10,
+        (void *) &D_800172A4,
+        (void *) &D_800172F0,
+        (void *) &D_80017318,
+        (void *) &D_8001736C,
+        (void *) &D_800173C8,
+        (void *) &D_80017424,
+        (void *) &D_80017480,
+        (void *) &D_800174DC,
+        (void *) &D_80017538,
+        (void *) &D_80017594,
+        (void *) &D_800175F0,
+        (void *) &D_8001764C,
+        (void *) &D_800176B0,
+        (void *) &D_800176E0,
+        (void *) &D_80017710,
+        (void *) &D_80017740,
+        (void *) &D_80017770,
+        (void *) &D_800177A0,
+        (void *) &D_800177D0,
+        (void *) &D_80017800,
+        (void *) &D_80017830,
+        (void *) &D_80017860,
+        (void *) &D_80017924,
+        (void *) &D_8001798C,
+        (void *) &D_800179E8,
+        (void *) &D_80017A58,
+        0,
+        (void *) &D_80017AF8,
+        0,
+        0,
+        (void *) &D_80017CCC,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_80017D10,
+        (void *) &D_80017D24,
+        (void *) &D_80017D50,
+        0,
+        (void *) &D_80017EAC,
+        (void *) &D_80017F10,
     },
 };
 
 SoundFiles *D_800984E0[41] = {
-    (void *)&D_800172E4, 0, 0, (void *)&D_800173BC, (void *)&D_80017418, (void *)&D_80017474,
-    (void *)&D_800174D0, (void *)&D_8001752C, (void *)&D_80017588, (void *)&D_800175E4,
-    (void *)&D_80017640, (void *)&D_800176A4, (void *)&D_800173BC, (void *)&D_80017418,
-    (void *)&D_80017474, (void *)&D_800174D0, (void *)&D_8001752C, (void *)&D_80017588,
-    (void *)&D_800175E4, (void *)&D_80017640, (void *)&D_800176A4, (void *)&D_8001752C,
-    (void *)&D_80017980, (void *)&D_800179DC, (void *)&D_80017A4C, (void *)&D_80017ABC, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, (void *)&D_80017D98, (void *)&D_80017DE4, (void *)&D_80017F04, 0,
+    (void *) &D_800172E4,
+    0,
+    0,
+    (void *) &D_800173BC,
+    (void *) &D_80017418,
+    (void *) &D_80017474,
+    (void *) &D_800174D0,
+    (void *) &D_8001752C,
+    (void *) &D_80017588,
+    (void *) &D_800175E4,
+    (void *) &D_80017640,
+    (void *) &D_800176A4,
+    (void *) &D_800173BC,
+    (void *) &D_80017418,
+    (void *) &D_80017474,
+    (void *) &D_800174D0,
+    (void *) &D_8001752C,
+    (void *) &D_80017588,
+    (void *) &D_800175E4,
+    (void *) &D_80017640,
+    (void *) &D_800176A4,
+    (void *) &D_8001752C,
+    (void *) &D_80017980,
+    (void *) &D_800179DC,
+    (void *) &D_80017A4C,
+    (void *) &D_80017ABC,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    (void *) &D_80017D98,
+    (void *) &D_80017DE4,
+    (void *) &D_80017F04,
+    0,
 };
 
 char *D_80098584[7][41] = {
     {
-        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
-        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
-        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
-        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
-        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
-        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
-        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017B28,
-        (void *)&D_80017BE8, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
-        0, 0,
+        (void *) &D_800172B4,
+        (void *) &D_800172FC,
+        (void *) &D_80017324,
+        (void *) &D_8001737C,
+        (void *) &D_800173D8,
+        (void *) &D_80017434,
+        (void *) &D_80017490,
+        (void *) &D_800174EC,
+        (void *) &D_80017548,
+        (void *) &D_800175A4,
+        (void *) &D_80017600,
+        (void *) &D_8001765C,
+        (void *) &D_800176C0,
+        (void *) &D_800176F0,
+        (void *) &D_80017720,
+        (void *) &D_80017750,
+        (void *) &D_80017780,
+        (void *) &D_800177B0,
+        (void *) &D_800177E0,
+        (void *) &D_80017810,
+        (void *) &D_80017840,
+        (void *) &D_80017870,
+        (void *) &D_8001793C,
+        (void *) &D_8001799C,
+        (void *) &D_800179FC,
+        (void *) &D_80017A6C,
+        0,
+        (void *) &D_80017B08,
+        (void *) &D_80017B28,
+        (void *) &D_80017BE8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_800172B4,
+        (void *) &D_80017D30,
+        (void *) &D_80017D60,
+        0,
+        0,
+        0,
     },
     {
-        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
-        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
-        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
-        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
-        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
-        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
-        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017B44,
-        (void *)&D_80017C04, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
-        0, 0,
+        (void *) &D_800172B4,
+        (void *) &D_800172FC,
+        (void *) &D_80017324,
+        (void *) &D_8001737C,
+        (void *) &D_800173D8,
+        (void *) &D_80017434,
+        (void *) &D_80017490,
+        (void *) &D_800174EC,
+        (void *) &D_80017548,
+        (void *) &D_800175A4,
+        (void *) &D_80017600,
+        (void *) &D_8001765C,
+        (void *) &D_800176C0,
+        (void *) &D_800176F0,
+        (void *) &D_80017720,
+        (void *) &D_80017750,
+        (void *) &D_80017780,
+        (void *) &D_800177B0,
+        (void *) &D_800177E0,
+        (void *) &D_80017810,
+        (void *) &D_80017840,
+        (void *) &D_80017870,
+        (void *) &D_8001793C,
+        (void *) &D_8001799C,
+        (void *) &D_800179FC,
+        (void *) &D_80017A6C,
+        0,
+        (void *) &D_80017B08,
+        (void *) &D_80017B44,
+        (void *) &D_80017C04,
+        0,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_800172B4,
+        (void *) &D_80017D30,
+        (void *) &D_80017D60,
+        0,
+        0,
+        0,
     },
     {
-        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
-        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
-        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
-        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
-        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
-        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
-        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017B60,
-        (void *)&D_80017C20, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
-        0, 0,
+        (void *) &D_800172B4,
+        (void *) &D_800172FC,
+        (void *) &D_80017324,
+        (void *) &D_8001737C,
+        (void *) &D_800173D8,
+        (void *) &D_80017434,
+        (void *) &D_80017490,
+        (void *) &D_800174EC,
+        (void *) &D_80017548,
+        (void *) &D_800175A4,
+        (void *) &D_80017600,
+        (void *) &D_8001765C,
+        (void *) &D_800176C0,
+        (void *) &D_800176F0,
+        (void *) &D_80017720,
+        (void *) &D_80017750,
+        (void *) &D_80017780,
+        (void *) &D_800177B0,
+        (void *) &D_800177E0,
+        (void *) &D_80017810,
+        (void *) &D_80017840,
+        (void *) &D_80017870,
+        (void *) &D_8001793C,
+        (void *) &D_8001799C,
+        (void *) &D_800179FC,
+        (void *) &D_80017A6C,
+        0,
+        (void *) &D_80017B08,
+        (void *) &D_80017B60,
+        (void *) &D_80017C20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_800172B4,
+        (void *) &D_80017D30,
+        (void *) &D_80017D60,
+        0,
+        0,
+        0,
     },
     {
-        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
-        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
-        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
-        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
-        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
-        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
-        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017B7C,
-        (void *)&D_80017C38, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
-        0, 0,
+        (void *) &D_800172B4,
+        (void *) &D_800172FC,
+        (void *) &D_80017324,
+        (void *) &D_8001737C,
+        (void *) &D_800173D8,
+        (void *) &D_80017434,
+        (void *) &D_80017490,
+        (void *) &D_800174EC,
+        (void *) &D_80017548,
+        (void *) &D_800175A4,
+        (void *) &D_80017600,
+        (void *) &D_8001765C,
+        (void *) &D_800176C0,
+        (void *) &D_800176F0,
+        (void *) &D_80017720,
+        (void *) &D_80017750,
+        (void *) &D_80017780,
+        (void *) &D_800177B0,
+        (void *) &D_800177E0,
+        (void *) &D_80017810,
+        (void *) &D_80017840,
+        (void *) &D_80017870,
+        (void *) &D_8001793C,
+        (void *) &D_8001799C,
+        (void *) &D_800179FC,
+        (void *) &D_80017A6C,
+        0,
+        (void *) &D_80017B08,
+        (void *) &D_80017B7C,
+        (void *) &D_80017C38,
+        0,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_800172B4,
+        (void *) &D_80017D30,
+        (void *) &D_80017D60,
+        0,
+        0,
+        0,
     },
     {
-        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
-        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
-        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
-        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
-        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
-        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
-        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017B98,
-        (void *)&D_80017C50, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
-        0, 0,
+        (void *) &D_800172B4,
+        (void *) &D_800172FC,
+        (void *) &D_80017324,
+        (void *) &D_8001737C,
+        (void *) &D_800173D8,
+        (void *) &D_80017434,
+        (void *) &D_80017490,
+        (void *) &D_800174EC,
+        (void *) &D_80017548,
+        (void *) &D_800175A4,
+        (void *) &D_80017600,
+        (void *) &D_8001765C,
+        (void *) &D_800176C0,
+        (void *) &D_800176F0,
+        (void *) &D_80017720,
+        (void *) &D_80017750,
+        (void *) &D_80017780,
+        (void *) &D_800177B0,
+        (void *) &D_800177E0,
+        (void *) &D_80017810,
+        (void *) &D_80017840,
+        (void *) &D_80017870,
+        (void *) &D_8001793C,
+        (void *) &D_8001799C,
+        (void *) &D_800179FC,
+        (void *) &D_80017A6C,
+        0,
+        (void *) &D_80017B08,
+        (void *) &D_80017B98,
+        (void *) &D_80017C50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_800172B4,
+        (void *) &D_80017D30,
+        (void *) &D_80017D60,
+        0,
+        0,
+        0,
     },
     {
-        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
-        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
-        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
-        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
-        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
-        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
-        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017BB0,
-        (void *)&D_80017C68, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
-        0, 0,
+        (void *) &D_800172B4,
+        (void *) &D_800172FC,
+        (void *) &D_80017324,
+        (void *) &D_8001737C,
+        (void *) &D_800173D8,
+        (void *) &D_80017434,
+        (void *) &D_80017490,
+        (void *) &D_800174EC,
+        (void *) &D_80017548,
+        (void *) &D_800175A4,
+        (void *) &D_80017600,
+        (void *) &D_8001765C,
+        (void *) &D_800176C0,
+        (void *) &D_800176F0,
+        (void *) &D_80017720,
+        (void *) &D_80017750,
+        (void *) &D_80017780,
+        (void *) &D_800177B0,
+        (void *) &D_800177E0,
+        (void *) &D_80017810,
+        (void *) &D_80017840,
+        (void *) &D_80017870,
+        (void *) &D_8001793C,
+        (void *) &D_8001799C,
+        (void *) &D_800179FC,
+        (void *) &D_80017A6C,
+        0,
+        (void *) &D_80017B08,
+        (void *) &D_80017BB0,
+        (void *) &D_80017C68,
+        0,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_800172B4,
+        (void *) &D_80017D30,
+        (void *) &D_80017D60,
+        0,
+        0,
+        0,
     },
     {
-        (void *)&D_800172B4, (void *)&D_800172FC, (void *)&D_80017324, (void *)&D_8001737C,
-        (void *)&D_800173D8, (void *)&D_80017434, (void *)&D_80017490, (void *)&D_800174EC,
-        (void *)&D_80017548, (void *)&D_800175A4, (void *)&D_80017600, (void *)&D_8001765C,
-        (void *)&D_800176C0, (void *)&D_800176F0, (void *)&D_80017720, (void *)&D_80017750,
-        (void *)&D_80017780, (void *)&D_800177B0, (void *)&D_800177E0, (void *)&D_80017810,
-        (void *)&D_80017840, (void *)&D_80017870, (void *)&D_8001793C, (void *)&D_8001799C,
-        (void *)&D_800179FC, (void *)&D_80017A6C, 0, (void *)&D_80017B08, (void *)&D_80017BCC,
-        (void *)&D_80017C84, 0, 0, 0, 0, 0, (void *)&D_800172B4, (void *)&D_80017D30, (void *)&D_80017D60, 0,
-        0, 0,
+        (void *) &D_800172B4,
+        (void *) &D_800172FC,
+        (void *) &D_80017324,
+        (void *) &D_8001737C,
+        (void *) &D_800173D8,
+        (void *) &D_80017434,
+        (void *) &D_80017490,
+        (void *) &D_800174EC,
+        (void *) &D_80017548,
+        (void *) &D_800175A4,
+        (void *) &D_80017600,
+        (void *) &D_8001765C,
+        (void *) &D_800176C0,
+        (void *) &D_800176F0,
+        (void *) &D_80017720,
+        (void *) &D_80017750,
+        (void *) &D_80017780,
+        (void *) &D_800177B0,
+        (void *) &D_800177E0,
+        (void *) &D_80017810,
+        (void *) &D_80017840,
+        (void *) &D_80017870,
+        (void *) &D_8001793C,
+        (void *) &D_8001799C,
+        (void *) &D_800179FC,
+        (void *) &D_80017A6C,
+        0,
+        (void *) &D_80017B08,
+        (void *) &D_80017BCC,
+        (void *) &D_80017C84,
+        0,
+        0,
+        0,
+        0,
+        0,
+        (void *) &D_800172B4,
+        (void *) &D_80017D30,
+        (void *) &D_80017D60,
+        0,
+        0,
+        0,
     },
 };
 
 char *D_80098A00[19] = {
-    (void *)&D_80017F38, (void *)&D_80017F50, (void *)&D_80017F68, (void *)&D_80017F80,
-    (void *)&D_80017F98, (void *)&D_80017FB0, (void *)&D_80017FC8, (void *)&D_80017FE0,
-    (void *)&D_80017FF8, (void *)&D_80018010, (void *)&D_80018028, (void *)&D_80018040,
-    (void *)&D_80018058, (void *)&D_80018070, (void *)&D_80018088, (void *)&D_800180A0,
-    (void *)&D_800180B8, (void *)&D_800180D0, (void *)&D_800180E8,
+    (void *) &D_80017F38, (void *) &D_80017F50, (void *) &D_80017F68, (void *) &D_80017F80,
+    (void *) &D_80017F98, (void *) &D_80017FB0, (void *) &D_80017FC8, (void *) &D_80017FE0,
+    (void *) &D_80017FF8, (void *) &D_80018010, (void *) &D_80018028, (void *) &D_80018040,
+    (void *) &D_80018058, (void *) &D_80018070, (void *) &D_80018088, (void *) &D_800180A0,
+    (void *) &D_800180B8, (void *) &D_800180D0, (void *) &D_800180E8,
 };
 
 u_char D_80098A4C[8] IN_DATA = { 0, 1, 255, 255, 255, 255, 0, 0 };
 
-void func_800759CC(void) {
-    switch (D_8010A188.step) {
+void func_800759CC(void)
+{
+    switch (D_8010A188.step)
+    {
     case 0:
         func_80075AB4();
         break;
@@ -634,8 +1149,10 @@ void func_800759CC(void) {
         break;
     }
     D_8010A188.time++;
-    if (D_8010A188.unk18 != 0) {
-        if (D_8010A188.index != 0) {
+    if (D_8010A188.unk18 != 0)
+    {
+        if (D_8010A188.index != 0)
+        {
             func_8003CAE0("ERROR\n");
         }
         printf(D_80018118);
@@ -644,23 +1161,30 @@ void func_800759CC(void) {
 
 JTBL(jtbl_80018170);
 
-static __inline__ void nextStep(void) {
+static __inline__ void nextStep(void)
+{
     D_8010A188.state = 0;
     D_8010A188.step++;
 }
 
-void func_80075AB4(void) {
-    if (D_80097FC0[D_8010A188.index] == NULL) {
+void func_80075AB4(void)
+{
+    if (D_80097FC0[D_8010A188.index] == NULL)
+    {
         D_8009C03C = (s32) &D_80120000;
-        if (D_8010A188.index == 0) {
+        if (D_8010A188.index == 0)
+        {
             D_8010A188.end = &D_80120000;
-        } else {
+        }
+        else
+        {
             D_8010A188.end = &D_80120000;
         }
         nextStep();
         return;
     }
-    switch (D_8010A188.state) {
+    switch (D_8010A188.state)
+    {
     case 0:
         DsReadFile(D_80097FC0[D_8010A188.index], (u_long *) D_8010A188.buffer, 0);
         printf(D_8001812C, D_80097FC0[D_8010A188.index]);
@@ -668,15 +1192,18 @@ void func_80075AB4(void) {
         D_8010A188.state++;
         D_8010A188.time = 0;
         break;
-    case 1: {
+    case 1:
+    {
         DslFILE file;
         s32 end;
         s32 left = DsReadSync(D_8010A188.result);
 
-        if (left == 0) {
+        if (left == 0)
+        {
             char *name = D_80097FC0[D_8010A188.index];
 
-            if (DsSearchFile(&file, name) == 0) {
+            if (DsSearchFile(&file, name) == 0)
+            {
                 printf(D_80017294, name, file.size);
             }
             D_8010A188.state = 0;
@@ -685,7 +1212,9 @@ void func_80075AB4(void) {
             D_8009C03C = end;
             D_8010A188.step++;
             printf(D_80018140, D_80097FC0[D_8010A188.index]);
-        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+        }
+        else if (left < 0 || D_8010A188.time >= 0xE10)
+        {
             D_8010A188.state = 0;
         }
         break;
@@ -693,13 +1222,16 @@ void func_80075AB4(void) {
     }
 }
 
-void func_80075C6C(void) {
-    if (D_80098064[D_800A7D90.stage][D_8010A188.index] == NULL) {
+void func_80075C6C(void)
+{
+    if (D_80098064[D_800A7D90.stage][D_8010A188.index] == NULL)
+    {
         D_8010A188.state = 0;
         D_8010A188.step++;
         return;
     }
-    switch (D_8010A188.state) {
+    switch (D_8010A188.state)
+    {
     case 0:
         DsReadFile(D_80098064[D_800A7D90.stage][D_8010A188.index], (u_long *) D_8010A188.end, 0);
         printf(D_8001812C, D_80098064[D_800A7D90.stage][D_8010A188.index]);
@@ -707,15 +1239,19 @@ void func_80075C6C(void) {
         D_8010A188.state++;
         D_8010A188.time = 0;
         break;
-    case 1: {
+    case 1:
+    {
         s32 left = DsReadSync(D_8010A188.result);
 
-        if (left == 0) {
+        if (left == 0)
+        {
             func_80076894((s32 *) D_8010A188.end);
             D_8010A188.state = 0;
             D_8010A188.step++;
             printf(D_80018140, D_80098064[D_800A7D90.stage][D_8010A188.index]);
-        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+        }
+        else if (left < 0 || D_8010A188.time >= 0xE10)
+        {
             D_8010A188.state = 0;
         }
         break;
@@ -725,67 +1261,83 @@ void func_80075C6C(void) {
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and six copies are missing */
-static __inline__ void closeBankB(void) {
+static __inline__ void closeBankB(void)
+{
     SoundState *snd = &D_800A7C20;
 
-    if (snd->banks[0] != -1) {
+    if (snd->banks[0] != -1)
+    {
         func_8008A384(0);
         snd->banks[0] = -1;
     }
 }
 
-static __inline__ void closeBank(void) {
+static __inline__ void closeBank(void)
+{
     SoundState *snd = &D_800A7C20;
 
-    if (snd->banks[1] != -1) {
+    if (snd->banks[1] != -1)
+    {
         func_8008A384(1);
         snd->banks[1] = -1;
     }
 }
 
-static __inline__ void setVolumeOf(s32 i, s16 volume) {
-    if (volume >= 0x80) {
+static __inline__ void setVolumeOf(s32 i, s16 volume)
+{
+    if (volume >= 0x80)
+    {
         volume = 0x7F;
     }
     func_8008AE1C(D_800A7C20.banks[i], volume);
 }
 
-static __inline__ s32 getBankAddress(s32 index) {
+static __inline__ s32 getBankAddress(s32 index)
+{
     s32 address = 0x51010;
 
-    if (index == 0) {
+    if (index == 0)
+    {
         address = 0x1010;
     }
     return address;
 }
 
-static __inline__ u8 *getBankHeader(s32 index) {
+static __inline__ u8 *getBankHeader(s32 index)
+{
     s32 offset = 0;
 
-    if (index != 0) {
+    if (index != 0)
+    {
         offset = D_8009C098;
     }
     return offset + D_8010B1B8;
 }
 
-void func_80075E24(void) {
+void func_80075E24(void)
+{
     DslFILE file;
     s32 left;
     s32 bank;
 
-    if (D_800984E0[D_8010A188.index] == NULL) {
+    if (D_800984E0[D_8010A188.index] == NULL)
+    {
         goto done;
     }
-    switch (D_8010A188.state) {
+    switch (D_8010A188.state)
+    {
     case 0:
         func_8008A8E0(0, 0);
         func_8008A970(0);
         func_8008AA18(0);
-        if (D_8010A188.index == 0) {
+        if (D_8010A188.index == 0)
+        {
             closeBankB();
             DsReadFile(D_800984E0[D_8010A188.index]->header, (u_long *) D_8010B1B8, 0);
             printf(D_8001812C, D_800984E0[D_8010A188.index]->header);
-        } else {
+        }
+        else
+        {
             closeBank();
             DsReadFile(D_800984E0[D_8010A188.index]->header, (u_long *) (D_8009C098 + D_8010B1B8), 0);
             printf(D_8001812C, D_800984E0[D_8010A188.index]->header);
@@ -796,19 +1348,24 @@ void func_80075E24(void) {
         break;
     case 1:
         left = DsReadSync(D_8010A188.result);
-        if (left == 0) {
+        if (left == 0)
+        {
             printf(D_80018140, D_800984E0[D_8010A188.index]->header);
-            if (D_8010A188.index == 0) {
+            if (D_8010A188.index == 0)
+            {
                 char *name = D_800984E0[0]->header;
 
-                if (DsSearchFile(&file, name) == 0) {
+                if (DsSearchFile(&file, name) == 0)
+                {
                     printf(D_80017294, name, file.size);
                 }
                 D_8009C098 = (file.size + 0x40) & ~0x3F;
             }
             D_8010A188.state++;
             D_8010A188.time = 0;
-        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+        }
+        else if (left < 0 || D_8010A188.time >= 0xE10)
+        {
             D_8010A188.state--;
         }
         break;
@@ -821,16 +1378,20 @@ void func_80075E24(void) {
         break;
     case 3:
         left = DsReadSync(D_8010A188.result);
-        if (left == 0) {
+        if (left == 0)
+        {
             printf(D_80018140, D_800984E0[D_8010A188.index]->body);
             D_8010A188.time = 0;
             D_8010A188.state++;
-        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+        }
+        else if (left < 0 || D_8010A188.time >= 0xE10)
+        {
             D_8010A188.state--;
         }
         break;
     case 4:
-        if (D_800984E0[D_8010A188.index]->songs != NULL) {
+        if (D_800984E0[D_8010A188.index]->songs != NULL)
+        {
             DsReadFile(D_800984E0[D_8010A188.index]->songs, (u_long *) D_8010A1B8, 0);
             D_8010A188.name = D_800984E0[D_8010A188.index]->songs;
         }
@@ -839,16 +1400,24 @@ void func_80075E24(void) {
         break;
     case 5:
         left = DsReadSync(D_8010A188.result);
-        if (left == 0) {
+        if (left == 0)
+        {
             bank = D_8010A188.index != 0;
-            if (D_800984E0[D_8010A188.index]->songs != NULL) {
-                func_800280B4(bank, getBankAddress(D_8010A188.index), getBankHeader(D_8010A188.index), D_8010A188.end, D_8010A1B8);
-            } else {
-                func_80028180(bank, getBankAddress(D_8010A188.index), getBankHeader(D_8010A188.index), D_8010A188.end);
+            if (D_800984E0[D_8010A188.index]->songs != NULL)
+            {
+                func_800280B4(bank, getBankAddress(D_8010A188.index), getBankHeader(D_8010A188.index),
+                              D_8010A188.end, D_8010A1B8);
+            }
+            else
+            {
+                func_80028180(bank, getBankAddress(D_8010A188.index), getBankHeader(D_8010A188.index),
+                              D_8010A188.end);
             }
             setVolumeOf(bank, D_800A7E20.soundVolume);
             goto done;
-        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+        }
+        else if (left < 0 || D_8010A188.time >= 0xE10)
+        {
             D_8010A188.state--;
         }
         break;
@@ -862,17 +1431,21 @@ done:
 INCLUDE_ASM("asm/nonmatchings/main/loader", func_80075E24);
 #endif
 
-void func_80076324(void) {
-    if (D_80098584[D_800A7D90.stage][D_8010A188.index] == NULL) {
+void func_80076324(void)
+{
+    if (D_80098584[D_800A7D90.stage][D_8010A188.index] == NULL)
+    {
         D_8010A188.state = 0;
         D_8010A188.step = 5;
         D_8009C07C = (void *) D_8009C03C;
         return;
     }
-    if (D_8010A188.index == 0) {
+    if (D_8010A188.index == 0)
+    {
         D_8010A188.end = &D_801164F8;
     }
-    switch (D_8010A188.state) {
+    switch (D_8010A188.state)
+    {
     case 0:
         DsReadFile(D_80098584[D_800A7D90.stage][D_8010A188.index], (u_long *) D_8010A188.end, 0);
         printf(D_8001812C, D_80098584[D_800A7D90.stage][D_8010A188.index]);
@@ -880,21 +1453,26 @@ void func_80076324(void) {
         D_8010A188.state++;
         D_8010A188.time = 0;
         break;
-    case 1: {
+    case 1:
+    {
         DslFILE file;
         s32 size;
         s32 left = DsReadSync(D_8010A188.result);
 
-        if (left == 0) {
+        if (left == 0)
+        {
             char *name = D_80098584[D_800A7D90.stage][D_8010A188.index];
 
-            if (DsSearchFile(&file, name) == 0) {
+            if (DsSearchFile(&file, name) == 0)
+            {
                 printf(D_80017294, name, file.size);
             }
             size = file.size;
             D_8009C07C = (void *) (D_8009C03C + size);
             D_8010A188.state++;
-        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+        }
+        else if (left < 0 || D_8010A188.time >= 0xE10)
+        {
             D_8010A188.state = 0;
         }
         break;
@@ -907,13 +1485,16 @@ void func_80076324(void) {
     }
 }
 
-void func_80076558(void) {
-    if (D_80098A00[D_8010A188.index] == NULL) {
+void func_80076558(void)
+{
+    if (D_80098A00[D_8010A188.index] == NULL)
+    {
         D_8010A188.state = 0;
         D_8010A188.step = 5;
         return;
     }
-    switch (D_8010A188.state) {
+    switch (D_8010A188.state)
+    {
     case 0:
         DsReadFile(D_80098A00[D_8010A188.index], (u_long *) D_8010A188.end, 0);
         printf(D_8001812C, D_80098A00[D_8010A188.index]);
@@ -921,12 +1502,16 @@ void func_80076558(void) {
         D_8010A188.state++;
         D_8010A188.time = 0;
         break;
-    case 1: {
+    case 1:
+    {
         s32 left = DsReadSync(D_8010A188.result);
 
-        if (left == 0) {
+        if (left == 0)
+        {
             D_8010A188.state++;
-        } else if (left < 0 || D_8010A188.time >= 0xE10) {
+        }
+        else if (left < 0 || D_8010A188.time >= 0xE10)
+        {
             D_8010A188.state = 0;
         }
         break;
@@ -939,7 +1524,8 @@ void func_80076558(void) {
     }
 }
 
-static __inline__ void restartLoad(s32 index, void *buffer) {
+static __inline__ void restartLoad(s32 index, void *buffer)
+{
     D_8010A188.index = index;
     D_8010A188.step = 0;
     D_8010A188.state = 0;
@@ -952,12 +1538,14 @@ static __inline__ void restartLoad(s32 index, void *buffer) {
     D_8010A188.unk2C = index;
 }
 
-void func_800766A8(void) {
+void func_800766A8(void)
+{
     restartLoad(0, &D_80120000);
     D_8009C098 = 0;
 }
 
-static __inline__ void startLoad(s32 index, void *buffer) {
+static __inline__ void startLoad(s32 index, void *buffer)
+{
     D_8010A188.index = index;
     D_8010A188.step = 0;
     D_8010A188.state = 0;
@@ -970,23 +1558,28 @@ static __inline__ void startLoad(s32 index, void *buffer) {
     D_8010A188.unk2C = index;
 }
 
-void func_800766EC(s32 arg0) {
+void func_800766EC(s32 arg0)
+{
     startLoad(arg0, &D_80120000);
 }
 
-s32 func_80076728(void) {
+s32 func_80076728(void)
+{
     return D_8010A188.unk28;
 }
 
-s32 func_80076738(void) {
+s32 func_80076738(void)
+{
     return D_8010A188.unk2C;
 }
 
-s32 func_80076748(void) {
+s32 func_80076748(void)
+{
     return 0;
 }
 
-void func_80076750(s32 arg0, s32 arg1) {
+void func_80076750(s32 arg0, s32 arg1)
+{
     D_8010A188.index = arg0;
     D_8010A188.step = 4;
     D_8010A188.state = 0;
@@ -997,26 +1590,33 @@ void func_80076750(s32 arg0, s32 arg1) {
     D_8010A188.unk28 = 0;
 }
 
-u_long *func_80076780(u_long *arg0) {
+u_long *func_80076780(u_long *arg0)
+{
     TimFile tim;
 
     tim.id = arg0[0];
     tim.mode = arg0[1];
     tim.clutSize = arg0[2];
-    if (tim.clutSize > 4) {
+    if (tim.clutSize > 4)
+    {
         tim.clutRect = (RECT *) &arg0[3];
         tim.clut = &arg0[5];
         LoadImage(tim.clutRect, tim.clut);
-    } else {
+    }
+    else
+    {
         tim.clutRect = 0;
         tim.clut = 0;
     }
     tim.imageSize = arg0[tim.clutSize / 4 + 2];
-    if (tim.imageSize > 4) {
+    if (tim.imageSize > 4)
+    {
         tim.imageRect = (RECT *) &arg0[tim.clutSize / 4 + 3];
         tim.image = &arg0[tim.clutSize / 4 + 5];
         LoadImage(tim.imageRect, tim.image);
-    } else {
+    }
+    else
+    {
         tim.imageRect = 0;
         tim.image = 0;
     }
@@ -1024,16 +1624,19 @@ u_long *func_80076780(u_long *arg0) {
     return &arg0[tim.clutSize / 4 + 2 + tim.imageSize / 4];
 }
 
-void func_80076894(s32 *arg0) {
+void func_80076894(s32 *arg0)
+{
     s32 *p = arg0 + 1;
     s32 i;
 
-    for (i = 0; i < *arg0; i++) {
+    for (i = 0; i < *arg0; i++)
+    {
         p = func_80076780(p);
     }
 }
 
-static __inline__ void setMusicVolume(s32 volume) {
+static __inline__ void setMusicVolume(s32 volume)
+{
     DslATV mix;
 
     mix.val0 = volume;
@@ -1043,7 +1646,8 @@ static __inline__ void setMusicVolume(s32 volume) {
     DsMix(&mix);
 }
 
-void func_800768F0(void) {
+void func_800768F0(void)
+{
     CdMusic *cd = &D_8010F1B8;
     s32 i;
 
@@ -1054,7 +1658,8 @@ void func_800768F0(void) {
     cd->file.pos.sector = 0;
     cd->file.pos.track = 0;
     cd->file.size = 0;
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < 16; i++)
+    {
         cd->file.name[i] = 0;
     }
     cd->unk1C[0] = 0;
@@ -1070,15 +1675,18 @@ void func_800768F0(void) {
     setMusicVolume(D_800A7E70.unk0);
 }
 
-void func_800769A4(void) {
+void func_800769A4(void)
+{
     D_8010F1B8.unk0 = 0;
 }
 
-void func_800769B0(void) {
+void func_800769B0(void)
+{
     D_8010F1B8.unk40 = 1;
 }
 
-static __inline__ void setVolume(s32 level) {
+static __inline__ void setVolume(s32 level)
+{
     CdlATV volume;
 
     volume.val0 = level;
@@ -1088,14 +1696,19 @@ static __inline__ void setVolume(s32 level) {
     DsMix(&volume);
 }
 
-static __inline__ void playFile(CdMusic *music, char *name, s32 channel, s32 length, s32 arg3) {
+static __inline__ void playFile(CdMusic *music, char *name, s32 channel, s32 length, s32 arg3)
+{
     CdMusic *cd = music;
     s32 pos;
 
-    if (name != NULL && cd->unk40 == 0) {
-        if (DsSearchFile(&cd->file, name) == 0) {
+    if (name != NULL && cd->unk40 == 0)
+    {
+        if (DsSearchFile(&cd->file, name) == 0)
+        {
             DsCommand(9, 0, 0, -1);
-        } else {
+        }
+        else
+        {
             setVolume(D_800A7E70.unk0);
             cd->unk0 = 1;
             cd->unk1C[0] = 1;
@@ -1113,19 +1726,25 @@ static __inline__ void playFile(CdMusic *music, char *name, s32 channel, s32 len
     }
 }
 
-void func_800769C0(char *name, s32 channel, s32 length, s32 arg3) {
+void func_800769C0(char *name, s32 channel, s32 length, s32 arg3)
+{
     playFile(&D_8010F1B8, name, channel, length, arg3);
 }
 
-static __inline__ void seekFile(CdMusic *music, char *name, s32 channel, s32 length, s32 arg3) {
+static __inline__ void seekFile(CdMusic *music, char *name, s32 channel, s32 length, s32 arg3)
+{
     CdMusic *cd = music;
     s32 pos;
 
-    if (name != NULL && cd->unk40 == 0) {
+    if (name != NULL && cd->unk40 == 0)
+    {
         cd->unk0 = 0;
-        if (DsSearchFile(&cd->file, name) == 0) {
+        if (DsSearchFile(&cd->file, name) == 0)
+        {
             DsCommand(9, 0, 0, -1);
-        } else {
+        }
+        else
+        {
             cd->unk1C[0] = 1;
             cd->unk1C[1] = channel;
             cd->unk24 = arg3;
@@ -1142,15 +1761,18 @@ static __inline__ void seekFile(CdMusic *music, char *name, s32 channel, s32 len
     }
 }
 
-void func_80076ABC(char *name, s32 channel, s32 length, s32 arg3) {
+void func_80076ABC(char *name, s32 channel, s32 length, s32 arg3)
+{
     seekFile(&D_8010F1B8, name, channel, length, arg3);
 }
 
-void func_80076BBC(void) {
+void func_80076BBC(void)
+{
     DslATV vol;
     s32 volume;
 
-    if (D_8010F1B8.unk40 == 0) {
+    if (D_8010F1B8.unk40 == 0)
+    {
         D_8010F1B8.unk0 = 1;
         D_8010F1B8.unk2C = 0;
         volume = D_800A7E70.unk0;
@@ -1163,16 +1785,20 @@ void func_80076BBC(void) {
     }
 }
 
-void func_80076C28(void) {
+void func_80076C28(void)
+{
     CdMusic *cd = &D_8010F1B8;
 
-    if (cd->unk0 != 0) {
-        switch (cd->unk2C) {
+    if (cd->unk0 != 0)
+    {
+        switch (cd->unk2C)
+        {
         case 0:
             cd->unk2C = 1;
             cd->unk30 = 0x3C;
         case 1:
-            if (--cd->unk30 < 0) {
+            if (--cd->unk30 < 0)
+            {
                 DsCommand(0x11, 0, (DslCB) func_80076D90, 0);
                 DsCommand(1, 0, (DslCB) func_80076E34, 0);
                 cd->unk2C--;
@@ -1182,7 +1808,8 @@ void func_80076C28(void) {
     }
 }
 
-void func_80076CD4(void) {
+void func_80076CD4(void)
+{
     DslATV vol;
 
     vol.val0 = 0;
@@ -1195,7 +1822,8 @@ void func_80076CD4(void) {
     DsCommand(9, 0, 0, -1);
 }
 
-void func_80076D28(void) {
+void func_80076D28(void)
+{
     CdMusic *music = &D_8010F1B8;
 
     DsCommand(0xD, music->unk1C, 0, -1);
@@ -1204,18 +1832,25 @@ void func_80076D28(void) {
     music->unk28++;
 }
 
-void func_80076D90(u8 arg0, u8 *arg1) {
+void func_80076D90(u8 arg0, u8 *arg1)
+{
     CdMusic *cd = &D_8010F1B8;
     s32 pos;
 
-    if (arg0 == 2) {
+    if (arg0 == 2)
+    {
         pos = DsPosToInt((DslLOC *) (arg1 + 5));
-        if (pos > 0) {
+        if (pos > 0)
+        {
             cd->unk3C = pos;
-            if (cd->unk38 < pos || pos < cd->unk34 - 300) {
-                if (cd->unk24 != 0) {
+            if (cd->unk38 < pos || pos < cd->unk34 - 300)
+            {
+                if (cd->unk24 != 0)
+                {
                     func_80076D28();
-                } else {
+                }
+                else
+                {
                     func_80076CD4();
                     cd->unk0 = 0;
                 }
@@ -1224,47 +1859,62 @@ void func_80076D90(u8 arg0, u8 *arg1) {
     }
 }
 
-void func_80076E34(u8 arg0, u8 *arg1) {
-    if (arg0 == 2 && (arg1[0] & 0xE0) == 0) {
+void func_80076E34(u8 arg0, u8 *arg1)
+{
+    if (arg0 == 2 && (arg1[0] & 0xE0) == 0)
+    {
         printf("retryig XA play [%x]\n", arg1[0]);
         func_80076D28();
     }
 }
 
-void func_80076E80(void) {
+void func_80076E80(void)
+{
     Obj_8010A100 *pad;
     s32 port;
     s32 state;
 
-    for (port = 0; port < 0x20; port += 0x10) {
+    for (port = 0; port < 0x20; port += 0x10)
+    {
         pad = &(&D_8010A100)[port >> 4];
         state = PadGetState(port);
-        if (pad->unk8[0] == 0) {
+        if (pad->unk8[0] == 0)
+        {
             pad->active[0] = 0;
-        } else {
+        }
+        else
+        {
             pad->unk8[0]--;
         }
-        if (pad->unk8[1] == 0) {
+        if (pad->unk8[1] == 0)
+        {
             pad->active[1] = 0;
-        } else {
+        }
+        else
+        {
             pad->unk8[1]--;
         }
-        if (state == 0) {
+        if (state == 0)
+        {
             break;
         }
-        if (state == 1) {
+        if (state == 1)
+        {
             pad->active[2] = 0;
         }
-        if (pad->active[2] == 0) {
+        if (pad->active[2] == 0)
+        {
             PadSetAct(port, pad->active, 2);
-            if (state == 2 || (state == 6 && PadSetActAlign(port, D_80098A4C) != 0)) {
+            if (state == 2 || (state == 6 && PadSetActAlign(port, D_80098A4C) != 0))
+            {
                 pad->active[2] = 1;
             }
         }
     }
 }
 
-void func_80076F88(void) {
+void func_80076F88(void)
+{
     PadConfig *config = &D_800A7960;
     s32 i;
     s32 j;
@@ -1277,14 +1927,16 @@ void func_80076F88(void) {
     config->unk18 = 1;
     config->unk4 = 0;
     config->unk1C = 2;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++)
+    {
         (&D_8010A100)[i].active[0] = 0;
         (&D_8010A100)[i].active[1] = 0;
         (&D_8010A100)[i].active[2] = 0;
         (&D_8010A100)[i].active[3] = 1;
     }
     D_8009C014 = 1;
-    for (j = 0; j < 2; j++) {
+    for (j = 0; j < 2; j++)
+    {
         bzero(&((PadState *) &D_8010A048)[j], sizeof(PadState));
         bzero(&D_8010A120[j], sizeof(PadState));
         bzero(&D_8009C590[j], sizeof(PadState));
@@ -1293,11 +1945,13 @@ void func_80076F88(void) {
     func_80077994(0);
 }
 
-static __inline__ void resetVibration(void) {
+static __inline__ void resetVibration(void)
+{
     Obj_8010A100 *pads = &D_8010A100;
     s32 i;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++)
+    {
         pads[i].active[0] = 0;
         pads[i].active[1] = 0;
         pads[i].active[2] = 0;
@@ -1305,7 +1959,8 @@ static __inline__ void resetVibration(void) {
     }
 }
 
-void func_800770B8(void) {
+void func_800770B8(void)
+{
     D_800A7960.unk0 = 0;
     D_800A7960.unk8 = 0xC0;
     D_800A7960.unkC = 0x30;
@@ -1318,14 +1973,16 @@ void func_800770B8(void) {
     D_8009C014 = 1;
 }
 
-void func_8007713C(s32 arg0) {
+void func_8007713C(s32 arg0)
+{
     PadState *before = &D_8009C5A0;
     PadState *now = &D_8009C590;
     PadState *sticks = D_8010A120;
     PadState *pads = (PadState *) &D_8010A048;
     s32 i;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++)
+    {
         bzero(&pads[i], 8);
         bzero(&sticks[i], 8);
         bzero(&now[i], 8);
@@ -1334,13 +1991,15 @@ void func_8007713C(s32 arg0) {
     func_80077994(arg0);
 }
 
-void func_800771FC(void) {
+void func_800771FC(void)
+{
     D_8010A048.active[4] = 0;
     D_8010A048.active[5] = 0;
     func_80077528();
 }
 
-static __inline__ void copyBytes(u8 *in, u8 *out) {
+static __inline__ void copyBytes(u8 *in, u8 *out)
+{
     out[0] = in[0];
     out[1] = in[1];
     out[2] = in[2];
@@ -1351,23 +2010,27 @@ static __inline__ void copyBytes(u8 *in, u8 *out) {
     out[7] = in[7];
 }
 
-s32 func_80077228(void) {
+s32 func_80077228(void)
+{
     s32 result;
 
     copyBytes(D_8010A048.active, (u8 *) &D_8010A120[0]);
     result = func_800772F4();
-    if (result == 0) {
+    if (result == 0)
+    {
         func_80077994(1);
         D_800A7940.unk6 = 1;
     }
     return result;
 }
 
-void func_800772BC(void) {
+void func_800772BC(void)
+{
     Obj_8010A100 *pads = &D_8010A100;
     s32 i;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++)
+    {
         pads[i].active[0] = 0;
         pads[i].active[1] = 0;
         pads[i].active[2] = 0;
@@ -1375,54 +2038,72 @@ void func_800772BC(void) {
     }
 }
 
-s32 func_800772F4(void) {
+s32 func_800772F4(void)
+{
     u8 *p = D_800A7980.data + D_800A7980.pos;
     s32 mask;
 
-    if (p[0] == 0xFF && p[1] == 0xFF && p[2] == 0xFF && p[3] == 0xFF && D_800A7980.ended == 0) {
+    if (p[0] == 0xFF && p[1] == 0xFF && p[2] == 0xFF && p[3] == 0xFF && D_800A7980.ended == 0)
+    {
         return 0;
     }
     D_800A7980.frames++;
     mask = *p;
-    if (mask != 0 && D_800A7980.ended == 0) {
+    if (mask != 0 && D_800A7980.ended == 0)
+    {
         p++;
-        if (mask & 1) {
+        if (mask & 1)
+        {
             D_8010A048.active[0] = *p++;
         }
-        if (mask & 2) {
+        if (mask & 2)
+        {
             D_8010A048.active[1] = *p++;
         }
-        if (mask & 4) {
+        if (mask & 4)
+        {
             D_8010A048.active[2] = *p++;
         }
-        if (mask & 8) {
+        if (mask & 8)
+        {
             D_8010A048.active[3] = *p++;
         }
-        if (mask & 0x10) {
+        if (mask & 0x10)
+        {
             D_8010A048.active[4] = *p++;
         }
-        if (mask & 0x20) {
+        if (mask & 0x20)
+        {
             D_8010A048.active[5] = *p++;
         }
-        if (mask & 0x40) {
+        if (mask & 0x40)
+        {
             D_8010A048.active[6] = *p++;
         }
-        if (mask & 0x80) {
+        if (mask & 0x80)
+        {
             D_8010A048.active[7] = *p++;
         }
         D_800A7980.ended = 0;
-    } else if (D_800A7980.ended != 0) {
+    }
+    else if (D_800A7980.ended != 0)
+    {
         D_800A7980.ended--;
-    } else {
+    }
+    else
+    {
         s32 count;
 
         p++;
         count = *p++;
-        if (count & 0x80) {
+        if (count & 0x80)
+        {
             count = (count & 0x7F) << 8 | *p++;
-            if (count & 0x4000) {
+            if (count & 0x4000)
+            {
                 count = (count & 0x3FFF) << 8 | *p++;
-                if (count & 0x200000) {
+                if (count & 0x200000)
+                {
                     count = (count & 0x1FFFFF) << 8 | *p++;
                 }
             }
@@ -1433,7 +2114,8 @@ s32 func_800772F4(void) {
     return 1;
 }
 
-static __inline__ void saveLast(u8 *last, u8 *now) {
+static __inline__ void saveLast(u8 *last, u8 *now)
+{
     last[0] = now[0];
     last[1] = now[1];
     last[2] = now[2];
@@ -1446,34 +2128,42 @@ static __inline__ void saveLast(u8 *last, u8 *now) {
 
 #define HEAD (((RecordHead *) last)[-1])
 
-static __inline__ void endRecord(u8 *last, u8 *p) {
+static __inline__ void endRecord(u8 *last, u8 *p)
+{
     s32 i;
 
-    if (D_800A7980.unk20 != 0) {
+    if (D_800A7980.unk20 != 0)
+    {
         p = func_80077908(p);
     }
     HEAD.active = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         *p++ = 0xFF;
     }
     D_800A7980.pos = p - D_800A7980.data;
 }
 
-s32 func_80077528(void) {
+s32 func_80077528(void)
+{
     u8 mask = 0;
     u8 *last = D_800A7980.last;
     u8 *p = HEAD.data + HEAD.pos;
 
-    if (HEAD.active == 0) {
+    if (HEAD.active == 0)
+    {
         return 0;
     }
-    if (HEAD.pos >= HEAD.size) {
+    if (HEAD.pos >= HEAD.size)
+    {
         endRecord(last, p);
         return 0;
     }
     ((RecordState *) last)->frames++;
-    if (HEAD.pos == 0) {
-        switch (D_8010A048.active[1] >> 4) {
+    if (HEAD.pos == 0)
+    {
+        switch (D_8010A048.active[1] >> 4)
+        {
         case 2:
         case 5:
         case 7:
@@ -1484,73 +2174,97 @@ s32 func_80077528(void) {
             break;
         }
         saveLast(D_800A7980.last, D_8010A048.active);
-    } else {
-        if (D_8010A048.active[0] != last[0]) {
+    }
+    else
+    {
+        if (D_8010A048.active[0] != last[0])
+        {
             mask |= 0x1;
             last[0] = D_8010A048.active[0];
         }
-        if (D_8010A048.active[1] != last[1]) {
+        if (D_8010A048.active[1] != last[1])
+        {
             mask |= 0x2;
             last[1] = D_8010A048.active[1];
         }
-        if (D_8010A048.active[2] != last[2]) {
+        if (D_8010A048.active[2] != last[2])
+        {
             mask |= 0x4;
             last[2] = D_8010A048.active[2];
         }
-        if (D_8010A048.active[3] != last[3]) {
+        if (D_8010A048.active[3] != last[3])
+        {
             mask |= 0x8;
             last[3] = D_8010A048.active[3];
         }
-        if (D_8010A048.active[4] != last[4]) {
+        if (D_8010A048.active[4] != last[4])
+        {
             mask |= 0x10;
             last[4] = D_8010A048.active[4];
         }
-        if (D_8010A048.active[5] != last[5]) {
+        if (D_8010A048.active[5] != last[5])
+        {
             mask |= 0x20;
             last[5] = D_8010A048.active[5];
         }
-        if (D_8010A048.active[6] != last[6]) {
+        if (D_8010A048.active[6] != last[6])
+        {
             mask |= 0x40;
             last[6] = D_8010A048.active[6];
         }
-        if (D_8010A048.active[7] != last[7]) {
+        if (D_8010A048.active[7] != last[7])
+        {
             mask |= 0x80;
             last[7] = D_8010A048.active[7];
         }
     }
-    if (mask != 0) {
-        if (D_800A7980.unk20 != 0) {
+    if (mask != 0)
+    {
+        if (D_800A7980.unk20 != 0)
+        {
             p = func_80077908(p);
         }
         *p++ = mask;
-        if (mask & 0x1) {
+        if (mask & 0x1)
+        {
             *p++ = D_8010A048.active[0];
         }
-        if (mask & 0x2) {
+        if (mask & 0x2)
+        {
             *p++ = D_8010A048.active[1];
         }
-        if (mask & 0x4) {
+        if (mask & 0x4)
+        {
             *p++ = D_8010A048.active[2];
         }
-        if (mask & 0x8) {
+        if (mask & 0x8)
+        {
             *p++ = D_8010A048.active[3];
         }
-        if (mask & 0x10) {
+        if (mask & 0x10)
+        {
             *p++ = D_8010A048.active[4];
         }
-        if (mask & 0x20) {
+        if (mask & 0x20)
+        {
             *p++ = D_8010A048.active[5];
         }
-        if (mask & 0x40) {
+        if (mask & 0x40)
+        {
             *p++ = D_8010A048.active[6];
         }
-        if (mask & 0x80) {
+        if (mask & 0x80)
+        {
             *p++ = D_8010A048.active[7];
         }
         D_800A7980.pos = p - D_800A7980.data;
-    } else if (D_800A7980.unk20 <= 0x1EFFFFFF) {
+    }
+    else if (D_800A7980.unk20 <= 0x1EFFFFFF)
+    {
         D_800A7980.unk20++;
-    } else {
+    }
+    else
+    {
         s32 count = D_800A7980.unk20;
 
         *p++ = mask;
@@ -1563,20 +2277,28 @@ s32 func_80077528(void) {
 }
 
 /* writes how many frames the buttons stayed as they are, in as few bytes as it takes */
-u8 *func_80077908(u8 *arg0) {
+u8 *func_80077908(u8 *arg0)
+{
     s32 count = D_800A79A0.count;
 
     *arg0++ = 0;
-    if (count < 0x80) {
+    if (count < 0x80)
+    {
         *arg0++ = count;
-    } else if (count < 0x4000) {
+    }
+    else if (count < 0x4000)
+    {
         *arg0++ = (count | 0x8000) >> 8;
         *arg0++ = count;
-    } else if (count <= 0x1FFFFF) {
+    }
+    else if (count <= 0x1FFFFF)
+    {
         *arg0++ = (count >> 16) | 0xC0;
         *arg0++ = count >> 8;
         *arg0++ = count;
-    } else {
+    }
+    else
+    {
         *arg0++ = ((u32) count >> 24) | 0xE0;
         *arg0++ = count >> 16;
         *arg0++ = count >> 8;
@@ -1586,36 +2308,44 @@ u8 *func_80077908(u8 *arg0) {
     return arg0;
 }
 
-void func_80077994(s32 arg0) {
+void func_80077994(s32 arg0)
+{
     D_800A7980.size = 0x57F4;
     D_800A7980.pos = 0;
     D_800A7980.data = D_800A2140;
     D_800A7980.unk20 = 0;
     D_800A7980.ended = 0;
     D_800A7980.frames = 0;
-    if (arg0 == 0) {
+    if (arg0 == 0)
+    {
         D_800A7980.active = 1;
         memset(D_800A7980.last, 0, 8);
-    } else {
+    }
+    else
+    {
         D_800A7980.active = 0;
     }
 }
 
-void func_80077A00(void) {
+void func_80077A00(void)
+{
     u8 *p = D_800A7980.data + D_800A7980.pos;
     s32 i;
 
-    if (D_800A7980.unk20 != 0) {
+    if (D_800A7980.unk20 != 0)
+    {
         p = func_80077908(p);
     }
     D_800A7980.active = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         *p++ = 0xFF;
     }
     D_800A7980.pos = p - D_800A7980.data;
 }
 
-void func_80077A7C(void) {
+void func_80077A7C(void)
+{
     s32 minutes = D_800A7980.frames / 1800;
     s32 seconds = D_800A7980.frames / 30 - minutes * 60;
 

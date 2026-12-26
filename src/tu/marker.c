@@ -7,11 +7,13 @@ u8 D_80120248[20] IN_RODATA = {
     128, 0, 32, 34, 204, 0, 0, 0, 0, 4, 0, 0, 30, 0, 0, 0, 32, 2, 0, 225,
 };
 
-static __inline__ s16 sineAt(u32 index) {
+static __inline__ s16 sineAt(u32 index)
+{
     return (*(s16 **) 0x1F80039C)[index];
 }
 
-void func_801213DC(void *arg0, Vec3 *arg1) {
+void func_801213DC(void *arg0, Vec3 *arg1)
+{
     Vec3 sp18;
     TuObj_80121524 *temp_v0;
 
@@ -44,11 +46,13 @@ void func_801213DC(void *arg0, Vec3 *arg1) {
     func_8012213C();
 }
 
-void func_80121524(TuObj_80121524 *arg0) {
+void func_80121524(TuObj_80121524 *arg0)
+{
     void *box;
     Obj20 *list;
 
-    if (arg0->unk25 == 1) {
+    if (arg0->unk25 == 1)
+    {
         func_8005C0A4(arg0, &arg0->unk18, (s32) D_80120248);
         playSoundB(1, 0xD);
         TASK(arg0)->update = 0;
@@ -56,19 +60,22 @@ void func_80121524(TuObj_80121524 *arg0) {
         return;
     }
     updateMotion((Motion *) arg0, 0x199);
-    if ((arg0->unk20 + 0x10000) < D_8009C064->unk3C) {
+    if ((arg0->unk20 + 0x10000) < D_8009C064->unk3C)
+    {
         TASK(arg0)->update = 0;
         return;
     }
     box = &arg0->unk24;
     arg0->unk25 = 0U;
-    if (!(arg0->unk26 & 2)) {
+    if (!(arg0->unk26 & 2))
+    {
         list = &D_800A7EF8;
         arg0->unk30 = list->unkC;
         list->unkC = (s32) box;
     }
 }
 
-void func_801217FC(s32 arg0) {
+void func_801217FC(s32 arg0)
+{
     func_8005D88C(arg0 + 0x18, 0x3A4000FF, 0x3A100040, 0x600);
 }

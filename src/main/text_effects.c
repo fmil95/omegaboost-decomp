@@ -39,27 +39,33 @@ char D_8009BC88[] = "(%4d)\n";
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the values are copied in another order */
 /* types out a text, one character at a time or all at once */
-void func_800477AC(void *parent, TypeStyle *style, s32 pos, u8 *text) {
+void func_800477AC(void *parent, TypeStyle *style, s32 pos, u8 *text)
+{
     GlyphWord glyph;
     TextPos at;
     TypedChar *c = NULL;
 
-    if (D_800A7D90.unk0 == 0) {
+    if (D_800A7D90.unk0 == 0)
+    {
         return;
     }
-    switch (style->font) {
+    switch (style->font)
+    {
     case 5:
-        if (!func_80057690(&glyph.glyph, *text)) {
+        if (!func_80057690(&glyph.glyph, *text))
+        {
             return;
         }
         break;
     case 1:
-        if (!func_800577F8(&glyph.glyph, *text)) {
+        if (!func_800577F8(&glyph.glyph, *text))
+        {
             return;
         }
         break;
     case 2:
-        if (!func_800578BC(&glyph.glyph, *text)) {
+        if (!func_800578BC(&glyph.glyph, *text))
+        {
             return;
         }
         break;
@@ -69,10 +75,14 @@ void func_800477AC(void *parent, TypeStyle *style, s32 pos, u8 *text) {
     case 6:
         return;
     }
-    if (style->mode == 1) {
+    if (style->mode == 1)
+    {
         c = func_8007A198(parent, sizeof(TypedChar), func_80047990, func_80047B10, 0);
-    } else if (style->mode == 2) {
-        if (*text == ' ') {
+    }
+    else if (style->mode == 2)
+    {
+        if (*text == ' ')
+        {
             s32 x, y;
 
             text++;
@@ -83,7 +93,9 @@ void func_800477AC(void *parent, TypeStyle *style, s32 pos, u8 *text) {
         }
         c = func_8007A198(parent, sizeof(TypedChar), func_80048280, func_80048340, 0);
         func_800477AC(parent, style, packPos(at.x + glyph.glyph.w, at.y), text + 1);
-    } else {
+    }
+    else
+    {
         return;
     }
     c->text = text;
@@ -101,35 +113,44 @@ void func_800477AC(void *parent, TypeStyle *style, s32 pos, u8 *text) {
 INCLUDE_ASM("asm/nonmatchings/main/text_effects", func_800477AC);
 #endif
 
-void func_80047990(TypedChar *arg0) {
-    switch (arg0->state) {
+void func_80047990(TypedChar *arg0)
+{
+    switch (arg0->state)
+    {
     case 0:
         arg0->state = 1;
         arg0->timer = arg0->delay;
     case 1:
-        if (--arg0->timer < 0) {
+        if (--arg0->timer < 0)
+        {
             arg0->state++;
             arg0->timer = arg0->hold;
-            if (arg0->parent == func_8007A2A4()) {
+            if (arg0->parent == func_8007A2A4())
+            {
                 s32 x = arg0->pos.x + arg0->glyph.glyph.w;
                 u8 *text = arg0->text + 1;
                 s32 y = arg0->pos.y;
                 TypeStyle *style = arg0->style;
 
                 func_800477AC(func_8007A2A4(), style, (y << 16) | (x & 0xFFFF), text);
-            } else {
-                func_800477AC(arg0, arg0->style, packPos(arg0->pos.x + arg0->glyph.glyph.w, arg0->pos.y), arg0->text + 1);
+            }
+            else
+            {
+                func_800477AC(arg0, arg0->style, packPos(arg0->pos.x + arg0->glyph.glyph.w, arg0->pos.y),
+                              arg0->text + 1);
             }
         }
         break;
     case 2:
-        if (--arg0->timer <= 0) {
+        if (--arg0->timer <= 0)
+        {
             arg0->state++;
             arg0->timer = arg0->delay;
         }
         break;
     case 3:
-        if (--arg0->timer <= 0) {
+        if (--arg0->timer <= 0)
+        {
             TASK(arg0)->update = 0;
         }
         break;
@@ -143,7 +164,7 @@ void func_80047990(TypedChar *arg0) {
 #define drawCharPart(quad, color_, left, top, right, bottom, leftU, topV, rightU, bottomV) \
     { \
         u8 *ot; \
-    \
+\
         (quad)->color = color_; \
         (quad)->x0 = left; \
         (quad)->y0 = top; \
@@ -172,8 +193,9 @@ void func_80047990(TypedChar *arg0) {
 #define drawChar(sprite, font) \
     { \
         u8 *ot; \
-    \
-        switch (font) { \
+\
+        switch (font) \
+        { \
         case 2: \
             (sprite)->mode = 0xE100022F; \
             break; \
@@ -195,16 +217,19 @@ void func_80047990(TypedChar *arg0) {
     }
 
 /* draws a character that is wiped in from the left and out to the right; its last column is stretched */
-void func_80047B10(TypedChar *arg0) {
+void func_80047B10(TypedChar *arg0)
+{
     CharQuad *quad;
     CharSprite *sprite;
     RowScratch *s = (RowScratch *) 0x1F800000;
 
-    if (*arg0->text == ' ') {
+    if (*arg0->text == ' ')
+    {
         return;
     }
     s->clut = 0x3A3C;
-    switch (arg0->style->font) {
+    switch (arg0->style->font)
+    {
     case 2:
         CHAR_PAGE = 0x2F;
         break;
@@ -218,13 +243,19 @@ void func_80047B10(TypedChar *arg0) {
     s->glyph.word = arg0->glyph.word;
     s->polyColor = (arg0->color & 0xFFFFFF) | 0x2C000000;
     s->spriteColor = (arg0->color & 0xFFFFFF) | 0x64000000;
-    switch (arg0->state) {
+    switch (arg0->state)
+    {
     case 1:
         quad = (CharQuad *) D_8009C08C;
-        if (arg0->timer < arg0->delay) {
-            drawCharPart(quad, s->polyColor, s->x, s->y, s->x + s->shown, s->y + s->glyph.rect.height, s->glyph.rect.u, s->glyph.rect.v, s->glyph.rect.u + s->shown, s->glyph.rect.v + s->glyph.rect.height);
+        if (arg0->timer < arg0->delay)
+        {
+            drawCharPart(quad, s->polyColor, s->x, s->y, s->x + s->shown, s->y + s->glyph.rect.height,
+                         s->glyph.rect.u, s->glyph.rect.v, s->glyph.rect.u + s->shown,
+                         s->glyph.rect.v + s->glyph.rect.height);
         }
-        drawCharPart(quad, s->polyColor, s->x + s->shown, s->y, 0x140, s->y + s->glyph.rect.height, s->glyph.rect.u + s->shown, s->glyph.rect.v, s->glyph.rect.u + s->shown, s->glyph.rect.v + s->glyph.rect.height);
+        drawCharPart(quad, s->polyColor, s->x + s->shown, s->y, 0x140, s->y + s->glyph.rect.height,
+                     s->glyph.rect.u + s->shown, s->glyph.rect.v, s->glyph.rect.u + s->shown,
+                     s->glyph.rect.v + s->glyph.rect.height);
         D_8009C08C = (u8 *) quad;
         break;
     case 2:
@@ -233,34 +264,44 @@ void func_80047B10(TypedChar *arg0) {
         break;
     case 3:
         quad = (CharQuad *) D_8009C08C;
-        if (arg0->timer > 0) {
-            drawCharPart(quad, s->polyColor, s->x + s->shown, s->y, s->x + s->glyph.rect.width, s->y + s->glyph.rect.height, s->glyph.rect.u + s->shown, s->glyph.rect.v, s->glyph.rect.u + s->glyph.rect.width, s->glyph.rect.v + s->glyph.rect.height);
+        if (arg0->timer > 0)
+        {
+            drawCharPart(quad, s->polyColor, s->x + s->shown, s->y, s->x + s->glyph.rect.width,
+                         s->y + s->glyph.rect.height, s->glyph.rect.u + s->shown, s->glyph.rect.v,
+                         s->glyph.rect.u + s->glyph.rect.width, s->glyph.rect.v + s->glyph.rect.height);
         }
-        drawCharPart(quad, s->polyColor, 0, s->y, s->x + s->shown, s->y + s->glyph.rect.height, s->glyph.rect.u + s->shown, s->glyph.rect.v, s->glyph.rect.u + s->shown, s->glyph.rect.v + s->glyph.rect.height);
+        drawCharPart(quad, s->polyColor, 0, s->y, s->x + s->shown, s->y + s->glyph.rect.height,
+                     s->glyph.rect.u + s->shown, s->glyph.rect.v, s->glyph.rect.u + s->shown,
+                     s->glyph.rect.v + s->glyph.rect.height);
         D_8009C08C = (u8 *) quad;
         break;
     }
 }
 
-void func_80048280(TypedChar *arg0) {
-    switch (arg0->state) {
+void func_80048280(TypedChar *arg0)
+{
+    switch (arg0->state)
+    {
     case 0:
         arg0->state = 1;
         arg0->timer = arg0->delay;
     case 1:
-        if (--arg0->timer <= 0) {
+        if (--arg0->timer <= 0)
+        {
             arg0->state++;
             arg0->timer = arg0->hold;
         }
         break;
     case 2:
-        if (--arg0->timer <= 0) {
+        if (--arg0->timer <= 0)
+        {
             arg0->state++;
             arg0->timer = arg0->delay;
         }
         break;
     case 3:
-        if (--arg0->timer <= 0) {
+        if (--arg0->timer <= 0)
+        {
             TASK(arg0)->update = 0;
         }
         break;
@@ -268,13 +309,15 @@ void func_80048280(TypedChar *arg0) {
 }
 
 /* draws a character that is wiped in from the top and out to the bottom; its last line is stretched */
-void func_80048340(TypedChar *arg0) {
+void func_80048340(TypedChar *arg0)
+{
     CharQuad *quad;
     CharSprite *sprite;
     CharScratch *s = (CharScratch *) 0x1F800000;
 
     s->clut = 0x3A3C;
-    switch (arg0->style->font) {
+    switch (arg0->style->font)
+    {
     case 2:
         CHAR_PAGE = 0x2F;
         break;
@@ -288,13 +331,19 @@ void func_80048340(TypedChar *arg0) {
     s->glyph.word = arg0->glyph.word;
     s->polyColor = (arg0->color & 0xFFFFFF) | 0x2C000000;
     s->spriteColor = (arg0->color & 0xFFFFFF) | 0x64000000;
-    switch (arg0->state) {
+    switch (arg0->state)
+    {
     case 1:
         quad = (CharQuad *) D_8009C08C;
-        if (arg0->timer < arg0->delay) {
-            drawCharPart(quad, s->polyColor, s->x, s->y, s->x + s->glyph.rect.width, s->y + s->shown, s->glyph.rect.u, s->glyph.rect.v, s->glyph.rect.u + s->glyph.rect.width, s->glyph.rect.v + s->shown);
+        if (arg0->timer < arg0->delay)
+        {
+            drawCharPart(quad, s->polyColor, s->x, s->y, s->x + s->glyph.rect.width, s->y + s->shown,
+                         s->glyph.rect.u, s->glyph.rect.v, s->glyph.rect.u + s->glyph.rect.width,
+                         s->glyph.rect.v + s->shown);
         }
-        drawCharPart(quad, s->polyColor, s->x, s->y + s->shown, s->x + s->glyph.rect.width, 0xE0, s->glyph.rect.u, s->glyph.rect.v + s->shown, s->glyph.rect.u + s->glyph.rect.width, s->glyph.rect.v + s->shown);
+        drawCharPart(quad, s->polyColor, s->x, s->y + s->shown, s->x + s->glyph.rect.width, 0xE0,
+                     s->glyph.rect.u, s->glyph.rect.v + s->shown, s->glyph.rect.u + s->glyph.rect.width,
+                     s->glyph.rect.v + s->shown);
         D_8009C08C = (u8 *) quad;
         break;
     case 2:
@@ -303,10 +352,15 @@ void func_80048340(TypedChar *arg0) {
         break;
     case 3:
         quad = (CharQuad *) D_8009C08C;
-        if (arg0->timer > 0) {
-            drawCharPart(quad, s->spriteColor, s->x, s->y + s->shown, s->x + s->glyph.rect.width, s->y + s->glyph.rect.height, s->glyph.rect.u, s->glyph.rect.v + s->shown, s->glyph.rect.u + s->glyph.rect.width, s->glyph.rect.v + s->glyph.rect.height);
+        if (arg0->timer > 0)
+        {
+            drawCharPart(quad, s->spriteColor, s->x, s->y + s->shown, s->x + s->glyph.rect.width,
+                         s->y + s->glyph.rect.height, s->glyph.rect.u, s->glyph.rect.v + s->shown,
+                         s->glyph.rect.u + s->glyph.rect.width, s->glyph.rect.v + s->glyph.rect.height);
         }
-        drawCharPart(quad, s->polyColor, s->x, 0, s->x + s->glyph.rect.width, s->y + s->shown, s->glyph.rect.u, s->glyph.rect.v + s->shown, s->glyph.rect.u + s->glyph.rect.width, s->glyph.rect.v + s->shown);
+        drawCharPart(quad, s->polyColor, s->x, 0, s->x + s->glyph.rect.width, s->y + s->shown,
+                     s->glyph.rect.u, s->glyph.rect.v + s->shown, s->glyph.rect.u + s->glyph.rect.width,
+                     s->glyph.rect.v + s->shown);
         D_8009C08C = (u8 *) quad;
         break;
     }
@@ -318,14 +372,16 @@ void func_80048340(TypedChar *arg0) {
 
 #define packXY(x, y) (((y) << 16) | ((x) & 0xFFFF))
 
-static __inline__ s32 getGaugeX(s32 value, s32 width, s32 max) {
+static __inline__ s32 getGaugeX(s32 value, s32 width, s32 max)
+{
     s32 x = value * width / max;
     s32 left = width / 2 - 0xF0;
 
     return x - left;
 }
 
-static __inline__ void drawGaugeBox(s32 a, s32 b, s32 c, s32 d) {
+static __inline__ void drawGaugeBox(s32 a, s32 b, s32 c, s32 d)
+{
     GaugeFrame *frame = (GaugeFrame *) D_8009C08C;
 
     frame->color = 0x4CC08080;
@@ -339,19 +395,22 @@ static __inline__ void drawGaugeBox(s32 a, s32 b, s32 c, s32 d) {
     D_8009C08C = (u8 *) (frame + 1);
 }
 
-static __inline__ void setPoints(s32 *points, s32 a, s32 b, s32 c, s32 d) {
+static __inline__ void setPoints(s32 *points, s32 a, s32 b, s32 c, s32 d)
+{
     points[0] = a;
     points[1] = b;
     points[2] = c;
     points[3] = d;
 }
 
-static __inline__ void setX(DVECTOR *mark, s32 x) {
+static __inline__ void setX(DVECTOR *mark, s32 x)
+{
     mark[0].vx = x;
     mark[1].vx = x - 5;
 }
 
-void func_80048A94(Obj_80049080 *arg0) {
+void func_80048A94(Obj_80049080 *arg0)
+{
     GaugeWork *work = GAUGE_WORK;
     GaugeBox *bar;
     GaugeRest *rest;
@@ -360,14 +419,18 @@ void func_80048A94(Obj_80049080 *arg0) {
     s16 last;
     s16 now;
 
-    if (D_800A7E90.unk4 != 0 || D_800A7D90.unk0 == 0 || D_800A7E90.unk1C != 0) {
+    if (D_800A7E90.unk4 != 0 || D_800A7D90.unk0 == 0 || D_800A7E90.unk1C != 0)
+    {
         return;
     }
-    switch (arg0->unk20) {
+    switch (arg0->unk20)
+    {
     case 0:
-        if (arg0->unk1C < 0x80) {
+        if (arg0->unk1C < 0x80)
+        {
             arg0->unk1C += 2;
-            if (arg0->unk1C >= 0x80) {
+            if (arg0->unk1C >= 0x80)
+            {
                 arg0->unk1C = 0x80;
             }
         }
@@ -376,7 +439,8 @@ void func_80048A94(Obj_80049080 *arg0) {
         break;
     case 2:
         arg0->unk1C -= 4;
-        if (arg0->unk1C <= 0) {
+        if (arg0->unk1C <= 0)
+        {
             TASK(arg0)->update = 0;
             D_8009C054 = NULL;
             return;
@@ -404,14 +468,18 @@ void func_80048A94(Obj_80049080 *arg0) {
     work->corners[3] = packXY(0xEB - work->width / 2, work->y + 5);
 
     drawGaugeBox(work->corners[0], work->corners[1], work->corners[2], work->corners[3]);
-    if (arg0->unk8 == 0) {
+    if (arg0->unk8 == 0)
+    {
         color = 0x280000FF;
         moved = arg0->unk0 < work->shown;
-    } else {
+    }
+    else
+    {
         color = 0x28FF0000;
         moved = work->shown < arg0->unk0;
     }
-    if (moved) {
+    if (moved)
+    {
         bar = (GaugeBox *) D_8009C08C;
         bar->color = color;
         bar->points[0] = *(s32 *) &work->now[0];
@@ -420,7 +488,8 @@ void func_80048A94(Obj_80049080 *arg0) {
         bar->points[3] = *(s32 *) &work->last[1];
         addPrimFast(D_8009C058 + 0x74, bar, 5);
         D_8009C08C = (u8 *) (bar + 1);
-        if (arg0->unk18 <= 0) {
+        if (arg0->unk18 <= 0)
+        {
             s32 speed;
 
             arg0->unkC += ((arg0->unk0 << 12) - arg0->unk14) * 0x28;
@@ -430,12 +499,15 @@ void func_80048A94(Obj_80049080 *arg0) {
             arg0->unk10 = speed;
             arg0->unk14 += speed >> 12;
         }
-    } else {
+    }
+    else
+    {
         arg0->unkC = 0;
         arg0->unk10 = 0;
         arg0->unk14 = arg0->unk0 << 12;
     }
-    if (arg0->unk18 > 0) {
+    if (arg0->unk18 > 0)
+    {
         arg0->unk18--;
     }
     startDivide(arg0->unk0 * work->width, arg0->unk4);
@@ -461,7 +533,8 @@ void func_80048A94(Obj_80049080 *arg0) {
 INCLUDE_ASM("asm/nonmatchings/main/text_effects", func_80048A94);
 #endif
 
-void *func_80049080(s32 arg0, s32 arg1, s32 arg2) {
+void *func_80049080(s32 arg0, s32 arg1, s32 arg2)
+{
     Obj_80049080 *obj = func_8007A198(arg0, 0x2C, func_80049118, func_80048A94, 0);
     s32 shift = 1;
 
@@ -480,17 +553,20 @@ void *func_80049080(s32 arg0, s32 arg1, s32 arg2) {
     return obj;
 }
 
-void func_80049118(void) {
+void func_80049118(void)
+{
 }
 
-static __inline__ void rotateShort(SVec4 *out, SVec4 *in, Matrix *m) {
+static __inline__ void rotateShort(SVec4 *out, SVec4 *in, Matrix *m)
+{
     gte_SetRotMatrix(m);
     gte_ldv0(in);
     gte_rtv0();
     gte_stsv(out);
 }
 
-void func_80049120(void *arg0, Matrix *matrix, Vec3 *pos, s32 arg3) {
+void func_80049120(void *arg0, Matrix *matrix, Vec3 *pos, s32 arg3)
+{
     Obj_800492AC *spark = func_8007A198(arg0, sizeof(Obj_800492AC), func_800492AC, func_80049340, 0);
     Matrix *inverse;
     SVec4 *v;
@@ -514,7 +590,8 @@ void func_80049120(void *arg0, Matrix *matrix, Vec3 *pos, s32 arg3) {
     spark->timer = arg3;
 }
 
-static __inline__ void transformPoint(Vec3 *out, SVec4 *in, Matrix *m) {
+static __inline__ void transformPoint(Vec3 *out, SVec4 *in, Matrix *m)
+{
     gte_SetRotMatrix(m);
     gte_SetTransMatrix(m);
     gte_ldv0(in);
@@ -522,14 +599,17 @@ static __inline__ void transformPoint(Vec3 *out, SVec4 *in, Matrix *m) {
     gte_stlvnl(out);
 }
 
-void func_800492AC(Obj_800492AC *arg0) {
+void func_800492AC(Obj_800492AC *arg0)
+{
     transformPoint(&arg0->pos, &arg0->offset, arg0->matrix);
-    if (--arg0->timer < 0) {
+    if (--arg0->timer < 0)
+    {
         TASK(arg0)->update = 0;
     }
 }
 
-void func_80049340(Obj_80049340 *arg0) {
+void func_80049340(Obj_80049340 *arg0)
+{
     s32 *table = (s32 *) D_80012FB4;
     s32 color = (table[D_800A7EE0.index] & 0xFFFFFF) | 0x3A000000;
 

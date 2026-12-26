@@ -8,15 +8,18 @@
 
 /* S6.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
-typedef struct {
+typedef struct
+{
     s32 unk0[13];
 } S6Row; /* size 0x34 */
 
-typedef struct {
+typedef struct
+{
     u8 pad0[0xE0];
 } S6Part; /* drawn by func_801353B8 */
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ u8 pad0[0x18];
     /* 0x018 */ Vec3 pos;
     /* 0x024 */ u8 pad24[0xA4];
@@ -30,7 +33,8 @@ typedef struct {
     /* 0x1308 */ s32 unk1308;
 } S6Body_8013A54C;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 unk0;
     /* 0x004 */ u8 pad4[0x18];
     /* 0x01C */ Vec3 pos;
@@ -54,7 +58,8 @@ typedef struct {
     /* 0x210 */ s32 unk210;
 } S6Body_8012954C;
 
-typedef struct {
+typedef struct
+{
     Vec3 pos;
     s32 unkC;
     s32 unk10;
@@ -78,84 +83,99 @@ typedef struct {
     s32 unk40;
 } S6Obj_8012C390;
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S6Obj_80120B84; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S6Obj_80120F04; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S6Obj_80120FD0; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ u8 unk4;
 } S6Obj_80122370; /* size 0x5? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 unk0;
     /* 0x04 */ u32 unk4;
 } S6Obj_80124C30; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 unk0;
     /* 0x04 */ u32 unk4;
 } S6Obj_80129ACC; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 unk0;
     /* 0x04 */ u32 unk4;
 } S6Obj_8012B0BC; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 unk0;
     /* 0x04 */ u32 unk4;
 } S6Obj_8013A938; /* size 0x8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
 } S6Obj_8012543C; /* size 0xC? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
 } S6Obj_801264FC; /* size 0xC? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
 } S6Obj_80129DB0; /* size 0x10? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
 } S6Obj_8012B264; /* size 0x10? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x8];
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
 } S6Obj_8013AAB0; /* size 0x10? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 pad4[0xC];
     /* 0x10 */ s32 unk10;
 } S6Obj_80125338; /* size 0x14? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -163,7 +183,8 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } S6Obj_80126538; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -171,7 +192,8 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } S6Obj_8012B0BC_2; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -179,7 +201,8 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } S6Obj_8012B60C; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4];
     /* 0x04 */ s32 unk4;
     /* 0x08 */ void *unk8;
@@ -187,7 +210,8 @@ typedef struct {
     /* 0x10 */ u16 unk10;
 } S6Obj_8013A938_2; /* size 0x12? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -196,7 +220,8 @@ typedef struct {
     /* 0x14 */ s32 unk14;
 } S6Obj_80122C94; /* size 0x18? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -208,32 +233,38 @@ typedef struct {
     /* 0x20 */ s32 unk20;
 } S6Obj_8012543C_2; /* size 0x24? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x20];
     /* 0x20 */ s32 unk20;
 } S6Obj_8013ACD8; /* size 0x24? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
 } S6Obj_80122ED4; /* size 0x30? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x2C];
     /* 0x2C */ s32 unk2C;
 } S6Obj_8012B5E8; /* size 0x30? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x30];
     /* 0x30 */ s32 unk30;
 } S6Obj_80122ED4_2; /* size 0x34? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x40];
     /* 0x40 */ s32 unk40;
 } S6Obj_80124B1C; /* size 0x44? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ s32 unk24;
     /* 0x28 */ s32 unk28;
@@ -242,7 +273,8 @@ typedef struct {
     /* 0x44 */ s32 unk44;
 } S6Obj_80122ED4_3; /* size 0x48? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -259,7 +291,8 @@ typedef struct {
     /* 0x40 */ s32 unk40;
 } S6Obj_8012C4AC; /* size 0x44 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -277,7 +310,8 @@ typedef struct {
     /* 0x44 */ s32 unk44;
 } S6Obj_80122918; /* size 0x48 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -305,7 +339,8 @@ typedef struct {
     /* 0x4C */ s32 unk4C;
 } S6Obj_8013AAB0_2; /* size 0x50 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -336,7 +371,8 @@ typedef struct {
     /* 0x5C */ s32 unk5C;
 } S6Obj_80129F28; /* size 0x60 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -368,22 +404,26 @@ typedef struct {
     /* 0x5C */ s32 unk5C;
 } S6Obj_8012B264_2; /* size 0x60 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x68];
     /* 0x68 */ s32 unk68;
 } S6Obj_80135734; /* size 0x6C? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x6C];
     /* 0x6C */ s32 unk6C;
 } S6Obj_801271AC; /* size 0x70? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x6C];
     /* 0x6C */ s32 unk6C;
 } S6Obj_8012C36C; /* size 0x70? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -423,7 +463,8 @@ typedef struct {
     /* 0x7C */ s32 unk7C;
 } S6Obj_80126748; /* size 0x80 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -463,7 +504,8 @@ typedef struct {
     /* 0x7C */ s32 unk7C;
 } S6Obj_8012B85C; /* size 0x80 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x4C];
     /* 0x4C */ s32 unk4C;
     /* 0x50 */ u8 pad50[0x1C];
@@ -474,7 +516,8 @@ typedef struct {
     /* 0xB0 */ s32 unkB0;
 } S6Obj_801353B8; /* size 0xB4? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s8 unk0;
     /* 0x01 */ s8 unk1;
     /* 0x02 */ s8 unk2;
@@ -531,7 +574,8 @@ typedef struct {
     /* 0xBC */ u32 unkBC;
 } S6Obj_8012A310; /* size 0xC0 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
@@ -595,7 +639,8 @@ typedef struct {
     /* 0xDC */ s32 unkDC;
 } S6Obj_80134C4C; /* size 0xE0? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x7D];
     /* 0x7D */ s8 unk7D;
     /* 0x7E */ u8 unk7E;
@@ -608,7 +653,8 @@ typedef struct {
     /* 0xE4 */ void *unkE4;
 } S6Obj_80124B1C_2; /* size 0xE8? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ void *unk0;
     /* 0x04 */ u8 pad4[0x14];
     /* 0x18 */ s32 unk18;
@@ -664,7 +710,8 @@ typedef struct {
 } S6Obj_80122ED4_4; /* size 0xE8 */
 
 /* bolt of light: the head flies ahead, the tail waits at the source and then follows */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion tail;
     /* 0x48 */ Vec3 *source;
@@ -674,7 +721,8 @@ typedef struct {
     /* 0xF0 */ s32 hits;
 } S6Bolt; /* size 0xF4 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x218];
     /* 0x218 */ void *unk218;
 } S6Obj_80129AA8; /* size 0x21C? */
@@ -759,7 +807,8 @@ void func_8012C36C(S6Obj_8012C36C *arg0);
 void func_8012C390(void *arg0, Vec3 *arg1, s32 arg2);
 void func_8012C4AC(S6Obj_8012C4AC *arg0);
 void func_8012C614(s32 arg0);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 models[3];
     /* 0x0C */ Glow glow;
     /* 0x28 */ Lock lock;
@@ -777,7 +826,8 @@ typedef struct {
 void func_8012C678(S6Pod *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void func_8012D53C(S6Pod *arg0);
 /* entry of the list that func_8003B7A8 adds to and func_8003B7D8 removes from */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s16 unk8;
@@ -785,20 +835,23 @@ typedef struct {
     /* 0x0C */ s32 unkC;
 } S6Node; /* size 0x10 */
 /* the part of the wreck that is hit last */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s32 models[2];
     /* 0x08 */ s32 health;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 alive;
 } S6WreckCore; /* size 0x18 */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 id;
     /* 0x2 */ s16 unk2;
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
 } S6WreckSound; /* size 0xC */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 models[21];
     /* 0x054 */ Vec3 points[29];
     /* 0x1B0 */ Vec3 muzzle;
@@ -886,20 +939,23 @@ void func_800769C0();
 void func_80122378(void *arg0);
 extern u8 D_801208D4[];
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x30];
     /* 0x30 */ Vec3 center;
     /* 0x3C */ u8 pad3C[0x24];
     /* 0x60 */ Glow glow;
     /* 0x7C */ Lock lock;
 } S6Target;
-typedef struct {
+typedef struct
+{
     s32 accel;
     s32 speed;
     s32 value;
 } S6Swing;
 
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 unk0;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Motion spin;
@@ -919,7 +975,8 @@ typedef struct {
 } S6Sentry;
 void func_80127CB8(S6Sentry *obj);
 extern S6Obj_80129DB0 D_80120C38;
-typedef struct {
+typedef struct
+{
     /* 0x000 */ void *model;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Motion spin;
@@ -951,7 +1008,8 @@ void func_80124DE4(S6Bolt *obj);
 void func_80126748(Missile *obj);
 void func_8012B85C(Missile *obj);
 /* enemy that flies in a group */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Glow glow;
     /* 0x1C */ Lock lock;
     /* 0x5C */ u8 pad5C[0x4];
@@ -971,7 +1029,8 @@ extern u8 D_80121340[];
 extern u8 D_801213C0[];
 void func_80132D4C(S6Wreck *obj);
 void func_8005E250();
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 unk0;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Motion spin;
@@ -1006,13 +1065,15 @@ extern MoveRect D_80121448;
 void func_80065954();
 void func_80079BD0();
 s32 func_8012D940(void *arg0, Vec3 *pos, Vec3 *angle);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 accel;
     /* 0x0C */ Vec3 speed;
     /* 0x18 */ Vec3 pos;
 } S6ChainNode; /* size 0x24 */
 /* chain of nodes that pull each other */
-typedef struct {
+typedef struct
+{
     /* 0x0 */ s16 count;
     /* 0x2 */ s16 isLoose;
     /* 0x4 */ s32 timer;
@@ -1025,7 +1086,8 @@ void func_80125600(S6Chain *chain, Vec3 *from, Vec3 *to);
 /* big enemy that is covered in 20 parts */
 /* big enemy that is covered in 20 parts */
 /* big enemy that is covered in 20 parts */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Motion spin;
     /* 0x48 */ u32 unk48;
@@ -1033,13 +1095,15 @@ typedef struct {
     /* 0x50 */ u8 pad50[0x8C];
     /* 0xDC */ s32 health;
 } S6CarrierPart; /* size 0xE0 */
-typedef struct {
+typedef struct
+{
     /* 0x000 */ Motion motion;
     /* 0x024 */ Motion spin;
     /* 0x048 */ u8 pad48[0x20];
     /* 0x068 */ Vec3 points[8];
     /* 0x0C8 */ Matrix matrix;
-    struct {
+    struct
+    {
         /* 0x0 */ u8 pad0[0x8];
         /* 0x8 */ u16 count; /* pieces of 12 bytes in a frame */
     } *unkE8; /* 0x0E8 */
@@ -1079,7 +1143,8 @@ void func_80135E6C(S6Carrier *obj);
 extern u8 D_801221C4[];
 void func_80049120();
 /* where a fighter of a squadron starts and where it turns to when it leaves */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Vec3 pos;
     /* 0x0C */ Vec3 angle;
     /* 0x18 */ Vec3 unk18;
@@ -1087,7 +1152,8 @@ typedef struct {
     /* 0x28 */ Vec3 exitAngle;
 } S6Route; /* size 0x34? */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion motion;
     /* 0x24 */ Vec3 sum;
     /* 0x30 */ u8 pad30[0xA];
@@ -1097,7 +1163,8 @@ typedef struct {
     /* 0x44 */ s32 count;
 } S6Squad; /* size 0x48 */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ S6Route *route;
     /* 0x04 */ ModelAnim anim;
     /* 0x14 */ s32 unk14;
@@ -1120,7 +1187,8 @@ void func_80123898(S6Fighter *obj);
 void func_8012331C(S6Fighter *obj);
 #include "stars.h"
 /* a line with its own draw mode */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u32 tag;
     /* 0x04 */ s32 mode;
     /* 0x08 */ u8 r0, g0, b0, code;
@@ -1129,12 +1197,14 @@ typedef struct {
     /* 0x14 */ s16 x1, y1;
 } TrailLine; /* size 0x18 */
 /* a line through a row of points */
-typedef struct {
+typedef struct
+{
     /* 0x00 */ s16 count;
     /* 0x04 */ s32 isPlain; /* does not fade with the distance */
     /* 0x08 */ Motion *points;
 } TrailStrip;
-typedef struct {
+typedef struct
+{
     /* 0x00 */ CVECTOR color;
     /* 0x04 */ s32 plainColor;
     /* 0x08 */ s32 shift;
@@ -1148,7 +1218,8 @@ typedef struct {
 } TrailScratch;
 
 /* scratchpad: the sine table */
-typedef struct {
+typedef struct
+{
     u8 pad0[0x39C];
     s16 *sines;
 } SineScratch;
@@ -1158,7 +1229,8 @@ typedef struct {
 #define TRAIL_SCRATCH ((TrailScratch *) 0x1F800000)
 void func_80125F90(TrailStrip *obj);
 /* one of the twenty parts of the snake, linked to the ones around it */
-typedef struct S6Segment {
+typedef struct S6Segment
+{
     /* 0x00 */ Motion move;
     /* 0x24 */ Motion spin;
     /* 0x48 */ s32 isLoose;
@@ -1178,7 +1250,8 @@ typedef struct S6Segment {
 } S6Segment; /* size 0xE0 */
 extern u8 D_801221F4[];
 void func_80134008(S6Segment *obj);
-typedef struct {
+typedef struct
+{
     /* 0x00 */ Motion move;
     /* 0x24 */ Motion spin;
     /* 0x48 */ s32 unk48;
@@ -1191,7 +1264,8 @@ typedef struct {
     /* 0x64 */ void *next;
 } S6Joint; /* size 0x68, common start of every part of the snake */
 
-typedef struct {
+typedef struct
+{
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
@@ -1204,7 +1278,8 @@ typedef struct {
     /* 0x30 */ s32 unk30;
 } S6Trail;
 
-typedef struct {
+typedef struct
+{
     /* 0x0000 */ S6Joint joint;
     /* 0x0068 */ Vec3 points[8];
     /* 0x00C8 */ Matrix matrix;
@@ -1224,7 +1299,8 @@ extern u8 D_8012220C[];
 void func_8005E150();
 void func_8005C0A4();
 void func_80134D8C(S6Segment *obj);
-typedef struct {
+typedef struct
+{
     /* 0x000 */ s32 unk0;
     /* 0x004 */ Motion motion;
     /* 0x028 */ Motion spin;

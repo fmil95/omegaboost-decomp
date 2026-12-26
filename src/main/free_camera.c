@@ -16,7 +16,7 @@ const Vec3 D_80016DE8 = { 0, 0, 0x0002AAAA };
 
 const Vec3 D_80016DF4 = { 0, 0, 0xFFFD5556 };
 
-s32 D_8009BEAC[2] = { (s32)&D_8010A130, 0x00CA4587 };
+s32 D_8009BEAC[2] = { (s32) &D_8010A130, 0x00CA4587 };
 
 #define isDown(mask) ((D_8009C590[0].buttons[0] << 8 | D_8009C590[0].buttons[1]) & (mask))
 
@@ -27,83 +27,111 @@ s32 D_8009BEAC[2] = { (s32)&D_8010A130, 0x00CA4587 };
     (turn - 1)->accel.z += push.z;
 
 /* the player of the replays moves the camera with the pad */
-void func_80071694(void) {
+void func_80071694(void)
+{
     Motion *motion;
 
-    if (isDown(4)) {
+    if (isDown(4))
+    {
         Vec3 push;
 
-        if (isDown(0x1000)) {
+        if (isDown(0x1000))
+        {
             Vec3 step = D_80016DB8;
             Motion *turn = &D_8010A130.turn;
 
             pushDebugCamera(step);
         }
-        if (isDown(0x4000)) {
+        if (isDown(0x4000))
+        {
             Vec3 step = D_80016DC4;
             Motion *turn = &D_8010A130.turn;
 
             pushDebugCamera(step);
         }
-        if (isDown(0x8000)) {
+        if (isDown(0x8000))
+        {
             Vec3 step = D_80016DD0;
             Motion *turn = &D_8010A130.turn;
 
             pushDebugCamera(step);
         }
-        if (isDown(0x2000)) {
+        if (isDown(0x2000))
+        {
             Vec3 step = D_80016DDC;
             Motion *turn = &D_8010A130.turn;
 
             pushDebugCamera(step);
         }
-        if (isDown(8)) {
+        if (isDown(8))
+        {
             Vec3 step = D_80016DE8;
             Motion *turn = &D_8010A130.turn;
 
             pushDebugCamera(step);
         }
-        if (isDown(2)) {
+        if (isDown(2))
+        {
             Vec3 step = D_80016DF4;
             Motion *turn = &D_8010A130.turn;
 
             pushDebugCamera(step);
         }
-    } else if (isDown(1)) {
-        if (isDown(0x8000)) {
+    }
+    else if (isDown(1))
+    {
+        if (isDown(0x8000))
+        {
             D_8009C084 += 5;
-        } else if (isDown(0x2000)) {
+        }
+        else if (isDown(0x2000))
+        {
             D_8009C084 -= 5;
-            if (D_8009C084 < 0) {
+            if (D_8009C084 < 0)
+            {
                 D_8009C084 = 0;
             }
         }
         func_8003CAE0("VIEW H : %d\n", D_8009C084);
-    } else if (isDown(0x1000)) {
+    }
+    else if (isDown(0x1000))
+    {
         Motion *turn = &D_8010A130.turn;
 
         turn->accel.x += 0xCA4587;
-    } else if (isDown(0x4000)) {
+    }
+    else if (isDown(0x4000))
+    {
         Motion *turn = &D_8010A130.turn;
 
         turn->accel.x -= 0xCA4587;
-    } else if (isDown(0x8000)) {
+    }
+    else if (isDown(0x8000))
+    {
         Motion *turn = &D_8010A130.turn;
 
         turn->accel.y += 0xCA4587;
-    } else if (isDown(0x2000)) {
+    }
+    else if (isDown(0x2000))
+    {
         Motion *turn = &D_8010A130.turn;
 
         turn->accel.y -= 0xCA4587;
-    } else if (isDown(0xA) == 0xA) {
+    }
+    else if (isDown(0xA) == 0xA)
+    {
         Motion *turn = &D_8010A130.turn;
         turn->accel.z += getSpring(turn->pos.z, 0xCC);
         turn->accel.x += getSpring(turn->pos.x, 0xCC);
-    } else if (isDown(8)) {
+    }
+    else if (isDown(8))
+    {
         Motion *turn = &D_8010A130.turn;
 
         turn->accel.z += 0xCA4587;
-    } else if (isDown(2)) {
+    }
+    else if (isDown(2))
+    {
         Motion *turn = &D_8010A130.turn;
 
         turn->accel.z -= 0xCA4587;
@@ -114,16 +142,17 @@ void func_80071694(void) {
     {
         Motion *turn = &D_8010A130.turn;
 
-    D_800A7D18.unk0 = (turn - 1)->pos.x;
-    D_800A7D18.unk4 = (turn - 1)->pos.y;
-    D_800A7D18.unk8 = (turn - 1)->pos.z;
-    D_800A7D18.unkC = turn->pos.x;
-    D_800A7D18.unk10 = turn->pos.y;
-    D_800A7D18.unk14 = turn->pos.z;
+        D_800A7D18.unk0 = (turn - 1)->pos.x;
+        D_800A7D18.unk4 = (turn - 1)->pos.y;
+        D_800A7D18.unk8 = (turn - 1)->pos.z;
+        D_800A7D18.unkC = turn->pos.x;
+        D_800A7D18.unk10 = turn->pos.y;
+        D_800A7D18.unk14 = turn->pos.z;
     }
 }
 
-static __inline__ void setCamera(CameraMotion *camera, s32 x, s32 y, s32 z, s32 rx, s32 ry, s32 rz) {
+static __inline__ void setCamera(CameraMotion *camera, s32 x, s32 y, s32 z, s32 rx, s32 ry, s32 rz)
+{
     camera->motion.accel.x = 0;
     camera->motion.accel.y = 0;
     camera->motion.accel.z = 0;
@@ -144,13 +173,15 @@ static __inline__ void setCamera(CameraMotion *camera, s32 x, s32 y, s32 z, s32 
     camera->turn.pos.z = rz;
 }
 
-void func_80071E4C(void) {
-    setCamera(&D_8010A130, D_800A7D18.unk0, D_800A7D18.unk4, D_800A7D18.unk8, D_800A7D18.unkC, D_800A7D18.unk10,
-              D_800A7D18.unk14);
+void func_80071E4C(void)
+{
+    setCamera(&D_8010A130, D_800A7D18.unk0, D_800A7D18.unk4, D_800A7D18.unk8, D_800A7D18.unkC,
+              D_800A7D18.unk10, D_800A7D18.unk14);
 }
 
 /* resets the view: it looks backwards from the origin */
-void func_80071EC0() {
+void func_80071EC0()
+{
     Obj18 *view = &D_800A7D18;
     s16 sine;
     s32 minusSine;

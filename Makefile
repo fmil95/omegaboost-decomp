@@ -74,7 +74,7 @@ MAIN_BIN    := $(shell find assets -name '*.bin' 2>/dev/null)
 MAIN_O      := $(MAIN_C:%.c=$(BUILD_DIR)/%.c.o) $(MAIN_S:%.s=$(BUILD_DIR)/%.s.o) \
                $(MAIN_BIN:%.bin=$(BUILD_DIR)/%.bin.o)
 
-.PHONY: check-nonmatching all check main overlays split progress clean distclean setup diff psyq-version $(OVERLAYS)
+.PHONY: check-nonmatching format all check main overlays split progress clean distclean setup diff psyq-version $(OVERLAYS)
 .DEFAULT_GOAL := all
 
 all: check
@@ -94,10 +94,9 @@ $(MAIN_ELF): $(MAIN_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt config/main_ext
 	    -T config/symbol_addrs_ld.txt -T config/main_externs.ld -o $@
 
 # ---- Overlays (all load at 0x80120000) ----
-# (rodata_<offset>.rodata.s pieces are included by the .c files, see config/overlays/jump_tables.txt)
 define OVERLAY_template
 $(1)_C   := $$(shell find src/$(1) -name '*.c' 2>/dev/null)
-$(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/*matchings/*' -not -name 'rodata_*' 2>/dev/null)
+$(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/*matchings/*' 2>/dev/null)
 $(1)_O   := $$($(1)_C:%.c=$(BUILD_DIR)/%.c.o) $$($(1)_S:%.s=$(BUILD_DIR)/%.s.o)
 $(1)_BIN := $(BUILD_DIR)/$(call ovl_bin,$(1))
 
@@ -203,7 +202,7 @@ setup:
 	git submodule update --init --recursive
 	python3 -m venv .venv
 	.venv/bin/pip install -e "tools/splat[mips]" pycparser toml pyyaml \
-	    colorama watchdog python-Levenshtein cxxfilt
+	    colorama watchdog python-Levenshtein cxxfilt clang-format==19.1.7
 	for v in 2.7.2 2.8.1; do \
 	    mkdir -p tools/gcc-$$v && \
 	    curl -sL https://github.com/decompals/old-gcc/releases/download/0.17/gcc-$$v-psx.tar.gz | tar xz -C tools/gcc-$$v; \
@@ -212,6 +211,9 @@ setup:
 # Functions under "#ifdef NON_MATCHING" do the same as the original but compile to other instructions, so
 # the normal build uses their assembly. This only checks that their C still compiles.
 NONMATCHING_C = $(shell grep -rl '^#ifdef NON_MATCHING' src --include='*.c')
+format:
+	@find src -name '*.[ch]' | xargs .venv/bin/clang-format -i
+
 check-nonmatching:
 	@for f in $(NONMATCHING_C); do echo "$$f"; \
 	    case $$f in src/logo/cdcheck.c) v=2.7.2 ;; *) v=$(GCC_VERSION) ;; esac; \
