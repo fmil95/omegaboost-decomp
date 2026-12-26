@@ -18,7 +18,7 @@ void func_80128B48(void *arg0, Vec3 *arg1, s32 arg2)
     obj->pos.x = arg1->x;
     obj->pos.y = arg1->y;
     obj->pos.z = arg1->z;
-    obj->pos.z += D_8009C064->unk3C;
+    obj->pos.z += D_8009C064->pos.z;
     obj->tip.x = arg1->x;
     obj->tip.y = arg1->y;
     obj->tip.z = arg1->z;
@@ -55,8 +55,8 @@ void func_80128D44(Tentacle *obj)
         if ((u8) obj->boxes[i].unk1 == 1)
         {
             hurtPlayer(0x3C);
-            func_800735E0(obj, &D_8009C064->unk34, (s32) D_80017058);
-            playSoundNear(&D_8009C064->unk34, 0xD);
+            func_800735E0(obj, &D_8009C064->pos, D_80017058);
+            playSoundNear(&D_8009C064->pos, 0xD);
         }
     }
     switch ((u8) obj->lock.unk1)
@@ -73,7 +73,7 @@ void func_80128D44(Tentacle *obj)
     obj->angle.accel += getTurn(obj->rest, obj->angle.value, 0x14);
     moveTentacle(obj, 0x199);
     clampLength(obj, 0x2000);
-    if (obj->pos.z < D_8009C064->unk3C - 0x10000)
+    if (obj->pos.z < D_8009C064->pos.z - 0x10000)
     {
         unlockTentacle(obj);
         TASK(obj)->update = 0;
@@ -189,7 +189,7 @@ void func_801293F8(void *arg0, Vec3 *arg1, s32 arg2, s32 arg3)
     obj->unk0 = arg1->x;
     obj->unk4 = arg1->y;
     obj->unk8 = arg1->z;
-    obj->unk8 += D_8009C064->unk3C;
+    obj->unk8 += D_8009C064->pos.z;
     obj->unkC = 0;
     obj->unk10 = 0x80000000;
     obj->unk14 = arg2;
@@ -197,7 +197,7 @@ void func_801293F8(void *arg0, Vec3 *arg1, s32 arg2, s32 arg3)
     initGlow(obj, 0x400);
     setupLock(obj, obj, 0x10000, 1, obj);
     obj->unk84 = arg3;
-    if (obj->unk8 < D_8009C064->unk3C + arg3)
+    if (obj->unk8 < D_8009C064->pos.z + arg3)
     {
         obj->unk20 = obj->unk24 - ((u16 *) obj->unk18)[4] * 0xC;
     }
@@ -273,21 +273,21 @@ void func_801295DC(S5Turret *obj)
             return;
         }
     }
-    if (D_8009C064->unk3C > obj->pos.z + 0xA000)
+    if (D_8009C064->pos.z > obj->pos.z + 0xA000)
     {
         unlockTurret(obj);
         TASK(obj)->update = 0;
         return;
     }
-    if (obj->pos.z < D_8009C064->unk3C + obj->range)
+    if (obj->pos.z < D_8009C064->pos.z + obj->range)
     {
         playAnim(obj);
     }
     if (--obj->timer < 0)
     {
         player = D_8009C064;
-        target = &player->unk34;
-        if (obj->pos.z < player->unk3C + 0xA000 && obj->pos.z > player->unk3C + 0x2000)
+        target = &player->pos;
+        if (obj->pos.z < player->pos.z + 0xA000 && obj->pos.z > player->pos.z + 0x2000)
         {
             func_80078A9C(&angle, &obj->pos, target);
             func_8012BCBC(obj, &obj->pos, (u32 *) &angle);
@@ -344,9 +344,9 @@ void func_80129AC0(S5Obj_801295DC *arg0)
 
 u8 D_80121058[12] IN_RODATA = { 128, 32, 16, 78, 0, 1, 0, 0, 17, 1, 0, 0 };
 
-u8 D_80121064[8] IN_RODATA = { 255, 32, 16, 58, 255, 32, 16, 58 };
+s32 D_80121064[2] IN_RODATA = { 0x3A1020FF, 0x3A1020FF };
 
-u8 D_8012106C[8] IN_RODATA = { 255, 128, 16, 58, 255, 128, 16, 58 };
+s32 D_8012106C[2] IN_RODATA = { 0x3A1080FF, 0x3A1080FF };
 
 const char D_80121074[] IN_RODATA = "(%4d)\n";
 

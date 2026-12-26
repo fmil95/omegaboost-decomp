@@ -95,7 +95,7 @@ void func_80124910(S4Obj_80124910 *arg0)
         state = arg0->unk39;
         if (state == 1)
         {
-            func_80064F04(arg0, &arg0->unk18, D_80015A24, 0x34);
+            func_80064F04(arg0, (Vec3 *) &arg0->unk18, D_80015A24, 0x34);
             arg0->unk58 = state;
         }
         arg0->unk39 = 0;
@@ -138,7 +138,7 @@ void func_80124910(S4Obj_80124910 *arg0)
         TASK(arg0)->update = 0;
         return;
     }
-    trail = (u8 *) arg0 + 0x24;
+    trail = (Trail *) ((u8 *) arg0 + 0x24);
     if (--arg0->unk30 < 0)
     {
         arg0->unk30 = (arg0->unk28 << arg0->unk34) - 1;

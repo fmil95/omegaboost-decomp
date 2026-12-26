@@ -22,7 +22,7 @@ typedef struct
     /* 0x24 */ s16 unk24;
     /* 0x26 */ s16 unk26;
     /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
+    /* 0x2C */ void *unk2C;
     /* 0x30 */ void *unk30;
     /* 0x34 */ s32 unk34;
     /* 0x38 */ s32 unk38;
@@ -30,8 +30,8 @@ typedef struct
     /* 0x40 */ s32 unk40;
 } S10Obj_80125A6C; /* size 0x44 */
 
-extern u8 D_80121274[];
-extern u8 D_8012127C[];
+extern s32 D_80121274[];
+extern s32 D_8012127C[];
 
 void func_80125A6C(S10Obj_80125A6C *arg0);
 void func_80125BDC(void *arg0, Vec3 *arg1, Vec3 *arg2);

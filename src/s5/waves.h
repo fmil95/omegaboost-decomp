@@ -13,10 +13,10 @@ extern u8 D_80121904[];
 extern u8 D_80121964[];
 extern u8 D_801219F4[];
 extern u8 D_80121ACC[];
-extern u8 D_80121AFC[];
-extern u8 D_80121B44[];
-extern u8 D_80121B8C[];
-extern u8 D_80121BD4[];
+extern Vec3 D_80121AFC[];
+extern Vec3 D_80121B44[];
+extern Vec3 D_80121B8C[];
+extern Vec3 D_80121BD4[];
 extern u8 D_80121C1C[];
 
 void func_80131D38(void *arg0);

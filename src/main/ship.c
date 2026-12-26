@@ -74,8 +74,8 @@ void func_800302D4(Controls *arg0)
     {
         arg0->aim.x = 0x40000000;
         arg0->heading.x = 0x40000000;
-        func_80078014(matrix, aim);
-        func_80078014(view, heading);
+        func_80078014((MATRIX *) matrix, aim);
+        func_80078014((MATRIX *) view, heading);
     }
     arg0->stickX = 0;
     arg0->stickY = 0;
@@ -241,11 +241,11 @@ static __inline__ void playDashSound(void)
 {
     if (D_8009C064->unk7F0 == 0)
     {
-        playSoundAtB(&D_8009C064->unk34, 1, 0xA);
+        playSoundAtB(&D_8009C064->pos, 1, 0xA);
     }
     else
     {
-        playSoundAtB(&D_8009C064->unk34, 6, 5);
+        playSoundAtB(&D_8009C064->pos, 6, 5);
     }
 }
 
@@ -676,7 +676,7 @@ void func_80030558(Pilot *obj)
         }
         if (D_800A7EB8.unk4 <= 0)
         {
-            func_80055698((u8 *) D_8009C064 + 0x788);
+            func_80055698((s32 *) ((u8 *) D_8009C064 + 0x788));
             obj->mode = 5;
             obj->muted = 1;
             setBusy(D_8009C064, 1);
@@ -747,7 +747,7 @@ void func_80030558(Pilot *obj)
             func_80078CBC(aim, &obj->motion.speed);
             obj->aim.z += 0xFA4FA4F;
             obj->aim.z += roll;
-            func_80078014(&obj->view, aim);
+            func_80078014((MATRIX *) &obj->view, aim);
         }
         else
         {
@@ -827,7 +827,7 @@ void func_80030558(Pilot *obj)
     }
     if (D_8009C064->unk13C != 0 && randomSide())
     {
-        func_80026EC8(D_8009C064, (Vec3 *) D_80011FE8, (s32) &D_8009C064->unk34);
+        func_80026EC8(D_8009C064, (Vec3 *) D_80011FE8, (s32) &D_8009C064->pos);
     }
 }
 
@@ -835,8 +835,8 @@ s32 D_800126A4 IN_RODATA = 0;
 
 static __inline__ void turnMatrix(Matrix *m, Vec3 *angle)
 {
-    func_80078014(WORK_ROTATION, angle);
-    func_80077CE0(m, WORK_ROTATION);
+    func_80078014((MATRIX *) WORK_ROTATION, angle);
+    func_80077CE0(m, (MATRIX *) WORK_ROTATION);
 }
 
 void func_80031818(Controls *arg0)
@@ -874,7 +874,7 @@ void func_80031818(Controls *arg0)
     if (arg0->sway.pos.x != 0 || arg0->sway.pos.y != 0)
     {
         turnMatrix(&arg0->matrix, angle);
-        func_80078580(&arg0->matrix, &arg0->aim);
+        func_80078580((Obj_80078580 *) &arg0->matrix, (s32 *) &arg0->aim);
     }
 }
 
@@ -894,7 +894,7 @@ void func_80031ABC(Controls *arg0)
         arg0->aim.y = D_8009C030->unk24.y;
         arg0->aim.z = D_8009C030->unk24.z;
     }
-    func_80078014(&arg0->matrix, &arg0->aim);
+    func_80078014((MATRIX *) &arg0->matrix, &arg0->aim);
     if (D_800A7EE0.unkC != 0)
     {
         push.x = -arg0->stickX * 0x50;
@@ -975,8 +975,8 @@ static __inline__ void copyMatrix(Pilot *obj)
 
 static __inline__ void rotateBy(ShortMatrix *m, Vec3 *angle)
 {
-    func_80078014(0x1F800320, angle);
-    func_80077CE0(m, 0x1F800320);
+    func_80078014((MATRIX *) 0x1F800320, angle);
+    func_80077CE0(m, (MATRIX *) 0x1F800320);
 }
 
 /* the transpose of a rotation is its inverse */
@@ -1046,11 +1046,11 @@ void func_80032144(Controls *arg0)
     {
         if (D_8009C064->unk7F0 == 0)
         {
-            playSoundAtB(&D_8009C064->unk34, 1, 9);
+            playSoundAtB(&D_8009C064->pos, 1, 9);
         }
         else
         {
-            playSoundAtB(&D_8009C064->unk34, 6, 4);
+            playSoundAtB(&D_8009C064->pos, 6, 4);
         }
     }
     if (D_800A7EE0.unk14 != 0)
@@ -1161,7 +1161,7 @@ void func_80032414(Pilot *obj)
 
     if (--obj->boostTime < 2)
     {
-        func_800342FC(obj);
+        func_800342FC((Controls *) obj);
     }
     x = getSpring(obj->lean.pos.x, 0xF5);
     y = getSpring(obj->lean.pos.y, 0xF5);
@@ -1204,7 +1204,7 @@ void func_80032414(Pilot *obj)
         {
             playDashSound();
         }
-        func_800342FC(obj);
+        func_800342FC((Controls *) obj);
     }
     motion = &obj->motion;
     obj->motion.accel.x += obj->force.x;
@@ -1272,7 +1272,7 @@ void func_80032D50(Pilot *obj)
     Vec3 push;
     s32 z;
 
-    func_80031818(obj);
+    func_80031818((Controls *) obj);
     func_80031DB0(obj);
     if (obj->thrust != 0)
     {
@@ -1302,7 +1302,7 @@ void func_80032D50(Pilot *obj)
         {
             playDashSound();
         }
-        func_800342FC(obj);
+        func_800342FC((Controls *) obj);
     }
     motion = &obj->motion;
     obj->motion.accel.x += obj->force.x;
@@ -1370,7 +1370,7 @@ void func_800334D8(Pilot *obj)
     Vec3 push;
     s32 z;
 
-    func_80031ABC(obj);
+    func_80031ABC((Controls *) obj);
     func_80031DB0(obj);
     if (obj->thrust != 0)
     {
@@ -1400,7 +1400,7 @@ void func_800334D8(Pilot *obj)
         {
             playDashSound();
         }
-        func_800342FC(obj);
+        func_800342FC((Controls *) obj);
     }
     motion = &obj->motion;
     obj->motion.accel.x += obj->force.x;
@@ -1467,11 +1467,11 @@ void func_80033C60(Obj7F4 *arg0)
     {
         if (D_8009C064->unk7F0 == 0)
         {
-            playSoundAtB(&D_8009C064->unk34, 1, 0);
+            playSoundAtB(&D_8009C064->pos, 1, 0);
         }
         else
         {
-            playSoundAtB(&D_8009C064->unk34, 6, 0);
+            playSoundAtB(&D_8009C064->pos, 6, 0);
         }
     }
     arg0->unk13C = 0;
@@ -1584,11 +1584,11 @@ void func_80033EC4(Controls *arg0)
     case 1:
         updateButton(arg0, 1);
         updateTrigger(arg0, 0);
-        func_80032D50(arg0);
+        func_80032D50((Pilot *) arg0);
         if (--arg0->unk130 < 0)
         {
             arg0->trigger.pressed = 1;
-            func_80033C60(arg0);
+            func_80033C60((Obj7F4 *) arg0);
             arg0->unk130 = 0x1E;
             arg0->step++;
         }
@@ -1597,7 +1597,7 @@ void func_80033EC4(Controls *arg0)
         updateButton(arg0, 1);
         updateTrigger(arg0, 0);
         arg0->trigger.held = 1;
-        func_800334D8(arg0);
+        func_800334D8((Pilot *) arg0);
         if (--arg0->unk130 < 0)
         {
             arg0->unk130 = 0x1E;
@@ -1607,11 +1607,11 @@ void func_80033EC4(Controls *arg0)
     case 3:
         updateButton(arg0, 1);
         updateTrigger(arg0, 0);
-        func_80032D50(arg0);
+        func_80032D50((Pilot *) arg0);
         if (--arg0->unk130 < 0)
         {
             arg0->trigger.pressed = 1;
-            func_80033C60(arg0);
+            func_80033C60((Obj7F4 *) arg0);
             arg0->unk130 = 0x1E;
             arg0->step++;
         }
@@ -1620,7 +1620,7 @@ void func_80033EC4(Controls *arg0)
         updateButton(arg0, 1);
         updateTrigger(arg0, 0);
         arg0->trigger.held = 1;
-        func_800334D8(arg0);
+        func_800334D8((Pilot *) arg0);
         break;
     }
 }
@@ -1698,9 +1698,9 @@ void func_8003424C(Controls *arg0)
     D_800A7EB8.unk4 = 0;
     if (arg0->unk128 == 4)
     {
-        func_80062598((u8 *) D_8009C064 + 0x660);
+        func_80062598((Obj_80062EE4 *) ((u8 *) D_8009C064 + 0x660));
     }
-    func_80055698((u8 *) D_8009C064 + 0x788);
+    func_80055698((s32 *) ((u8 *) D_8009C064 + 0x788));
     arg0->unk128 = 5;
     arg0->unk138 = 1;
     D_8009C064->unk230 = 1;

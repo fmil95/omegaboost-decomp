@@ -34,12 +34,12 @@ void func_80127880(void *arg0, Vec3 *arg1, Vec3 *arg2)
     temp_v0->unkC = arg2->x;
     temp_v0->unk10 = arg2->y;
     temp_v0->unk14 = arg2->z;
-    temp_v0->unk24 = &D_80120788;
+    temp_v0->unk24 = (s32 *) &D_80120788;
     temp_v0->unk28 = 0xA;
     temp_v0->unk30 = 0;
     temp_v0->unk34 = D_80120788.unk4;
     temp_v0->unk36 = 0;
-    t = &temp_v0->unk24;
+    t = (S9Obj_80127880 *) &temp_v0->unk24;
     pos = (Vec3 *) (&temp_v0->unk18);
     temp_v0->unk2C = func_8007A53C((0xA << temp_v0->unk34) * 0xC);
     i = 0;
@@ -88,7 +88,7 @@ void func_80127A28(S9Obj_80127A28_2 *arg0)
         temp_s0 = arg0->unk39;
         if (temp_s0 == 1)
         {
-            func_80064F04(arg0, (s32) (&arg0->unk18), (s32) D_80015A24, 0x34);
+            func_80064F04(arg0, (Vec3 *) (&arg0->unk18), D_80015A24, 0x34);
             arg0->unk58 = (s32) temp_s0;
         }
         temp_s0_2 = &arg0->unk18;
@@ -121,7 +121,7 @@ void func_80127A28(S9Obj_80127A28_2 *arg0)
         {
             list = &D_800A7EF8;
             arg0->unk44 = list->unk10;
-            list->unk10 = (s32) box;
+            list->unk10 = box;
         }
     }
 block_15:
@@ -134,7 +134,7 @@ block_15:
     arg0->unkC += temp_a0;
     arg0->unk10 += temp_a1;
     arg0->unk14 += temp_a2;
-    temp_a1_2 = &arg0->unk24;
+    temp_a1_2 = (S9Obj_80127A28 *) &arg0->unk24;
     arg0->unk18 += ((s32) arg0->unkC >> 0xC);
     arg0->unk1C += ((s32) arg0->unk10 >> 0xC);
     arg0->unk20 += ((s32) arg0->unk14 >> 0xC);
@@ -142,7 +142,7 @@ block_15:
     {
         arg0->unk30 = (s32) ((arg0->unk28 << arg0->unk34) - 1);
     }
-    temp_v0_4 = (temp_a1_2->unkC * 0xC) + temp_a1_2->unk8;
+    temp_v0_4 = (Vec3 *) ((temp_a1_2->unkC * 0xC) + temp_a1_2->unk8);
     temp_v0_4->x = arg0->unk18;
     temp_v0_4->y = arg0->unk1C;
     temp_v0_4->z = arg0->unk20;

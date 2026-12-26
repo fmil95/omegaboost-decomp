@@ -13,7 +13,7 @@ void func_80126D1C(void *arg0, Vec3 *arg1)
 
     temp_v0 = func_8007A104(arg0, sizeof(S1Obj_80126EB0_3), func_80126EB0, func_80127B08, func_80127F68);
     func_8006730C(temp_v0, (*(void **) &D_8009C03C));
-    func_80072A3C((u8 *) temp_v0 + 0x10);
+    func_80072A3C((s32 *) ((u8 *) temp_v0 + 0x10));
     temp_a1 = &temp_v0->unk2C;
     temp_v0->unk14 = 0;
     temp_v0->unk18 = 0;
@@ -77,7 +77,7 @@ void func_80126D1C(void *arg0, Vec3 *arg1)
 
 static __inline__ void addBonus(S1Obj_80126EB0_2 *lock)
 {
-    s32 *score = &D_8009C048;
+    s32 *score = (s32 *) &D_8009C048;
     s32 hp = lock->unk30;
 
     score[1] = 1;
@@ -98,12 +98,12 @@ void func_80126EB0(S1Obj_80126EB0_3 *arg0)
     {
         if (arg0->unk5D == 2)
         {
-            func_800735E0(arg0, &arg0->unk2C, (s32) D_80017058);
+            func_800735E0(arg0, (Vec3 *) &arg0->unk2C, D_80017058);
             playSoundCycleB(&arg0->unk2C, 1, 4);
             arg0->unkC8 -= arg0->unk62;
             if (arg0->unkC8 <= 0)
             {
-                lock = &arg0->unk78;
+                lock = (S1Obj_80126EB0_2 *) &arg0->unk78;
                 if (arg0->unkA8 > 0)
                 {
                     addBonus(lock);
@@ -112,7 +112,7 @@ void func_80126EB0(S1Obj_80126EB0_3 *arg0)
         }
         if (arg0->unk79 != 0)
         {
-            func_80064F04(arg0, &arg0->unk2C, (s32) D_8001567C, 0x1A);
+            func_80064F04(arg0, (Vec3 *) &arg0->unk2C, D_8001567C, 0x1A);
             playSoundCycleB(&arg0->unk2C, 2, 3);
             arg0->unkC8 -= arg0->unk7E;
         }
@@ -128,7 +128,7 @@ void func_80126EB0(S1Obj_80126EB0_3 *arg0)
     }
     if (arg0->unkCC == 0)
     {
-        func_80127254(arg0);
+        func_80127254((S1Mine *) arg0);
         if (TASK(arg0)->update == 0)
         {
             return;
@@ -142,7 +142,7 @@ void func_80126EB0(S1Obj_80126EB0_3 *arg0)
         arg0->unk68 = list->unkC;
         list->unkC = (s32) box;
     }
-    temp_a1 = &arg0->unk78;
+    temp_a1 = (S1Obj_80126EB0 *) &arg0->unk78;
     box2 = temp_a1;
     arg0->unk79 = 0U;
     if (!(arg0->unk7A & 2))
@@ -164,7 +164,7 @@ void func_80126EB0(S1Obj_80126EB0_3 *arg0)
             temp_a1->unk2C = (s32) (temp_v0_4 - 1);
         }
     }
-    func_8007897C(&arg0->unkDC, -0x200, arg0->unk50, arg0->unk54);
+    func_8007897C((Vec3 *) &arg0->unkDC, -0x200, arg0->unk50, arg0->unk54);
     arg0->unkDC += arg0->unk2C;
     arg0->unkE0 += arg0->unk30;
     arg0->unkE4 += arg0->unk34;
@@ -180,17 +180,17 @@ static __inline__ s32 isNearPlayer(S1Mine *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 

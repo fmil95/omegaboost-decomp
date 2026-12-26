@@ -83,8 +83,8 @@ static __inline__ void showBoltGlow(Glow *glow)
     {
         Obj20 *list = &D_800A7EF8;
 
-        glow->unkC = list->unk10;
-        list->unk10 = (s32) glow;
+        glow->unkC = (s32) list->unk10;
+        list->unk10 = glow;
     }
 }
 
@@ -135,11 +135,11 @@ void func_80124DE4(S6Bolt *obj)
             pos.x = (nextRandom() >> 22) - 0x200;
             pos.y = (nextRandom() >> 22) - 0x200;
             pos.z = (nextRandom() >> 22) - 0x200;
-            pos.x += D_8009C064->unk34;
-            pos.y += D_8009C064->unk38;
-            pos.z += D_8009C064->unk3C;
+            pos.x += D_8009C064->pos.x;
+            pos.y += D_8009C064->pos.y;
+            pos.z += D_8009C064->pos.z;
             playBoltSoundAt(&pos, 2, 4);
-            func_80064F04((s32) obj, &pos, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj, &pos, D_8001567C, 0x1A);
             obj->hits++;
         }
     }
@@ -157,8 +157,8 @@ void func_80124DE4(S6Bolt *obj)
     if (!(obj->glows[0].unk2 & 2))
     {
         list = &D_800A7EF8;
-        obj->glows[0].unkC = list->unk10;
-        list->unk10 = (s32) glow;
+        obj->glows[0].unkC = (s32) list->unk10;
+        list->unk10 = glow;
     }
     for (i = 1; i < 4; i++)
     {
@@ -623,7 +623,7 @@ void func_801264FC(S6Obj_801264FC *arg0)
     temp_a0 = arg0->unk8;
     if (temp_a0 != 0)
     {
-        func_8007A6BC(temp_a0);
+        func_8007A6BC((void *) temp_a0);
         arg0->unk8 = 0;
     }
 }

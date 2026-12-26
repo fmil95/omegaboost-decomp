@@ -30,8 +30,8 @@ void func_80126CCC(void *arg0, Vec3 *arg1)
     temp_v0->unk18 = arg1->x;
     temp_v0->unk1C = arg1->y;
     temp_v0->unk20 = arg1->z;
-    func_80078A9C(&sp28, arg1, &D_8009C064->unk34);
-    func_8007897C(&sp18, 0x1AAAAA, sp28.x, sp28.y);
+    func_80078A9C((Vec3 *) &sp28, arg1, &D_8009C064->pos);
+    func_8007897C((Vec3 *) &sp18, 0x1AAAAA, sp28.x, sp28.y);
     sp18.z += D_8009C030->unk4C << 0xC;
     temp_v0->unkC = sp18.x;
     temp_v0->unk10 = sp18.y;
@@ -56,12 +56,12 @@ void func_80126CCC(void *arg0, Vec3 *arg1)
     temp_v0->unk58 = (void *) (&temp_v0->unk18);
     temp_v0->unk5C = 0x100;
     temp_v0->unk60 = 1;
-    temp_v0->unk64 = &D_801215D4;
+    temp_v0->unk64 = (s32 *) &D_801215D4;
     temp_v0->unk68 = 8;
     temp_v0->unk70 = 0;
     temp_v0->unk74 = D_801215D4.unk4;
     temp_v0->unk76 = 0;
-    t = &temp_v0->unk64;
+    t = (S10Obj_80126CCC *) &temp_v0->unk64;
     temp_v0->unk6C = func_8007A53C((8 << temp_v0->unk74) * 0xC);
     i = 0;
     if (i < (temp_v0->unk68 << temp_v0->unk74))
@@ -83,7 +83,7 @@ static __inline__ void explodeShell(S10Shell *obj)
 {
     void *pos = &obj->pos;
 
-    func_80064F04((s32) obj, pos, (s32) D_80015A24, 0x34);
+    func_80064F04(obj, pos, D_80015A24, 0x34);
     playSoundCycleB(pos, 2, 3);
     obj->exploded = 1;
 }

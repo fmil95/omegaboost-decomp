@@ -408,37 +408,37 @@ void func_8012E61C(TitleObj_8012E61C *arg0)
     switch (arg0->unk0)
     {
     case 0:
-        func_8012D640(arg0);
+        func_8012D640((TitleCardCheck *) arg0);
         break;
     case 1:
-        func_8012D9E8(arg0);
-        func_801247C4((u8 *) arg0 + 0x32C);
+        func_8012D9E8((TitleMainMenu *) arg0);
+        func_801247C4((TitleBackground *) ((u8 *) arg0 + 0x32C));
         break;
     case 2:
-        func_80126610((u8 *) arg0 + 0x38);
-        func_801247C4((u8 *) arg0 + 0x32C);
+        func_80126610((TitleStageMenu *) ((u8 *) arg0 + 0x38));
+        func_801247C4((TitleBackground *) ((u8 *) arg0 + 0x32C));
         break;
     case 3:
-        func_80129DEC((u8 *) arg0 + 0x44);
-        func_801247C4((u8 *) arg0 + 0x32C);
+        func_80129DEC((TitleStageSelect *) ((u8 *) arg0 + 0x44));
+        func_801247C4((TitleBackground *) ((u8 *) arg0 + 0x32C));
         break;
     case 4:
-        func_80125830((u8 *) arg0 + 0x12C);
-        func_801247C4((u8 *) arg0 + 0x32C);
+        func_80125830((TitleReplayList *) ((u8 *) arg0 + 0x12C));
+        func_801247C4((TitleBackground *) ((u8 *) arg0 + 0x32C));
         break;
     case 5:
-        func_8012BB78((u8 *) arg0 + 0x188);
-        func_801247C4((u8 *) arg0 + 0x32C);
+        func_8012BB78((TitleSettings *) ((u8 *) arg0 + 0x188));
+        func_801247C4((TitleBackground *) ((u8 *) arg0 + 0x32C));
         break;
     case 6:
-        func_801275D0((u8 *) arg0 + 0x198);
+        func_801275D0((TitleObj_801275D0 *) ((u8 *) arg0 + 0x198));
         break;
     case 7:
-        func_80122324((u8 *) arg0 + 0x218);
-        func_801247C4((u8 *) arg0 + 0x32C);
+        func_80122324((TitleRecordMenu *) ((u8 *) arg0 + 0x218));
+        func_801247C4((TitleBackground *) ((u8 *) arg0 + 0x32C));
         break;
     case 8:
-        func_8012324C((u8 *) arg0 + 0x31C);
+        func_8012324C((TitleScreenPosition *) ((u8 *) arg0 + 0x31C));
         break;
     }
 }
@@ -569,34 +569,34 @@ void func_8012EE4C(TitleObj_8012E61C *arg0)
     switch (arg0->unk0)
     {
     case 0:
-        func_8012E718(arg0);
+        func_8012E718((TitleQuestion *) arg0);
         break;
     case 1:
-        func_8012E9BC(arg0);
-        func_80124C40((u8 *) arg0 + 0x32C);
+        func_8012E9BC((OptionsMenu *) arg0);
+        func_80124C40((TitleBody_801245F8 *) ((u8 *) arg0 + 0x32C));
         break;
     case 2:
-        func_80126D5C((u8 *) arg0 + 0x38);
-        func_80124C40((u8 *) arg0 + 0x32C);
+        func_80126D5C((TitleStageMenu *) ((u8 *) arg0 + 0x38));
+        func_80124C40((TitleBody_801245F8 *) ((u8 *) arg0 + 0x32C));
         break;
     case 3:
-        func_8012B170((u8 *) arg0 + 0x44);
-        func_80124C40((u8 *) arg0 + 0x32C);
+        func_8012B170((TitleStageSelect *) ((u8 *) arg0 + 0x44));
+        func_80124C40((TitleBody_801245F8 *) ((u8 *) arg0 + 0x32C));
         break;
     case 4:
-        func_80125F28((u8 *) arg0 + 0x12C);
-        func_80124C40((u8 *) arg0 + 0x32C);
+        func_80125F28((TitleReplayList *) ((u8 *) arg0 + 0x12C));
+        func_80124C40((TitleBody_801245F8 *) ((u8 *) arg0 + 0x32C));
         break;
     case 5:
-        func_8012CB0C((u8 *) arg0 + 0x188);
-        func_80124C40((u8 *) arg0 + 0x32C);
+        func_8012CB0C((TitleSettings *) ((u8 *) arg0 + 0x188));
+        func_80124C40((TitleBody_801245F8 *) ((u8 *) arg0 + 0x32C));
         break;
     case 6:
-        func_80128D90((u8 *) arg0 + 0x198);
+        func_80128D90((TitleBody_8012745C *) ((u8 *) arg0 + 0x198));
         break;
     case 7:
-        func_80122B60((u8 *) arg0 + 0x218);
-        func_80124C40((u8 *) arg0 + 0x32C);
+        func_80122B60((TitleRecordMenu *) ((u8 *) arg0 + 0x218));
+        func_80124C40((TitleBody_801245F8 *) ((u8 *) arg0 + 0x32C));
         break;
     case 8:
         func_80123D10((u8 *) arg0 + 0x31C);
@@ -621,7 +621,7 @@ u8 D_80120FF0[20] IN_RODATA = { 3, 0, 0, 0, 255, 255, 255, 98, 0, 0, 0, 0, 17, 1
 
 void func_8012EFE0(s32 arg0)
 {
-    TitleObj_8012EFE0 *p = D_80138800;
+    TitleObj_8012EFE0 *p = (TitleObj_8012EFE0 *) D_80138800;
     Obj5C *q;
 
     p->unk0 = arg0;
@@ -645,10 +645,10 @@ void func_8012EFE0(s32 arg0)
         p->unk190 = 0;
         break;
     case 6:
-        func_8012745C((u8 *) p + 0x198);
+        func_8012745C((TitleBody_8012745C *) ((u8 *) p + 0x198));
         break;
     case 7:
-        func_80123114((u8 *) p + 0x218);
+        func_80123114((TitleObj_80123114 *) ((u8 *) p + 0x218));
         break;
     case 8:
         p->unk31C = 0;
@@ -700,7 +700,7 @@ void func_8012F0DC(s32 arg0, s32 arg1, s16 arg2, s32 arg3)
         prim++;
         arg0 += 0x40;
     }
-    D_8009C08C = prim;
+    D_8009C08C = (u8 *) prim;
 }
 
 void func_8012F190(s32 arg0, s32 arg1, s16 arg2, s32 arg3)

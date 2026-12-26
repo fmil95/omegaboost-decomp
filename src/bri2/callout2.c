@@ -10,7 +10,7 @@ void func_801271D8(Callout *arg0)
     s32 x;
     s32 y;
 
-    if (arg0->state == 1 && func_800799AC(D_80120B10, &arg0->x0) != 0)
+    if (arg0->state == 1 && func_800799AC((Vec3 *) D_80120B10, &arg0->x0) != 0)
     {
         arg0->x1 = arg0->x0 + 130;
         arg0->y1 = arg0->y0 - 70;

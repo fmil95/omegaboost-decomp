@@ -60,7 +60,7 @@ typedef struct
 extern const u32 D_80014FA8[]; /* quads: the numbers of the four points, then of the colours */
 extern const u32 D_80014FD8[];
 
-void func_8005911C(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii);
-void func_80059ADC(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii);
+void func_8005911C(s32 *colors, Vec3 *pos, void *offset, s32 radii);
+void func_80059ADC(s32 *colors, Vec3 *pos, void *offset, s32 radii);
 
 #endif /* MAIN_ROUND_BEAM_H */

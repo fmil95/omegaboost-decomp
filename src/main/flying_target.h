@@ -57,6 +57,6 @@ void func_800647E4(Vec3 *pos, Vec3 *speed);
 void func_80064934(Vec3 *pos, Vec3 *speed);
 void func_80064EBC(Obj_80064EBC *arg0);
 int main(void);
-void func_80064F04(void *arg0, Vec3 *pos, s32 arg2, s32 arg3);
+void func_80064F04(void *arg0, Vec3 *pos, const void *arg2, s32 arg3);
 
 #endif /* MAIN_FLYING_TARGET_H */

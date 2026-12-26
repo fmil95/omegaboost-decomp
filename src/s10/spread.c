@@ -78,11 +78,11 @@ void func_8012FD18(void *arg0, Vec3 *pos, Vec3 *dir)
     obj->life = 0x40;
     obj->timer = 6;
     obj->motion.accel.x =
-        (((D_8009C064->unk34 - obj->motion.pos.x) << 12) >> 11) - (obj->motion.speed.x >> 5);
+        (((D_8009C064->pos.x - obj->motion.pos.x) << 12) >> 11) - (obj->motion.speed.x >> 5);
     obj->motion.accel.y =
-        (((D_8009C064->unk38 - obj->motion.pos.y) << 12) >> 11) - (obj->motion.speed.y >> 5);
+        (((D_8009C064->pos.y - obj->motion.pos.y) << 12) >> 11) - (obj->motion.speed.y >> 5);
     obj->motion.accel.z =
-        (((D_8009C064->unk3C - obj->motion.pos.z) << 12) >> 11) - (obj->motion.speed.z >> 5);
+        (((D_8009C064->pos.z - obj->motion.pos.z) << 12) >> 11) - (obj->motion.speed.z >> 5);
     obj->timer--;
     obj->unk64 = 0;
     obj->unk68 = 0x5A;
@@ -101,7 +101,7 @@ void func_8012FFD0(S10Obj_8012FFD0_2 *arg0)
     if (arg0->unk64 == 0 && arg0->unk41 == 1)
     {
         pos = &arg0->pos;
-        func_80064F04(arg0, (s32) pos, (s32) D_80015A24, 0x34);
+        func_80064F04(arg0, pos, D_80015A24, 0x34);
         arg0->unk64 = 1;
         arg0->unk5C = 0;
         playSoundCycleB(pos, 2, 3);
@@ -118,11 +118,11 @@ void func_8012FFD0(S10Obj_8012FFD0_2 *arg0)
             shift = arg0->unk60;
             if (time == (1 << shift))
             {
-                arg0->accel.x = (((D_8009C064->unk34 - arg0->pos.x) << 0xC) >> (shift * 2 - 1)) -
+                arg0->accel.x = (((D_8009C064->pos.x - arg0->pos.x) << 0xC) >> (shift * 2 - 1)) -
                                 (arg0->vel.x >> (shift - 1));
-                arg0->accel.y = (((D_8009C064->unk38 - arg0->pos.y) << 0xC) >> (shift * 2 - 1)) -
+                arg0->accel.y = (((D_8009C064->pos.y - arg0->pos.y) << 0xC) >> (shift * 2 - 1)) -
                                 (arg0->vel.y >> (shift - 1));
-                arg0->accel.z = (((D_8009C064->unk3C - arg0->pos.z) << 0xC) >> (shift * 2 - 1)) -
+                arg0->accel.z = (((D_8009C064->pos.z - arg0->pos.z) << 0xC) >> (shift * 2 - 1)) -
                                 (arg0->vel.z >> (shift - 1));
                 arg0->unk60--;
             }
@@ -139,7 +139,7 @@ void func_8012FFD0(S10Obj_8012FFD0_2 *arg0)
         {
             list = &D_800A7EF8;
             arg0->unk4C = list->unk10;
-            list->unk10 = (s32) box;
+            list->unk10 = box;
         }
     }
     else if (isPast(++arg0->unk3E, arg0->unk30 - 1))
@@ -147,12 +147,12 @@ void func_8012FFD0(S10Obj_8012FFD0_2 *arg0)
         TASK(arg0)->update = 0;
         return;
     }
-    trail = (u8 *) arg0 + 0x2C;
+    trail = (S10Obj_8012FFD0 *) ((u8 *) arg0 + 0x2C);
     if (--arg0->unk38 < 0)
     {
         arg0->unk38 = (arg0->unk30 << arg0->unk3C) - 1;
     }
-    point = (trail->unkC * 0xC) + trail->unk8;
+    point = (Vec3 *) ((trail->unkC * 0xC) + trail->unk8);
     point->x = arg0->pos.x;
     point->y = arg0->pos.y;
     point->z = arg0->pos.z;
@@ -169,5 +169,5 @@ void func_801302E4(S10Obj_801302E4 *arg0)
 
 void func_80130310(S10Obj_80130310 *arg0)
 {
-    func_8007A6BC(arg0->unk34);
+    func_8007A6BC((void *) arg0->unk34);
 }

@@ -1409,13 +1409,13 @@ void func_80075E24(void)
             bank = D_8010A188.index != 0;
             if (D_800984E0[D_8010A188.index]->songs != NULL)
             {
-                func_800280B4(bank, getBankAddress(D_8010A188.index), getBankHeader(D_8010A188.index),
-                              D_8010A188.end, D_8010A1B8);
+                func_800280B4(bank, getBankAddress(D_8010A188.index), (s32) getBankHeader(D_8010A188.index),
+                              (s32) D_8010A188.end, (s32) D_8010A1B8);
             }
             else
             {
-                func_80028180(bank, getBankAddress(D_8010A188.index), getBankHeader(D_8010A188.index),
-                              D_8010A188.end);
+                func_80028180(bank, getBankAddress(D_8010A188.index), (s32) getBankHeader(D_8010A188.index),
+                              (s32) D_8010A188.end);
             }
             setVolumeOf(bank, D_800A7E20.soundVolume);
             goto done;
@@ -1630,7 +1630,7 @@ u_long *func_80076780(u_long *arg0)
 
 void func_80076894(s32 *arg0)
 {
-    s32 *p = arg0 + 1;
+    u_long *p = (u_long *) (arg0 + 1);
     s32 i;
 
     for (i = 0; i < *arg0; i++)
@@ -1697,7 +1697,7 @@ static __inline__ void setVolume(s32 level)
     volume.val1 = 0;
     volume.val2 = level;
     volume.val3 = 0;
-    DsMix(&volume);
+    DsMix((DslATV *) &volume);
 }
 
 static __inline__ void playFile(CdMusic *music, char *name, s32 channel, s32 length, s32 arg3)
@@ -1730,9 +1730,9 @@ static __inline__ void playFile(CdMusic *music, char *name, s32 channel, s32 len
     }
 }
 
-void func_800769C0(char *name, s32 channel, s32 length, s32 arg3)
+void func_800769C0(const char *name, s32 channel, s32 length, s32 arg3)
 {
-    playFile(&D_8010F1B8, name, channel, length, arg3);
+    playFile(&D_8010F1B8, (char *) name, channel, length, arg3);
 }
 
 static __inline__ void seekFile(CdMusic *music, char *name, s32 channel, s32 length, s32 arg3)
@@ -1765,9 +1765,9 @@ static __inline__ void seekFile(CdMusic *music, char *name, s32 channel, s32 len
     }
 }
 
-void func_80076ABC(char *name, s32 channel, s32 length, s32 arg3)
+void func_80076ABC(const char *name, s32 channel, s32 length, s32 arg3)
 {
-    seekFile(&D_8010F1B8, name, channel, length, arg3);
+    seekFile(&D_8010F1B8, (char *) name, channel, length, arg3);
 }
 
 void func_80076BBC(void)
@@ -1941,10 +1941,10 @@ void func_80076F88(void)
     D_8009C014 = 1;
     for (j = 0; j < 2; j++)
     {
-        bzero(&((PadState *) &D_8010A048)[j], sizeof(PadState));
-        bzero(&D_8010A120[j], sizeof(PadState));
-        bzero(&D_8009C590[j], sizeof(PadState));
-        bzero(&D_8009C5A0[j], sizeof(PadState));
+        bzero((u8 *) &((PadState *) &D_8010A048)[j], sizeof(PadState));
+        bzero((u8 *) &D_8010A120[j], sizeof(PadState));
+        bzero((u8 *) &D_8009C590[j], sizeof(PadState));
+        bzero((u8 *) &D_8009C5A0[j], sizeof(PadState));
     }
     func_80077994(0);
 }
@@ -1979,18 +1979,18 @@ void func_800770B8(void)
 
 void func_8007713C(s32 arg0)
 {
-    PadState *before = &D_8009C5A0;
-    PadState *now = &D_8009C590;
+    PadState *before = (PadState *) &D_8009C5A0;
+    PadState *now = (PadState *) &D_8009C590;
     PadState *sticks = D_8010A120;
     PadState *pads = (PadState *) &D_8010A048;
     s32 i;
 
     for (i = 0; i < 2; i++)
     {
-        bzero(&pads[i], 8);
-        bzero(&sticks[i], 8);
-        bzero(&now[i], 8);
-        bzero(&before[i], 8);
+        bzero((u8 *) &pads[i], 8);
+        bzero((u8 *) &sticks[i], 8);
+        bzero((u8 *) &now[i], 8);
+        bzero((u8 *) &before[i], 8);
     }
     func_80077994(arg0);
 }

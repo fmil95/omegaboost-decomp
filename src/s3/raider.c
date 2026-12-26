@@ -17,7 +17,7 @@ u8 D_80121F9E IN_RODATA = 1;
 
 u8 D_80121FA0[20] IN_RODATA = { 32, 40, 32, 36, 170, 0, 0, 0, 0, 1, 0, 0, 30, 0, 0, 0, 1, 0, 0, 0 };
 
-u8 D_80121FB4[8] IN_RODATA = { 255, 255, 128, 58, 0, 6, 0, 0 };
+s32 D_80121FB4[2] IN_RODATA = { 0x3A80FFFF, 0x00000600 };
 
 void func_80134F38(S3Obj_80134F38_2 *arg0, s32 arg1)
 {
@@ -77,10 +77,10 @@ void func_80134F38(S3Obj_80134F38_2 *arg0, s32 arg1)
     temp_s1->unk4C = 0;
     temp_s1->unk54 = 1;
     temp_s1->unk58 = 1;
-    func_80072A3C((u8 *) temp_s1 + 0x5C);
+    func_80072A3C((s32 *) ((u8 *) temp_s1 + 0x5C));
     temp_s1->unk74 = arg0;
     temp_s1->unk78 = arg1;
-    temp_v1 = arg0->unk4 + (arg1 * 0xC);
+    temp_v1 = (Vec3 *) (arg0->unk4 + (arg1 * 0xC));
     temp_s1->unk7C = 0;
     temp_s1->unk80 = 0;
     temp_s1->unk84 = 0;
@@ -111,7 +111,7 @@ void func_80134F38(S3Obj_80134F38_2 *arg0, s32 arg1)
     temp_s1->unk6C = 0;
     temp_s1->unk70 = D_80121F98.unk4;
     temp_s1->unk72 = 0;
-    t = &temp_s1->unk60;
+    t = (S3Obj_80134F38 *) &temp_s1->unk60;
     pos = (Vec3 *) (sp18_p);
     temp_s1->unk68 = func_8007A53C((8 << temp_s1->unk70) * 0xC);
     i = 0;
@@ -199,7 +199,7 @@ void func_80135258(S3Raider *obj)
             {
                 playSoundCycleB(&obj->motion.pos, 2, 3);
                 obj->health = 0;
-                func_8005E150((s32) obj, &obj->motion.pos, D_80121FB4, 0x1E);
+                func_8005E150(obj, &obj->motion.pos, D_80121FB4, 0x1E);
             }
             break;
         }
@@ -227,7 +227,7 @@ void func_80135258(S3Raider *obj)
             else
             {
                 pos = &obj->motion.pos;
-                func_80064F04((s32) obj, pos, (s32) D_8001567C, 0x1A);
+                func_80064F04(obj, pos, D_8001567C, 0x1A);
                 func_800733D0(obj, pos, (s32) D_80016FD0);
                 playSoundCycleB(pos, 2, 3);
                 func_8005C0A4(obj, &obj->motion.pos, (s32) D_80121FA0);
@@ -300,17 +300,17 @@ static __inline__ s32 isRaiderNear(S3Raider *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -408,7 +408,7 @@ void func_80136088(S3Wreck *obj)
         if (--obj->timer < 0)
         {
             pos = &obj->motion.pos;
-            func_80064F04(obj, (s32) pos, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj, pos, D_8001567C, 0x1A);
             func_800733D0(obj, pos, (s32) D_80016FD0);
             playSoundCycleB(pos, 2, 3);
             TASK(obj)->update = 0;
@@ -424,7 +424,7 @@ void func_80136088(S3Wreck *obj)
         spot.x += obj->motion.pos.x;
         spot.y += obj->motion.pos.y;
         spot.z += obj->motion.pos.z;
-        func_80064F04(obj, (s32) &spot, (s32) D_8001567C, 0x1A);
+        func_80064F04(obj, &spot, D_8001567C, 0x1A);
     }
     obj->spin.accel.z += 0x01948B0F;
     obj->spin.accel.x += getTurn(0x20000000, obj->spin.pos.x, 0x28);

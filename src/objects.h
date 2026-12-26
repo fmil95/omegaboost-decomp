@@ -87,8 +87,8 @@ typedef struct
     /* 0x03 */ s8 unk3;
     /* 0x04 */ s16 strength;
     /* 0x06 */ s16 unk6;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ void *unkC;
     /* 0x10 */ void *pos;
     /* 0x14 */ s32 size;
     /* 0x18 */ s32 unk18;
@@ -785,9 +785,7 @@ typedef struct
     /* 0x00 */ u8 pad0[0x1C];
     /* 0x1C */ Vec3 accel;
     /* 0x28 */ Vec3 speed;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
+    /* 0x34 */ Vec3 pos;
     /* 0x40 */ u8 pad40[0x20];
     /* 0x60 */ s32 unk60;
     /* 0x64 */ s32 unk64;

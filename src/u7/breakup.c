@@ -60,7 +60,7 @@ s32 func_8012D13C(s32 *timer)
             {
                 playSoundAtB(&func_80123B80()->unk34, 1, 0xC);
             }
-            func_80064F04((s32) func_80123B80(), &pos, (s32) D_80016174, 0x1A);
+            func_80064F04(func_80123B80(), &pos, D_80016174, 0x1A);
             func_80129844();
         }
     }
@@ -78,14 +78,14 @@ s32 func_8012D13C(s32 *timer)
     {
         return 1;
     }
-    func_80078A9C(&pos, &func_80123B80()->unk418, &func_80123B80()->unk34);
+    func_80078A9C(&pos, &func_80123B80()->unk418, (Vec3 *) &func_80123B80()->unk34);
     func_80026FD0(func_80123B80(), D_80121B80, &func_80123B80()->unk418, &pos);
     return 0;
 }
 
 void func_8012D490(s32 *arg0)
 {
-    s32 tmp;
+    u8 *tmp;
     Obj14 *ptr;
 
     *arg0 = 0x96;

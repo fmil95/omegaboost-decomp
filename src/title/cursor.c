@@ -141,7 +141,7 @@ s32 func_801321EC(MenuCursor *cursor, s32 button)
     }
 }
 
-void func_801322E8(TitleObj_801322E8 *arg0, s32 arg1, s32 arg2)
+void func_801322E8(void *arg0, s32 arg1, s32 arg2)
 {
     func_801323A4(arg0, 0, 0, arg1, arg2, 0, 0, 0, 0, arg1, arg2);
 }
@@ -215,13 +215,13 @@ void func_8013244C(SpriteMenu *menu)
     {
         for (i = 0; i < menu->cols; i++)
         {
-            idx = func_80132358(menu->cursor, i, j);
+            idx = func_80132358((MenuCursor *) menu->cursor, i, j);
             if (idx == -1)
             {
                 printf(D_801215D4, menu->cursor, i, j);
                 exit(-1);
             }
-            if (func_8013232C(menu->cursor, i, j) != 0)
+            if (func_8013232C((TitleObj_8013232C *) menu->cursor, i, j) != 0)
             {
                 menu->entries[idx].normal.clut = menu->entries[idx].cluts[D_80138E98.unk318];
                 drawSpriteAt(&menu->entries[idx].selected, menu->entries[idx].selected.x,
@@ -239,7 +239,7 @@ void func_8013244C(SpriteMenu *menu)
 
 void func_801325FC(s32 arg0)
 {
-    func_80131B94(arg0 + 0x14);
+    func_80131B94((MenuCursor *) (arg0 + 0x14));
 }
 
 void func_8013261C(s16 *arg0, s32 arg1, s32 arg2)
@@ -274,13 +274,13 @@ void func_80132650(TitleBody_80132650 *arg0)
     {
         TitleBody_80132650_Item *item = &arg0->items[i];
         n = (arg0->unk28 == i && arg0->unk244 == 0) ? getSel() : 0;
-        func_801254CC(item, item->x, item->y, arg0->unk248[n]);
+        func_801254CC((TitleSave *) item, item->x, item->y, arg0->unk248[n]);
     }
 }
 
 void func_80132720(s32 arg0)
 {
-    func_80131B94(arg0 + 0x14);
+    func_80131B94((MenuCursor *) (arg0 + 0x14));
 }
 
 void func_80132740(TitleObj_80132740 *arg0)

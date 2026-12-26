@@ -32,7 +32,7 @@ void func_801264E4(void *arg0, Vec3 *arg1, S10Obj_801264E4 *arg2)
     temp_v0->pos.x = arg1->x;
     temp_v0->pos.y = arg1->y;
     temp_v0->pos.z = arg1->z;
-    func_8007A030((s32) (&temp_v0->unk24), -0x600, arg2->unk0, arg2->unk4);
+    func_8007A030((&temp_v0->unk24), -0x600, arg2->unk0, arg2->unk4);
     func_8007897C(&sp18, 0x500000, arg2->unk0, arg2->unk4);
     temp_v0->vel.x = sp18.x;
     temp_v0->vel.y = sp18.y;
@@ -66,7 +66,7 @@ void func_80126624(S10Obj_80126624 *arg0)
     arg0->pos.z += arg0->vel.z >> 0xC;
     if (arg0->unk2D != 0)
     {
-        func_800735E0(arg0, pos, (s32) D_80121468);
+        func_800735E0(arg0, pos, D_80121468);
         playSoundCycleB(pos, 1, 0xF);
         killTask(arg0);
         return;
@@ -87,8 +87,8 @@ void func_80126624(S10Obj_80126624 *arg0)
     if (!(arg0->unk2E & 2))
     {
         list = &D_800A7EF8;
-        arg0->unk38 = list->unk10;
-        list->unk10 = (s32) box;
+        arg0->unk38 = (s32) list->unk10;
+        list->unk10 = box;
     }
 }
 

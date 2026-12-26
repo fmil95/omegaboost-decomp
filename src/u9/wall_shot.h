@@ -28,7 +28,7 @@ typedef struct
     /* 0x30 */ s16 unk30;
     /* 0x32 */ s16 unk32;
     /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
+    /* 0x38 */ void *unk38;
     /* 0x3C */ void *unk3C;
     /* 0x40 */ s32 unk40;
     /* 0x44 */ s32 unk44;
@@ -38,7 +38,7 @@ typedef struct
 
 extern u8 D_80121754[];
 extern u8 D_80121760[];
-extern u8 D_80121768[];
+extern s32 D_80121768[];
 
 void func_80124DE8(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80124EFC(U9Obj_80124EFC_2 *arg0);

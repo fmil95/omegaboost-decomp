@@ -33,7 +33,7 @@ typedef struct
 typedef struct
 {
     /* 0x00 */ u8 pad0[0x2C];
-    /* 0x2C */ s32 unk2C;
+    /* 0x2C */ void *unk2C;
 } U7Obj_80122A94; /* size 0x30? */
 
 typedef struct
@@ -69,15 +69,15 @@ typedef struct
 typedef struct
 {
     /* 0x00 */ u8 pad0[0x8DC];
-    /* 0x8DC */ s32 unk8DC;
+    /* 0x8DC */ void *unk8DC;
     /* 0x8E0 */ u8 pad8E0[0x10];
-    /* 0x8F0 */ s32 unk8F0;
+    /* 0x8F0 */ void *unk8F0;
     /* 0x8F4 */ u8 pad8F4[0x10];
-    /* 0x904 */ s32 unk904;
+    /* 0x904 */ void *unk904;
     /* 0x908 */ u8 pad908[0x10];
-    /* 0x918 */ s32 unk918;
+    /* 0x918 */ void *unk918;
     /* 0x91C */ u8 pad91C[0x10];
-    /* 0x92C */ s32 unk92C;
+    /* 0x92C */ void *unk92C;
 } U7Obj_80123B90; /* size 0x930? */
 
 typedef struct
@@ -86,31 +86,31 @@ typedef struct
     /* 0x8C8 */ s32 unk8C8;
     /* 0x8CC */ s32 unk8CC;
     /* 0x8D0 */ u8 pad8D0[0x4];
-    /* 0x8D4 */ u8 *unk8D4;
+    /* 0x8D4 */ U7Obj_801216F0 *unk8D4;
     /* 0x8D8 */ s32 unk8D8;
     /* 0x8DC */ void *unk8DC;
     /* 0x8E0 */ s32 unk8E0;
     /* 0x8E4 */ u16 unk8E4;
     /* 0x8E6 */ s16 unk8E6;
-    /* 0x8E8 */ u8 *unk8E8;
+    /* 0x8E8 */ U7Obj_801216F0 *unk8E8;
     /* 0x8EC */ s32 unk8EC;
     /* 0x8F0 */ void *unk8F0;
     /* 0x8F4 */ s32 unk8F4;
     /* 0x8F8 */ u16 unk8F8;
     /* 0x8FA */ s16 unk8FA;
-    /* 0x8FC */ u8 *unk8FC;
+    /* 0x8FC */ U7Obj_801216F0 *unk8FC;
     /* 0x900 */ s32 unk900;
     /* 0x904 */ void *unk904;
     /* 0x908 */ s32 unk908;
     /* 0x90C */ u16 unk90C;
     /* 0x90E */ s16 unk90E;
-    /* 0x910 */ u8 *unk910;
+    /* 0x910 */ U7Obj_801216F0 *unk910;
     /* 0x914 */ s32 unk914;
     /* 0x918 */ void *unk918;
     /* 0x91C */ s32 unk91C;
     /* 0x920 */ u16 unk920;
     /* 0x922 */ s16 unk922;
-    /* 0x924 */ u8 *unk924;
+    /* 0x924 */ U7Obj_801216F8 *unk924;
     /* 0x928 */ s32 unk928;
     /* 0x92C */ void *unk92C;
     /* 0x930 */ s32 unk930;
@@ -130,7 +130,7 @@ typedef struct
     /* 0x4C */ s32 unk4C;
     /* 0x50 */ s32 unk50;
     /* 0x54 */ Glow glow;
-    /* 0x70 */ s32 unk70;
+    /* 0x70 */ s32 *unk70;
 } U7Missile; /* size 0x74 */
 
 typedef struct
@@ -176,7 +176,7 @@ void func_80122AB8(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void *func_80122DC0(void *arg0);
 U7Boss *func_80123B80(void);
 void func_80123B90(U7Obj_80123B90 *arg0);
-void func_80122244(void *arg0, s32 arg1, s32 delay);
+void func_80122244(void *arg0, s32 *arg1, s32 delay);
 void func_801236A4(U7Rig *obj);
 void func_801224F4(U7Missile *obj);
 void func_80123BEC(U7Pilot *obj);

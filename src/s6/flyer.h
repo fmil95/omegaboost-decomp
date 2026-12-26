@@ -117,7 +117,7 @@ typedef struct
 
 extern S6Obj_80129DB0 D_80120C38;
 extern u8 D_80120C10[];
-extern u8 D_80120C48[];
+extern s32 D_80120C48[];
 extern u8 D_80120C50[];
 
 void func_80127CB8(S6Sentry *obj);

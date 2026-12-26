@@ -55,4 +55,9 @@ void func_8004CE7C();
 void func_80079E34();
 void func_800530A8();
 
+void func_80065954();
+void func_80079BD0();
+void func_80025BC8();
+void func_800739AC();
+
 #endif /* S9_H */

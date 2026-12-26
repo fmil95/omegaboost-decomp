@@ -243,7 +243,7 @@ void func_801237EC(S1Wing *obj)
         {
             if ((u8) obj->boxes[i].unk1 == 2)
             {
-                func_800735E0(obj, (void *) obj->boxes[i].unk8, (s32) D_80017058);
+                func_800735E0(obj, (void *) obj->boxes[i].unk8, (const void *) D_80017058);
                 playGlowHit(&obj->boxes[i]);
                 obj->health -= obj->boxes[i].unk6;
             }
@@ -251,7 +251,7 @@ void func_801237EC(S1Wing *obj)
         glow = &obj->glow;
         if ((u8) obj->glow.unk1 == 2)
         {
-            func_800735E0(obj, (void *) obj->glow.unk8, (s32) D_80017058);
+            func_800735E0(obj, (void *) obj->glow.unk8, (const void *) D_80017058);
             playGlowHit(glow);
             obj->health -= obj->glow.unk6;
         }
@@ -266,7 +266,7 @@ void func_801237EC(S1Wing *obj)
                 }
                 else
                 {
-                    func_80064F04(obj, &obj->points[i + 7], (s32) D_80015A24, 0x34);
+                    func_80064F04(obj, &obj->points[i + 7], D_80015A24, 0x34);
                     playHitCycle(&obj->points[i + 7], 2, 3);
                     obj->health -= obj->locks[i].damage;
                 }
@@ -274,7 +274,7 @@ void func_801237EC(S1Wing *obj)
         }
         if (obj->lock.unk1 != 0)
         {
-            func_80064F04(obj, &obj->points[32], (s32) D_80015A24, 0x34);
+            func_80064F04(obj, &obj->points[32], D_80015A24, 0x34);
             playHitCycle(&obj->points[32], 2, 3);
             obj->health -= obj->lock.damage;
         }
@@ -444,7 +444,7 @@ void func_801242FC(S1Wing *obj)
         {
             s32 i = randomHullPoint();
 
-            func_80064F04(obj, &obj->points[i], (s32) D_80015A24, 0x34);
+            func_80064F04(obj, &obj->points[i], D_80015A24, 0x34);
             func_8005C0A4(obj, &obj->points[i], D_801212F4);
             playHitCycle(&obj->points[i], 2, 3);
         }
@@ -461,7 +461,7 @@ void func_801242FC(S1Wing *obj)
         {
             s32 i = randomHullPoint();
 
-            func_80064F04(obj, &obj->points[i], (s32) D_80015A24, 0x34);
+            func_80064F04(obj, &obj->points[i], D_80015A24, 0x34);
             func_8005C0A4(obj, &obj->points[i], D_801212F4);
             playHitCycle(&obj->points[i], 2, 3);
         }
@@ -524,7 +524,7 @@ void func_80124B0C(S1Body_80124B0C *arg0)
         temp = arg0->unk974;
         if (temp > 0)
         {
-            func_8005D88C(&arg0->unk94C, 0x3AFF8010, 0x3A000000, temp);
+            func_8005D88C((Vec3 *) &arg0->unk94C, 0x3AFF8010, 0x3A000000, temp);
         }
     }
 }

@@ -31,7 +31,7 @@ typedef struct
 } S5Obj_80123CB8; /* size 0xE8? */
 
 extern u8 D_80120C38[];
-extern u8 D_80120C40[];
+extern s32 D_80120C40[];
 extern u8 D_80120C2C[];
 
 void func_80123C10(S5Obj_80123C10 *arg0, s32 arg1, s32 arg2, s32 arg3);

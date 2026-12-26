@@ -3,16 +3,16 @@
 
 #include "s8.h"
 
-extern u8 D_80122BF4[];
-extern u8 D_80122C00[];
-extern u8 D_80122C0C[];
-extern u8 D_80122C18[];
-extern u8 D_80122C24[];
-extern u8 D_80122C30[];
-extern u8 D_80122C3C[];
-extern u8 D_80122C48[];
-extern u8 D_80122C6C[];
-extern u8 D_80122CA8[];
+extern Vec3 D_80122BF4[];
+extern Vec3 D_80122C00[];
+extern Vec3 D_80122C0C[];
+extern Vec3 D_80122C18[];
+extern Vec3 D_80122C24[];
+extern Vec3 D_80122C30[];
+extern Vec3 D_80122C3C[];
+extern Vec3 D_80122C48[];
+extern Vec3 D_80122C6C[];
+extern Vec3 D_80122CA8[];
 extern u8 D_80122CB4[];
 
 void func_80133408(void *arg0);

@@ -107,14 +107,14 @@ s32 func_80055774(s32 *timer)
         {
             if (((nextRandom() >> 0x10) & 3) == 0)
             {
-                Vec3 *at = (Vec3 *) &D_8009C064->unk34;
+                Vec3 *at = (Vec3 *) &D_8009C064->pos;
 
                 pos.x = (nextRandom() >> 0x16) - 0x200;
                 pos.y = (nextRandom() >> 0x16) - 0x200;
                 pos.z = (nextRandom() >> 0x16) - 0x200;
-                pos.x += D_8009C064->unk34;
-                pos.y += D_8009C064->unk38;
-                pos.z += D_8009C064->unk3C;
+                pos.x += D_8009C064->pos.x;
+                pos.y += D_8009C064->pos.y;
+                pos.z += D_8009C064->pos.z;
                 if (isEven(nextRandom() >> 0x10))
                 {
                     playSoundAtB(at, 1, 0xB);
@@ -123,7 +123,7 @@ s32 func_80055774(s32 *timer)
                 {
                     playSoundAtB(at, 1, 0xC);
                 }
-                func_80064FCC((s32) D_8009C064, &pos, (s32) D_80016174, 0x1A);
+                func_80064FCC(D_8009C064, &pos, (s32) D_80016174, 0x1A);
                 func_80042FB0();
             }
         }
@@ -133,9 +133,9 @@ s32 func_80055774(s32 *timer)
         }
         if (*timer == 3)
         {
-            func_8005E3F4(D_8009C064, &D_8009C064->unk34, D_800143B4);
-            func_8005E3F4(D_8009C064, &D_8009C064->unk34, D_800143CC);
-            func_8005C0A4(D_8009C064, &D_8009C064->unk34, D_800143E4);
+            func_8005E3F4(D_8009C064, &D_8009C064->pos, (Obj_8005E3F4_2 *) D_800143B4);
+            func_8005E3F4(D_8009C064, &D_8009C064->pos, (Obj_8005E3F4_2 *) D_800143CC);
+            func_8005C0A4(D_8009C064, &D_8009C064->pos, (SparkConfig *) D_800143E4);
             func_80043CA4();
             playSoundB(2, 6);
         }
@@ -144,7 +144,7 @@ s32 func_80055774(s32 *timer)
             return 1;
         }
     }
-    func_80078A9C(&pos, &D_8009C064->unk27C, (Vec3 *) &D_8009C064->unk34);
+    func_80078A9C(&pos, &D_8009C064->unk27C, (Vec3 *) &D_8009C064->pos);
     func_80026FD0(D_8009C064, (Vec3 *) D_800143F8, (s32) &D_8009C064->unk27C, &pos);
     return 0;
 }
@@ -162,10 +162,10 @@ void *func_80055AD8(void *arg0)
     obj->rx = 0;
     obj->ry = 0;
     obj->rz = 0;
-    func_8007897C(obj, -0x1000, obj->rx, obj->ry);
-    obj->pos.x += D_8009C064->unk34;
-    obj->pos.y += D_8009C064->unk38;
-    obj->pos.z += D_8009C064->unk3C;
+    func_8007897C((Vec3 *) obj, -0x1000, obj->rx, obj->ry);
+    obj->pos.x += D_8009C064->pos.x;
+    obj->pos.y += D_8009C064->pos.y;
+    obj->pos.z += D_8009C064->pos.z;
     obj->unkC.x = 0;
     obj->unkC.y = 0;
     obj->unkC.z = -0x1000;
@@ -198,9 +198,9 @@ void func_80055BBC(FollowCamera *arg0)
     arg0->accel.y = 0;
     arg0->accel.z = 0;
     func_8007897C(&arg0->pos, arg0->distance, arg0->angle.x, arg0->angle.y);
-    arg0->pos.x += D_8009C064->unk34;
-    arg0->pos.y += D_8009C064->unk38;
-    arg0->pos.z += D_8009C064->unk3C;
+    arg0->pos.x += D_8009C064->pos.x;
+    arg0->pos.y += D_8009C064->pos.y;
+    arg0->pos.z += D_8009C064->pos.z;
     D_800A7D18.unk0 = arg0->pos.x;
     D_800A7D18.unk4 = arg0->pos.y;
     D_800A7D18.unk8 = arg0->pos.z;
@@ -250,11 +250,11 @@ void func_80055D74(FollowCamera *arg0)
     {
         pull = -0xC00;
     } while (0);
-    arg0->pos.x += D_8009C064->unk34;
+    arg0->pos.x += D_8009C064->pos.x;
     pull -= arg0->distance;
     pull *= 4;
-    arg0->pos.y += D_8009C064->unk38;
-    arg0->pos.z += D_8009C064->unk3C;
+    arg0->pos.y += D_8009C064->pos.y;
+    arg0->pos.z += D_8009C064->pos.z;
     arg0->zoomAccel += pull;
     arg0->zoomSpeed += arg0->zoomAccel;
     arg0->distance += arg0->zoomSpeed >> 12;

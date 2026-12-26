@@ -305,7 +305,7 @@ void func_80036350(TitleScreen *arg0)
 {
     s32 i;
 
-    func_80036724(arg0);
+    func_80036724((ScoreScreen *) arg0);
     for (i = 0; i < 10; i++)
     {
         updateLetter(&arg0->letters[i]);

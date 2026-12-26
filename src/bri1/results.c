@@ -334,7 +334,7 @@ void func_80126058(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
     do
     {
         temp_v0_2 = (void *) (var_a0 + (s32) temp_v0);
-        temp_v0_2 = (u8 *) temp_v0_2 + 0x2C;
+        temp_v0_2 = (Vec3 *) ((u8 *) temp_v0_2 + 0x2C);
         var_a1 += 1;
         temp_v0_2->x = 0;
         temp_v0_2->y = 0;

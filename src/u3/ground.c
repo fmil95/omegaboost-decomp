@@ -47,7 +47,7 @@ void func_801233AC(Obj1C *arg0)
     u32 temp_v1;
 
     temp_v1 = nextRandom();
-    ptr1 = ((temp_v1 >> 0x1E) * 0x48) + (*(s32 *) &D_8009C064);
+    ptr1 = (void *) (((temp_v1 >> 0x1E) * 0x48) + (*(s32 *) &D_8009C064));
     ptr1 = ptr1 + 0x54C;
     func_80073CB0(arg0, ptr1, D_80120948);
     temp_v1_2 = arg0->unk8;

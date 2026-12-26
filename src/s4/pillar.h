@@ -67,7 +67,7 @@ typedef struct
     /* 0x9C */ s32 soundTimer;
 } S4Walker;
 
-extern u8 D_801207D8[];
+extern s32 D_801207D8[];
 extern u8 D_801207A8[];
 extern u8 D_801207C0[];
 extern u8 D_801207CC[];

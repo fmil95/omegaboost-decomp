@@ -38,7 +38,7 @@ void func_8012BB7C(S5Obj_8012BB7C *arg0)
         temp_s1 = arg0->unkD;
         if (temp_s1 == 1)
         {
-            func_80064F04((s32) arg0, arg0, (s32) D_80015A24, 0x34);
+            func_80064F04(arg0, (Vec3 *) arg0, D_80015A24, 0x34);
             arg0->unk2C = (s32) temp_s1;
         }
     }
@@ -57,7 +57,7 @@ void func_8012BB7C(S5Obj_8012BB7C *arg0)
         {
             list = &D_800A7EF8;
             arg0->unk18 = list->unk10;
-            list->unk10 = (s32) box;
+            list->unk10 = box;
         }
     }
     arg0->unk8 += 0x400 + D_8009C030->unk4C;
@@ -72,10 +72,10 @@ void func_8012BC48(s32 arg0)
     sp10.y = 0;
     sp10.z = -0x1000;
     tmp = (s32) &sp10;
-    func_8005911C(D_801213FC, arg0, tmp, 0x02000200);
-    func_8005911C(D_80121404, arg0, (s32) &sp10, 0x04000400);
+    func_8005911C(D_801213FC, (Vec3 *) arg0, (void *) tmp, 0x02000200);
+    func_8005911C(D_80121404, (Vec3 *) arg0, &sp10, 0x04000400);
 }
 
-u8 D_801213FC[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
+s32 D_801213FC[2] IN_RODATA = { 0x3AFFFFFF, 0x3A101010 };
 
-u8 D_80121404[8] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58 };
+s32 D_80121404[2] IN_RODATA = { 0x3A1080FF, 0x3A101080 };

@@ -82,8 +82,8 @@ void func_80120EE4(void *arg0)
     GLOW_X = 0;
     GLOW_Y = 0;
     GLOW_Z = 0;
-    GLOW_Z = D_8009C064->unk3C;
-    angle = func_8007A858(D_8009C064->unk38, D_8009C064->unk34);
+    GLOW_Z = D_8009C064->pos.z;
+    angle = func_8007A858(D_8009C064->pos.y, D_8009C064->pos.x);
     pushTranslateFarXYZ(GLOW_X, GLOW_Y, GLOW_Z);
     rollMatrix(D_8009C010, angle);
     s->shift = loadShiftedMatrix(D_8009C010);

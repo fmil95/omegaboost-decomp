@@ -47,7 +47,7 @@ void func_8007445C(Obj_8007445C *arg0);
 void func_800743D0(Burst *burst);
 void func_80073DEC(Burst *burst);
 void func_800739AC(void *arg0, Vec3 *pos, void *target, BurstConfig *config);
-void func_800735E0(void *arg0, Vec3 *pos, void *arg2);
+void func_800735E0(void *arg0, Vec3 *pos, const void *arg2);
 void func_80073720(void *arg0, Vec3 *pos, void *arg2);
 void func_80073868(void *arg0, Vec3 *pos, void *arg2);
 void func_80073B30(void *parent, Vec3 *pos, s32 depth, BurstConfig *config);

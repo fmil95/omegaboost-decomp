@@ -52,9 +52,9 @@ void func_80120AD0(Obj8_2 *arg0, Vec3 *arg1)
     obj->motion.speed.x = 0;
     obj->motion.speed.y = 0;
     obj->motion.speed.z = 0;
-    obj->motion.pos.x = arg1->x + D_8009C064->unk34;
-    obj->motion.pos.y = arg1->y + D_8009C064->unk38;
-    obj->motion.pos.z = arg1->z + D_8009C064->unk3C;
+    obj->motion.pos.x = arg1->x + D_8009C064->pos.x;
+    obj->motion.pos.y = arg1->y + D_8009C064->pos.y;
+    obj->motion.pos.z = arg1->z + D_8009C064->pos.z;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -82,17 +82,17 @@ static __inline__ s32 isDroneNear(U1Drone *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -161,7 +161,7 @@ void func_80120CA4(U1Drone *obj)
             func_80121BF4(obj, &obj->motion.pos, (Obj8_3 *) &obj->spin.pos);
             playSoundAtB(&obj->motion.pos, 2, 0);
         }
-        func_80078A9C(&a, &obj->motion.pos, (Vec3 *) &D_8009C064->unk34);
+        func_80078A9C(&a, &obj->motion.pos, (Vec3 *) &D_8009C064->pos);
         b.x = a.x - obj->spin.pos.x;
         b.y = a.y - obj->spin.pos.y;
         b.z = a.z - obj->spin.pos.z;
@@ -181,7 +181,7 @@ void func_80120CA4(U1Drone *obj)
         }
         break;
     case 2:
-        func_80078A9C(&c, &obj->motion.pos, (Vec3 *) &D_8009C064->unk34);
+        func_80078A9C(&c, &obj->motion.pos, (Vec3 *) &D_8009C064->pos);
         c.y += 0x80000000;
         c.x = -c.x;
         d.x = c.x - obj->spin.pos.x;
@@ -289,7 +289,7 @@ void func_80121A74(Obj8_2 *arg0)
         rot.x = nextRandom();
         rot.y = nextRandom();
         rot.z = 0;
-        p = &vel;
+        p = (Vec3 *) &vel;
         func_8007897C(p, 0xB000, rot.x, rot.y);
         func_80120AD0(arg0, p);
         arg0->unk4++;
@@ -356,7 +356,7 @@ void func_80121BF4(void *arg0, Vec3 *arg1, Obj8_3 *arg2)
     temp_v0->pos.y = arg1->y;
     temp_v0->pos.z = arg1->z;
     func_8007A030(&temp_v0->unk24, -0x400, arg2->unk0, arg2->unk4);
-    func_8007897C(&sp18, 0x355555, arg2->unk0, arg2->unk4);
+    func_8007897C((Vec3 *) &sp18, 0x355555, arg2->unk0, arg2->unk4);
     temp_v0->vel.x = sp18.x;
     temp_v0->vel.y = sp18.y;
     temp_v0->vel.z = sp18.z;

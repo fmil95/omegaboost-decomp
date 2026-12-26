@@ -158,7 +158,7 @@ void func_8012C088(void *arg0)
     obj->motion.pos.z = 0;
     obj->motion.pos.x = 0;
     obj->motion.pos.y = -0x1000;
-    obj->motion.pos.z = D_8009C064->unk3C - 0x20000;
+    obj->motion.pos.z = D_8009C064->pos.z - 0x20000;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -196,13 +196,13 @@ void func_8012C088(void *arg0)
     obj->voice = -1;
     obj->isCrowded = 0;
     obj->unk74C = 0;
-    func_8012A5B0(obj->spring);
+    func_8012A5B0((S5Obj_8012A5B0 *) obj->spring);
     obj->charge = 0;
     obj->isAngry = 0;
     countSpawn();
     setFlag0();
     setFlag1();
-    func_80049080(obj, obj->health, 0);
+    func_80049080((s32) obj, obj->health, 0);
     func_8003AE00();
 }
 
@@ -423,7 +423,7 @@ static __inline__ void updateGun(S5Pod *pod)
         switch (pod->gun.glow.unk1)
         {
         case 2:
-            func_800735E0(D_80132984, pod->gun.glow.unk8, D_80017058);
+            func_800735E0(D_80132984, (Vec3 *) pod->gun.glow.unk8, D_80017058);
             playSoundCycleB((void *) glow->unk8, 1, 4);
             gun->health -= gun->glow.unk6;
             func_80131B6C(gun->glow.unk6);
@@ -431,8 +431,8 @@ static __inline__ void updateGun(S5Pod *pod)
             break;
         case 1:
             hurtPlayer(0x3C);
-            playSoundNearA(&D_8009C064->unk34, 3, 1);
-            func_800735E0(D_80132984, &D_8009C064->unk34, D_80017058);
+            playSoundNearA(&D_8009C064->pos, 3, 1);
+            func_800735E0(D_80132984, &D_8009C064->pos, D_80017058);
             break;
         }
         switch (gun->lock.unk1)
@@ -661,7 +661,7 @@ void func_8012C3E4(S5Hive *obj)
         glow = &obj->glow;
         if (obj->glow.unk1 == 2)
         {
-            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            func_800735E0(obj, (Vec3 *) obj->glow.unk8, D_80017058);
             playSoundCycleB((void *) glow->unk8, 1, 4);
             obj->health -= obj->glow.unk6;
             setGauge(obj->health);
@@ -858,7 +858,7 @@ void func_8012DDD8(S5Hive *obj)
     obj->spin.accel.x += pull.x;
     obj->spin.accel.y += pull.y;
     obj->spin.accel.z += pull.z;
-    if (obj->motion.pos.z > D_8009C064->unk3C - 0x8000)
+    if (obj->motion.pos.z > D_8009C064->pos.z - 0x8000)
     {
         obj->mode = 1;
         obj->step = 0;
@@ -875,7 +875,7 @@ static __inline__ void updatePodGun(S5Pod *pod)
     if (((nextRandom() >> 0x10) & 0xF) == 0)
     {
         player = D_8009C064;
-        func_80078A9C(&angle, &gun->center, &player->unk34);
+        func_80078A9C(&angle, &gun->center, &player->pos);
         func_8012BCBC(D_80132984, &gun->center, (u32 *) &angle);
         playBoltSoundAt(&gun->center, 2, 0);
         gun->flare.x = 0;
@@ -912,7 +912,7 @@ void func_8012E190(S5Hive *obj)
         {
             openPod(&obj->pods[i]);
         }
-        if (obj->motion.pos.z > D_8009C064->unk3C - 0x8000)
+        if (obj->motion.pos.z > D_8009C064->pos.z - 0x8000)
         {
             obj->timer = 0x1E;
             obj->swing = 0;
@@ -931,11 +931,11 @@ void func_8012E190(S5Hive *obj)
         turnHive(obj, &D_80121664, 0x28);
         if (D_800A7C30.unk4 != 0)
         {
-            obj->motion.accel.z += getPull(D_8009C064->unk3C - 0x4000, obj->motion.pos.z, 0x14);
+            obj->motion.accel.z += getPull(D_8009C064->pos.z - 0x4000, obj->motion.pos.z, 0x14);
         }
         else
         {
-            obj->motion.accel.z += getPull(D_8009C064->unk3C - 0x8000, obj->motion.pos.z, 0x14);
+            obj->motion.accel.z += getPull(D_8009C064->pos.z - 0x8000, obj->motion.pos.z, 0x14);
         }
         if (obj->isCrowded != 0)
         {
@@ -950,7 +950,7 @@ void func_8012E190(S5Hive *obj)
         break;
     case 4:
         turnHive(obj, &D_80121664, 0x28);
-        obj->motion.accel.z += getPull(D_8009C064->unk3C - 0x8000, obj->motion.pos.z, 0x14);
+        obj->motion.accel.z += getPull(D_8009C064->pos.z - 0x8000, obj->motion.pos.z, 0x14);
         for (i = 0; i < 6; i++)
         {
             updatePodGun(&obj->pods[i]);
@@ -1014,7 +1014,7 @@ void func_8012E948(S5Hive *obj)
         {
             openPod(&obj->pods[i]);
         }
-        if (obj->motion.pos.z > D_8009C064->unk3C + 0x4000)
+        if (obj->motion.pos.z > D_8009C064->pos.z + 0x4000)
         {
             obj->timer = 0x1E;
             obj->swing = 0;
@@ -1031,7 +1031,7 @@ void func_8012E948(S5Hive *obj)
         break;
     case 3:
         turnHive(obj, &D_8012168C, 0x28);
-        obj->motion.accel.z += getPull(D_8009C064->unk3C, obj->motion.pos.z, 0x14);
+        obj->motion.accel.z += getPull(D_8009C064->pos.z, obj->motion.pos.z, 0x14);
         if (obj->isCrowded != 0)
         {
             obj->step = 5;
@@ -1045,7 +1045,7 @@ void func_8012E948(S5Hive *obj)
         break;
     case 4:
         turnHive(obj, &D_8012168C, 0x28);
-        obj->motion.accel.z += getPull(D_8009C064->unk3C, obj->motion.pos.z, 0x14);
+        obj->motion.accel.z += getPull(D_8009C064->pos.z, obj->motion.pos.z, 0x14);
         if (((nextRandom() >> 0x10) & 3) == 0)
         {
             func_8012A7D0(obj, &obj->pods[((nextRandom() >> 0x10) * 6) >> 0x10].gun.center, 1);
@@ -1276,11 +1276,11 @@ void func_8012F0D8(S5Hive *obj)
     addPull(&obj->motion.accel.y, wave, obj->motion.pos.y, 0x14);
     if (D_800A7C30.unk4 != 0)
     {
-        obj->motion.accel.z += getPull(D_8009C064->unk3C - 0x6000, obj->motion.pos.z, 0x14);
+        obj->motion.accel.z += getPull(D_8009C064->pos.z - 0x6000, obj->motion.pos.z, 0x14);
     }
     else
     {
-        obj->motion.accel.z += getPull(D_8009C064->unk3C - 0x8000, obj->motion.pos.z, 0x14);
+        obj->motion.accel.z += getPull(D_8009C064->pos.z - 0x8000, obj->motion.pos.z, 0x14);
     }
     turnHiveTo(obj, target.x, target.y, target.z, 0x51);
     if (obj->maxHealth - obj->health >= 2001)
@@ -1359,7 +1359,7 @@ void func_8012FBAC(S5Hive *obj)
         {
             openPod(&obj->pods[i]);
         }
-        if (obj->motion.pos.z > D_8009C064->unk3C + 0x4000)
+        if (obj->motion.pos.z > D_8009C064->pos.z + 0x4000)
         {
             obj->timer = 0x1E;
             obj->swing = 0;
@@ -1376,7 +1376,7 @@ void func_8012FBAC(S5Hive *obj)
         break;
     case 3:
         turnHive(obj, &D_801216F0, 0x28);
-        obj->motion.accel.z += getPull(D_8009C064->unk3C + 0x8000, obj->motion.pos.z, 0x14);
+        obj->motion.accel.z += getPull(D_8009C064->pos.z + 0x8000, obj->motion.pos.z, 0x14);
         if (--obj->timer < 0)
         {
             obj->swing = 0;
@@ -1385,15 +1385,15 @@ void func_8012FBAC(S5Hive *obj)
             {
                 startCircle(&obj->pods[i]);
             }
-            func_8012A594(obj->spring, &obj->points[4]);
+            func_8012A594((Obj14_2 *) obj->spring, (s32) &obj->points[4]);
             obj->charge = 0x78;
             func_80050A54(obj, &obj->points[4], D_801216FC);
         }
         break;
     case 4:
         turnHive(obj, &D_801216F0, 0x28);
-        obj->motion.accel.z += getPull(D_8009C064->unk3C + 0x2000, obj->motion.pos.z, 0x14);
-        func_8012A5BC(obj->spring, 0x2D82);
+        obj->motion.accel.z += getPull(D_8009C064->pos.z + 0x2000, obj->motion.pos.z, 0x14);
+        func_8012A5BC((Spring *) obj->spring, 0x2D82);
         if (obj->charge == 0x5A)
         {
             {
@@ -1417,7 +1417,7 @@ void func_8012FBAC(S5Hive *obj)
         }
         if (obj->charge < 0)
         {
-            func_8012A5B0(obj->spring);
+            func_8012A5B0((S5Obj_8012A5B0 *) obj->spring);
             func_80129E7C(obj, &obj->points[4]);
             if (obj->voice >= 0)
             {
@@ -1440,7 +1440,7 @@ void func_8012FBAC(S5Hive *obj)
     obj->motion.accel.y += getPull(0, obj->motion.pos.y, 0x14);
     if (obj->maxHealth - obj->health >= 1501)
     {
-        func_8012A5B0(obj->spring);
+        func_8012A5B0((S5Obj_8012A5B0 *) obj->spring);
         obj->maxHealth = obj->health;
         if (isEven(nextRandom() >> 0x10))
         {
@@ -1458,9 +1458,9 @@ u8 D_80121720[24] IN_RODATA = {
     192, 192, 128, 58, 192, 192, 128, 58, 128, 128, 64, 58, 128, 128, 64, 58, 0, 0, 0, 58, 0, 0, 0, 58,
 };
 
-u8 D_80121738[8] IN_RODATA = { 255, 255, 128, 58, 0, 8, 0, 0 };
+s32 D_80121738[2] IN_RODATA = { 0x3A80FFFF, 0x00000800 };
 
-u8 D_80121740[12] IN_RODATA = { 255, 255, 128, 58, 0, 32, 0, 0, 0, 0, 0, 0 };
+s32 D_80121740[3] IN_RODATA = { 0x3A80FFFF, 0x00002000, 0 };
 
 static __inline__ s16 playMonoB(s32 kind, s16 id)
 {
@@ -1564,7 +1564,7 @@ void func_8013042C(S5Hive *obj)
             joltHive(obj);
         }
         pos = &obj->motion.pos;
-        if (obj->motion.pos.z > D_8009C064->unk3C)
+        if (obj->motion.pos.z > D_8009C064->pos.z)
         {
             obj->step++;
             obj->timer = 0x5A;
@@ -1591,7 +1591,7 @@ void func_8013042C(S5Hive *obj)
             func_80064F04(obj, &pos, D_8001567C, 0x1A);
             joltHive(obj);
         }
-        obj->motion.accel.z += getPull(D_8009C064->unk3C, obj->motion.pos.z, 0x14);
+        obj->motion.accel.z += getPull(D_8009C064->pos.z, obj->motion.pos.z, 0x14);
         if (--obj->timer < 0)
         {
             obj->timer = 0x96;
@@ -1613,7 +1613,7 @@ void func_8013042C(S5Hive *obj)
         }
         if (((nextRandom() >> 0x10) & 7) == 0)
         {
-            func_8012A6B4(obj, D_80121720, &obj->motion.pos, &obj->spin.pos);
+            func_8012A6B4(obj, (s32) D_80121720, (s32) &obj->motion.pos, (s32) &obj->spin.pos);
             playMonoB(3, 5 - obj->swing);
             if (++obj->swing >= 6)
             {

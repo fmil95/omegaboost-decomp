@@ -400,6 +400,11 @@ s16 func_80089A94(s16 max, s16 value);
 void func_8008A178(void (*callback)(void));
 s16 func_8008A360(void);
 s16 func_8008A72C(s16 id);
+/* the PsyQ library, which has no header for these */
+s32 SetIntrMask();
+void *DMACallback();
+
+void func_8008A81C(s16 type);
 void func_8008A8E0(s32 left, s32 right);
 void func_8008AA18(s16 feedback);
 void func_8008AA80(u16 mono);

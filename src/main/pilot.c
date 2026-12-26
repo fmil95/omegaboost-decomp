@@ -86,7 +86,7 @@ void func_80040914(Pulled *arg0, s32 pull, s32 friction)
     arg0->accel.z = 0;
 }
 
-void func_80040A90(Obj_80040A90 *arg0, s32 arg1, s32 pull, s32 friction)
+void func_80040A90(Obj_80040A90 *arg0, Vec3 *arg1, s32 pull, s32 friction)
 {
     Vec3 drag;
     s32 x, y;
@@ -144,7 +144,7 @@ void func_80040BC8(Pulled *arg0, s32 pull, s32 friction)
 
 void func_80040D44(CockpitPart *arg0, s32 arg1)
 {
-    pushTranslate(&D_8001357C[arg1]);
+    pushTranslate((void *) &D_8001357C[arg1]);
     rotateMatrix(&arg0[1].unk4);
     func_8006ACD4(arg0->unk0, 1);
     popMatrix();
@@ -208,8 +208,8 @@ static __inline__ void placeJoint(PackedVec *in)
 
 static __inline__ void transformJoint(SVec4 *out, Vec3 *angle, SVec4 *offset)
 {
-    func_80078014(WORK_ROTATION, angle);
-    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+    func_80078014((MATRIX *) WORK_ROTATION, angle);
+    func_80077CE0(WORK_MATRIX, (MATRIX *) WORK_ROTATION);
     gte_SetRotMatrix(WORK_MATRIX);
     gte_SetTransMatrix(WORK_MATRIX);
     gte_ldv0(offset);
@@ -848,17 +848,17 @@ void func_80043CA4(void)
     u8 *player = (u8 *) D_8009C064;
 
     *(s32 *) (player + 0x650) = 1;
-    func_80055434(D_8009C064, player + 0x250, player + 0x274);
-    func_80055434(D_8009C064, 0, player + 0x49C);
-    func_80055434(D_8009C064, 0, player + 0x4B4);
-    func_80055434(D_8009C064, 0, player + 0x4CC);
-    func_80055434(D_8009C064, player + 0x388, player + 0x3AC);
-    func_80055434(D_8009C064, player + 0x3E8, player + 0x40C);
-    func_80055434(D_8009C064, player + 0x418, player + 0x43C);
-    func_80055434(D_8009C064, player + 0x448, player + 0x46C);
-    func_80055434(D_8009C064, player + 0x4D8, player + 0x4FC);
-    func_80055434(D_8009C064, player + 0x568, player + 0x58C);
-    func_80055434(D_8009C064, player + 0x5F8, player + 0x61C);
+    func_80055434(D_8009C064, (Vec3 *) (player + 0x250), (Vec3 *) (player + 0x274));
+    func_80055434(D_8009C064, 0, (Vec3 *) (player + 0x49C));
+    func_80055434(D_8009C064, 0, (Vec3 *) (player + 0x4B4));
+    func_80055434(D_8009C064, 0, (Vec3 *) (player + 0x4CC));
+    func_80055434(D_8009C064, (Vec3 *) (player + 0x388), (Vec3 *) (player + 0x3AC));
+    func_80055434(D_8009C064, (Vec3 *) (player + 0x3E8), (Vec3 *) (player + 0x40C));
+    func_80055434(D_8009C064, (Vec3 *) (player + 0x418), (Vec3 *) (player + 0x43C));
+    func_80055434(D_8009C064, (Vec3 *) (player + 0x448), (Vec3 *) (player + 0x46C));
+    func_80055434(D_8009C064, (Vec3 *) (player + 0x4D8), (Vec3 *) (player + 0x4FC));
+    func_80055434(D_8009C064, (Vec3 *) (player + 0x568), (Vec3 *) (player + 0x58C));
+    func_80055434(D_8009C064, (Vec3 *) (player + 0x5F8), (Vec3 *) (player + 0x61C));
 }
 
 static __inline__ void setTurn(Vec3 *angle, Vec3 *from)
@@ -930,13 +930,13 @@ static __inline__ void placeWorkAt(Vec3 *pos)
 
 static __inline__ void setWorkRotation(Vec3 *angle)
 {
-    func_80078014(WORK_ROTATION, angle);
+    func_80078014((MATRIX *) WORK_ROTATION, angle);
 }
 
 static __inline__ void rotateWorkX(Vec3 *angle)
 {
     setWorkRotation(angle);
-    func_80077CE0(WORK_MATRIX, WORK_ROTATION);
+    func_80077CE0(WORK_MATRIX, (MATRIX *) WORK_ROTATION);
 }
 
 static __inline__ void loadRotation(Matrix *m)
@@ -1013,25 +1013,25 @@ void func_80043DA8(PilotBody *body)
     {
         func_80045160(body);
     }
-    func_80040BC8(&body->head, 0x333, 0x666);
-    func_80040914(&body->joints[0], 0x333, 0x666);
-    func_80040914(&body->joints[1], 0x1EB, 0x666);
-    func_80040790(&body->joints[2], &body->joints[1].motion.pos, 0x199, 0x733);
+    func_80040BC8((Pulled *) &body->head, 0x333, 0x666);
+    func_80040914((Pulled *) &body->joints[0], 0x333, 0x666);
+    func_80040914((Pulled *) &body->joints[1], 0x1EB, 0x666);
+    func_80040790((Pulled *) &body->joints[2], &body->joints[1].motion.pos, 0x199, 0x733);
     if (body->joints[1].motion.pos.z - body->joints[2].motion.pos.z > 0x15555555)
     {
         setTurn(&body->joints[2].motion.pos, &body->joints[1].motion.pos);
     }
-    func_80040790(&body->joints[3], &body->joints[1].motion.pos, 0x199, 0x733);
+    func_80040790((Pulled *) &body->joints[3], &body->joints[1].motion.pos, 0x199, 0x733);
     if (body->joints[1].motion.pos.z - body->joints[3].motion.pos.z < (s32) 0xEAAAAAAB)
     {
         setTurn(&body->joints[3].motion.pos, &body->joints[1].motion.pos);
     }
-    func_80040914(&body->joints[4], 0x333, 0x666);
-    func_80040914(&body->joints[5], 0x333, 0x666);
-    func_80040790(&body->joints[6], &body->joints[4].motion.pos, 0x333, 0x666);
-    func_80040790(&body->joints[7], &body->joints[5].motion.pos, 0x333, 0x666);
-    func_80040790(&body->joints[8], &body->joints[6].motion.pos, 0x666, 0xCCC);
-    func_80040790(&body->joints[9], &body->joints[7].motion.pos, 0x666, 0xCCC);
+    func_80040914((Pulled *) &body->joints[4], 0x333, 0x666);
+    func_80040914((Pulled *) &body->joints[5], 0x333, 0x666);
+    func_80040790((Pulled *) &body->joints[6], &body->joints[4].motion.pos, 0x333, 0x666);
+    func_80040790((Pulled *) &body->joints[7], &body->joints[5].motion.pos, 0x333, 0x666);
+    func_80040790((Pulled *) &body->joints[8], &body->joints[6].motion.pos, 0x666, 0xCCC);
+    func_80040790((Pulled *) &body->joints[9], &body->joints[7].motion.pos, 0x666, 0xCCC);
     pullCover(body->covers[0], body->joints[2].motion.pos.x, 0xF5, 0x733);
     distance = body->joints[2].motion.pos.x - body->covers[0].angle.z;
     if (distance < (s32) 0x95555556)
@@ -1062,11 +1062,11 @@ void func_80043DA8(PilotBody *body)
     {
         body->covers[3].angle.z = body->covers[1].angle.z;
     }
-    func_80040BC8(&body->limbs[0], 0x666, 0xCCC);
-    func_80040A90(&body->limbs[1], &body->joints[0].motion.pos, 0x199, 0x666);
-    func_80040A90(&body->limbs[2], &body->joints[0].motion.pos, 0x199, 0x666);
-    func_80040A90(&body->limbs[3], &body->joints[0].motion.pos, 0x199, 0x666);
-    func_80040A90(&body->limbs[4], &body->joints[0].motion.pos, 0x199, 0x666);
+    func_80040BC8((Pulled *) &body->limbs[0], 0x666, 0xCCC);
+    func_80040A90((Obj_80040A90 *) &body->limbs[1], &body->joints[0].motion.pos, 0x199, 0x666);
+    func_80040A90((Obj_80040A90 *) &body->limbs[2], &body->joints[0].motion.pos, 0x199, 0x666);
+    func_80040A90((Obj_80040A90 *) &body->limbs[3], &body->joints[0].motion.pos, 0x199, 0x666);
+    func_80040A90((Obj_80040A90 *) &body->limbs[4], &body->joints[0].motion.pos, 0x199, 0x666);
     placeNext((PackedVec *) &body->joints[1].offset, &body->joints[1].motion.pos,
               (SVec4 *) &body->joints[3].offset, 2);
     placeNext((PackedVec *) &body->joints[1].offset, &body->joints[1].motion.pos,
@@ -1099,7 +1099,7 @@ void func_80043DA8(PilotBody *body)
     setAngleX(POSE_ANGLE, body->covers[3].angle.z);
     placeNext((PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos,
               (SVec4 *) &body->head.offset, 8);
-    func_80079F98((s32) POSE_DIR, (s32) &body->head.offset, (s32) &body->head.motion.pos);
+    func_80079F98(POSE_DIR, &body->head.offset, &body->head.motion.pos);
     applyMatrix(&body->head.hand, POSE_DIR, (u8 *) D_8009C064 + 0x6C);
     func_80041474((Arm *) &body->limbs[1], (PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos,
                   0x10, 0);
@@ -1111,7 +1111,7 @@ void func_80043DA8(PilotBody *body)
                   0x13, 0);
     func_80041474((Arm *) &body->limbs[0], (PackedVec *) &body->joints[9].offset, &body->joints[9].motion.pos,
                   0xF, 1);
-    func_80079F48((s32) &body->unk408, (s32) &D_8009BC40, (s32) ((u8 *) D_8009C064 + 0x6C));
+    func_80079F48(&body->unk408, &D_8009BC40, ((u8 *) D_8009C064 + 0x6C));
     body->unk408 += body->head.hand.x;
     body->unk40C += body->head.hand.y;
     body->unk410 += body->head.hand.z;
@@ -1130,10 +1130,10 @@ void func_80045078(CockpitPart *arg0)
     func_80040F0C(&arg0[13]);
     func_80040F0C(&arg0[17]);
     func_80040F0C(&arg0[21]);
-    func_800410C8(&arg0[23], &arg0[8].unk4);
-    func_800410C8(&arg0[25], &arg0[8].unk4);
-    func_800410C8(&arg0[24], &arg0[10].unk4);
-    func_800410C8(&arg0[26], &arg0[10].unk4);
+    func_800410C8(&arg0[23], (Vec3 *) &arg0[8].unk4);
+    func_800410C8(&arg0[25], (Vec3 *) &arg0[8].unk4);
+    func_800410C8(&arg0[24], (Vec3 *) &arg0[10].unk4);
+    func_800410C8(&arg0[26], (Vec3 *) &arg0[10].unk4);
     func_800412B8(&arg0[27]);
     func_800412B8(&arg0[30]);
     func_800412B8(&arg0[33]);
@@ -1254,27 +1254,27 @@ void func_80045160(PilotBody *body)
     {
         if (D_8009C064->unk730 != 0)
         {
-            func_80043A5C(body);
+            func_80043A5C((CockpitPart *) body);
         }
         else
         {
-            func_80042DB0(body);
+            func_80042DB0((CockpitPart *) body);
         }
         return;
     }
     if (D_8009C064->unk128 == 5)
     {
-        func_80042A04(body);
+        func_80042A04((CockpitPart *) body);
         return;
     }
     if (D_8009C064->unk140 != 0 && D_8009C030->unk4C == 0)
     {
-        func_80042644(body);
+        func_80042644((CockpitPart *) body);
         return;
     }
     if (D_8009C064->unk13C != 0)
     {
-        func_80042A04(body);
+        func_80042A04((CockpitPart *) body);
         return;
     }
     if (D_8009C064->unk158 != 0 || D_8009C030->unk4C > 0)
@@ -1292,7 +1292,7 @@ void func_80045160(PilotBody *body)
                 goto forward;
             }
             changeSide(body);
-            func_80042284(body);
+            func_80042284((Obj_80042284 *) body);
             body->isBraking = 1;
         }
         else
@@ -1301,13 +1301,13 @@ void func_80045160(PilotBody *body)
             if (POSE_DIR_Z >= 0)
             {
             forward:
-                func_800421C0(body);
+                func_800421C0((CockpitPart *) body);
                 body->isBraking = 0;
             }
             else
             {
                 changeSide(body);
-                func_800423D8(body);
+                func_800423D8((CockpitPart *) body);
                 body->isBraking = 1;
             }
         }
@@ -1329,30 +1329,30 @@ void func_80045160(PilotBody *body)
             }
             if (POSE_STICK->vy < -0x800)
             {
-                func_80041EDC(body);
+                func_80041EDC((CockpitPart *) body);
             }
             else if (POSE_STICK->vy > 0x800)
             {
-                func_80041D34(body);
+                func_80041D34((CockpitPart *) body);
             }
         }
         else
         {
             if (POSE_STICK->vx < -0x800)
             {
-                func_80041FA8(body);
+                func_80041FA8((CockpitPart *) body);
             }
             else if (POSE_STICK->vx > 0x800)
             {
-                func_800420B0(body);
+                func_800420B0((CockpitPart *) body);
             }
             if (POSE_STICK->vy < -0x800)
             {
-                func_80041EDC(body);
+                func_80041EDC((CockpitPart *) body);
             }
             else if (POSE_STICK->vy > 0x800)
             {
-                func_80041D34(body);
+                func_80041D34((CockpitPart *) body);
             }
         }
     }
@@ -1361,23 +1361,23 @@ void func_80045160(PilotBody *body)
         body->isBraking = 0;
         if (POSE_STICK->vx < -0x800)
         {
-            func_80041FA8(body);
+            func_80041FA8((CockpitPart *) body);
             D_8009C064->unk10C += 0x28744E;
         }
         else if (POSE_STICK->vx > 0x800)
         {
-            func_800420B0(body);
+            func_800420B0((CockpitPart *) body);
             D_8009C064->unk10C += 0x28744E;
         }
         if (POSE_STICK->vy < -0x800)
         {
-            func_80041EDC(body);
+            func_80041EDC((CockpitPart *) body);
             body->joints[2].motion.accel.z += 0xFA0000;
             body->joints[3].motion.accel.z -= 0xFA0000;
         }
         else
         {
-            func_800424D8(body);
+            func_800424D8((CockpitPart *) body);
         }
     }
     target = getTarget();
@@ -1387,9 +1387,9 @@ void func_80045160(PilotBody *body)
         PoseScratch *s;
         s32 shift;
 
-        POSE_X = target->x - ship->unk34;
-        POSE_Y = target->y - ship->unk38;
-        POSE_Z = target->z - ship->unk3C;
+        POSE_X = target->x - ship->pos.x;
+        POSE_Y = target->y - ship->pos.y;
+        POSE_Z = target->z - ship->pos.z;
         shift = fitShift(POSE_SCRATCH->offset.x, POSE_SCRATCH->offset.y, POSE_SCRATCH->offset.z);
         POSE_DIR_X = POSE_X >> shift;
         POSE_DIR_Y = POSE_Y >> shift;
@@ -1441,7 +1441,7 @@ void func_80045160(PilotBody *body)
     {
         if (D_8009C064->unk158 != 0 || D_8009C030->unk4C > 0)
         {
-            func_80042940(body);
+            func_80042940((CockpitPart *) body);
         }
         else
         {
@@ -1465,7 +1465,7 @@ void func_80045160(PilotBody *body)
             body->breath = ((s32) ((nextRandom() >> 0x10) * 0x5A) >> 0x10) - 0x96;
         }
     }
-    func_80042BFC(body);
+    func_80042BFC((CockpitPart *) body);
 }
 
 void func_80045D30(void)

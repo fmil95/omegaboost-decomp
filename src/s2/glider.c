@@ -118,7 +118,7 @@ void func_8012BC44(void *arg0, Vec3 *arg1, Vec3 *arg2)
     temp_v0->unkB8 = 1;
     temp_v0->unkBC = 1;
     func_8003B7A8((u8 *) temp_v0 + 0xC0, temp_a1, 0x1000);
-    func_80072A3C((u8 *) temp_v0 + 0xD0);
+    func_80072A3C((s32 *) ((u8 *) temp_v0 + 0xD0));
     temp_v0->unkD4 = 0x19;
     temp_v0->unkD8 = 0;
     temp_v0->unkDC = 0;
@@ -129,7 +129,7 @@ void func_8012BC44(void *arg0, Vec3 *arg1, Vec3 *arg2)
 
 static __inline__ void addBonus(S2Obj_8012BE8C_3 *lock)
 {
-    s32 *score = &D_8009C048;
+    s32 *score = (s32 *) &D_8009C048;
     s32 hp = lock->unk30;
 
     score[1] = 1;
@@ -140,17 +140,17 @@ static __inline__ s32 isNearPlayer(Motion *obj, s32 range)
 {
     s32 d;
 
-    d = obj->pos.x - D_8009C064->unk34;
+    d = obj->pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->pos.y - D_8009C064->unk38;
+    d = obj->pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->pos.z - D_8009C064->unk3C;
+    d = obj->pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -182,18 +182,18 @@ void func_8012BE8C(ObjE4 *arg0)
 
     if (arg0->unkD4 > 0)
     {
-        hit = &arg0->unk64;
+        hit = (S2Obj_8012BE8C *) &arg0->unk64;
         switch (arg0->unk65)
         {
         case 1:
             break;
         case 2:
-            func_800735E0(arg0, arg0->unk6C, (s32) D_80017058);
+            func_800735E0(arg0, arg0->unk6C, D_80017058);
             playSoundCycleB(hit->unk8, 1, 4);
             arg0->unkD4 -= arg0->unk6A;
             if (arg0->unkD4 <= 0)
             {
-                lock = &arg0->unk80;
+                lock = (S2Obj_8012BE8C_3 *) &arg0->unk80;
                 if (arg0->unkB0 > 0)
                 {
                     addBonus(lock);
@@ -214,7 +214,7 @@ void func_8012BE8C(ObjE4 *arg0)
         {
             temp_s0_3 = &arg0->unk18;
             clearLock(arg0);
-            func_80064F04(arg0, (s32) temp_s0_3, (s32) D_8001567C, 0x1A);
+            func_80064F04(arg0, temp_s0_3, D_8001567C, 0x1A);
             func_8005E70C(arg0, (u8 *) arg0 + 0x54, temp_s0_3, (s32) (&arg0->unk3C), 0x1E);
             func_8003B7D8((u8 *) arg0 + 0xC0);
             countKill();
@@ -234,7 +234,7 @@ void func_8012BE8C(ObjE4 *arg0)
 block_17:
     if (arg0->unkD8 == 0)
     {
-        func_8012C2F0(arg0);
+        func_8012C2F0((S2Seeker *) arg0);
     }
     if (arg0->unkD4 > 0)
     {
@@ -246,7 +246,7 @@ block_17:
             arg0->unk70 = list->unkC;
             list->unkC = (s32) box;
         }
-        temp_a1 = &arg0->unk80;
+        temp_a1 = (S2Obj_8012BE8C_2 *) &arg0->unk80;
         box2 = temp_a1;
         arg0->unk81 = 0U;
         if (!(arg0->unk82 & 2))
@@ -355,7 +355,7 @@ void func_8012C2F0(S2Seeker *obj)
         Vec3 *angle;
 
         pullToTarget(obj, pull, 0x14);
-        func_80078A9C(&pull, pos, &D_8009C064->unk34);
+        func_80078A9C(&pull, pos, &D_8009C064->pos);
         angle = &obj->spin.pos;
         turnToAngle(obj, pull, turn, 0x28);
         obj->anim.frame += obj->anim.model->stride;
@@ -447,7 +447,7 @@ static __inline__ void addPoint(Vec3 *v, Vec3 *point)
 
 static __inline__ void playGlowSound(Glow *glow)
 {
-    playBoltSoundCycle(glow->unk8, 1, 4);
+    playBoltSoundCycle((void *) glow->unk8, 1, 4);
 }
 
 static __inline__ void hurtWorm(S2WormHead *obj, Glow *glow)
@@ -464,7 +464,7 @@ static __inline__ s32 getGlowHit(Glow *glow, s32 state)
 static __inline__ void moveWormBack(S2WormHead *obj)
 {
     obj->motion.accel.z -= 0x22222;
-    if (obj->motion.pos.z < D_8009C064->unk3C + 0x5000)
+    if (obj->motion.pos.z < D_8009C064->pos.z + 0x5000)
     {
         obj->unk390 = 2;
         obj->unk394 = 0;
@@ -563,7 +563,7 @@ void func_8012CE1C(S2WormHead *obj)
             case 1:
                 break;
             case 2:
-                func_800735E0(obj->owner, obj->glows[i].unk8, D_80017058);
+                func_800735E0(obj->owner, (Vec3 *) obj->glows[i].unk8, D_80017058);
                 playGlowSound(&obj->glows[i]);
                 hurtWorm(obj, &obj->glows[i]);
                 if (obj->health <= 0)
@@ -709,7 +709,7 @@ static __inline__ void flyWormBody(S2WormBody *obj)
         }
         obj->motion.accel.z += 0xFFFEEEEF;
         obj->motion.accel.y += 0x246;
-        if (obj->motion.pos.z < D_8009C064->unk3C || obj->unk210 <= 0)
+        if (obj->motion.pos.z < D_8009C064->pos.z || obj->unk210 <= 0)
         {
             obj->mode = 2;
             obj->timer = 0;
@@ -806,7 +806,7 @@ void func_8012E118(S2WormBody *obj, Vec3 *pos, Vec3 *angle)
             case 1:
                 break;
             case 2:
-                func_800735E0(obj->owner, obj->glows[i].unk8, D_80017058);
+                func_800735E0(obj->owner, (Vec3 *) obj->glows[i].unk8, D_80017058);
                 playGlowSound(&obj->glows[i]);
                 hurtWormBody(obj, &obj->glows[i]);
                 if (obj->health <= 0)
@@ -906,13 +906,13 @@ void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2)
     {
         return;
     }
-    hit = (u8 *) arg0 + 0x78;
+    hit = (S2Obj_8012F4BC *) ((u8 *) arg0 + 0x78);
     switch (arg0->unk79)
     {
     case 1:
         break;
     case 2:
-        func_800735E0(arg0->unkF4, arg0->unk80, (s32) D_80017058);
+        func_800735E0(arg0->unkF4, arg0->unk80, D_80017058);
         playSoundCycleB(hit->unk8, 1, 4);
         break;
     }
@@ -921,7 +921,7 @@ void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2)
     case 7:
     case 8:
         playSoundCycleB(&arg0->unk18, 2, 3);
-        func_80064F04(arg0->unkF4, &arg0->unk18, (s32) D_8001567C, 0x1A);
+        func_80064F04(arg0->unkF4, (Vec3 *) &arg0->unk18, D_8001567C, 0x1A);
         break;
     }
     switch (arg0->unkE4)
@@ -947,9 +947,9 @@ void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2)
         arg0->unk44 = arg2->z;
         break;
     case 1:
-        temp_s1 = &arg0->unk18;
+        temp_s1 = (Vec3 *) &arg0->unk18;
         resetLock(arg0);
-        temp_s0 = &arg0->unk3C;
+        temp_s0 = (Vec3 *) &arg0->unk3C;
         func_8005E70C(arg0->unkF4, (u8 *) arg0 + 0x68, temp_s1, temp_s0, 0x3C);
         func_8012BC44(arg0->unkF4, temp_s1, temp_s0);
         func_8012BC44(arg0->unkF4, temp_s1, temp_s0);
@@ -971,7 +971,7 @@ void func_8012F4BC(S2Obj_8012F4BC_3 *arg0, Vec3 *arg1, Vec3 *arg2)
         arg0->unk84 = list->unkC;
         list->unkC = (s32) box;
     }
-    temp_a1 = (u8 *) arg0 + 0x94;
+    temp_a1 = (S2Obj_8012F4BC_2 *) ((u8 *) arg0 + 0x94);
     box2 = temp_a1;
     arg0->unk95 = 0U;
     if (!(arg0->unk96 & 2))
@@ -1006,9 +1006,9 @@ static __inline__ void initWormHead(S2WormHead *head, Vec3 *offset, Vec3 *angle,
     head->motion.speed.x = 0;
     head->motion.speed.y = 0;
     head->motion.speed.z = 0;
-    head->motion.pos.x = offset->x + D_8009C064->unk34;
-    head->motion.pos.y = offset->y + D_8009C064->unk38;
-    head->motion.pos.z = offset->z + D_8009C064->unk3C;
+    head->motion.pos.x = offset->x + D_8009C064->pos.x;
+    head->motion.pos.y = offset->y + D_8009C064->pos.y;
+    head->motion.pos.z = offset->z + D_8009C064->pos.z;
     head->spin.accel.x = 0;
     head->spin.accel.y = 0;
     head->spin.accel.z = 0;

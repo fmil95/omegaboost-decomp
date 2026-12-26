@@ -25,7 +25,7 @@ typedef struct
     /* 0x38 */ s16 unk38;
     /* 0x3A */ s16 unk3A;
     /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
+    /* 0x40 */ void *unk40;
     /* 0x44 */ void *unk44;
     /* 0x48 */ s32 unk48;
     /* 0x4C */ s32 unk4C;

@@ -147,9 +147,9 @@ void func_80122678(void *arg0, Vec3 *pos, s32 kind)
     obj->motion.speed.x = 0;
     obj->motion.speed.y = 0;
     obj->motion.speed.z = 0;
-    obj->motion.pos.x = pos->x + D_8009C064->unk34;
-    obj->motion.pos.y = pos->y + D_8009C064->unk38;
-    obj->motion.pos.z = pos->z + D_8009C064->unk3C;
+    obj->motion.pos.x = pos->x + D_8009C064->pos.x;
+    obj->motion.pos.y = pos->y + D_8009C064->pos.y;
+    obj->motion.pos.z = pos->z + D_8009C064->pos.z;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -516,7 +516,7 @@ void func_8012356C(U2Tank *obj)
         switch (obj->glow.unk1)
         {
         case 2:
-            func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
+            func_800735E0(obj, &obj->motion.pos, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             if (obj->health > 0)
             {
@@ -533,7 +533,7 @@ void func_8012356C(U2Tank *obj)
             sine = sineAt(index) * 0x7E6B;
             D_8009C064->unk104 += cosine;
             D_8009C064->unk108 += sine;
-            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
             func_8007897C(&push, 0x8E38E, angle.x, angle.y);
             D_8009C064->accel.x += push.x;
             D_8009C064->accel.y += push.y;
@@ -547,7 +547,7 @@ void func_8012356C(U2Tank *obj)
             case 7:
             case 8:
                 playBoltSoundCycle(obj->locks[i].pos, 2, 3);
-                func_80064F04((s32) obj, obj->locks[i].pos, (s32) D_8001567C, 0x1A);
+                func_80064F04(obj, obj->locks[i].pos, D_8001567C, 0x1A);
                 func_8005C0A4(obj, obj->locks[i].pos, D_8012176C);
                 if (obj->health > 0)
                 {
@@ -664,23 +664,23 @@ static __inline__ s32 isAtPlayer(U2Tank *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
 static __inline__ void changeTurret(U2Tank *obj, ModelAnim *anim, s32 model, s32 frames)
 {
-    if (obj->turretAnim.start != D_8009C03C + model)
+    if ((s32) obj->turretAnim.start != D_8009C03C + model)
     {
         func_80067358(anim, D_8009C03C + model, frames);
         obj->turretTimer = frames;
@@ -714,7 +714,7 @@ void func_80123F7C(U2Tank *obj)
     if (getCommand(obj) & 0x400)
     {
         obj->thrust = 0;
-        if (obj->anim.start != D_8009C03C + 0x1D888 && obj->animTimer == 0)
+        if ((s32) obj->anim.start != D_8009C03C + 0x1D888 && obj->animTimer == 0)
         {
             if (isRandomTurn())
             {
@@ -753,7 +753,7 @@ void func_80123F7C(U2Tank *obj)
     }
     if (getCommand(obj) & 0x100)
     {
-        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.x += getTurn(turn.x, obj->spin.pos.x, 0x147);
         obj->spin.accel.y += getTurn(turn.y, obj->spin.pos.y, 0x147);
         if (!(getCommand(obj) & 0x200))
@@ -765,12 +765,12 @@ void func_80123F7C(U2Tank *obj)
     {
         obj->unk250 = 1;
         func_8003B7D8(obj->node);
-        step.x = obj->motion.pos.x - D_8009C064->unk34;
-        step.y = obj->motion.pos.y - D_8009C064->unk38;
-        step.z = obj->motion.pos.z - D_8009C064->unk3C;
-        step.x = D_8009C064->unk34 - step.x;
-        step.y = D_8009C064->unk38 - step.y;
-        step.z = D_8009C064->unk3C - step.z;
+        step.x = obj->motion.pos.x - D_8009C064->pos.x;
+        step.y = obj->motion.pos.y - D_8009C064->pos.y;
+        step.z = obj->motion.pos.z - D_8009C064->pos.z;
+        step.x = D_8009C064->pos.x - step.x;
+        step.y = D_8009C064->pos.y - step.y;
+        step.z = D_8009C064->pos.z - step.z;
         obj->motion.accel.x = 0;
         obj->motion.accel.y = 0;
         obj->motion.accel.z = 0;
@@ -809,7 +809,7 @@ void func_80123F7C(U2Tank *obj)
     }
     if (getCommand(obj) & 0x40000)
     {
-        if (obj->anim.start != D_8009C03C + 0x1D888)
+        if ((s32) obj->anim.start != D_8009C03C + 0x1D888)
         {
             setBody(obj, 0x1D888, 0x1F);
         }
@@ -820,11 +820,11 @@ void func_80123F7C(U2Tank *obj)
     }
     if (getCommand(obj) & 0x80)
     {
-        if (obj->anim.start == D_8009C03C + 0x1D888 && --obj->unk254 < 0)
+        if ((s32) obj->anim.start == D_8009C03C + 0x1D888 && --obj->unk254 < 0)
         {
             if (D_800A7C34 != 0)
             {
-                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
                 func_80079C58(&aim, D_80121798, &angle);
             }
             else
@@ -886,7 +886,7 @@ void func_80124D28(U2Tank *obj)
     if (getCommand(obj) & 0x400)
     {
         obj->thrust = 0;
-        if (obj->anim.start != D_8009C03C + 0x2393C && obj->animTimer == 0)
+        if ((s32) obj->anim.start != D_8009C03C + 0x2393C && obj->animTimer == 0)
         {
             if (isRandomTurn())
             {
@@ -920,7 +920,7 @@ void func_80124D28(U2Tank *obj)
         {
             ModelAnim *anim = &obj->turretAnim;
 
-            if (obj->turretAnim.start != D_8009C03C + 0x22418)
+            if ((s32) obj->turretAnim.start != D_8009C03C + 0x22418)
             {
                 func_80067358(anim, D_8009C03C + 0x22418, 0x1F);
                 obj->turretTimer = 0x1F;
@@ -932,7 +932,7 @@ void func_80124D28(U2Tank *obj)
         {
             ModelAnim *anim = &obj->turretAnim;
 
-            if (obj->turretAnim.start != D_8009C03C + 0xCB1C)
+            if ((s32) obj->turretAnim.start != D_8009C03C + 0xCB1C)
             {
                 func_80067358(anim, D_8009C03C + 0xCB1C, 0x1F);
                 obj->turretTimer = 0x1F;
@@ -941,7 +941,7 @@ void func_80124D28(U2Tank *obj)
     }
     if (getCommand(obj) & 0x100)
     {
-        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.x += getTurn(turn.x, obj->spin.pos.x, 0x147);
         obj->spin.accel.y += getTurn(turn.y, obj->spin.pos.y, 0x147);
         if (!(getCommand(obj) & 0x200))
@@ -953,12 +953,12 @@ void func_80124D28(U2Tank *obj)
     {
         obj->unk250 = 1;
         func_8003B7D8(obj->node);
-        step.x = obj->motion.pos.x - D_8009C064->unk34;
-        step.y = obj->motion.pos.y - D_8009C064->unk38;
-        step.z = obj->motion.pos.z - D_8009C064->unk3C;
-        step.x = D_8009C064->unk34 - step.x;
-        step.y = D_8009C064->unk38 - step.y;
-        step.z = D_8009C064->unk3C - step.z;
+        step.x = obj->motion.pos.x - D_8009C064->pos.x;
+        step.y = obj->motion.pos.y - D_8009C064->pos.y;
+        step.z = obj->motion.pos.z - D_8009C064->pos.z;
+        step.x = D_8009C064->pos.x - step.x;
+        step.y = D_8009C064->pos.y - step.y;
+        step.z = D_8009C064->pos.z - step.z;
         obj->motion.accel.x = 0;
         obj->motion.accel.y = 0;
         obj->motion.accel.z = 0;
@@ -997,7 +997,7 @@ void func_80124D28(U2Tank *obj)
     }
     if (getCommand(obj) & 0x40000)
     {
-        if (obj->anim.start != D_8009C03C + 0x2393C)
+        if ((s32) obj->anim.start != D_8009C03C + 0x2393C)
         {
             setBody(obj, 0x2393C, 0x1F);
         }
@@ -1008,11 +1008,11 @@ void func_80124D28(U2Tank *obj)
     }
     if (getCommand(obj) & 0x80)
     {
-        if (obj->anim.start == D_8009C03C + 0x2393C && --obj->unk254 < 0)
+        if ((s32) obj->anim.start == D_8009C03C + 0x2393C && --obj->unk254 < 0)
         {
             if (D_800A7C34 != 0)
             {
-                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
                 func_80079C58(&aim, D_801217BC, &angle);
             }
             else
@@ -1074,7 +1074,7 @@ void func_80125ADC(U2Tank *obj)
     if (getCommand(obj) & 0x400)
     {
         obj->thrust = 0;
-        if (obj->anim.start != D_8009C03C + 0x299F0 && obj->animTimer == 0)
+        if ((s32) obj->anim.start != D_8009C03C + 0x299F0 && obj->animTimer == 0)
         {
             if (isRandomTurn())
             {
@@ -1113,7 +1113,7 @@ void func_80125ADC(U2Tank *obj)
     }
     if (getCommand(obj) & 0x100)
     {
-        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.x += getTurn(turn.x, obj->spin.pos.x, 0x147);
         obj->spin.accel.y += getTurn(turn.y, obj->spin.pos.y, 0x147);
         if (!(getCommand(obj) & 0x200))
@@ -1125,12 +1125,12 @@ void func_80125ADC(U2Tank *obj)
     {
         obj->unk250 = 1;
         func_8003B7D8(obj->node);
-        step.x = obj->motion.pos.x - D_8009C064->unk34;
-        step.y = obj->motion.pos.y - D_8009C064->unk38;
-        step.z = obj->motion.pos.z - D_8009C064->unk3C;
-        step.x = D_8009C064->unk34 - step.x;
-        step.y = D_8009C064->unk38 - step.y;
-        step.z = D_8009C064->unk3C - step.z;
+        step.x = obj->motion.pos.x - D_8009C064->pos.x;
+        step.y = obj->motion.pos.y - D_8009C064->pos.y;
+        step.z = obj->motion.pos.z - D_8009C064->pos.z;
+        step.x = D_8009C064->pos.x - step.x;
+        step.y = D_8009C064->pos.y - step.y;
+        step.z = D_8009C064->pos.z - step.z;
         obj->motion.accel.x = 0;
         obj->motion.accel.y = 0;
         obj->motion.accel.z = 0;
@@ -1169,7 +1169,7 @@ void func_80125ADC(U2Tank *obj)
     }
     if (getCommand(obj) & 0x40000)
     {
-        if (obj->anim.start != D_8009C03C + 0x299F0)
+        if ((s32) obj->anim.start != D_8009C03C + 0x299F0)
         {
             setBody(obj, 0x299F0, 0x1F);
         }
@@ -1180,11 +1180,11 @@ void func_80125ADC(U2Tank *obj)
     }
     if (getCommand(obj) & 0x80)
     {
-        if (obj->anim.start == D_8009C03C + 0x299F0 && --obj->unk254 < 0)
+        if ((s32) obj->anim.start == D_8009C03C + 0x299F0 && --obj->unk254 < 0)
         {
             if (D_800A7C34 != 0)
             {
-                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
                 func_80079C58(&aim, D_801217E0, &angle);
             }
             else

@@ -11,7 +11,7 @@ typedef struct
 
 extern u8 D_80121660[];
 extern u8 D_8012166C[];
-extern u8 D_80121674[];
+extern s32 D_80121674[];
 
 void func_8012760C(void *arg0, Vec3 *arg1, S10Obj_8012760C *arg2);
 void func_8012774C(S10Obj_8012774C *arg0);

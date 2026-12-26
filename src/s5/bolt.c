@@ -52,8 +52,8 @@ static __inline__ void showBoltGlow(Glow *glow)
     {
         Obj20 *list = &D_800A7EF8;
 
-        glow->unkC = list->unk10;
-        list->unk10 = (s32) glow;
+        glow->unkC = (s32) list->unk10;
+        list->unk10 = glow;
     }
 }
 
@@ -104,15 +104,15 @@ void func_8012A014(S5Bolt *obj)
             pos.x = (nextRandom() >> 22) - 0x200;
             pos.y = (nextRandom() >> 22) - 0x200;
             pos.z = (nextRandom() >> 22) - 0x200;
-            pos.x += D_8009C064->unk34;
-            pos.y += D_8009C064->unk38;
-            pos.z += D_8009C064->unk3C;
+            pos.x += D_8009C064->pos.x;
+            pos.y += D_8009C064->pos.y;
+            pos.z += D_8009C064->pos.z;
             playBoltSoundAt(&pos, 2, D_8009C018 + 3);
             if (++D_8009C018 >= 3)
             {
                 D_8009C018 = 0;
             }
-            func_80064F04((s32) obj, &pos, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj, &pos, D_8001567C, 0x1A);
         }
     }
     pos.x = obj->tail.pos.x - obj->motion.pos.x;
@@ -129,8 +129,8 @@ void func_8012A014(S5Bolt *obj)
     if (!(obj->glows[0].unk2 & 2))
     {
         list = &D_800A7EF8;
-        obj->glows[0].unkC = list->unk10;
-        list->unk10 = (s32) glow;
+        obj->glows[0].unkC = (s32) list->unk10;
+        list->unk10 = glow;
     }
     for (i = 1; i < 4; i++)
     {
@@ -250,9 +250,9 @@ void func_8012A6B4(void *arg0, s32 arg1, s32 arg2, s32 arg3)
     S5Obj_8012A780 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(S5Obj_8012A780), func_8012A780, func_8012A788, 0);
-    temp_v0->unk0 = arg1;
+    temp_v0->unk0 = (void *) arg1;
     temp_a3 = nextRandom();
-    temp_v0->unk4 = arg2;
+    temp_v0->unk4 = (void *) arg2;
     temp_v0->unk8 = arg3;
     temp_v0_2 = nextRandom();
     func_8007A030((u8 *) temp_v0 + 0xC, 0x2000, ((temp_a3 >> 0x10) << 0xF) + 0xC0000000,
@@ -267,7 +267,7 @@ void func_8012A788(S5Obj_8012A780 *arg0)
 {
     SVec4 sp10;
 
-    func_80079F98(&sp10, (u8 *) arg0 + 0xC, arg0->unk8);
+    func_80079F98(&sp10, (u8 *) arg0 + 0xC, (void *) arg0->unk8);
     func_80058558(arg0->unk0, arg0->unk4, &sp10, 0x04000100);
 }
 

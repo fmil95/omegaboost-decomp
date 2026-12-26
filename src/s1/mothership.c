@@ -217,12 +217,12 @@ void func_80128A68(S1Escort *obj)
             switch (obj->glow.unk1)
             {
             case 2:
-                func_800735E0(obj->lock.owner, (void *) obj->glow.unk8, (s32) D_80017058);
+                func_800735E0(obj->lock.owner, (void *) obj->glow.unk8, D_80017058);
                 playSoundCycleB((void *) hit->unk8, 1, 4);
                 obj->health -= obj->glow.unk6;
                 break;
             case 1:
-                playSoundCycle(&D_8009C064->unk34, 0, 3);
+                playSoundCycle(&D_8009C064->pos, 0, 3);
                 break;
             }
             if (obj->lock.unk1 != 0)
@@ -231,14 +231,14 @@ void func_80128A68(S1Escort *obj)
                 playSoundCycleB(&obj->motion.pos, 2, 3);
                 if (obj->health > 0)
                 {
-                    func_80064F04(obj->lock.owner, (s32) &obj->motion.pos, (s32) D_80015A24, 0x34);
+                    func_80064F04(obj->lock.owner, &obj->motion.pos, D_80015A24, 0x34);
                 }
             }
             if (obj->health <= 0)
             {
                 playSoundCycleB(&obj->motion.pos, 2, 3);
                 pos = &obj->motion.pos;
-                func_80064F04(obj->lock.owner, (s32) pos, (s32) D_80015A24, 0x34);
+                func_80064F04(obj->lock.owner, pos, D_80015A24, 0x34);
                 unlockEscort(obj);
                 func_8005C0A4(obj->lock.owner, pos, (s32) D_80121A50);
                 D_8009C048.unk0 += 0xC8;
@@ -349,7 +349,7 @@ void func_80129100(S1Falling *arg0)
         if (--arg0->timer < 0)
         {
             playSoundCycleB(&arg0->pos, 2, 3);
-            func_80064F04(arg0->unk88, &arg0->pos, D_80015A24, 0x34);
+            func_80064F04((void *) arg0->unk88, &arg0->pos, D_80015A24, 0x34);
             func_8005C0A4(arg0->unk88, &arg0->pos, D_80121A50);
             arg0->unkB0 = 1;
             return;
@@ -460,9 +460,9 @@ void func_801297A0(void *arg0)
     obj->motion.speed.x = 0;
     obj->motion.speed.y = 0;
     obj->motion.speed.z = 0;
-    obj->motion.pos.x = D_80121B8C.x + player->unk34;
-    obj->motion.pos.y = D_80121B8C.y + player->unk38;
-    obj->motion.pos.z = D_80121B8C.z + player->unk3C;
+    obj->motion.pos.x = D_80121B8C.x + player->pos.x;
+    obj->motion.pos.y = D_80121B8C.y + player->pos.y;
+    obj->motion.pos.z = D_80121B8C.z + player->pos.z;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -500,7 +500,7 @@ void func_801297A0(void *arg0)
         transformPoints(obj->armPoints[i], D_80121A64[i], 16, &obj->armMatrices[i]);
         for (j = 0; j < 16; j++)
         {
-            func_80128960((void *) obj->pods[j][i], &obj->armPoints[i][j], i == 0, obj);
+            func_80128960((void *) obj->pods[j][i], &obj->armPoints[i][j], i == 0, (s32) obj);
         }
     }
     obj->health = 0x3E8;
@@ -522,17 +522,17 @@ static __inline__ s32 isPointNear(Vec3 *pos, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = pos->x - player->unk34;
+    d = pos->x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = pos->y - player->unk38;
+    d = pos->y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = pos->z - player->unk3C;
+    d = pos->z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -598,7 +598,7 @@ void func_80129C68(S1Mothership *obj)
         {
             if (D_800A7C34 != 0 && isInSight(obj, &probe))
             {
-                func_80078A9C(&angle, &obj->points[2], &D_8009C064->unk34);
+                func_80078A9C(&angle, &obj->points[2], &D_8009C064->pos);
             }
             else
             {
@@ -625,7 +625,7 @@ void func_80129C68(S1Mothership *obj)
         }
         break;
     }
-    func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+    func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->pos);
     if (obj->unk120 == 0)
     {
         obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0xA3);
@@ -706,7 +706,7 @@ static __inline__ void clearFlag1(void)
 /* an explosion with smoke and sound */
 static __inline__ void explodeAt(S1Mothership *obj, Vec3 *pos)
 {
-    func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
+    func_80064F04(obj, pos, D_80015A24, 0x34);
     func_80128304(obj, pos);
     func_800733D0(obj, pos, (s32) D_80121BD0);
     playSoundCycleB(pos, 2, 3);
@@ -828,17 +828,17 @@ static __inline__ s32 isMothershipNear(S1Mothership *obj, Obj7F4 *player, s32 ra
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -873,9 +873,9 @@ static __inline__ void pullToPlayer(S1Mothership *obj, s32 factor)
 {
     Vec3 pull;
 
-    pull.x = D_8009C064->unk34 - obj->motion.pos.x;
-    pull.y = D_8009C064->unk38 - obj->motion.pos.y;
-    pull.z = D_8009C064->unk3C - obj->motion.pos.z;
+    pull.x = D_8009C064->pos.x - obj->motion.pos.x;
+    pull.y = D_8009C064->pos.y - obj->motion.pos.y;
+    pull.z = D_8009C064->pos.z - obj->motion.pos.z;
     pull.x *= factor;
     pull.y *= factor;
     pull.z *= factor;
@@ -1105,7 +1105,7 @@ void func_8012B920(S1Obj_8012B920 *arg0)
         {
             for (j = 0; j < 16; j++)
             {
-                func_801293D0(&((S1S1Cell(*)[2])((u8 *) arg0 + 0x354))[j][i]);
+                func_801293D0((S1Obj_801293D0 *) &((S1S1Cell(*)[2])((u8 *) arg0 + 0x354))[j][i]);
             }
         }
         pushTranslateFar((Vec3 *) ((u8 *) arg0 + 0x18));
@@ -1124,7 +1124,7 @@ void func_8012B920(S1Obj_8012B920 *arg0)
         }
         if (arg0->unk12C > 0)
         {
-            func_8005D88C((u8 *) arg0 + 0x80, 0x3A1080FF, 0x3A000000, arg0->unk12C);
+            func_8005D88C((Vec3 *) ((u8 *) arg0 + 0x80), 0x3A1080FF, 0x3A000000, arg0->unk12C);
         }
     }
 }

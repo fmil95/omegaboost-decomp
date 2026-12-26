@@ -53,7 +53,7 @@ typedef struct
     /* 0x48 */ Glow glow;
     /* 0x64 */ Lock lock;
     /* 0xA4 */ Matrix matrix;
-    /* 0xC4 */ s32 owner;
+    /* 0xC4 */ void *owner;
     /* 0xC8 */ s32 health;
     /* 0xCC */ s32 alive;
 } S8Arm; /* size 0xD0 */
@@ -115,7 +115,7 @@ extern u8 D_80120D58[];
 extern u8 D_80120DC8[];
 extern Vec3 D_80120E10;
 extern Vec3 D_80120E1C;
-extern u8 D_80120D3C[];
+extern s32 D_80120D3C[];
 extern u8 D_80120D44[];
 
 void func_80128438(S8Arm *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);

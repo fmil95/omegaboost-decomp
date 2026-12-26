@@ -152,9 +152,9 @@ s32 func_80123150(void *arg0)
     obj->motion.speed.x = 0;
     obj->motion.speed.y = 0;
     obj->motion.speed.z = 0;
-    obj->motion.pos.x = D_80120AC4.x + player->unk34;
-    obj->motion.pos.y = D_80120AC4.y + player->unk38;
-    obj->motion.pos.z = D_80120AC4.z + player->unk3C;
+    obj->motion.pos.x = D_80120AC4.x + player->pos.x;
+    obj->motion.pos.y = D_80120AC4.y + player->pos.y;
+    obj->motion.pos.z = D_80120AC4.z + player->pos.z;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -544,17 +544,17 @@ static __inline__ s32 isHunterNear(U6Hunter *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -587,7 +587,7 @@ void func_80124510(U6Hunter *obj)
         }
         break;
     }
-    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
     obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 0x28);
     obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 0x28);
     obj->spin.accel.z = -obj->spin.accel.y >> 2;
@@ -635,7 +635,7 @@ void func_80124AF4(U6Hunter *obj)
     obj->motion.accel.x += dir.x;
     obj->motion.accel.y += dir.y;
     obj->motion.accel.z += dir.z;
-    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
     obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 4);
     obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 4);
     obj->spin.accel.z = -obj->spin.accel.y >> 2;
@@ -643,9 +643,9 @@ void func_80124AF4(U6Hunter *obj)
     {
         Vec3 pull;
 
-        pull.x = D_8009C064->unk34 - obj->motion.pos.x;
-        pull.y = D_8009C064->unk38 - obj->motion.pos.y;
-        pull.z = D_8009C064->unk3C - obj->motion.pos.z;
+        pull.x = D_8009C064->pos.x - obj->motion.pos.x;
+        pull.y = D_8009C064->pos.y - obj->motion.pos.y;
+        pull.z = D_8009C064->pos.z - obj->motion.pos.z;
         pull.x *= 4;
         pull.y *= 4;
         pull.z *= 4;
@@ -662,17 +662,17 @@ static __inline__ s32 isBossNear(U6Boss *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -698,7 +698,7 @@ static __inline__ void holdAnim(ModelAnim *anim)
 /* the angle from a moving object to the player */
 static __inline__ void getAim(Vec3 *angle, Motion *motion)
 {
-    func_80078A9C(angle, &motion->pos, &D_8009C064->unk34);
+    func_80078A9C(angle, &motion->pos, &D_8009C064->pos);
 }
 
 void func_80125134(U6Boss *obj)
@@ -752,9 +752,9 @@ void func_80125134(U6Boss *obj)
     {
         Vec3 pull;
 
-        pull.x = D_8009C064->unk34 - obj->motion.pos.x;
-        pull.y = D_8009C064->unk38 - obj->motion.pos.y;
-        pull.z = D_8009C064->unk3C - obj->motion.pos.z;
+        pull.x = D_8009C064->pos.x - obj->motion.pos.x;
+        pull.y = D_8009C064->pos.y - obj->motion.pos.y;
+        pull.z = D_8009C064->pos.z - obj->motion.pos.z;
         pull.x *= 4;
         pull.y *= 4;
         pull.z *= 4;

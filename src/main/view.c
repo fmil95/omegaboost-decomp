@@ -108,7 +108,7 @@ void func_80071F70(void)
     view->unk64 = view->unk8;
     if (view->unk38 == 0)
     {
-        func_80078014(&view->unk18.rot, &view->unkC);
+        func_80078014(&view->unk18.rot, (Vec3 *) &view->unkC);
     }
     else
     {

@@ -21,7 +21,7 @@ const char D_800234A0[20] IN_RODATA = "(%4d, %4d, %4d)\n";
 
 s32 func_8007BE00(char *name)
 {
-    s32 *data = func_8007A53C(0x19);
+    u_long *data = func_8007A53C(0x19);
     s32 ret;
 
     func_8007C1C0(name, data, 0x18);
@@ -204,7 +204,7 @@ void func_8007C1F0(SavedReplay *arg0)
     arg0->cues = D_800A7A20;
     arg0->replay = *(ReplayData *) D_800A2140;
     arg0->record = D_800A7980;
-    func_8007C6C4(arg0);
+    func_8007C6C4((SaveData *) arg0);
 }
 
 void func_8007C370(SavedReplay *arg0)

@@ -55,11 +55,11 @@ void func_80038BFC(void)
         func_8003D194(0x100, 0x24);
         if (D_800A7C30.unk4 != 0)
         {
-            func_8003CAE0(D_80096C70[progress->stage]);
+            func_8003CAE0((const char *) D_80096C70[progress->stage]);
         }
         else
         {
-            func_8003CAE0(D_80096C54[progress->stage]);
+            func_8003CAE0((const char *) D_80096C54[progress->stage]);
         }
         func_8003D194(0x108, 0x2D);
         func_8003CAE0("%02d/%02d", D_800A7940.unkC, D_800A7940.unkA);

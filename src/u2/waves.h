@@ -3,7 +3,7 @@
 
 #include "u2.h"
 
-extern u8 D_80121888[];
+extern Vec3 D_80121888[];
 extern u8 D_801218AC[];
 
 void func_80126E00(void *arg0);

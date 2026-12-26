@@ -31,7 +31,7 @@ u8 D_8012058C[20] IN_RODATA = { 88, 96, 112, 36, 51, 1, 0, 0, 0, 2, 0, 0, 30, 0,
 /* Equivalent, but not matching: about 49 instructions are in another order or use other registers */
 static __inline__ void *getModel(s32 offset)
 {
-    return D_8009C03C + offset;
+    return (void *) (D_8009C03C + offset);
 }
 
 static __inline__ U5RingType *getRingType(s32 kind)
@@ -81,7 +81,7 @@ void func_80122FC0(void *arg0, s32 kind, s32 z, U5RingDef *def)
     obj->angle = def->angle;
     obj->step = def->unk8;
     obj->offsets = D_8012055C[kind].offsets;
-    obj->z = z + D_8009C064->unk3C;
+    obj->z = z + D_8009C064->pos.z;
     obj->timer = def->unkC;
     obj->turns = 0;
     obj->delay = def->unkC;
@@ -298,18 +298,18 @@ void func_801232AC(U5Ring *obj)
         switch ((u8) obj->boxes[i].unk1)
         {
         case 2:
-            func_800735E0(obj, obj->boxes[i].unk8, (s32) D_80017058);
+            func_800735E0(obj, (Vec3 *) obj->boxes[i].unk8, D_80017058);
             playCycleKind((void *) obj->boxes[i].unk8, 1, 4);
             break;
         case 1:
             hurtPlayer(0x3C);
-            func_8005C0A4(obj, &D_8009C064->unk34, D_8012058C);
-            playHit(&D_8009C064->unk34, 3, 0);
+            func_8005C0A4(obj, &D_8009C064->pos, D_8012058C);
+            playHit(&D_8009C064->pos, 3, 0);
             break;
         }
         linkGlow(&obj->boxes[i]);
     }
-    if (D_8009C064->unk3C > obj->matrix.t[2] + 0x20000)
+    if (D_8009C064->pos.z > obj->matrix.t[2] + 0x20000)
     {
         TASK(obj)->update = 0;
     }
@@ -325,8 +325,8 @@ void func_80123828(Obj28 *arg0)
 
 void func_80123A80(Obj30_2 *arg0)
 {
-    func_8007A6BC(arg0->unk2C);
-    func_8007A6BC(arg0->unk28);
+    func_8007A6BC((void *) arg0->unk2C);
+    func_8007A6BC((void *) arg0->unk28);
 }
 
 void func_80123AB8(void)

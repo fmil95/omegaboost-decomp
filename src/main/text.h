@@ -89,7 +89,7 @@ void func_8003BDCC(u8 c);
 void func_8003BF58(u8 c);
 void func_8003C3F8(u8 c);
 void func_8003C584(u8 c);
-s32 func_8003CAE0(u8 *format, ...);
+s32 func_8003CAE0(const char *format, ...);
 void func_8003CED8(s32 arg0);
 void func_8003D158(void);
 void func_8003D194(s32 x, s32 y);

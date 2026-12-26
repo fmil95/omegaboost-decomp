@@ -469,7 +469,7 @@ s32 func_80057258(void)
     return D_800A7940.unkC * 100 * 0x1000 / D_800A7940.unkA;
 }
 
-void func_800572C8(s32 arg0)
+void func_800572C8(Obj7F4 *arg0)
 {
     MainTask *task;
     Obj_800572C8 *obj = func_8007A198(arg0, 0x1C, func_80057410, func_80057418, 0);
@@ -873,9 +873,9 @@ const char D_80014E64[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_80014E78[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
-void func_800579BC(void *arg0, void *arg1)
+void func_800579BC(void *arg0, const void *arg1)
 {
-    FadeConfig *config = arg1;
+    const FadeConfig *config = arg1;
     void (*draw)();
     ScreenFade *fade;
 
@@ -1078,13 +1078,13 @@ void *func_80057F0C(void *arg0, void *arg1, s32 arg2, s32 arg3)
     mesh->frame = 0;
     mesh->unk20 = mesh->frames->unk10;
     mesh->flags = mesh->frames[mesh->frame].flags;
-    mesh->pos.x = config->offset.x + D_8009C064->unk34;
-    mesh->pos.y = config->offset.y + D_8009C064->unk38;
-    mesh->pos.z = config->offset.z + D_8009C064->unk3C;
+    mesh->pos.x = config->offset.x + D_8009C064->pos.x;
+    mesh->pos.y = config->offset.y + D_8009C064->pos.y;
+    mesh->pos.z = config->offset.z + D_8009C064->pos.z;
     mesh->angle.x = config->angle.x;
     mesh->angle.y = config->angle.y;
     mesh->angle.z = config->angle.z;
-    func_80078014(WORK_ROTATION, &mesh->angle);
+    func_80078014((MATRIX *) WORK_ROTATION, &mesh->angle);
     ((Vec3 *) 0x1F800334)->x = mesh->pos.x;
     ((Vec3 *) 0x1F800338)->x = mesh->pos.y;
     ((Vec3 *) 0x1F80033C)->x = mesh->pos.z;
@@ -1092,7 +1092,7 @@ void *func_80057F0C(void *arg0, void *arg1, s32 arg2, s32 arg3)
     gte_SetRotMatrix(WORK_ROTATION);
     gte_SetTransMatrix(WORK_ROTATION);
     func_80079BD0(mesh->worldPoints, mesh->points, mesh->count);
-    func_8003B7A8(&mesh->pad40, (s32) pos, 0);
+    func_8003B7A8(&mesh->pad40, pos, 0);
     mesh->unk10 = 1;
     if (mesh->flags & 0x8000)
     {
@@ -1127,7 +1127,7 @@ void *func_80058104(void *arg0, void *arg1, s32 arg2, s32 arg3, void *arg4)
     mesh->angle.x = config->angle.x;
     mesh->angle.y = config->angle.y;
     mesh->angle.z = config->angle.z;
-    func_80078014(WORK_ROTATION, &mesh->angle);
+    func_80078014((MATRIX *) WORK_ROTATION, &mesh->angle);
     ((Vec3 *) 0x1F800334)->x = mesh->pos.x;
     ((Vec3 *) 0x1F800338)->x = mesh->pos.y;
     ((Vec3 *) 0x1F80033C)->x = mesh->pos.z;
@@ -1135,7 +1135,7 @@ void *func_80058104(void *arg0, void *arg1, s32 arg2, s32 arg3, void *arg4)
     gte_SetRotMatrix(WORK_ROTATION);
     gte_SetTransMatrix(WORK_ROTATION);
     func_80079BD0(mesh->worldPoints, mesh->points, mesh->count);
-    func_8003B7A8(&mesh->pad40, (s32) pos, 0);
+    func_8003B7A8(&mesh->pad40, pos, 0);
     mesh->unk10 = 1;
     if (mesh->flags & 0x8000)
     {
@@ -1184,7 +1184,7 @@ void func_80058300(MeshEffect *mesh)
         mesh->pos.x += step.x;
         mesh->pos.y += step.y;
         mesh->pos.z += step.z;
-        func_80078014(WORK_ROTATION, angle);
+        func_80078014((MATRIX *) WORK_ROTATION, angle);
         ((Vec3 *) 0x1F800334)->x = mesh->pos.x;
         ((Vec3 *) 0x1F800338)->x = mesh->pos.y;
         ((Vec3 *) 0x1F80033C)->x = mesh->pos.z;

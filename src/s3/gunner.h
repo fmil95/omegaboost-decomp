@@ -24,7 +24,7 @@ typedef struct
     /* 0x00 */ u8 pad0[0x21C];
     /* 0x21C */ s32 unk21C;
     /* 0x220 */ u8 pad220[0x10];
-    /* 0x230 */ s32 unk230;
+    /* 0x230 */ void *unk230;
 } S3Obj_801280A4; /* size 0x234? */
 
 typedef struct

@@ -36,8 +36,8 @@ held != "" && $1 ~ /^(j|jal|b[a-z]*)$/ {
         slot = held; br = $0; want = 1; held = ""
         n = split(slot, f, /[ \t,]+/); i = (f[1] == "") ? 2 : 1
         if (slot ~ /^[ \t]*s[bhw][ \t]/ && f[i + 2] !~ /[(]/) { # sw $r,symbol is lui $at + sw
-            print "\tlui\t$1,%hi(" f[i + 2] ")"
-            slot = "\t" f[i] "\t" f[i + 1] ",%lo(" f[i + 2] ")($1)"
+            print "\t.set\tnoat\n\tlui\t$1,%hi(" f[i + 2] ")"
+            slot = "\t" f[i] "\t" f[i + 1] ",%lo(" f[i + 2] ")($1)\n\t.set\tat"
         }
         next
     }

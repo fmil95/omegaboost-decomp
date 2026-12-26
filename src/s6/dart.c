@@ -7,9 +7,9 @@ u8 D_8012105C[8] IN_RODATA = { 0, 0, 0, 0, 0, 4, 0, 0 };
 
 u8 D_80121064[8] IN_RODATA = { 0, 0, 0, 0, 0, 6, 0, 0 };
 
-u8 D_8012106C[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
+s32 D_8012106C[2] IN_RODATA = { 0x3AFFFFFF, 0x3A101010 };
 
-u8 D_80121074[8] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58 };
+s32 D_80121074[2] IN_RODATA = { 0x3A1080FF, 0x3A101080 };
 
 void func_8012C390(void *arg0, Vec3 *arg1, s32 arg2)
 {
@@ -21,11 +21,11 @@ void func_8012C390(void *arg0, Vec3 *arg1, s32 arg2)
     temp_v0->pos.z = arg1->z;
     if (((Obj4 *) &D_800A7C34)->unk0 != 0)
     {
-        func_80079F48((s32) (&temp_v0->unkC), D_80121064, arg2);
+        func_80079F48((&temp_v0->unkC), D_80121064, (void *) arg2);
     }
     else
     {
-        func_80079F48((s32) (&temp_v0->unkC), D_8012105C, arg2);
+        func_80079F48((&temp_v0->unkC), D_8012105C, (void *) arg2);
     }
     temp_v0->unk20 = 1;
     temp_v0->unk24 = 0x19;
@@ -54,7 +54,7 @@ void func_8012C4AC(S6Obj_8012C4AC *arg0)
 
     if ((arg0->unk40 == 0) && (arg0->unk21 == 1))
     {
-        func_80064F04((s32) arg0, arg0, (s32) D_80015A24, 0x34);
+        func_80064F04(arg0, (Vec3 *) arg0, D_80015A24, 0x34);
         playSoundAtB(arg0, 2, (s32) (D_8009C018 + 3));
         temp_v0 = (s32) D_8009C018 + 1;
         D_8009C018 = temp_v0;
@@ -79,7 +79,7 @@ void func_8012C4AC(S6Obj_8012C4AC *arg0)
         {
             list = &D_800A7EF8;
             arg0->unk2C = list->unk10;
-            list->unk10 = (s32) box;
+            list->unk10 = box;
         }
     }
     arg0->unk0 = (s32) (arg0->unk0 + arg0->unkC);
@@ -89,9 +89,9 @@ void func_8012C4AC(S6Obj_8012C4AC *arg0)
 
 void func_8012C614(s32 arg0)
 {
-    s32 temp_s1;
+    void *temp_s1;
 
-    temp_s1 = arg0 + 0x18;
-    func_8005911C(D_8012106C, arg0, temp_s1, 0x01000100);
-    func_8005911C(D_80121074, arg0, temp_s1, 0x02000200);
+    temp_s1 = (void *) (arg0 + 0x18);
+    func_8005911C(D_8012106C, (Vec3 *) arg0, temp_s1, 0x01000100);
+    func_8005911C(D_80121074, (Vec3 *) arg0, temp_s1, 0x02000200);
 }

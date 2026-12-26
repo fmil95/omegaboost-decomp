@@ -34,7 +34,7 @@ void func_80122264(TuObj_80122264 *arg0)
             arg0->unk10 = 0;
             arg0->unk8 = (s32) (arg0->unk8 + 1);
             func_801274A0();
-            func_80122564((s32) arg0);
+            func_80122564(arg0);
             return;
         }
         return;
@@ -112,10 +112,10 @@ void func_80122564(void *arg0)
     temp_v0->motion.speed.z = 0;
     ptr = D_8009C064;
     ptr2 = &D_80120700;
-    temp_v0->motion.pos.x = (s32) (ptr2->x + ptr->unk34);
+    temp_v0->motion.pos.x = (s32) (ptr2->x + ptr->pos.x);
     temp_a1 = &temp_v0->motion.pos;
-    temp_v0->motion.pos.y = (s32) (ptr2->y + ptr->unk38);
-    temp_v0->motion.pos.z = (s32) (ptr2->z + ptr->unk3C);
+    temp_v0->motion.pos.y = (s32) (ptr2->y + ptr->pos.y);
+    temp_v0->motion.pos.z = (s32) (ptr2->z + ptr->pos.z);
     temp_v0->spin.accel.x = 0;
     temp_v0->spin.accel.y = 0;
     temp_v0->spin.accel.z = 0;
@@ -245,17 +245,17 @@ static __inline__ s32 isAtPlayer(TuBoss *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -271,7 +271,7 @@ void func_801226EC(TuBoss *obj)
     {
         if (obj->glow.unk1 == 2)
         {
-            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            func_800735E0(obj, (Vec3 *) obj->glow.unk8, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             obj->health -= obj->glow.unk6;
             setGauge(obj->health);
@@ -299,7 +299,7 @@ void func_801226EC(TuBoss *obj)
             return;
         }
     }
-    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
     turnFactor = 0x28;
     turn.x = angle.x - obj->spin.pos.x;
     turn.y = angle.y - obj->spin.pos.y;
@@ -317,9 +317,9 @@ void func_801226EC(TuBoss *obj)
     if (!isAtPlayer(obj, D_8009C064, 0x14000))
     {
         pullFactor = 0x14;
-        pull.x = D_8009C064->unk34 - obj->motion.pos.x;
-        pull.y = D_8009C064->unk38 - obj->motion.pos.y;
-        pull.z = D_8009C064->unk3C - obj->motion.pos.z;
+        pull.x = D_8009C064->pos.x - obj->motion.pos.x;
+        pull.y = D_8009C064->pos.y - obj->motion.pos.y;
+        pull.z = D_8009C064->pos.z - obj->motion.pos.z;
         pull.x *= pullFactor;
         pull.y *= pullFactor;
         pull.z *= pullFactor;

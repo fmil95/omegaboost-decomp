@@ -23,9 +23,9 @@ void func_8012D324(void *arg0, Vec3 *arg1, Vec3 *arg2)
     temp_v0->unk1C = 0;
     temp_v0->unk20 = 0;
     temp_v0->unk24 = 0;
-    temp_v0->unk28 = (s32) (arg1->x + D_8009C064->unk34);
-    temp_v0->unk2C = (s32) (arg1->y + D_8009C064->unk38);
-    temp_v0->unk30 = (s32) (arg1->z + D_8009C064->unk3C);
+    temp_v0->unk28 = (s32) (arg1->x + D_8009C064->pos.x);
+    temp_v0->unk2C = (s32) (arg1->y + D_8009C064->pos.y);
+    temp_v0->unk30 = (s32) (arg1->z + D_8009C064->pos.z);
     temp_v0->unk2C = 0;
     temp_v0->unk34 = 0;
     temp_v0->unk38 = 0;
@@ -44,7 +44,7 @@ void func_8012D324(void *arg0, Vec3 *arg1, Vec3 *arg2)
     temp_v0->unk6C = 0;
     temp_v0->unk70 = 0;
     temp_v0->unk74 = 0;
-    func_8003B7A8((u8 *) temp_v0 + 0x78, (&temp_v0->unk28), 0x800);
+    func_8003B7A8((u8 *) temp_v0 + 0x78, (Vec3 *) (&temp_v0->unk28), 0x800);
     temp_v0->unk88 = 1;
     temp_a0 = &temp_v0->unkE4;
     temp_v0->unk89 = 0;
@@ -110,7 +110,7 @@ void func_8012D524(S4Obj_8012D524 *arg0)
         {
         case 2:
             pos = &arg0->unk28;
-            func_800735E0(arg0, pos, (s32) D_80017058);
+            func_800735E0(arg0, pos, D_80017058);
             playSoundCycleB(pos, 1, 4);
             arg0->unkF0 -= arg0->unk8E;
             if (arg0->unkF0 <= 0)
@@ -137,7 +137,7 @@ void func_8012D524(S4Obj_8012D524 *arg0)
         }
         if (arg0->unkF0 <= 0)
         {
-            func_80064F04(arg0, (s32) &arg0->unkE4, (s32) D_80015A24, 0x34);
+            func_80064F04(arg0, (Vec3 *) &arg0->unkE4, D_80015A24, 0x34);
             func_8005E70C(arg0, arg0, &arg0->unk28, (s32) &arg0->unk4C, 0x1E);
             func_8003B7D8(arg0->pad78);
             countKill();
@@ -149,19 +149,19 @@ void func_8012D524(S4Obj_8012D524 *arg0)
     switch (arg0->unkF4)
     {
     case 0:
-        func_8012DA5C(arg0);
+        func_8012DA5C((S4Diver *) arg0);
         break;
     case 1:
-        func_8012E1B0(arg0);
+        func_8012E1B0((S4Diver *) arg0);
         break;
     case 2:
-        func_8012E654(arg0);
+        func_8012E654((S4Diver *) arg0);
         break;
     case 3:
-        func_8012EF18(arg0);
+        func_8012EF18((S4Diver *) arg0);
         break;
     case 4:
-        func_8012F818(arg0);
+        func_8012F818((S4Diver *) arg0);
         if (TASK(arg0)->update == 0)
         {
             return;
@@ -232,7 +232,7 @@ s32 jtbl_80120DFC[5] IN_RODATA = { 0x8012E698, 0x8012E6C8, 0x8012E820, 0x8012E90
 /* turns a part of the way towards the player */
 static __inline__ void turnToPlayer(S4Diver *obj, Obj7F4 *player, s32 factor)
 {
-    s32 angle = func_8007A858(player->unk34 - obj->motion.pos.x, player->unk3C - obj->motion.pos.z);
+    s32 angle = func_8007A858(player->pos.x - obj->motion.pos.x, player->pos.z - obj->motion.pos.z);
 
     obj->spin.accel.y += getTurn(angle, obj->spin.pos.y, factor);
 }
@@ -241,17 +241,17 @@ static __inline__ s32 isDiverNear(S4Diver *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -567,7 +567,7 @@ void func_8012EF18(S4Diver *obj)
     case 1:
         loopAnim(&obj->anim);
         loopAnim(&obj->anim);
-        angle = func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+        angle = func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z);
         if (D_800A7C34 != 0)
         {
             obj->spin.accel.y += getTurn(angle, obj->spin.pos.y, 0x10);
@@ -683,7 +683,7 @@ void func_8012F818(S4Diver *obj)
         loopAnim(&obj->anim);
         loopAnim(&obj->anim);
         obj->spin.accel.y += getTurn(
-            func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z) +
+            func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z) +
                 0x80000000,
             obj->spin.pos.y, 0x28);
         func_8007897C(&push, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);

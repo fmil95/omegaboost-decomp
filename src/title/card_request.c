@@ -78,7 +78,7 @@ void func_801305B4(s32 arg0)
         p->v[p->n++] = arg0;
         return;
     }
-    printf((s32) D_801213D0, (s32) &D_80139330);
+    printf(D_801213D0, (s32) &D_80139330);
     exit(-1);
 }
 

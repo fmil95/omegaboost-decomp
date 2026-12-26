@@ -73,7 +73,7 @@ typedef struct
 typedef struct
 {
     /* 0x00 */ u8 pad0[0x54];
-    /* 0x54 */ s32 unk54;
+    /* 0x54 */ void *unk54;
     /* 0x58 */ u8 pad58[0x24];
     /* 0x7C */ s32 voice;
     /* 0x80 */ u8 pad80[0x20];
@@ -219,8 +219,8 @@ typedef struct
 } S5PageArea; /* a part of VRAM, packed as the GPU takes it */
 
 extern u8 D_80120EFC[];
-extern u8 D_80120F08[];
-extern u8 D_80120F10[];
+extern s32 D_80120F08[];
+extern s32 D_80120F10[];
 extern u8 D_80120D8C[];
 extern S5PageArea D_80120E34[];
 extern const SVec4 D_80120E1C[];

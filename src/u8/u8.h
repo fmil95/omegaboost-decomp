@@ -41,5 +41,6 @@ extern const u8 D_80014DD4[];
 void func_80039128();
 void func_800769C0();
 void func_8004CE7C(U8Group *group, s32 isAlive);
+void func_800739AC();
 
 #endif /* U8_H */

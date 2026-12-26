@@ -32,7 +32,7 @@ typedef struct
     /* 0x5E */ s16 unk5E;
     /* 0x60 */ void *unk60;
     /* 0x64 */ s32 unk64;
-    /* 0x68 */ s32 unk68;
+    /* 0x68 */ s32 *unk68;
     /* 0x6C */ s32 unk6C;
     /* 0x70 */ s32 unk70;
     /* 0x74 */ u8 pad74[0x10];

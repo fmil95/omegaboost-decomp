@@ -8,7 +8,7 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-u8 D_80121798[8] IN_RODATA = { 0, 255, 255, 58, 128, 1, 0, 0 };
+s32 D_80121798[2] IN_RODATA = { 0x3AFFFF00, 0x00000180 };
 
 u8 D_801217A0[12] IN_RODATA = { 0, 128, 255, 78, 32, 0, 0, 0, 17, 1, 0, 0 };
 
@@ -673,12 +673,12 @@ void func_80125278(U7Steering *obj)
     if (obj->turn < 0x1000)
     {
         obj->turn += 0x44;
-        func_80078A9C(&aim, &obj->pos, (u8 *) D_8009C064 + 0x34);
+        func_80078A9C(&aim, &obj->pos, (Vec3 *) ((u8 *) D_8009C064 + 0x34));
         func_800796BC(&obj->angle, &aim, obj->turn);
     }
     else
     {
-        func_80078A9C(&aim, &obj->pos, (u8 *) D_8009C064 + 0x34);
+        func_80078A9C(&aim, &obj->pos, (Vec3 *) ((u8 *) D_8009C064 + 0x34));
         obj->angle.x = aim.x;
         obj->angle.y = aim.y;
         obj->angle.z = aim.z;
@@ -1088,7 +1088,7 @@ void func_80126958(U7Pilot *obj)
 {
     Motion *motion;
 
-    func_80125278(obj);
+    func_80125278((U7Steering *) obj);
     func_801254A4(obj);
     if (obj->thrust != 0)
     {
@@ -1183,13 +1183,13 @@ void func_80126FA8(U7Obj_80126FA8 *arg0)
         temp_v0->unk3C4 = 0;
     }
     temp_s0 = func_80123B80();
-    func_8005E150(temp_s0, (u8 *) func_80123B80() + 0x6E8, D_80121798, 6);
+    func_8005E150(temp_s0, (Vec3 *) ((u8 *) func_80123B80() + 0x6E8), D_80121798, 6);
     temp_s0_2 = func_80123B80();
-    func_8005E150(temp_s0_2, (u8 *) func_80123B80() + 0x730, D_80121798, 6);
+    func_8005E150(temp_s0_2, (Vec3 *) ((u8 *) func_80123B80() + 0x730), D_80121798, 6);
     temp_s0_3 = func_80123B80();
-    func_8005E150(temp_s0_3, (u8 *) func_80123B80() + 0x778, D_80121798, 6);
+    func_8005E150(temp_s0_3, (Vec3 *) ((u8 *) func_80123B80() + 0x778), D_80121798, 6);
     temp_s0_4 = func_80123B80();
-    func_8005E150(temp_s0_4, (u8 *) func_80123B80() + 0x7C0, D_80121798, 6);
+    func_8005E150(temp_s0_4, (Vec3 *) ((u8 *) func_80123B80() + 0x7C0), D_80121798, 6);
     arg0->unk134 = 0;
     arg0->unkE0 = 0;
     arg0->unkE4 = 0;

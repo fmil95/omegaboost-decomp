@@ -97,7 +97,7 @@ void func_8012821C(S9Obj_8012821C *arg0)
     box = &arg0->unk34;
     if (arg0->unk35 != 0)
     {
-        func_800735E0(arg0, pos, (s32) &D_801208CC);
+        func_800735E0(arg0, pos, &D_801208CC);
         func_80028400(pos, &screenPos);
         playHitSound(screenPos, 0xF);
         killTask(arg0);
@@ -105,13 +105,13 @@ void func_8012821C(S9Obj_8012821C *arg0)
     }
     if (D_8009C030->unk58 < arg0->pos.y)
     {
-        func_80073868(arg0, pos, (s32) &D_80017058);
+        func_80073868(arg0, pos, &D_80017058);
         killTask(arg0);
         return;
     }
     if (arg0->pos.y < D_8009C030->unk54)
     {
-        func_80073720(arg0, pos, (s32) &D_80017058);
+        func_80073720(arg0, pos, &D_80017058);
         killTask(arg0);
         return;
     }
@@ -132,13 +132,13 @@ void func_8012821C(S9Obj_8012821C *arg0)
     {
         list = &D_800A7EF8;
         arg0->unk40 = list->unk10;
-        list->unk10 = (s32) box;
+        list->unk10 = box;
     }
 }
 
 void func_8012848C(s32 arg0)
 {
-    func_800493BC(arg0 + 0x18, arg0 + 0x24, 0x180, 0x2E4040C0);
+    func_800493BC((Vec3 *) (arg0 + 0x18), (Vec3 *) (arg0 + 0x24), 0x180, 0x2E4040C0);
 }
 
 void func_801284C0(NodeTrail *arg0, Vec3 *from, Vec3 *to)

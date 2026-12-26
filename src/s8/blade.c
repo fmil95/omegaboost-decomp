@@ -114,7 +114,7 @@ void func_80123EA0(S8Blade *obj)
     {
         if (age >= 0xF && age < 0x35)
         {
-            func_80078A9C(&dir, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&dir, &obj->motion.pos, &D_8009C064->pos);
             {
                 s32 scale = 0xCC;
 
@@ -133,7 +133,7 @@ void func_80123EA0(S8Blade *obj)
     }
     else if (age >= 0xF && age < 0x26)
     {
-        func_80078A9C(&dir, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&dir, &obj->motion.pos, &D_8009C064->pos);
         {
             s32 scale = 0xCC;
 
@@ -220,6 +220,6 @@ void func_801243F8(S8Blade *arg0)
     {
         scale2(in, rot, D_80120868[i]);
         applyMatrix(&out, in, &arg0->matrix.m);
-        func_8005D88C(&out, 0x3A80FFFF, 0x3A000000, D_801208A8[i & 7]);
+        func_8005D88C((Vec3 *) &out, 0x3A80FFFF, 0x3A000000, D_801208A8[i & 7]);
     }
 }

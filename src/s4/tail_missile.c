@@ -8,9 +8,9 @@ u8 D_80120874[12] IN_RODATA = { 0, 0, 0, 0, 56, 142, 3, 0, 0, 0, 0, 0 };
 
 u8 D_80120880[12] IN_RODATA = { 128, 32, 16, 78, 0, 1, 0, 0, 17, 1, 0, 0 };
 
-u8 D_8012088C[8] IN_RODATA = { 255, 32, 16, 58, 255, 32, 16, 58 };
+s32 D_8012088C[2] IN_RODATA = { 0x3A1020FF, 0x3A1020FF };
 
-u8 D_80120894[8] IN_RODATA = { 255, 128, 16, 58, 255, 128, 16, 58 };
+s32 D_80120894[2] IN_RODATA = { 0x3A1080FF, 0x3A1080FF };
 
 void func_80123CBC(S4Boss *arg0, Vec3 *arg1, Vec3 *arg2)
 {
@@ -91,7 +91,7 @@ static __inline__ void linkBox(HitBox *box)
     if (!(box->unk2 & 2))
     {
         box->unkC = list->unk10;
-        list->unk10 = (s32) box;
+        list->unk10 = box;
     }
 }
 
@@ -122,7 +122,7 @@ void func_80123E14(S4Body_80123CBC *obj)
         {
             if (obj->boxes[i].unk1 != 0)
             {
-                playBoltSoundAt(&D_8009C064->unk34, 1, 0xD);
+                playBoltSoundAt(&D_8009C064->pos, 1, 0xD);
                 obj->touched = 1;
                 break;
             }
@@ -149,7 +149,7 @@ void func_80123E14(S4Body_80123CBC *obj)
             }
             break;
         case 2:
-            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
             turnMissile(obj, &angle, &turn, 0xA3);
             obj->length.x += 0x38E38;
             if (--obj->timer < 0)

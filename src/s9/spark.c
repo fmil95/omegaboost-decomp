@@ -42,12 +42,12 @@ void func_80126168(void *arg0, Vec3 *arg1)
     temp_v0->unk0 += sp18.x;
     temp_v0->unk4 += sp18.y;
     temp_v0->unk8 += sp18.z;
-    temp_v0->unk48 = &D_801204D4;
+    temp_v0->unk48 = (s32 *) &D_801204D4;
     temp_v0->unk4C = 0xA;
     temp_v0->unk54 = 0;
     temp_v0->unk58 = D_801204D4.unk4;
     temp_v0->unk5A = 0;
-    t = &temp_v0->unk48;
+    t = (S9Obj_80126168 *) &temp_v0->unk48;
     temp_v0->unk50 = func_8007A53C((0xA << temp_v0->unk58) * 0xC);
     i = 0;
     if (i < (temp_v0->unk4C << temp_v0->unk58))

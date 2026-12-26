@@ -70,7 +70,7 @@ SVec4 D_80121410[6] IN_RODATA = {
     { 384, 0, 2816, 0 }, { 0, -384, 2816, 0 }, { 0, 1024, 0, 0 },
 };
 
-u8 D_80121440[8] IN_RODATA = { 255, 255, 128, 58, 0, 32, 0, 0 };
+s32 D_80121440[2] IN_RODATA = { 0x3A80FFFF, 0x00002000 };
 
 MoveRect D_80121448 IN_RODATA = { 0x00EC0280, 0x00010040 };
 
@@ -110,7 +110,7 @@ void func_8012C678(S6Pod *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
     arg0->lock.unk30 = 0;
     arg0->lock.unk38 = 1;
     arg0->glow.unk2 = (u8) (arg0->glow.unk2 | 1);
-    arg0->lock.owner = arg5;
+    arg0->lock.owner = (void *) arg5;
     arg0->lock.unk3C = 1;
     arg0->lock.unk38 = 0;
     arg0->pos.x = 0;
@@ -200,17 +200,17 @@ static __inline__ s32 isPodNear(S6Pod *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = player->unk34 - obj->pos.x;
+    d = player->pos.x - obj->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = player->unk38 - obj->pos.y;
+    d = player->pos.y - obj->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = player->unk3C - obj->pos.z;
+    d = player->pos.z - obj->pos.z;
     return abs(d) <= range;
 }
 
@@ -223,7 +223,7 @@ static __inline__ void explodePod(S6Pod *obj)
 {
     Vec3 *pos = &obj->pos;
 
-    func_80064F04((s32) obj->lock.owner, pos, (s32) D_80015A24, 0x34);
+    func_80064F04(obj->lock.owner, pos, D_80015A24, 0x34);
     playSoundCycleB(pos, 2, 3);
 }
 
@@ -236,7 +236,7 @@ void func_8012C7B4(S6Pod *obj, s32 canFire)
     {
         if (obj->glow.unk1 == 2 && obj->shielded == 0)
         {
-            func_800735E0(obj->lock.owner, obj->glow.unk8, (s32) D_80017058);
+            func_800735E0(obj->lock.owner, (Vec3 *) obj->glow.unk8, D_80017058);
             playSoundCycleB(&obj->pos, 1, 4);
             obj->health -= obj->glow.unk6;
         }
@@ -256,7 +256,7 @@ void func_8012C7B4(S6Pod *obj, s32 canFire)
         {
             pos = &obj->pos;
             unlockPod(obj);
-            func_80064F04((s32) obj->lock.owner, pos, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj->lock.owner, pos, D_8001567C, 0x1A);
             func_8005C0A4(obj->lock.owner, pos, D_801213C0);
         }
     }
@@ -274,7 +274,7 @@ void func_8012C7B4(S6Pod *obj, s32 canFire)
             spot.x += obj->pos.x;
             spot.y += obj->pos.y;
             spot.z += obj->pos.z;
-            func_80064F04((s32) obj->lock.owner, &spot, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj->lock.owner, &spot, D_8001567C, 0x1A);
         }
     }
     if (obj->alive != 0 && obj->health > 0)
@@ -326,7 +326,7 @@ void func_8012CE90(S6Pod *obj, s32 canFire)
     {
         if (obj->glow.unk1 == 2 && obj->shielded == 0)
         {
-            func_800735E0(obj->lock.owner, obj->glow.unk8, (s32) D_80017058);
+            func_800735E0(obj->lock.owner, (Vec3 *) obj->glow.unk8, D_80017058);
             playSoundCycleB(&obj->pos, 1, 4);
             obj->health -= obj->glow.unk6;
         }
@@ -346,7 +346,7 @@ void func_8012CE90(S6Pod *obj, s32 canFire)
         {
             pos = &obj->pos;
             unlockPod(obj);
-            func_80064F04((s32) obj->lock.owner, pos, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj->lock.owner, pos, D_8001567C, 0x1A);
             func_8005C0A4(obj->lock.owner, pos, D_801213C0);
         }
     }
@@ -364,7 +364,7 @@ void func_8012CE90(S6Pod *obj, s32 canFire)
             spot.x += obj->pos.x;
             spot.y += obj->pos.y;
             spot.z += obj->pos.z;
-            func_80064F04((s32) obj->lock.owner, &spot, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj->lock.owner, &spot, D_8001567C, 0x1A);
         }
     }
     if (obj->alive != 0 && obj->health > 0)
@@ -524,9 +524,9 @@ s32 func_8012D940(void *arg0, Vec3 *pos, Vec3 *angle)
     obj->motion.speed.x = 0;
     obj->motion.speed.y = 0;
     obj->motion.speed.z = 0;
-    obj->motion.pos.x = pos->x + D_8009C064->unk34;
-    obj->motion.pos.y = pos->y + D_8009C064->unk38;
-    obj->motion.pos.z = pos->z + D_8009C064->unk3C;
+    obj->motion.pos.x = pos->x + D_8009C064->pos.x;
+    obj->motion.pos.y = pos->y + D_8009C064->pos.y;
+    obj->motion.pos.z = pos->z + D_8009C064->pos.z;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -693,17 +693,17 @@ static __inline__ s32 isWreckNear(S6Wreck *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -711,9 +711,9 @@ static __inline__ void followPlayer(S6Wreck *obj, Obj7F4 *player, s32 factor)
 {
     Vec3 pull;
 
-    pull.x = player->unk34 - obj->motion.pos.x;
-    pull.y = player->unk38 - obj->motion.pos.y;
-    pull.z = player->unk3C - obj->motion.pos.z;
+    pull.x = player->pos.x - obj->motion.pos.x;
+    pull.y = player->pos.y - obj->motion.pos.y;
+    pull.z = player->pos.z - obj->motion.pos.z;
     pull.x = pull.x * factor;
     pull.y = pull.y * factor;
     pull.z = pull.z * factor;
@@ -760,15 +760,15 @@ static __inline__ void updateCore(S6Wreck *obj, S6WreckCore *core, Vec3 *pos)
             spot.x += pos->x;
             spot.y += pos->y;
             spot.z += pos->z;
-            func_80064F04((s32) obj, &spot, (s32) D_80015A24, 0x34);
+            func_80064F04(obj, &spot, D_80015A24, 0x34);
             playSoundCycleB(pos, 2, 3);
             func_8005C0A4(obj, pos, D_801213C0);
         }
         if (--core->unk10 < 0)
         {
             func_8005C0A4(obj, pos, D_801213C0);
-            func_8005E150((s32) obj, pos, D_80121440, 0x3C);
-            func_8005E150((s32) obj, pos, D_80121440, 0x3C);
+            func_8005E150(obj, pos, D_80121440, 0x3C);
+            func_8005E150(obj, pos, D_80121440, 0x3C);
             playSoundAtB(pos, 1, 0xC);
             core->alive = 0;
             core->unkC++;
@@ -787,7 +787,7 @@ static __inline__ void updateCore(S6Wreck *obj, S6WreckCore *core, Vec3 *pos)
                 spot.x += obj->points[4].x;
                 spot.y += obj->points[4].y;
                 spot.z += obj->points[4].z;
-                func_80064F04((s32) obj, &spot, (s32) D_8001567C, 0x1A);
+                func_80064F04(obj, &spot, D_8001567C, 0x1A);
             }
         }
         break;
@@ -939,21 +939,21 @@ static __inline__ void turnPodTo(S6Pod *pod, Vec3 *to, s32 factor)
         s32 max = range; \
         s32 d; \
 \
-        d = (player)->unk34 - (point).x; \
+        d = (player)->pos.x - (point).x; \
         if (abs(d) > max) \
         { \
             near = 0; \
         } \
         else \
         { \
-            d = (player)->unk38 - (point).y; \
+            d = (player)->pos.y - (point).y; \
             if (abs(d) > max) \
             { \
                 near = 0; \
             } \
             else \
             { \
-                d = (player)->unk3C - (point).z; \
+                d = (player)->pos.z - (point).z; \
                 near = max >= abs(d); \
             } \
         } \
@@ -972,9 +972,9 @@ static __inline__ void turnPodTo(S6Pod *pod, Vec3 *to, s32 factor)
         { \
             Obj7F4 *player = D_8009C064; \
 \
-            dir.x = player->unk34 - pod->pos.x; \
-            dir.y = player->unk38 - pod->pos.y; \
-            dir.z = player->unk3C - pod->pos.z; \
+            dir.x = player->pos.x - pod->pos.x; \
+            dir.y = player->pos.y - pod->pos.y; \
+            dir.z = player->pos.z - pod->pos.z; \
             func_80079E34(&dir, &dir, inverse); \
             getAngle(&angle, &dir); \
             turnPodTo(pod, &angle, 0x28); \
@@ -1297,7 +1297,7 @@ void func_8012E178(S6Wreck *obj)
                 }
                 else
                 {
-                    func_80064F04((s32) obj, &obj->points[i + 5], (s32) D_80015A24, 0x34);
+                    func_80064F04(obj, &obj->points[i + 5], D_80015A24, 0x34);
                     playSoundCycleB(&obj->points[i + 5], 2, 3);
                     obj->spin.accel.z += (s32) ((nextRandom() >> 0x10) << 0x10) >> 7;
                     setBossGauge(D_8009C054, obj->health -= obj->locks[i].damage);
@@ -1524,17 +1524,17 @@ static __inline__ s32 isCoreNear(S6Wreck *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->cores[0].x - player->unk34;
+    d = obj->cores[0].x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->cores[0].y - player->unk38;
+    d = obj->cores[0].y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->cores[0].z - player->unk3C;
+    d = obj->cores[0].z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -1542,9 +1542,9 @@ static __inline__ void pullWreck(S6Wreck *obj, Obj7F4 *player)
 {
     Vec3 pull;
 
-    pull.x = player->unk34 - obj->motion.pos.x;
-    pull.y = player->unk38 - obj->motion.pos.y;
-    pull.z = player->unk3C - obj->motion.pos.z;
+    pull.x = player->pos.x - obj->motion.pos.x;
+    pull.y = player->pos.y - obj->motion.pos.y;
+    pull.z = player->pos.z - obj->motion.pos.z;
     pull.x = pull.x * 4;
     pull.y = pull.y * 4;
     pull.z = pull.z * 4;
@@ -1658,21 +1658,21 @@ void func_801313D4(S6Wreck *obj)
             range = 0x4000;
         }
         player = D_8009C064;
-        d = push.x - player->unk34;
+        d = push.x - player->pos.x;
         if (abs(d) > range)
         {
             near = 0;
         }
         else
         {
-            d = push.y - player->unk38;
+            d = push.y - player->pos.y;
             if (abs(d) > range)
             {
                 near = 0;
             }
             else
             {
-                d = push.z - player->unk3C;
+                d = push.z - player->pos.z;
                 near = isWithin(d, range);
             }
         }
@@ -1715,21 +1715,21 @@ void func_801313D4(S6Wreck *obj)
             range = 0x4000;
         }
         player = D_8009C064;
-        d = push.x - player->unk34;
+        d = push.x - player->pos.x;
         if (abs(d) > range)
         {
             near = 0;
         }
         else
         {
-            d = push.y - player->unk38;
+            d = push.y - player->pos.y;
             if (abs(d) > range)
             {
                 near = 0;
             }
             else
             {
-                d = push.z - player->unk3C;
+                d = push.z - player->pos.z;
                 near = isWithin(d, range);
             }
         }
@@ -1799,7 +1799,7 @@ void func_801313D4(S6Wreck *obj)
 /* turns the wreck to the player */
 static __inline__ void faceWreck(S6Wreck *obj, s32 factor)
 {
-    s32 angle = func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+    s32 angle = func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z);
 
     obj->spin.accel.y += getTurn(angle, obj->spin.pos.y, factor);
 }
@@ -1948,7 +1948,7 @@ void func_80131FA4(S6Wreck *obj)
             hidePod(obj->pods[3]);
             hidePod(obj->pods[4]);
             hidePod(obj->pods[5]);
-            func_80049080(obj, obj->health, 0);
+            func_80049080((s32) obj, obj->health, 0);
             playSoundB(4, 4);
             D_800A7DC0.target = 0;
             D_800A7DC0.flags |= 2;
@@ -2053,7 +2053,7 @@ void func_8013271C(S6Wreck *obj)
         {
             obj->charging = 1;
             obj->state++;
-            func_8012531C(&obj->charge, &obj->muzzle);
+            func_8012531C((Obj14_2 *) &obj->charge, (s32) &obj->muzzle);
             obj->voice = playSound(1, 0);
             func_800579BC(func_8007A2A4(), D_80014DF4);
             if (D_800A7C34 != 0)
@@ -2065,9 +2065,9 @@ void func_8013271C(S6Wreck *obj)
                 obj->timer = 0x3C;
             }
             func_8007897C(&eye, -0x6000, D_8009C064->unk60, D_8009C064->unk64);
-            eye.x += D_8009C064->unk34;
-            eye.y += D_8009C064->unk38;
-            eye.z += D_8009C064->unk3C;
+            eye.x += D_8009C064->pos.x;
+            eye.y += D_8009C064->pos.y;
+            eye.z += D_8009C064->pos.z;
             obj->motion.accel.x = 0;
             obj->motion.accel.y = 0;
             obj->motion.accel.z = 0;
@@ -2077,7 +2077,7 @@ void func_8013271C(S6Wreck *obj)
             obj->motion.pos.x = eye.x;
             obj->motion.pos.y = eye.y;
             obj->motion.pos.z = eye.z;
-            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
             obj->spin.accel.x = 0;
             obj->spin.accel.y = 0;
             obj->spin.accel.z = 0;
@@ -2096,8 +2096,8 @@ void func_8013271C(S6Wreck *obj)
         {
             obj->timer = 0xF;
             obj->state++;
-            func_80125338(&obj->charge);
-            func_80124C30(obj, &obj->muzzle, &obj->spin.pos);
+            func_80125338((S6Obj_80125338 *) &obj->charge);
+            func_80124C30(obj, &obj->muzzle, (S6Obj_80124C30 *) &obj->spin.pos);
             stopVoice(obj->voice);
             obj->voice = -1;
             playSound(1, 1);
@@ -2126,7 +2126,7 @@ void func_80132D4C(S6Wreck *obj)
             obj->timer = 6;
             obj->index = 0;
             obj->state++;
-            D_800A7DC0.unk8 = (s32) &obj->motion.pos;
+            D_800A7DC0.unk8 = &obj->motion.pos;
             D_800A7DC0.unkC = 0;
             vibrate(1, 0x80, 0x3C);
         }

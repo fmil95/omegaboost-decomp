@@ -13,7 +13,7 @@ u8 D_80120C10[40] IN_RODATA = {
 
 S6Obj_80129DB0 D_80120C38 IN_RODATA = { 1024, 8192, 1280, 120 };
 
-u8 D_80120C48[8] IN_RODATA = { 255, 255, 192, 58, 0, 8, 0, 0 };
+s32 D_80120C48[2] IN_RODATA = { 0x3AC0FFFF, 0x00000800 };
 
 u8 D_80120C50[36] IN_RODATA = {
     64, 64, 64,  36, 153, 0,  0, 0, 0, 2,  0,   0,   90,  0,  0,   0,   1,   0,
@@ -34,7 +34,7 @@ void func_801271D0(void *arg0, Vec3 *pos, Vec3 *angle, s32 index)
     Vec3 *offset2;
     S6Guard *obj = func_8007A198(arg0, sizeof(S6Guard), func_80128F40, func_8012954C, func_80129AA8);
 
-    obj->model = D_8009C03C + 0xA408;
+    obj->model = (void *) (D_8009C03C + 0xA408);
     offset = (Vec3 *) func_80133920(index);
     obj->motion.accel.x = 0;
     obj->motion.accel.y = 0;
@@ -120,17 +120,17 @@ static __inline__ s32 isSentryNear(S6Sentry *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -259,7 +259,7 @@ void func_80127CB8(S6Sentry *obj)
     obj->motion.accel.x += dir.x;
     obj->motion.accel.y += dir.y;
     obj->motion.accel.z += dir.z;
-    func_80078A9C(&dir, &obj->motion.pos, &D_8009C064->unk34);
+    func_80078A9C(&dir, &obj->motion.pos, &D_8009C064->pos);
     turn.x = dir.x - obj->spin.pos.x;
     turn.y = dir.y - obj->spin.pos.y;
     turn.z = dir.z - obj->spin.pos.z;
@@ -498,7 +498,7 @@ void func_80128F40(S6Guard *obj)
         {
             if ((u8) obj->boxes[i].unk1 == 2)
             {
-                func_800735E0(obj, obj->boxes[i].unk8, D_80017058);
+                func_800735E0(obj, (Vec3 *) obj->boxes[i].unk8, D_80017058);
                 playBoltSoundCycle(&obj->points[i], 1, 4);
                 obj->health -= obj->boxes[i].unk6 / 2;
             }

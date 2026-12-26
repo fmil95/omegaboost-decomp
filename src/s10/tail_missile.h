@@ -31,7 +31,7 @@ typedef struct
 } S10Obj_801356E4; /* size 0x70? */
 
 extern u8 D_801239A0[];
-extern u8 D_801239A8[];
+extern s32 D_801239A8[];
 extern u8 D_80123994[];
 
 void func_80134ED0(void *arg0, Vec3 *arg1, s32 arg2);

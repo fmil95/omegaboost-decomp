@@ -7,7 +7,7 @@ u8 D_80120C7C[12] IN_RODATA = { 128, 0, 0, 0, 255, 128, 0, 82, 15, 0, 0, 0 };
 
 u8 D_80120C88[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
 
-u8 D_80120C90[8] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58 };
+s32 D_80120C90[2] IN_RODATA = { 0x3A1080FF, 0x3A101080 };
 
 void func_80128E60(void *arg0, Vec3 *arg1, Vec3 *arg2)
 {
@@ -85,13 +85,13 @@ void func_80129094(S3Obj_80128F74 *arg0)
 {
     s32 tmp;
     SVec4 sp10;
-    s32 temp_s1;
+    Vec3 *temp_s1;
 
     temp_s1 = &arg0->pos;
     sp10.x = (s16) - ((s32) arg0->vel.x >> 0xB);
     sp10.y = (s16) - ((s32) arg0->vel.y >> 0xB);
     sp10.z = (s16) - ((s32) arg0->vel.z >> 0xB);
     tmp = (s32) &sp10;
-    func_8005911C(D_80120C88, temp_s1, tmp, 0x01000100);
-    func_8005911C(D_80120C90, temp_s1, (s32) &sp10, 0x02000200);
+    func_8005911C((s32 *) D_80120C88, temp_s1, (void *) tmp, 0x01000100);
+    func_8005911C(D_80120C90, temp_s1, &sp10, 0x02000200);
 }

@@ -237,7 +237,7 @@ static __inline__ s32 countDigits(s32 value)
 
 static __inline__ void drawMarker(const Pair97E20 *image, s16 x, s32 y, s32 width, s32 height)
 {
-    func_80037114(image, (y << 16) | (x & 0xFFFF), (height << 16) | (width & 0xFFFF), image->unk4);
+    func_80037114((void *) image, (y << 16) | (x & 0xFFFF), (height << 16) | (width & 0xFFFF), image->unk4);
 }
 
 static __inline__ void drawOutline(s16 x, s32 y, s32 width, s32 height, s32 color, s32 depth)
@@ -278,7 +278,7 @@ void func_80035404(MapCursor *arg0)
     {
         func_8003CAE0(func_80025A84());
     }
-    func_8003CAE0(func_80025A4C());
+    func_8003CAE0((const char *) func_80025A4C());
     func_8003D22C(1, 0);
     func_8003D2EC(0x808080);
     for (i = 0; i < 37; i++)

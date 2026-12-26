@@ -90,8 +90,7 @@ u8 D_80121D90[48] IN_RODATA = {
 u8 D_80121DC0[24] IN_RODATA = { 255, 255, 192, 58, 0,  32, 0, 0, 199, 1, 0, 0,
                                 9,   0,   0,   0,  45, 0,  0, 0, 2,   0, 0, 0 };
 
-u8 D_80121DD8[24] IN_RODATA = { 96, 128, 96, 58, 0, 0, 0, 58, 48, 64, 48, 58,
-                                48, 64,  48, 58, 0, 0, 0, 58, 0,  0,  0,  58 };
+s32 D_80121DD8[6] IN_RODATA = { 0x3A608060, 0x3A000000, 0x3A304030, 0x3A304030, 0x3A000000, 0x3A000000 };
 
 u8 D_80121DF0[12] IN_RODATA = { 192, 13, 18, 128, 150, 0, 1, 0, 1, 0, 1, 0 };
 
@@ -209,7 +208,7 @@ void func_8012B6B4(S3Body_8012B6B4 *arg0)
         temp = arg0->unk3A0;
         if (temp > 0)
         {
-            func_8005D88C(&arg0->unkAC, 0x3A10C0FF, 0x3A000000, temp);
+            func_8005D88C((Vec3 *) &arg0->unkAC, 0x3A10C0FF, 0x3A000000, temp);
         }
     }
 }
@@ -418,9 +417,9 @@ void func_8012B9D0(void *arg0)
     obj->motion.speed.x = 0;
     obj->motion.speed.y = 0;
     obj->motion.speed.z = 0;
-    obj->motion.pos.x = D_8009C064->unk34;
-    obj->motion.pos.y = D_8009C064->unk38;
-    obj->motion.pos.z = D_8009C064->unk3C + 0x10000;
+    obj->motion.pos.x = D_8009C064->pos.x;
+    obj->motion.pos.y = D_8009C064->pos.y;
+    obj->motion.pos.z = D_8009C064->pos.z + 0x10000;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -478,8 +477,8 @@ void func_8012B9D0(void *arg0)
     obj->voice = playSound(2, 0xA);
     obj->voiceTime = 0xB4;
     setFlag1();
-    func_80049080(obj, obj->health, 0);
-    D_80137880 = obj;
+    func_80049080((s32) obj, obj->health, 0);
+    D_80137880 = (S3Obj_801344F4 *) obj;
     countSpawn();
 }
 
@@ -607,7 +606,7 @@ void func_8012C73C(S3Carrier *obj)
     {
         if (obj->glows[i].unk1 == 2)
         {
-            func_800735E0(obj, obj->glows[i].unk8, D_80017058);
+            func_800735E0(obj, (Vec3 *) obj->glows[i].unk8, D_80017058);
             playSoundCycleB(&obj->hull[i], 1, 4);
             loseHealth(obj, obj->glows[i].unk6 / 2);
             if (i == 0)
@@ -790,17 +789,17 @@ static __inline__ s32 isCarrierNear(S3Carrier *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -808,9 +807,9 @@ static __inline__ void followPlayer(S3Carrier *obj, Obj7F4 *player, s32 factor)
 {
     Vec3 pull;
 
-    pull.x = player->unk34 - obj->motion.pos.x;
-    pull.y = player->unk38 - obj->motion.pos.y;
-    pull.z = player->unk3C - obj->motion.pos.z;
+    pull.x = player->pos.x - obj->motion.pos.x;
+    pull.y = player->pos.y - obj->motion.pos.y;
+    pull.z = player->pos.z - obj->motion.pos.z;
     pull.x = pull.x * factor;
     pull.y = pull.y * factor;
     pull.z = pull.z * factor;
@@ -900,7 +899,7 @@ static __inline__ void hitEngine(S3Engine *engine)
     {
         if (engine->glows[i].unk1 == 2)
         {
-            func_800735E0(engine->owner, engine->glows[i].unk8, D_80017058);
+            func_800735E0(engine->owner, (Vec3 *) engine->glows[i].unk8, D_80017058);
             playSoundCycleB(&engine->points[i], 1, 4);
             engine->health -= engine->glows[i].unk6 / 2;
             func_801344F4(engine->glows[i].unk6 / 2);
@@ -1010,7 +1009,7 @@ static __inline__ void hitArm(S3Arm *arm)
     {
         if (arm->glows[i].unk1 == 2)
         {
-            func_800735E0(arm->owner, arm->glows[i].unk8, D_80017058);
+            func_800735E0(arm->owner, (Vec3 *) arm->glows[i].unk8, D_80017058);
             playSoundCycleB(&arm->points[i], 1, 4);
             arm->health -= arm->glows[i].unk6 / 2;
             func_801344F4(arm->glows[i].unk6 / 2);
@@ -1321,17 +1320,17 @@ static __inline__ s32 isCruiserNear(S3Carrier *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -1361,27 +1360,27 @@ void func_801310FC(S3Carrier *obj)
 }
 
 /* near = whether the player is less than range away from pos, on each axis */
-#define checkPlayerNear(near, pos, range) \
+#define checkPlayerNear(near, point, range) \
     { \
         Obj7F4 *player = D_8009C064; \
         s32 max = range; \
         s32 d; \
 \
-        d = pos.x - player->unk34; \
+        d = point.x - player->pos.x; \
         if (abs(d) > max) \
         { \
             near = 0; \
         } \
         else \
         { \
-            d = pos.y - player->unk38; \
+            d = point.y - player->pos.y; \
             if (abs(d) > max) \
             { \
                 near = 0; \
             } \
             else \
             { \
-                d = pos.z - player->unk3C; \
+                d = point.z - player->pos.z; \
                 near = max >= abs(d); \
             } \
         } \
@@ -1410,10 +1409,10 @@ static __inline__ void shootNear(S3Carrier *obj)
     {
         Vec3 angle;
 
-        func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
         for (i = 0; i < 2; i++)
         {
-            func_80136C48(obj, &obj->ports[(nextRandom() >> 0x10) * 0xC >> 0x10], (Obj8_4 *) &angle, 1);
+            func_80136C48(obj, &obj->ports[(nextRandom() >> 0x10) * 0xC >> 0x10], (Vec3 *) &angle, 1);
         }
         if (((nextRandom() >> 0x10) & 3) == 0)
         {
@@ -1743,10 +1742,10 @@ void func_801327E0(S3Carrier *obj)
         {
             Vec3 angle;
 
-            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
             for (i = 0; i < 2; i++)
             {
-                func_80136C48(obj, &obj->ports[(nextRandom() >> 0x10) * 0xC >> 0x10], (Obj8_4 *) &angle, 1);
+                func_80136C48(obj, &obj->ports[(nextRandom() >> 0x10) * 0xC >> 0x10], (Vec3 *) &angle, 1);
             }
             if (((nextRandom() >> 0x10) & 3) == 0)
             {
@@ -1758,9 +1757,9 @@ void func_801327E0(S3Carrier *obj)
         {
             Vec3 angle;
 
-            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
             port = ((s32) ((nextRandom() >> 0x10) * 0xE) >> 0x10) + 12;
-            func_80136C48(obj, &obj->ports[port], (Obj8_4 *) &angle, 1);
+            func_80136C48(obj, &obj->ports[port], (Vec3 *) &angle, 1);
             if (((nextRandom() >> 0x10) & 3) == 0)
             {
                 playSoundAtB(&obj->motion.pos, 2, 0);
@@ -1822,7 +1821,7 @@ static __inline__ void explodeHull(S3Carrier *obj)
 {
     s32 i = (s32) ((nextRandom() >> 0x10) * 0x1E) >> 0x10;
 
-    func_80064F04(obj, &obj->hull[i], (s32) D_80015A24, 0x34);
+    func_80064F04(obj, &obj->hull[i], D_80015A24, 0x34);
     playSoundCycleB(&obj->hull[i], 2, 3);
     func_8005C0A4(obj, &obj->hull[i], D_80121C24);
 }

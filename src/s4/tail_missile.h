@@ -29,8 +29,8 @@ typedef struct
     /* 0x8C */ s32 unk8C;
 } S4Obj_801246CC; /* size 0x90? */
 
-extern u8 D_8012088C[];
-extern u8 D_80120894[];
+extern s32 D_8012088C[];
+extern s32 D_80120894[];
 extern u8 D_80120874[];
 extern u8 D_80120880[];
 

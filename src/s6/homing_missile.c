@@ -59,13 +59,13 @@ void func_8012B60C(void *arg0, Vec3 *arg1, Vec3 *arg2)
     sp18.x += arg1->x;
     sp18.y += arg1->y;
     sp18.z += arg1->z;
-    temp_v0->unk64 = &D_80120FD0;
+    temp_v0->unk64 = (s32 *) &D_80120FD0;
     temp_v0->unk68 = 0x10;
     temp_v0->unk70 = 0;
     temp_v0->unk74 = D_80120FD0.unk4;
     temp_v0->unk76 = 0;
     pos = (Vec3 *) sp18_p;
-    t = &temp_v0->unk64;
+    t = (S6Obj_8012B60C *) &temp_v0->unk64;
     temp_v0->unk6C = func_8007A53C((0x10 << temp_v0->unk74) * 0xC);
     i = 0;
     if (i < (temp_v0->unk68 << temp_v0->unk74))
@@ -101,7 +101,7 @@ void func_8012B85C(Missile *obj)
         }
         if (--obj->life > 0)
         {
-            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
             if (D_800A7C34 != 0)
             {
                 turnMissile(obj, &angle, 0xA3);

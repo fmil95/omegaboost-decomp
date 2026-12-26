@@ -229,7 +229,7 @@ void func_80078580(Obj_80078580 *arg0, s32 *angle)
     angle[0] = -func_8007A938(arg0->unkA);
     angle[1] = func_8007A858(arg0->unk4, arg0->unk10);
     angle[2] = func_8007A858(arg0->unk6, arg0->unk8);
-    func_80078014(arg0, angle);
+    func_80078014((MATRIX *) arg0, (Vec3 *) angle);
 }
 
 static __inline__ s32 getShift(s32 x, s32 y, s32 z)
@@ -593,7 +593,7 @@ void func_800795A8(Vec3 *angle, SVec4 *dir)
 
 static __inline__ void getDirection(Vec3 *out, Vec3 *angle)
 {
-    func_80078014(WORK_ROTATION, angle);
+    func_80078014((MATRIX *) WORK_ROTATION, angle);
     gte_SetRotMatrix(WORK_ROTATION);
     gte_ldv0(&D_8009BFC4);
     gte_rtv0();
@@ -652,7 +652,7 @@ void func_800796BC(Vec3 *angle, Vec3 *target, s32 rate)
     }
 }
 
-s32 func_800799AC(Vec3 *pos, s32 *out)
+s32 func_800799AC(Vec3 *pos, void *out)
 {
     Vec3 *rel = SCREEN_REL;
     ScreenWork *work;
@@ -735,15 +735,15 @@ void func_80079BD0(Vec3 *out, SVec4 *in, s32 count)
 }
 
 /* rotates a vector that may be too long for the GTE by a set of angles */
-void func_80079C58(Vec3 *out, Vec3 *in, Vec3 *angle)
+void func_80079C58(Vec3 *out, const Vec3 *in, Vec3 *angle)
 {
     Matrix *m = (Matrix *) 0x1F800320;
     SVec4 v;
     s32 shift;
 
-    func_80078014(m, angle);
+    func_80078014((MATRIX *) m, angle);
     gte_SetRotMatrix(m);
-    shift = getVectorShift(in);
+    shift = getVectorShift((Vec3 *) in);
     v.x = in->x >> shift;
     v.y = in->y >> shift;
     v.z = in->z >> shift;
@@ -759,7 +759,7 @@ void func_80079DA8(Vec3 *out, SVec4 *in, Vec3 *angle)
 {
     Matrix *m = (Matrix *) 0x1F800320;
 
-    func_80078014(m, angle);
+    func_80078014((MATRIX *) m, angle);
     gte_SetRotMatrix(m);
     gte_ldv0(in);
     gte_rtv0();
@@ -797,7 +797,7 @@ void func_80079F98(void *arg0, void *in, void *angle)
 {
     Matrix *m = (Matrix *) 0x1F800320;
 
-    func_80078014(m, angle);
+    func_80078014((MATRIX *) m, angle);
     gte_SetRotMatrix(m);
     gte_ldv0(in);
     gte_rtv0();
@@ -805,7 +805,7 @@ void func_80079F98(void *arg0, void *in, void *angle)
 }
 
 /* the 16-bit vector of a length in a direction */
-void func_8007A030(SVec4 *out, s16 length, s32 rx, s32 ry)
+void func_8007A030(void *out, s16 length, s32 rx, s32 ry)
 {
     s32 x[2], y[2];
     s32 v;

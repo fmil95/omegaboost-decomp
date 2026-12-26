@@ -261,8 +261,8 @@ void func_8005C2F0(SparkGroup *arg0)
         {
             continue;
         }
-        func_80078014(0x1F800320, &s->spark->unk14);
-        func_80077CE0(&s->matrix, 0x1F800320);
+        func_80078014((MATRIX *) 0x1F800320, (Vec3 *) &s->spark->unk14);
+        func_80077CE0(&s->matrix, (MATRIX *) 0x1F800320);
         s->shift = loadShiftedMatrix(&s->matrix);
         s->depth = s->matrix.t[2];
         gte_ldvxy0(&s->shape[0]);
@@ -333,8 +333,8 @@ void func_8005C9AC(SparkGroup *arg0)
         {
             continue;
         }
-        func_80078014(0x1F800320, &s->spark->unk14);
-        func_80077CE0(&s->matrix, 0x1F800320);
+        func_80078014((MATRIX *) 0x1F800320, (Vec3 *) &s->spark->unk14);
+        func_80077CE0(&s->matrix, (MATRIX *) 0x1F800320);
         s->shift = loadShiftedMatrix(&s->matrix);
         s->depth = s->matrix.t[2];
         gte_ldvxy0(&s->shape[0]);
@@ -397,8 +397,8 @@ void func_8005D080(SparkGroup *arg0)
         {
             continue;
         }
-        func_80078014(0x1F800320, &s->spark->unk14);
-        func_80077CE0(&s->matrix, 0x1F800320);
+        func_80078014((MATRIX *) 0x1F800320, (Vec3 *) &s->spark->unk14);
+        func_80077CE0(&s->matrix, (MATRIX *) 0x1F800320);
         s->shift = loadShiftedMatrix(&s->matrix);
         s->depth = s->matrix.t[2];
         gte_ldvxy0(&s->shape[0]);

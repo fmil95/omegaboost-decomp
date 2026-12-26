@@ -37,7 +37,7 @@ typedef struct
     /* 0x41 */ u8 unk41;
     /* 0x42 */ u8 unk42;
     /* 0x43 */ u8 pad43[0x9];
-    /* 0x4C */ s32 unk4C;
+    /* 0x4C */ void *unk4C;
     /* 0x50 */ u8 pad50[0xC];
     /* 0x5C */ s32 unk5C;
     /* 0x60 */ s32 unk60;

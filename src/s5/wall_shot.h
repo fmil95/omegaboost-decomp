@@ -43,7 +43,7 @@ typedef struct
     /* 0x35 */ u8 unk35;
     /* 0x36 */ u8 unk36;
     /* 0x37 */ u8 pad37[0x9];
-    /* 0x40 */ s32 unk40;
+    /* 0x40 */ void *unk40;
     /* 0x44 */ u8 pad44[0xC];
     /* 0x50 */ s32 unk50;
 } S5Obj_8012BE38; /* size 0x54? */

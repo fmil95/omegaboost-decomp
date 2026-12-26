@@ -84,7 +84,7 @@ typedef struct
     /* 0x28 */ Vec3 pos;
 } S8Placed;
 
-extern u8 D_80122948[];
+extern s32 D_80122948[];
 extern u8 D_80122930[];
 extern SVec4 D_80122918[];
 extern u8 D_801228F8[];

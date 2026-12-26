@@ -220,7 +220,7 @@ void func_800531D4(Obj_800539C8 *arg0)
     {
         return;
     }
-    func_80077CE0(SHOCK_MATRIX, &arg0->matrix);
+    func_80077CE0(SHOCK_MATRIX, (MATRIX *) &arg0->matrix);
     angle = 0;
     getRingAngle(&sine, &cosine, angle);
     {
@@ -319,7 +319,7 @@ void func_800539C8(void *arg0, Vec3 *pos, Obj_80073478_2 *arg2, Vec3 *angle)
     obj->pos.x = pos->x;
     obj->pos.y = pos->y;
     obj->pos.z = pos->z;
-    func_80078014(&obj->matrix, angle);
+    func_80078014((MATRIX *) &obj->matrix, angle);
     obj->unk38 = arg2->unk0;
     obj->unk2C = arg2->unk6;
     obj->unk30 = arg2->unk4;

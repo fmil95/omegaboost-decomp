@@ -181,8 +181,8 @@ void func_80121C4C(void)
     ResetGraph(3);
     StopCallback();
     ResetGraph(0);
-    SetDefDrawEnv(&draw, 0, 0, 0x140, 0xF0);
-    SetDefDispEnv(&disp, 0, 0, 0x140, 0xF0);
+    SetDefDrawEnv((DRAWENV *) &draw, 0, 0, 0x140, 0xF0);
+    SetDefDispEnv((DISPENV *) &disp, 0, 0, 0x140, 0xF0);
     if ((s32) GetVideoMode() == (mode = 1))
     {
         disp.screen.y = 0x11;
@@ -191,8 +191,8 @@ void func_80121C4C(void)
     draw.r0 = 0;
     draw.g0 = 0;
     draw.b0 = 0;
-    PutDrawEnv(&draw);
-    PutDispEnv(&disp);
+    PutDrawEnv((DRAWENV *) &draw);
+    PutDispEnv((DISPENV *) &disp);
     stp.tag = 0x02000000;
     stp.code[0] = 0xE6000002;
     stp.code[1] = 0;
@@ -243,9 +243,9 @@ void func_80121D94(u8 *text, Rect *rect)
             }
             DrawSync(0);
             func_80121ED4(pixels, glyph, range, rows);
-            LoadImage(rect, pixels);
+            LoadImage((RECT *) rect, (u_long *) pixels);
             rect->x++; /* again, one pixel to the right, to make it bold */
-            LoadImage(rect, pixels);
+            LoadImage((RECT *) rect, (u_long *) pixels);
             rect->x += rect->w;
         }
         text++;

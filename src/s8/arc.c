@@ -8,7 +8,7 @@ u8 D_80120C08[12] IN_RODATA = { 128, 32, 16, 78, 0, 1, 0, 0, 17, 1, 0, 0 };
 
 u8 D_80120C14[8] IN_RODATA = { 255, 32, 16, 58, 255, 32, 16, 58 };
 
-u8 D_80120C1C[8] IN_RODATA = { 255, 128, 16, 58, 0, 0, 0, 58 };
+s32 D_80120C1C[2] IN_RODATA = { 0x3A1080FF, 0x3A000000 };
 
 static __inline__ void transform(Vec3 *out, SVec4 *in, MATRIX *matrix)
 {
@@ -56,7 +56,7 @@ void func_801277A4(S8Arc *obj, Vec3 *from, MATRIX *matrix)
     if (obj->box.unk1 == 1)
     {
         hurtPlayer(0x3C);
-        playSoundAtB(&D_8009C064->unk34, 1, 0xD);
+        playSoundAtB(&D_8009C064->pos, 1, 0xD);
         obj->delay = 0x1E;
         obj->box.unk1 = 0;
     }
@@ -92,7 +92,7 @@ void func_801277A4(S8Arc *obj, Vec3 *from, MATRIX *matrix)
         {
             Obj20 *list = &D_800A7EF8;
 
-            obj->box.unkC = list->unkC;
+            obj->box.unkC = (void *) list->unkC;
             list->unkC = (s32) box;
         }
     }
@@ -145,7 +145,7 @@ void func_80127B98(S8Obj_80127B98 *arg0, Vec3 *arg1)
         sp10.xy = ((arg1->y - arg0->unk10) << 0x10) | ((arg1->x - arg0->unkC) & 0xFFFF);
         sp10.z = d10;
         sp10_p = &sp10;
-        func_8005911C(D_80120C14, (s32) temp_s1, (s32) sp10_p, 0x01800180);
-        func_8005911C(D_80120C1C, (s32) temp_s1, (s32) sp10_p, 0x140);
+        func_8005911C((s32 *) D_80120C14, temp_s1, sp10_p, 0x01800180);
+        func_8005911C(D_80120C1C, temp_s1, sp10_p, 0x140);
     }
 }

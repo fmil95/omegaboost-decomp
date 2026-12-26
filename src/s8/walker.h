@@ -6,13 +6,13 @@
 typedef struct
 {
     /* 0x00 */ u8 pad0[0x238];
-    /* 0x238 */ s32 unk238;
+    /* 0x238 */ void *unk238;
     /* 0x23C */ u8 pad23C[0x10];
-    /* 0x24C */ s32 unk24C;
+    /* 0x24C */ void *unk24C;
     /* 0x250 */ u8 pad250[0x10];
-    /* 0x260 */ s32 unk260;
+    /* 0x260 */ void *unk260;
     /* 0x264 */ u8 pad264[0x10];
-    /* 0x274 */ s32 unk274;
+    /* 0x274 */ void *unk274;
 } S8Obj_8012F8CC; /* size 0x278? */
 
 typedef struct

@@ -103,7 +103,7 @@ void func_80126148(S10Spiral *obj)
 
     if (obj->exploded == 0 && obj->glow.unk1 == 1)
     {
-        func_80064F04((s32) obj, obj, (s32) D_80015A24, 0x34);
+        func_80064F04(obj, (Vec3 *) obj, D_80015A24, 0x34);
         playSoundCycleB(obj, 2, 3);
         obj->exploded = 1;
     }
@@ -128,7 +128,7 @@ void func_80126148(S10Spiral *obj)
         break;
     }
     obj->pos.z += 0x400;
-    setRadius(&obj->pos.x, sineAt((obj->angle >> 19) + 0x800));
+    setRadius((s32 *) &obj->pos, sineAt((obj->angle >> 19) + 0x800));
     setRadius(&obj->pos.y, sineAt(obj->angle >> 19));
     obj->angle += 0x08888888;
     trail = &obj->trail;

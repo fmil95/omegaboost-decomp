@@ -8,7 +8,7 @@ u8 D_80120C2C[12] IN_RODATA = { 128, 32, 16, 78, 0, 1, 0, 0, 17, 1, 0, 0 };
 
 u8 D_80120C38[8] IN_RODATA = { 255, 32, 16, 58, 255, 32, 16, 58 };
 
-u8 D_80120C40[8] IN_RODATA = { 255, 128, 16, 58, 255, 128, 16, 58 };
+s32 D_80120C40[2] IN_RODATA = { 0x3A1080FF, 0x3A1080FF };
 
 static __inline__ void drawBeam(S5Beam *obj, void *owner, void *effect)
 {
@@ -81,7 +81,7 @@ void func_801238C8(S5Beam *obj)
                 hurtPlayer(0x3C);
                 obj->cooldown = 0x1E;
                 obj->boxes[i].unk1 = 0;
-                func_80028400(&D_8009C064->unk34, &screenPos);
+                func_80028400(&D_8009C064->pos, &screenPos);
                 playSoundFrom(getSound(), screenPos, 0xD);
             }
         }
@@ -144,7 +144,7 @@ void func_80123CB8(S5Obj_80123CB8 *arg0)
         sp10.xy = ((arg0->unk48 - arg0->unk18) << 0x10) | ((arg0->unk44 - arg0->unk14) & 0xFFFF);
         sp10.z = d10;
         sp10_p = &sp10;
-        func_80059ADC(D_80120C38, temp_s1, sp10_p, 0x03000300);
+        func_80059ADC((s32 *) D_80120C38, temp_s1, sp10_p, 0x03000300);
         func_80059ADC(D_80120C40, temp_s1, sp10_p, 0x02000200);
     }
 }

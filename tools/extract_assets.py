@@ -27,8 +27,8 @@ def main():
                 blobs[fname] = f.read()
         data = blobs[fname][offset:offset + size]
         values = [int.from_bytes(data[i:i + width], "little", signed=signed == "1") for i in range(0, size, width)]
-        # -2147483648 is not a constant of its type in C90
-        text = ["0x80000000" if v == -0x80000000 else str(v) for v in values]
+        # C90 has no signed decimal constant for these, and warns about them
+        text = [f"0x{v & 0xFFFFFFFF:08X}" if v == -0x80000000 or v >= 0x80000000 else str(v) for v in values]
         path = os.path.join(ROOT, build, "assets", name + ".inc")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w") as f:

@@ -107,9 +107,9 @@ S8Turret *func_801336EC(void *arg0, Vec3 *pos, void *owner)
         obj->motion.pos.x = pos->x;
         obj->motion.pos.y = pos->y;
         obj->motion.pos.z = pos->z;
-        obj->motion.pos.x += D_8009C064->unk34;
+        obj->motion.pos.x += D_8009C064->pos.x;
         obj->motion.pos.y = 0x800;
-        obj->motion.pos.z += D_8009C064->unk3C;
+        obj->motion.pos.z += D_8009C064->pos.z;
         func_8003B7A8(obj->node, &obj->motion.pos, 0x1000);
     }
     scale = 0x1000;
@@ -223,16 +223,16 @@ void func_80133AA4(S8Turret *obj)
     switch (obj->mode)
     {
     case 0:
-        func_801359B0(obj);
+        func_801359B0((S8Obj_801359B0 *) obj);
         break;
     case 1:
-        func_80134138(obj);
+        func_80134138((S8Lander *) obj);
         break;
     case 2:
-        func_801347C0(obj);
+        func_801347C0((S8Walker *) obj);
         break;
     case 3:
-        func_80134D44(obj);
+        func_80134D44((S8Walker *) obj);
         break;
     }
     if (TASK(obj)->update == 0)
@@ -241,7 +241,7 @@ void func_80133AA4(S8Turret *obj)
     }
     if (obj->glow.unk1 == 2)
     {
-        func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
+        func_800735E0(obj, &obj->motion.pos, D_80017058);
         playSoundCycleB(&obj->motion.pos, 1, 4);
         obj->health -= obj->glow.unk6;
         if (obj->health <= 0)
@@ -260,13 +260,13 @@ void func_80133AA4(S8Turret *obj)
     case 8:
         obj->spin.accel.y += randomTwist();
         playSoundCycleB(&obj->motion.pos, 2, 3);
-        func_80064F04((s32) obj, &obj->motion.pos, (s32) D_8001567C, 0x1A);
+        func_80064F04(obj, &obj->motion.pos, D_8001567C, 0x1A);
         obj->health -= obj->lock.damage;
         break;
     }
     if (obj->health <= 0)
     {
-        func_80064F04((s32) obj, &obj->motion.pos, (s32) D_80015A24, 0x34);
+        func_80064F04(obj, &obj->motion.pos, D_80015A24, 0x34);
         func_8005ECA4((s32) obj, obj, &obj->motion.pos, &obj->spin.pos, 0x3C);
         unlockTurret(obj);
         countKill();
@@ -384,17 +384,17 @@ static __inline__ s32 isWalkerNear(S8Walker *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -429,7 +429,7 @@ void func_801347C0(S8Walker *obj)
         obj->sway.pos.z = obj->spin.pos.z;
     case 1:
         obj->spin.accel.y += getTurn(
-            func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z),
+            func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z),
             obj->spin.pos.y, 0x20);
         if (obj->timer < 0)
         {
@@ -461,7 +461,7 @@ void func_80134D44(S8Walker *obj)
     Vec3 angle;
     Vec3 dir;
 
-    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
     obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 0x20);
     obj->timer--;
     switch (obj->step)
@@ -565,7 +565,7 @@ void func_801358F4(S8Obj_801358F4 *arg0)
 {
     arg0->unk10C = 1;
     arg0->unk110 = 0;
-    func_8003B7A8((u8 *) arg0 + 0x6C, ((u8 *) arg0 + 0x94), 0x1000);
+    func_8003B7A8((u8 *) arg0 + 0x6C, (Vec3 *) ((u8 *) arg0 + 0x94), 0x1000);
 }
 
 void func_8013592C(s32 arg0)
@@ -573,8 +573,8 @@ void func_8013592C(s32 arg0)
     MainTask *t;
     void *temp_s1;
 
-    temp_s1 = arg0 + 0x94;
-    func_80064F04(arg0, temp_s1, (s32) D_80015A24, 0x34);
+    temp_s1 = (void *) (arg0 + 0x94);
+    func_80064F04((void *) arg0, temp_s1, D_80015A24, 0x34);
     func_8005ECA4(arg0, (void *) arg0, temp_s1, arg0 + 0xB8, 0x3C);
     t = &D_800A7940;
     t->unkC++;

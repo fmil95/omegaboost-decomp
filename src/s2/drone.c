@@ -23,7 +23,7 @@ const char D_801230FC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 void func_80131A84(Obj40_2 *arg0, s32 arg1)
 {
     MainTask *task;
-    s32 temp_v1;
+    s32 *temp_v1;
     u32 temp_a2;
     S2Obj_80131C48 *temp_v0;
     Vec3 *temp_v1_2;
@@ -38,7 +38,7 @@ void func_80131A84(Obj40_2 *arg0, s32 arg1)
     temp_v0->unk6 = 0;
     temp_v0->unk8 = 0;
     temp_v0->unkC = 0;
-    temp_v0->unk10 = temp_v1;
+    temp_v0->unk10 = (s32) temp_v1;
     temp_v0->unk14 = 0x400;
     temp_v0->unk18 = 1;
     temp_v0->unk1C = 4;
@@ -57,10 +57,10 @@ void func_80131A84(Obj40_2 *arg0, s32 arg1)
     temp_v0->unk4C = 0;
     temp_v0->unk54 = 1;
     temp_v0->unk58 = 1;
-    func_80072A3C((u8 *) temp_v0 + 0x5C);
+    func_80072A3C((s32 *) ((u8 *) temp_v0 + 0x5C));
     temp_v0->unk60 = arg0;
     temp_v0->unk64 = arg1;
-    temp_v1_2 = arg0->unk4 + (arg1 * 0xC);
+    temp_v1_2 = (Vec3 *) (arg0->unk4 + (arg1 * 0xC));
     temp_v0->unk68 = 0;
     temp_v0->unk6C = 0;
     temp_v0->unk70 = 0;
@@ -99,7 +99,7 @@ static __inline__ void shootDrone(Drone *obj)
 {
     Vec3 *pos = &obj->motion.pos;
 
-    func_801315F4(D_8009C064, pos, &obj->spin.pos);
+    func_801315F4(D_8009C064, pos, (S2Obj_801315F4 *) &obj->spin.pos);
     playSoundAtB(pos, 2, 0);
 }
 
@@ -310,10 +310,10 @@ void func_801329BC(Obj24 *arg0)
 {
     s32 temp_s2;
 
-    temp_s2 = &arg0->unk10;
-    func_8006F448(D_8009C03C + 0x162F4, temp_s2, &arg0->unk4, 0x8000);
+    temp_s2 = (s32) &arg0->unk10;
+    func_8006F448(D_8009C03C + 0x162F4, temp_s2, (s32) &arg0->unk4, 0x8000);
     func_8006F448(D_8009C03C + 0x14498, 0, 0, 0);
-    func_80130D00(temp_s2, arg0->unk1C, arg0->unk20);
+    func_80130D00((Vec3 *) temp_s2, arg0->unk1C, arg0->unk20);
 }
 
 void func_80132A44(void *arg0)

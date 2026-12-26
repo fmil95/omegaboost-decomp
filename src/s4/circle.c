@@ -52,6 +52,6 @@ void func_80131660(Obj28_3 *arg0)
 void func_8013170C(s32 arg0)
 {
     void *tmp;
-    tmp = arg0 + 0x18;
-    func_8004A828(D_80121B80, tmp);
+    tmp = (void *) (arg0 + 0x18);
+    func_8004A828((FlatSprite *) D_80121B80, tmp);
 }

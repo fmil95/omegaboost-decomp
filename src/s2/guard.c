@@ -159,7 +159,7 @@ void func_80123898(S2Drone *obj)
         switch (obj->glow.unk1)
         {
         case 2:
-            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            func_800735E0(obj, (Vec3 *) obj->glow.unk8, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             obj->health -= obj->glow.unk6;
             if (obj->health <= 0)
@@ -214,7 +214,7 @@ void func_80123898(S2Drone *obj)
         }
         break;
     case 2:
-        func_80078A9C(&a, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&a, &obj->motion.pos, &D_8009C064->pos);
         if (D_800A7C34 != 0)
         {
             turnTowards(obj, &a, 0xA3);
@@ -230,7 +230,7 @@ void func_80123898(S2Drone *obj)
         }
         break;
     case 3:
-        func_80078A9C(&b, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&b, &obj->motion.pos, &D_8009C064->pos);
         if (D_800A7C34 != 0)
         {
             turnTowards(obj, &b, 0x7A);

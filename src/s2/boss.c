@@ -207,7 +207,7 @@ static __inline__ void initGun(S2Boss *obj, S2Gun *gun, Vec3 *point, s32 i)
     gun->spin.pos.x = obj->spin.pos.x;
     gun->spin.pos.y = obj->spin.pos.y;
     gun->spin.pos.z = obj->spin.pos.z;
-    gun->model = D_80132CA4[i] + D_8009C03C;
+    gun->model = (u8 *) (D_80132CA4[i] + D_8009C03C);
     initGunGlow(gun, &gun->motion.pos, 0x800, 0);
     initGunLock(gun, &gun->motion.pos, 0x8000, 1, obj);
     gun->isActive = 1;
@@ -244,9 +244,9 @@ void func_801249D4(void *arg0)
     {
         Obj7F4 *player = D_8009C064;
 
-        obj->motion.pos.x = D_8012148C.x + player->unk34;
-        obj->motion.pos.y = D_8012148C.y + player->unk38;
-        obj->motion.pos.z = D_8012148C.z + player->unk3C;
+        obj->motion.pos.x = D_8012148C.x + player->pos.x;
+        obj->motion.pos.y = D_8012148C.y + player->pos.y;
+        obj->motion.pos.z = D_8012148C.z + player->pos.z;
     }
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
@@ -295,7 +295,7 @@ void func_801249D4(void *arg0)
     }
     func_80025BC8(obj, &obj->motion.pos, &obj->spin.pos, D_801214A4);
     addFlag(2);
-    func_80049080(obj, obj->health, 0);
+    func_80049080((s32) obj, obj->health, 0);
     playMonoB(4, 4);
     countSpawn();
     obj->voice = playMono(1, 0);
@@ -371,7 +371,7 @@ static __inline__ void hitGun(S2Gun *gun)
         case 1:
             break;
         case 2:
-            func_800735E0(D_80132CF8, gun->glow.unk8, D_80017058);
+            func_800735E0(D_80132CF8, (Vec3 *) gun->glow.unk8, D_80017058);
             playSoundCycleB((void *) glow->unk8, 1, 4);
             gun->health -= gun->glow.unk6;
             break;
@@ -504,17 +504,17 @@ static __inline__ s32 isPointNear(Vec3 *pos, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = player->unk34 - pos->x;
+    d = player->pos.x - pos->x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = player->unk38 - pos->y;
+    d = player->pos.y - pos->y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = player->unk3C - pos->z;
+    d = player->pos.z - pos->z;
     return abs(d) <= range;
 }
 
@@ -539,7 +539,7 @@ static __inline__ void hitTurret(S2Turret *turret)
     {
         if (turret->glow.unk1 == 2)
         {
-            func_800735E0(turret->lock.owner, turret->glow.unk8, D_80017058);
+            func_800735E0(turret->lock.owner, (Vec3 *) turret->glow.unk8, D_80017058);
             playSoundCycleB(&turret->pos, 1, 4);
             turret->health -= turret->glow.unk6;
         }
@@ -576,17 +576,17 @@ static __inline__ s32 isTurretNear(S2Turret *turret, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = player->unk34 - turret->pos.x;
+    d = player->pos.x - turret->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = player->unk38 - turret->pos.y;
+    d = player->pos.y - turret->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = player->unk3C - turret->pos.z;
+    d = player->pos.z - turret->pos.z;
     return abs(d) <= range;
 }
 
@@ -739,9 +739,9 @@ static __inline__ void updateTurret(S2Turret *turret, S2Boss *obj, Vec3 *mount, 
     turret->pos.z = mount->z;
     if (isPointNear(mount, D_8009C064, 0x8000))
     {
-        d.x = D_8009C064->unk34 - turret->pos.x;
-        d.y = D_8009C064->unk38 - turret->pos.y;
-        d.z = D_8009C064->unk3C - turret->pos.z;
+        d.x = D_8009C064->pos.x - turret->pos.x;
+        d.y = D_8009C064->pos.y - turret->pos.y;
+        d.z = D_8009C064->pos.z - turret->pos.z;
         func_80079E34(&d, &d, inverse);
         func_80078CBC(&point, &d);
         turnTurret(turret, &point, 0x28);
@@ -869,7 +869,7 @@ void func_80125370(S2Boss *obj)
         {
             if (obj->glows[i].unk1 == 2)
             {
-                func_800735E0(obj, obj->glows[i].unk8, D_80017058);
+                func_800735E0(obj, (Vec3 *) obj->glows[i].unk8, D_80017058);
                 playSoundCycleB(&(&obj->core)[i], 1, 4);
                 obj->health -= obj->glows[i].unk6;
                 setGauge(obj->health);
@@ -975,17 +975,17 @@ static __inline__ s32 isNearFront(S2Boss *obj, s32 range)
 {
     s32 d;
 
-    d = obj->front.x - D_8009C064->unk34;
+    d = obj->front.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->front.y - D_8009C064->unk38;
+    d = obj->front.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->front.z - D_8009C064->unk3C;
+    d = obj->front.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -994,17 +994,17 @@ static __inline__ s32 isNearBack(S2Boss *obj, s32 range)
 {
     s32 d;
 
-    d = obj->back.x - D_8009C064->unk34;
+    d = obj->back.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->back.y - D_8009C064->unk38;
+    d = obj->back.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->back.z - D_8009C064->unk3C;
+    d = obj->back.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -1013,17 +1013,17 @@ static __inline__ s32 isNearHatch(S2Boss *obj, s32 range)
 {
     s32 d;
 
-    d = obj->hatch.x - D_8009C064->unk34;
+    d = obj->hatch.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->hatch.y - D_8009C064->unk38;
+    d = obj->hatch.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->hatch.z - D_8009C064->unk3C;
+    d = obj->hatch.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -1050,7 +1050,7 @@ void func_80127010(S2Boss *obj)
             Vec3 aim;
             s32 i;
 
-            func_80079F48((s32) &aim, (s32) &D_801214B0, (s32) &obj->matrix);
+            func_80079F48(&aim, &D_801214B0, &obj->matrix);
             aim.x <<= 12;
             aim.y <<= 12;
             aim.z <<= 12;
@@ -1077,7 +1077,7 @@ void func_80127010(S2Boss *obj)
             Vec3 aim;
             s32 i;
 
-            func_80079F48((s32) &aim, (s32) &D_801214B8, (s32) &obj->matrix);
+            func_80079F48(&aim, &D_801214B8, &obj->matrix);
             aim.x <<= 12;
             aim.y <<= 12;
             aim.z <<= 12;
@@ -1104,7 +1104,7 @@ void func_80127010(S2Boss *obj)
             Vec3 aim;
             s32 i;
 
-            func_80079F48((s32) &aim, (s32) &D_801214C0, (s32) &obj->matrix);
+            func_80079F48(&aim, &D_801214C0, &obj->matrix);
             aim.x <<= 12;
             aim.y <<= 12;
             aim.z <<= 12;
@@ -1176,7 +1176,7 @@ void func_801278D4(S2Boss *obj)
         {
             Vec3 *vent = &obj->vents[(s32) ((nextRandom() >> 0x10) * 5) >> 0x10];
 
-            func_80064F04((s32) obj, vent, (s32) D_80015A24, 0x34);
+            func_80064F04(obj, vent, D_80015A24, 0x34);
             func_8005C0A4(obj, vent, D_801214C8);
         }
         if (obj->timer == 0x1E)

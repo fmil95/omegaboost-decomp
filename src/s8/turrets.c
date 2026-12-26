@@ -15,9 +15,7 @@ SVec4 D_80122918[3] IN_RODATA = { { 0, 0, 640, 0 }, { 1536, 0, -1280, 0 }, { -15
 u8 D_80122930[24] IN_RODATA = { 255, 255, 192, 58, 0,  16, 0, 0, 199, 1, 0, 0,
                                 9,   0,   0,   0,  45, 0,  0, 0, 2,   0, 0, 0 };
 
-u8 D_80122948[24] IN_RODATA = {
-    48, 48, 16, 58, 0, 0, 0, 58, 80, 80, 16, 58, 48, 48, 16, 58, 0, 0, 0, 58, 0, 0, 0, 58,
-};
+s32 D_80122948[6] IN_RODATA = { 0x3A103030, 0x3A000000, 0x3A105050, 0x3A103030, 0x3A000000, 0x3A000000 };
 
 static __inline__ void initCarrierGlow(S8Carrier *obj, s32 size, s32 strength)
 {
@@ -96,9 +94,9 @@ void func_80131220(void *arg0, Vec3 *offset)
     obj->motion.pos.x = offset->x;
     obj->motion.pos.y = offset->y;
     obj->motion.pos.z = offset->z;
-    obj->motion.pos.x += D_8009C064->unk34;
-    obj->motion.pos.z += D_8009C064->unk3C;
-    rot.y = func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+    obj->motion.pos.x += D_8009C064->pos.x;
+    obj->motion.pos.z += D_8009C064->pos.z;
+    rot.y = func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z);
     rot.x = 0;
     rot.z = 0;
     obj->spin.accel.x = 0;
@@ -216,7 +214,7 @@ void func_80131560(S8Carrier *obj)
 
         if (obj->glow.unk1 == 2)
         {
-            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            func_800735E0(obj, (Vec3 *) obj->glow.unk8, D_80017058);
             playSoundCycleB((void *) glow->unk8, 1, 4);
             obj->health -= obj->glow.unk6;
             if (obj->health <= 0)
@@ -234,7 +232,7 @@ void func_80131560(S8Carrier *obj)
             case 7:
             case 8:
                 playBoltSoundCycle(&obj->lockPos[i], 2, 3);
-                func_80064F04((s32) obj, &obj->lockPos[i], (s32) D_8001567C, 0x1A);
+                func_80064F04(obj, &obj->lockPos[i], D_8001567C, 0x1A);
                 obj->health -= obj->locks[i].damage;
                 break;
             }
@@ -273,18 +271,18 @@ static __inline__ s32 isCarrierNear(S8Carrier *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
 static __inline__ s32 getPlayerYaw(S8Carrier *obj)
 {
-    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+    return func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z);
 }
 
 static __inline__ void moveArm1(S8Carrier *obj, s32 factor)
@@ -429,17 +427,17 @@ static __inline__ s32 isNearPlayer(S8Placed *obj, s32 range)
 {
     s32 d;
 
-    d = obj->pos.x - D_8009C064->unk34;
+    d = obj->pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->pos.y - D_8009C064->unk38;
+    d = obj->pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->pos.z - D_8009C064->unk3C;
+    d = obj->pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -485,7 +483,7 @@ void func_8013260C(S8Carrier *obj)
             spot.x += obj->motion.pos.x;
             spot.y += obj->motion.pos.y;
             spot.z += obj->motion.pos.z;
-            func_80064F04((s32) obj, &spot, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj, &spot, D_8001567C, 0x1A);
             if (randomSide())
             {
                 playSoundCycleB(&spot, 2, 3);
@@ -498,7 +496,7 @@ void func_8013260C(S8Carrier *obj)
             {
                 if (obj->turrets[i] != 0)
                 {
-                    func_8013592C(obj->turrets[i]);
+                    func_8013592C((s32) obj->turrets[i]);
                     obj->turrets[i] = 0;
                 }
             }
@@ -533,7 +531,7 @@ void func_801329A8(S8Body_801329A8 *arg0)
     if (arg0->unk1E8 != 0)
     {
         func_8007A030(&sp10, 0x2000, arg0->unk1F4, arg0->unk200);
-        func_80058558(D_80122948, &arg0->unk90, &sp10, 0x08000200);
+        func_80058558(D_80122948, (Vec3 *) &arg0->unk90, &sp10, 0x08000200);
     }
     for (i = 0; i < 4; i++)
     {

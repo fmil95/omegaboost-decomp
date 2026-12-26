@@ -6,7 +6,7 @@
 /* gun turret of the stage 2 boss */
 typedef struct
 {
-    /* 0x00 */ u8 *model;
+    /* 0x00 */ s32 model;
     /* 0x04 */ Glow glow;
     /* 0x20 */ Lock lock;
     /* 0x60 */ Vec3 pos;

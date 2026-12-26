@@ -38,7 +38,7 @@ void func_80128774(void *arg0, Vec3 *arg1)
     obj->matrix.t[0] = obj->motion.pos.x;
     obj->matrix.t[1] = obj->motion.pos.y;
     obj->matrix.t[2] = obj->motion.pos.z;
-    func_8003B7A8(obj->node, (&obj->motion.pos.x), 0x3000);
+    func_8003B7A8(obj->node, (Vec3 *) (&obj->motion.pos.x), 0x3000);
     obj->a.accel = 0;
     obj->a.speed = 0;
     obj->a.value = 0xCCC;
@@ -80,7 +80,7 @@ void func_80128898(S10Debris *obj)
     obj->matrix.t[0] = obj->motion.pos.x;
     obj->matrix.t[1] = obj->motion.pos.y;
     obj->matrix.t[2] = obj->motion.pos.z;
-    if (obj->motion.pos.z > D_8009C064->unk3C + 0x20000)
+    if (obj->motion.pos.z > D_8009C064->pos.z + 0x20000)
     {
         func_8003B7D8(obj->node);
         TASK(obj)->update = 0;

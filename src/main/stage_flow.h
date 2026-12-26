@@ -155,7 +155,7 @@ void func_80056A30(Obj_80057418 *arg0);
 void func_80057418(Obj_80057418 *arg0);
 void func_80057378(s32 arg0);
 void func_800571B8(void *arg0);
-void func_800572C8(s32 arg0);
+void func_800572C8(Obj7F4 *arg0);
 void func_80057D64(ScreenFade *arg0);
 void func_80057E38(ScreenFade *arg0);
 void func_80057AF8(ScreenFade *arg0);
@@ -163,7 +163,7 @@ s32 func_80057538(u16 *uv, u8 c);
 void func_80058300();
 void func_80056FCC(StageMusic *arg0);
 void func_80056ED8(void *arg0);
-void func_800579BC(void *arg0, void *arg1);
+void func_800579BC(void *arg0, const void *arg1);
 void *func_80057F0C(void *arg0, void *arg1, s32 arg2, s32 arg3);
 void *func_80058104(void *arg0, void *arg1, s32 arg2, s32 arg3, void *arg4);
 

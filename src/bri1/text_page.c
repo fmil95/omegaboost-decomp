@@ -57,7 +57,7 @@ void func_80126E30(Bri1TextPage *obj)
 {
     LINE_F2 *prim;
 
-    if (obj->state == 1 && func_800799AC(D_801209D4, &obj->x0) != 0)
+    if (obj->state == 1 && func_800799AC((Vec3 *) D_801209D4, &obj->x0) != 0)
     {
         obj->x1 = obj->x0 + 90;
         obj->y1 = obj->y0 - 35;

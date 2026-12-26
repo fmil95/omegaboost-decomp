@@ -40,7 +40,7 @@ void func_80126538(void *arg0, Vec3 *arg1)
     temp_v0->unk18 = arg1->x;
     temp_v0->unk1C = arg1->y;
     temp_v0->unk20 = arg1->z;
-    func_80078A9C(&sp18, temp_s1, &D_8009C064->unk34);
+    func_80078A9C((Vec3 *) &sp18, temp_s1, &D_8009C064->pos);
     temp_v0->unk24 = 0;
     temp_v0->unk28 = 0;
     temp_v0->unk2C = 0;
@@ -65,12 +65,12 @@ void func_80126538(void *arg0, Vec3 *arg1)
     sp28.x += arg1->x;
     sp28.y += arg1->y;
     sp28.z += arg1->z;
-    temp_v0->unk64 = &D_80120B84;
+    temp_v0->unk64 = (s32 *) &D_80120B84;
     temp_v0->unk68 = 0x10;
     temp_v0->unk70 = 0;
     temp_v0->unk74 = D_80120B84.unk4;
     temp_v0->unk76 = 0;
-    t = &temp_v0->unk64;
+    t = (S6Obj_80126538 *) &temp_v0->unk64;
     temp_v0->unk6C = func_8007A53C((0x10 << temp_v0->unk74) * 0xC);
     i = 0;
     if (i < (temp_v0->unk68 << temp_v0->unk74))
@@ -103,12 +103,12 @@ void func_80126748(Missile *obj)
         }
         if (--obj->life > 0)
         {
-            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
             turnMissile(obj, &angle, 0x51);
         }
         else if (obj->life < -0x1E)
         {
-            func_80064F04(obj, (s32) &obj->motion.pos, (s32) D_80015A24, 0x34);
+            func_80064F04(obj, &obj->motion.pos, D_80015A24, 0x34);
             obj->dead = 1;
         }
         if (((nextRandom() >> 0x10) & 3) == 0)
@@ -163,5 +163,5 @@ void func_80126F14(S6Obj_80126748 *arg0)
 
 void func_801271AC(S6Obj_801271AC *arg0)
 {
-    func_8007A6BC(arg0->unk6C);
+    func_8007A6BC((void *) arg0->unk6C);
 }

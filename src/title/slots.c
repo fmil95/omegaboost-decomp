@@ -57,7 +57,7 @@ void func_80137DF8(TitleSlotMenu *menu)
         {
             if (menu->selected == i)
             {
-                func_801254CC(&menu->slots[i], 0x78, 0x18, menu->colors[0]);
+                func_801254CC((TitleSave *) &menu->slots[i], 0x78, 0x18, menu->colors[0]);
                 if (menu->hidden == 0)
                 {
                     drawName(&menu->slots[i], menu->slots[i].width, menu->colors[func_80131A9C()]);
@@ -85,7 +85,7 @@ void func_80137F78(TitleSlotMenu *menu)
         {
             if (menu->selected == i)
             {
-                func_801254CC(&menu->slots[i], 0x78, 0x18, menu->colors[0]);
+                func_801254CC((TitleSave *) &menu->slots[i], 0x78, 0x18, menu->colors[0]);
                 func_80036F18(&menu->slots[i].name, ((u16) menu->slots[i].y << 0x10) | (u16) menu->slots[i].x,
                               menu->slots[i].width, menu->colors[0]);
             }
@@ -105,7 +105,7 @@ void func_80137F78(TitleSlotMenu *menu)
 s32 func_801380A0(TitleObj_80137DF8 *arg0)
 {
     arg0->unk1CC = 0;
-    return func_80131B94((u8 *) arg0 + 0x1A4);
+    return func_80131B94((MenuCursor *) ((u8 *) arg0 + 0x1A4));
 }
 
 u8 D_801221B8[60] IN_RODATA = {

@@ -6,9 +6,9 @@
 
 u8 D_801203F0[12] IN_RODATA = { 128, 32, 16, 78, 0, 1, 0, 0, 17, 1, 0, 0 };
 
-u8 D_801203FC[8] IN_RODATA = { 255, 32, 16, 58, 255, 32, 16, 58 };
+s32 D_801203FC[2] IN_RODATA = { 0x3A1020FF, 0x3A1020FF };
 
-u8 D_80120404[8] IN_RODATA = { 255, 128, 16, 58, 0, 0, 0, 58 };
+s32 D_80120404[2] IN_RODATA = { 0x3A1080FF, 0x3A000000 };
 
 static __inline__ s32 randomDelay(void)
 {
@@ -23,7 +23,7 @@ void func_80122760(void *arg0, Vec3 *arg1, s32 arg2)
     obj->pos.x = arg1->x;
     obj->pos.y = arg1->y;
     obj->pos.z = arg1->z;
-    obj->pos.z += D_8009C064->unk3C;
+    obj->pos.z += D_8009C064->pos.z;
     obj->tip.x = arg1->x;
     obj->tip.y = arg1->y;
     obj->tip.z = arg1->z;
@@ -73,8 +73,8 @@ void func_8012294C(Tentacle *obj)
         if ((u8) obj->boxes[i].unk1 == 1)
         {
             hurtPlayer(0x3C);
-            func_800735E0(obj, &D_8009C064->unk34, (s32) D_80017058);
-            playSoundNear(&D_8009C064->unk34, 0xD);
+            func_800735E0(obj, &D_8009C064->pos, D_80017058);
+            playSoundNear(&D_8009C064->pos, 0xD);
         }
     }
     switch ((u8) obj->lock.unk1)
@@ -82,7 +82,7 @@ void func_8012294C(Tentacle *obj)
     case 7:
     case 8:
         playSoundCycleB(obj, 2, 3);
-        func_80064F04((s32) obj, obj, (s32) D_8001567C, 0x1A);
+        func_80064F04(obj, (Vec3 *) obj, D_8001567C, 0x1A);
         obj->length.accel -= 0x58E38E;
         break;
     }
@@ -90,7 +90,7 @@ void func_8012294C(Tentacle *obj)
     obj->angle.accel += getTurn(obj->rest, obj->angle.value, 0x14);
     moveTentacle(obj, 0x199);
     clampLength(obj, 0x2000);
-    if (obj->pos.z < D_8009C064->unk3C - 0x10000)
+    if (obj->pos.z < D_8009C064->pos.z - 0x10000)
     {
         unlockTentacle(obj);
         TASK(obj)->update = 0;
@@ -155,8 +155,8 @@ void func_80122EC8(Tentacle *arg0)
         vec = &sp10;
         *(s32 *) &sp10 = ((arg0->pos.y - arg0->tip.y) << 0x10) | ((arg0->pos.x - arg0->tip.x) & 0xFFFF);
         sp10.z = (u16) arg0->pos.z - (u16) arg0->tip.z;
-        func_8005911C(D_801203FC, (s32) temp_s1, (s32) vec, 0x01800180);
-        func_8005911C(D_80120404, (s32) temp_s1, (s32) vec, 0x140);
+        func_8005911C(D_801203FC, temp_s1, vec, 0x01800180);
+        func_8005911C(D_80120404, temp_s1, vec, 0x140);
     }
     if ((D_800A7E90.unk8 != 0) && (D_800A7D90.unk0 != 0) && (arg0->lock.unk24 > 0))
     {

@@ -211,10 +211,10 @@ void func_801217C8(LogoObj_801217C8 *arg0)
     switch (temp_v1)
     {
     case 0:
-        func_801213FC(arg0);
+        func_801213FC((LogoTask_8012150C *) arg0);
         return;
     case 1:
-        func_8012150C(arg0);
+        func_8012150C((LogoTask_8012150C *) arg0);
         return;
     }
 }

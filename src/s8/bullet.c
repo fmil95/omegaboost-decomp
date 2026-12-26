@@ -8,7 +8,7 @@ u8 D_8012099C[12] IN_RODATA = { 128, 0, 0, 0, 255, 128, 0, 82, 15, 0, 0, 0 };
 
 u8 D_801209A8[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
 
-u8 D_801209B0[8] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58 };
+s32 D_801209B0[2] IN_RODATA = { 0x3A1080FF, 0x3A101080 };
 
 void func_80124560(void *arg0, Vec3 *arg1, Vec3 *arg2)
 {
@@ -64,7 +64,7 @@ void func_80124670(Obj4C *arg0)
     box = &arg0->unk30;
     if (arg0->unk31 != 0)
     {
-        func_800735E0(arg0, pos, (s32) &D_8012099C);
+        func_800735E0(arg0, pos, &D_8012099C);
         func_80028400(pos, &screenPos);
         playHitSound(screenPos, 0xF);
         killTask(arg0);
@@ -72,7 +72,7 @@ void func_80124670(Obj4C *arg0)
     }
     if (arg0->pos.y <= 0)
     {
-        func_80073720(arg0, pos, (s32) &D_8012099C);
+        func_80073720(arg0, pos, &D_8012099C);
         killTask(arg0);
         return;
     }
@@ -86,17 +86,17 @@ void func_80124670(Obj4C *arg0)
     {
         list = &D_800A7EF8;
         arg0->unk3C = list->unk10;
-        list->unk10 = (s32) box;
+        list->unk10 = box;
     }
 }
 
 void func_801247F8(s32 arg0)
 {
-    s32 temp_s0;
-    s32 temp_s1;
+    void *temp_s0;
+    Vec3 *temp_s1;
 
-    temp_s1 = arg0 + 0x18;
-    temp_s0 = arg0 + 0x24;
-    func_8005911C(D_801209A8, temp_s1, temp_s0, 0x01000100);
+    temp_s1 = (Vec3 *) (arg0 + 0x18);
+    temp_s0 = (void *) (arg0 + 0x24);
+    func_8005911C((s32 *) D_801209A8, temp_s1, temp_s0, 0x01000100);
     func_8005911C(D_801209B0, temp_s1, temp_s0, 0x02000200);
 }

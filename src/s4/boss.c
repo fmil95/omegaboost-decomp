@@ -108,10 +108,8 @@ SVec4 D_80122900 IN_RODATA = { 640, 0, 2048, 0 };
 
 SVec4 D_80122908 IN_RODATA = { -640, 0, 2048, 0 };
 
-u8 D_80122910[40] IN_RODATA = {
-    48, 48, 16, 58, 0,   0, 0, 58, 80, 80, 16, 58, 48,  48,  16,  58, 0,   0,   0,   58,
-    0,  0,  0,  58, 255, 0, 0, 58, 0,  0,  0,  58, 255, 255, 255, 58, 255, 128, 128, 58,
-};
+s32 D_80122910[10] IN_RODATA = { 0x3A103030, 0x3A000000, 0x3A105050, 0x3A103030, 0x3A000000,
+                                 0x3A000000, 0x3A0000FF, 0x3A000000, 0x3AFFFFFF, 0x3A8080FF };
 
 Vec3 D_80122938 IN_RODATA = { 0, 0, 0x00444444 };
 
@@ -169,7 +167,7 @@ void func_801318F8(S4Obj_801318F8 *arg0)
     popMatrix();
     if (arg0->unkBC != 0)
     {
-        func_8005D88C((u8 *) arg0 + 0x4C, 0x3A0000FF, 0x3A000000, 0x200);
+        func_8005D88C((Vec3 *) ((u8 *) arg0 + 0x4C), 0x3A0000FF, 0x3A000000, 0x200);
     }
 }
 
@@ -354,12 +352,13 @@ s32 func_801320EC(void *arg0)
     S4Head *head;
     Vec3 *from;
 
-    startMotion(obj->motion, D_80122958) obj->motion.pos.x += D_8009C064->unk34;
-    obj->motion.pos.z += D_8009C064->unk3C;
+    startMotion(obj->motion, D_80122958) obj->motion.pos.x += D_8009C064->pos.x;
+    obj->motion.pos.z += D_8009C064->pos.z;
     D_8013BE30 = obj;
     zeroMotion(obj->spin) zeroVec(obj->sway) func_8003B7A8(&obj->node, &obj->lockPoints[3], 0x4800);
-    startArm(obj->arms[0], D_8009C03C + 0xEE14, obj->motion.pos, 7, obj)
-        startArm(obj->arms[1], D_8009C03C + 0xF000, obj->motion.pos, 8, obj) head = &obj->head;
+    startArm(obj->arms[0], (void *) (D_8009C03C + 0xEE14), obj->motion.pos, 7, obj)
+        startArm(obj->arms[1], (void *) (D_8009C03C + 0xF000), obj->motion.pos, 8, obj) head =
+            (void *) &obj->head;
     func_8006730C(&head->anim, D_8009C03C + 0xC854);
     startFrame(obj->head.frame, obj->motion.pos) zeroVec(obj->head.nodePos) obj->head.active = 0;
     setupHead(head, obj);
@@ -417,7 +416,7 @@ s32 func_801320EC(void *arg0)
     setFlag0();
     setFlag1();
     countSpawn();
-    func_80049080(obj, obj->health, 0);
+    func_80049080((s32) obj, obj->health, 0);
 }
 
 /* position of a point that is fixed to the boss */
@@ -663,17 +662,17 @@ static __inline__ s32 isCoreNear(Vec3 *pos, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = player->unk34 - pos->x;
+    d = player->pos.x - pos->x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = player->unk38 - pos->y;
+    d = player->pos.y - pos->y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = player->unk3C - pos->z;
+    d = player->pos.z - pos->z;
     return abs(d) <= range;
 }
 
@@ -753,9 +752,9 @@ static __inline__ void updateCore(S4Boss *obj, S4BossCore *core, Lock *lock, Vec
     core->pos.z = pos->z;
     if (core->alive != 0 && core->isAwake != 0 && isCoreNear(pos, D_8009C064, 0x6000))
     {
-        d.x = D_8009C064->unk34 - core->pos.x;
-        d.y = D_8009C064->unk38 - core->pos.y;
-        d.z = D_8009C064->unk3C - core->pos.z;
+        d.x = D_8009C064->pos.x - core->pos.x;
+        d.y = D_8009C064->pos.y - core->pos.y;
+        d.z = D_8009C064->pos.z - core->pos.z;
         func_80079E34(&d, &d, &inverse);
         func_80078CBC(&angle, &d);
         switch (core->mode)
@@ -1092,17 +1091,17 @@ static __inline__ s32 isPlayerNear(S4Boss *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -1111,7 +1110,7 @@ void func_801350DC(S4Boss *obj)
     s32 turn;
     s32 speed;
 
-    turn = func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z) -
+    turn = func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z) -
            obj->tail.frame.spin.pos.y;
     if (turn > 0x15555555)
     {
@@ -1193,7 +1192,7 @@ void func_801350DC(S4Boss *obj)
 
 static __inline__ s32 getPlayerAngle(S4Boss *obj)
 {
-    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+    return func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z);
 }
 
 void func_8013543C(S4Boss *obj)
@@ -1285,10 +1284,10 @@ void func_8013543C(S4Boss *obj)
         {
             if (--obj->unk106C < 0)
             {
-                func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+                func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->pos);
                 if (aim.y - obj->spin.pos.y < 0)
                 {
-                    func_80078A9C(&aim, &obj->arms[1].muzzle, &D_8009C064->unk34);
+                    func_80078A9C(&aim, &obj->arms[1].muzzle, &D_8009C064->pos);
                     diff = aim.y - obj->spin.pos.y;
                     if (diff < -0x55555555)
                     {
@@ -1312,7 +1311,7 @@ void func_8013543C(S4Boss *obj)
                 }
                 else
                 {
-                    func_80078A9C(&aim, &obj->arms[0].muzzle, &D_8009C064->unk34);
+                    func_80078A9C(&aim, &obj->arms[0].muzzle, &D_8009C064->pos);
                     if (aim.y - obj->spin.pos.y < 0)
                     {
                         aim.y = obj->spin.pos.y;
@@ -1753,7 +1752,7 @@ static __inline__ void updateLaunched(S4Boss *obj, S4Head *head, Vec3 *push)
         break;
     case 2:
         obj->head.charge.x += 0x16C1;
-        func_80078A9C(&aim, &obj->head.frame.motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&aim, &obj->head.frame.motion.pos, &D_8009C064->pos);
         obj->head.frame.spin.accel.x += getTurn(aim.x, obj->head.frame.spin.pos.x, 0x28);
         obj->head.frame.spin.accel.y += getTurn(aim.y, obj->head.frame.spin.pos.y, 0x28);
         if (--obj->head.timer < 0)
@@ -1764,7 +1763,7 @@ static __inline__ void updateLaunched(S4Boss *obj, S4Head *head, Vec3 *push)
         break;
     case 3:
         obj->head.charge.x += 0xE38E;
-        func_80078A9C(&aim2, &obj->head.frame.motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&aim2, &obj->head.frame.motion.pos, &D_8009C064->pos);
         rot = &obj->head.frame.spin.pos;
         obj->head.frame.spin.accel.x += getTurn(aim2.x, obj->head.frame.spin.pos.x, 0xA3);
         obj->head.frame.spin.accel.y += getTurn(aim2.y, obj->head.frame.spin.pos.y, 0xA3);
@@ -2158,7 +2157,7 @@ void func_80138DD8(S4Boss *obj)
 
 void func_80139E88(s32 arg0)
 {
-    func_8003B7D8(arg0 + 0x78);
-    func_8003B7D8(arg0 + 0xA0C);
-    func_8003B7D8(arg0 + 0xA28);
+    func_8003B7D8((void *) (arg0 + 0x78));
+    func_8003B7D8((void *) (arg0 + 0xA0C));
+    func_8003B7D8((void *) (arg0 + 0xA28));
 }

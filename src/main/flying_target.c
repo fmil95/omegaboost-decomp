@@ -154,7 +154,7 @@ void func_80064A84(FlyingTarget *arg0)
             TASK(arg0)->update = 0;
             return;
         case 6:
-            func_800739AC(arg0, &arg0->pos, &arg0->lastPos, D_80016690);
+            func_800739AC(arg0, &arg0->pos, &arg0->lastPos, (BurstConfig *) D_80016690);
             playSoundAtB(&arg0->pos, 1, 5);
             TASK(arg0)->update = 0;
             return;
@@ -223,7 +223,7 @@ void func_80064EBC(Obj_80064EBC *arg0)
     func_800493BC(&arg0->unk18, &arg0->unk24, 0x180, D_80012FB4[D_800A7EE0.index]);
 }
 
-void func_80064F04(void *arg0, Vec3 *pos, s32 arg2, s32 arg3)
+void func_80064F04(void *arg0, Vec3 *pos, const void *arg2, s32 arg3)
 {
     Obj_80065094 *obj = func_8007A104(arg0, 0x1C, func_8006514C, func_80065240, 0);
 
@@ -232,7 +232,7 @@ void func_80064F04(void *arg0, Vec3 *pos, s32 arg2, s32 arg3)
     obj->pos.z = pos->z;
     obj->pos.z -= D_8009C030->unk4C;
     obj->unkC = arg3;
-    obj->unk10 = arg2;
+    obj->unk10 = (s32) arg2;
     obj->unk14 = 0;
     obj->unk18 = nextRandom();
 }
@@ -292,7 +292,7 @@ void func_80065208(Obj_80065208 *arg0)
 
 void func_80065240(Obj_80065208 *arg0)
 {
-    func_8004A26C(arg0->frames + arg0->frame * 36, arg0, arg0->unk18);
+    func_8004A26C((TurnedSprite *) (arg0->frames + arg0->frame * 36), (Vec3 *) arg0, arg0->unk18);
 }
 
 int main(void)

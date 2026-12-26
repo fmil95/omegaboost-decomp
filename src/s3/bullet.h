@@ -27,7 +27,7 @@ typedef struct
 
 extern u8 D_80120C7C[];
 extern u8 D_80120C88[];
-extern u8 D_80120C90[];
+extern s32 D_80120C90[];
 
 void func_80128E60(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80128F74(S3Obj_80128F74 *arg0);

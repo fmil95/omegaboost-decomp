@@ -75,7 +75,7 @@ extern SVec4 D_801225A0;
 extern SVec4 D_801225A8;
 extern SVec4 D_80122900;
 extern SVec4 D_80122908;
-extern u8 D_80122910[];
+extern s32 D_80122910[];
 extern SVec4 D_801225C0;
 extern SVec4 D_801225C8;
 extern u8 D_80122648[];

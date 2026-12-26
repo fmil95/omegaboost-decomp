@@ -177,9 +177,9 @@ static __inline__ s32 getPull(s32 target, s32 pos, s32 speed, s32 shift)
 
 static __inline__ void aimDash(U7Boss *boss, Obj7F4 *player, s32 shift)
 {
-    boss->accel.x = getPull(player->unk34, boss->unk34, boss->speed.x, shift);
-    boss->accel.y = getPull(player->unk38, boss->unk38, boss->speed.y, shift);
-    boss->accel.z = getPull(player->unk3C, boss->unk3C, boss->speed.z, shift);
+    boss->accel.x = getPull(player->pos.x, boss->unk34, boss->speed.x, shift);
+    boss->accel.y = getPull(player->pos.y, boss->unk38, boss->speed.y, shift);
+    boss->accel.z = getPull(player->pos.z, boss->unk3C, boss->speed.z, shift);
 }
 
 static __inline__ void followBoss(U7Beams *obj, U7Boss *boss)
@@ -263,7 +263,7 @@ void func_8012C8BC(U7Beams *obj)
             obj->timer = 1 << obj->dashShift;
             aimDash(func_80123B80(), D_8009C064, obj->dashShift);
         }
-        func_80073CB0(func_80123B80(), &func_80123B80()->unk34, D_80121AAC);
+        func_80073CB0(func_80123B80(), (Vec3 *) &func_80123B80()->unk34, D_80121AAC);
         break;
     case 100:
         func_8012CFA4((U7Obj_8012CFA4 *) obj);
@@ -290,7 +290,7 @@ void func_8012CFA4(U7Obj_8012CFA4 *arg0)
     func_8007A6BC(arg0->unk1C);
     do
     {
-        func_8007A6BC(*(s32 *) (var_s0 + (s32) (u8 *) arg0 + 0x34));
+        func_8007A6BC((void *) *(s32 *) (var_s0 + (s32) (u8 *) arg0 + 0x34));
         var_s0 += 0x14;
         var_s1++;
     } while (var_s1 < 5);
@@ -322,7 +322,7 @@ void func_8012D080(U7Obj_8012D080 *arg0)
     }
     else
     {
-        func_8005D88C((u8 *) func_80123B80() + 0x34, 0x3AFF8020, 0x3A000000, arg0->unk28);
+        func_8005D88C((Vec3 *) ((u8 *) func_80123B80() + 0x34), 0x3AFF8020, 0x3A000000, arg0->unk28);
     }
     var_s1 = 0;
     if (arg0->unkD0 != 0)
@@ -332,7 +332,7 @@ void func_8012D080(U7Obj_8012D080 *arg0)
         {
             s32 p = var_s0 + (s32) arg0;
             p += 0x2C;
-            func_8004B9D8(p, 0xC, **(s32 **) p);
+            func_8004B9D8((void *) p, 0xC, **(s32 **) p);
             var_s0 += 0x14;
             var_s1++;
         } while (var_s1 < 5);

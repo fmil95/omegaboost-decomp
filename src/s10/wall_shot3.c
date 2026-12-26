@@ -31,7 +31,7 @@ void func_80135784(void *arg0, Vec3 *arg1, Vec3 *arg2)
     temp_v0->pos.x = arg1->x;
     temp_v0->pos.y = arg1->y;
     temp_v0->pos.z = arg1->z;
-    func_8007A030((s32) ((u8 *) temp_v0 + 0x24), -0x400, arg2->x, arg2->y);
+    func_8007A030(((u8 *) temp_v0 + 0x24), -0x400, arg2->x, arg2->y);
     if (D_800A7C34 != 0)
     {
         func_8007897C(&sp18, 0x6AAAAA, arg2->x, arg2->y);
@@ -77,7 +77,7 @@ void func_80135914(S10Obj_8012774C *arg0)
     arg0->pos.z += arg0->vel.z >> 0xC;
     if (arg0->unk2D != 0)
     {
-        func_800735E0(arg0, pos, (s32) D_80123A34);
+        func_800735E0(arg0, pos, D_80123A34);
         func_80028400(pos, &screenPos);
         playHitSound(screenPos, 0xF);
         killTask(arg0);
@@ -100,7 +100,7 @@ void func_80135914(S10Obj_8012774C *arg0)
     {
         list = &D_800A7EF8;
         arg0->unk38 = list->unk10;
-        list->unk10 = (s32) box;
+        list->unk10 = box;
     }
 }
 

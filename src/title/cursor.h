@@ -73,7 +73,7 @@ typedef struct
 extern char D_801215D4[];
 
 s32 func_801321EC(MenuCursor *cursor, s32 button);
-void func_801322E8(TitleObj_801322E8 *arg0, s32 arg1, s32 arg2);
+void func_801322E8(void *arg0, s32 arg1, s32 arg2);
 s32 func_8013232C(TitleObj_8013232C *arg0, s32 arg1, s32 arg2);
 s32 func_80132358(MenuCursor *cursor, s32 arg1, s32 arg2);
 

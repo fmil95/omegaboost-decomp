@@ -138,9 +138,9 @@ s32 func_80122290(void *arg0)
     obj->motion.speed.x = 0;
     obj->motion.speed.y = 0;
     obj->motion.speed.z = 0;
-    obj->motion.pos.x = D_80121650.x + D_8009C064->unk34;
-    obj->motion.pos.y = D_80121650.y + D_8009C064->unk38;
-    obj->motion.pos.z = D_80121650.z + D_8009C064->unk3C;
+    obj->motion.pos.x = D_80121650.x + D_8009C064->pos.x;
+    obj->motion.pos.y = D_80121650.y + D_8009C064->pos.y;
+    obj->motion.pos.z = D_80121650.z + D_8009C064->pos.z;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -499,7 +499,7 @@ void func_80122FCC(U9Tank *obj)
         case 1:
             break;
         case 2:
-            func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
+            func_800735E0(obj, &obj->motion.pos, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             if (obj->health > 0)
             {
@@ -515,7 +515,7 @@ void func_80122FCC(U9Tank *obj)
             case 7:
             case 8:
                 playBoltSoundCycle(obj->locks[i].pos, 2, 3);
-                func_80064F04((s32) obj, obj->locks[i].pos, (s32) D_8001567C, 0x1A);
+                func_80064F04(obj, obj->locks[i].pos, D_8001567C, 0x1A);
                 func_8005C0A4(obj, obj->locks[i].pos, D_80121680);
                 if (obj->health > 0)
                 {
@@ -630,7 +630,7 @@ static __inline__ void levelTank(U9Tank *obj, s32 factor)
     s32 turn;
 
     obj->spin.accel.x += getTurn(0, obj->spin.pos.x, factor);
-    if (obj->motion.pos.z < D_8009C064->unk3C)
+    if (obj->motion.pos.z < D_8009C064->pos.z)
     {
         turn = 0 - obj->spin.pos.y;
     }
@@ -690,7 +690,7 @@ void func_80123854(U9Tank *obj)
     }
     if (getCommand() & 0x400)
     {
-        if (obj->anim.start != D_8009C03C + 0xC844 && obj->animTimer == 0)
+        if ((s32) obj->anim.start != D_8009C03C + 0xC844 && obj->animTimer == 0)
         {
             if (isRandomTurn())
             {
@@ -723,7 +723,7 @@ void func_80123854(U9Tank *obj)
         {
             ModelAnim *anim = &obj->turretAnim;
 
-            if (obj->turretAnim.start != D_8009C03C + 0xB320)
+            if ((s32) obj->turretAnim.start != D_8009C03C + 0xB320)
             {
                 func_80067358(anim, D_8009C03C + 0xB320, 0x1F);
                 obj->turretTimer = 0x1F;
@@ -735,7 +735,7 @@ void func_80123854(U9Tank *obj)
         {
             ModelAnim *anim = &obj->turretAnim;
 
-            if (obj->turretAnim.start != D_8009C03C + 0x5D90)
+            if ((s32) obj->turretAnim.start != D_8009C03C + 0x5D90)
             {
                 func_80067358(anim, D_8009C03C + 0x5D90, 0x1F);
                 obj->turretTimer = 0x1F;
@@ -744,7 +744,7 @@ void func_80123854(U9Tank *obj)
     }
     if (getCommand() & 0x100)
     {
-        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.x += getTurn(turn.x, obj->spin.pos.x, 0x147);
         obj->spin.accel.y += getTurn(turn.y, obj->spin.pos.y, 0x147);
         if (!(getCommand() & 0x200))
@@ -761,7 +761,7 @@ void func_80123854(U9Tank *obj)
     }
     if (getCommand() & 0x40000)
     {
-        if (obj->anim.start != D_8009C03C + 0xC844)
+        if ((s32) obj->anim.start != D_8009C03C + 0xC844)
         {
             setBody(obj, 0xC844, 0x1F);
         }
@@ -772,7 +772,7 @@ void func_80123854(U9Tank *obj)
     }
     if (getCommand() & 0x80)
     {
-        if (obj->anim.start == D_8009C03C + 0xC844 && --obj->unk23C < 0)
+        if ((s32) obj->anim.start == D_8009C03C + 0xC844 && --obj->unk23C < 0)
         {
             func_80079C58(&aim, &D_80121694[0], &obj->spin.pos);
             func_80124DE8(obj, &obj->points[1], &aim);
@@ -868,7 +868,7 @@ void func_8012460C(U9Tank *obj)
     case 0:
         obj->timer = 0x1E;
         obj->step = 1;
-        if (obj->anim.start == D_8009C03C + 0xC844)
+        if ((s32) obj->anim.start == D_8009C03C + 0xC844)
         {
             setBody(obj, 0xC31C, 0xB);
         }

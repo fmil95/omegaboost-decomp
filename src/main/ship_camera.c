@@ -127,7 +127,7 @@ void func_80062FA8(void *arg0)
     obj->unk64 = 0;
     obj->unk60 = 0;
     obj->unk68 = 0;
-    func_80078014(&obj->mtx, &obj->turn.pos);
+    func_80078014((MATRIX *) &obj->mtx, &obj->turn.pos);
     transposeInPlace(obj);
 }
 
@@ -136,9 +136,9 @@ void func_800630B4(ShipCamera *camera)
     Vec3 steer;
 
     func_8007897C(&camera->place, -0x1400, D_8009C064->unk60, D_8009C064->unk64);
-    camera->place.x += D_8009C064->unk34;
-    camera->place.y += D_8009C064->unk38;
-    camera->place.z += D_8009C064->unk3C;
+    camera->place.x += D_8009C064->pos.x;
+    camera->place.y += D_8009C064->pos.y;
+    camera->place.z += D_8009C064->pos.z;
     if (D_8009C064->unk168 == 0)
     {
         Vec3 push;
@@ -203,7 +203,7 @@ void func_800630B4(ShipCamera *camera)
         Vec3 aim;
 
         func_80078A9C(&aim, &camera->place, (Vec3 *) ((u8 *) D_8009C064 + 0x238));
-        func_80078014(&camera->mtx, &aim);
+        func_80078014((MATRIX *) &camera->mtx, &aim);
     }
     transposeInPlace(camera);
     if (camera->unk68 == 0)
@@ -236,9 +236,9 @@ void func_800630B4(ShipCamera *camera)
                 Vec3 angle;
 
                 func_8007897C(&pos, 0x1400, D_8009C064->unk60, D_8009C064->unk64);
-                pos.x += D_8009C064->unk34;
-                pos.y += D_8009C064->unk38;
-                pos.z += D_8009C064->unk3C;
+                pos.x += D_8009C064->pos.x;
+                pos.y += D_8009C064->pos.y;
+                pos.z += D_8009C064->pos.z;
                 D_800A7D18.unk0 = pos.x;
                 D_800A7D18.unk4 = pos.y;
                 D_800A7D18.unk8 = pos.z;

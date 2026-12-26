@@ -34,14 +34,14 @@ void func_8013B72C(S4Obj_8013B72C *arg0)
         D_8009C020 = temp_s1;
         func_8007A030(&sp10, 0x2800, 0xEAAAAAABU, temp_s1);
         func_8007A030(&sp18, 0x2800, 0xE8888889U, temp_s1 + 0x0E38E38E);
-        temp_v0 = func_8013A920(arg0, &sp10, (s32) &sp18);
+        temp_v0 = func_8013A920(arg0, &sp10, &sp18);
         D_8009C05C += 1;
         temp_v1_2 = (D_8009C020 * 0x5D588B65) + 1;
         D_8009C020 = temp_v1_2;
         if (((temp_v1_2 >> 0x10) ^ 1) & 1)
         {
             func_8007A030(&sp18, 0x2800, 0xECCCCCCDU, temp_s1 + 0x15555555);
-            func_8013A920(arg0, temp_v0, (s32) &sp18);
+            func_8013A920(arg0, temp_v0, &sp18);
         }
         playSound(4, 1);
     }

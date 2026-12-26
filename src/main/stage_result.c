@@ -30,9 +30,9 @@ void func_80045D80(Obj7F4 *arg0)
     camera->angle.z = 0;
     camera->angle.y = 0xB1C71C72;
     func_8007897C(&camera->pos, -0x2000, camera->angle.x, camera->angle.y);
-    camera->pos.x += D_8009C064->unk34;
-    camera->pos.y += D_8009C064->unk38;
-    camera->pos.z += D_8009C064->unk3C;
+    camera->pos.x += D_8009C064->pos.x;
+    camera->pos.y += D_8009C064->pos.y;
+    camera->pos.z += D_8009C064->pos.z;
     camera->unk30 = 0;
     camera->unk34 = 0;
     camera->unk38 = -0x800;
@@ -121,7 +121,7 @@ void func_80045ECC(EndCamera *arg0)
         {
             D_800A7E90.unkC[0] = 1;
             playSoundB(4, 8);
-            func_800462C8(arg0);
+            func_800462C8((StageClock *) arg0);
             arg0->timer = 0x1E0;
             arg0->unk3C++;
         }
@@ -184,9 +184,9 @@ void func_800460DC(EndCamera *arg0)
         arg0->accel.y = 0;
         arg0->accel.z = 0;
         func_8007897C(&arg0->pos, arg0->unk38, arg0->angle.x, arg0->angle.y);
-        arg0->pos.x += D_8009C064->unk34;
-        arg0->pos.y += D_8009C064->unk38;
-        arg0->pos.z += D_8009C064->unk3C;
+        arg0->pos.x += D_8009C064->pos.x;
+        arg0->pos.y += D_8009C064->pos.y;
+        arg0->pos.z += D_8009C064->pos.z;
         arg0->pos.z += D_8009C030->unk4C;
         if (D_800A7DC0.unk0 == 0)
         {
@@ -387,7 +387,7 @@ void func_80046754(ResultText *arg0)
         {
             if (isRewarded(arg0))
             {
-                func_80073478(D_8009C064, &D_8009C064->unk34, &D_80013884);
+                func_80073478(D_8009C064, &D_8009C064->pos, (Obj_80073478_2 *) &D_80013884);
             }
             arg0->timer = 0x1E;
             arg0->state++;
@@ -561,7 +561,7 @@ void func_80046EB8(ResultText *arg0)
         func_8003D22C(0, 0);
         func_8003D2EC(0x48C9);
         func_8003D194(0xA0 - strlen(D_80097D48[D_800A7D90.stage]) * 4, 0xA8);
-        func_8003CED8(D_80097D48[D_800A7D90.stage]);
+        func_8003CED8((s32) D_80097D48[D_800A7D90.stage]);
         func_8003D410();
     }
 }

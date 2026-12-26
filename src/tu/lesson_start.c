@@ -16,7 +16,7 @@ void func_80121830(TuObj_80121F40 *arg0)
     temp_v0 = func_8007A198(arg0, sizeof(Obj38), func_80121910, func_80121A44, func_80121A6C);
     temp_s1 = (u8 *) temp_v0 + 0x14;
     func_8007129C(temp_s1, (s32) D_801202E0, 1, (s32) D_801202F0, 1);
-    temp_v0->unk24 = D_80120510;
+    temp_v0->unk24 = (ScriptEntry *) D_80120510;
     temp_v0->unk0 = 3;
     temp_v0->unk1 = 0;
     temp_v0->unk2 = 0;

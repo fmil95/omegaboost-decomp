@@ -167,7 +167,7 @@ void func_80137A7C(s32 arg0);
 void func_80137B08(void);
 void func_80137B98(void);
 void func_80137C24(TitleObj_80137C24 *arg0);
-void func_80137C70(TitleObj_80137C24 *arg0);
+void func_80137C70(void *arg0);
 void func_801368A0(void);
 void func_801372AC(void);
 

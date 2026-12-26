@@ -89,11 +89,11 @@ void func_80124860(void *arg0, Vec3 *pos, Vec3 *dir)
     obj->life = 0x40;
     obj->timer = 6;
     obj->motion.accel.x =
-        (((D_8009C064->unk34 - obj->motion.pos.x) << 12) >> 11) - (obj->motion.speed.x >> 5);
+        (((D_8009C064->pos.x - obj->motion.pos.x) << 12) >> 11) - (obj->motion.speed.x >> 5);
     obj->motion.accel.y =
-        (((D_8009C064->unk38 - obj->motion.pos.y) << 12) >> 11) - (obj->motion.speed.y >> 5);
+        (((D_8009C064->pos.y - obj->motion.pos.y) << 12) >> 11) - (obj->motion.speed.y >> 5);
     obj->motion.accel.z =
-        (((D_8009C064->unk3C - obj->motion.pos.z) << 12) >> 11) - (obj->motion.speed.z >> 5);
+        (((D_8009C064->pos.z - obj->motion.pos.z) << 12) >> 11) - (obj->motion.speed.z >> 5);
     obj->unk64 = 0;
     obj->timer--;
 }
@@ -119,7 +119,7 @@ void func_80124B10(S8Homing *obj)
     if (obj->unk64 == 0 && obj->glow.unk1 == 1)
     {
         pos = &obj->motion.pos;
-        func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
+        func_80064F04(obj, pos, D_80015A24, 0x34);
         playSoundCycleB(pos, 2, 3);
         obj->unk64 = 1;
         obj->life = 0;
@@ -132,11 +132,11 @@ void func_80124B10(S8Homing *obj)
             shift = obj->timer;
             if (time == (1 << shift))
             {
-                obj->motion.accel.x = (((D_8009C064->unk34 - obj->motion.pos.x) << 0xC) >> (shift * 2 - 1)) -
+                obj->motion.accel.x = (((D_8009C064->pos.x - obj->motion.pos.x) << 0xC) >> (shift * 2 - 1)) -
                                       (obj->motion.speed.x >> (shift - 1));
-                obj->motion.accel.y = (((D_8009C064->unk38 - obj->motion.pos.y) << 0xC) >> (shift * 2 - 1)) -
+                obj->motion.accel.y = (((D_8009C064->pos.y - obj->motion.pos.y) << 0xC) >> (shift * 2 - 1)) -
                                       (obj->motion.speed.y >> (shift - 1));
-                obj->motion.accel.z = (((D_8009C064->unk3C - obj->motion.pos.z) << 0xC) >> (shift * 2 - 1)) -
+                obj->motion.accel.z = (((D_8009C064->pos.z - obj->motion.pos.z) << 0xC) >> (shift * 2 - 1)) -
                                       (obj->motion.speed.z >> (shift - 1));
                 obj->timer--;
             }
@@ -163,8 +163,8 @@ void func_80124B10(S8Homing *obj)
         if (!(obj->glow.unk2 & 2))
         {
             list = &D_800A7EF8;
-            obj->glow.unkC = list->unk10;
-            list->unk10 = (s32) box;
+            obj->glow.unkC = (s32) list->unk10;
+            list->unk10 = box;
         }
     }
     else if (isPast(++obj->trail.age, obj->trail.count - 1))
@@ -190,5 +190,5 @@ void func_80124EEC(S8Obj_80124EEC *arg0)
 
 void func_80124F18(S8Obj_80124F18 *arg0)
 {
-    func_8007A6BC(arg0->unk34);
+    func_8007A6BC((void *) arg0->unk34);
 }

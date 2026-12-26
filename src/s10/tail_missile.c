@@ -47,7 +47,7 @@ static __inline__ void linkBox(HitBox *box)
     if (!(box->unk2 & 2))
     {
         box->unkC = list->unk10;
-        list->unk10 = (s32) box;
+        list->unk10 = box;
     }
 }
 
@@ -180,7 +180,7 @@ void func_801356E4(S10Obj_801356E4 *arg0)
     sp10.xy = ((arg0->unk68 - arg0->unk38) << 0x10) | ((arg0->unk64 - arg0->unk34) & 0xFFFF);
     sp10.z = d10;
     sp10_p = &sp10;
-    func_80059ADC(D_801239A0, temp_s1, sp10_p, 0x04000400);
+    func_80059ADC((s32 *) D_801239A0, temp_s1, sp10_p, 0x04000400);
     func_80059ADC(D_801239A8, temp_s1, sp10_p, 0x03000300);
 }
 
@@ -188,4 +188,4 @@ u8 D_80123994[12] IN_RODATA = { 128, 32, 16, 78, 0, 1, 0, 0, 17, 1, 0, 0 };
 
 u8 D_801239A0[8] IN_RODATA = { 255, 32, 16, 58, 255, 32, 16, 58 };
 
-u8 D_801239A8[8] IN_RODATA = { 255, 128, 16, 58, 255, 128, 16, 58 };
+s32 D_801239A8[2] IN_RODATA = { 0x3A1080FF, 0x3A1080FF };

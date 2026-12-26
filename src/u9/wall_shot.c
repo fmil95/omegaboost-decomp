@@ -8,7 +8,7 @@ u8 D_80121754[12] IN_RODATA = { 128, 0, 0, 0, 255, 128, 0, 82, 15, 0, 0, 0 };
 
 u8 D_80121760[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
 
-u8 D_80121768[8] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58 };
+s32 D_80121768[2] IN_RODATA = { 0x3A1080FF, 0x3A101080 };
 
 void func_80124DE8(void *arg0, Vec3 *arg1, Vec3 *arg2)
 {
@@ -107,12 +107,12 @@ void func_80124EFC(U9Obj_80124EFC_2 *arg0)
     arg0->pos.x += arg0->vel.x >> 0xC;
     arg0->pos.y += arg0->vel.y >> 0xC;
     arg0->pos.z += arg0->vel.z >> 0xC;
-    view = D_8009C030;
+    view = (U9Obj_80124EFC *) D_8009C030;
     arg0->pos.z += view->unk4C;
     pos = &arg0->pos;
     if (arg0->unk2D != 0)
     {
-        func_800735E0(arg0, pos, (s32) D_80121754);
+        func_800735E0(arg0, pos, D_80121754);
         killTask(arg0);
         return;
     }
@@ -133,18 +133,18 @@ void func_80124EFC(U9Obj_80124EFC_2 *arg0)
     {
         list = &D_800A7EF8;
         arg0->unk38 = list->unk10;
-        list->unk10 = (s32) box;
+        list->unk10 = box;
     }
 }
 
 void func_801250F0(s32 arg0)
 {
-    s32 temp_s0;
-    s32 temp_s1;
+    void *temp_s0;
+    Vec3 *temp_s1;
 
-    temp_s1 = arg0 + 0x18;
-    temp_s0 = arg0 + 0x24;
-    func_8005911C(D_80121760, temp_s1, temp_s0, 0xC000C0);
+    temp_s1 = (Vec3 *) (arg0 + 0x18);
+    temp_s0 = (void *) (arg0 + 0x24);
+    func_8005911C((s32 *) D_80121760, temp_s1, temp_s0, 0xC000C0);
     func_8005911C(D_80121768, temp_s1, temp_s0, 0x01800180);
 }
 

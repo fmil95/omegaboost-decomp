@@ -143,7 +143,7 @@ static __inline__ void moveMissile(Motion *motion)
     motion->speed.x -= drag.x;
     motion->speed.y -= drag.y;
     motion->speed.z -= drag.z;
-    addSpeed(&motion->pos.x, motion->speed.x);
+    addSpeed((s32 *) &motion->pos, motion->speed.x);
     addSpeed(&motion->pos.y, motion->speed.y);
     addSpeed(&motion->pos.z, motion->speed.z);
     motion->accel.x = 0;
@@ -183,7 +183,7 @@ void func_801270A4(S9Missile *obj)
     }
     if (obj->homing > 0)
     {
-        func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
         turnToAngle(obj, angle, turn, 0x199);
         obj->homing--;
         if (func_8013497C())

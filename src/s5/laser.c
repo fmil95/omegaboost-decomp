@@ -34,11 +34,11 @@ void func_80122120(void *arg0, Vec3 *arg1, Vec3 *arg2)
     obj->pos.x = arg1->x;
     obj->pos.y = arg1->y;
     obj->pos.z = arg1->z;
-    obj->pos.z += D_8009C064->unk3C;
+    obj->pos.z += D_8009C064->pos.z;
     obj->prev.x = arg2->x;
     obj->prev.y = arg2->y;
     obj->prev.z = arg2->z;
-    obj->prev.z += D_8009C064->unk3C;
+    obj->prev.z += D_8009C064->pos.z;
     obj->trails[0].style = (s32 *) &D_8012096C;
     obj->trails[0].count = 8;
     obj->trails[0].index = 0;
@@ -106,15 +106,15 @@ void func_801224F4(S5Barrier *arg0)
     s32 i;
     u32 screenPos;
 
-    if (D_8009C064->unk3C + 0x10000 >= arg0->pos.z)
+    if (D_8009C064->pos.z + 0x10000 >= arg0->pos.z)
     {
         for (i = 0; i < 8; i++)
         {
             if ((u8) arg0->boxes[i].unk1 == 1)
             {
                 hurtPlayer(0x3C);
-                func_800735E0(arg0, &D_8009C064->unk34, (s32) D_80017058);
-                func_80028400(&D_8009C064->unk34, &screenPos);
+                func_800735E0(arg0, &D_8009C064->pos, D_80017058);
+                func_80028400(&D_8009C064->pos, &screenPos);
                 playSoundFrom(getSound(), screenPos, 0xD);
             }
         }
@@ -126,7 +126,7 @@ void func_801224F4(S5Barrier *arg0)
             dir.z = arg0->pos.z - arg0->prev.z;
             func_80050244(arg0, &arg0->prev, &dir, (s32) D_8012097C);
         }
-        if (arg0->pos.z < D_8009C064->unk3C - 0x20000)
+        if (arg0->pos.z < D_8009C064->pos.z - 0x20000)
         {
             func_8007A6BC(arg0->trails[0].points);
             func_8007A6BC(arg0->trails[1].points);
@@ -142,7 +142,7 @@ void func_801224F4(S5Barrier *arg0)
 
 void func_8012275C(Obj170 *arg0)
 {
-    if ((D_8009C064->unk3C + 0x10000) >= arg0->unk8)
+    if ((D_8009C064->pos.z + 0x10000) >= arg0->unk8)
     {
         func_8004B9D8(&arg0->unk158, 0x18, *arg0->unk158);
         func_8004B9D8(&arg0->unk16C, 0x14, *arg0->unk16C);

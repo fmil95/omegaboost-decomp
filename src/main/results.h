@@ -281,4 +281,7 @@ u8 *func_80025AD8(s32 arg0, s32 arg1);
 void func_80028400(void *arg0, s16 *out);
 void func_80028658(Obj_80028658 *arg0);
 
+s32 func_8008AAC8();
+void func_8008BD34();
+
 #endif /* MAIN_RESULTS_H */

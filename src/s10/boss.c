@@ -321,9 +321,9 @@ s32 func_80130598(void *arg0)
     obj->motion.speed.x = 0;
     obj->motion.speed.y = 0;
     obj->motion.speed.z = 0;
-    obj->motion.pos.x = D_801236B8.x + player->unk34;
-    obj->motion.pos.y = D_801236B8.y + player->unk38;
-    obj->motion.pos.z = D_801236B8.z + player->unk3C;
+    obj->motion.pos.x = D_801236B8.x + player->pos.x;
+    obj->motion.pos.y = D_801236B8.y + player->pos.y;
+    obj->motion.pos.z = D_801236B8.z + player->pos.z;
     D_801397C8 = (void *) obj;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
@@ -399,7 +399,7 @@ s32 func_80130598(void *arg0)
         initLinked2(&obj->ring[j + 16], &obj->ring[j + 17], &D_80122830[j],
                     (void *) (D_80139760[j + 17] + D_8009C03C));
     }
-    func_80125968(&obj->trail);
+    func_80125968((S10Obj_80125968 *) &obj->trail);
     obj->phase = 0;
     obj->color = 0;
     obj->marker = 0;
@@ -420,17 +420,17 @@ static __inline__ s32 isNearPlayer(S10Ringed *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -443,9 +443,9 @@ void func_80130B5C(S10Ringed *arg0)
     if (!isNearPlayer(arg0, 0x20000))
     {
         s32 factor = 0x28;
-        pull.x = D_8009C064->unk34 - arg0->motion.pos.x;
-        pull.y = D_8009C064->unk38 - arg0->motion.pos.y;
-        pull.z = D_8009C064->unk3C - arg0->motion.pos.z;
+        pull.x = D_8009C064->pos.x - arg0->motion.pos.x;
+        pull.y = D_8009C064->pos.y - arg0->motion.pos.y;
+        pull.z = D_8009C064->pos.z - arg0->motion.pos.z;
         pull.x *= factor;
         pull.y *= factor;
         pull.z *= factor;
@@ -453,7 +453,7 @@ void func_80130B5C(S10Ringed *arg0)
         arg0->motion.accel.y += pull.y;
         arg0->motion.accel.z += pull.z;
     }
-    func_80078A9C(&pull, &D_8009C064->unk34, &arg0->motion.pos);
+    func_80078A9C(&pull, &D_8009C064->pos, &arg0->motion.pos);
     func_80078014(&arg0->light, &pull);
     if (D_801397C4 < 0)
     {
@@ -653,7 +653,7 @@ void func_8013157C(S10Ringed *obj)
             Vec3 kick;
 
             playSoundCycleB(&obj->motion.pos, 2, 3);
-            func_80064F04((s32) obj, (s32) &obj->motion.pos, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj, &obj->motion.pos, D_8001567C, 0x1A);
             if (obj->health > 0)
             {
                 setBossGauge(D_8009C054, obj->health -= obj->lock.damage);
@@ -729,7 +729,7 @@ static __inline__ void facePlayer(S10Ringed *obj)
 {
     Vec3 angle;
 
-    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+    func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -862,9 +862,9 @@ void func_80131E00(S10Ringed *obj)
     if (getCommand() & 0x800000)
     {
         func_8007897C(&aim, 0x1000, D_8009C064->unk60, D_8009C064->unk64);
-        aim.x += D_8009C064->unk34;
-        aim.y += D_8009C064->unk38;
-        aim.z += D_8009C064->unk3C;
+        aim.x += D_8009C064->pos.x;
+        aim.y += D_8009C064->pos.y;
+        aim.z += D_8009C064->pos.z;
         obj->motion.accel.x = 0;
         obj->motion.accel.y = 0;
         obj->motion.accel.z = 0;
@@ -877,7 +877,7 @@ void func_80131E00(S10Ringed *obj)
         facePlayer(obj);
     }
     motion = &obj->motion;
-    func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+    func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->pos);
     obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x28);
     obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x28);
     obj->spin.accel.z += getTurn(0, obj->spin.pos.z, 0x28);
@@ -926,16 +926,16 @@ void func_80132A3C(S10Ringed *obj)
         }
         break;
     case 2:
-        func_80125974(&obj->trail, 0x16C1);
+        func_80125974((Spring *) &obj->trail, 0x16C1);
         if (--obj->timer < 0)
         {
             pos = &obj->motion.pos;
             obj->timer = 0x1E;
             obj->step++;
             func_8007897C(pos, -0x800, D_8009C064->unk60, D_8009C064->unk64);
-            obj->motion.pos.x += D_8009C064->unk34;
-            obj->motion.pos.y += D_8009C064->unk38;
-            obj->motion.pos.z += D_8009C064->unk3C;
+            obj->motion.pos.x += D_8009C064->pos.x;
+            obj->motion.pos.y += D_8009C064->pos.y;
+            obj->motion.pos.z += D_8009C064->pos.z;
             obj->motion.speed.x = 0;
             obj->motion.speed.y = 0;
             obj->motion.speed.z = 0;
@@ -954,7 +954,7 @@ void func_80132A3C(S10Ringed *obj)
         }
         break;
     case 3:
-        func_80125974(&obj->trail, 0x16C1);
+        func_80125974((Spring *) &obj->trail, 0x16C1);
         if (--obj->timer < 0)
         {
             obj->timer = 0x5A;
@@ -1060,16 +1060,16 @@ void func_8013307C(S10Ringed *obj)
         break;
     case 2:
     {
-        pull.x = D_8009C064->unk34 - obj->motion.pos.x;
-        pull.y = D_8009C064->unk38 - obj->motion.pos.y;
-        pull.z = D_8009C064->unk3C - obj->motion.pos.z;
+        pull.x = D_8009C064->pos.x - obj->motion.pos.x;
+        pull.y = D_8009C064->pos.y - obj->motion.pos.y;
+        pull.z = D_8009C064->pos.z - obj->motion.pos.z;
         pull.x *= 4;
         pull.y *= 4;
         pull.z *= 4;
         obj->motion.accel.x += pull.x;
         obj->motion.accel.y += pull.y;
         obj->motion.accel.z += pull.z;
-        func_80078A9C(&pull, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&pull, &obj->motion.pos, &D_8009C064->pos);
         turnSpin(obj, pull.x, pull.y, pull.z, 0x28);
         if (--obj->timer < 0)
         {

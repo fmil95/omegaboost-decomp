@@ -45,7 +45,7 @@ void func_80121F14(void *arg0)
     func_8013258C(arg0);
     func_8006000C(arg0);
     func_800579BC(func_8007A2A4(), D_80014DD4);
-    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_8012089C);
+    func_80025BC8(D_8009C064, &D_8009C064->pos, (u8 *) D_8009C064 + 0x8C, D_8012089C);
 }
 
 void func_801220C0(void)

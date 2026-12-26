@@ -6,7 +6,7 @@
 typedef struct
 {
     /* 0x00 */ u8 pad0[0x1C];
-    /* 0x1C */ s32 unk1C;
+    /* 0x1C */ void *unk1C;
     /* 0x20 */ u8 pad20[0xAC];
     /* 0xCC */ s32 unkCC;
     /* 0xD0 */ s32 unkD0;

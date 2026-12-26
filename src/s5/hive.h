@@ -67,8 +67,8 @@ extern Vec3 D_801216B4;
 extern Vec3 D_801216C0;
 extern u8 D_801216CC[];
 extern u8 D_80121720[];
-extern u8 D_80121738[];
-extern u8 D_80121740[];
+extern s32 D_80121738[];
+extern s32 D_80121740[];
 extern Vec3 D_801215BC[];    /* angles of the pods */
 extern SVec4 D_80121520;
 extern SVec4 D_80121528;

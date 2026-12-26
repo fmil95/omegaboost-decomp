@@ -68,7 +68,7 @@ static __inline__ s32 nextPort(void)
     return boss->unk3C8;
 }
 
-void func_80122244(void *arg0, s32 arg1, s32 delay)
+void func_80122244(void *arg0, s32 *arg1, s32 delay)
 {
     U7Missile *obj;
     U7TrailDef *def;
@@ -219,7 +219,7 @@ void func_801224F4(U7Missile *obj)
             if (--obj->time == 0)
             {
                 playSoundCycleB(pos, 2, 3);
-                func_80064F04((s32) func_80123B80(), &obj->motion.pos, (s32) D_80016174, 0x1A);
+                func_80064F04(func_80123B80(), &obj->motion.pos, D_80016174, 0x1A);
             }
         }
         else
@@ -240,8 +240,8 @@ void func_801224F4(U7Missile *obj)
         if (!((u8) obj->glow.unk2 & 2))
         {
             list = &D_800A7EF8;
-            obj->glow.unkC = list->unk10;
-            list->unk10 = (s32) box;
+            obj->glow.unkC = (s32) list->unk10;
+            list->unk10 = box;
         }
     }
     else if (fadeTrail(&obj->trail))
@@ -338,8 +338,8 @@ static __inline__ void linkBulletGlow(U7Bullet *obj)
         {
             Obj20 *list = &D_800A7EF8;
 
-            obj->glow.unkC = list->unk10;
-            list->unk10 = (s32) glow;
+            obj->glow.unkC = (s32) list->unk10;
+            list->unk10 = glow;
         }
     }
 }
@@ -414,10 +414,10 @@ void *func_80122DC0(void *arg0)
     U7Boss *temp_v0_2;
 
     temp_v0 = func_8007A198(arg0, sizeof(U7Obj_80123248), func_80123248, func_801236A4, func_80123B90);
-    D_8012DE28 = temp_v0;
-    func_80123BEC(temp_v0);
-    func_8012C580((u8 *) temp_v0 + 0x34C);
-    func_80128260((u8 *) temp_v0 + 0x3E8);
+    D_8012DE28 = (U7Boss *) temp_v0;
+    func_80123BEC((U7Pilot *) temp_v0);
+    func_8012C580((U7Obj_8012C580 *) ((u8 *) temp_v0 + 0x34C));
+    func_80128260((U7PilotBody *) ((u8 *) temp_v0 + 0x3E8));
     temp_v0->unk8C8 = 0;
     temp_v0->unk8CC = 0;
     temp_v0_2 = func_80123B80();
@@ -430,8 +430,8 @@ void *func_80122DC0(void *arg0)
     temp_v0->unk8E0 = 0;
     temp_v0->unk8E4 = D_801216F0.unk4;
     temp_v0->unk8E6 = 0;
-    t = &temp_v0->unk8D4;
-    pos = (Vec3 *) (&D_8009C064->unk34);
+    t = (U7Obj_80122DC0 *) &temp_v0->unk8D4;
+    pos = (Vec3 *) (&D_8009C064->pos);
     temp_v0->unk8DC = func_8007A53C((5 << temp_v0->unk8E4) * 0xC);
     i = 0;
     if (i < (temp_v0->unk8D8 << temp_v0->unk8E4))
@@ -454,8 +454,8 @@ void *func_80122DC0(void *arg0)
         Vec3 *pos;
         temp_v0->unk8F8 = D_801216F0.unk4;
         temp_v0->unk8FA = 0;
-        t = &temp_v0->unk8E8;
-        pos = (Vec3 *) ((&D_8009C064->unk34));
+        t = (U7Obj_80122DC0 *) &temp_v0->unk8E8;
+        pos = (Vec3 *) ((&D_8009C064->pos));
         temp_v0->unk8F0 = func_8007A53C((5 << temp_v0->unk8F8) * 0xC);
         i = 0;
         if (i < (temp_v0->unk8EC << temp_v0->unk8F8))
@@ -479,8 +479,8 @@ void *func_80122DC0(void *arg0)
         Vec3 *pos;
         temp_v0->unk90C = D_801216F0.unk4;
         temp_v0->unk90E = 0;
-        t = &temp_v0->unk8FC;
-        pos = (Vec3 *) ((&D_8009C064->unk34));
+        t = (U7Obj_80122DC0 *) &temp_v0->unk8FC;
+        pos = (Vec3 *) ((&D_8009C064->pos));
         temp_v0->unk904 = func_8007A53C((5 << temp_v0->unk90C) * 0xC);
         i = 0;
         if (i < (temp_v0->unk900 << temp_v0->unk90C))
@@ -504,8 +504,8 @@ void *func_80122DC0(void *arg0)
         Vec3 *pos;
         temp_v0->unk920 = D_801216F0.unk4;
         temp_v0->unk922 = 0;
-        t = &temp_v0->unk910;
-        pos = (Vec3 *) ((&D_8009C064->unk34));
+        t = (U7Obj_80122DC0 *) &temp_v0->unk910;
+        pos = (Vec3 *) ((&D_8009C064->pos));
         temp_v0->unk918 = func_8007A53C((5 << temp_v0->unk920) * 0xC);
         i = 0;
         if (i < (temp_v0->unk914 << temp_v0->unk920))
@@ -529,8 +529,8 @@ void *func_80122DC0(void *arg0)
         Vec3 *pos;
         temp_v0->unk934 = D_801216F8.unk4;
         temp_v0->unk936 = 0;
-        t = &temp_v0->unk924;
-        pos = (Vec3 *) ((&D_8009C064->unk34));
+        t = (U7Obj_80122DC0 *) &temp_v0->unk924;
+        pos = (Vec3 *) ((&D_8009C064->pos));
         temp_v0->unk92C = func_8007A53C((5 << temp_v0->unk934) * 0xC);
         i = 0;
         if (i < (temp_v0->unk928 << temp_v0->unk934))
@@ -610,9 +610,9 @@ void func_80123248(U7Rig *obj)
     s32 i;
 
     func_801220F8();
-    func_8012401C(obj);
-    func_8012A338(obj->body);
-    func_8012C28C(obj->gun);
+    func_8012401C((U7Pilot *) obj);
+    func_8012A338((U7PilotBody *) obj->body);
+    func_8012C28C((U7Obj_8012C28C *) obj->gun);
     addTrailPoint(obj->trails[0], obj->parts[0].pos);
     addTrailPoint(obj->trails[1], obj->parts[1].pos);
     addTrailPoint(obj->trails[2], obj->parts[2].pos);
@@ -632,10 +632,10 @@ void func_80123248(U7Rig *obj)
     }
     if (func_80123B80()->unk140 != 0)
     {
-        u8 *part = (nextRandom() >> 0x1E) * 0x48 + (s32) D_8009C064; /* one of four */
+        u8 *part = (u8 *) ((nextRandom() >> 0x1E) * 0x48 + (s32) D_8009C064); /* one of four */
 
         part += 0x54C;
-        func_80073CB0(obj, part, D_80121708);
+        func_80073CB0(obj, (Vec3 *) part, D_80121708);
     }
     if (D_8009C030->unk4C != 0)
     {

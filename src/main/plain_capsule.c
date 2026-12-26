@@ -8,7 +8,7 @@
 s32 D_8009BD8C = 0x3A000000;
 
 /* a glowing capsule that ignores the fog: four quads around a line on the screen */
-static __inline__ void drawPlainCapsule(CapsuleScratch *s, Vec3 *pos, SVECTOR *offset, s32 radius, s32 color)
+static __inline__ void drawPlainCapsule(CapsuleScratch *s, Vec3 *pos, SVec4 *offset, s32 radius, s32 color)
 {
     POLY_G4 *prim;
     DR_TPAGE *mode;
@@ -132,7 +132,7 @@ static __inline__ void drawPlainCapsule(CapsuleScratch *s, Vec3 *pos, SVECTOR *o
     addPrimFast(ot, mode, 1);
 }
 
-void func_8005A5A4(Vec3 *pos, SVECTOR *offset, s32 radius, s32 color)
+void func_8005A5A4(Vec3 *pos, SVec4 *offset, s32 radius, s32 color)
 {
     drawPlainCapsule((CapsuleScratch *) 0x1F800000, pos, offset, radius, color);
 }

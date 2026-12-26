@@ -57,13 +57,13 @@ void func_80135A58(void *arg0, Vec3 *arg1, Vec3 *arg2)
     sp18.x += arg1->x;
     sp18.y += arg1->y;
     sp18.z += arg1->z;
-    temp_v0->unk64 = &D_80122EBC;
+    temp_v0->unk64 = (s32 *) &D_80122EBC;
     temp_v0->unk68 = 8;
     temp_v0->unk70 = 0;
     temp_v0->unk74 = D_80122EBC.unk4;
     temp_v0->unk76 = 0;
     pos = (Vec3 *) sp18_p;
-    t = &temp_v0->unk64;
+    t = (S8Obj_80135A58 *) &temp_v0->unk64;
     temp_v0->unk6C = func_8007A53C((8 << temp_v0->unk74) * 0xC);
     i = 0;
     if (i < (temp_v0->unk68 << temp_v0->unk74))
@@ -100,7 +100,7 @@ void func_80135CA8(Missile *obj)
         }
         if (--obj->life > 0)
         {
-            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
             turnMissile(obj, &angle, 0x51);
         }
         else if (obj->life < -0x1E)
@@ -111,7 +111,7 @@ void func_80135CA8(Missile *obj)
         if (obj->motion.pos.y < 0)
         {
             obj->motion.pos.y = 0;
-            func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
+            func_80064F04(obj, pos, D_80015A24, 0x34);
             playSoundCycleB(pos, 2, 3);
             obj->dead = 1;
         }
@@ -167,5 +167,5 @@ void func_801365B4(S8Obj_80135CA8 *arg0)
 
 void func_80136850(S8Obj_80136850 *arg0)
 {
-    func_8007A6BC(arg0->unk6C);
+    func_8007A6BC((void *) arg0->unk6C);
 }

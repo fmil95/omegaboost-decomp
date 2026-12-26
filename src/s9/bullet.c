@@ -6,9 +6,9 @@
 
 u8 D_8012082C[12] IN_RODATA = { 128, 0, 0, 0, 255, 128, 0, 82, 15, 0, 0, 0 };
 
-u8 D_80120838[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
+s32 D_80120838[2] IN_RODATA = { 0x3AFFFFFF, 0x3A101010 };
 
-u8 D_80120840[8] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58 };
+s32 D_80120840[2] IN_RODATA = { 0x3A1080FF, 0x3A101080 };
 
 void func_80127CFC(void *arg0, Vec3 *arg1, s32 *arg2)
 {
@@ -106,18 +106,18 @@ void func_80127E54(S9Body_80127CFC *arg0)
     if (!(arg0->glow.unk2 & 2))
     {
         list = &D_800A7EF8;
-        arg0->glow.unkC = list->unk10;
+        arg0->glow.unkC = (s32) list->unk10;
         list->unk10 = box;
     }
 }
 
 void func_80128064(s32 arg0)
 {
-    s32 temp_s0;
-    s32 temp_s1;
+    void *temp_s0;
+    Vec3 *temp_s1;
 
-    temp_s1 = arg0 + 0x18;
-    temp_s0 = arg0 + 0x24;
+    temp_s1 = (Vec3 *) (arg0 + 0x18);
+    temp_s0 = (void *) (arg0 + 0x24);
     func_8005911C(D_80120838, temp_s1, temp_s0, 0x01000100);
     func_8005911C(D_80120840, temp_s1, temp_s0, 0x02000200);
 }

@@ -742,7 +742,7 @@ void func_8004B8CC(void *arg0, s32 arg1)
 
     *uvClut = ((arg1 * 4 + 0x2E0) & 0x3F) << 2 | 0x3DB4F000;
     xy = (s32 *) 0x1F800014;
-    if (func_800799AC(arg0, 0x1F800014) == 0)
+    if (func_800799AC(arg0, (void *) 0x1F800014) == 0)
     {
         return;
     }

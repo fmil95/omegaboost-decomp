@@ -117,7 +117,7 @@ extern SVec4 D_801214AC;
 extern SVec4 D_801214B4;
 extern MoveRect D_801214BC[];
 extern MoveRect D_801214DC[];
-extern u8 D_80121440[];
+extern s32 D_80121440[];
 
 void func_8012C678(S6Pod *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void func_8012D53C(S6Pod *arg0);

@@ -21,11 +21,11 @@ typedef struct
 typedef struct
 {
     /* 0x00 */ u8 pad0[0x2C];
-    /* 0x2C */ s32 unk2C;
+    /* 0x2C */ void *unk2C;
     /* 0x30 */ u8 pad30[0x10];
-    /* 0x40 */ s32 unk40;
+    /* 0x40 */ void *unk40;
     /* 0x44 */ u8 pad44[0x10];
-    /* 0x54 */ s32 unk54;
+    /* 0x54 */ void *unk54;
 } U6Obj_8012310C; /* size 0x58? */
 
 typedef struct

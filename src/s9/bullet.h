@@ -18,8 +18,8 @@ typedef struct
 } S9Body_80127CFC;
 
 extern u8 D_8012082C[];
-extern u8 D_80120838[];
-extern u8 D_80120840[];
+extern s32 D_80120838[];
+extern s32 D_80120840[];
 
 void func_80127CFC(void *arg0, Vec3 *arg1, s32 *arg2);
 void func_80127E54(S9Body_80127CFC *arg0);

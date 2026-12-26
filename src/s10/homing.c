@@ -45,7 +45,7 @@ void func_80136C98(void *arg0, Vec3 *owner)
     dir.x = owner->x;
     dir.y = owner->y;
     dir.z = owner->z;
-    if (dir.z >= D_8009C064->unk3C)
+    if (dir.z >= D_8009C064->pos.z)
     {
         dir.z = -0xC00;
     }
@@ -115,7 +115,7 @@ static __inline__ void hideShot(HomingShot *obj, s32 timer, s32 states)
 
 static __inline__ void explodeShot(HomingShot *obj)
 {
-    func_80064F04(obj, (s32) &obj->motion.pos, (s32) D_80015A24, 0x34);
+    func_80064F04(obj, (Vec3 *) &obj->motion.pos, D_80015A24, 0x34);
 }
 
 /* turns a shot towards the player and points its speed that way */
@@ -123,7 +123,7 @@ static __inline__ void turnShot(HomingShot *obj, Vec3 *pos)
 {
     Vec3 angle;
 
-    func_80078A9C(&angle, pos, &D_8009C064->unk34);
+    func_80078A9C(&angle, pos, &D_8009C064->pos);
     obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 0x199);
     obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 0x199);
     updateSpin(&obj->spin, 0x199);
@@ -191,8 +191,8 @@ static __inline__ void showShot(HomingShot *obj)
     if (!(obj->glow.unk2 & 2))
     {
         list = &D_800A7EF8;
-        obj->glow.unkC = list->unk10;
-        list->unk10 = (s32) glow;
+        obj->glow.unkC = (s32) list->unk10;
+        list->unk10 = (void *) glow;
     }
 }
 
@@ -272,7 +272,7 @@ void func_8013736C(Obj8C *arg0)
 
 void func_801373A8(S10Obj_801373A8 *arg0)
 {
-    func_8007A6BC(arg0->unk70);
+    func_8007A6BC((void *) arg0->unk70);
 }
 
 static __inline__ void setupLock(Lock *lock, void *pos, s32 size, s32 on, void *owner)
@@ -336,7 +336,7 @@ void func_801373CC(void *arg0)
     obj->motion.pos.x = D_80123CFC.x;
     obj->motion.pos.y = D_80123CFC.y;
     obj->motion.pos.z = D_80123CFC.z;
-    obj->motion.pos.z += D_8009C064->unk3C;
+    obj->motion.pos.z += D_8009C064->pos.z;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -408,7 +408,7 @@ static __inline__ void placeCore(S10Core *obj, s32 x, s32 y, s32 z)
 static __inline__ void blastCore(S10Core *obj, s32 index)
 {
     playCoreSoundCycle(&obj->motion.pos, 2, 3);
-    func_80064F04((s32) obj, (s32) &obj->points[index], (s32) D_8001567C, 0x1A);
+    func_80064F04(obj, &obj->points[index], D_8001567C, 0x1A);
     func_8005C0A4(obj, &obj->points[index], D_80123CE8);
     setBossGauge(D_8009C054, obj->health -= obj->locks[index].damage);
 }
@@ -424,7 +424,7 @@ void func_801376C4(S10Core *obj)
         switch (obj->glow.unk1)
         {
         case 2:
-            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            func_800735E0(obj, (Vec3 *) obj->glow.unk8, D_80017058);
             playSoundCycleB((void *) glow->unk8, 1, 4);
             obj->health -= obj->glow.unk6;
             obj->unk500 = 3;
@@ -503,7 +503,7 @@ static __inline__ s32 randomWait(void)
 
 static __inline__ void pullCore(S10Core *obj, s32 offset)
 {
-    s32 depth = D_8009C064->unk3C + offset;
+    s32 depth = D_8009C064->pos.z + offset;
 
     obj->motion.accel.z += (depth - obj->motion.pos.z) * 4;
 }
@@ -624,7 +624,7 @@ void func_801386E4(S10Core *obj)
             s32 index = randomLock();
 
             playSoundCycleB(&obj->motion.pos, 2, 3);
-            func_80064F04((s32) obj, &obj->points[index], (s32) D_8001567C, 0x1A);
+            func_80064F04(obj, &obj->points[index], D_8001567C, 0x1A);
             func_8005C0A4(obj, &obj->points[index], D_80123CE8);
         }
         obj->color[0].accel += pullBack(obj->color[0].value, 4);

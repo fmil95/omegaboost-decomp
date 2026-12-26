@@ -735,7 +735,7 @@ static __inline__ s32 isPast(s32 a, s32 b)
     return a >= b;
 }
 
-void func_8007A030(SVec4 *out, s16 length, s32 rx, s32 ry);
+void func_8007A030(void *out, s16 length, s32 rx, s32 ry);
 /* sine of an angle (0x100000000 = full turn), from the table that the game keeps in the scratchpad */
 
 static __inline__ s16 getSine(u32 angle)

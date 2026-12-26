@@ -162,9 +162,9 @@ void func_8012ACB0(void *arg0, Vec3 *pos)
     obj->motion.speed.x = 0;
     obj->motion.speed.y = 0;
     obj->motion.speed.z = 0;
-    obj->motion.pos.x = pos->x + player->unk34;
-    obj->motion.pos.y = pos->y + player->unk38;
-    obj->motion.pos.z = pos->z + player->unk3C;
+    obj->motion.pos.x = pos->x + player->pos.x;
+    obj->motion.pos.y = pos->y + player->pos.y;
+    obj->motion.pos.z = pos->z + player->pos.z;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -461,7 +461,7 @@ void func_8012BB7C(S8Tank *obj)
         switch (obj->glow.unk1)
         {
         case 2:
-            func_800735E0(obj, &obj->motion.pos, (s32) D_80017058);
+            func_800735E0(obj, &obj->motion.pos, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             if (obj->health > 0)
             {
@@ -485,7 +485,7 @@ void func_8012BB7C(S8Tank *obj)
             sine = sineAt(index) * 0x7E6B;
             D_8009C064->unk104 += cosine;
             D_8009C064->unk108 += sine;
-            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
             func_8007897C(&push, 0x8E38E, angle.x, angle.y);
             D_8009C064->accel.x += push.x;
             D_8009C064->accel.y += push.y;
@@ -499,7 +499,7 @@ void func_8012BB7C(S8Tank *obj)
             case 7:
             case 8:
                 playBoltSoundCycle(obj->locks[i].pos, 2, 3);
-                func_80064F04((s32) obj, obj->locks[i].pos, (s32) D_8001567C, 0x1A);
+                func_80064F04(obj, obj->locks[i].pos, D_8001567C, 0x1A);
                 func_8005C0A4(obj, obj->locks[i].pos, D_80122700);
                 if (obj->health > 0)
                 {
@@ -635,7 +635,7 @@ static __inline__ void setTurret(S8Tank *obj, s32 model, s32 frames)
 
 static __inline__ void changeTurret(S8Tank *obj, ModelAnim *anim, s32 model, s32 frames)
 {
-    if (obj->anims[1].start != D_8009C03C + model)
+    if ((s32) obj->anims[1].start != D_8009C03C + model)
     {
         func_80067358(anim, D_8009C03C + model, frames);
         obj->unk36C = frames;
@@ -646,17 +646,17 @@ static __inline__ s32 isAtPlayer(S8Tank *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -718,7 +718,7 @@ void func_8012C6F8(S8Tank *obj)
     }
     if (getCommand() & 0x400)
     {
-        if (obj->anims[0].start != D_8009C03C + 0x208FC && obj->unk368 == 0)
+        if ((s32) obj->anims[0].start != D_8009C03C + 0x208FC && obj->unk368 == 0)
         {
             if (isRandomTurn())
             {
@@ -768,7 +768,7 @@ void func_8012C6F8(S8Tank *obj)
     }
     if (getCommand() & 0x100)
     {
-        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&turn, &obj->motion.pos, &D_8009C064->pos);
         step.x = getGap(turn.x, obj->spin.pos.x);
         step.y = getGap(turn.y, obj->spin.pos.y);
         step.z = getGap(turn.z, obj->spin.pos.z);
@@ -813,7 +813,7 @@ void func_8012C6F8(S8Tank *obj)
     }
     if (getCommand() & 0x40000)
     {
-        if (obj->anims[0].start != D_8009C03C + 0x208FC)
+        if ((s32) obj->anims[0].start != D_8009C03C + 0x208FC)
         {
             setBody(obj, 0x208FC, 0x1F);
         }
@@ -824,7 +824,7 @@ void func_8012C6F8(S8Tank *obj)
     }
     if (getCommand() & 0x80)
     {
-        if (obj->anims[0].start == D_8009C03C + 0x208FC)
+        if ((s32) obj->anims[0].start == D_8009C03C + 0x208FC)
         {
             obj->unk28C--;
             if ((getCommand() & 0x200) || obj->unk28C < 0)
@@ -978,7 +978,7 @@ void func_8012DB34(S8Tank *obj)
             spot.y += obj->motion.pos.y;
             spot.z += obj->motion.pos.z;
             playSoundCycleB(&obj->motion.pos, 2, 3);
-            func_80064F04((s32) obj, &spot, (s32) D_80016174, 0x1A);
+            func_80064F04(obj, &spot, D_80016174, 0x1A);
             shake.x = randomShake();
             shake.y = randomShake();
             shake.z = randomShake();
@@ -1024,7 +1024,7 @@ static __inline__ void startTrail(Trail *trail, S8TrailDef *def, Vec3 *pos, s32 
 
 static __inline__ void freeTrail(Trail *trail)
 {
-    func_8007A6BC((s32) trail->points);
+    func_8007A6BC(trail->points);
 }
 
 static __inline__ void freeBeams(S8Tank *obj)
@@ -1078,11 +1078,11 @@ static __inline__ void aimDash(S8Tank *obj, Obj7F4 *player, s32 shift)
     s32 drag = shift - 1;
 
     obj->motion.accel.x =
-        (((player->unk34 - obj->motion.pos.x) << 12) >> pull) - (obj->motion.speed.x >> drag);
+        (((player->pos.x - obj->motion.pos.x) << 12) >> pull) - (obj->motion.speed.x >> drag);
     obj->motion.accel.y =
-        (((player->unk38 - obj->motion.pos.y) << 12) >> pull) - (obj->motion.speed.y >> drag);
+        (((player->pos.y - obj->motion.pos.y) << 12) >> pull) - (obj->motion.speed.y >> drag);
     obj->motion.accel.z =
-        (((player->unk3C - obj->motion.pos.z) << 12) >> pull) - (obj->motion.speed.z >> drag);
+        (((player->pos.z - obj->motion.pos.z) << 12) >> pull) - (obj->motion.speed.z >> drag);
 }
 
 void func_8012E230(S8Tank *obj)
@@ -1215,17 +1215,17 @@ void func_8012E230(S8Tank *obj)
             player = D_8009C064; /* same as aimDash */
             pull = shift * 2 - 1;
             drag = shift - 1;
-            value = player->unk34 - obj->motion.pos.x;
+            value = player->pos.x - obj->motion.pos.x;
             obj->motion.accel.x = ((value << 12) >> pull) - (obj->motion.speed.x >> drag);
             obj->motion.accel.y =
-                (((player->unk38 - obj->motion.pos.y) << 12) >> pull) - (obj->motion.speed.y >> drag);
+                (((player->pos.y - obj->motion.pos.y) << 12) >> pull) - (obj->motion.speed.y >> drag);
             obj->motion.accel.z =
-                (((player->unk3C - obj->motion.pos.z) << 12) >> pull) - (obj->motion.speed.z >> drag);
+                (((player->pos.z - obj->motion.pos.z) << 12) >> pull) - (obj->motion.speed.z >> drag);
         }
-        func_800735E0(obj, &obj->motion.pos, (s32) D_801226B4);
+        func_800735E0(obj, &obj->motion.pos, D_801226B4);
         break;
     case 4:
-        func_8007A6BC((s32) obj->trail.points);
+        func_8007A6BC(obj->trail.points);
         freeBeams(obj);
         obj->unk284 = 1;
         break;
@@ -1306,7 +1306,7 @@ void func_8012F04C(S8Tank *obj)
             spot.y += obj->motion.pos.y;
             spot.z += obj->motion.pos.z;
             playSoundCycleB(&obj->motion.pos, 2, 3);
-            func_80064F04((s32) obj, &spot, (s32) D_80016174, 0x1A);
+            func_80064F04(obj, &spot, D_80016174, 0x1A);
         }
         obj->spin.accel.x += getTurn(0x80000000, obj->spin.pos.x, 0x51);
         obj->motion.accel.y -= 0x1C71C;
@@ -1364,7 +1364,7 @@ void func_8012F7A4(S8Obj_8012B754 *arg0)
             }
             else
             {
-                func_8005D88C((u8 *) arg0 + 0x38, 0x3A2080FF, 0x3A000000, arg0->unk2C0);
+                func_8005D88C((Vec3 *) ((u8 *) arg0 + 0x38), 0x3A2080FF, 0x3A000000, arg0->unk2C0);
             }
             var_s1 = 0;
             if (arg0->unk364 != 0)
@@ -1374,7 +1374,7 @@ void func_8012F7A4(S8Obj_8012B754 *arg0)
                 {
                     s32 p = var_s0 + (s32) arg0;
                     p += 0x2C4;
-                    func_8004B9D8(p, 0x18, **(s32 **) p);
+                    func_8004B9D8((void *) p, 0x18, **(s32 **) p);
                     var_s0 += 0x14;
                     var_s1++;
                 } while (var_s1 < 5);

@@ -38,8 +38,8 @@ void func_80124708(S5Obj_80124708 *arg0)
         func_80028658((u8 *) arg0 + 0x7C);
         popMatrix();
         func_8004B9D8(&arg0->unk4C, 0x20, *arg0->unk4C);
-        func_8005D88C((u8 *) arg0 + 0x18, 0x3A2080FF, 0x3A000000, 0x300);
-        func_8005D88C((u8 *) arg0 + 0x18, 0x3A2080FF, 0x3A000000, 0x200);
+        func_8005D88C((Vec3 *) ((u8 *) arg0 + 0x18), 0x3A2080FF, 0x3A000000, 0x300);
+        func_8005D88C((Vec3 *) ((u8 *) arg0 + 0x18), 0x3A2080FF, 0x3A000000, 0x200);
     }
 }
 
@@ -61,7 +61,7 @@ void func_801249A4(S5Part *obj)
         switch (obj->box.unk1)
         {
         case 2:
-            func_800735E0(obj->owner, obj->box.pos, (s32) D_80017058);
+            func_800735E0(obj->owner, obj->box.pos, D_80017058);
             playSoundCycleB(hit->pos, 1, 4);
             obj->health -= obj->box.damage;
             break;
@@ -71,7 +71,7 @@ void func_801249A4(S5Part *obj)
         case 7:
         case 8:
             playSoundCycleB(obj->pos, 2, 3);
-            func_80064F04(obj->owner, (s32) obj->pos, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj->owner, obj->pos, D_8001567C, 0x1A);
             obj->health -= obj->lock.damage;
             break;
         }
@@ -233,7 +233,7 @@ void func_80124D58(void *arg0)
     obj->motion.pos.x = 0;
     obj->motion.pos.y = 0;
     obj->motion.pos.z = 0;
-    obj->motion.pos.z = D_8009C064->unk3C + 0x12000;
+    obj->motion.pos.z = D_8009C064->pos.z + 0x12000;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -271,8 +271,8 @@ void func_80124D58(void *arg0)
     func_8006730C(&obj->ringAnim, D_8009C03C + 0x4738);
     func_80123D64((S5Obj_80123D64_2 *) &obj->arms[0], &obj->center, (s32) obj);
     func_80123D64((S5Obj_80123D64_2 *) &obj->arms[1], &obj->center, (s32) obj);
-    func_80123C10(&obj->beam, &obj->beamFrom, &obj->beamTo, obj);
-    initEye(obj, D_8009C03C + 0xB48, &obj->center, &obj->spin.pos, obj);
+    func_80123C10((S5Obj_80123C10 *) &obj->beam, (s32) &obj->beamFrom, (s32) &obj->beamTo, (s32) obj);
+    initEye(obj, (void *) (D_8009C03C + 0xB48), &obj->center, &obj->spin.pos, obj);
     obj->mode = 0;
     obj->step = 0;
     obj->unk628 = 0;
@@ -288,7 +288,7 @@ void func_80124D58(void *arg0)
     flags->unk10 = (s32) &obj->motion.pos;
     flags->bit1 = 1;
     countSpawn();
-    func_80049080(obj, obj->health, 0);
+    func_80049080((s32) obj, obj->health, 0);
     playSoundB(4, 4);
 }
 #else
@@ -411,7 +411,7 @@ static __inline__ void pushPlayer(Obj7F4 *player, Vec3 *push)
     sine = sineAt(index) * 0x7E6B;
     player->unk104 += cosine;
     player->unk108 += sine;
-    playSoundNearA(&player->unk34, 3, 0);
+    playSoundNearA(&player->pos, 3, 0);
 }
 
 static __inline__ void moveSwing(S5Core *obj, s32 factor)
@@ -442,7 +442,7 @@ void func_80125140(S5Core *obj)
             {
                 s32 damage;
 
-                func_800735E0(obj, obj->boxes[i].unk8, D_80017058);
+                func_800735E0(obj, (Vec3 *) obj->boxes[i].unk8, D_80017058);
                 playSoundCycleB((void *) box->unk8, 1, 4);
                 damage = obj->boxes[i].unk6;
                 obj->health -= damage;
@@ -455,8 +455,8 @@ void func_80125140(S5Core *obj)
                 {
                     obj->touchTime = 0x1E;
                     hurtPlayer(0x3C);
-                    func_800735E0(obj, &D_8009C064->unk34, D_80017058);
-                    func_80078A9C(&vec, &obj->motion.pos, &D_8009C064->unk34);
+                    func_800735E0(obj, &D_8009C064->pos, D_80017058);
+                    func_80078A9C(&vec, &obj->motion.pos, &D_8009C064->pos);
                     func_8007897C(&push, 0xE38E, vec.x, vec.y);
                     pushPlayer(D_8009C064, &push);
                 }
@@ -631,7 +631,7 @@ void func_801261E8(S5Obj_801261E8 *arg0)
     case 0:
         arg0->unk624 = 1;
     case 1:
-        if (D_8009C064->unk3C > (arg0->unk20 + 0x1000))
+        if (D_8009C064->pos.z > (arg0->unk20 + 0x1000))
         {
             func_8003ACC8();
             arg0->unk624 = (s32) (arg0->unk624 + 1);
@@ -639,7 +639,7 @@ void func_801261E8(S5Obj_801261E8 *arg0)
         }
         return;
     case 2:
-        if (D_8009C064->unk3C > (arg0->unk20 + 0x8000))
+        if (D_8009C064->pos.z > (arg0->unk20 + 0x8000))
         {
             arg0->unk620 = 1;
             arg0->unk624 = 0;
@@ -745,7 +745,7 @@ void func_801262B0(S5Gate *obj)
         obj->unk364 += 0x16C1;
         break;
     }
-    target = D_8009C064->unk3C - 0x4000;
+    target = D_8009C064->pos.z - 0x4000;
     obj->motion.accel.z += (target - obj->motion.pos.z) * 4;
     if (obj->gun.isActive == 0)
     {
@@ -815,7 +815,7 @@ void func_801266F8(S5Obj_801266F8 *arg0)
         }
         break;
     case 3:
-        arg0->unk8 += (addOff(D_8009C064->unk3C, +0x8000) - arg0->unk20) * 8;
+        arg0->unk8 += (addOff(D_8009C064->pos.z, +0x8000) - arg0->unk20) * 8;
         if (--arg0->unk628 < 0)
         {
             arg0->unk624++;
@@ -830,7 +830,7 @@ void func_801266F8(S5Obj_801266F8 *arg0)
         }
         break;
     case 4:
-        arg0->unk8 += (addOff(D_8009C064->unk3C, -0x8000) - arg0->unk20) * 8;
+        arg0->unk8 += (addOff(D_8009C064->pos.z, -0x8000) - arg0->unk20) * 8;
         if (--arg0->unk628 < 0)
         {
             arg0->unk624--;
@@ -853,7 +853,7 @@ void func_801266F8(S5Obj_801266F8 *arg0)
     {
         arg0->unk2C += 0x205D0;
     }
-    if (D_8009C064->unk3C > arg0->unk20)
+    if (D_8009C064->pos.z > arg0->unk20)
     {
         if (isMovingUp())
         {
@@ -923,7 +923,7 @@ void func_801269BC(S5Gate *obj)
         }
         break;
     case 2:
-        if (obj->motion.pos.z < D_8009C064->unk3C - 0x18000)
+        if (obj->motion.pos.z < D_8009C064->pos.z - 0x18000)
         {
             clearFlag0();
             clearFlag1();
@@ -991,7 +991,7 @@ void func_80126D24(S5Body_80126D24 *arg0)
             D_8009C054->unk0 = 0;
         }
     }
-    if (arg0->unk20 < (D_8009C064->unk3C - 0x18000))
+    if (arg0->unk20 < (D_8009C064->pos.z - 0x18000))
     {
         ((Task *) arg0 - 1)->update = 0;
     }
@@ -1065,6 +1065,6 @@ void func_80127588(void *arg0)
 
 u8 D_80120EFC[12] IN_RODATA = { 255, 64, 16, 78, 0, 1, 0, 0, 17, 1, 0, 0 };
 
-u8 D_80120F08[8] IN_RODATA = { 255, 255, 128, 58, 0, 4, 0, 0 };
+s32 D_80120F08[2] IN_RODATA = { 0x3A80FFFF, 0x00000400 };
 
-u8 D_80120F10[16] IN_RODATA = { 255, 255, 128, 58, 0, 16, 0, 0, 255, 128, 16, 58, 0, 0, 0, 58 };
+s32 D_80120F10[4] IN_RODATA = { 0x3A80FFFF, 0x00001000, 0x3A1080FF, 0x3A000000 };

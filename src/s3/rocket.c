@@ -38,7 +38,7 @@ void func_80124FB0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3)
     temp_v0->unk40 = arg2->y;
     temp_v0->unk44 = arg2->z;
     temp_v0->unk48 = arg3;
-    func_8007897C(&temp_v0->unkC, 0x222222, arg2->x, arg2->y);
+    func_8007897C((Vec3 *) &temp_v0->unkC, 0x222222, arg2->x, arg2->y);
     temp_v0->unk4C = 1;
     temp_s0 = &temp_v0->unk18;
     temp_v0->unk4D = 0;
@@ -51,12 +51,12 @@ void func_80124FB0(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3)
     temp_v0->unk5C = temp_s0;
     temp_v0->unk60 = 0x400;
     temp_v0->unk64 = 1;
-    temp_v0->unk68 = &D_80120A68;
+    temp_v0->unk68 = (s32 *) &D_80120A68;
     temp_v0->unk6C = 0xA;
     temp_v0->unk74 = 0;
     temp_v0->unk78 = D_80120A68.unk4;
     temp_v0->unk7A = 0;
-    t = &temp_v0->unk68;
+    t = (S3Obj_80124FB0 *) &temp_v0->unk68;
     temp_v0->unk70 = func_8007A53C((0xA << temp_v0->unk78) * 0xC);
     pos = (Vec3 *) (temp_s0);
     i = 0;
@@ -91,12 +91,12 @@ void func_80125190(S3Obj_80125190 *arg0)
         temp_s1 = arg0->unk4D;
         if (temp_s1 == 1)
         {
-            func_80064F04(arg0, (s32) (&arg0->unk18), (s32) D_80015A24, 0x34);
+            func_80064F04(arg0, (Vec3 *) (&arg0->unk18), D_80015A24, 0x34);
             arg0->unk80 = (s32) temp_s1;
         }
         if (arg0->unk7C >= 0x3D)
         {
-            func_80078A9C(&sp10, &arg0->unk18, &D_8009C064->unk34);
+            func_80078A9C(&sp10, (Vec3 *) &arg0->unk18, &D_8009C064->pos);
             arg0->unk24 += getTurn(sp10.x, arg0->unk3C, 0xCC);
             arg0->unk28 += getTurn(sp10.y, arg0->unk40, 0xCC);
         }
@@ -112,7 +112,7 @@ void func_80125190(S3Obj_80125190 *arg0)
         {
             list = &D_800A7EF8;
             arg0->unk58 = list->unk10;
-            list->unk10 = (s32) box;
+            list->unk10 = box;
         }
     }
     if (--arg0->unk7C < 0)
@@ -127,7 +127,7 @@ void func_80125190(S3Obj_80125190 *arg0)
             return;
         }
     }
-    trail = &arg0->unk68;
+    trail = (Trail *) &arg0->unk68;
     if (--arg0->unk74 < 0)
     {
         arg0->unk74 = (arg0->unk6C << arg0->unk78) - 1;

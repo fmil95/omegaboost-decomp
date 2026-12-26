@@ -50,4 +50,8 @@ typedef float f32;
         ".section .text # maspsx-keep\n" \
     )
 
+/* the game has its own printf, which does nothing: the debug output is compiled out */
+void printf();
+int sprintf(char *out, const char *format, ...);
+
 #endif /* COMMON_H */

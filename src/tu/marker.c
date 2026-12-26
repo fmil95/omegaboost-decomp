@@ -31,7 +31,7 @@ void func_801213DC(void *arg0, Vec3 *arg1)
     temp_v0->unk18 = sp18.x;
     temp_v0->unk1C = sp18.y;
     temp_v0->unk20 = sp18.z;
-    temp_v0->unk20 += D_8009C064->unk3C;
+    temp_v0->unk20 += D_8009C064->pos.z;
     temp_v0->unk24 = 1;
     *(s8 *) &temp_v0->unk25 = 0;
     temp_v0->unk26 = 0U;
@@ -61,7 +61,7 @@ void func_80121524(TuObj_80121524 *arg0)
         return;
     }
     updateMotion((Motion *) arg0, 0x199);
-    if ((arg0->unk20 + 0x10000) < D_8009C064->unk3C)
+    if ((arg0->unk20 + 0x10000) < D_8009C064->pos.z)
     {
         TASK(arg0)->update = 0;
         return;
@@ -78,5 +78,5 @@ void func_80121524(TuObj_80121524 *arg0)
 
 void func_801217FC(s32 arg0)
 {
-    func_8005D88C(arg0 + 0x18, 0x3A4000FF, 0x3A100040, 0x600);
+    func_8005D88C((Vec3 *) (arg0 + 0x18), 0x3A4000FF, 0x3A100040, 0x600);
 }

@@ -14,14 +14,14 @@ u8 D_80121528[8] IN_RODATA = { 0, 0, 0, 2, 0, 0, 0, 0 };
 
 void func_8012689C(void *arg0, Vec3 *arg1, s32 arg2)
 {
-    s32 temp5;
+    S10Obj_8012689C *temp5;
     s32 temp6;
     s32 temp2;
-    s32 temp4;
+    void *temp4;
     s32 temp3;
     S10Obj_8012689C *t;
     s32 i;
-    s32 temp1;
+    void *temp1;
     S10Obj_8012689C_2 *temp_v0;
 
     temp1 = func_8007A198(arg0, 0x54, func_80126A10, func_80126C7C, func_80126CA8);
@@ -30,11 +30,11 @@ void func_8012689C(void *arg0, Vec3 *arg1, s32 arg2)
     temp_v0->unk4 = arg1->y;
     temp6 = arg1->z;
     temp_v0->unk8 = temp6;
-    func_80079F48((u8 *) temp_v0 + 0xC, D_80121528, arg2);
+    func_80079F48((u8 *) temp_v0 + 0xC, D_80121528, (void *) arg2);
     temp_v0->unk18 = &D_80121520;
     temp_v0->unk1C = 0xA;
     temp_v0->unk24 = 0;
-    temp5 = &temp_v0->unk18;
+    temp5 = (S10Obj_8012689C *) &temp_v0->unk18;
     temp_v0->unk28 = D_80121520.unk4;
     temp_v0->unk2A = 0;
     t = temp5;
@@ -103,7 +103,7 @@ void func_80126A10(S10Spark *obj)
 
     if (obj->dead == 0 && obj->glow.unk1 == 1)
     {
-        func_80064F04(obj, (s32) obj, (s32) D_80015A24, 0x34);
+        func_80064F04(obj, (Vec3 *) obj, D_80015A24, 0x34);
         obj->dead = 1;
     }
     switch (obj->state)
@@ -148,8 +148,8 @@ void func_80126A10(S10Spark *obj)
         if (!(obj->glow.unk2 & 2))
         {
             list = &D_800A7EF8;
-            obj->glow.unkC = list->unk10;
-            list->unk10 = (s32) box;
+            obj->glow.unkC = (s32) list->unk10;
+            list->unk10 = box;
         }
     }
 }
@@ -161,5 +161,5 @@ void func_80126C7C(S10Obj_80126A10 *arg0)
 
 void func_80126CA8(S10Obj_80126CA8 *arg0)
 {
-    func_8007A6BC(arg0->unk20);
+    func_8007A6BC((void *) arg0->unk20);
 }

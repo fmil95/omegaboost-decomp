@@ -75,7 +75,7 @@ typedef struct
 extern u8 D_801216B8[];
 extern u8 D_801381AC[];
 
-void func_801330EC(TitleObj_801330EC *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void func_801330EC(void *arg0, s32 arg1, s32 arg2, u8 *arg3, s32 arg4);
 void func_80133158(TitleObj_801330EC *arg0, s32 arg1, s32 arg2);
 void func_801331E0(TitleObj_801330EC *arg0, s32 arg1, s32 arg2);
 void func_80133294(TitleObj_80133294 *arg0, u8 *arg1, s32 arg2);

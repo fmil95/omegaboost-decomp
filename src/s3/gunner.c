@@ -175,9 +175,9 @@ void func_801256EC(void *arg0, Vec3 *pos)
     obj->motion.speed.x = 0;
     obj->motion.speed.y = 0;
     obj->motion.speed.z = 0;
-    obj->motion.pos.x = pos->x + D_8009C064->unk34;
-    obj->motion.pos.y = pos->y + D_8009C064->unk38;
-    obj->motion.pos.z = pos->z + D_8009C064->unk3C;
+    obj->motion.pos.x = pos->x + D_8009C064->pos.x;
+    obj->motion.pos.y = pos->y + D_8009C064->pos.y;
+    obj->motion.pos.z = pos->z + D_8009C064->pos.z;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -328,8 +328,8 @@ void func_80125C88(S3Flyer *obj)
             break;
         case 1:
             hurtPlayer(0x3C);
-            func_800735E0(obj, &D_8009C064->unk34, D_80017058);
-            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_800735E0(obj, &D_8009C064->pos, D_80017058);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
             func_8007897C(&push, 0xE38E, angle.x, angle.y);
             D_8009C064->accel.x += push.x;
             D_8009C064->accel.y += push.y;
@@ -339,7 +339,7 @@ void func_80125C88(S3Flyer *obj)
             sine = sineAt(index) * 0x7E6B;
             D_8009C064->unk104 += cosine;
             D_8009C064->unk108 += sine;
-            playSoundAt(&D_8009C064->unk34, 1, 2);
+            playSoundAt(&D_8009C064->pos, 1, 2);
             break;
         }
         for (i = 0; i < 5; i++)
@@ -349,7 +349,7 @@ void func_80125C88(S3Flyer *obj)
             case 7:
             case 8:
                 playBoltSoundCycle(obj->locks[i].pos, 2, 3);
-                func_80064F04((s32) obj, obj->locks[i].pos, (s32) D_8001567C, 0x1A);
+                func_80064F04(obj, obj->locks[i].pos, D_8001567C, 0x1A);
                 obj->health -= obj->locks[i].damage;
                 setGauge(obj->health);
                 jolt.x = randomJolt();
@@ -419,17 +419,17 @@ static __inline__ s32 isStalkerNear(S3Flyer *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -443,7 +443,7 @@ static __inline__ void rewindAnim(ModelAnim *anim)
 
 static __inline__ void getAimStalker(Vec3 *angle, Motion *motion)
 {
-    func_80078A9C(angle, &motion->pos, &D_8009C064->unk34);
+    func_80078A9C(angle, &motion->pos, &D_8009C064->pos);
 }
 
 #define resetTrail(trail, start) \
@@ -639,7 +639,7 @@ void func_80127588(S3Flyer *obj)
             spot.y += obj->motion.pos.y;
             spot.z += obj->motion.pos.z;
             playSoundCycleB(&spot, 2, 3);
-            func_80064F04(obj, &spot, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj, &spot, D_8001567C, 0x1A);
             func_8005C0A4(obj, &spot, D_80120B20);
         }
         if (--obj->timer < 0)
@@ -701,6 +701,6 @@ void func_80127C60(S3Body_80127C60 *arg0)
 
 void func_801280A4(S3Obj_801280A4 *arg0)
 {
-    func_8007A6BC(arg0->unk21C);
+    func_8007A6BC((void *) arg0->unk21C);
     func_8007A6BC(arg0->unk230);
 }

@@ -19,10 +19,10 @@ void func_80122D90(Bri2Obj_80122D90 *arg0)
     case 1:
         if (--arg0->unk14 <= 0)
         {
-            arg0->unk0 = func_801277A4(arg0, D_8012034C, 0x30);
-            arg0->unk4 = func_801277A4(arg0, D_8012035C, 0x6C);
-            arg0->unk8 = func_801277A4(arg0, D_8012036C, 0xA8);
-            arg0->unkC = func_801277A4(arg0, D_8012037C, 0xE4);
+            arg0->unk0 = func_801277A4(arg0, (Bri2Obj_801277A4 *) D_8012034C, 0x30);
+            arg0->unk4 = func_801277A4(arg0, (Bri2Obj_801277A4 *) D_8012035C, 0x6C);
+            arg0->unk8 = func_801277A4(arg0, (Bri2Obj_801277A4 *) D_8012036C, 0xA8);
+            arg0->unkC = func_801277A4(arg0, (Bri2Obj_801277A4 *) D_8012037C, 0xE4);
             func_80127EC8(arg0, 0);
             arg0->unk14 = 0xEA24;
             arg0->unk18++;
@@ -46,7 +46,7 @@ void func_80122D90(Bri2Obj_80122D90 *arg0)
 
 void *func_80122F08(void *arg0, s32 arg1)
 {
-    s32 *var_v1;
+    void **var_v1;
     s32 var_a0;
     Bri2Obj_80122D90 *temp_v0;
 

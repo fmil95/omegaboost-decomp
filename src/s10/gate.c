@@ -143,7 +143,7 @@ void func_80127AF4(S10Gate *obj)
             playSoundB(5, 0);
             playSoundB(5, 1);
             pos = &obj->from;
-            func_8005E150(obj, pos, D_80121758, 0x1E);
+            func_8005E150(obj, pos, (s32 *) D_80121758, 0x1E);
             func_800733D0(obj, pos, D_80121760);
             for (i = 0; i < 0x20; i++)
             {

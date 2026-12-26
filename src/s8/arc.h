@@ -26,7 +26,7 @@ typedef struct
 } S8Arc;
 
 extern u8 D_80120C14[];
-extern u8 D_80120C1C[];
+extern s32 D_80120C1C[];
 extern u8 D_80120C08[];
 
 void func_80127B1C(S8Obj_80127B1C *arg0, s32 arg1, s32 arg2);

@@ -20,13 +20,13 @@ void func_80123188(void *arg0)
     S8Obj_80123258 *temp_v0;
 
     temp_v0 = func_8007A198(arg0, sizeof(S8Obj_80123258), func_80123258, func_801233C4, 0);
-    temp_v0->pos.x = D_8009C064->unk34;
-    temp_v0->pos.y = D_8009C064->unk38;
-    temp_v0->pos.z = D_8009C064->unk3C;
-    temp_v0->pos.x = D_8009C064->unk34;
+    temp_v0->pos.x = D_8009C064->pos.x;
+    temp_v0->pos.y = D_8009C064->pos.y;
+    temp_v0->pos.z = D_8009C064->pos.z;
+    temp_v0->pos.x = D_8009C064->pos.x;
     temp_v0->pos.y = 0;
-    temp_v0->pos.z = (s32) (D_8009C064->unk3C + 0x4000);
-    func_8003B7A8(temp_v0->glow, temp_v0, 0x3000);
+    temp_v0->pos.z = (s32) (D_8009C064->pos.z + 0x4000);
+    func_8003B7A8(temp_v0->glow, (Vec3 *) temp_v0, 0x3000);
     temp_v0->heightAccel = 0;
     temp_v0->heightSpeed = 0;
     temp_v0->height = 0;

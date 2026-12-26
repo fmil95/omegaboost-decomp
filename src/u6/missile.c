@@ -24,16 +24,16 @@ void func_80122960(void *arg0, Vec3 *arg1, Vec3 *arg2)
     temp_v0->unk0 = arg1->x;
     temp_v0->unk4 = arg1->y;
     temp_v0->unk8 = arg1->z;
-    func_8007897C((u8 *) temp_v0 + 0x18, 0x888, arg2->x, arg2->y);
+    func_8007897C((Vec3 *) ((u8 *) temp_v0 + 0x18), 0x888, arg2->x, arg2->y);
     temp_v0->unkC = arg2->x;
     temp_v0->unk10 = arg2->y;
     temp_v0->unk14 = arg2->z;
-    temp_v0->unk24 = &D_801208FC;
+    temp_v0->unk24 = (s32 *) &D_801208FC;
     temp_v0->unk28 = 0xA;
     temp_v0->unk30 = 0;
     temp_v0->unk34 = D_801208FC.unk4;
     temp_v0->unk36 = 0;
-    t = &temp_v0->unk24;
+    t = (U6Obj_80122960 *) &temp_v0->unk24;
     temp_v0->unk2C = func_8007A53C((0xA << temp_v0->unk34) * 0xC);
     i = 0;
     if (i < (temp_v0->unk28 << temp_v0->unk34))
@@ -47,7 +47,7 @@ void func_80122960(void *arg0, Vec3 *arg1, Vec3 *arg2)
             i++;
         } while (i < (t->unk4 << t->unk10));
     }
-    temp_v0->unk38 = &D_801208FC;
+    temp_v0->unk38 = (s32 *) &D_801208FC;
     temp_v0->unk3C = 0xA;
     temp_v0->unk44 = 0;
     {
@@ -55,7 +55,7 @@ void func_80122960(void *arg0, Vec3 *arg1, Vec3 *arg2)
         s32 i;
         temp_v0->unk48 = D_801208FC.unk4;
         temp_v0->unk4A = 0;
-        t = &temp_v0->unk38;
+        t = (U6Obj_80122960 *) &temp_v0->unk38;
         temp_v0->unk40 = func_8007A53C((0xA << temp_v0->unk48) * 0xC);
         i = 0;
         if (i < (temp_v0->unk3C << temp_v0->unk48))
@@ -70,7 +70,7 @@ void func_80122960(void *arg0, Vec3 *arg1, Vec3 *arg2)
             } while (i < (t->unk4 << t->unk10));
         }
     }
-    temp_v0->unk4C = &D_801208FC;
+    temp_v0->unk4C = (s32 *) &D_801208FC;
     temp_v0->unk50 = 0xA;
     temp_v0->unk58 = 0;
     {
@@ -78,7 +78,7 @@ void func_80122960(void *arg0, Vec3 *arg1, Vec3 *arg2)
         s32 i;
         temp_v0->unk5C = D_801208FC.unk4;
         temp_v0->unk5E = 0;
-        t = &temp_v0->unk4C;
+        t = (U6Obj_80122960 *) &temp_v0->unk4C;
         temp_v0->unk54 = func_8007A53C((0xA << temp_v0->unk5C) * 0xC);
         i = 0;
         if (i < (temp_v0->unk50 << temp_v0->unk5C))
@@ -145,7 +145,7 @@ void func_80122C3C(U6Missile *obj)
 
     if (obj->hit == 0 && (u8) obj->box.unk1 == 1)
     {
-        func_80064F04((s32) obj, &obj->pos, (s32) D_80015A24, 0x34);
+        func_80064F04(obj, &obj->pos, D_80015A24, 0x34);
         obj->hit = 1;
     }
     if (obj->timer > 0)
@@ -194,7 +194,7 @@ void func_80122C3C(U6Missile *obj)
 
 void func_8012309C(U6Obj_80122C3C *arg0)
 {
-    func_8005D88C(arg0, 0x3A80C0FF, 0x3A000000, 0x400);
+    func_8005D88C((Vec3 *) arg0, 0x3A80C0FF, 0x3A000000, 0x400);
     func_8004B9D8(&arg0->unk24, 0x40, *arg0->unk24);
     func_8004B9D8(&arg0->unk38, 0x10, *arg0->unk38);
     func_8004B9D8(&arg0->unk4C, 0x10, *arg0->unk4C);

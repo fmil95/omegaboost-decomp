@@ -29,7 +29,7 @@ typedef struct
     /* 0x48 */ s32 unk48;
     /* 0x4C */ s32 unk4C;
     /* 0x50 */ u8 pad50[0x18];
-    /* 0x68 */ s32 unk68;
+    /* 0x68 */ void *unk68;
 } U3Obj_80122FF4; /* size 0x6C? */
 
 typedef struct
@@ -64,7 +64,7 @@ typedef struct
     /* 0x54 */ s32 unk54;
     /* 0x58 */ s32 unk58;
     /* 0x5C */ u8 pad5C[0x4];
-    /* 0x60 */ u8 *unk60;
+    /* 0x60 */ U3Obj_80120810 *unk60;
     /* 0x64 */ s32 unk64;
     /* 0x68 */ void *unk68;
     /* 0x6C */ s32 unk6C;
@@ -127,7 +127,7 @@ typedef struct
 extern U3Obj_80120810 D_80120810;
 extern Obj8_2 *D_8012358C;
 extern u8 D_80120818[];
-extern u8 D_8012082C[];
+extern s32 D_8012082C[];
 
 void func_80121564(Obj8_2 *arg0, Vec3 *arg1);
 void func_80122A44(U3Obj_80121844 *arg0);

@@ -28,7 +28,7 @@ void func_8012761C(void *arg0, Vec3 *arg1, s32 arg2)
     temp_v0->unk18 = arg1->x;
     temp_v0->unk1C = arg1->y;
     temp_v0->unk20 = (arg1->z);
-    temp_v0->unk20 += D_8009C064->unk3C;
+    temp_v0->unk20 += D_8009C064->pos.z;
     temp_v0->unk24 = arg1->x;
     temp_v0->unk28 = arg1->y;
     temp_v0->unk2C = arg1->z;
@@ -75,13 +75,13 @@ void func_8012761C(void *arg0, Vec3 *arg1, s32 arg2)
     sp18.x += temp_v0->unk18;
     sp18.y += temp_v0->unk1C;
     sp18.z += temp_v0->unk20;
-    temp_v0->unkB4 = &D_80120FC4;
+    temp_v0->unkB4 = (s32 *) &D_80120FC4;
     temp_v0->unkB8 = 8;
     temp_v0->unkC0 = 0;
     temp_v0->unkC4 = D_80120FC4.unk4;
     temp_v0->unkC6 = 0;
     pos = (Vec3 *) sp18_p;
-    t = &temp_v0->unkB4;
+    t = (S5Obj_8012761C *) &temp_v0->unkB4;
     temp_v0->unkBC = func_8007A53C((8 << temp_v0->unkC4) * 0xC);
     i = 0;
     if (i < (temp_v0->unkB8 << temp_v0->unkC4))
@@ -127,7 +127,7 @@ static __inline__ void unlockRaider(S5Raider *obj)
 
 static __inline__ void explodeRaider(S5Raider *obj, void *pos)
 {
-    func_80064F04(obj, (s32) pos, (s32) D_8001567C, 0x1A);
+    func_80064F04(obj, pos, D_8001567C, 0x1A);
     func_800733D0(obj, pos, (s32) D_80016FD0);
     unlockRaider(obj);
 }
@@ -174,7 +174,7 @@ void func_80127914(S5Raider *obj)
             TASK(obj)->update = 0;
             return;
         }
-        if (D_8009C064->unk3C > obj->motion.pos.z + 0x10000)
+        if (D_8009C064->pos.z > obj->motion.pos.z + 0x10000)
         {
             unlockRaider(obj);
             TASK(obj)->update = 0;
@@ -286,7 +286,7 @@ void func_80127EAC(S5Raider *obj)
         /* fallthrough */
     case 1:
         obj->motion.accel.z += 0x38E38;
-        if (D_8009C064->unk3C + obj->distance - 0x1000 < obj->motion.pos.z)
+        if (D_8009C064->pos.z + obj->distance - 0x1000 < obj->motion.pos.z)
         {
             obj->step++;
             obj->shots = randomBelow(8) + 7;
@@ -314,7 +314,7 @@ void func_80127EAC(S5Raider *obj)
             obj->target.x = (nextRandom() >> 0x13) - 0x1000;
             obj->target.y = (nextRandom() >> 0x13) - 0x1000;
         }
-        obj->motion.accel.z += getPull(D_8009C064->unk3C + obj->distance, obj->motion.pos.z, obj->pull);
+        obj->motion.accel.z += getPull(D_8009C064->pos.z + obj->distance, obj->motion.pos.z, obj->pull);
         if (((nextRandom() >> 0x10) & 0x3F) == 0)
         {
             obj->spin.accel.z += randomRoll();
@@ -381,7 +381,7 @@ void func_80128A50(S5Obj_80128A50 *arg0)
     case 0:
         arg0->unkCC = 1;
     case 1:
-        if (arg0->unk20 < D_8009C064->unk3C)
+        if (arg0->unk20 < D_8009C064->pos.z)
         {
             arg0->unkC8 = 1;
             arg0->unkCC = 0;
@@ -412,7 +412,7 @@ void func_80128AF0(S5Obj_80128AF0 *arg0)
 {
     s32 temp_v0;
 
-    func_8007A6BC(arg0->unkBC);
+    func_8007A6BC((void *) arg0->unkBC);
     if (arg0->unk30 < 0)
     {
         temp_v0 = D_80132980 - 1;

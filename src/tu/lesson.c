@@ -82,7 +82,7 @@ void func_80121910(Obj38 *arg0)
         if (temp_v0 == 0)
         {
             temp_v1 = arg0->unk2C;
-            if (((temp_v1 > 0) && (D_8009C064->unk3C >= temp_v1)) ||
+            if (((temp_v1 > 0) && (D_8009C064->pos.z >= temp_v1)) ||
                 ((temp_v1 < 0) && (TASK(arg0)->children == 0)))
             {
                 temp_s1 = (ScriptEntry *) ((arg0->unk28 * 8) + (s32) arg0->unk24);
@@ -151,7 +151,7 @@ void func_80121AA8(void *arg0)
     var_s0 = D_80120378;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 2U);
@@ -166,7 +166,7 @@ void func_80121B00(void *arg0)
     var_s0 = D_80120390;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 2U);
@@ -181,7 +181,7 @@ void func_80121B58(void *arg0)
     var_s0 = D_801203A8;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 2U);
@@ -196,7 +196,7 @@ void func_80121BB0(void *arg0)
     var_s0 = D_801203C0;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 2U);
@@ -211,7 +211,7 @@ void func_80121C08(void *arg0)
     var_s0 = D_801203D8;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 2U);
@@ -226,7 +226,7 @@ void func_80121C60(void *arg0)
     var_s0 = D_801203F0;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 2U);
@@ -241,7 +241,7 @@ void func_80121CB8(void *arg0)
     var_s0 = D_80120408;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 2U);
@@ -256,7 +256,7 @@ void func_80121D10(void *arg0)
     var_s0 = D_80120420;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 2U);
@@ -271,7 +271,7 @@ void func_80121D68(void *arg0)
     var_s0 = D_80120438;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 6U);
@@ -286,7 +286,7 @@ void func_80121DC0(void *arg0)
     var_s0 = D_80120480;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 6U);
@@ -301,7 +301,7 @@ void func_80121E18(void *arg0)
     var_s0 = D_801204C8;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 2U);
@@ -316,7 +316,7 @@ void func_80121E70(void *arg0)
     var_s0 = D_801204E0;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 2U);
@@ -331,7 +331,7 @@ void func_80121EC8(void *arg0)
     var_s0 = D_801204F8;
     do
     {
-        func_801213DC(arg0, var_s0);
+        func_801213DC(arg0, (Vec3 *) var_s0);
         var_s1 += 1;
         var_s0 += 0xC;
     } while (var_s1 < 2U);

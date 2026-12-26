@@ -26,7 +26,7 @@ static __inline__ void loadV0(SVECTOR **v)
 }
 
 /* a beam with round ends */
-void func_8005911C(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii)
+void func_8005911C(s32 *colors, Vec3 *pos, void *offset, s32 radii)
 {
     BeamScratch *s;
     POLY_G4 *prim;
@@ -178,7 +178,7 @@ void func_8005911C(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii)
 #define WIDE_BEAM_RADII (((Vec3 *) 0x1F800088)->x)
 
 /* the same with quads along both sides, for wider beams */
-void func_80059ADC(s32 *colors, Vec3 *pos, SVECTOR *offset, s32 radii)
+void func_80059ADC(s32 *colors, Vec3 *pos, void *offset, s32 radii)
 {
     WideBeamScratch *s;
     POLY_G4 *prim;

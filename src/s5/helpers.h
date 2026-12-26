@@ -62,8 +62,8 @@ static __inline__ void linkHitBox(Glow *box)
     box->unk1 = 0;
     if (!(box->unk2 & 2))
     {
-        box->unkC = list->unk10;
-        list->unk10 = (s32) box;
+        box->unkC = (s32) list->unk10;
+        list->unk10 = box;
     }
 }
 
@@ -266,7 +266,7 @@ static __inline__ s32 isEven(u16 v)
 
 static __inline__ void setTarget(void *pos)
 {
-    S5Obj_80129E7C *p = (u8 *) &D_800A7DC0;
+    S5Obj_80129E7C *p = (S5Obj_80129E7C *) &D_800A7DC0;
 
     p->unk8 = pos;
     p->unkC = 0;

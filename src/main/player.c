@@ -472,7 +472,7 @@ void func_8005E4B0(Obj_80054754 *obj)
     }
     else
     {
-        func_8005D88C(obj, color, 0x3A000000, obj->y);
+        func_8005D88C((Vec3 *) obj, color, 0x3A000000, obj->y);
     }
 }
 
@@ -499,7 +499,7 @@ void func_8005E598(FrameAnim *arg0)
     }
     else
     {
-        func_8005D88C(arg0, frame->unk0, frame->unk4, frame->unk8);
+        func_8005D88C((Vec3 *) arg0, frame->unk0, frame->unk4, frame->unk8);
     }
 }
 
@@ -544,7 +544,7 @@ void func_8005E650(Obj_8005E650 *arg0)
         }
         else
         {
-            func_8005D88C(arg0, color, code, arg0->unk10);
+            func_8005D88C((Vec3 *) arg0, color, code, arg0->unk10);
         }
     }
 }
@@ -754,7 +754,7 @@ void func_8005F2DC(ShardCloud *arg0)
             turnShard(shard);
             if (shard->delay > 0 && --shard->delay <= 0)
             {
-                func_80078014(SHARD_MATRIX, &arg0->angle);
+                func_80078014((MATRIX *) SHARD_MATRIX, &arg0->angle);
                 SHARD_X = arg0->pos.x;
                 SHARD_Y = arg0->pos.y;
                 SHARD_Z = arg0->pos.z;
@@ -797,8 +797,8 @@ static __inline__ void rotatePacked(s32 angles)
 {
     Matrix *m = D_8009C010;
 
-    func_80078220((Matrix *) 0x1F800320, angles);
-    func_80077CE0(m, 0x1F800320);
+    func_80078220((MATRIX *) 0x1F800320, angles);
+    func_80077CE0(m, (MATRIX *) 0x1F800320);
 }
 
 void func_8005F60C(ShardCloud *cloud)
@@ -887,7 +887,7 @@ static __inline__ void holdPartner(void)
         (obj)->trails[n].shift = trailStyle.shift; \
         (obj)->trails[n].age = 0; \
         trail = &(obj)->trails[n]; \
-        at = (Vec3 *) &D_8009C064->unk34; \
+        at = (Vec3 *) &D_8009C064->pos; \
         (obj)->trails[n].points = func_8007A53C((5 << (obj)->trails[n].shift) * sizeof(Vec3)); \
         i = 0; \
         if (i < (obj)->trails[n].count << (obj)->trails[n].shift) \
@@ -909,7 +909,7 @@ void *func_8006000C(void *arg0)
     holdPartner();
     func_800302D4(&player->controls);
     func_80060FBC(&player->lock);
-    func_800417E8(player->cockpit);
+    func_800417E8((PilotBody *) player->cockpit);
     player->special.unkCC = 0;
     player->special.unkD0 = 0;
     startTrail(player, 0, D_8009BDCC);
@@ -984,8 +984,8 @@ void func_80060460(Player *player)
     Vec3 tail;
     s32 i;
 
-    func_80030558(player);
-    func_80043DA8(player->cockpit);
+    func_80030558((Pilot *) player);
+    func_80043DA8((PilotBody *) player->cockpit);
     func_8006105C(&player->lock);
     addTrailPoint(player->trails[0], player->nozzles[0].pos);
     addTrailPoint(player->trails[1], player->nozzles[1].pos);
@@ -1087,14 +1087,14 @@ static __inline__ void drawTrails(Player *player)
 void func_80060A60(Player *player)
 {
     drawTrails(player);
-    pushTranslateFar((Vec3 *) &D_8009C064->unk34);
+    pushTranslateFar((Vec3 *) &D_8009C064->pos);
     if (!isOutOfView(0x500))
     {
-        func_80077CE0(D_8009C010, &((Player *) D_8009C064)->controls.view);
+        func_80077CE0(D_8009C010, (MATRIX *) &((Player *) D_8009C064)->controls.view);
         func_80045078((CockpitPart *) player->cockpit);
     }
     popMatrix();
-    func_8002709C(player);
+    func_8002709C((Controls *) player);
     func_80061798((Obj_80061798 *) &player->lock);
 }
 
@@ -1152,7 +1152,7 @@ static __inline__ void pushLock(LockOn *lock, s32 aiming)
 
     if (!(lock->unk2 & 2))
     {
-        D_800A7EF8.unk4 = (s32) lock;
+        D_800A7EF8.unk4 = lock;
         for (i = 15; i >= 0; i--)
         {
             lock->targets[i] = 0;
@@ -1206,7 +1206,7 @@ void func_8006105C(LockOn *arg0)
             {
                 if (D_800A7EE0.unk10 == 0)
                 {
-                    fired = func_800613F8(arg0);
+                    fired = func_800613F8((ShotGroups *) arg0);
                 }
                 arg0->unk70 = 0;
                 arg0->unk74 = 0;
@@ -1224,11 +1224,11 @@ void func_8006105C(LockOn *arg0)
         {
             if (D_8009C064->unk7F0 == 0)
             {
-                playSoundAtB(&D_8009C064->unk34, 1, 1);
+                playSoundAtB(&D_8009C064->pos, 1, 1);
             }
             else
             {
-                playSoundAtB(&D_8009C064->unk34, 6, 1);
+                playSoundAtB(&D_8009C064->pos, 6, 1);
             }
             func_800647E4(&GUNS->main.pos, &GUNS->main.speed);
             if (D_800A7EE0.unk10 != 0)
@@ -1243,9 +1243,9 @@ void func_8006105C(LockOn *arg0)
         arg0->unk78--;
     }
     func_8007897C((Vec3 *) &arg0->unk88, 0x4000, D_8009C064->unk8C, D_8009C064->unk90);
-    arg0->unk88 += D_8009C064->unk34;
-    arg0->unk8C += D_8009C064->unk38;
-    arg0->unk90 += D_8009C064->unk3C;
+    arg0->unk88 += D_8009C064->pos.x;
+    arg0->unk8C += D_8009C064->pos.y;
+    arg0->unk90 += D_8009C064->pos.z;
     if (arg0->unk98 <= 0)
     {
         if (arg0->unk70 != 0)
@@ -1287,7 +1287,7 @@ s32 func_800613F8(ShotGroups *arg0)
         left = group->count - group->used;
         for (j = 0; j < left; j++)
         {
-            func_80038230(D_8009C064, group, total);
+            func_80038230(D_8009C064, (Lock *) group, total);
             total++;
         }
     }
@@ -1296,11 +1296,11 @@ s32 func_800613F8(ShotGroups *arg0)
         func_80045D30();
         if (D_8009C064->unk7F0 == 0)
         {
-            playSoundAtB(&D_8009C064->unk34, 1, 3);
+            playSoundAtB(&D_8009C064->pos, 1, 3);
         }
         else
         {
-            playSoundAtB(&D_8009C064->unk34, 6, 3);
+            playSoundAtB(&D_8009C064->pos, 6, 3);
         }
         if (D_800A7EE0.unk1C->unk10 == D_800A7EE0.unk1C->unk14)
         {

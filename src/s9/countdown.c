@@ -17,17 +17,14 @@ S9Obj_80137508 *D_801375CC = 0;
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 5 instructions are in another order or use other registers */
 /* loads one component of the IR vector */
-#define gte_ldIR1(r0) __asm__ volatile("lwc2 $9, 0(%0)" : : "r"(r0))
-#define gte_ldIR2(r0) __asm__ volatile("lwc2 $10, 0(%0)" : : "r"(r0))
-#define gte_ldIR3(r0) __asm__ volatile("mtc2 %0, $11" : : "r"(r0))
 
 static __inline__ s32 isOutside(Vec3 *pos, s32 radius)
 {
     s32 range = 0x7800 - radius;
     s32 out = 0;
 
-    gte_ldIR1(&pos->x);
-    gte_ldIR2(&pos->z);
+    gte_lwIR1(&pos->x);
+    gte_lwIR2(&pos->z);
     gte_ldIR3(range);
     gte_sqr12();
     if (readMac1() + readMac2() > readMac3())
@@ -100,7 +97,7 @@ void func_801366CC(void *arg0)
     obj->isOpening = 1;
     obj->isTimeUp = 1;
     obj->showTime = 0;
-    setCallback(func_80136608);
+    setCallback((s32(*)(void *)) func_80136608);
     obj->parts[0].modelA = D_8009C03C + 0x9CF0;
     obj->parts[1].modelA = D_8009C03C + 0xB65C;
     obj->parts[2].modelA = D_8009C03C + 0xB65C;
@@ -304,7 +301,7 @@ void func_801374A4(void *arg0)
     D_801375CC->unk34 = D_8009C03C + 0xC728;
     D_801375CC->unk40 = D_8009C03C + 0xE15C;
     {
-        S9Obj_801374A4 *view = D_8009C030;
+        GameState *view = D_8009C030;
         s32 z = view->unk58;
         view->unk50 = 1;
         view->unk54 = 0xFFFE4000;

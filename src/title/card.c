@@ -65,7 +65,7 @@ void func_8012FC28(void)
 {
     s32 command;
     s32 result;
-    s32 status = MemCardSync(1, &command, &result);
+    s32 status = MemCardSync(1, (long int *) &command, (long int *) &result);
 
     switch (status)
     {
@@ -119,8 +119,8 @@ void func_8012FC28(void)
             case 0:
             case 3:
                 D_801392D0.hasNoCard = 0;
-                if (MemCardGetDirentry(D_80138E98.port, D_801212F8, D_80138E98.entries, &D_80138E98.count, 0,
-                                       15) == 0)
+                if (MemCardGetDirentry(D_80138E98.port, D_801212F8, (struct DIRENTRY *) D_80138E98.entries,
+                                       (long int *) &D_80138E98.count, 0, 15) == 0)
                 {
                     s32 used = countUsedBlocks();
 
@@ -130,8 +130,9 @@ void func_8012FC28(void)
                 {
                     D_80138E98.unk330 = -1;
                 }
-                MemCardGetDirentry(D_80138E98.port, D_80138E98.pattern, D_80138E98.entries, &D_80138E98.count,
-                                   0, 15);
+                MemCardGetDirentry(D_80138E98.port, D_80138E98.pattern,
+                                   (struct DIRENTRY *) D_80138E98.entries, (long int *) &D_80138E98.count, 0,
+                                   15);
                 break;
             }
             break;
@@ -228,10 +229,10 @@ void func_801301F4(u8 *arg0, u8 *arg1, s32 arg2)
 {
     CardRequest *ptr = &D_80138E98;
 
-    ptr->buffer = arg2;
+    ptr->buffer = (u_long *) arg2;
     strcpy((u8 *) ptr + 0x114, arg0);
     strcpy((u8 *) ptr + 0x214, arg1);
-    ptr->entries = D_80138C40;
+    ptr->entries = (CardDirEntry *) D_80138C40;
     ptr->unk320 = 0;
     ptr->unk324 = 0;
 }
@@ -259,7 +260,7 @@ void func_801302C4(void)
     }
     else
     {
-        printf((s32) D_80121260, D_8013816C);
+        printf(D_80121260, D_8013816C);
         exit(-1);
     }
 }
@@ -273,6 +274,6 @@ void func_8013037C(void)
     }
     else
     {
-        printf((s32) D_80121298, D_8013816C);
+        printf(D_80121298, D_8013816C);
     }
 }

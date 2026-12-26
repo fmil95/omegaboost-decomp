@@ -84,7 +84,7 @@ typedef struct
     /* 0x248 */ u8 node[0x10];
     /* 0x258 */ S4Trail trail;
     /* 0x678 */ u8 pad678[0xC];
-    /* 0x684 */ s32 owner;
+    /* 0x684 */ void *owner;
     /* 0x688 */ s32 unk688;
     /* 0x68C */ s32 unk68C;
     /* 0x690 */ s32 unk690;

@@ -46,8 +46,8 @@ static __inline__ s32 rotatePose(s32 angles)
         return 0;
     }
     m = D_8009C010;
-    func_80078220((Matrix *) 0x1F800320, angles);
-    func_80077CE0(m, 0x1F800320);
+    func_80078220((MATRIX *) 0x1F800320, angles);
+    func_80077CE0(m, (MATRIX *) 0x1F800320);
     return 1;
 }
 
@@ -1413,7 +1413,7 @@ void func_8006ACD4(void *arg0, s32 arg1)
     if (arg1 != 0)
     {
         *MIRROR_LIGHT = D_800A7D30;
-        func_80077CE0(MIRROR_LIGHT, D_8009C010);
+        func_80077CE0(MIRROR_LIGHT, (MATRIX *) D_8009C010);
         light = MIRROR_LIGHT;
     }
     else
@@ -1945,7 +1945,7 @@ void func_8006D0BC(void *arg0, s32 arg1)
     if (arg1 != 0)
     {
         *MIRROR_LIGHT = D_800A7D30;
-        func_80077CE0(MIRROR_LIGHT, D_8009C010);
+        func_80077CE0(MIRROR_LIGHT, (MATRIX *) D_8009C010);
         light = MIRROR_LIGHT;
     }
     else
@@ -2949,7 +2949,7 @@ s32 func_80071444(void *arg0, Vec3 *pos, s32 margin)
 
 s32 func_800714DC(Obj_800714DC *arg0)
 {
-    return getFrame(arg0, D_8009C064->unk3C)->unk0;
+    return getFrame(arg0, D_8009C064->pos.z)->unk0;
 }
 
 static __inline__ s32 isStepDone(Script *script)
@@ -2994,7 +2994,7 @@ void func_80071544(Script *arg0)
     }
     else if (--arg0->endTimer == 0)
     {
-        func_80034104(D_8009C064);
+        func_80034104((Controls *) D_8009C064);
         TASK(arg0)->update = 0;
     }
 }

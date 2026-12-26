@@ -672,7 +672,7 @@ void func_8004CBAC(void *arg0, void *arg1, void *arg2)
     Vec3 at;
     s32 i;
 
-    func_80078014(&matrix, angle);
+    func_80078014((MATRIX *) &matrix, angle);
     matrix.t[0] = pos->x;
     matrix.t[1] = pos->y;
     matrix.t[2] = pos->z;
@@ -714,7 +714,7 @@ void func_8004CE7C(Obj_8004CE7C *arg0, void *arg1)
 
     for (i = 0; i < arg0->model->meshCount; i++)
     {
-        func_8004DBF8(arg0->model->meshes[i], arg0->parts);
+        func_8004DBF8((Joint *) arg0->model->meshes[i], arg0->parts);
     }
     for (i = 0; i < arg0->model->partCount; i++)
     {
@@ -726,7 +726,7 @@ static __inline__ void updateHit(Obj_8004D030 *part)
 {
     if (D_800A7E90.unk8 != 0 && D_800A7D90.unk0 != 0 && part->unkA0 > 0)
     {
-        func_80065B0C(part->unk8C, &part->unkB0);
+        func_80065B0C(part->unk8C, (ScreenXY *) &part->unkB0);
     }
 }
 
@@ -736,10 +736,11 @@ void func_8004CF44(Obj_8004CE7C *arg0, s32 arg1)
 
     for (i = 0; i < arg0->model->partCount; i++)
     {
-        func_8004D4C8(&arg0->parts[i], arg0->model->unkC, arg0->model->unk10, arg0->vectors);
+        func_8004D4C8(&arg0->parts[i], (SVECTOR *) arg0->model->unkC, (SVECTOR *) arg0->model->unk10,
+                      (MeshPoint *) arg0->vectors);
         updateHit(&arg0->parts[i]);
     }
-    func_8004E270(arg0->model, arg0->vectors, arg1);
+    func_8004E270(arg0->model, (MeshPoint *) arg0->vectors, arg1);
 }
 
 void func_8004D030(Obj_8004D030 *arg0, Obj_8004D030_2 *arg1, s32 arg2)
@@ -1027,7 +1028,7 @@ void func_8004DBF8(Joint *joint, Obj_8004D030 *parts)
 
     if (joint->type == 1)
     {
-        func_80078014(&s->matrix, &parent->angle);
+        func_80078014((MATRIX *) &s->matrix, &parent->angle);
         gte_SetRotMatrix(&s->matrix);
         rotateFar(&joint->parentOffset, &s->offset);
         subVec(s->pos, parent->pos, s->offset);
@@ -1035,7 +1036,7 @@ void func_8004DBF8(Joint *joint, Obj_8004D030 *parts)
         subVec(s->angle, parent->angle, joint->angle);
         turnPart(child->spinAccel, s->angle, child->angle, joint->turn);
     }
-    func_80078014(&s->matrix, &child->angle);
+    func_80078014((MATRIX *) &s->matrix, &child->angle);
     gte_SetRotMatrix(&s->matrix);
     rotateFar(&joint->childOffset, &s->offset);
     subVec(s->pos, child->pos, s->offset);
@@ -2016,7 +2017,7 @@ void func_80050918(Obj_80050918 *arg0)
     }
     if (arg0->moved != 0)
     {
-        if (func_80050448(arg0) == 0)
+        if (func_80050448((SpriteShape *) arg0) == 0)
         {
             TASK(arg0)->update = 0;
             return;

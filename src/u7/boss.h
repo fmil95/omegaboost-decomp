@@ -185,7 +185,7 @@ extern s32 D_80121930[];
 
 void func_80127278(void *arg0, Vec3 *target, s32 k, s32 drag);
 void func_801273FC(void *arg0, s32 k, s32 drag);
-void func_80127578(void *arg0, s32 arg1, s32 k, s32 drag);
+void func_80127578(void *arg0, Vec3 *arg1, s32 k, s32 drag);
 void func_801276B0(void *arg0, s32 k, s32 drag);
 void func_8012782C(void *arg0, s32 arg1);
 void func_801279D8(void *arg0);

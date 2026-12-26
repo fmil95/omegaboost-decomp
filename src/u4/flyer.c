@@ -141,9 +141,9 @@ void func_801229CC(void *arg0)
     obj->motion.pos.x = 0;
     obj->motion.pos.y = 0;
     obj->motion.pos.z = 0;
-    obj->motion.pos.x = D_8009C064->unk34;
+    obj->motion.pos.x = D_8009C064->pos.x;
     obj->motion.pos.y = -0x2000;
-    obj->motion.pos.z = D_8009C064->unk3C + 0x10000;
+    obj->motion.pos.z = D_8009C064->pos.z + 0x10000;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -175,7 +175,7 @@ void func_801229CC(void *arg0)
     rot = turn;
     for (i = 0; i < 7; i++)
     {
-        model = i == 6 ? D_8009C03C + 0x5CFC : D_8009C03C + 0x5810;
+        model = (void *) (i == 6 ? D_8009C03C + 0x5CFC : D_8009C03C + 0x5810);
         length = i == 0 ? -0x500 : -0xA00;
         initLink(&obj->links[i], pos, rot, model, length);
         pos = &obj->links[i].pos;
@@ -205,7 +205,7 @@ static __inline__ void hitWorm(U4Worm *obj)
         obj->spin.accel.x += randomJolt();
         obj->spin.accel.y += randomJolt();
         obj->spin.accel.z += randomJolt();
-        func_800735E0(obj, obj->glow.unk8, D_80017058);
+        func_800735E0(obj, (Vec3 *) obj->glow.unk8, D_80017058);
         playSoundCycleB((void *) glow->unk8, 1, 4);
         obj->unkB4 -= obj->glow.unk6;
         break;
@@ -225,7 +225,7 @@ static __inline__ s32 hitLink(U4Link *link)
         link->spin.accel.x += randomJolt();
         link->spin.accel.y += randomJolt();
         link->spin.accel.z += randomJolt();
-        func_800735E0(D_80127024, link->glow.unk8, D_80017058);
+        func_800735E0(D_80127024, (Vec3 *) link->glow.unk8, D_80017058);
         playSoundCycleB((void *) glow->unk8, 1, 4);
         damage += link->glow.unk6;
         break;
@@ -535,7 +535,7 @@ static __inline__ void rewindAnim(U4Swooper *obj)
 
 static __inline__ s32 getSwooperHeading(U4Swooper *obj)
 {
-    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+    return func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z);
 }
 
 static __inline__ void getSwooperStep(Vec3 *dir, U4Swooper *obj)
@@ -601,23 +601,23 @@ static __inline__ s32 isGliderNear(U4Glider *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
 static __inline__ s32 getHeading(U4Glider *obj)
 {
-    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+    return func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z);
 }
 
 static __inline__ s32 getPull(s32 target, s32 value, s32 factor)
@@ -682,17 +682,17 @@ static __inline__ s32 isWormNear(U4Worm *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -727,9 +727,9 @@ void func_801242C8(U4Worm *obj)
         a.x += obj->motion.pos.x;
         a.y += obj->motion.pos.y;
         a.z += obj->motion.pos.z;
-        b.x = a.x - D_8009C064->unk34;
-        b.y = a.y - D_8009C064->unk38;
-        b.z = a.z - D_8009C064->unk3C;
+        b.x = a.x - D_8009C064->pos.x;
+        b.y = a.y - D_8009C064->pos.y;
+        b.z = a.z - D_8009C064->pos.z;
         b.x = scale(b.x, 0x28);
         b.y = scale(b.y, 0x28);
         b.z = scale(b.z, 0x28);
@@ -753,9 +753,9 @@ void func_801242C8(U4Worm *obj)
         D_8009C064->speed.x = 0;
         D_8009C064->speed.y = 0;
         D_8009C064->speed.z = 0;
-        D_8009C064->unk34 = b.x;
-        D_8009C064->unk38 = b.y;
-        D_8009C064->unk3C = b.z;
+        D_8009C064->pos.x = b.x;
+        D_8009C064->pos.y = b.y;
+        D_8009C064->pos.z = b.z;
         factor = 0x199;
         c.x = D_8009C064->unk8C - obj->spin.pos.x;
         c.y = D_8009C064->unk90 - obj->spin.pos.y;
@@ -783,9 +783,9 @@ void func_801242C8(U4Worm *obj)
         D_8009C064->speed.x = 0;
         D_8009C064->speed.y = 0;
         D_8009C064->speed.z = 0;
-        D_8009C064->unk34 = c.x;
-        D_8009C064->unk38 = c.y;
-        D_8009C064->unk3C = c.z;
+        D_8009C064->pos.x = c.x;
+        D_8009C064->pos.y = c.y;
+        D_8009C064->pos.z = c.z;
         obj->spin.accel.x = 0;
         obj->spin.accel.y = 0;
         obj->spin.accel.z = 0;

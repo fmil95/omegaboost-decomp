@@ -50,7 +50,7 @@ void func_800652A4(void)
             {
                 if (D_800A7D90.unk0 != 0)
                 {
-                    func_800381D8(target->unk20, &target->unk34);
+                    func_800381D8(target->unk20, (s32) &target->unk34);
                 }
                 if (D_800A7C20.disabled == 0)
                 {
@@ -67,7 +67,7 @@ void func_800652A4(void)
                 {
                     if (lock->unk60 < 0x10)
                     {
-                        lock->targets[lock->unk60] = target;
+                        lock->targets[lock->unk60] = (s32) target;
                         lock->unk60++;
                     }
                 }
@@ -138,9 +138,9 @@ void func_8006557C(void)
             s32 shift;
             s32 sum;
 
-            rel.x = pos->x - player->unk34;
-            rel.y = pos->y - player->unk38;
-            rel.z = pos->z - player->unk3C;
+            rel.x = pos->x - player->pos.x;
+            rel.y = pos->y - player->pos.y;
+            rel.z = pos->z - player->pos.z;
             shift = getVectorShift(&rel);
             gte_ldir1(rel.x >> shift);
             gte_ldir2(rel.y >> shift);
@@ -311,7 +311,7 @@ void func_80065954(LockPoint *out, SVec4 *in, s32 count, Matrix *matrix)
     s32 i;
 
     setMatrixNear((MATRIX *) &PLAYER->mtx98);
-    func_80077E68(matrix);
+    func_80077E68((MATRIX *) matrix);
     gte_ldv0(&in[0]);
     gte_rtv0();
     for (i = 1; i < count; i++)
@@ -566,7 +566,7 @@ static __inline__ void hitPlayerTargets(void)
     {
         do
         {
-            if (func_80065D18(HIT_LISTS->player, node) > 0)
+            if (func_80065D18((Speaker *) HIT_LISTS->player, (Speaker *) node) > 0)
             {
                 HIT_LISTS->player->hit |= 3;
                 node->hit |= 1;
@@ -586,7 +586,7 @@ static __inline__ void hitPlayerBullets(void)
     {
         do
         {
-            if (func_80065D18(HIT_LISTS->player, node) != 0)
+            if (func_80065D18((Speaker *) HIT_LISTS->player, (Speaker *) node) != 0)
             {
                 HIT_LISTS->player->hit |= 4;
                 node->hit |= 1;
@@ -606,7 +606,7 @@ static __inline__ void hitPlayerWalls(void)
     {
         do
         {
-            if (func_80065D18(HIT_LISTS->player, node) != 0)
+            if (func_80065D18((Speaker *) HIT_LISTS->player, (Speaker *) node) != 0)
             {
                 HIT_LISTS->player->hit |= 5;
                 node->hit |= 1;
@@ -629,7 +629,7 @@ static __inline__ void hitShotsWalls(void)
         {
             for (node = HIT_LISTS->walls; node != NULL; node = node->next)
             {
-                if (func_80065E9C(shot, node) != 0)
+                if (func_80065E9C((Speaker *) shot, (Speaker *) node) != 0)
                 {
                     if (shot->bounces != 0 && node->solid != 0)
                     {
@@ -682,7 +682,7 @@ static __inline__ void hitShotsTargets(void)
         {
             for (node = HIT_LISTS->targets; node != NULL; node = node->next)
             {
-                if (func_80065E9C(shot, node) != 0)
+                if (func_80065E9C((Speaker *) shot, (Speaker *) node) != 0)
                 {
                     if (shot->bounces != 0 && node->solid != 0)
                     {

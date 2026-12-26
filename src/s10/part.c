@@ -126,7 +126,7 @@ void func_80124728(void *arg0, Vec3 *arg1)
     temp_v0->unk3C = 0;
     temp_v0->unk40 = 0;
     temp_v0->unk44 = 0;
-    func_8004EA58((s32) temp_v0, &D_8009C064->unk34, D_801210C4);
+    func_8004EA58(temp_v0, &D_8009C064->pos, D_801210C4);
     var_v0 = playSound(3, 3);
     temp_v0->unk48 = (s32) var_v0;
     var_v0_2 = playSound(4, 0);
@@ -229,9 +229,9 @@ void func_801248B4(S10Puppet *obj)
             {
                 break;
             }
-            pull.x = D_8009C064->unk34 - parts[i].motion.pos.x;
-            pull.y = D_8009C064->unk38 - parts[i].motion.pos.y;
-            pull.z = D_8009C064->unk3C - parts[i].motion.pos.z;
+            pull.x = D_8009C064->pos.x - parts[i].motion.pos.x;
+            pull.y = D_8009C064->pos.y - parts[i].motion.pos.y;
+            pull.z = D_8009C064->pos.z - parts[i].motion.pos.z;
             pull.x = multiply(pull.x, 4);
             pull.y = multiply(pull.y, 4);
             pull.z = multiply(pull.z, 4);
@@ -262,9 +262,9 @@ void func_801248B4(S10Puppet *obj)
             {
                 break;
             }
-            pull.x = D_8009C064->unk34 - parts[i].motion.pos.x;
-            pull.y = D_8009C064->unk38 - parts[i].motion.pos.y;
-            pull.z = D_8009C064->unk3C - parts[i].motion.pos.z;
+            pull.x = D_8009C064->pos.x - parts[i].motion.pos.x;
+            pull.y = D_8009C064->pos.y - parts[i].motion.pos.y;
+            pull.z = D_8009C064->pos.z - parts[i].motion.pos.z;
             pull.x = multiply(pull.x, 6);
             pull.y = multiply(pull.y, 6);
             pull.z = multiply(pull.z, 6);
@@ -291,9 +291,9 @@ void func_801248B4(S10Puppet *obj)
             {
                 break;
             }
-            pull.x = D_8009C064->unk34 - parts[i].motion.pos.x;
-            pull.y = D_8009C064->unk38 - parts[i].motion.pos.y;
-            pull.z = D_8009C064->unk3C - parts[i].motion.pos.z;
+            pull.x = D_8009C064->pos.x - parts[i].motion.pos.x;
+            pull.y = D_8009C064->pos.y - parts[i].motion.pos.y;
+            pull.z = D_8009C064->pos.z - parts[i].motion.pos.z;
             pull.x = multiply(pull.x, 0x28);
             pull.y = multiply(pull.y, 0x28);
             pull.z = multiply(pull.z, 0x28);
@@ -303,7 +303,7 @@ void func_801248B4(S10Puppet *obj)
         }
         if (flipCoin())
         {
-            func_800530A8(obj->effect, D_801210E8, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C);
+            func_800530A8(obj->effect, D_801210E8, &D_8009C064->pos, (u8 *) D_8009C064 + 0x8C);
             playSpark(5 - obj->sparks);
             if (++obj->sparks >= 6)
             {

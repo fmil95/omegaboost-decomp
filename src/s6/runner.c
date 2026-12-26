@@ -43,7 +43,7 @@ static __inline__ void initLock(S6Target *obj, s32 size, s32 kind)
     obj->lock.unk3C = 1;
 }
 
-void func_80122C94(void *arg0, s32 arg1, S6Obj_80122C94 *arg2, s32 arg3)
+void func_80122C94(void *arg0, void *arg1, S6Obj_80122C94 *arg2, s32 arg3)
 {
     void *temp_s1;
     S6Obj_80122ED4_4 *temp_v0;
@@ -63,16 +63,16 @@ void func_80122C94(void *arg0, s32 arg1, S6Obj_80122C94 *arg2, s32 arg3)
         func_80067358(temp_s1, (s32) ((*(void **) &D_8009C03C) + 0x13620), 0x5B);
         break;
     }
-    func_80072A3C((u8 *) temp_v0 + 0x14);
+    func_80072A3C((s32 *) ((u8 *) temp_v0 + 0x14));
     temp_v0->unk18 = 0;
     temp_v0->unk1C = 0;
     temp_v0->unk20 = 0;
     temp_v0->unk24 = 0;
     temp_v0->unk28 = 0;
     temp_v0->unk2C = 0;
-    temp_v0->unk30 = (s32) (arg2->unk0 + D_8009C064->unk34);
-    temp_v0->unk34 = (s32) (arg2->unk4 + D_8009C064->unk38);
-    temp_v0->unk38 = (s32) (arg2->unk8 + D_8009C064->unk3C);
+    temp_v0->unk30 = (s32) (arg2->unk0 + D_8009C064->pos.x);
+    temp_v0->unk34 = (s32) (arg2->unk4 + D_8009C064->pos.y);
+    temp_v0->unk38 = (s32) (arg2->unk8 + D_8009C064->pos.z);
     temp_v0->unk3C = 0;
     temp_v0->unk40 = 0;
     temp_v0->unk44 = 0;
@@ -100,7 +100,7 @@ void func_80122C94(void *arg0, s32 arg1, S6Obj_80122C94 *arg2, s32 arg3)
 
 static __inline__ void addBonus(S6Obj_80122ED4_2 *lock)
 {
-    s32 *score = &D_8009C048;
+    s32 *score = (s32 *) &D_8009C048;
     s32 hp = lock->unk30;
 
     score[1] = 1;
@@ -122,12 +122,12 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0)
     {
         if (arg0->unk61 == 2)
         {
-            func_800735E0(arg0, &arg0->unk30, (s32) D_80017058);
+            func_800735E0(arg0, (Vec3 *) &arg0->unk30, D_80017058);
             playSoundCycleB(&arg0->unk30, 1, 4);
             arg0->unkBC -= arg0->unk66;
             if (arg0->unkBC <= 0)
             {
-                lock = (u8 *) arg0 + 0x7C;
+                lock = (S6Obj_80122ED4_2 *) ((u8 *) arg0 + 0x7C);
                 if (arg0->unkAC > 0)
                 {
                     addBonus(lock);
@@ -136,7 +136,7 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0)
         }
         if (arg0->unk7D != 0)
         {
-            func_80064F04(arg0, &arg0->unk30, (s32) D_8001567C, 0x1A);
+            func_80064F04(arg0, (Vec3 *) &arg0->unk30, D_8001567C, 0x1A);
             playSoundCycleB(&arg0->unk30, 2, 3);
             arg0->unkBC -= arg0->unk82;
         }
@@ -154,13 +154,13 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0)
     switch (arg0->unkC0)
     {
     case 0:
-        func_8012331C(arg0);
+        func_8012331C((S6Fighter *) arg0);
         break;
     case 1:
-        func_80123898(arg0);
+        func_80123898((S6Fighter *) arg0);
         break;
     case 2:
-        func_80123F74(arg0);
+        func_80123F74((S6Fighter *) arg0);
         if (TASK(arg0)->update == 0)
         {
             return;
@@ -180,7 +180,7 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0)
         arg0->unk6C = list->unkC;
         list->unkC = (s32) box;
     }
-    temp_a1 = (u8 *) arg0 + 0x7C;
+    temp_a1 = (S6Obj_80122ED4 *) ((u8 *) arg0 + 0x7C);
     box2 = temp_a1;
     arg0->unk7D = 0U;
     if (!(arg0->unk7E & 2))
@@ -202,7 +202,7 @@ void func_80122ED4(S6Obj_80122ED4_4 *arg0)
             temp_a1->unk2C = (s32) (temp_v0_4 - 1);
         }
     }
-    func_8007897C(&arg0->unkD0, -0x200, arg0->unk54, arg0->unk58);
+    func_8007897C((Vec3 *) &arg0->unkD0, -0x200, arg0->unk54, arg0->unk58);
     arg0->unkD0 += arg0->unk30;
     arg0->unkD4 += arg0->unk34;
     arg0->unkD8 += arg0->unk38;
@@ -264,9 +264,9 @@ void func_8012331C(S6Fighter *obj)
         S6Route *route = obj->route;
         s32 near;
 
-        target.x = route->unk18.x + D_8009C064->unk34;
-        target.y = route->unk18.y + D_8009C064->unk38;
-        target.z = route->unk18.z + D_8009C064->unk3C;
+        target.x = route->unk18.x + D_8009C064->pos.x;
+        target.y = route->unk18.y + D_8009C064->pos.y;
+        target.z = route->unk18.z + D_8009C064->pos.z;
         func_80078A9C(&angle, &obj->motion.pos, &target);
         turnTowards(obj, &angle, 0x51);
         func_8007897C(&dir, 0x55555, angle.x, angle.y);
@@ -347,9 +347,9 @@ void func_80123898(S6Fighter *obj)
         S6Route *route = obj->route;
         Obj7F4 *player = D_8009C064;
 
-        target.x = route->unk18.x + player->unk34;
-        target.y = route->unk18.y + player->unk38;
-        target.z = route->unk18.z + player->unk3C;
+        target.x = route->unk18.x + player->pos.x;
+        target.y = route->unk18.y + player->pos.y;
+        target.z = route->unk18.z + player->pos.z;
         step.x = target.x - obj->motion.pos.x;
         step.y = target.y - obj->motion.pos.y;
         step.z = target.z - obj->motion.pos.z;
@@ -359,7 +359,7 @@ void func_80123898(S6Fighter *obj)
         obj->motion.accel.x += step.x;
         obj->motion.accel.y += step.y;
         obj->motion.accel.z += step.z;
-        func_80078A9C(&step, &obj->motion.pos, &player->unk34);
+        func_80078A9C(&step, &obj->motion.pos, &player->pos);
         turnTo(obj, angle, step, 0x51);
         if (--obj->timer < 0)
         {
@@ -375,7 +375,7 @@ void func_80123898(S6Fighter *obj)
     {
         if ((obj->timer & 7) == 0)
         {
-            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
             shoot(obj, &obj->motion.pos, &angle, &push);
         }
         if (--obj->shots <= 0)
@@ -423,17 +423,17 @@ static __inline__ s32 isNearPlayer(S6Fighter *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -538,7 +538,7 @@ void func_8012469C(S6Obj_80122ED4_4 *arg0)
 
 void func_80124AFC(s32 arg0)
 {
-    func_8003B7D8(arg0 + 0x30);
+    func_8003B7D8((void *) (arg0 + 0x30));
 }
 
 void func_80124B1C(S6Obj_80124B1C_2 *arg0)

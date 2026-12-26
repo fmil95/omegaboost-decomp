@@ -5,7 +5,7 @@
 
 extern u8 D_8012099C[];
 extern u8 D_801209A8[];
-extern u8 D_801209B0[];
+extern s32 D_801209B0[];
 
 void func_80124560(void *arg0, Vec3 *arg1, Vec3 *arg2);
 void func_80124670(Obj4C *arg0);

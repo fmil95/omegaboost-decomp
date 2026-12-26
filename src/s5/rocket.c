@@ -47,7 +47,7 @@ void func_80123D64(S5Obj_80123D64_2 *arg0, Vec3 *arg1, s32 arg2)
     arg0->unk58 = 0;
     arg0->unk5C = D_80120CF4.unk4;
     arg0->unk5E = 0;
-    t = &arg0->unk4C;
+    t = (S5Obj_80123D64 *) &arg0->unk4C;
     arg0->unk54 = func_8007A53C((0xA << arg0->unk5C) * 0xC);
     i = 0;
     if (i < (arg0->unk50 << arg0->unk5C))
@@ -176,7 +176,7 @@ void func_80123F38(S5Rocket *obj)
     }
     if (obj->isFading == 0 && obj->hitTimer <= 0 && obj->glow.unk1 == 1)
     {
-        playSoundAtB(&D_8009C064->unk34, 1, 0xD);
+        playSoundAtB(&D_8009C064->pos, 1, 0xD);
         obj->hitTimer = 7;
     }
     if (obj->hitTimer > 0)
@@ -211,7 +211,7 @@ void func_80123F38(S5Rocket *obj)
         obj->isVisible = 0;
         return;
     }
-    player = &D_8009C064->unk34;
+    player = &D_8009C064->pos;
     obj->motion.accel.z += getPull(player->z, obj->motion.pos.z, 0x28);
     obj->motion.accel.z -= dampen(obj->motion.speed.z, 0x199);
     func_80078A9C(&pos, &obj->motion.pos, player);

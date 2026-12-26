@@ -20,13 +20,13 @@ void func_8013A938(void *arg0, Vec3 *arg1, S6Obj_8013A938 *arg2)
     temp_v0->unk0 = arg1->x;
     temp_v0->unk4 = arg1->y;
     temp_v0->unk8 = arg1->z;
-    func_8007897C(&temp_v0->unkC, 0x888, arg2->unk0, arg2->unk4);
-    temp_v0->unk18 = &D_80122370;
+    func_8007897C((Vec3 *) &temp_v0->unkC, 0x888, arg2->unk0, arg2->unk4);
+    temp_v0->unk18 = (s32 *) &D_80122370;
     temp_v0->unk1C = 0xA;
     temp_v0->unk24 = 0;
     temp_v0->unk28 = D_80122370.unk4;
     temp_v0->unk2A = 0;
-    t = &temp_v0->unk18;
+    t = (S6Obj_8013A938_2 *) &temp_v0->unk18;
     temp_v0->unk20 = func_8007A53C((0xA << temp_v0->unk28) * 0xC);
     i = 0;
     if (i < (temp_v0->unk1C << temp_v0->unk28))
@@ -65,7 +65,7 @@ void func_8013AAB0(S6Obj_8013AAB0_2 *arg0)
 
     if ((arg0->unk4C == 0) && (arg0->unk2D == 1))
     {
-        func_80064F04(arg0, (s32) arg0, (s32) D_80015A24, 0x34);
+        func_80064F04(arg0, (Vec3 *) arg0, D_80015A24, 0x34);
         playSoundCycleB(arg0, 2, 3);
         arg0->unk4C = 1;
     }
@@ -88,19 +88,19 @@ void func_8013AAB0(S6Obj_8013AAB0_2 *arg0)
         {
             list = &D_800A7EF8;
             arg0->unk38 = list->unk10;
-            list->unk10 = (s32) box;
+            list->unk10 = box;
         }
     }
 block_13:
     arg0->unk0 += arg0->unkC;
     arg0->unk4 += arg0->unk10;
-    temp_a0 = &arg0->unk18;
+    temp_a0 = (S6Obj_8013AAB0 *) &arg0->unk18;
     arg0->unk8 += arg0->unk14;
     if (--arg0->unk24 < 0)
     {
         arg0->unk24 = (s32) ((arg0->unk1C << arg0->unk28) - 1);
     }
-    temp_v0_4 = (temp_a0->unkC * 0xC) + temp_a0->unk8;
+    temp_v0_4 = (Vec3 *) ((temp_a0->unkC * 0xC) + temp_a0->unk8);
     temp_v0_4->x = arg0->unk0;
     temp_v0_4->y = arg0->unk4;
     temp_v0_4->z = arg0->unk8;

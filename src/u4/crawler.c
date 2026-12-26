@@ -71,9 +71,9 @@ void func_801213DC(void *arg0)
     obj->motion.pos.x = (((nextRandom() >> 0x10) * 3) >> 4) - 0x1800;
     obj->motion.pos.y = 0;
     obj->motion.pos.z = 0x8000;
-    obj->motion.pos.x += D_8009C064->unk34;
-    obj->motion.pos.y += D_8009C064->unk38;
-    obj->motion.pos.z += D_8009C064->unk3C;
+    obj->motion.pos.x += D_8009C064->pos.x;
+    obj->motion.pos.y += D_8009C064->pos.y;
+    obj->motion.pos.z += D_8009C064->pos.z;
     obj->matrix.m[0] = 0x1000;
     obj->matrix.m[1] = 0;
     obj->matrix.m[2] = 0x1000;
@@ -115,7 +115,7 @@ void func_80121624(U4Obj_80121624_2 *arg0)
         temp_s0 = &arg0->unk28;
         if (arg0->unk89 == 2)
         {
-            func_800735E0(arg0, temp_s0, (s32) D_80017058);
+            func_800735E0(arg0, temp_s0, D_80017058);
             playSoundCycleB(temp_s0, 1, 4);
             arg0->unkF0 -= arg0->unk8E;
         }
@@ -130,7 +130,7 @@ void func_80121624(U4Obj_80121624_2 *arg0)
         }
         if (arg0->unkF0 <= 0)
         {
-            func_80064F04(arg0, (s32) ((u8 *) arg0 + 0xE4), (s32) D_80015A24, 0x34);
+            func_80064F04(arg0, (Vec3 *) ((u8 *) arg0 + 0xE4), D_80015A24, 0x34);
             func_8005E70C(arg0, arg0, &arg0->unk28, (s32) ((u8 *) arg0 + 0x4C), 0x1E);
             func_8003B7D8((u8 *) arg0 + 0x78);
             countKill();
@@ -145,10 +145,10 @@ block_16:
     switch (arg0->unkF4)
     {
     case 0:
-        func_801219F8(arg0);
+        func_801219F8((U4Crawler *) arg0);
         break;
     case 1:
-        func_80122064(arg0);
+        func_80122064((U4Crawler *) arg0);
         if (TASK(arg0)->update == 0)
         {
             return;
@@ -171,7 +171,7 @@ block_16:
                 arg0->unk94 = list->unkC;
                 list->unkC = (s32) box;
             }
-            temp_a1 = (u8 *) arg0 + 0xA4;
+            temp_a1 = (U4Obj_80121624 *) ((u8 *) arg0 + 0xA4);
             box2 = temp_a1;
             arg0->unkA5 = 0U;
             if (!(arg0->unkA6 & 2))
@@ -209,24 +209,24 @@ static __inline__ void stepAnim(ModelAnim *anim)
 
 static __inline__ s32 getCrawlerHeading(U4Crawler *obj)
 {
-    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+    return func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z);
 }
 
 static __inline__ s32 isCrawlerNear(U4Crawler *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 

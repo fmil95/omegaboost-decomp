@@ -35,9 +35,9 @@ void func_80124C20(void *arg0, Vec3 *arg1)
     obj->unkC = 0;
     obj->unk10 = 0;
     obj->unk14 = 0;
-    obj->pos.x = arg1->x + D_8009C064->unk34;
-    obj->pos.y = arg1->y + D_8009C064->unk38;
-    obj->pos.z = arg1->z + D_8009C064->unk3C;
+    obj->pos.x = arg1->x + D_8009C064->pos.x;
+    obj->pos.y = arg1->y + D_8009C064->pos.y;
+    obj->pos.z = arg1->z + D_8009C064->pos.z;
     obj->unk24[0] = 0;
     obj->unk24[1] = 0;
     obj->unk24[2] = 0;
@@ -126,8 +126,8 @@ void func_80124DC0(S4Drone *obj)
                 unlockDrone(obj);
                 func_8003B7D8(obj->node);
                 obj->offset.xy =
-                    ((obj->pos.y - D_8009C064->unk38) << 0x10) | ((obj->pos.x - D_8009C064->unk34) & 0xFFFF);
-                obj->offset.z = obj->pos.z - D_8009C064->unk3C;
+                    ((obj->pos.y - D_8009C064->pos.y) << 0x10) | ((obj->pos.x - D_8009C064->pos.x) & 0xFFFF);
+                obj->offset.z = obj->pos.z - D_8009C064->pos.z;
                 playSoundAt(&obj->pos, 0, 5);
             }
             break;
@@ -149,7 +149,7 @@ void func_80124DC0(S4Drone *obj)
     switch (obj->mode)
     {
     case 0:
-        func_80125278(obj);
+        func_80125278((S4Bomb *) obj);
         break;
     case 1:
         func_801257BC(obj);
@@ -237,9 +237,9 @@ void func_80125278(S4Bomb *obj)
             Vec3 target;
 
             func_8007897C(&target, 0x1000, D_8009C064->unk8C, D_8009C064->unk90);
-            target.x += D_8009C064->unk34;
-            target.y += D_8009C064->unk38;
-            target.z += D_8009C064->unk3C;
+            target.x += D_8009C064->pos.x;
+            target.y += D_8009C064->pos.y;
+            target.z += D_8009C064->pos.z;
             if (D_800A7C34 != 0)
             {
                 obj->motion.accel.x += getPull(target.x, obj->motion.pos.x, 0x28);
@@ -279,9 +279,9 @@ static __inline__ void placeAtPlayer(Matrix *m, s32 scale, Obj7F4 *player)
     ((s32 *) m)[2] = scale;
     ((s32 *) m)[3] = 0;
     ((s32 *) m)[4] = scale;
-    m->t[0] = player->unk34;
-    m->t[1] = player->unk38;
-    m->t[2] = player->unk3C;
+    m->t[0] = player->pos.x;
+    m->t[1] = player->pos.y;
+    m->t[2] = player->pos.z;
 }
 
 static __inline__ void getTurnVec(Vec3 *out, S4Drone *obj, Vec3 *a)
@@ -323,9 +323,9 @@ void func_801257BC(S4Drone *obj)
     case 1:
         scale = 0x1000;
         moveToPlayer(&obj->pos, &obj->offset, scale, D_8009C064);
-        target.x = D_8009C064->unk34;
-        target.y = D_8009C064->unk38;
-        target.z = D_8009C064->unk3C;
+        target.x = D_8009C064->pos.x;
+        target.y = D_8009C064->pos.y;
+        target.z = D_8009C064->pos.z;
         target.y += 0x1000;
         func_80078A9C(&angle, &obj->pos, &target);
         getTurns(&d, obj, &angle, 0xCC);

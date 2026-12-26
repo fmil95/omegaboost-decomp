@@ -54,7 +54,7 @@ s32 func_801327F8(NameEntry *entry)
     return result;
 }
 
-void func_801330EC(TitleObj_801330EC *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+void func_801330EC(void *arg0, s32 arg1, s32 arg2, u8 *arg3, s32 arg4)
 {
     func_80133294(arg0, arg3, arg4);
     func_801331E0(arg0, arg1, arg2);
@@ -64,7 +64,7 @@ void func_801330EC(TitleObj_801330EC *arg0, s32 arg1, s32 arg2, s32 arg3, s32 ar
 
 void func_80133158(TitleObj_801330EC *arg0, s32 arg1, s32 arg2)
 {
-    func_80133360(arg0);
+    func_80133360((TitleBody_80133360 *) arg0);
 }
 
 char *func_80133178(NameEntry *entry)
@@ -87,12 +87,12 @@ void func_801331E0(TitleObj_801330EC *arg0, s32 arg1, s32 arg2)
     arg0->unkA = (s16) (arg2 + 8);
     arg0->unkC = 0x80;
     arg0->unkE = 0x10;
-    func_8012FB6C(&arg0->unk8, 1);
+    func_8012FB6C((TitleObj_8012FB6C *) &arg0->unk8, 1);
     arg0->unk38 = 0x90;
     arg0->unk34 = arg1;
     arg0->unk36 = arg2;
     arg0->unk3A = 0x20;
-    func_8012FB6C(&arg0->unk34, 1);
+    func_8012FB6C((TitleObj_8012FB6C *) &arg0->unk34, 1);
     func_8013330C(arg0);
     for (var_v1 = 0; var_v1 < 2; var_v1++)
     {
@@ -167,7 +167,7 @@ void func_80133360(TitleBody_80133360 *arg0)
         {
             func_8003D2EC(0x808080);
         }
-        func_8013343C(&arg0->items[i]);
+        func_8013343C((TitleObj_8013343C *) &arg0->items[i]);
     }
     func_8003D410();
 }

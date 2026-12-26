@@ -54,12 +54,12 @@ void func_80121AE0(void *arg0, Vec3 *arg1)
     temp_v0->unk5C = temp_a1;
     temp_v0->unk60 = 0x100;
     temp_v0->unk64 = 1;
-    temp_v0->unk68 = &D_8012079C;
+    temp_v0->unk68 = (s32 *) &D_8012079C;
     temp_v0->unk6C = 0xA;
     temp_v0->unk74 = 0;
     temp_v0->unk78 = D_8012079C.unk4;
     temp_v0->unk7A = 0;
-    t = &temp_v0->unk68;
+    t = (U9Obj_80121AE0 *) &temp_v0->unk68;
     pos = temp_a1;
     temp_v0->unk70 = func_8007A53C((0xA << temp_v0->unk78) * 0xC);
     i = 0;
@@ -100,7 +100,7 @@ static __inline__ void hideShot(HomingShot *obj, s32 timer, s32 states)
 
 static __inline__ void explodeShot(HomingShot *obj)
 {
-    func_80064F04(obj, (s32) &obj->motion.pos, (s32) D_80015A24, 0x34);
+    func_80064F04(obj, (Vec3 *) &obj->motion.pos, D_80015A24, 0x34);
 }
 
 /* turns a shot towards the player and points its speed that way */
@@ -108,7 +108,7 @@ static __inline__ void turnShot(HomingShot *obj, Vec3 *pos)
 {
     Vec3 angle;
 
-    func_80078A9C(&angle, pos, &D_8009C064->unk34);
+    func_80078A9C(&angle, pos, &D_8009C064->pos);
     obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 0x199);
     obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 0x199);
     updateSpin(&obj->spin, 0x199);
@@ -194,8 +194,8 @@ static __inline__ void showShot(HomingShot *obj)
     if (!(obj->glow.unk2 & 2))
     {
         list = &D_800A7EF8;
-        obj->glow.unkC = list->unk10;
-        list->unk10 = (s32) glow;
+        obj->glow.unkC = (s32) list->unk10;
+        list->unk10 = (void *) glow;
     }
 }
 
@@ -224,7 +224,7 @@ void func_80121C8C(HomingShot *obj)
             obj->motion.pos.y = obj->owner->y;
             obj->motion.pos.z = obj->owner->z;
             fillTrail(obj, &obj->trail, &obj->motion.pos);
-            func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->pos);
             func_8007897C(&obj->motion.speed, 0x6AAAAA, obj->spin.pos.x, obj->spin.pos.y);
             obj->visible = 1;
             obj->moving = 1;
@@ -294,5 +294,5 @@ void func_80122230(Obj8C *arg0)
 
 void func_8012226C(U9Obj_8012226C *arg0)
 {
-    func_8007A6BC(arg0->unk70);
+    func_8007A6BC((void *) arg0->unk70);
 }

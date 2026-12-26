@@ -48,7 +48,7 @@ void func_80122F54(void *arg0)
     D_8009C030->unk44 = -0x6F80;
     func_80133408(arg0);
     func_800579BC(func_8007A2A4(), D_80014DD4);
-    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_80120710);
+    func_80025BC8(D_8009C064, &D_8009C064->pos, (u8 *) D_8009C064 + 0x8C, D_80120710);
 }
 
 void func_80123128(void)

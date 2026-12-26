@@ -57,8 +57,8 @@ static __inline__ void linkHitBox(Glow *box)
     box->unk1 = 0;
     if (!(box->unk2 & 2))
     {
-        box->unkC = list->unk10;
-        list->unk10 = (s32) box;
+        box->unkC = (s32) list->unk10;
+        list->unk10 = box;
     }
 }
 

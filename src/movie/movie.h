@@ -58,7 +58,7 @@ typedef struct
 
 typedef struct
 {
-    /* 0x00 */ s32 buffers[10];
+    /* 0x00 */ u16 *buffers[10];
     /* 0x28 */ s16 id;
 } MovieDecEnv;
 
@@ -250,7 +250,7 @@ void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 ar
 void func_801219D4(void);
 s32 func_80121A6C(MovieDecEnv *arg0, void *arg1);
 void func_80121B04(MovieDecodeState *dec, s32 mode);
-void func_80121B98(s32 arg0);
+void func_80121B98(void *arg0);
 void func_80121C0C(void);
 void func_80122208(CreditTask *arg0);
 void func_80122354(CreditTask *arg0);
@@ -292,7 +292,7 @@ extern MovieFrame D_80125038;
 extern s32 D_8012507C;
 s32 func_80121614(DecEnv *dec, MovieInfo *info);
 void exit(int) __attribute__((noreturn));
-void func_80121934(s32 arg0, void (*callback)(), MovieInfo *info);
+void func_80121934(DslFILE *arg0, void (*callback)(), MovieInfo *info);
 /* a picture strip with one byte per pixel, as it comes from the disc */
 typedef struct
 {

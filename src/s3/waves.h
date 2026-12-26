@@ -18,8 +18,8 @@ extern u8 D_80122A54[];
 extern u8 D_80122B1C[];
 extern u8 D_80122C10[];
 extern u8 D_80122CC8[];
-extern u8 D_80122CF0[];
-extern u8 D_80122CFC[];
+extern Vec3 D_80122CF0[];
+extern Vec3 D_80122CFC[];
 extern u8 D_80122D08[];
 
 void func_8013716C(void *arg0);

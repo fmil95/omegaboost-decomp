@@ -137,8 +137,9 @@ make diff OVL=s1 FUNC=func_80126D04   # diff an overlay function
   placeholders that Sony's DMPSX tool patched, so DMPSX isn't needed.
 - `src/main_syms.h`: main EXE functions and globals the overlays use. Types are inferred from
   the assembly and may be wrong even where the code matches.
-- `src/<name>/<name>.h`: that overlay's own globals and function prototypes, also inferred.
-- Headers that a few overlays share are next to the first one that uses them (`src/s4/burst.h`), and are included
+- `src/<name>/<name>.h`: what several files of that overlay share: types, and what it uses of the main EXE.
+  The functions, variables and types of one file are in the header next to it (`src/s1/boss.h`).
+- Headers that a few overlays share are next to the first one that uses them (`src/s4/burst_parts.h`), and are included
   with that path. `include/` only has what is not the game's code: macros, the GTE and the SDK.
 - `python3 tools/find_dupes.py [MAX_INSNS]` lists unmatched overlay functions grouped by identical
   code, so one match can be reused for every copy.
@@ -179,13 +180,17 @@ Files that do the same thing in several overlays have the same name (`rain.c`, `
 `helpers.h`, in the main EXE and in each overlay, has the inline functions that more than one file uses. `MOVIE`
 is still one file, because its other copies of the strings have no code that can be told apart.
 
-`src/main/main.h` has the types and prototypes, and `src/main/helpers.h` the inline functions and macros that
-several files use.
+Each `.c` file has a header with the same name, which declares its functions and variables and has the types that
+only it needs, and includes the headers of the files it uses. What several files share is in `src/main/main.h` or
+`src/<name>/<name>.h`, and in `helpers.h`.
 
 ## Code style
 
 The C code uses Allman braces. `make format` applies `.clang-format` to all of `src/`; run it before committing.
 `include/` is not formatted, because its assembly macros are laid out by hand.
+
+The build has no warnings, also with `make check-nonmatching`: a new one usually means a wrong type or a missing
+header.
 
 ## Data
 

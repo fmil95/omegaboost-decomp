@@ -749,9 +749,9 @@ void func_8012A944(U8Body_8012A944 *arg0)
 
 void func_8012A9A4(s32 arg0)
 {
-    func_8003B7D8(arg0 + 0x3C);
-    func_8004CE44(arg0 + 0xC);
-    func_8004CE44(arg0 + 0x1C);
+    func_8003B7D8((void *) (arg0 + 0x3C));
+    func_8004CE44((void *) (arg0 + 0xC));
+    func_8004CE44((void *) (arg0 + 0x1C));
 }
 
 void func_8012A9DC(void *arg0)

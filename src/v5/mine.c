@@ -38,21 +38,21 @@ void func_801211A8(void *arg0, s32 arg1, u32 arg2)
     obj->unk0 = pos.x;
     obj->unk4 = pos.y;
     obj->unk8 = pos.z;
-    obj->unk8 += D_8009C064->unk3C;
+    obj->unk8 += D_8009C064->pos.z;
     initGlow(obj, 0x780, 1);
     countSpawn();
 }
 
 static __inline__ void countX(void)
 {
-    V5Obj_801212C0_2 *task = &D_800A7940;
+    MainTask *task = &D_800A7940;
 
     task->unkC++;
 }
 
 static __inline__ s16 playX(s32 a, s32 b)
 {
-    V5Obj_801212C0 *p = &D_800A7C20;
+    V5Obj_801212C0 *p = (V5Obj_801212C0 *) &D_800A7C20;
 
     if (p->unk8 != 0)
     {
@@ -76,7 +76,7 @@ void func_801212C0(V5Obj_801212C0_3 *arg0)
         TASK(arg0)->update = 0;
         return;
     }
-    if (D_8009C064->unk3C > (arg0->unk8 + 0x10000))
+    if (D_8009C064->pos.z > (arg0->unk8 + 0x10000))
     {
         TASK(arg0)->update = 0;
         return;
@@ -92,5 +92,5 @@ void func_801212C0(V5Obj_801212C0_3 *arg0)
 
 void func_801213A4(V5Obj_801212C0_3 *arg0)
 {
-    func_8005D88C(arg0, 0x3A40FFFF, 0x3A104040, 0x600);
+    func_8005D88C((Vec3 *) arg0, 0x3A40FFFF, 0x3A104040, 0x600);
 }

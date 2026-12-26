@@ -25,9 +25,9 @@ void func_8003D42C(void *arg0)
     obj->vel.x = 0;
     obj->vel.y = 0;
     obj->vel.z = 0;
-    obj->pos.x = D_8009C064->unk34;
-    obj->pos.y = D_8009C064->unk38;
-    obj->pos.z = D_8009C064->unk3C;
+    obj->pos.x = D_8009C064->pos.x;
+    obj->pos.y = D_8009C064->pos.y;
+    obj->pos.z = D_8009C064->pos.z;
     D_8009C084 = 0x90;
     if (D_8009C030->unk40 != 0 && obj->pos.y < 0xC00)
     {
@@ -60,18 +60,18 @@ void func_8003D42C(void *arg0)
 static __inline__ s32 isNearPlayer(Vec3 *pos, s32 range)
 {
     Obj7F4 *player = D_8009C064;
-    s32 distance = pos->x - player->unk34;
+    s32 distance = pos->x - player->pos.x;
 
     if (ABS2(distance) > range)
     {
         return 0;
     }
-    distance = pos->y - player->unk38;
+    distance = pos->y - player->pos.y;
     if (ABS2(distance) > range)
     {
         return 0;
     }
-    distance = pos->z - player->unk3C;
+    distance = pos->z - player->pos.z;
     return ABS2(distance) <= range;
 }
 
@@ -95,7 +95,7 @@ static __inline__ u32 randomView(void)
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the frame is larger, registers differ and the ends of the modes are shared in another way */
-#define PLAYER_POS ((Vec3 *) &D_8009C064->unk34)
+#define PLAYER_POS ((Vec3 *) &D_8009C064->pos)
 
 #define setVec(v, x_, y_, z_) \
     (v).x = x_; \
@@ -140,9 +140,9 @@ static __inline__ void keepAboveGround(ReplayCamera *camera)
 
 static __inline__ void addPlayerPos(Vec3 *pos)
 {
-    pos->x += D_8009C064->unk34;
-    pos->y += D_8009C064->unk38;
-    pos->z += D_8009C064->unk3C;
+    pos->x += D_8009C064->pos.x;
+    pos->y += D_8009C064->pos.y;
+    pos->z += D_8009C064->pos.z;
 }
 
 /* turns a part of the way to a direction */
@@ -156,16 +156,16 @@ static __inline__ void turnReplayCamera(ReplayCamera *camera, Vec3 *look)
 static __inline__ void followPlayer(ReplayCamera *camera)
 {
     Obj7F4 *player = D_8009C064;
-    s32 x = camera->motion.pos.x - player->unk34;
-    s32 y = camera->motion.pos.y - player->unk38;
-    s32 z = camera->motion.pos.z - player->unk3C;
+    s32 x = camera->motion.pos.x - player->pos.x;
+    s32 y = camera->motion.pos.y - player->pos.y;
+    s32 z = camera->motion.pos.z - player->pos.z;
 
     if (ABS2(x) + ABS2(y) + ABS2(z) > 0x1800)
     {
         Vec3 pull;
 
-        setVec(pull, player->unk34 - camera->motion.pos.x, player->unk38 - camera->motion.pos.y,
-               player->unk3C - camera->motion.pos.z);
+        setVec(pull, player->pos.x - camera->motion.pos.x, player->pos.y - camera->motion.pos.y,
+               player->pos.z - camera->motion.pos.z);
         camera->motion.accel.x += pull.x << 5;
         camera->motion.accel.y += pull.y << 5;
         camera->motion.accel.z += pull.z << 5;
@@ -198,9 +198,9 @@ static __inline__ s32 getPlayerDistance(ReplayCamera *camera)
 {
     Vec3 path;
 
-    path.x = D_8009C064->unk34 - camera->motion.pos.x;
-    path.y = D_8009C064->unk38 - camera->motion.pos.y;
-    path.z = D_8009C064->unk3C - camera->motion.pos.z;
+    path.x = D_8009C064->pos.x - camera->motion.pos.x;
+    path.y = D_8009C064->pos.y - camera->motion.pos.y;
+    path.z = D_8009C064->pos.z - camera->motion.pos.z;
     return getFarLength(&path);
 }
 
@@ -312,8 +312,8 @@ static __inline__ void setReplayView(ReplayCamera *camera)
         turned.t[2] = 0;
         turned.t[1] = 0;
         turned.t[0] = 0;
-        func_80078014(WORK_ROTATION, &look);
-        func_80077CE0(&turned, WORK_ROTATION);
+        func_80078014((MATRIX *) WORK_ROTATION, &look);
+        func_80077CE0(&turned, (MATRIX *) WORK_ROTATION);
         *(Matrix *) &view->unk3C = *(Matrix *) &turned;
         view->unk38 = 1;
     }
@@ -343,9 +343,9 @@ void func_8003D53C(void *arg0)
         {
             camera->distance = 0x1800;
             stopMotion(camera->motion);
-            camera->motion.pos.x = D_8009C064->unk34;
-            camera->motion.pos.y = D_8009C064->unk38;
-            camera->motion.pos.z = D_8009C064->unk3C + camera->distance;
+            camera->motion.pos.x = D_8009C064->pos.x;
+            camera->motion.pos.y = D_8009C064->pos.y;
+            camera->motion.pos.z = D_8009C064->pos.z + camera->distance;
             startReplayMode(camera, 0x90000, 0x120000);
             camera->delay = 0;
             camera->turn.accel.y += getRandomTurn();
@@ -470,13 +470,13 @@ void func_8003D53C(void *arg0)
             s32 sine;
             s32 cosine;
 
-            middle.x = (D_8009C064->unk34 + target->x) >> 1;
-            middle.y = (D_8009C064->unk38 + target->y) >> 1;
-            middle.z = (D_8009C064->unk3C + target->z) >> 1;
+            middle.x = (D_8009C064->pos.x + target->x) >> 1;
+            middle.y = (D_8009C064->pos.y + target->y) >> 1;
+            middle.z = (D_8009C064->pos.z + target->z) >> 1;
             func_80078A9C(&camera->turn.pos, &camera->motion.pos, &middle);
-            path.x = D_8009C064->unk34 - target->x;
-            path.y = D_8009C064->unk38 - target->y;
-            path.z = D_8009C064->unk3C - target->z;
+            path.x = D_8009C064->pos.x - target->x;
+            path.y = D_8009C064->pos.y - target->y;
+            path.z = D_8009C064->pos.z - target->z;
             length = getFarLength(&path);
             length -= length >> 3;
             sine = D_80018338[(u32) camera->orbit >> 19];

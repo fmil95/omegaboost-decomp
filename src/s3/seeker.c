@@ -13,13 +13,13 @@ u8 D_801209B4[8] IN_RODATA = { 140, 9, 18, 128, 0, 0, 1, 0 };
 static __inline__ s32 isSeekerNear(Vec3 *pos, s32 range)
 {
     Obj7F4 *player = D_8009C064;
-    s32 d = pos->x - player->unk34;
+    s32 d = pos->x - player->pos.x;
 
     if (abs(d) > range)
     {
         return 0;
     }
-    d = pos->z - player->unk3C;
+    d = pos->z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -105,12 +105,12 @@ void func_80124534(void *arg0, Vec3 *pos)
         obj->motion.pos.y += 0x20000;
         obj->aimed = 1;
     }
-    else if (pos->y < D_8009C064->unk38)
+    else if (pos->y < D_8009C064->pos.y)
     {
         player = D_8009C064;
         obj->motion.pos.x += randomClose();
         obj->motion.pos.z += randomClose();
-        sinCos(&sine, &cosine, func_8007A858(pos->x - player->unk34, pos->z - player->unk3C));
+        sinCos(&sine, &cosine, func_8007A858(pos->x - player->pos.x, pos->z - player->pos.z));
         obj->aimed = 1;
         obj->motion.pos.x += sine << 4;
         obj->motion.pos.z += cosine << 4;
@@ -133,7 +133,7 @@ void func_80124534(void *arg0, Vec3 *pos)
     obj->spin.pos.z = 0;
     if (obj->aimed)
     {
-        func_80078A9C(angles, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(angles, &obj->motion.pos, &D_8009C064->pos);
     }
     else
     {
@@ -164,11 +164,11 @@ void func_801249D4(S3Seeker *obj)
         if (hit == 1)
         {
             pos = &obj->motion.pos;
-            func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
+            func_80064F04(obj, pos, D_80015A24, 0x34);
             obj->dead = 1;
             playSoundCycleB(pos, 2, 3);
         }
-        func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.x += getTurn(angle.x, obj->spin.pos.x, 0x28);
         obj->spin.accel.y += getTurn(angle.y, obj->spin.pos.y, 0x28);
         func_8007897C(&dir, 0x471C71, obj->spin.pos.x, obj->spin.pos.y);
@@ -182,8 +182,8 @@ void func_801249D4(S3Seeker *obj)
         if (!(obj->glow.unk2 & 2))
         {
             list = &D_800A7EF8;
-            obj->glow.unkC = list->unk10;
-            list->unk10 = (s32) glow;
+            obj->glow.unkC = (s32) list->unk10;
+            list->unk10 = glow;
         }
     }
     if (--obj->life < 0)
@@ -216,5 +216,5 @@ void func_80124F60(S3Obj_80124F60 *arg0)
 
 void func_80124F8C(S3Obj_80124F8C *arg0)
 {
-    func_8007A6BC(arg0->unk6C);
+    func_8007A6BC((void *) arg0->unk6C);
 }

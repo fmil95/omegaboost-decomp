@@ -95,7 +95,7 @@ typedef struct
     /* 0x004 */ s32 offset;
     /* 0x008 */ s32 size;
     /* 0x00C */ s32 count;
-    /* 0x010 */ s32 buffer;
+    /* 0x010 */ long unsigned int *buffer;
     /* 0x014 */ char path[0x100];
     /* 0x114 */ char pattern[0x100];
     /* 0x214 */ char unk214[0x100];
@@ -311,5 +311,11 @@ void func_80076BBC();
 void func_80074B90();
 void func_8003D0F4();
 void func_80076C28();
+
+s32 func_8007C628();
+void func_8007C370();
+void func_8007C1F0();
+void func_80076ABC();
+void func_800748B8(void);
 
 #endif /* TITLE_H */

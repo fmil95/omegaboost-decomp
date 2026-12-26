@@ -13,7 +13,7 @@ const u32 D_80014F0C[8] = { 0x06080104, 0x03020100, 0x05080004, 0x03020100,
     (out).vy = ((a).vy + (b).vy) / 2
 
 /* a ribbon of four quads, with a radius at each end and nine points of three colours */
-void func_80058558(s32 *colors, Vec3 *pos, SVECTOR *offset, u32 radii)
+void func_80058558(s32 *colors, Vec3 *pos, SVec4 *offset, u32 radii)
 {
     RibbonScratch *s;
     POLY_G4 *prim;

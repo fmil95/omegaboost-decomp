@@ -23,7 +23,7 @@ typedef struct
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
     /* 0x24 */ u8 pad24[0x10];
-    /* 0x34 */ s32 unk34;
+    /* 0x34 */ void *unk34;
     /* 0x38 */ s32 unk38;
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 unk40;

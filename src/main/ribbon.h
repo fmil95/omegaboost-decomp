@@ -22,6 +22,6 @@ typedef struct
 
 extern const u32 D_80014F0C[]; /* quads: the numbers of the four points, then of the colours */
 
-void func_80058558(s32 *colors, Vec3 *pos, SVECTOR *offset, u32 radii);
+void func_80058558(s32 *colors, Vec3 *pos, SVec4 *offset, u32 radii);
 
 #endif /* MAIN_RIBBON_H */

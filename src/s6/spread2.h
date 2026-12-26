@@ -34,7 +34,7 @@ typedef struct
 typedef struct
 {
     /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ s32 unk20;
+    /* 0x20 */ void *unk20;
 } S6Obj_8013ACD8; /* size 0x24? */
 
 typedef struct
@@ -58,7 +58,7 @@ typedef struct
     /* 0x30 */ s16 unk30;
     /* 0x32 */ s16 unk32;
     /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
+    /* 0x38 */ void *unk38;
     /* 0x3C */ void *unk3C;
     /* 0x40 */ s32 unk40;
     /* 0x44 */ s32 unk44;

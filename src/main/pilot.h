@@ -6,7 +6,7 @@
 /* the parts of the cockpit, and how far they are out */
 typedef struct
 {
-    /* 0x00 */ s32 unk0;
+    /* 0x00 */ void *unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
@@ -100,7 +100,7 @@ void func_80043238(void);
 void func_80043468(void);
 void func_80043698(void);
 void func_800424D8(CockpitPart *arg0);
-void func_80040A90(Obj_80040A90 *arg0, s32 arg1, s32 pull, s32 friction);
+void func_80040A90(Obj_80040A90 *arg0, Vec3 *arg1, s32 pull, s32 friction);
 void func_80041474(Arm *obj, PackedVec *pos, Vec3 *angle, s32 joint, s32 hand);
 void func_80043DA8(PilotBody *body);
 void func_80045160(PilotBody *body);

@@ -455,7 +455,7 @@ static __inline__ void linkMode(void)
     D_8009C08C = (u8 *) p;
 }
 
-s32 func_8003CAE0(u8 *format, ...)
+s32 func_8003CAE0(const char *format, ...)
 {
     u8 digits[8];
     FormatWord number;
@@ -467,28 +467,28 @@ s32 func_8003CAE0(u8 *format, ...)
     switch (D_8009C490.states[D_8009C490.depth].unk8)
     {
     case 0:
-        D_8009C490.draw = func_8003BC7C;
+        D_8009C490.draw = (void (*)()) func_8003BC7C;
         break;
     case 1:
-        D_8009C490.draw = func_8003BDCC;
+        D_8009C490.draw = (void (*)()) func_8003BDCC;
         break;
     case 2:
-        D_8009C490.draw = func_8003BF58;
+        D_8009C490.draw = (void (*)()) func_8003BF58;
         break;
     case 3:
-        D_8009C490.draw = func_8003C0E4;
+        D_8009C490.draw = (void (*)()) func_8003C0E4;
         break;
     case 4:
-        D_8009C490.draw = func_8003C3F8;
+        D_8009C490.draw = (void (*)()) func_8003C3F8;
         break;
     case 5:
-        D_8009C490.draw = func_8003C584;
+        D_8009C490.draw = (void (*)()) func_8003C584;
         break;
     case 6:
         break;
     }
     va_start(args, format);
-    while ((c = nextChar(&format)) & 0xFF)
+    while ((c = nextChar((u8 **) &format)) & 0xFF)
     {
         u8 letter = c;
 
@@ -496,7 +496,7 @@ s32 func_8003CAE0(u8 *format, ...)
         number.word = 0;
         if (letter == '%')
         {
-            next = nextChar(&format);
+            next = nextChar((u8 **) &format);
             if (next == letter)
             {
                 D_8009C490.draw('%');
@@ -511,11 +511,11 @@ s32 func_8003CAE0(u8 *format, ...)
                 {
                     format--;
                 }
-                c = nextChar(&format);
+                c = nextChar((u8 **) &format);
                 while ((u8) (c - '0') < 10)
                 {
                     digits[count++] = c;
-                    c = nextChar(&format);
+                    c = nextChar((u8 **) &format);
                 }
                 switch (count)
                 {
@@ -665,7 +665,7 @@ void func_8003D0F4(void)
         state->mode = 0xE100023F;
     }
     D_8009C490.depth = 0;
-    D_8009C490.draw = func_8003BC7C;
+    D_8009C490.draw = (void (*)()) func_8003BC7C;
 }
 
 void func_8003D158(void)

@@ -15,6 +15,6 @@ extern SVec4 D_8009BFAC;
 
 void func_80077B04(Placed *arg0, Vec3 *angle, s32 factor);
 void func_80077E68(MATRIX *by);
-void func_80077CE0(MATRIX *m, MATRIX *by);
+void func_80077CE0(void *m, MATRIX *by);
 
 #endif /* MAIN_TURN_H */

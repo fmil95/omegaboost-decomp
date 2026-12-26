@@ -15,17 +15,14 @@ void *D_8012AF90 = 0;
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 7 instructions are in another order or use other registers */
 /* loads one component of the IR vector */
-#define gte_ldIR1(r0) __asm__ volatile("lwc2 $9, 0(%0)" : : "r"(r0))
-#define gte_ldIR2(r0) __asm__ volatile("lwc2 $10, 0(%0)" : : "r"(r0))
-#define gte_ldIR3(r0) __asm__ volatile("mtc2 %0, $11" : : "r"(r0))
 
 static __inline__ s32 isOutside(Vec3 *pos, s32 radius)
 {
     s32 range = 0x7800 - radius;
     s32 out = 0;
 
-    gte_ldIR1(&pos->x);
-    gte_ldIR2(&pos->z);
+    gte_lwIR1(&pos->x);
+    gte_lwIR2(&pos->z);
     gte_ldIR3(range);
     gte_sqr12();
     if (readMac1() + readMac2() > readMac3())
@@ -94,7 +91,7 @@ void func_8012AAD4(void *arg0)
     obj->unk40 = 1;
     obj->unk44 = 0;
     obj->unk48 = 0;
-    setCallback(func_8012AA10);
+    setCallback((s32(*)(void *)) func_8012AA10);
     obj->parts[0].modelA = D_8009C03C + 0x90F0;
     obj->parts[1].modelA = D_8009C03C + 0xB1F0;
     obj->parts[2].modelA = D_8009C03C + 0xC2BC;

@@ -163,7 +163,7 @@ typedef struct
 
 extern u8 D_801208D4[];
 
-void func_80122C94(void *arg0, s32 arg1, S6Obj_80122C94 *arg2, s32 arg3);
+void func_80122C94(void *arg0, void *arg1, S6Obj_80122C94 *arg2, s32 arg3);
 void func_80122ED4(S6Obj_80122ED4_4 *arg0);
 void func_8012469C(S6Obj_80122ED4_4 *arg0);
 void func_80124AFC(s32 arg0);

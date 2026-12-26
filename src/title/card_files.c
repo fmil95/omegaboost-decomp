@@ -434,7 +434,7 @@ void func_801348E4(CardRequest *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8
 
 s32 func_80134930(void)
 {
-    return bcmp(&D_801390AC, &D_80121B04, 0x13) == 0;
+    return bcmp((u8 *) &D_801390AC, &D_80121B04, 0x13) == 0;
 }
 
 static __inline__ s32 padButtons(void)

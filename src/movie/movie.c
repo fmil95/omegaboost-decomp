@@ -680,7 +680,7 @@ void func_80120190(void)
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122D1C;
-    DsSearchFile(&sp10, ptr->unk14);
+    DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
     func_80074B08();
     func_80074484(3);
@@ -700,7 +700,7 @@ void func_80120214(void)
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122D34;
-    DsSearchFile(&sp10, ptr->unk14);
+    DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
     func_80074B08();
     func_80074484(3);
@@ -720,11 +720,11 @@ void func_80120298(void)
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122DAC;
-    DsSearchFile(&sp10, ptr->unk14);
+    DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
     func_80074B08();
     func_80074484(0);
-    func_80120A8C(&D_80122DAC);
+    func_80120A8C((MovieInfo *) &D_80122DAC);
 }
 
 void func_80120310(void)
@@ -740,7 +740,7 @@ void func_80120310(void)
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122D4C;
-    DsSearchFile(&sp10, ptr->unk14);
+    DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
     func_80074B08();
     func_80074484(3);
@@ -760,7 +760,7 @@ void func_80120390(void)
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122D64;
-    DsSearchFile(&sp10, ptr->unk14);
+    DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
     func_80074B08();
     func_80074484(3);
@@ -780,7 +780,7 @@ void func_80120410(void)
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122D7C;
-    DsSearchFile(&sp10, ptr->unk14);
+    DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
     func_80074B08();
     func_80074484(3);
@@ -800,7 +800,7 @@ void func_80120490(void)
 
     func_8007A518(D_8009C07C, 0x801F7F00);
     ptr = &D_80122D94;
-    DsSearchFile(&sp10, ptr->unk14);
+    DsSearchFile((DslFILE *) &sp10, ptr->unk14);
     ptr->unk4 = (s32) ((sp10.size / 20480) - 5);
     func_80074B08();
     func_80074484(3);
@@ -912,7 +912,7 @@ s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movi
         return 0;
     }
     func_8012287C(arg2, arg3);
-    func_80121820(&D_80125048, x, y, x, y + height, isTrueColor);
+    func_80121820((MovieObj_80121820 *) &D_80125048, x, y, x, y + height, isTrueColor);
     if (isTrueColor)
     {
         func_80121934(&file, func_801213D0, movie);
@@ -944,17 +944,17 @@ s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movi
         StRingStatus(&status, &sector);
         if (movie->mode & 1)
         {
-            DecDCTin(D_80125048.vlcbuf[D_80125048.vlcid], 3);
+            DecDCTin((u_long *) D_80125048.vlcbuf[D_80125048.vlcid], 3);
         }
         else
         {
-            DecDCTin(D_80125048.vlcbuf[D_80125048.vlcid], 2);
+            DecDCTin((u_long *) D_80125048.vlcbuf[D_80125048.vlcid], 2);
         }
-        DecDCTout(D_80125048.imgbuf[D_80125048.imgid],
+        DecDCTout((u_long *) D_80125048.imgbuf[D_80125048.imgid],
                   D_80125048.slice.w * ((D_80125048.slice.h + 0xF) & ~0xF) / 2);
         while (getFrame(&D_80125048, movie) == -1)
         {
-            backloc = StGetBackloc(&pos);
+            backloc = StGetBackloc((CdlLOC *) &pos);
             if (movie->endFrame < backloc || backloc <= 0)
             {
                 pos = file.pos;
@@ -962,7 +962,7 @@ s32 func_80120510(MovieInfo *movie, s32 (*getFrame)(DecEnv *dec, MovieInfo *movi
             func_80121B98(&pos);
         }
         func_80122928(D_80125038.frame);
-        func_80121B04(&D_80125048, 0);
+        func_80121B04((MovieDecodeState *) &D_80125048, 0);
         showFrame();
         SetDispMask(1);
         do
@@ -1028,11 +1028,11 @@ s32 func_80120A8C(MovieInfo *movie)
     volume.val2 = 0x7F;
     volume.val3 = 0;
     DsMix(&volume);
-    func_80122578(D_80124908, 0x73);
+    func_80122578((s32) D_80124908, 0x73);
     func_801224A4();
-    func_80121820(&D_80125048, x, y, x, y + height, isTrueColor);
+    func_80121820((MovieObj_80121820 *) &D_80125048, x, y, x, y + height, isTrueColor);
     func_80121934(&file, func_80121500, movie);
-    while (func_80121A6C(&D_80125048, movie) == -1)
+    while (func_80121A6C((MovieDecEnv *) &D_80125048, movie) == -1)
     {
         pos = file.pos;
         func_80121B98(&pos);
@@ -1053,19 +1053,19 @@ s32 func_80120A8C(MovieInfo *movie)
         ClearImage(&bars[D_80125048.vlcid], 0, 0, 0);
         ClearImage(&bars[D_80125048.vlcid + 2], 0, 0, 0);
         StRingStatus(&status, &sector);
-        DecDCTin(D_80125048.vlcbuf[D_80125048.vlcid], 2);
-        DecDCTout(D_80125048.imgbuf[D_80125048.imgid],
+        DecDCTin((u_long *) D_80125048.vlcbuf[D_80125048.vlcid], 2);
+        DecDCTout((u_long *) D_80125048.imgbuf[D_80125048.imgid],
                   D_80125048.slice.w * ((D_80125048.slice.h + 0xF) & ~0xF) / 2);
-        while (func_80121A6C(&D_80125048, movie) == -1)
+        while (func_80121A6C((MovieDecEnv *) &D_80125048, movie) == -1)
         {
-            backloc = StGetBackloc(&pos);
+            backloc = StGetBackloc((CdlLOC *) &pos);
             if (movie->endFrame < backloc || backloc <= 0)
             {
                 pos = file.pos;
             }
             func_80121B98(&pos);
         }
-        func_80121B04(&D_80125048, 0);
+        func_80121B04((MovieDecodeState *) &D_80125048, 0);
         if (D_80122DD0 != 0)
         {
             D_80122DD0 = func_801225C8();
@@ -1151,7 +1151,7 @@ static __inline__ void showSlice(void)
     D_80125048.slice.x += D_80125048.slice.w;
     if (D_80125048.slice.x < D_80125048.rect[D_80125048.rectid].x + D_80125048.rect[D_80125048.rectid].w)
     {
-        DecDCTout(D_80125048.imgbuf[D_80125048.imgid],
+        DecDCTout((u_long *) D_80125048.imgbuf[D_80125048.imgid],
                   D_80125048.slice.w * (((D_80125048.slice.h) + 0xF) & ~0xF) / 2);
     }
     else
@@ -1161,7 +1161,7 @@ static __inline__ void showSlice(void)
         D_80125048.slice.x = D_80125048.rect[D_80125048.rectid].x;
         D_80125048.slice.y = D_80125048.rect[D_80125048.rectid].y;
     }
-    LoadImage(&rect, D_80125048.imgbuf[id]);
+    LoadImage((RECT *) &rect, (u_long *) D_80125048.imgbuf[id]);
 }
 
 void func_801213D0(void)
@@ -1240,7 +1240,7 @@ s32 func_80121614(DecEnv *dec, MovieInfo *info)
 
 void func_801217F0(MovieObj_80120190 *arg0, s32 arg1, s32 arg2)
 {
-    func_80120510(arg0, func_80121A6C, arg1, arg2);
+    func_80120510((MovieInfo *) arg0, (s32(*)(DecEnv *, MovieInfo *)) func_80121A6C, arg1, arg2);
 }
 
 void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
@@ -1275,16 +1275,16 @@ void func_80121820(MovieObj_80121820 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 ar
     arg0->unk30 = 0;
 }
 
-void func_80121934(s32 arg0, void (*callback)(), MovieInfo *info)
+void func_80121934(DslFILE *arg0, void (*callback)(), MovieInfo *info)
 {
     DecDCTReset(0);
     DecDCToutCallback(callback);
-    D_80125080 = func_8007A53C(0x18000);
+    D_80125080 = (s32) func_8007A53C(0x18000);
     if (D_80125080 == 0)
     {
         exit(0);
     }
-    StSetRing(D_80125080, 0x30);
+    StSetRing((u_long *) D_80125080, 0x30);
     StSetStream(info->mode & 1, 0, -1, 0, func_80121C0C);
     func_80121B98(arg0);
 }
@@ -1293,7 +1293,7 @@ void func_801219D4(void)
 {
     DecEnv *ptr = &D_80125048;
 
-    func_8007A6BC(D_80125080);
+    func_8007A6BC((void *) D_80125080);
     func_8007A6BC(ptr->vlcbuf[1]);
     func_8007A6BC(ptr->vlcbuf[0]);
     func_8007A6BC(ptr->imgbuf[1]);
@@ -1311,7 +1311,7 @@ s32 func_80121A6C(MovieDecEnv *arg0, void *arg1)
     s32 frame;
     s32 timeout = 0x7D0;
 
-    while ((frame = func_80121614(arg0, arg1)) == 0)
+    while ((frame = func_80121614((DecEnv *) arg0, arg1)) == 0)
     {
         if (--timeout == 0)
         {
@@ -1320,7 +1320,7 @@ s32 func_80121A6C(MovieDecEnv *arg0, void *arg1)
     }
     arg0->id = arg0->id == 0;
     func_80121CEC((PackedFrame *) frame, arg0->buffers[arg0->id]);
-    StFreeRing(frame);
+    StFreeRing((u_long *) frame);
     return 0;
 }
 
@@ -1352,7 +1352,7 @@ void func_80121B04(MovieDecodeState *dec, s32 mode)
     dec->done = 0;
 }
 
-void func_80121B98(s32 arg0)
+void func_80121B98(void *arg0)
 {
     u8 sp10;
 
@@ -1365,7 +1365,7 @@ void func_80121B98(s32 arg0)
             goto loop_1;
         }
     loop_3:
-        if (DsControl(0xE, (s32) &sp10, 0) == 0)
+        if (DsControl(0xE, &sp10, 0) == 0)
         {
             goto loop_3;
         }
@@ -1471,7 +1471,7 @@ void func_80121CEC(PackedFrame *frame, u16 *dst)
     src = (u16 *) frame->data;
     packed = (u8 *) src;
     src = (u16 *) (packed + frame->dcSize);
-    unpacked = func_80121C1C(alloca(blocks * 2), packed, blocks * 2);
+    unpacked = func_80121C1C((u8 *) alloca(blocks * 2), packed, blocks * 2);
     bits = (src[0] << 16) | src[1];
     src += 2;
     left = 16;
@@ -1702,7 +1702,7 @@ void func_80122578(s32 arg0, s16 arg1)
     s32 i;
     MovieTask *p;
 
-    D_801255E0 = arg0;
+    D_801255E0 = (MovieStep *) arg0;
     D_801255D4.current = -1;
     D_801255D4.count = arg1;
     D_801255D4.tasks = D_80125084;
@@ -1725,7 +1725,7 @@ s32 func_801225C8(void)
     task = D_80125084;
     if (func_801226D0(D_80125084, &D_801255D4) != 0)
     {
-        func_801224C8(D_80125084, &D_801255D4);
+        func_801224C8(D_80125084, (MovieObj_801224C8 *) &D_801255D4);
     }
     for (i = 0; i < 20; i++)
     {
@@ -1835,7 +1835,7 @@ void func_8012287C(s32 arg0, s32 arg1)
         D_80134634.unk0 = 0;
         D_80134634.unk4 = arg1;
         D_80134634.unk6 = 0;
-        D_80134634.unk8 = arg0;
+        D_80134634.unk8 = (void *) arg0;
         D_801255E4.current = 1;
         D_801255E4.rects[0].y = 0xC8;
         D_801255E4.rects[0].x = 0;
@@ -1909,7 +1909,7 @@ s32 func_80122A04(void)
 
 void func_80122A58(void)
 {
-    LoadImage(&D_801255E4.rects[D_801255E4.current], D_801255E4.data[D_801255E4.unk18]);
+    LoadImage((RECT *) &D_801255E4.rects[D_801255E4.current], (u_long *) D_801255E4.data[D_801255E4.unk18]);
 }
 
 static __inline__ s32 getState(void)
@@ -1964,5 +1964,5 @@ void func_80122B74(void)
 
 void func_80122B8C(void)
 {
-    ClearImage(&D_801255E4.rects[D_801255E4.current], 0, 0, 0);
+    ClearImage((RECT *) &D_801255E4.rects[D_801255E4.current], 0, 0, 0);
 }

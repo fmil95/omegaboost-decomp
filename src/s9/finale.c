@@ -60,7 +60,7 @@ void func_801268BC(S9Finale *obj)
         mix[1] = 0;
         mix[2] = 0;
         mix[3] = 0;
-        DsMix(mix);
+        DsMix((DslATV *) mix);
     case 1:
         if (obj->swing > 0)
         {
@@ -136,7 +136,7 @@ void func_801268BC(S9Finale *obj)
                 mix[0] = v;
                 mix[2] = v;
             }
-            DsMix(mix);
+            DsMix((DslATV *) mix);
         }
         break;
     case 4:
@@ -179,5 +179,5 @@ void func_80126E30(void)
     vol = D_800A7E70.unk0;
     sp10[0] = vol;
     sp10[2] = vol;
-    DsMix(sp10);
+    DsMix((DslATV *) sp10);
 }

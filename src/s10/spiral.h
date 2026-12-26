@@ -12,7 +12,7 @@ typedef struct
 typedef struct
 {
     /* 0x00 */ u8 pad0[0x28];
-    /* 0x28 */ s32 unk28;
+    /* 0x28 */ void *unk28;
 } S10Obj_801264C0; /* size 0x2C? */
 
 typedef struct

@@ -121,7 +121,7 @@ typedef struct
     /* 0x74 */ s32 unk74;
 } U7Gun;
 
-extern u8 D_80121798[];
+extern s32 D_80121798[];
 extern Vec3 D_801217BC;
 extern Vec3 D_801217C8;
 extern Vec3 D_801217D4;

@@ -72,9 +72,9 @@ static __inline__ void setStrip(StripPrim *prim, s32 color, s32 pos, s32 texture
 #define STRIP_LEFT ((StripLeft *) 0x1F800008)
 
 /* draws an image in columns of the width of the texture window */
-void func_80036F18(void *arg0, s32 pos, s32 depth, s32 color)
+void func_80036F18(const void *arg0, s32 pos, s32 depth, s32 color)
 {
-    StripImage *image = arg0;
+    const StripImage *image = arg0;
     StripWork *work = (StripWork *) 0x1F800000;
     s32 offset;
     StripPrim *prim;
@@ -174,7 +174,7 @@ void func_80037114(void *arg0, s32 uv, s32 size, s32 pos)
     D_8009C08C = (u8 *) (sprite + 1);
 }
 
-static __inline__ Obj_80012AE4 *getItem(Obj_80012AE4 *items, s32 i)
+static __inline__ const Obj_80012AE4 *getItem(const Obj_80012AE4 *items, s32 i)
 {
     return &items[i];
 }
@@ -182,11 +182,11 @@ static __inline__ Obj_80012AE4 *getItem(Obj_80012AE4 *items, s32 i)
 void func_80037178(s32 i, s32 x, s32 y, s32 depth)
 {
     s32 stage = D_800A7D90.stage;
-    Obj_80012AE4 *item;
+    const Obj_80012AE4 *item;
 
     if (stage == 0 || (stage == 1 || stage == 6))
     {
-        item = getItem(D_80012AE4[0], i);
+        item = getItem((Obj_80012AE4 *) D_80012AE4[0], i);
     }
     else
     {

@@ -101,8 +101,8 @@ void func_80121000(U6Drone *obj)
         case 1:
             break;
         case 2:
-            func_800735E0(obj, obj->glow.unk8, (s32) D_80017058);
-            playSoundCycleB(hit->unk8, 1, 4);
+            func_800735E0(obj, (Vec3 *) obj->glow.unk8, D_80017058);
+            playSoundCycleB((void *) hit->unk8, 1, 4);
             obj->health -= obj->glow.unk6;
             break;
         }
@@ -126,7 +126,7 @@ void func_80121000(U6Drone *obj)
             obj->lock.unk2C = 0;
             obj->lock.unk30 = 0;
             obj->lock.unk2 |= 2;
-            func_80064F04(obj, (s32) temp_s0_3, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj, temp_s0_3, D_8001567C, 0x1A);
             func_8005E70C(obj, &obj->anim, temp_s0_3, (s32) (&obj->spin.pos), 0x1E);
             func_8003B7D8(obj->node);
             countKill();
@@ -215,9 +215,9 @@ static __inline__ void pickTarget(U6Drone *obj)
     u32 yaw = nextRandom();
 
     func_8007897C(&obj->target, 0x2000, pitch, yaw);
-    obj->target.x += D_8009C064->unk34;
-    obj->target.y += D_8009C064->unk38;
-    obj->target.z += D_8009C064->unk3C;
+    obj->target.x += D_8009C064->pos.x;
+    obj->target.y += D_8009C064->pos.y;
+    obj->target.z += D_8009C064->pos.z;
 }
 
 /* how far an angle is from the one it turns to */
@@ -268,7 +268,7 @@ void func_80121350(U6Drone *obj)
 
         obj->spin.accel.y += 0xCA4587;
         stepDroneAnim(obj);
-        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->pos);
         turn.x = getGap(aim.x, obj->spin.pos.x);
         turn.y = getGap(aim.y, obj->spin.pos.y);
         turn.z = getGap(aim.z, obj->spin.pos.z);
@@ -326,7 +326,7 @@ void func_80121350(U6Drone *obj)
         obj->motion.accel.x = 0;
         obj->motion.accel.y = 0;
         obj->motion.accel.z = 0;
-        func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->pos);
         if (isAtTarget(obj, 0x1000))
         {
             obj->timer = 7;
@@ -336,7 +336,7 @@ void func_80121350(U6Drone *obj)
     }
     case 4:
         updateMotion(&obj->motion, 0x333);
-        func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->pos);
         if (--obj->timer < 0)
         {
             obj->timer = 0xF;
@@ -347,7 +347,7 @@ void func_80121350(U6Drone *obj)
         break;
     case 5:
         updateMotion(&obj->motion, 0x333);
-        func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&obj->spin.pos, &obj->motion.pos, &D_8009C064->pos);
         if (--obj->timer < 0)
         {
             pickTarget(obj);

@@ -13,5 +13,6 @@ extern const u8 D_80014DD4[];
 void func_80025BC8();
 void func_80039128();
 void func_800769C0();
+void func_80079BD0();
 
 #endif /* V5_H */

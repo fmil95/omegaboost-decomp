@@ -21,7 +21,7 @@ typedef struct
 typedef struct
 {
     /* 0x00 */ u8 pad0[0x6C];
-    /* 0x6C */ s32 unk6C;
+    /* 0x6C */ void *unk6C;
 } S3Obj_80128E3C; /* size 0x70? */
 
 extern S3Obj_80120BF0 D_80120BF0;

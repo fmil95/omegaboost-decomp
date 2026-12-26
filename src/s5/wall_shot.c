@@ -98,7 +98,7 @@ void func_8012BE38(S5Obj_8012BE38 *arg0)
     arg0->pos.z += arg0->vel.z >> 0xC;
     if (arg0->unk35 != 0)
     {
-        func_800735E0(arg0, pos, (s32) D_80121490);
+        func_800735E0(arg0, pos, D_80121490);
         func_80028400(pos, &screenPos);
         playHitSound(screenPos, 0xF);
         killTask(arg0);
@@ -121,13 +121,13 @@ void func_8012BE38(S5Obj_8012BE38 *arg0)
     {
         list = &D_800A7EF8;
         arg0->unk40 = list->unk10;
-        list->unk10 = (s32) box;
+        list->unk10 = box;
     }
 }
 
 void func_8012C054(s32 arg0)
 {
-    func_800493BC(arg0 + 0x18, arg0 + 0x24, 0x180, 0x2E4040C0);
+    func_800493BC((Vec3 *) (arg0 + 0x18), (Vec3 *) (arg0 + 0x24), 0x180, 0x2E4040C0);
 }
 
 u8 D_80121490[12] IN_RODATA = { 128, 0, 0, 0, 255, 128, 0, 82, 15, 0, 0, 0 };

@@ -219,7 +219,7 @@ void func_801267B0(TuObj_80127578 *arg0)
         {
             playSoundB(8, 1);
             arg0->unk4 = 0;
-            func_80127388(arg0);
+            func_80127388((s32 *) arg0);
             arg0->unk18 = 1;
             arg0->unk68++;
         }
@@ -302,7 +302,7 @@ void func_80126B0C(TuObj_80127578 *obj)
     switch (obj->unk0)
     {
     case 0:
-        func_80126DB4(obj);
+        func_80126DB4((TuMenu *) obj);
         break;
     case 1:
     case 2:
@@ -310,7 +310,7 @@ void func_80126B0C(TuObj_80127578 *obj)
     case 4:
         if (obj->unk4 != 0)
         {
-            func_801270E4(obj);
+            func_801270E4((TuLessonScreen *) obj);
         }
         if (obj->unk8 != 0)
         {
@@ -575,7 +575,7 @@ void func_80127578(TuMenu *menu)
     case 2:
     case 3:
     case 4:
-        func_801267B0(menu);
+        func_801267B0((TuObj_80127578 *) menu);
         break;
     }
 }

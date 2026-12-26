@@ -12,9 +12,7 @@ u8 D_801207C0[12] IN_RODATA = { 255, 128, 32, 58, 0, 2, 0, 12, 3, 0, 0, 0 };
 
 u8 D_801207CC[12] IN_RODATA = { 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0 };
 
-u8 D_801207D8[24] IN_RODATA = {
-    192, 128, 96, 58, 0, 0, 0, 58, 96, 64, 48, 58, 96, 64, 48, 58, 0, 0, 0, 58, 0, 0, 0, 58,
-};
+s32 D_801207D8[6] IN_RODATA = { 0x3A6080C0, 0x3A000000, 0x3A304060, 0x3A304060, 0x3A000000, 0x3A000000 };
 
 void func_80123178(void *arg0, Vec3 *arg1, s32 arg2)
 {
@@ -73,12 +71,12 @@ static __inline__ s32 isWalkerAbove(S4Walker *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -102,7 +100,7 @@ void func_801232A0(S4Walker *obj)
     }
     pos = &obj->motion.pos;
     obj->spin.accel.y +=
-        getTurn(func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z),
+        getTurn(func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z),
                 obj->spin.pos.y, 0x51);
     func_8007897C(&dir, 0x2AAAA, obj->spin.pos.x, obj->spin.pos.y);
     obj->motion.accel.x += dir.x;
@@ -197,7 +195,7 @@ void func_801237C8(S4Walker *obj)
             Obj20 *list = &D_800A7EF8;
 
             obj->box.unkC = list->unk10;
-            list->unk10 = (s32) box;
+            list->unk10 = box;
         }
     }
 }

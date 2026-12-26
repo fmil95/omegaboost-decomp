@@ -72,7 +72,7 @@ void func_801218C4(void *arg0)
     func_8006000C(arg0);
     func_80071624(arg0, D_801218AC);
     func_800579BC(func_8007A2A4(), D_80014DD4);
-    func_80025BC8(D_8009C064, &D_8009C064->unk34, (u8 *) D_8009C064 + 0x8C, D_801206F8);
+    func_80025BC8(D_8009C064, &D_8009C064->pos, (u8 *) D_8009C064 + 0x8C, D_801206F8);
 }
 
 void func_80121A90(void)
@@ -113,10 +113,10 @@ void func_80121B84(Obj24 *arg0)
 {
     s32 temp_s2;
 
-    temp_s2 = &arg0->unk10;
-    func_8006F448(D_8009C03C + 0x16710, temp_s2, &arg0->unk4, 0x8000);
+    temp_s2 = (s32) &arg0->unk10;
+    func_8006F448(D_8009C03C + 0x16710, temp_s2, (s32) &arg0->unk4, 0x8000);
     func_8006F448(D_8009C03C + 0x148B4, 0, 0, 0);
-    func_80121C0C(temp_s2, arg0->unk1C, arg0->unk20);
+    func_80121C0C((Vec3 *) temp_s2, arg0->unk1C, arg0->unk20);
 }
 
 static __inline__ void setRingPoint(s16 *x, s16 *y, s32 sine, s32 cosine, s32 radius)

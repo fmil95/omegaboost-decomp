@@ -41,7 +41,7 @@ CPP_FLAGS   := $(INCLUDES) -nostdinc -undef -Wall -lang-c -fno-builtin \
 # The main EXE uses $gp small data (-G8); overlays at 0x80120000 are out of
 # $gp range and were built with -G0. GVALUE is set per object below.
 GVALUE      := 8
-CC_FLAGS     = -O2 -G$(GVALUE) -mips1 -mcpu=3000 -mgas -msoft-float -quiet -fgnu-linker -w
+CC_FLAGS     = -O2 -G$(GVALUE) -mips1 -mcpu=3000 -mgas -msoft-float -quiet -fgnu-linker -Wimplicit
 AS_FLAGS    := -EL -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0 -Iinclude
 # (--use-comm-section: small globals defined in C become common symbols, so that the
 #  addresses in the linker scripts place them and they are still reached through $gp)

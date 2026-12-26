@@ -62,9 +62,9 @@ s32 func_80039008(Vec3 *pos)
     s32 shift;
     s32 sum;
 
-    rel->x = pos->x - D_8009C064->unk34;
-    ((Vec3 *) 0x1F800004)->x = pos->y - D_8009C064->unk38;
-    ((Vec3 *) 0x1F800008)->x = pos->z - D_8009C064->unk3C;
+    rel->x = pos->x - D_8009C064->pos.x;
+    ((Vec3 *) 0x1F800004)->x = pos->y - D_8009C064->pos.y;
+    ((Vec3 *) 0x1F800008)->x = pos->z - D_8009C064->pos.z;
     shift = getVectorShift(rel);
     gte_ldir1(rel->x >> shift);
     gte_ldir2(rel->y >> shift);
@@ -79,7 +79,7 @@ s32 func_80039008(Vec3 *pos)
 
 void func_80039128(s32 arg0)
 {
-    GameState *game = func_8007A198(arg0, 0xB8, func_80039228, func_8003AEF0, 0);
+    GameState *game = func_8007A198((void *) arg0, 0xB8, func_80039228, func_8003AEF0, 0);
 
     D_8009C030 = game;
     game->unk0 = 0;
@@ -160,7 +160,7 @@ static __inline__ s32 getWorkRoll(void)
 /* the roll that is left once a view is turned back by its other two angles */
 #define getRoll(roll, view, angles) \
     { \
-        func_80078014(WORK_ROTATION, view); \
+        func_80078014((MATRIX *) WORK_ROTATION, view); \
         invertAim(); \
         turnWorkY((angles).y); \
         turnWorkX((angles).x); \
@@ -219,9 +219,9 @@ static __inline__ s32 pullTo(s32 pos, s32 goal, s32 factor)
     { \
         Vec3 *to = (target)->pos; \
 \
-        AIM_X = to->x - D_8009C064->unk34; \
-        AIM_Y = to->y - D_8009C064->unk38; \
-        AIM_Z = to->z - D_8009C064->unk3C; \
+        AIM_X = to->x - D_8009C064->pos.x; \
+        AIM_Y = to->y - D_8009C064->pos.y; \
+        AIM_Z = to->z - D_8009C064->pos.z; \
     }
 
 /* aims at the closest target */
@@ -300,7 +300,7 @@ void func_80039228(Aim *arg0)
     {
         if (arg0->target != NULL)
         {
-            func_80078A9C(&arg0->angle, (Vec3 *) &D_8009C064->unk34, arg0->target->pos);
+            func_80078A9C(&arg0->angle, (Vec3 *) &D_8009C064->pos, arg0->target->pos);
             if (arg0->time < 0x18)
             {
                 getRoll(arg0->angle.z, angles, arg0->angle);
@@ -328,9 +328,9 @@ void func_80039228(Aim *arg0)
         func_800796BC(&arg0->turn.pos, &arg0->angle, 0x170);
         getRoll(arg0->turn.pos.z, &old, arg0->turn.pos);
     }
-    arg0->pos.x = D_8009C064->unk34;
-    arg0->pos.y = D_8009C064->unk38;
-    arg0->pos.z = D_8009C064->unk3C + arg0->height;
+    arg0->pos.x = D_8009C064->pos.x;
+    arg0->pos.y = D_8009C064->pos.y;
+    arg0->pos.z = D_8009C064->pos.z + arg0->height;
     if (D_800A7E90.unkC[1] != 0 && D_800A7D90.unk0 != 0)
     {
         if (arg0->next != NULL)
@@ -408,9 +408,9 @@ s32 func_8003A0E0(Vec3 *arg0)
             s32 sum;
             s32 distance;
 
-            rel->x = D_8009C064->unk34 - target->x;
-            ((Vec3 *) 0x1F800004)->x = D_8009C064->unk38 - target->y;
-            ((Vec3 *) 0x1F800008)->x = D_8009C064->unk3C - target->z;
+            rel->x = D_8009C064->pos.x - target->x;
+            ((Vec3 *) 0x1F800004)->x = D_8009C064->pos.y - target->y;
+            ((Vec3 *) 0x1F800008)->x = D_8009C064->pos.z - target->z;
             shift = getVectorShift(rel);
             gte_ldir1(rel->x >> shift);
             gte_ldir2(rel->y >> shift);
@@ -449,7 +449,7 @@ void func_8003A2CC(ListNode *node, Vec3 *out)
     s32 closer;
 
     work->radius = radius;
-    dx = pos->x - player->unk34;
+    dx = pos->x - player->pos.x;
     extent = dx;
     if (extent < 0)
     {
@@ -457,7 +457,7 @@ void func_8003A2CC(ListNode *node, Vec3 *out)
     }
     least = extent;
     work->rel.x = dx;
-    dy = pos->y - player->unk38;
+    dy = pos->y - player->pos.y;
     y = dy;
     if (y < 0)
     {
@@ -465,7 +465,7 @@ void func_8003A2CC(ListNode *node, Vec3 *out)
     }
     closer = y < extent;
     work->rel.y = dy;
-    z = pos->z - player->unk3C;
+    z = pos->z - player->pos.z;
     work->rel.z = z;
     if (z < 0)
     {
@@ -512,7 +512,7 @@ void func_8003A2CC(ListNode *node, Vec3 *out)
             work->dir.vy = work->rel.y;
             work->dir.vz = work->rel.z;
             sum >>= 8;
-            func_800795A8(&work->angle, &work->dir);
+            func_800795A8(&work->angle, (SVec4 *) &work->dir);
             func_8007897C(&work->push, sum, work->angle.x, work->angle.y);
             out->x += work->push.x;
             out->y += work->push.y;
@@ -577,16 +577,16 @@ void func_8003A504(Vec3 *out)
     out->z = 0;
     out->y += game->unk44;
     player = D_8009C064;
-    pos = (Vec3 *) &player->unk34;
+    pos = (Vec3 *) &player->pos;
     if (game->unk40 != 0)
     {
-        s32 height = 0x1000 - player->unk38;
+        s32 height = 0x1000 - player->pos.y;
 
         if (height > 0)
         {
             out->y += height << 5;
         }
-        height = 0x8000 - player->unk38;
+        height = 0x8000 - player->pos.y;
         if (height < 0)
         {
             out->y += height * 4;
@@ -614,24 +614,24 @@ void func_8003A504(Vec3 *out)
                     spark.x = ((cosine * 0x400) >> 12) + pos->x;
                     spark.y = ((sine * 0x400) >> 12) + pos->y;
                     spark.z = pos->z;
-                    func_80073B30(game, &spark, angle + 0x40000000, D_80017058);
+                    func_80073B30(game, &spark, angle + 0x40000000, (BurstConfig *) D_80017058);
                     if (getStageKind(D_800A7C30.unk0) == 4)
                     {
-                        playSoundAt(&D_8009C064->unk34, 3, 2);
+                        playSoundAt(&D_8009C064->pos, 3, 2);
                     }
                 }
                 if (depth > 0x1000)
                 {
                     shakeView();
                     hurtByWall();
-                    func_8005C0A4(game, (Vec3 *) &D_8009C064->unk34, (SparkConfig *) D_80015208);
+                    func_8005C0A4(game, (Vec3 *) &D_8009C064->pos, (SparkConfig *) D_80015208);
                     if (getStageKind(D_800A7C30.unk0) == 4)
                     {
-                        playSoundAt(&D_8009C064->unk34, 3, 1);
+                        playSoundAt(&D_8009C064->pos, 3, 1);
                     }
                     else
                     {
-                        playSoundAtB(&D_8009C064->unk34, 1, 0xD);
+                        playSoundAtB(&D_8009C064->pos, 1, 0xD);
                     }
                 }
             }
@@ -656,7 +656,7 @@ void func_8003A504(Vec3 *out)
                 spark.x = ((cosine * 0x400) >> 12) + pos->x;
                 spark.y = pos->y;
                 spark.z = ((sine * 0x400) >> 12) + pos->z;
-                func_80073B30(game, &spark, angle + 0x40000000, D_80017058);
+                func_80073B30(game, &spark, angle + 0x40000000, (BurstConfig *) D_80017058);
             }
         }
         {

@@ -135,7 +135,7 @@ void func_801249F8(S9Shatter *obj)
                 gte_ldv0(&piece->pos);
                 gte_rtv0tr();
                 gte_stlvnl(SHARD_POINT);
-                func_80064F04(obj, (s32) SHARD_POINT, (s32) D_8001567C, 0x1A);
+                func_80064F04(obj, (Vec3 *) SHARD_POINT, D_8001567C, 0x1A);
                 playSoundCycleB(pos, 2, 3);
                 piece->visible = 0;
             }
@@ -199,7 +199,7 @@ void func_80124D10(S9Limbs *obj)
 
 void func_801251E0(S9Obj_801251E0 *arg0)
 {
-    func_8007A6BC(arg0->unk20);
+    func_8007A6BC((void *) arg0->unk20);
 }
 
 /* the parts let go of the player's missiles and the snake blows up */
@@ -330,7 +330,7 @@ void func_80125204(S9Snake *obj)
         Vec3 angle;
         S9Slot *head = &obj->parts[obj->head];
 
-        func_80078A9C(&angle, &head->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&angle, &head->motion.pos, &D_8009C064->pos);
         steerPart(head, &angle, 0x333);
         pushSnake(obj);
         if (--obj->timer < 0)

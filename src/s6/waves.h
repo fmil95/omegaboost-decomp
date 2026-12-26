@@ -22,10 +22,10 @@ extern u8 D_80121DA0[];
 extern u8 D_80121E30[];
 extern u8 D_80121EC0[];
 extern u8 D_80121F50[];
-extern u8 D_80121F78[];
-extern u8 D_80121F84[];
+extern Vec3 D_80121F78[];
+extern Vec3 D_80121F84[];
 extern u8 D_80121F90[];
-extern u8 D_80122044[];
+extern Vec3 D_80122044[];
 extern u8 D_80122050[];
 
 void func_8013397C(s32 arg0);

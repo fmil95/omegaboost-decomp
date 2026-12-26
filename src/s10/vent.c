@@ -218,16 +218,16 @@ static __inline__ void initHullPart(S10HullPart *part, s32 index, Vec3 *from, Ve
     switch (kind)
     {
     case 0:
-        setPartModel(part, D_8009C03C + 0x23CA8, 1);
+        setPartModel(part, (void *) (D_8009C03C + 0x23CA8), 1);
         break;
     case 1:
-        setPartModel(part, D_8009C03C + 0x21830, 1);
+        setPartModel(part, (void *) (D_8009C03C + 0x21830), 1);
         break;
     case 2:
-        setPartModel(part, D_8009C03C + 0x22A7C, 1);
+        setPartModel(part, (void *) (D_8009C03C + 0x22A7C), 1);
         break;
     case 3:
-        setPartModel(part, D_8009C03C + 0x25820, 1);
+        setPartModel(part, (void *) (D_8009C03C + 0x25820), 1);
         break;
     }
     part->kind = kind;
@@ -262,7 +262,7 @@ void func_80129014(void *arg0)
     obj->motion.pos.x = 0;
     obj->motion.pos.y = 0;
     obj->motion.pos.z = 0;
-    obj->motion.pos.z = D_8009C064->unk3C - 0x15000;
+    obj->motion.pos.z = D_8009C064->pos.z - 0x15000;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -467,11 +467,11 @@ static __inline__ void breakPart(S10HullPart *part)
     unlockPart(part);
     if (part->kind == 3)
     {
-        part->model = D_8009C03C + 0x2645C;
+        part->model = (void *) (D_8009C03C + 0x2645C);
     }
     else
     {
-        part->model = D_8009C03C + 0x24BF4;
+        part->model = (void *) (D_8009C03C + 0x24BF4);
     }
     func_8003B880(part->node);
     part->unkA8 = 0;
@@ -507,7 +507,7 @@ static __inline__ s32 hitPart(S10HullPart *part)
             break;
         case 2:
             jolt(part);
-            func_800735E0(D_801397B8, part->glow.unk8, D_80017058);
+            func_800735E0(D_801397B8, (Vec3 *) part->glow.unk8, D_80017058);
             playCoreSoundCycle((void *) glow->unk8, 1, 4);
             damage += part->glow.unk6;
             part->health -= damage;
@@ -536,7 +536,7 @@ static __inline__ s32 hitPart(S10HullPart *part)
         case 1:
             break;
         case 2:
-            func_800735E0(D_801397B8, part->glow.unk8, D_80122290);
+            func_800735E0(D_801397B8, (Vec3 *) part->glow.unk8, D_80122290);
             break;
         }
     }
@@ -547,25 +547,25 @@ static __inline__ void aimCannon(Obj7F4 *player, Vec3 *from)
 {
     Vec3 angle;
 
-    func_80078A9C(&angle, from, &player->unk34);
-    func_8012760C(D_801397B8, from, &angle);
+    func_80078A9C(&angle, from, &player->pos);
+    func_8012760C(D_801397B8, from, (S10Obj_8012760C *) &angle);
 }
 
 static __inline__ s32 isLeftNear(S10HullPart *part, s32 range)
 {
     s32 d;
 
-    d = part->points[2].x - D_8009C064->unk34;
+    d = part->points[2].x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = part->points[2].y - D_8009C064->unk38;
+    d = part->points[2].y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = part->points[2].z - D_8009C064->unk3C;
+    d = part->points[2].z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -573,17 +573,17 @@ static __inline__ s32 isRightNear(S10HullPart *part, s32 range)
 {
     s32 d;
 
-    d = part->points[3].x - D_8009C064->unk34;
+    d = part->points[3].x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = part->points[3].y - D_8009C064->unk38;
+    d = part->points[3].y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = part->points[3].z - D_8009C064->unk3C;
+    d = part->points[3].z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -915,13 +915,13 @@ void func_80129748(S10Warship *obj)
     }
     if (obj->unk40C != 0)
     {
-        if (obj->motion.pos.z < D_8009C064->unk3C)
+        if (obj->motion.pos.z < D_8009C064->pos.z)
         {
             func_8003ACC8();
             obj->unk40C = 0;
         }
     }
-    else if (obj->motion.pos.z > D_8009C064->unk3C)
+    else if (obj->motion.pos.z > D_8009C064->pos.z)
     {
         func_8003AB8C();
         obj->unk40C = 1;
@@ -1067,7 +1067,7 @@ void func_8012B5E0(S10Warship *obj)
     steadyShip(obj);
     obj->spin.accel.z += 0x143A27;
     obj->motion.accel.z += 0x38E38;
-    if (isAhead(&obj->motion, D_8009C064->unk3C + obj->unk470 + 0x1000))
+    if (isAhead(&obj->motion, D_8009C064->pos.z + obj->unk470 + 0x1000))
     {
         obj->mode = 1;
         obj->step = 0;
@@ -1150,8 +1150,8 @@ void func_8012B9E4(S10Warship *obj)
         obj->mode = 2;
         obj->step = 0;
     }
-    target = (Vec3 *) &D_8009C064->unk34;
-    if (obj->motion.pos.z < D_8009C064->unk3C + obj->unk470)
+    target = (Vec3 *) &D_8009C064->pos;
+    if (obj->motion.pos.z < D_8009C064->pos.z + obj->unk470)
     {
         obj->motion.accel.z += fadeTo(target->z + obj->unk470, obj->motion.pos.z, 0x14);
     }
@@ -1171,9 +1171,9 @@ static __inline__ void turnPart(S10HullPart *part)
 
 static __inline__ void followShip(S10Warship *obj, s32 near, s32 far)
 {
-    Vec3 *target = (Vec3 *) &D_8009C064->unk34;
+    Vec3 *target = (Vec3 *) &D_8009C064->pos;
 
-    if (obj->motion.pos.z < D_8009C064->unk3C + obj->unk470)
+    if (obj->motion.pos.z < D_8009C064->pos.z + obj->unk470)
     {
         obj->motion.accel.z += fadeTo(target->z + obj->unk470, obj->motion.pos.z, near);
     }
@@ -1191,7 +1191,7 @@ static __inline__ void aimShip(S10Warship *obj)
     s32 factor = 0x28;
 
     func_80079F48(q, D_8012241C, &obj->matrix);
-    func_80078CBC(&angle, q);
+    func_80078CBC(&angle, (Vec3 *) q);
     turn.x = angle.x - obj->spin.pos.x;
     turn.y = angle.y - obj->spin.pos.y;
     turn.z = angle.z - obj->spin.pos.z;
@@ -1594,8 +1594,8 @@ static __inline__ void showVentGlow(Glow *glow)
     glow->unk1 = 0;
     if (!(glow->unk2 & 2))
     {
-        glow->unkC = list->unk10;
-        list->unk10 = (s32) glow;
+        glow->unkC = (s32) list->unk10;
+        list->unk10 = glow;
     }
 }
 
@@ -1727,7 +1727,7 @@ static __inline__ void blowPart(S10HullPart *part)
 
 static __inline__ void blastShip(S10Warship *obj, Vec3 *pos)
 {
-    func_80064F04((s32) obj, (s32) pos, (s32) D_8001567C, 0x1A);
+    func_80064F04(obj, pos, D_8001567C, 0x1A);
     playSoundCycleB(pos, 2, 3);
 }
 

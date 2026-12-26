@@ -158,7 +158,7 @@ void func_8007AF5C(DebugCamera *arg0)
     }
     for (j = 0; j < 10; j++)
     {
-        func_8007B184(target);
+        func_8007B184((Chaser *) target);
     }
 }
 #else

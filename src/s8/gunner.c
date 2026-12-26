@@ -50,9 +50,9 @@ void func_8012F91C(void *arg0, Vec3 *arg1)
     obj->motion.pos.x = arg1->x;
     obj->motion.pos.y = arg1->y;
     obj->motion.pos.z = arg1->z;
-    obj->motion.pos.x += D_8009C064->unk34;
-    obj->motion.pos.z += D_8009C064->unk3C;
-    rot.y = func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+    obj->motion.pos.x += D_8009C064->pos.x;
+    obj->motion.pos.z += D_8009C064->pos.z;
+    rot.y = func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z);
     rot.x = 0;
     rot.z = 0;
     obj->spin.accel.x = 0;
@@ -139,7 +139,7 @@ void func_8012FBD8(S8Gunship *obj)
 
         if (obj->glow.unk1 == 2)
         {
-            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            func_800735E0(obj, (Vec3 *) obj->glow.unk8, D_80017058);
             playSoundCycleB((void *) glow->unk8, 1, 4);
             obj->health -= obj->glow.unk6;
             if (obj->health <= 0)
@@ -157,7 +157,7 @@ void func_8012FBD8(S8Gunship *obj)
             case 7:
             case 8:
                 playBoltSoundCycle(&obj->guns[i], 2, 3);
-                func_80064F04((s32) obj, &obj->guns[i], (s32) D_8001567C, 0x1A);
+                func_80064F04(obj, &obj->guns[i], D_8001567C, 0x1A);
                 obj->health -= obj->locks[i].damage;
                 break;
             }
@@ -211,11 +211,11 @@ void func_80130480(S8Gunship *arg0)
         arg0->state = 1;
     case 1:
         arg0->spin.accel.y += getTurn(
-            func_8007A858(D_8009C064->unk34 - arg0->motion.pos.x, D_8009C064->unk3C - arg0->motion.pos.z),
+            func_8007A858(D_8009C064->pos.x - arg0->motion.pos.x, D_8009C064->pos.z - arg0->motion.pos.z),
             arg0->spin.pos.y, 8);
         arg0->spin.accel.z = -arg0->spin.accel.y >> 2;
-        if (abs(D_8009C064->unk34 - arg0->motion.pos.x) + abs(D_8009C064->unk38 - arg0->motion.pos.y) +
-                abs(D_8009C064->unk3C - arg0->motion.pos.z) <=
+        if (abs(D_8009C064->pos.x - arg0->motion.pos.x) + abs(D_8009C064->pos.y - arg0->motion.pos.y) +
+                abs(D_8009C064->pos.z - arg0->motion.pos.z) <=
             0x6000)
         {
             arg0->mode = 1;
@@ -231,7 +231,7 @@ void func_80130480(S8Gunship *arg0)
 
 static __inline__ s32 getPlayerDirection(S8Gunship *obj)
 {
-    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+    return func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z);
 }
 
 static __inline__ void movePitch(S8Gunship *obj, s32 factor)
@@ -323,17 +323,17 @@ static __inline__ s32 isGunshipNear(S8Gunship *obj, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - D_8009C064->unk34;
+    d = obj->motion.pos.x - D_8009C064->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - D_8009C064->unk38;
+    d = obj->motion.pos.y - D_8009C064->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - D_8009C064->unk3C;
+    d = obj->motion.pos.z - D_8009C064->pos.z;
     return abs(d) <= range;
 }
 
@@ -380,7 +380,7 @@ void func_80130B18(S8Gunship *obj)
             p.x += obj->motion.pos.x;
             p.y += obj->motion.pos.y;
             p.z += obj->motion.pos.z;
-            func_80064F04(obj, (s32) &p, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj, &p, D_8001567C, 0x1A);
             if (randomSide())
             {
                 playSoundCycleB(&p, 2, 3);

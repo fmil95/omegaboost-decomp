@@ -312,8 +312,10 @@ void func_80135354(TextMenu *menu)
                 printf(D_80121BC0, &menu->cursor, i, j);
                 exit(-1);
             }
-            func_8003D2EC(func_8013232C(&menu->cursor, i, j) != 0 && func_80131A9C() != 0 ? menu->colorA
-                                                                                          : menu->colorB);
+            func_8003D2EC(func_8013232C((TitleObj_8013232C *) &menu->cursor, i, j) != 0 &&
+                                  func_80131A9C() != 0
+                              ? menu->colorA
+                              : menu->colorB);
             func_8003D22C(1, 0);
             func_8003D194(menu->lines[idx].label.x, menu->lines[idx].label.y);
             if (menu->hidden == 0)
@@ -342,7 +344,7 @@ void func_801354B4(TextMenu *menu)
                 printf(D_80121BC0, &menu->cursor, i, j);
                 exit(-1);
             }
-            if (func_8013232C(&menu->cursor, i, j) != 0)
+            if (func_8013232C((TitleObj_8013232C *) &menu->cursor, i, j) != 0)
             {
                 func_8003D2EC(menu->colorA);
                 func_8003D22C(2, 0);

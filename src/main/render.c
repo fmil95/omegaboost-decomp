@@ -278,11 +278,11 @@ void func_80074C74(void)
 
     if (D_8009C058 == (u8 *) D_800A7F28)
     {
-        SetDrawArea(area, &D_800170E0[0]);
+        SetDrawArea(area, (RECT *) &D_800170E0[0]);
     }
     else
     {
-        SetDrawArea(area, &D_800170E0[1]);
+        SetDrawArea(area, (RECT *) &D_800170E0[1]);
     }
     ot = D_8009C058;
     addPrimFast(ot + 0x74, area, 2);

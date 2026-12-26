@@ -60,7 +60,7 @@ void func_801369A0(Obj4C *arg0)
     box = &arg0->unk30;
     if (arg0->unk31 != 0)
     {
-        func_800735E0(arg0, pos, (s32) &D_80122F48);
+        func_800735E0(arg0, pos, &D_80122F48);
         func_80028400(pos, &screenPos);
         playHitSound(screenPos, 0xF);
         killTask(arg0);
@@ -68,7 +68,7 @@ void func_801369A0(Obj4C *arg0)
     }
     if (arg0->pos.y <= 0)
     {
-        func_80073720(arg0, pos, (s32) &D_80122F48);
+        func_80073720(arg0, pos, &D_80122F48);
         killTask(arg0);
         return;
     }
@@ -82,7 +82,7 @@ void func_801369A0(Obj4C *arg0)
     {
         list = &D_800A7EF8;
         arg0->unk3C = list->unk10;
-        list->unk10 = (s32) box;
+        list->unk10 = box;
     }
 }
 

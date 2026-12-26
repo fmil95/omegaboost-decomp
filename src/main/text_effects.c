@@ -42,7 +42,7 @@ char D_8009BC88[] = "(%4d)\n";
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the values are copied in another order */
 /* types out a text, one character at a time or all at once */
-void func_800477AC(void *parent, TypeStyle *style, s32 pos, u8 *text)
+void func_800477AC(void *parent, const TypeStyle *style, s32 pos, u8 *text)
 {
     GlyphWord glyph;
     TextPos at;
@@ -133,7 +133,7 @@ void func_80047990(TypedChar *arg0)
                 s32 x = arg0->pos.x + arg0->glyph.glyph.w;
                 u8 *text = arg0->text + 1;
                 s32 y = arg0->pos.y;
-                TypeStyle *style = arg0->style;
+                const TypeStyle *style = arg0->style;
 
                 func_800477AC(func_8007A2A4(), style, (y << 16) | (x & 0xFFFF), text);
             }
@@ -538,7 +538,7 @@ INCLUDE_ASM("asm/nonmatchings/main/text_effects", func_80048A94);
 
 void *func_80049080(s32 arg0, s32 arg1, s32 arg2)
 {
-    Obj_80049080 *obj = func_8007A198(arg0, 0x2C, func_80049118, func_80048A94, 0);
+    Obj_80049080 *obj = func_8007A198((void *) arg0, 0x2C, func_80049118, func_80048A94, 0);
     s32 shift = 1;
 
     obj->unk0 = arg1;

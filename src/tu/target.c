@@ -120,10 +120,10 @@ void func_80124E0C(TuObj_80122264 *arg0, Vec3 *arg1)
     temp_v0->motion.speed.x = 0;
     temp_v0->motion.speed.y = 0;
     temp_v0->motion.speed.z = 0;
-    temp_v0->motion.pos.x = (s32) (arg1->x + D_8009C064->unk34);
+    temp_v0->motion.pos.x = (s32) (arg1->x + D_8009C064->pos.x);
     temp_a1 = &temp_v0->motion.pos;
-    temp_v0->motion.pos.y = (s32) (arg1->y + D_8009C064->unk38);
-    temp_v0->motion.pos.z = (s32) (arg1->z + D_8009C064->unk3C);
+    temp_v0->motion.pos.y = (s32) (arg1->y + D_8009C064->pos.y);
+    temp_v0->motion.pos.z = (s32) (arg1->z + D_8009C064->pos.z);
     temp_v0->spin.accel.x = 0;
     temp_v0->spin.accel.y = 0;
     temp_v0->spin.accel.z = 0;
@@ -257,7 +257,7 @@ void func_80124F88(TuTarget *obj)
     {
         if (obj->glow.unk1 == 2)
         {
-            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            func_800735E0(obj, (Vec3 *) obj->glow.unk8, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             obj->health -= obj->glow.unk6;
         }
@@ -278,9 +278,9 @@ void func_80124F88(TuTarget *obj)
         }
     }
     place = obj->place;
-    point.x = place->x + D_8009C064->unk34;
-    point.y = place->y + D_8009C064->unk38;
-    point.z = place->z + D_8009C064->unk3C;
+    point.x = place->x + D_8009C064->pos.x;
+    point.y = place->y + D_8009C064->pos.y;
+    point.z = place->z + D_8009C064->pos.z;
     pull.x = point.x - obj->motion.pos.x;
     pull.y = point.y - obj->motion.pos.y;
     pull.z = point.z - obj->motion.pos.z;

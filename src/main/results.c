@@ -278,7 +278,7 @@ static __inline__ s32 countStages(void)
 
 static __inline__ void drawImageAt(s32 x, s32 y, s32 width, s32 height, const Pair97E20 *image)
 {
-    func_80037114(image, (y << 16) | x, (height << 16) | width, image->unk4);
+    func_80037114((void *) image, (y << 16) | x, (height << 16) | width, image->unk4);
 }
 
 static __inline__ s32 getLastRow(void)
@@ -383,7 +383,7 @@ void func_8002538C(Obj_8009C148 *arg0)
     {
         func_8003CAE0(func_80025A84());
     }
-    func_8003CAE0(func_80025A4C());
+    func_8003CAE0((const char *) func_80025A4C());
     func_8003D1C4(0, 7);
     func_8003D22C(0, 0);
     func_8003CAE0("(%dpts)", arg0->total.unk18 * 100 / 4096);
@@ -633,7 +633,7 @@ void func_80025BC8(void *arg0, Vec3 *origin, Vec3 *angle, CameraPath *path)
     {
         Vec3 *from;
 
-        func_80079DA8(&camera->pos, &camera->path[camera->frame], camera->originAngle);
+        func_80079DA8(&camera->pos, (SVec4 *) &camera->path[camera->frame], camera->originAngle);
         from = camera->origin;
         camera->pos.x += from->x;
         camera->pos.y += from->y;
@@ -642,20 +642,20 @@ void func_80025BC8(void *arg0, Vec3 *origin, Vec3 *angle, CameraPath *path)
     }
     else
     {
-        func_80079DA8(&camera->pos, &camera->path[camera->frame], &camera->angle);
+        func_80079DA8(&camera->pos, (SVec4 *) &camera->path[camera->frame], &camera->angle);
         camera->pos.x += camera->offset.x;
         camera->pos.y += camera->offset.y;
         camera->pos.z += camera->offset.z;
         camera->pos.z += D_8009C030->unk4C;
     }
-    func_80078014(&camera->matrix, camera->attached != 0 ? camera->originAngle : &camera->angle);
+    func_80078014((MATRIX *) &camera->matrix, camera->attached != 0 ? camera->originAngle : &camera->angle);
     dir.x = camera->path[camera->frame].target.x - camera->path[camera->frame].pos.x;
     dir.y = camera->path[camera->frame].target.y - camera->path[camera->frame].pos.y;
     dir.z = camera->path[camera->frame].target.z - camera->path[camera->frame].pos.z;
     func_80078CBC(&turn, &dir);
     turn.z = -(camera->path[camera->frame].pos.w << 16);
-    func_80078014(WORK_ROTATION, &turn);
-    func_80077CE0(&camera->matrix, WORK_ROTATION);
+    func_80078014((MATRIX *) WORK_ROTATION, &turn);
+    func_80077CE0(&camera->matrix, (MATRIX *) WORK_ROTATION);
     if (D_800A7E90.unk4 == 0 || camera->inReplay != 0)
     {
         D_800A7D18.unk0 = camera->pos.x;
@@ -711,7 +711,7 @@ void func_80025F90(PathCamera *arg0)
     pos = &arg0->pos;
     if (arg0->attached != 0)
     {
-        func_80079DA8(pos, &arg0->path[arg0->frame], arg0->originAngle);
+        func_80079DA8(pos, (SVec4 *) &arg0->path[arg0->frame], arg0->originAngle);
         origin = arg0->origin;
         arg0->pos.x += origin->x;
         arg0->pos.y += origin->y;
@@ -720,21 +720,21 @@ void func_80025F90(PathCamera *arg0)
     }
     else
     {
-        func_80079DA8(pos, &arg0->path[arg0->frame], &arg0->angle);
+        func_80079DA8(pos, (SVec4 *) &arg0->path[arg0->frame], &arg0->angle);
         arg0->pos.x += arg0->offset.x;
         arg0->pos.y += arg0->offset.y;
         arg0->pos.z += arg0->offset.z;
         arg0->pos.z += D_8009C030->unk4C;
     }
-    func_80078014(&arg0->matrix, arg0->attached != 0 ? arg0->originAngle : &arg0->angle);
+    func_80078014((MATRIX *) &arg0->matrix, arg0->attached != 0 ? arg0->originAngle : &arg0->angle);
     dir.x = arg0->path[arg0->frame].target.x - arg0->path[arg0->frame].pos.x;
     dir.y = arg0->path[arg0->frame].target.y - arg0->path[arg0->frame].pos.y;
     dir.z = arg0->path[arg0->frame].target.z - arg0->path[arg0->frame].pos.z;
     func_80078CBC(&angle, &dir);
     matrix = &arg0->matrix;
     angle.z = -(arg0->path[arg0->frame].pos.w << 16);
-    func_80078014(WORK_ROTATION, &angle);
-    func_80077CE0(matrix, WORK_ROTATION);
+    func_80078014((MATRIX *) WORK_ROTATION, &angle);
+    func_80077CE0(matrix, (MATRIX *) WORK_ROTATION);
 }
 
 /* copies four words at a time */
@@ -790,7 +790,7 @@ void func_8002621C(Obj_8004EE5C *arg0)
 
 void func_8002628C(void)
 {
-    func_80024CFC(&D_8009C148);
+    func_80024CFC((ResultScreen *) &D_8009C148);
     func_80035994(D_8009C148.unk154);
     D_8009C148.state = 0;
 }
@@ -806,7 +806,7 @@ void func_800262C4(void)
         }
         break;
     case 1:
-        func_80034CD8(D_8009C148.unk154);
+        func_80034CD8((MapCursor *) D_8009C148.unk154);
         break;
     }
 }
@@ -819,7 +819,7 @@ void func_80026328(void)
         func_8002538C(&D_8009C148);
         break;
     case 1:
-        func_80035404(D_8009C148.unk154);
+        func_80035404((MapCursor *) D_8009C148.unk154);
         break;
     }
 }

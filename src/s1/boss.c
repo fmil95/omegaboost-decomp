@@ -113,9 +113,9 @@ void func_80124F5C(void *arg0)
     obj->motion.speed.x = 0;
     obj->motion.speed.y = 0;
     obj->motion.speed.z = 0;
-    obj->motion.pos.x = D_801216CC.x + player->unk34;
-    obj->motion.pos.y = D_801216CC.y + player->unk38;
-    obj->motion.pos.z = D_801216CC.z + player->unk3C;
+    obj->motion.pos.x = D_801216CC.x + player->pos.x;
+    obj->motion.pos.y = D_801216CC.y + player->pos.y;
+    obj->motion.pos.z = D_801216CC.z + player->pos.z;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -164,37 +164,6 @@ void func_80124F5C(void *arg0)
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 13 instructions are in another order or use other registers */
-static __inline__ void setGauge(s32 v)
-{
-    Obj24_2 *g = D_8009C054;
-
-    if (g != NULL)
-    {
-        if (g->unk0 < v)
-        {
-            if (g->unk8 == 0)
-            {
-                g->unk8 = 1;
-                g->unkC = 0;
-                g->unk10 = 0;
-                g->unk14 = (s32) (g->unk0 << 0xC);
-            }
-        }
-        else if (g->unk8 == 1)
-        {
-            g->unk8 = 0;
-            g->unkC = 0;
-            g->unk10 = 0;
-            g->unk14 = (s32) (g->unk0 << 0xC);
-        }
-        g->unk0 = v;
-        if (g->unk18 <= 0)
-        {
-            g->unk18 = 7;
-        }
-    }
-}
-
 static __inline__ void stopVoice(u16 voice)
 {
     if (voice < 0x18)
@@ -213,17 +182,17 @@ static __inline__ s32 isBossNear(S1Boss *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -237,7 +206,7 @@ void func_80125324(S1Boss *obj)
         {
             if ((u8) (obj->glows + i)->unk1 == 2)
             {
-                func_800735E0(obj, (void *) obj->glows[i].unk8, (s32) D_80017058);
+                func_800735E0(obj, (void *) obj->glows[i].unk8, (const void *) D_80017058);
                 playGlowHit(&obj->glows[i]);
                 obj->health -= (obj->glows + i)->unk6;
                 if (i == 0)
@@ -267,7 +236,7 @@ void func_80125324(S1Boss *obj)
                 }
                 else
                 {
-                    func_80064F04(obj, &obj->points[i + 10], (s32) D_80015A24, 0x34);
+                    func_80064F04(obj, &obj->points[i + 10], D_80015A24, 0x34);
                     playHitCycle(&obj->points[i + 10], 2, 3);
                     obj->health -= obj->locks[i].damage;
                     if (i == 0)
@@ -343,17 +312,17 @@ static __inline__ s32 isPlayerBelow(S1Boss *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->points[51].x - player->unk34;
+    d = obj->points[51].x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->points[51].y - player->unk38;
+    d = obj->points[51].y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->points[51].z - player->unk3C;
+    d = obj->points[51].z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -394,7 +363,7 @@ void func_80125C5C(S1Boss *obj)
             obj->launchTime = ((s32) ((nextRandom() >> 0x10) * 0xB4) >> 0x10) + 0x10E;
         }
     }
-    if (D_8009C064->unk38 < obj->motion.pos.y - 0x2000)
+    if (D_8009C064->pos.y < obj->motion.pos.y - 0x2000)
     {
         fired = 0;
         for (i = 19; i < 41; i++)
@@ -404,14 +373,14 @@ void func_80125C5C(S1Boss *obj)
                 Vec3 dir;
                 Vec3 target;
 
-                target.x = D_8009C064->unk34;
-                target.y = D_8009C064->unk38;
-                target.z = D_8009C064->unk3C;
+                target.x = D_8009C064->pos.x;
+                target.y = D_8009C064->pos.y;
+                target.z = D_8009C064->pos.z;
                 target.x += randomOffset();
                 target.y += randomOffset();
                 target.z += randomOffset();
                 func_80078A9C(&dir, &obj->points[i + 10], &target);
-                func_8012BD74(obj, &obj->points[i + 10], &dir);
+                func_8012BD74(obj, &obj->points[i + 10], (Obj8_3 *) &dir);
                 fired = 1;
             }
         }

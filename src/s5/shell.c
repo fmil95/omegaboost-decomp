@@ -30,8 +30,8 @@ void func_8012A7D0(void *arg0, Vec3 *arg1, s32 arg2)
     temp_s1->unk1C = arg1->x;
     temp_s1->unk20 = arg1->y;
     temp_s1->unk24 = arg1->z;
-    func_80078A9C(&sp28, arg1, &D_8009C064->unk34);
-    func_8007897C(&sp18, 0x1AAAAA, sp28.x, sp28.y);
+    func_80078A9C((Vec3 *) &sp28, arg1, &D_8009C064->pos);
+    func_8007897C((Vec3 *) &sp18, 0x1AAAAA, sp28.x, sp28.y);
     sp18.z += D_8009C030->unk4C << 0xC;
     temp_s1->unk10 = sp18.x;
     temp_s1->unk14 = sp18.y;
@@ -56,12 +56,12 @@ void func_8012A7D0(void *arg0, Vec3 *arg1, s32 arg2)
     temp_s1->unk5C = (void *) (&temp_s1->unk1C);
     temp_s1->unk60 = 0x100;
     temp_s1->unk64 = 1;
-    temp_s1->unk68 = &D_801212A4;
+    temp_s1->unk68 = (s32 *) &D_801212A4;
     temp_s1->unk6C = 8;
     temp_s1->unk74 = 0;
     temp_s1->unk78 = D_801212A4.unk4;
     temp_s1->unk7A = 0;
-    t = &temp_s1->unk68;
+    t = (S5Obj_8012A7D0 *) &temp_s1->unk68;
     temp_s1->unk70 = func_8007A53C((8 << temp_s1->unk78) * 0xC);
     i = 0;
     if (i < (temp_s1->unk6C << temp_s1->unk78))
@@ -83,7 +83,7 @@ static __inline__ void explodeShell(S5Shell *obj)
 {
     void *pos = &obj->pos;
 
-    func_80064F04((s32) obj, pos, (s32) D_80015A24, 0x34);
+    func_80064F04(obj, pos, D_80015A24, 0x34);
     playSoundCycleB(pos, 2, 3);
     obj->exploded = 1;
 }

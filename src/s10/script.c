@@ -14,7 +14,7 @@ void func_8013932C(void *arg0)
     temp_s1 = (u8 *) temp_v0 + 0x14;
     D_801397D0 = temp_v0;
     func_8007129C(temp_s1, (s32) D_80123E74, 1, (s32) D_80123E84, 1);
-    temp_v0->unk24 = D_80123DB0;
+    temp_v0->unk24 = (ScriptEntry *) D_80123DB0;
     temp_v0->unk0 = 3;
     temp_v0->unk1 = 0;
     temp_v0->unk2 = 0;
@@ -60,7 +60,7 @@ void func_80139424(Obj4C_2 *arg0)
         if (temp_v0 == 0)
         {
             temp_v1 = arg0->unk2C;
-            if (((temp_v1 > 0) && (D_8009C064->unk3C >= temp_v1)) ||
+            if (((temp_v1 > 0) && (D_8009C064->pos.z >= temp_v1)) ||
                 ((temp_v1 < 0) && (TASK(arg0)->children == 0)))
             {
                 temp_s1 = (ScriptEntry *) ((arg0->unk28 * 8) + (s32) arg0->unk24);
@@ -100,7 +100,7 @@ void func_80139424(Obj4C_2 *arg0)
             arg0->unk1 = 0;
             if (!(arg0->unk2 & 2))
             {
-                D_800A7F10 = arg0;
+                D_800A7F10 = (Obj38 *) arg0;
             }
         }
     }

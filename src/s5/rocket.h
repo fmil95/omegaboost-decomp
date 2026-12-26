@@ -39,7 +39,7 @@ typedef struct
     /* 0x40 */ s32 unk40;
     /* 0x44 */ s32 unk44;
     /* 0x48 */ void *unk48;
-    /* 0x4C */ u8 *unk4C;
+    /* 0x4C */ S5Obj_80120CF4 *unk4C;
     /* 0x50 */ s32 unk50;
     /* 0x54 */ void *unk54;
     /* 0x58 */ s32 unk58;

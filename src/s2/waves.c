@@ -105,7 +105,7 @@ void func_80132B78(s32 arg0)
 
     for (i = 0; i < 1; i++)
     {
-        func_8012F8AC(arg0, (Vec3 *) D_801233B4 + i, (Vec3 *) D_801233C0);
+        func_8012F8AC((void *) arg0, (Vec3 *) D_801233B4 + i, (Vec3 *) D_801233C0);
     }
 }
 
@@ -115,7 +115,7 @@ void func_80132BDC(s32 arg0)
 
     for (i = 0; i < 3; i++)
     {
-        func_8012F8AC(arg0, (Vec3 *) D_801233CC + i, (Vec3 *) D_801233F0);
+        func_8012F8AC((void *) arg0, (Vec3 *) D_801233CC + i, (Vec3 *) D_801233F0);
     }
 }
 

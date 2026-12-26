@@ -64,60 +64,60 @@ u8 D_80120AD4[112] IN_RODATA = {
 
 void func_80123AC0(void *arg0)
 {
-    func_80122FC0(arg0, 0, 0x10000, D_80120744);
-    func_80122FC0(arg0, 0, 0x11000, D_80120744 + 0x18);
-    func_80122FC0(arg0, 0, 0x12000, D_80120744 + 0x30);
-    func_80122FC0(arg0, 0, 0x13000, D_80120744 + 0x48);
-    func_80122FC0(arg0, 1, 0x14000, D_80120744 + 0x60);
-    func_80122FC0(arg0, 1, 0x15000, D_80120744 + 0x78);
-    func_80122FC0(arg0, 1, 0x16000, D_80120744 + 0x90);
-    func_80122FC0(arg0, 1, 0x17000, D_80120744 + 0xA8);
+    func_80122FC0(arg0, 0, 0x10000, (U5RingDef *) D_80120744);
+    func_80122FC0(arg0, 0, 0x11000, (U5RingDef *) (D_80120744 + 0x18));
+    func_80122FC0(arg0, 0, 0x12000, (U5RingDef *) (D_80120744 + 0x30));
+    func_80122FC0(arg0, 0, 0x13000, (U5RingDef *) (D_80120744 + 0x48));
+    func_80122FC0(arg0, 1, 0x14000, (U5RingDef *) (D_80120744 + 0x60));
+    func_80122FC0(arg0, 1, 0x15000, (U5RingDef *) (D_80120744 + 0x78));
+    func_80122FC0(arg0, 1, 0x16000, (U5RingDef *) (D_80120744 + 0x90));
+    func_80122FC0(arg0, 1, 0x17000, (U5RingDef *) (D_80120744 + 0xA8));
 }
 
 void func_80123BA8(void *arg0)
 {
-    func_80122FC0(arg0, 2, 0x10000, D_80120804);
-    func_80122FC0(arg0, 2, 0x12000, D_80120804 + 0x18);
-    func_80122FC0(arg0, 2, 0x14000, D_80120804 + 0x30);
-    func_80122FC0(arg0, 2, 0x16000, D_80120804 + 0x48);
+    func_80122FC0(arg0, 2, 0x10000, (U5RingDef *) D_80120804);
+    func_80122FC0(arg0, 2, 0x12000, (U5RingDef *) (D_80120804 + 0x18));
+    func_80122FC0(arg0, 2, 0x14000, (U5RingDef *) (D_80120804 + 0x30));
+    func_80122FC0(arg0, 2, 0x16000, (U5RingDef *) (D_80120804 + 0x48));
 }
 
 void func_80123C30(void *arg0)
 {
-    func_80122FC0(arg0, 2, 0x10000, D_80120864);
-    func_80122FC0(arg0, 2, 0x12000, D_80120864 + 0x18);
-    func_80122FC0(arg0, 2, 0x14000, D_80120864 + 0x30);
-    func_80122FC0(arg0, 2, 0x16000, D_80120864 + 0x48);
+    func_80122FC0(arg0, 2, 0x10000, (U5RingDef *) D_80120864);
+    func_80122FC0(arg0, 2, 0x12000, (U5RingDef *) (D_80120864 + 0x18));
+    func_80122FC0(arg0, 2, 0x14000, (U5RingDef *) (D_80120864 + 0x30));
+    func_80122FC0(arg0, 2, 0x16000, (U5RingDef *) (D_80120864 + 0x48));
 }
 
 void func_80123CB8(void *arg0)
 {
-    func_80122FC0(arg0, 0, 0x10000, D_801208C4);
-    func_80122FC0(arg0, 0, 0x11000, D_801208C4 + 0x18);
-    func_80122FC0(arg0, 0, 0x12000, D_801208C4 + 0x30);
-    func_80122FC0(arg0, 0, 0x13000, D_801208C4 + 0x48);
-    func_80122FC0(arg0, 1, 0x14000, D_801208C4 + 0x60);
-    func_80122FC0(arg0, 1, 0x15000, D_801208C4 + 0x78);
-    func_80122FC0(arg0, 1, 0x16000, D_801208C4 + 0x90);
-    func_80122FC0(arg0, 1, 0x17000, D_801208C4 + 0xA8);
+    func_80122FC0(arg0, 0, 0x10000, (U5RingDef *) D_801208C4);
+    func_80122FC0(arg0, 0, 0x11000, (U5RingDef *) (D_801208C4 + 0x18));
+    func_80122FC0(arg0, 0, 0x12000, (U5RingDef *) (D_801208C4 + 0x30));
+    func_80122FC0(arg0, 0, 0x13000, (U5RingDef *) (D_801208C4 + 0x48));
+    func_80122FC0(arg0, 1, 0x14000, (U5RingDef *) (D_801208C4 + 0x60));
+    func_80122FC0(arg0, 1, 0x15000, (U5RingDef *) (D_801208C4 + 0x78));
+    func_80122FC0(arg0, 1, 0x16000, (U5RingDef *) (D_801208C4 + 0x90));
+    func_80122FC0(arg0, 1, 0x17000, (U5RingDef *) (D_801208C4 + 0xA8));
 }
 
 void func_80123DA0(void *arg0)
 {
-    func_80122FC0(arg0, 1, 0x10000, D_80120984);
-    func_80122FC0(arg0, 1, 0x12000, D_80120984);
-    func_80122FC0(arg0, 1, 0x14000, D_80120984);
-    func_80122FC0(arg0, 1, 0x16000, D_80120984);
+    func_80122FC0(arg0, 1, 0x10000, (U5RingDef *) D_80120984);
+    func_80122FC0(arg0, 1, 0x12000, (U5RingDef *) D_80120984);
+    func_80122FC0(arg0, 1, 0x14000, (U5RingDef *) D_80120984);
+    func_80122FC0(arg0, 1, 0x16000, (U5RingDef *) D_80120984);
 }
 
 void func_80123E28(void *arg0)
 {
-    func_80122FC0(arg0, 2, 0x10000, D_8012099C);
+    func_80122FC0(arg0, 2, 0x10000, (U5RingDef *) D_8012099C);
 }
 
 void func_80123E54(void *arg0)
 {
-    func_80122FC0(arg0, 1, 0x10000, D_801209B4);
-    func_80122FC0(arg0, 1, 0x12000, D_801209B4 + 0x18);
-    func_80122FC0(arg0, 1, 0x16000, D_801209B4 + 0x30);
+    func_80122FC0(arg0, 1, 0x10000, (U5RingDef *) D_801209B4);
+    func_80122FC0(arg0, 1, 0x12000, (U5RingDef *) (D_801209B4 + 0x18));
+    func_80122FC0(arg0, 1, 0x16000, (U5RingDef *) (D_801209B4 + 0x30));
 }

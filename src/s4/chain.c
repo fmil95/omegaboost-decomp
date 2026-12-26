@@ -159,7 +159,7 @@ void func_801275E4(S4Core *obj, Vec3 *pos, Vec3 *angle, s32 owner)
     func_8003B7A8(obj->node, obj->target, 0x1800);
     func_801270A0(&obj->trail, &obj->points[5]);
     obj->health = 0x5DC;
-    obj->owner = owner;
+    obj->owner = (void *) owner;
     obj->unk688 = 0;
     obj->unk68C = 0;
     obj->unk690 = 0;
@@ -178,17 +178,17 @@ static __inline__ s32 isNearPlayer(Obj7F4 *player, Vec3 *pos, s32 range)
 {
     s32 d;
 
-    d = pos->x - player->unk34;
+    d = pos->x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = pos->y - player->unk38;
+    d = pos->y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = pos->z - player->unk3C;
+    d = pos->z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -207,7 +207,7 @@ void func_801278A0(S4Obj_801278A0 *arg0)
         arg0->unk688 = 1;
         arg0->unk68C = 0;
     }
-    chain = (u8 *) arg0 + 0x258;
+    chain = (S4Chain *) ((u8 *) arg0 + 0x258);
     for (i = 15; i >= 0; i--)
     {
         addSpeed(&chain->nodes[i], 0x2D82);
@@ -237,17 +237,17 @@ static __inline__ s32 isChainNear(S4Grabber *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->trail.drops[0].pos.x - player->unk34;
+    d = obj->trail.drops[0].pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->trail.drops[0].pos.y - player->unk38;
+    d = obj->trail.drops[0].pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->trail.drops[0].pos.z - player->unk3C;
+    d = obj->trail.drops[0].pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -295,9 +295,9 @@ void func_80127AE0(S4Grabber *obj)
             {
                 obj->timer = 0xF;
             }
-            obj->aim.x = D_8009C064->unk34;
-            obj->aim.y = D_8009C064->unk38;
-            obj->aim.z = D_8009C064->unk3C;
+            obj->aim.x = D_8009C064->pos.x;
+            obj->aim.y = D_8009C064->pos.y;
+            obj->aim.z = D_8009C064->pos.z;
             obj->trail.strip.color = 0x3A408080;
             playSoundAt(&obj->trail.drops[0].pos, 2, 3);
             playSoundAt(&obj->trail.drops[0].pos, 2, 3);
@@ -428,9 +428,9 @@ void func_801280AC(S4Grabber *obj)
     {
         Vec3 f;
 
-        f.x = player->unk34 - obj->trail.drops[0].pos.x;
-        f.y = player->unk38 - obj->trail.drops[0].pos.y;
-        f.z = player->unk3C - obj->trail.drops[0].pos.z;
+        f.x = player->pos.x - obj->trail.drops[0].pos.x;
+        f.y = player->pos.y - obj->trail.drops[0].pos.y;
+        f.z = player->pos.z - obj->trail.drops[0].pos.z;
         f.x = multiply(f.x, 0x51);
         f.y = multiply(f.y, 0x51);
         f.z = multiply(f.z, 0x51);
@@ -441,9 +441,9 @@ void func_801280AC(S4Grabber *obj)
     {
         Vec3 f;
 
-        f.x = obj->trail.drops[0].pos.x - player->unk34;
-        f.y = obj->trail.drops[0].pos.y - player->unk38;
-        f.z = obj->trail.drops[0].pos.z - player->unk3C;
+        f.x = obj->trail.drops[0].pos.x - player->pos.x;
+        f.y = obj->trail.drops[0].pos.y - player->pos.y;
+        f.z = obj->trail.drops[0].pos.z - player->pos.z;
         f.x = multiply(f.x, 0x199);
         f.y = multiply(f.y, 0x199);
         f.z = multiply(f.z, 0x199);
@@ -480,7 +480,7 @@ void func_80128624(S4Obj_80128624 *arg0)
 {
     s32 i;
     S4Chain *chain;
-    S4Spin3 *m;
+    u8 *m;
 
     switch (arg0->unk68C)
     {
@@ -497,7 +497,7 @@ void func_80128624(S4Obj_80128624 *arg0)
         break;
     }
     m = (u8 *) arg0 + 4;
-    chain = (u8 *) arg0 + 0x258;
+    chain = (S4Chain *) ((u8 *) arg0 + 0x258);
     for (i = 15; i >= 0; i--)
     {
         addSpeed(&(chain)->nodes[i], 0x2D82);
@@ -641,8 +641,8 @@ void func_80128C0C(void *arg0, Vec3 *arg1)
     obj->motion.pos.x = arg1->x;
     obj->motion.pos.y = arg1->y;
     obj->motion.pos.z = arg1->z;
-    obj->motion.pos.x += D_8009C064->unk34;
-    obj->motion.pos.z += D_8009C064->unk3C;
+    obj->motion.pos.x += D_8009C064->pos.x;
+    obj->motion.pos.z += D_8009C064->pos.z;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -722,7 +722,7 @@ void func_80128DA0(S4Pod *obj)
     {
         Vec3 push;
 
-        func_80078A9C(&vec, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&vec, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.y += getTurn(vec.y, obj->spin.pos.y, 8);
         func_8007897C(&push, 0xE38E, obj->spin.pos.x, obj->spin.pos.y);
         obj->motion.accel.x += push.x;
@@ -733,7 +733,7 @@ void func_80128DA0(S4Pod *obj)
     {
         Vec3 push;
 
-        func_80078A9C(&vec, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&vec, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.y += getTurn(vec.y, obj->spin.pos.y, 4);
         func_8007897C(&push, 0x71C7, obj->spin.pos.x, obj->spin.pos.y);
         obj->motion.accel.x += push.x;
@@ -784,7 +784,7 @@ void func_80128DA0(S4Pod *obj)
         glow = &core->glow;
         if (obj->core.glow.unk1 == 2)
         {
-            func_800735E0(obj->core.owner, obj->core.glow.unk8, D_80017058);
+            func_800735E0(obj->core.owner, (Vec3 *) obj->core.glow.unk8, D_80017058);
             playSoundCycleB((void *) glow->unk8, 1, 4);
             core->health -= core->glow.unk6;
             if (core->health <= 0)
@@ -833,7 +833,7 @@ void func_80128DA0(S4Pod *obj)
     switch (core->unk688)
     {
     case 0:
-        func_801278A0((S4Grabber *) core);
+        func_801278A0((S4Obj_801278A0 *) core);
         break;
     case 1:
         func_80127AE0((S4Grabber *) core);
@@ -842,10 +842,10 @@ void func_80128DA0(S4Pod *obj)
         func_801280AC((S4Grabber *) core);
         break;
     case 3:
-        func_80128624((S4Grabber *) core);
+        func_80128624((S4Obj_80128624 *) core);
         break;
     case 4:
-        func_80128828((S4Grabber *) core);
+        func_80128828((S4Turret *) core);
         break;
     }
     func_80078014(&core->matrix, &core->spin.pos);
@@ -859,7 +859,7 @@ void func_80128DA0(S4Pod *obj)
             linkLock(&core->locks[i]);
         }
     }
-    func_8012718C(&core->trail);
+    func_8012718C((S4Whip *) &core->trail);
     if (obj->core.unk688 == 4 && obj->core.unk68C == 0x64)
     {
         func_8005E70C(obj, &obj->anim, &obj->motion.pos, &obj->spin.pos, 0x3C);
@@ -899,13 +899,13 @@ static __inline__ void drawCore(S4Pod *obj)
     {
         if (core->unk68C == 2)
         {
-            func_8005D88C(&D_8009C064->unk34, 0x3A000000, 0x3A404080, 0x500);
-            func_8005D88C(&D_8009C064->unk34, 0x3A000000, 0x3A404080, 0x500);
+            func_8005D88C(&D_8009C064->pos, 0x3A000000, 0x3A404080, 0x500);
+            func_8005D88C(&D_8009C064->pos, 0x3A000000, 0x3A404080, 0x500);
         }
         else
         {
-            func_8005D88C(&D_8009C064->unk34, 0x3A000000, 0x3A204040, 0x500);
-            func_8005D88C(&D_8009C064->unk34, 0x3A000000, 0x3A204040, 0x500);
+            func_8005D88C(&D_8009C064->pos, 0x3A000000, 0x3A204040, 0x500);
+            func_8005D88C(&D_8009C064->pos, 0x3A000000, 0x3A204040, 0x500);
         }
     }
 }

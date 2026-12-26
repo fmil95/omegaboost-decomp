@@ -44,4 +44,41 @@ void func_8002FC30(void);
 void func_8002FF94(void);
 void func_8002FE54(void);
 
+/* where the overlays start: they are all loaded at the same address */
+void func_80120190(void);
+void func_80120214(void);
+void func_80120298(void);
+void func_80120310(void);
+void func_80120370(void);
+void func_80120390(void);
+void func_80120410(void);
+void func_80120424(void);
+void func_80120490(void);
+void func_801205A0(void);
+void func_80120A70(void);
+void func_80120BB8(void);
+void func_80120D84(void);
+void func_80120DDC(void);
+void func_80120E4C(void);
+void func_80120E84(void);
+void func_80121148(void);
+void func_8012137C(void);
+void func_80121524(void);
+void func_80121A80(void);
+void func_80121A90(void);
+void func_80122098(void);
+void func_801220C0(void);
+void func_801222C4(void);
+void func_80122310(void);
+void func_80122538(void);
+void func_80122F94(void);
+void func_80123118(void);
+void func_80123128(void);
+void func_80123640(void);
+void func_80124040(void);
+void func_80124708(void);
+void func_80128F40(void);
+
+s16 func_8008A72C();
+
 #endif /* MAIN_GAME_H */

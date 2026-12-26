@@ -44,7 +44,7 @@ typedef union
 typedef struct
 {
     /* 0x00 */ u8 *text;
-    /* 0x04 */ TypeStyle *style;
+    /* 0x04 */ const TypeStyle *style;
     /* 0x08 */ GlyphWord glyph;
     /* 0x0C */ TextPos pos;
     /* 0x10 */ s32 color;
@@ -165,7 +165,7 @@ void func_80049340(Obj_80049340 *arg0);
 void func_800492AC(Obj_800492AC *arg0);
 void func_80048A94(Obj_80049080 *arg0);
 void func_80048280(TypedChar *arg0);
-void func_800477AC(void *parent, TypeStyle *style, s32 pos, u8 *text);
+void func_800477AC(void *parent, const TypeStyle *style, s32 pos, u8 *text);
 void func_80047B10(TypedChar *arg0);
 void func_80048340(TypedChar *arg0);
 void func_80047990();

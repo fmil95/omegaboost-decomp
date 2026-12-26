@@ -153,7 +153,7 @@ typedef struct
 } S3Carrier;
 
 extern S3Obj_801344F4 *D_80137880;
-extern u8 D_80121DD8[];
+extern s32 D_80121DD8[];
 extern u8 D_80121C24[];
 extern u8 D_80121E2C[];
 extern u8 D_80121E44[];

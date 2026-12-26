@@ -77,7 +77,7 @@ void func_801273FC(void *arg0, s32 k, s32 drag)
     updateSpin((Motion *) (arg0 + 4), drag);
 }
 
-void func_80127578(void *arg0, s32 arg1, s32 k, s32 drag)
+void func_80127578(void *arg0, Vec3 *arg1, s32 k, s32 drag)
 {
     s32 x = pull(((Motion *) (arg0 + 4))->pos.x, k);
     s32 y = pull(((Motion *) (arg0 + 4))->pos.y, k);
@@ -125,7 +125,7 @@ void func_80127B78(U7Obj_80127B78 *arg0, Vec3 *arg1)
     copyVec(((Vec3 *) 0x1F800028), arg1);
     ((Vec3 *) 0x1F800028)->x = arg0->unkC;
     pushTranslate((u8 *) arg0 + 0x10);
-    rotateMatrix(0x1F800028);
+    rotateMatrix((void *) 0x1F800028);
     func_8006ACD4(arg0->unk0, 1);
     popMatrix();
 }
@@ -835,17 +835,17 @@ void func_8012A208(void)
 
     temp_v0 = func_80123B80();
     temp_v0->unk7EC = 1;
-    func_8012D4C8(func_80123B80(), (u8 *) temp_v0 + 0x3EC, (u8 *) temp_v0 + 0x410);
+    func_8012D4C8(func_80123B80(), (Vec3 *) ((u8 *) temp_v0 + 0x3EC), (u8 *) temp_v0 + 0x410);
     func_8012D4C8(func_80123B80(), NULL, (u8 *) temp_v0 + 0x638);
     func_8012D4C8(func_80123B80(), NULL, (u8 *) temp_v0 + 0x650);
     func_8012D4C8(func_80123B80(), NULL, (u8 *) temp_v0 + 0x668);
-    func_8012D4C8(func_80123B80(), (u8 *) temp_v0 + 0x524, (u8 *) temp_v0 + 0x548);
-    func_8012D4C8(func_80123B80(), (u8 *) temp_v0 + 0x584, (u8 *) temp_v0 + 0x5A8);
-    func_8012D4C8(func_80123B80(), (u8 *) temp_v0 + 0x5B4, (u8 *) temp_v0 + 0x5D8);
-    func_8012D4C8(func_80123B80(), (u8 *) temp_v0 + 0x5E4, (u8 *) temp_v0 + 0x608);
-    func_8012D4C8(func_80123B80(), (u8 *) temp_v0 + 0x674, (u8 *) temp_v0 + 0x698);
-    func_8012D4C8(func_80123B80(), (u8 *) temp_v0 + 0x704, (u8 *) temp_v0 + 0x728);
-    func_8012D4C8(func_80123B80(), (u8 *) temp_v0 + 0x794, (u8 *) temp_v0 + 0x7B8);
+    func_8012D4C8(func_80123B80(), (Vec3 *) ((u8 *) temp_v0 + 0x524), (u8 *) temp_v0 + 0x548);
+    func_8012D4C8(func_80123B80(), (Vec3 *) ((u8 *) temp_v0 + 0x584), (u8 *) temp_v0 + 0x5A8);
+    func_8012D4C8(func_80123B80(), (Vec3 *) ((u8 *) temp_v0 + 0x5B4), (u8 *) temp_v0 + 0x5D8);
+    func_8012D4C8(func_80123B80(), (Vec3 *) ((u8 *) temp_v0 + 0x5E4), (u8 *) temp_v0 + 0x608);
+    func_8012D4C8(func_80123B80(), (Vec3 *) ((u8 *) temp_v0 + 0x674), (u8 *) temp_v0 + 0x698);
+    func_8012D4C8(func_80123B80(), (Vec3 *) ((u8 *) temp_v0 + 0x704), (u8 *) temp_v0 + 0x728);
+    func_8012D4C8(func_80123B80(), (Vec3 *) ((u8 *) temp_v0 + 0x794), (u8 *) temp_v0 + 0x7B8);
 }
 
 /* pulls a cover towards the leg it is on; its angle only turns in one plane: x is the acceleration, y the speed */
@@ -1081,7 +1081,7 @@ void func_8012A338(U7PilotBody *body)
     setAngleX(POSE_ANGLE, body->covers[3].angle.z);
     placeNext((PackedVec *) &body->joints[0].offset, &body->joints[0].motion.pos,
               (SVec4 *) &body->head.offset, 8);
-    func_80079F98((s32) POSE_DIR, (s32) &body->head.offset, (s32) &body->head.motion.pos);
+    func_80079F98(POSE_DIR, &body->head.offset, &body->head.motion.pos);
     applyMatrix(&body->head.hand, POSE_DIR, (u8 *) func_80123B80() + 0x6C);
     func_80127EEC((U7Arm *) &body->limbs[1], (PackedVec *) &body->joints[0].offset,
                   &body->joints[0].motion.pos, 0x10, 0);
@@ -1093,7 +1093,7 @@ void func_8012A338(U7PilotBody *body)
                   &body->joints[0].motion.pos, 0x13, 0);
     func_80127EEC((U7Arm *) &body->limbs[0], (PackedVec *) &body->joints[9].offset,
                   &body->joints[9].motion.pos, 0xF, 1);
-    func_80079F48((s32) &body->unk408, (s32) D_80121930, (s32) ((u8 *) func_80123B80() + 0x6C));
+    func_80079F48(&body->unk408, D_80121930, ((u8 *) func_80123B80() + 0x6C));
     body->unk408 += body->head.hand.x;
     body->unk40C += body->head.hand.y;
     body->unk410 += body->head.hand.z;
@@ -1101,8 +1101,8 @@ void func_8012A338(U7PilotBody *body)
 
 void func_8012B608(void *arg0)
 {
-    s32 *temp_s1;
-    s32 *temp_s1_2;
+    Vec3 *temp_s1;
+    Vec3 *temp_s1_2;
 
     func_8012782C(arg0 + 0x78, 0);
     func_801279D8(arg0 + 0xA8);
@@ -1462,10 +1462,10 @@ void func_8012C28C(U7Obj_8012C28C *arg0)
             {
                 if (arg0->unk70 != 0)
                 {
-                    func_80122244(func_80123B80(), &D_8009C064->unk34, 0);
-                    func_80122244(func_80123B80(), &D_8009C064->unk34, 1);
-                    func_80122244(func_80123B80(), &D_8009C064->unk34, 2);
-                    func_80122244(func_80123B80(), &D_8009C064->unk34, 3);
+                    func_80122244(func_80123B80(), (s32 *) &D_8009C064->pos, 0);
+                    func_80122244(func_80123B80(), (s32 *) &D_8009C064->pos, 1);
+                    func_80122244(func_80123B80(), (s32 *) &D_8009C064->pos, 2);
+                    func_80122244(func_80123B80(), (s32 *) &D_8009C064->pos, 3);
                     arg0->unk70 = 0;
                     arg0->unk74 = 0;
                 }
@@ -1476,7 +1476,7 @@ void func_8012C28C(U7Obj_8012C28C *arg0)
                 playSoundAtB((u8 *) func_80123B80() + 0x34, 1, 1);
                 temp_s1 = func_80123B80();
                 temp_s0 = (u8 *) func_80123B80() + 0x6A0;
-                func_80122AB8((void *) temp_s1, temp_s0, (u8 *) func_80123B80() + 0x6AC);
+                func_80122AB8((void *) temp_s1, temp_s0, (Vec3 *) ((u8 *) func_80123B80() + 0x6AC));
                 arg0->unk84 = 1;
                 arg0->unk78 = 1;
             }
@@ -1486,7 +1486,7 @@ void func_8012C28C(U7Obj_8012C28C *arg0)
             }
         }
         temp_v0 = func_80123B80();
-        func_8007897C(&arg0->unk88, 0x4000, temp_v0->unk8C, temp_v0->unk90);
+        func_8007897C((Vec3 *) &arg0->unk88, 0x4000, temp_v0->unk8C, temp_v0->unk90);
         temp_v0_2 = func_80123B80();
         arg0->unk88 += temp_v0_2->unk34;
         arg0->unk8C += temp_v0_2->unk38;
@@ -1541,6 +1541,6 @@ void func_8012C5B0(U7Obj_8012C5B0 *arg0)
     if ((arg0->unk84 != 0) && (arg0->unk80 == 0))
     {
         temp_s0 = ((s32 *) D_80012FB4)[*ptr];
-        func_8005D88C((u8 *) func_80123B80() + 0x6A0, temp_s0, 0x3A000000, 0x200);
+        func_8005D88C((Vec3 *) ((u8 *) func_80123B80() + 0x6A0), temp_s0, 0x3A000000, 0x200);
     }
 }

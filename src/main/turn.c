@@ -79,7 +79,7 @@ static __inline__ s32 packPair(s16 low, s16 high)
     return (high << 16) | (u16) low;
 }
 
-void func_80077CE0(MATRIX *m, MATRIX *by)
+void func_80077CE0(void *m, MATRIX *by)
 {
     s32 z;
     s32 xy;

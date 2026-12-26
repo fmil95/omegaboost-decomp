@@ -25,7 +25,7 @@ void func_8013258C(void *arg0)
     temp_s1 = (u8 *) temp_v0 + 0x14;
     func_8007129C(temp_s1, (s32) D_80121D80, 0x12, (s32) D_80121EA0, 0x74);
     temp_v0->unk0 = 3;
-    temp_v0->unk24 = D_80121C1C;
+    temp_v0->unk24 = (ScriptEntry *) D_80121C1C;
     temp_v0->unk1 = 0;
     temp_v0->unk2 = 0;
     temp_v0->unk3 = 0;
@@ -82,9 +82,9 @@ void func_80132668(Obj40 *arg0)
         if (arg0->unk30 == 0)
         {
             dist = arg0->unk2C;
-            if ((dist > 0 && D_8009C064->unk3C >= dist) || (dist < 0 && TASK(arg0)->children == 0))
+            if ((dist > 0 && D_8009C064->pos.z >= dist) || (dist < 0 && TASK(arg0)->children == 0))
             {
-                entry = arg0->unk28 * 8 + *(s32 *) &arg0->unk24;
+                entry = (Obj8_5 *) (arg0->unk28 * 8 + *(s32 *) &arg0->unk24);
                 func = *(void (**)(void *)) entry;
                 if (func == NULL)
                 {
@@ -124,12 +124,12 @@ void func_80132668(Obj40 *arg0)
         arg0->unk1 = 0;
         if (!(arg0->unk2 & 2))
         {
-            D_800A7F10 = arg0;
+            D_800A7F10 = (Obj38 *) arg0;
         }
         if (D_8009C064->unk72C == 0)
         {
             table = (FogTable *) ((u8 *) arg0 + 0x14);
-            z = D_8009C064->unk3C;
+            z = D_8009C064->pos.z;
             if (z <= 0)
             {
                 p = table->map;

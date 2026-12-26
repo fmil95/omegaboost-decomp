@@ -341,10 +341,10 @@ s32 func_801360D8(void)
         {
             u8 *save = D_801396E8;
             u8 *name;
-            func_801335B4(D_801396E8, 3);
+            func_801335B4((SaveHeader *) D_801396E8, 3);
             func_8007C1F0(D_801396E8);
             func_80133DFC((SaveHeader *) D_801396E8, (SaveTitle *) D_801396E8);
-            name = func_80133178(D_8013FAF0);
+            name = func_80133178((NameEntry *) D_8013FAF0);
             for (i = 0; i < 8; i++)
             {
                 D_801396E8[0x228 + i] = name[i];
@@ -423,15 +423,15 @@ void func_80136334(void)
     sp50 = *(Vec3 *) D_80121F94;
     if (D_8013F8BC == 0)
     {
-        func_80137C24(D_801391B4 == 0 ? &sp10 : &sp20);
+        func_80137C24((TitleObj_80137C24 *) (D_801391B4 == 0 ? &sp10 : &sp20));
     }
     else if (D_8013FD8C == 0)
     {
-        func_80137C24(D_801391B4 == 0 ? &sp30 : &sp40);
+        func_80137C24((TitleObj_80137C24 *) (D_801391B4 == 0 ? &sp30 : &sp40));
     }
     else if (D_8013FBB8 == 0)
     {
-        func_80137C24(&sp50);
+        func_80137C24((TitleObj_80137C24 *) &sp50);
     }
     func_801379A0();
 }
@@ -739,7 +739,7 @@ void func_80136F80(void)
     Vec3 sp10;
 
     sp10 = *(Vec3 *) D_80121F30;
-    func_80137C24(&sp10);
+    func_80137C24((TitleObj_80137C24 *) &sp10);
     func_80137A18();
 }
 
@@ -770,7 +770,7 @@ void func_80137060(void)
 
     sp10 = *(Vec3 *) D_80121F58;
     sp20 = *(Vec3 *) D_80121F64;
-    func_80137C24(D_801391B4 == 0 ? &sp10 : &sp20);
+    func_80137C24((TitleObj_80137C24 *) (D_801391B4 == 0 ? &sp10 : &sp20));
     func_801378C4();
 }
 
@@ -797,7 +797,7 @@ s32 func_8013713C(void)
         break;
     case 1:
         func_801302C4();
-        func_80130538(D_80138E98.port, D_80138E98.entries, 0x200, 0x180);
+        func_80130538(D_80138E98.port, (u8 *) D_80138E98.entries, 0x200, 0x180);
         D_801386B8 = 2;
         break;
     case 2:
@@ -819,7 +819,7 @@ s32 func_80137238(void)
 
 void func_80137278(void)
 {
-    func_80137CDC((s8 *) D_8013FBC0);
+    func_80137CDC((TitleSlotMenu *) D_8013FBC0);
     D_8013F8A8 = 0;
 }
 
@@ -835,7 +835,7 @@ void func_801372AC(void)
 s32 func_801372B4(void)
 {
     func_80135EA0(4);
-    return func_801380A0(D_8013FBC0);
+    return func_801380A0((TitleObj_80137DF8 *) D_8013FBC0);
 }
 
 void func_801372E0(void)
@@ -845,7 +845,7 @@ void func_801372E0(void)
 
     sp10 = *(Vec3 *) D_80121F58;
     sp20 = *(Vec3 *) D_80121F70;
-    func_80137C24(D_801391B4 == 0 ? &sp10 : &sp20);
+    func_80137C24((TitleObj_80137C24 *) (D_801391B4 == 0 ? &sp10 : &sp20));
     func_801375A0();
     func_8012F974(1);
     func_8012F974(2);
@@ -854,7 +854,7 @@ void func_801372E0(void)
     func_8012F7B0(0x14, 0xBC, 0x118, 0x48C9);
     func_80137A7C(D_80138E98.port);
     func_80137B98();
-    func_80137F78(D_8013FBC0);
+    func_80137F78((TitleSlotMenu *) D_8013FBC0);
 }
 
 void func_801373BC(void)
@@ -874,12 +874,12 @@ void func_801373BC(void)
 s32 func_80137454(void)
 {
     func_80135EA0(3);
-    return func_801327F8(D_8013FAF0);
+    return func_801327F8((NameEntry *) D_8013FAF0);
 }
 
 void func_80137480(void)
 {
-    func_80133158(D_8013FAF0, 0, 0);
+    func_80133158((TitleObj_801330EC *) D_8013FAF0, 0, 0);
 }
 
 s32 func_801374AC(s32 arg0)
@@ -963,7 +963,7 @@ void func_80137634(void)
 
     sp10 = *(Vec3 *) D_801220B4;
     sp20 = *(Vec3 *) D_801220C0;
-    func_80137C24(D_801391B4 == 0 ? &sp10 : &sp20);
+    func_80137C24((TitleObj_80137C24 *) (D_801391B4 == 0 ? &sp10 : &sp20));
     func_801368A0();
     func_8012F974(1);
     func_8012F974(2);
@@ -1044,7 +1044,7 @@ void func_801378C4(void)
     func_8003D22C(0, 0);
     func_8003D2EC(0x2073);
     func_8003D194(0x78, 0x18);
-    func_8013471C(D_8013FDA0, 0x7C, 0x18, 0x48C9);
+    func_8013471C((TitleObj_8013471C *) D_8013FDA0, 0x7C, 0x18, 0x48C9);
     func_8012F7B0(0x78, 0x14, 0xB4, 0x2073);
     func_8012F7B0(0x78, 0x34, 0xB4, 0x2073);
     func_8003D410();
@@ -1060,7 +1060,7 @@ void func_801379A0(void)
     func_8012F7B0(0x14, 0xBC, 0x118, 0x48C9);
     func_80137A7C(D_80138E98.port);
     func_80137B98();
-    func_80137DF8(D_8013FBC0);
+    func_80137DF8((TitleSlotMenu *) D_8013FBC0);
 }
 
 void func_80137A18(void)
@@ -1116,7 +1116,7 @@ void func_80137C24(TitleObj_80137C24 *arg0)
     drawSprite(arg0, (0x140 - arg0->unk8) / 2, 0x67, 1, 0x808080);
 }
 
-void func_80137C70(TitleObj_80137C24 *arg0)
+void func_80137C70(void *arg0)
 {
     func_80137C24(arg0);
     func_8012F974(1);

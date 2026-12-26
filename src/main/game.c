@@ -169,7 +169,7 @@ void func_8002A944(void)
     D_8009C05C = 0;
     D_8009C070 = 0;
     D_80400000 = 0x11111111;
-    *(s16 **) 0x1F80039C = D_80018338;
+    *(const s16 **) 0x1F80039C = D_80018338;
     for (i = 0; i < 3; i++)
     {
         setIdentity((Matrix *) 0x1F8003A0 + i);
@@ -194,7 +194,7 @@ void func_8002AA88(s32 arg0, void (*arg1)())
     func_800749D8();
     func_8007A518((void *) 0x801D7F00, 0x801F7F00);
     task = func_8007A22C();
-    *(s16 **) 0x1F80039C = D_80018338;
+    *(const s16 **) 0x1F80039C = D_80018338;
     for (i = 0; i < 3; i++)
     {
         setIdentity((Matrix *) 0x1F8003A0 + i);
@@ -229,7 +229,7 @@ void func_8002ABF8(s32 arg0, void (*arg1)(), void *arg2)
     func_800749D8();
     func_8007A518((void *) 0x801D7F00, 0x801F7F00);
     task = func_8007A22C();
-    *(s16 **) 0x1F80039C = D_80018338;
+    *(const s16 **) 0x1F80039C = D_80018338;
     for (i = 0; i < 3; i++)
     {
         setIdentity((Matrix *) 0x1F8003A0 + i);
@@ -647,7 +647,7 @@ void func_8002AFB8(void)
     resetClock();
     setDisplayDelay(2);
     D_8009C008 = 0;
-    func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+    func_8007A518(D_8009C07C, 0x801F7F00);
     task = func_8007A22C();
     resetSeeds(0x11111111);
     resetMatrices();
@@ -692,7 +692,7 @@ void func_8002B678(void)
         {
             break;
         }
-        func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+        func_8007A518(D_8009C07C, 0x801F7F00);
         task = func_8007A22C();
         resetSeeds(0x11111111);
         resetMatrices();
@@ -785,7 +785,7 @@ void func_8002C13C(void)
     D_8009C008 = 0;
     while (isLooping())
     {
-        func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+        func_8007A518(D_8009C07C, 0x801F7F00);
         task = func_8007A22C();
         resetSeeds(0x11111111);
         resetMatrices();
@@ -862,7 +862,7 @@ void func_8002CA8C(s32 arg0)
     setDisplayDelay(2);
     D_8009C008 = 0;
     setDisplayDelay(1);
-    func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+    func_8007A518(D_8009C07C, 0x801F7F00);
     func_8007A22C();
     resetSeeds(0x11111111);
     resetMatrices();
@@ -918,7 +918,7 @@ void func_8002D1E8(void)
             break;
         }
         skipped = 0;
-        func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+        func_8007A518(D_8009C07C, 0x801F7F00);
         task = func_8007A22C();
         resetReplaySeeds();
         resetMatrices();
@@ -1063,7 +1063,7 @@ void func_8002DC48(void)
     func_8002628C();
     while (isLooping())
     {
-        func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+        func_8007A518(D_8009C07C, 0x801F7F00);
         task = func_8007A22C();
         resetReplaySeeds();
         resetMatrices();
@@ -1139,7 +1139,7 @@ void func_8002E6BC(void)
     resetClock();
     setDisplayDelay(2);
     D_8009C008 = 0;
-    func_8007A518(D_8009C07C, (void *) 0x801F7F00);
+    func_8007A518(D_8009C07C, 0x801F7F00);
     task = func_8007A22C();
     resetReplaySeeds();
     resetMatrices();
@@ -1405,7 +1405,7 @@ void func_8002F42C(void)
 
     func_8002EFA0();
     func_8002A944();
-    func_80067244(D_8001226C, 0x11, &D_801164F8);
+    func_80067244((s32 *) D_8001226C, 0x11, (s32) &D_801164F8);
     while (1)
     {
         switch (D_8009C5B0.unk0)
@@ -1493,7 +1493,7 @@ void func_8002F604(void)
     {
         void *buffer = func_8007A53C(0x5B6C);
 
-        func_8002ABF8(D_80012310[D_800A7D90.unk4[4]], 0, buffer);
+        func_8002ABF8((s32) D_80012310[D_800A7D90.unk4[4]], 0, buffer);
         func_8007C370(buffer);
         func_8007A6BC(buffer);
         D_800A7D90.unk4[4]++;

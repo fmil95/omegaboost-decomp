@@ -73,7 +73,7 @@ static __inline__ s16 shotSine(u32 index)
 
 static __inline__ u32 getHeadingFrom(Vec3 *pos)
 {
-    return func_8007A858(D_8009C064->unk34 - pos->x, D_8009C064->unk3C - pos->z);
+    return func_8007A858(D_8009C064->pos.x - pos->x, D_8009C064->pos.z - pos->z);
 }
 
 static __inline__ void linkShotGlow(Glow *glow)
@@ -83,8 +83,8 @@ static __inline__ void linkShotGlow(Glow *glow)
     glow->unk1 = 0;
     if (!(glow->unk2 & 2))
     {
-        glow->unkC = list->unk10;
-        list->unk10 = (s32) glow;
+        glow->unkC = (s32) list->unk10;
+        list->unk10 = glow;
     }
 }
 
@@ -209,7 +209,7 @@ void func_801250D0(S8BossShot *obj)
         {
             if (obj->glows[i].unk1 == 1)
             {
-                playBoltSoundAt(&D_8009C064->unk34, 1, 0xD);
+                playBoltSoundAt(&D_8009C064->pos, 1, 0xD);
                 obj->unk12C = 0xF;
             }
         }
@@ -392,7 +392,7 @@ void func_80125C3C(S8Boss *obj)
             case 7:
             case 8:
                 playBoltSoundCycle(&obj->motion.pos, 2, 3);
-                func_80064F04((s32) obj, &obj->motion.pos, (s32) D_8001567C, 0x1A);
+                func_80064F04(obj, &obj->motion.pos, D_8001567C, 0x1A);
                 setBossGauge(obj->gauge, obj->health -= obj->locks[i].damage);
                 break;
             }
@@ -507,7 +507,7 @@ void func_80126428(S8Boss *obj)
     case 2:
         playBossAnim(obj);
         obj->motion.accel.y += spring(0x1000, obj->motion.pos.y, 0x51);
-        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->pos);
         {
             Vec3 turn;
 
@@ -545,7 +545,7 @@ void func_80126428(S8Boss *obj)
 
 static __inline__ s32 getPlayerYawFrom(Vec3 *pos)
 {
-    return func_8007A858(D_8009C064->unk34 - pos->x, D_8009C064->unk3C - pos->z);
+    return func_8007A858(D_8009C064->pos.x - pos->x, D_8009C064->pos.z - pos->z);
 }
 
 void func_80126AF4(S8Boss *obj)
@@ -717,5 +717,5 @@ void func_8012739C(S8Body_8012739C *arg0)
 
 void func_80127780(S8Obj_80127780 *arg0)
 {
-    func_8007A6BC(arg0->unk224);
+    func_8007A6BC((void *) arg0->unk224);
 }

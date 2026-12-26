@@ -8,7 +8,7 @@ u8 D_80120834[12] IN_RODATA = { 128, 0, 0, 0, 255, 128, 0, 82, 15, 0, 0, 0 };
 
 u8 D_80120840[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
 
-u8 D_80120848[8] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58 };
+s32 D_80120848[2] IN_RODATA = { 0x3A1080FF, 0x3A101080 };
 
 void func_80122598(void *arg0, Vec3 *arg1, Vec3 *arg2)
 {
@@ -81,12 +81,12 @@ void func_801226A8(Obj4C *arg0)
 
 void func_801227B0(s32 arg0)
 {
-    s32 temp_s0;
-    s32 temp_s1;
+    void *temp_s0;
+    Vec3 *temp_s1;
 
-    temp_s1 = arg0 + 0x18;
-    temp_s0 = arg0 + 0x24;
-    func_8005911C(D_80120840, temp_s1, temp_s0, 0x01000100);
+    temp_s1 = (Vec3 *) (arg0 + 0x18);
+    temp_s0 = (void *) (arg0 + 0x24);
+    func_8005911C((s32 *) D_80120840, temp_s1, temp_s0, 0x01000100);
     func_8005911C(D_80120848, temp_s1, temp_s0, 0x02000200);
 }
 
@@ -101,13 +101,13 @@ void *func_80122818(void *arg0, s32 arg1, Vec3 *arg2)
     temp_v0->unkC = 0;
     temp_v0->unk10 = 0;
     temp_v0->unk14 = 0;
-    temp_v0->unk18 = (s32) (arg2->x + D_8009C064->unk34);
-    temp_v0->unk1C = (s32) (arg2->y + D_8009C064->unk38);
-    temp_v0->unk20 = (s32) (arg2->z + D_8009C064->unk3C);
-    temp_v0->unk24 = (s32) (arg2->x + D_8009C064->unk34);
-    temp_v0->unk28 = (s32) (arg2->y + D_8009C064->unk38);
-    temp_v0->unk2C = (s32) (arg2->z + D_8009C064->unk3C);
-    func_8003B7A8((u8 *) temp_v0 + 0x30, (&temp_v0->unk18), 0x1000);
+    temp_v0->unk18 = (s32) (arg2->x + D_8009C064->pos.x);
+    temp_v0->unk1C = (s32) (arg2->y + D_8009C064->pos.y);
+    temp_v0->unk20 = (s32) (arg2->z + D_8009C064->pos.z);
+    temp_v0->unk24 = (s32) (arg2->x + D_8009C064->pos.x);
+    temp_v0->unk28 = (s32) (arg2->y + D_8009C064->pos.y);
+    temp_v0->unk2C = (s32) (arg2->z + D_8009C064->pos.z);
+    func_8003B7A8((u8 *) temp_v0 + 0x30, (Vec3 *) (&temp_v0->unk18), 0x1000);
     temp_v0->unk40 = arg1;
     temp_v0->unk44 = 0;
     return temp_v0;

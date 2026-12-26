@@ -91,7 +91,7 @@ void func_80061798(Obj_80061798 *arg0)
         }
         if (settings->unkC[0] != 0)
         {
-            func_80061598(arg0);
+            func_80061598((ShotGauge *) arg0);
             func_80038BFC();
         }
     }
@@ -99,6 +99,6 @@ void func_80061798(Obj_80061798 *arg0)
     {
         s32 *colors = (s32 *) D_80012FB4;
 
-        func_8005D88C((u8 *) D_8009C064 + 0x504, colors[D_800A7EE0.index], 0x3A000000, 0x200);
+        func_8005D88C((Vec3 *) ((u8 *) D_8009C064 + 0x504), colors[D_800A7EE0.index], 0x3A000000, 0x200);
     }
 }

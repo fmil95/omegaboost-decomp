@@ -40,7 +40,7 @@ TrailStyle D_8009BE04 = { (s32) &D_800154FC, 0, 0 };
         (trail_).shift = trailStyle.shift; \
         (trail_).age = 0; \
         trail = &(trail_); \
-        at = (Vec3 *) &D_8009C064->unk34; \
+        at = (Vec3 *) &D_8009C064->pos; \
         (trail_).points = func_8007A53C((length << (trail_).shift) * sizeof(Vec3)); \
         i = 0; \
         if (i < (trail_).count << (trail_).shift) \
@@ -63,7 +63,7 @@ static __inline__ void initTrail(Trail *trail, TrailStyle *style, s32 count)
     trail->index = 0;
     trail->shift = style->shift;
     trail->age = 0;
-    at = (Vec3 *) &D_8009C064->unk34;
+    at = (Vec3 *) &D_8009C064->pos;
     trail->points = func_8007A53C((count << trail->shift) * sizeof(Vec3));
     for (i = 0; i < trail->count << trail->shift; i++)
     {
@@ -161,9 +161,9 @@ static __inline__ void shootTrail(Trail *trail, Obj7F4 *ship, Vec3 *step)
     s32 i;
     Vec3 *first = trail->points;
 
-    first->x = ship->unk34;
-    first->y = ship->unk38;
-    first->z = ship->unk3C;
+    first->x = ship->pos.x;
+    first->y = ship->pos.y;
+    first->z = ship->pos.z;
     for (i = 1; i < (trail->count << trail->shift); i++)
     {
         Vec3 *p = (Vec3 *) (i * 0xC + (s32) trail->points);
@@ -181,9 +181,9 @@ static __inline__ s32 randomBend(void)
 
 static __inline__ void addSpeed(Obj7F4 *ship)
 {
-    ship->unk34 += ship->speed.x >> 12;
-    ship->unk38 += ship->speed.y >> 12;
-    ship->unk3C += ship->speed.z >> 12;
+    ship->pos.x += ship->speed.x >> 12;
+    ship->pos.y += ship->speed.y >> 12;
+    ship->pos.z += ship->speed.z >> 12;
 }
 
 static __inline__ s32 getPull(s32 target, s32 pos, s32 speed, s32 shift)
@@ -195,9 +195,9 @@ static __inline__ s32 getPull(s32 target, s32 pos, s32 speed, s32 shift)
 
 static __inline__ void aimDash(Obj7F4 *ship, Vec3 *target, s32 shift)
 {
-    ship->accel.x = getPull(target->x, ship->unk34, ship->speed.x, shift);
-    ship->accel.y = getPull(target->y, ship->unk38, ship->speed.y, shift);
-    ship->accel.z = getPull(target->z, ship->unk3C, ship->speed.z, shift);
+    ship->accel.x = getPull(target->x, ship->pos.x, ship->speed.x, shift);
+    ship->accel.y = getPull(target->y, ship->pos.y, ship->speed.y, shift);
+    ship->accel.z = getPull(target->z, ship->pos.z, ship->speed.z, shift);
 }
 
 static __inline__ void setShipSpeed(Obj7F4 *ship, Vec3 *speed)
@@ -212,9 +212,9 @@ static __inline__ void moveShip(Obj7F4 *ship)
     ship->speed.x += ship->accel.x;
     ship->speed.y += ship->accel.y;
     ship->speed.z += ship->accel.z;
-    ship->unk34 += ship->speed.x >> 12;
-    ship->unk38 += ship->speed.y >> 12;
-    ship->unk3C += ship->speed.z >> 12;
+    ship->pos.x += ship->speed.x >> 12;
+    ship->pos.y += ship->speed.y >> 12;
+    ship->pos.z += ship->speed.z >> 12;
 }
 
 /* bounces off the ground */
@@ -222,7 +222,7 @@ static __inline__ void bounce(Obj7F4 *ship)
 {
     if (ship->speed.y < 0)
     {
-        ship->unk38 -= ship->speed.y >> 12;
+        ship->pos.y -= ship->speed.y >> 12;
         ship->speed.y = -ship->speed.y;
     }
 }
@@ -237,9 +237,9 @@ static __inline__ void followShip(Obj_80062EE4 *obj, Obj7F4 *ship)
         obj->trail.index = (obj->trail.count << obj->trail.shift) - 1;
     }
     point = (Vec3 *) (trail->index * 0xC + (s32) trail->points);
-    point->x = ship->unk34;
-    point->y = ship->unk38;
-    point->z = ship->unk3C;
+    point->x = ship->pos.x;
+    point->y = ship->pos.y;
+    point->z = ship->pos.z;
 }
 
 static __inline__ void hitTarget(Lock *target, s32 damage)
@@ -287,7 +287,7 @@ void func_80061D00(Obj_80062EE4 *obj)
         obj->unk28 += 0x22;
         if (obj->unk4 >= 0x10)
         {
-            func_80026EC8(D_8009C064, (Vec3 *) D_80015524, (s32) &D_8009C064->unk34);
+            func_80026EC8(D_8009C064, (Vec3 *) D_80015524, (s32) &D_8009C064->pos);
         }
         if (--obj->unk4 < 0)
         {
@@ -326,7 +326,7 @@ void func_80061D00(Obj_80062EE4 *obj)
             func_8007897C(&dir, 0x6AAAAA, angle.x, angle.y);
             setShipSpeed(D_8009C064, &dir);
             hitTarget(obj->target, 500);
-            playSoundAtB(&D_8009C064->unk34, 1, 8);
+            playSoundAtB(&D_8009C064->pos, 1, 8);
             startMotor(1, 6, 0xFF);
             D_800A7EF8.unk24 = 1;
             obj->unk0 = 1;
@@ -341,14 +341,14 @@ void func_80061D00(Obj_80062EE4 *obj)
             obj->unk0 = 1;
         }
         moveShip(D_8009C064);
-        if (D_8009C030->unk40 != 0 && D_8009C064->unk38 < 0x400)
+        if (D_8009C030->unk40 != 0 && D_8009C064->pos.y < 0x400)
         {
             bounce(D_8009C064);
             obj->unkC++;
             obj->unk4 = 1 << obj->unkC;
             aimDash(D_8009C064, obj->target->pos, obj->unkC);
         }
-        func_80073CB0(D_8009C064, (Vec3 *) &D_8009C064->unk34, D_80015530);
+        func_80073CB0(D_8009C064, (Vec3 *) &D_8009C064->pos, (void *) D_80015530);
         break;
     case 100:
         func_80062598(obj);
@@ -436,18 +436,18 @@ void func_80062780(DashCamera *arg0)
     arg0->motion.pos.z = 0;
     arg0->turn.pos.y = (randomNumber() >> 16) << 16;
     placeAt(&arg0->motion.pos, 0x800, &arg0->turn.pos);
-    arg0->motion.pos.x += D_8009C064->unk34;
-    arg0->motion.pos.y += D_8009C064->unk38;
-    arg0->motion.pos.z += D_8009C064->unk3C;
+    arg0->motion.pos.x += D_8009C064->pos.x;
+    arg0->motion.pos.y += D_8009C064->pos.y;
+    arg0->motion.pos.z += D_8009C064->pos.z;
     arg0->time = 0;
     arg0->step = 0;
 }
 
 static __inline__ s32 getDistance(DashCamera *a, Obj7F4 *b)
 {
-    s32 x = abs(a->motion.pos.x - b->unk34);
-    s32 y = abs(a->motion.pos.y - b->unk38);
-    s32 z = abs(a->motion.pos.z - b->unk3C);
+    s32 x = abs(a->motion.pos.x - b->pos.x);
+    s32 y = abs(a->motion.pos.y - b->pos.y);
+    s32 z = abs(a->motion.pos.z - b->pos.z);
 
     return x + y + z;
 }
@@ -458,21 +458,21 @@ void func_80062874(DashCamera *camera)
     {
     case 0:
         func_8007897C(&camera->motion.pos, -0x1000, camera->turn.pos.x, camera->turn.pos.y);
-        camera->motion.pos.x += D_8009C064->unk34;
-        camera->motion.pos.y += D_8009C064->unk38;
-        camera->motion.pos.z += D_8009C064->unk3C;
+        camera->motion.pos.x += D_8009C064->pos.x;
+        camera->motion.pos.y += D_8009C064->pos.y;
+        camera->motion.pos.z += D_8009C064->pos.z;
         camera->turn.pos.y += 0x4444444;
         break;
     case 1:
-        func_80078A9C(&camera->turn.pos, &camera->motion.pos, (Vec3 *) &D_8009C064->unk34);
+        func_80078A9C(&camera->turn.pos, &camera->motion.pos, (Vec3 *) &D_8009C064->pos);
         if (--camera->time < 0)
         {
             camera->motion.pos.x = (randomNumber() >> 0x13) - 0x1000;
             camera->motion.pos.y = (randomNumber() >> 0x13) - 0x1000;
             camera->motion.pos.z = (randomNumber() >> 0x13) - 0x1000;
-            camera->motion.pos.x += D_8009C064->unk34;
-            camera->motion.pos.y += D_8009C064->unk38;
-            camera->motion.pos.z += D_8009C064->unk3C;
+            camera->motion.pos.x += D_8009C064->pos.x;
+            camera->motion.pos.y += D_8009C064->pos.y;
+            camera->motion.pos.z += D_8009C064->pos.z;
             camera->time = scaleRandom(randomNumber() >> 16, 30) + 60;
         }
         break;
@@ -480,16 +480,16 @@ void func_80062874(DashCamera *camera)
     {
         Vec3 aim;
 
-        func_80078A9C(&aim, &camera->motion.pos, (Vec3 *) &D_8009C064->unk34);
+        func_80078A9C(&aim, &camera->motion.pos, (Vec3 *) &D_8009C064->pos);
         camera->turn.accel.x += getStep(aim.x, camera->turn.pos.x, 0xA3);
         camera->turn.accel.y += getStep(aim.y, camera->turn.pos.y, 0xA3);
         if (getDistance(camera, D_8009C064) > 0x1800)
         {
             Vec3 pull;
 
-            pull.x = D_8009C064->unk34 - camera->motion.pos.x;
-            pull.y = D_8009C064->unk38 - camera->motion.pos.y;
-            pull.z = D_8009C064->unk3C - camera->motion.pos.z;
+            pull.x = D_8009C064->pos.x - camera->motion.pos.x;
+            pull.y = D_8009C064->pos.y - camera->motion.pos.y;
+            pull.z = D_8009C064->pos.z - camera->motion.pos.z;
             pull.x <<= 4;
             pull.y <<= 4;
             pull.z <<= 4;
@@ -530,7 +530,7 @@ void func_80062EE4(Obj_80062EE4 *arg0)
     }
     else
     {
-        func_8005D88C((u8 *) D_8009C064 + 0x34, 0x3AFF8020, 0x3A000000, arg0->unk28);
+        func_8005D88C((Vec3 *) ((u8 *) D_8009C064 + 0x34), 0x3AFF8020, 0x3A000000, arg0->unk28);
     }
     if (arg0->unkD0 != 0)
     {

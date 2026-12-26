@@ -177,7 +177,7 @@ void func_80135D6C(S10Orb *obj)
             obj->color[2].value = 0x800;
             if (obj->cooldown <= 0)
             {
-                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
                 func_80135784(obj, &obj->motion.pos, &angle);
                 playSoundAt(&obj->motion.pos, 0, 2);
                 obj->cooldown = 3;
@@ -199,7 +199,7 @@ void func_80135D6C(S10Orb *obj)
             obj->color[2].speed = 0;
             obj->color[2].value = 0;
             playSoundCycleB(&obj->motion.pos, 2, 3);
-            func_80064F04((s32) obj, (s32) &obj->motion.pos, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj, &obj->motion.pos, D_8001567C, 0x1A);
             obj->health -= obj->lock.damage;
             break;
         }
@@ -213,7 +213,7 @@ void func_80135D6C(S10Orb *obj)
             func_8005C0A4(obj, &obj->motion.pos, D_80123AC4);
             func_8005C0A4(obj, &obj->motion.pos, D_80123AD8);
             func_8005C0A4(obj, &obj->motion.pos, D_80123AEC);
-            func_80064F04((s32) obj, (s32) &obj->motion.pos, (s32) D_80015A24, 0x34);
+            func_80064F04(obj, &obj->motion.pos, D_80015A24, 0x34);
             func_80139200();
             D_8009C048.unk0 += 1000;
             TASK(obj)->update = 0;

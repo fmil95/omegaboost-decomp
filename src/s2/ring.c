@@ -136,14 +136,14 @@ void func_801315F4(void *arg0, Vec3 *arg1, S2Obj_801315F4 *arg2)
     temp_v0->pos.x = arg1->x;
     temp_v0->pos.y = arg1->y;
     temp_v0->pos.z = arg1->z;
-    func_8007A030((s32) (&temp_v0->unk24), -0x300, arg2->unk0, arg2->unk4);
+    func_8007A030((&temp_v0->unk24), -0x300, arg2->unk0, arg2->unk4);
     if (D_800A7C34 != 0)
     {
-        func_8007897C(&sp18, 0x500000, arg2->unk0, arg2->unk4);
+        func_8007897C((Vec3 *) &sp18, 0x500000, arg2->unk0, arg2->unk4);
     }
     else
     {
-        func_8007897C(&sp18, 0x280000, arg2->unk0, arg2->unk4);
+        func_8007897C((Vec3 *) &sp18, 0x280000, arg2->unk0, arg2->unk4);
     }
     temp_v0->vel.x = sp18.x;
     temp_v0->vel.y = sp18.y;
@@ -186,11 +186,11 @@ void func_80131734(void *arg0, Vec3 *arg1, s32 arg2)
     gte_stsv(dir);
     if (D_800A7C34 != 0)
     {
-        func_80079F48(vel, D_80122FE8, arg2);
+        func_80079F48(vel, D_80122FE8, (void *) arg2);
     }
     else
     {
-        func_80079F48(vel, D_80122FE0, arg2);
+        func_80079F48(vel, D_80122FE0, (void *) arg2);
     }
     temp_v0->vel.x <<= 0xC;
     temp_v0->vel.y <<= 0xC;

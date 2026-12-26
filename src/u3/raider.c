@@ -14,7 +14,7 @@ u8 D_80120816 IN_RODATA = 1;
 
 u8 D_80120818[20] IN_RODATA = { 32, 40, 32, 36, 170, 0, 0, 0, 0, 1, 0, 0, 30, 0, 0, 0, 1, 0, 0, 0 };
 
-u8 D_8012082C[8] IN_RODATA = { 255, 255, 128, 58, 0, 6, 0, 0 };
+s32 D_8012082C[2] IN_RODATA = { 0x3A80FFFF, 0x00000600 };
 
 Obj8_2 *D_8012358C = 0;
 
@@ -60,16 +60,16 @@ void func_80121564(Obj8_2 *arg0, Vec3 *arg1)
     temp_v0->unk4C = 0;
     temp_v0->unk54 = 1;
     temp_v0->unk58 = 1;
-    func_80072A3C((u8 *) temp_v0 + 0x5C);
+    func_80072A3C((s32 *) ((u8 *) temp_v0 + 0x5C));
     temp_v0->unk74 = 0;
     temp_v0->unk78 = 0;
     temp_v0->unk7C = 0;
     temp_v0->unk80 = 0;
     temp_v0->unk84 = 0;
     temp_v0->unk88 = 0;
-    temp_v0->unk8C = (s32) (arg1->x + D_8009C064->unk34);
-    temp_v0->unk90 = (s32) (arg1->y + D_8009C064->unk38);
-    temp_v0->unk94 = (s32) (arg1->z + D_8009C064->unk3C);
+    temp_v0->unk8C = (s32) (arg1->x + D_8009C064->pos.x);
+    temp_v0->unk90 = (s32) (arg1->y + D_8009C064->pos.y);
+    temp_v0->unk94 = (s32) (arg1->z + D_8009C064->pos.z);
     temp_v0->unk98 = 0;
     temp_v0->unk9C = 0;
     temp_v0->unkA0 = 0;
@@ -79,7 +79,7 @@ void func_80121564(Obj8_2 *arg0, Vec3 *arg1)
     temp_v0->unkB0 = 0U;
     temp_v0->unkB4 = 0U;
     temp_v0->unkB8 = 0;
-    func_80078A9C(&temp_v0->unkB0, arg1, &D_8009C064->unk34);
+    func_80078A9C((Vec3 *) &temp_v0->unkB0, arg1, &D_8009C064->pos);
     sp18_p = &sp18;
     func_8003B7A8((u8 *) temp_v0 + 0xBC, temp_s0, 0x1000);
     func_8007897C(sp18_p, -0x480, temp_v0->unkB0, temp_v0->unkB4);
@@ -91,7 +91,7 @@ void func_80121564(Obj8_2 *arg0, Vec3 *arg1)
     temp_v0->unk6C = 0;
     temp_v0->unk70 = D_80120810.unk4;
     temp_v0->unk72 = 0;
-    t = &temp_v0->unk60;
+    t = (U3Obj_80121564 *) &temp_v0->unk60;
     temp_v0->unk68 = func_8007A53C((5 << temp_v0->unk70) * 0xC);
     pos = (Vec3 *) (sp18_p);
     i = 0;
@@ -160,7 +160,7 @@ void func_80121844(U3Raider *obj)
         case 1:
             playSoundCycleB(&obj->motion.pos, 2, 3);
             obj->health = 0;
-            func_8005E150((s32) obj, &obj->motion.pos, D_8012082C, 0x1E);
+            func_8005E150(obj, &obj->motion.pos, D_8012082C, 0x1E);
             break;
         }
         if (obj->lock.unk1 != 0)
@@ -186,7 +186,7 @@ void func_80121844(U3Raider *obj)
             else
             {
                 pos = &obj->motion.pos;
-                func_80064F04((s32) obj, pos, (s32) D_8001567C, 0x1A);
+                func_80064F04(obj, pos, D_8001567C, 0x1A);
                 playSoundCycleB(pos, 2, 3);
                 func_8005C0A4(obj, &obj->motion.pos, (s32) D_80120818);
                 TASK(obj)->update = 0;
@@ -256,18 +256,18 @@ void func_80121844(U3Raider *obj)
 
 static __inline__ s32 isRaiderNear(U3Raider *obj, Obj7F4 *b, s32 range)
 {
-    s32 d = obj->motion.pos.x - b->unk34;
+    s32 d = obj->motion.pos.x - b->pos.x;
 
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - b->unk38;
+    d = obj->motion.pos.y - b->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - b->unk3C;
+    d = obj->motion.pos.z - b->pos.z;
     return abs(d) <= range;
 }
 
@@ -300,7 +300,7 @@ void func_80121D60(U3Raider *obj)
     }
     if (obj->timer > 0)
     {
-        func_80078A9C(&target, &obj->motion.pos, (Vec3 *) &D_8009C064->unk34);
+        func_80078A9C(&target, &obj->motion.pos, (Vec3 *) &D_8009C064->pos);
         factor = 0x28;
         f.x = target.x - obj->spin.pos.x;
         f.y = target.y - obj->spin.pos.y;
@@ -350,7 +350,7 @@ void func_80122474(U3Wreck *obj)
         if (--obj->timer < 0)
         {
             pos = &obj->motion.pos;
-            func_80064F04(obj, (s32) pos, (s32) D_8001567C, 0x1A);
+            func_80064F04(obj, pos, D_8001567C, 0x1A);
             playSoundCycleB(pos, 2, 3);
             TASK(obj)->update = 0;
             return;
@@ -365,7 +365,7 @@ void func_80122474(U3Wreck *obj)
         spot.x += obj->motion.pos.x;
         spot.y += obj->motion.pos.y;
         spot.z += obj->motion.pos.z;
-        func_80064F04(obj, (s32) &spot, (s32) D_8001567C, 0x1A);
+        func_80064F04(obj, &spot, D_8001567C, 0x1A);
     }
     obj->spin.accel.z += 0x01948B0F;
     obj->spin.accel.x += getTurn(0x20000000, obj->spin.pos.x, 0x28);
@@ -420,7 +420,7 @@ void func_80122EB8(Obj8_2 *arg0)
         rot.x = ((nextRandom() >> 0x10) * 0xE39) + 0xF8E38E39;
         rot.y = nextRandom();
         rot.z = 0;
-        p = &vel;
+        p = (Vec3 *) &vel;
         func_8007897C(p, 0xB000, rot.x, rot.y);
         func_80121564(arg0, p);
         arg0->unk4++;

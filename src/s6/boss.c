@@ -12,9 +12,9 @@ u8 D_80122174[64] IN_RODATA = {
     7,  7, 0,  0,   212, 6,   22,  255, 62,  7,   0,  0,   53, 249, 22,  255, 56, 7, 0,  0,
 };
 
-u8 D_801221B4[8] IN_RODATA = { 255, 255, 128, 58, 0, 8, 0, 0 };
+s32 D_801221B4[2] IN_RODATA = { 0x3A80FFFF, 0x00000800 };
 
-u8 D_801221BC[8] IN_RODATA = { 255, 255, 128, 58, 0, 32, 0, 0 };
+s32 D_801221BC[2] IN_RODATA = { 0x3A80FFFF, 0x00002000 };
 
 u8 D_801221C4[48] IN_RODATA = {
     128, 0,  0, 58, 0, 0, 128, 58, 0,  16, 0, 0,  15, 0, 0,  0,  64, 0, 0, 58, 0, 0, 64, 58,
@@ -258,7 +258,7 @@ void func_80134C4C(S6Obj_80134C4C *arg0, s32 arg1, s32 arg2, s32 arg3)
 {
     u32 temp_a1;
 
-    temp_a1 = &arg0->unk18;
+    temp_a1 = (u32) &arg0->unk18;
     arg0->unk0 = 0;
     arg0->unk4 = 0;
     arg0->unk8 = 0;
@@ -314,7 +314,7 @@ void func_80134C4C(S6Obj_80134C4C *arg0, s32 arg1, s32 arg2, s32 arg3)
     arg0->unkBC = 0;
     arg0->unkC4 = 1;
     arg0->unkC8 = 1;
-    func_8003B7A8((u8 *) arg0 + 0xCC, temp_a1, 0x1000);
+    func_8003B7A8((u8 *) arg0 + 0xCC, (Vec3 *) temp_a1, 0x1000);
     arg0->unkD4 = 0;
     arg0->unkDC = 0x12C;
 }
@@ -462,8 +462,8 @@ void func_80134D8C(S6Segment *obj)
         glow = &obj->glow;
         if ((u8) obj->glow.unk1 == 2)
         {
-            func_800735E0(obj->owner, obj->glow.unk8, D_80017058);
-            playSoundCycleB(glow->unk8, 1, 4);
+            func_800735E0(obj->owner, (Vec3 *) obj->glow.unk8, D_80017058);
+            playSoundCycleB((void *) glow->unk8, 1, 4);
             hurtSlightly(obj, obj->glow.unk6);
         }
         switch (obj->lock.unk1)
@@ -671,7 +671,7 @@ static __inline__ void initTail(S6Snake *obj, void *prev)
     obj->tail.unk5C = 0;
     obj->tail.prev = prev;
     obj->tail.next = NULL;
-    obj->tailModel = D_8009C03C + 0x10378;
+    obj->tailModel = (void *) (D_8009C03C + 0x10378);
 }
 
 s32 func_80135A64(void *arg0)
@@ -692,9 +692,9 @@ s32 func_80135A64(void *arg0)
     initHead(obj, obj->parts);
     target = D_8009C064;
     stopHead(obj);
-    obj->joint.move.pos.x = D_80122274.x + target->unk34;
-    obj->joint.move.pos.y = D_80122274.y + target->unk38;
-    obj->joint.move.pos.z = D_80122274.z + target->unk3C;
+    obj->joint.move.pos.x = D_80122274.x + target->pos.x;
+    obj->joint.move.pos.y = D_80122274.y + target->pos.y;
+    obj->joint.move.pos.z = D_80122274.z + target->pos.z;
     func_80078014(matrix, &obj->joint.spin.pos);
     placeJoint(obj, obj->joint.move.pos.x, obj->joint.move.pos.y, obj->joint.move.pos.z);
     transformPoints(obj->points, D_80122174, 8, matrix);
@@ -719,17 +719,17 @@ static __inline__ s32 isCarrierNear(S6Carrier *obj, Obj7F4 *player, s32 range)
 {
     s32 d;
 
-    d = obj->motion.pos.x - player->unk34;
+    d = obj->motion.pos.x - player->pos.x;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.y - player->unk38;
+    d = obj->motion.pos.y - player->pos.y;
     if (abs(d) > range)
     {
         return 0;
     }
-    d = obj->motion.pos.z - player->unk3C;
+    d = obj->motion.pos.z - player->pos.z;
     return abs(d) <= range;
 }
 
@@ -799,9 +799,9 @@ static __inline__ void pullCarrier(S6Carrier *obj, Obj7F4 *player, s32 factor)
 {
     Vec3 pull;
 
-    pull.x = player->unk34 - obj->motion.pos.x;
-    pull.y = player->unk38 - obj->motion.pos.y;
-    pull.z = player->unk3C - obj->motion.pos.z;
+    pull.x = player->pos.x - obj->motion.pos.x;
+    pull.y = player->pos.y - obj->motion.pos.y;
+    pull.z = player->pos.z - obj->motion.pos.z;
     pull.x *= factor;
     pull.y *= factor;
     pull.z *= factor;
@@ -889,15 +889,15 @@ void func_80135E6C(S6Carrier *obj)
             if (obj->unk164 != 0)
             {
                 func_80049120(obj, &obj->matrix, obj->glow.unk8, 0x1E);
-                playSoundAt(glow->unk8, 3, 1);
+                playSoundAt((void *) glow->unk8, 3, 1);
             }
             else
             {
                 obj->spin.accel.x += randomJolt();
                 obj->spin.accel.y += randomJolt();
                 obj->spin.accel.z += randomJolt();
-                func_800735E0(obj, obj->glow.unk8, D_80017058);
-                playSoundCycleB(glow->unk8, 1, 4);
+                func_800735E0(obj, (Vec3 *) obj->glow.unk8, D_80017058);
+                playSoundCycleB((void *) glow->unk8, 1, 4);
                 obj->health -= obj->glow.unk6;
                 hitGauge(obj->glow.unk6);
                 if (obj->health <= 0)
@@ -918,9 +918,9 @@ void func_80135E6C(S6Carrier *obj)
                 Vec3 push;
 
                 hurtPlayer(0x3C);
-                playSoundAt(&D_8009C064->unk34, 2, 1);
-                func_800735E0(obj, &D_8009C064->unk34, D_80017058);
-                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+                playSoundAt(&D_8009C064->pos, 2, 1);
+                func_800735E0(obj, &D_8009C064->pos, D_80017058);
+                func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
                 func_8007897C(&push, 0xE38E, angle.x, angle.y);
                 D_8009C064->accel.x += push.x;
                 D_8009C064->accel.y += push.y;
@@ -1027,9 +1027,9 @@ void func_80135E6C(S6Carrier *obj)
     }
     for (i = 0; i < 20; i++)
     {
-        func_80134D8C(&obj->parts[i]);
+        func_80134D8C((S6Segment *) &obj->parts[i]);
     }
-    func_80134008(&obj->core);
+    func_80134008((S6Segment *) &obj->core);
 }
 
 s32 D_80122294 IN_RODATA = 0;
@@ -1046,7 +1046,7 @@ void func_80136A74(S6Carrier *obj)
         Vec3 aim;
         Vec3 push;
 
-        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x28);
         obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x28);
         func_8007897C(&push, 0x1C71C, obj->spin.pos.x, obj->spin.pos.y);
@@ -1126,7 +1126,7 @@ static __inline__ void fireBeam(S6Carrier *obj, Vec3 *pos, Vec3 *angle, Vec3 *ai
         if (((nextRandom() >> 0x10) & 7) == 0)
         {
             func_800539C8(obj, pos, D_80122200, angle);
-            func_8013A938(obj, pos, aim);
+            func_8013A938(obj, pos, (S6Obj_8013A938 *) aim);
             playSoundAt(pos, 2, 0);
             obj->delay = 4;
         }
@@ -1148,7 +1148,7 @@ void func_80137424(S6Carrier *obj)
         Vec3 aim;
         Vec3 push;
 
-        func_80078A9C(&aim, &D_8009C064->unk34, &obj->motion.pos);
+        func_80078A9C(&aim, &D_8009C064->pos, &obj->motion.pos);
         obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x28);
         obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x28);
         func_8007897C(&push, 0x238E3, obj->spin.pos.x, obj->spin.pos.y);
@@ -1169,7 +1169,7 @@ void func_80137424(S6Carrier *obj)
     {
         Vec3 aim;
 
-        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x51);
         obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x51);
         updateMotion(&obj->motion, 0xCC);
@@ -1187,7 +1187,7 @@ void func_80137424(S6Carrier *obj)
     {
         Vec3 aim;
 
-        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x51);
         obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x51);
         fireBeam(obj, &obj->motion.pos, &obj->spin.pos, &aim);
@@ -1206,7 +1206,7 @@ void func_80137424(S6Carrier *obj)
     {
         Vec3 aim;
 
-        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x51);
         obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x51);
         updateMotion(&obj->motion, 0xCC);
@@ -1265,14 +1265,14 @@ void func_80138520(S6Carrier *obj)
         {
             s32 i = nextRandom() >> 0x1D;
 
-            func_80129ACC(obj, &obj->points[i], &obj->spin.pos);
+            func_80129ACC(obj, &obj->points[i], (S6Obj_80129ACC *) &obj->spin.pos);
             playSoundAtB(&obj->points[i], 2, 0);
         }
         {
             Vec3 aim;
             Vec3 push;
 
-            func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->pos);
             obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x28);
             obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x28);
             func_8007897C(&push, 0x71C7, obj->spin.pos.x, obj->spin.pos.y);
@@ -1340,7 +1340,7 @@ void func_80139054(S6Carrier *obj)
         Vec3 aim;
         Vec3 push;
 
-        func_80078A9C(&aim, &D_8009C064->unk34, &obj->motion.pos);
+        func_80078A9C(&aim, &D_8009C064->pos, &obj->motion.pos);
         obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x28);
         obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x28);
         func_8007897C(&push, 0x38E38, obj->spin.pos.x, obj->spin.pos.y);
@@ -1362,7 +1362,7 @@ void func_80139054(S6Carrier *obj)
     {
         Vec3 aim;
 
-        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.x += getTurn(aim.x, obj->spin.pos.x, 0x51);
         obj->spin.accel.y += getTurn(aim.y, obj->spin.pos.y, 0x51);
         updateMotion(&obj->motion, 0xCC);
@@ -1385,7 +1385,7 @@ void func_80139054(S6Carrier *obj)
             if (obj->delay <= 0)
             {
                 func_800539C8(obj, &obj->motion.pos, D_80122200, &obj->spin.pos);
-                func_8013A938(obj, &obj->motion.pos, &obj->spin.pos);
+                func_8013A938(obj, &obj->motion.pos, (S6Obj_8013A938 *) &obj->spin.pos);
                 playSoundAt(&obj->motion.pos, 2, 0);
                 obj->delay = 4;
             }
@@ -1445,7 +1445,7 @@ void func_80139D74(S6Carrier *obj)
         obj->isActive = 0;
         obj->step++;
     case 1:
-        func_80078A9C(&aim1, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&aim1, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.x += getTurn(aim1.x, obj->spin.pos.x, 4);
         obj->spin.accel.y += getTurn(aim1.y, obj->spin.pos.y, 4);
         if (--obj->timer < 0)
@@ -1463,7 +1463,7 @@ void func_80139D74(S6Carrier *obj)
         {
             playSound(2, 3);
         }
-        func_80078A9C(&aim2, &obj->motion.pos, &D_8009C064->unk34);
+        func_80078A9C(&aim2, &obj->motion.pos, &D_8009C064->pos);
         obj->spin.accel.x += getTurn(aim2.x, obj->spin.pos.x, 0x28);
         obj->spin.accel.y += getTurn(aim2.y, obj->spin.pos.y, 0x28);
         angle = &obj->spin.pos;
@@ -1538,9 +1538,9 @@ void func_8013A54C(S6Body_8013A54C *arg0)
         }
         for (i = 0; i < 20; i++)
         {
-            func_801353B8(&arg0->parts[i]);
+            func_801353B8((S6Obj_801353B8 *) &arg0->parts[i]);
         }
-        func_80135734(&arg0->unk1308);
+        func_80135734((S6Obj_80135734 *) &arg0->unk1308);
     }
 }
 
@@ -1549,12 +1549,12 @@ void func_8013A8DC(s32 arg0)
     s32 var_s0;
     s32 var_s1;
 
-    func_8003B7D8(arg0 + 0x154);
+    func_8003B7D8((void *) (arg0 + 0x154));
     var_s1 = 0;
     var_s0 = 0;
     do
     {
-        func_8003B7D8(var_s0 + arg0 + 0x254);
+        func_8003B7D8((void *) (var_s0 + arg0 + 0x254));
         var_s1 += 1;
         var_s0 += 0xE0;
     } while (var_s1 < 0x14);

@@ -138,9 +138,9 @@ void func_8012A344(void *arg0)
     obj->motion.pos.x = 0;
     obj->motion.pos.y = 0;
     obj->motion.pos.z = 0;
-    obj->motion.pos.x = D_8009C064->unk34;
+    obj->motion.pos.x = D_8009C064->pos.x;
     obj->motion.pos.y = -0x2000;
-    obj->motion.pos.z = D_8009C064->unk3C + 0x10000;
+    obj->motion.pos.z = D_8009C064->pos.z + 0x10000;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -169,7 +169,7 @@ void func_8012A344(void *arg0)
     rot = turn;
     for (i = 0; i < 10; i++)
     {
-        model = i == 9 ? D_8009C03C + 0xD220 : D_8009C03C + 0xCD34;
+        model = (void *) (i == 9 ? D_8009C03C + 0xD220 : D_8009C03C + 0xCD34);
         length = i == 0 ? -0x500 : -0xA00;
         initLink(&obj->links[i], pos, rot, model, length);
         pos = &obj->links[i].pos;
@@ -182,7 +182,7 @@ void func_8012A344(void *arg0)
     obj->voice.time = 0;
     obj->voice.unk4 = 0;
     obj->voice.unk8 = 0;
-    func_80049080(obj, obj->health, 0);
+    func_80049080((s32) obj, obj->health, 0);
     playSoundB(4, 4);
     countSpawn();
     setFlag1();
@@ -481,7 +481,7 @@ static __inline__ void pushPlayer(S4Worm *obj)
     s32 sine;
 
     hurtPlayer(0x3C);
-    func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->unk34);
+    func_80078A9C(&aim, &obj->motion.pos, &D_8009C064->pos);
     func_8007897C(&dir, 0x38E38, aim.x, aim.y);
     D_8009C064->accel.x += dir.x;
     D_8009C064->accel.y += dir.y;
@@ -491,7 +491,7 @@ static __inline__ void pushPlayer(S4Worm *obj)
     sine = waveAt(index) * 0x7E6B;
     D_8009C064->unk104 += cosine;
     D_8009C064->unk108 += sine;
-    playSoundAt(&D_8009C064->unk34, 0, 5);
+    playSoundAt(&D_8009C064->pos, 0, 5);
 }
 
 static __inline__ void splashWorm(S4Worm *obj, Vec3 *pos)
@@ -547,7 +547,7 @@ void func_8012A714(S4Worm *obj)
             obj->spin.accel.x += randomShiver();
             obj->spin.accel.y += randomShiver();
             obj->spin.accel.z += randomShiver();
-            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            func_800735E0(obj, (Vec3 *) obj->glow.unk8, D_80017058);
             playSoundCycleB((void *) glow->unk8, 1, 4);
             obj->health -= obj->glow.unk6;
             if (obj->health <= 0)
@@ -707,7 +707,7 @@ static __inline__ void rewindAnim(S4Swooper *obj)
 
 static __inline__ s32 getSwooperHeading(S4Swooper *obj)
 {
-    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+    return func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z);
 }
 
 static __inline__ void getSwooperStep(Vec3 *dir, S4Swooper *obj)
@@ -942,7 +942,7 @@ void func_8012D2D8(s32 arg0)
     Obj14 *ptr;
     s32 var_v0;
 
-    func_8003B7D8(arg0 + 0xB4);
+    func_8003B7D8((void *) (arg0 + 0xB4));
     var_v0 = 9;
     do
     {

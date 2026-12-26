@@ -77,7 +77,7 @@ static __inline__ void drawBorder(void)
             }
         }
     }
-    D_8009C08C = prim;
+    D_8009C08C = (u8 *) prim;
 }
 
 static __inline__ void drawGrid(void)
@@ -111,7 +111,7 @@ static __inline__ void drawGrid(void)
         }
         prim++;
     }
-    D_8009C08C = prim;
+    D_8009C08C = (u8 *) prim;
 }
 
 void func_80120DE4(void)

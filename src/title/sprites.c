@@ -15,7 +15,7 @@ s32 *func_8013275C(s32 arg0)
 {
     if ((u32) arg0 >= 5)
     {
-        printf((s32) D_80121640, arg0);
+        printf(D_80121640, arg0);
         exit(-1);
     }
     return getEntry(D_80138198, arg0);
@@ -30,7 +30,7 @@ void func_801327A0(s32 arg0)
     var_s0 = 0x3C;
     do
     {
-        memset(arg0 + var_s0, 0, 0x40);
+        memset((void *) (arg0 + var_s0), 0, 0x40);
         var_s1 += 1;
         var_s0 += 0x68;
     } while (var_s1 < 5);

@@ -29,7 +29,7 @@ typedef struct
 
 typedef struct
 {
-    /* 0x00 */ s32 unk0;
+    /* 0x00 */ void *unk0;
     /* 0x04 */ void *unk4;
     /* 0x08 */ void *unk8;
     /* 0x0C */ void *unkC;

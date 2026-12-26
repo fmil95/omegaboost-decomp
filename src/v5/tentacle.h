@@ -3,8 +3,8 @@
 
 #include "v5.h"
 
-extern u8 D_80120F8C[];
-extern u8 D_80120F94[];
+extern s32 D_80120F8C[];
+extern s32 D_80120F94[];
 extern u8 D_80120F80[];
 
 void func_80124440(void *arg0, Vec3 *arg1, s32 arg2);

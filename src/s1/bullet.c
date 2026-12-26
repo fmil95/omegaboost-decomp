@@ -32,7 +32,7 @@ void func_8012BD74(void *arg0, Vec3 *arg1, Obj8_3 *arg2)
     temp_v0->pos.y = arg1->y;
     temp_v0->pos.z = arg1->z;
     func_8007A030(&temp_v0->unk24, -0x400, arg2->unk0, arg2->unk4);
-    func_8007897C(&sp18, 0x355555, arg2->unk0, arg2->unk4);
+    func_8007897C((Vec3 *) &sp18, 0x355555, arg2->unk0, arg2->unk4);
     temp_v0->vel.x = sp18.x;
     temp_v0->vel.y = sp18.y;
     temp_v0->vel.z = sp18.z;

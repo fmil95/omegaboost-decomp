@@ -51,5 +51,6 @@ void func_80079BD0();
 void func_80079DA8();
 void func_80065954();
 void func_8005E2D8();
+void func_80049120();
 
 #endif /* S1_H */

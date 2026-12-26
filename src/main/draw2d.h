@@ -192,7 +192,7 @@ void func_80038228(void);
 void func_800381D8(void *arg0, s32 arg1);
 void func_8003721C(void *arg0, u16 width, u16 height);
 void func_8003802C(LockFlash *arg0);
-void func_80036F18(void *arg0, s32 pos, s32 depth, s32 color);
+void func_80036F18(const void *arg0, s32 pos, s32 depth, s32 color);
 void func_80037080(s32 pos, s32 size, u32 color, s32 depth);
 void func_80037114(void *arg0, s32 uv, s32 size, s32 pos);
 void func_80037178(s32 i, s32 x, s32 y, s32 depth);

@@ -53,7 +53,7 @@ void func_80122FF4(void *arg0, Vec3 *arg1, Vec3 *arg2)
     temp_v0->unk3C = arg2->x;
     temp_v0->unk40 = arg2->y;
     temp_v0->unk44 = arg2->z;
-    func_80078A9C(&temp_v0->unk3C, arg1, &D_8009C064->unk34);
+    func_80078A9C((Vec3 *) &temp_v0->unk3C, arg1, &D_8009C064->pos);
     temp_v0->unk48 = 1;
     temp_v0->unk49 = 0;
     temp_v0->unk4A = 0;
@@ -70,12 +70,12 @@ void func_80122FF4(void *arg0, Vec3 *arg1, Vec3 *arg2)
     sp18.x += arg1->x;
     sp18.y += arg1->y;
     sp18.z += arg1->z;
-    temp_v0->unk64 = &D_8012087C;
+    temp_v0->unk64 = (s32 *) &D_8012087C;
     temp_v0->unk68 = 6;
     temp_v0->unk70 = 0;
     temp_v0->unk74 = D_8012087C.unk4;
     temp_v0->unk76 = 0;
-    t = &temp_v0->unk64;
+    t = (S3Obj_80122FF4 *) &temp_v0->unk64;
     temp_v0->unk6C = func_8007A53C((6 << temp_v0->unk74) * 0xC);
     i = 0;
     if (i < (temp_v0->unk68 << temp_v0->unk74))
@@ -111,7 +111,7 @@ void func_80123254(Missile *obj)
         }
         if (--obj->life > 0)
         {
-            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->unk34);
+            func_80078A9C(&angle, &obj->motion.pos, &D_8009C064->pos);
             turnMissile(obj, &angle, 8);
         }
         else if (obj->life < -0x1E)
@@ -165,7 +165,7 @@ void func_801239B8(S3Obj_80123254 *arg0)
 
 void func_80123C50(S3Obj_80123C50 *arg0)
 {
-    func_8007A6BC(arg0->unk6C);
+    func_8007A6BC((void *) arg0->unk6C);
 }
 
 void func_80123C74(void *arg0, Vec3 *arg1, Vec3 *arg2)
@@ -220,7 +220,7 @@ void func_80123DAC(S3Obj_80123DAC *arg0)
     {
         {
             temp_s0 = &arg0->unk18;
-            func_80064F04(arg0, (s32) temp_s0, (s32) D_80015A24, 0x34);
+            func_80064F04(arg0, temp_s0, D_80015A24, 0x34);
             playSoundCycleB(temp_s0, 2, 3);
             D_8009C048.unk0 += 0x64;
             TASK(arg0)->update = 0;
@@ -230,7 +230,7 @@ void func_80123DAC(S3Obj_80123DAC *arg0)
     if (--arg0->unk64 < 0)
     {
         temp_s0_3 = &arg0->unk18;
-        func_80064F04(arg0, (s32) temp_s0_3, (s32) D_80015A24, 0x34);
+        func_80064F04(arg0, temp_s0_3, D_80015A24, 0x34);
         playSoundCycleB(temp_s0_3, 2, 3);
         TASK(arg0)->update = 0;
         return;

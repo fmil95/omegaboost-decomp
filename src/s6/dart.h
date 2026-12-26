@@ -40,7 +40,7 @@ typedef struct
     /* 0x21 */ u8 unk21;
     /* 0x22 */ u8 unk22;
     /* 0x23 */ u8 pad23[0x9];
-    /* 0x2C */ s32 unk2C;
+    /* 0x2C */ void *unk2C;
     /* 0x30 */ u8 pad30[0xC];
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 unk40;
@@ -48,8 +48,8 @@ typedef struct
 
 extern u8 D_8012105C[];
 extern u8 D_80121064[];
-extern u8 D_8012106C[];
-extern u8 D_80121074[];
+extern s32 D_8012106C[];
+extern s32 D_80121074[];
 
 void func_8012C390(void *arg0, Vec3 *arg1, s32 arg2);
 void func_8012C4AC(S6Obj_8012C4AC *arg0);

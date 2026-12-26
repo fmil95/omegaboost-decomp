@@ -114,9 +114,9 @@ static __inline__ void resetMove(CameraMotion *camera)
 static __inline__ void placeBehindPlayer(CameraMotion *camera, s32 distance)
 {
     func_8007897C(&camera->motion.pos, distance, camera->turn.pos.x, camera->turn.pos.y);
-    camera->motion.pos.x += D_8009C064->unk34;
-    camera->motion.pos.y += D_8009C064->unk38;
-    camera->motion.pos.z += D_8009C064->unk3C;
+    camera->motion.pos.x += D_8009C064->pos.x;
+    camera->motion.pos.y += D_8009C064->pos.y;
+    camera->motion.pos.z += D_8009C064->pos.z;
 }
 
 static __inline__ s32 getKind(s32 id)
@@ -181,7 +181,7 @@ FinalCamera *func_80054B34(void *arg0, s32 time, s32 mode)
 
             sprintf(D_8009C580, "%s %s", D_80097E48[kind][stage], D_80096C8C[stage]);
         }
-        func_8003BB34(D_8001424C, D_8009C580, 0xA0 - ((u32) (strlen(D_8009C580) * 13) >> 1), 0x50);
+        func_8003BB34((Vec3 *) D_8001424C, D_8009C580, 0xA0 - ((u32) (strlen(D_8009C580) * 13) >> 1), 0x50);
     }
     return camera;
 }
@@ -302,7 +302,7 @@ void func_80054E6C(FinalCamera *arg0)
 
 void func_80055324(Obj_800553BC *arg0)
 {
-    func_80078A9C(&arg0->angle, &arg0->pos, &D_8009C064->unk34);
+    func_80078A9C(&arg0->angle, &arg0->pos, &D_8009C064->pos);
     D_800A7D18.unk0 = arg0->pos.x;
     D_800A7D18.unk4 = arg0->pos.y;
     D_800A7D18.unk8 = arg0->pos.z;
@@ -347,7 +347,7 @@ void func_80055434(void *arg0, Vec3 *pos, Vec3 *target)
     at->x += push.x;
     at->y += push.y;
     at->z += push.z;
-    func_800795A8(&angle, target);
+    func_800795A8(&angle, (SVec4 *) target);
     func_8007A030(&kick->speed, 0x19, angle.x, angle.y);
 }
 

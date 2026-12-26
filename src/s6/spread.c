@@ -27,12 +27,12 @@ void func_8012B0BC(void *arg0, Vec3 *arg1, S6Obj_8012B0BC *arg2)
     temp_v0->unk18 = arg1->x;
     temp_v0->unk1C = arg1->y;
     temp_v0->unk20 = arg1->z;
-    temp_v0->unk24 = &D_80120F04;
+    temp_v0->unk24 = (s32 *) &D_80120F04;
     temp_v0->unk28 = 0x14;
     temp_v0->unk30 = 0;
     temp_v0->unk34 = D_80120F04.unk4;
     temp_v0->unk36 = 0;
-    t = &temp_v0->unk24;
+    t = (S6Obj_8012B0BC_2 *) &temp_v0->unk24;
     temp_v0->unk2C = func_8007A53C((0x14 << temp_v0->unk34) * 0xC);
     i = 0;
     if (i < (temp_v0->unk28 << temp_v0->unk34))
@@ -57,7 +57,7 @@ void func_8012B0BC(void *arg0, Vec3 *arg1, S6Obj_8012B0BC *arg2)
     temp_v0->unk48 = (void *) (&temp_v0->unk18);
     temp_v0->unk4C = 0x100;
     temp_v0->unk50 = 1;
-    func_8007897C(&temp_v0->unkC, 0x1AAAAA, arg2->unk0, arg2->unk4);
+    func_8007897C((Vec3 *) &temp_v0->unkC, 0x1AAAAA, arg2->unk0, arg2->unk4);
     temp_v0->unk54 = 0x40;
     temp_v0->unk58 = 6;
     temp_v0->unk5C = 0;
@@ -78,7 +78,7 @@ void func_8012B264(S6Obj_8012B264_2 *arg0)
         temp_s0 = &arg0->unk18;
         {
             arg0->unk5C = 1;
-            func_80064F04(arg0, (s32) temp_s0, (s32) D_80015A24, 0x34);
+            func_80064F04(arg0, temp_s0, D_80015A24, 0x34);
             playSoundCycleB(temp_s0, 2, 3);
             arg0->unk54 = -0x20;
         }
@@ -91,11 +91,11 @@ void func_8012B264(S6Obj_8012B264_2 *arg0)
         {
             if (temp_v1 >= 8)
             {
-                arg0->unk0 = (s32) (((s32) ((D_8009C064->unk34 - arg0->unk18) << 0xC) >> (temp_a1 * 2 - 1)) -
+                arg0->unk0 = (s32) (((s32) ((D_8009C064->pos.x - arg0->unk18) << 0xC) >> (temp_a1 * 2 - 1)) -
                                     ((s32) arg0->unkC >> (temp_a1 - 1)));
-                arg0->unk4 = (s32) (((s32) ((D_8009C064->unk38 - arg0->unk1C) << 0xC) >> (temp_a1 * 2 - 1)) -
+                arg0->unk4 = (s32) (((s32) ((D_8009C064->pos.y - arg0->unk1C) << 0xC) >> (temp_a1 * 2 - 1)) -
                                     ((s32) arg0->unk10 >> (temp_a1 - 1)));
-                arg0->unk8 = (s32) (((s32) ((D_8009C064->unk3C - arg0->unk20) << 0xC) >> (temp_a1 * 2 - 1)) -
+                arg0->unk8 = (s32) (((s32) ((D_8009C064->pos.z - arg0->unk20) << 0xC) >> (temp_a1 * 2 - 1)) -
                                     ((s32) arg0->unk14 >> (temp_a1 - 1)));
             }
             arg0->unk58--;
@@ -115,7 +115,7 @@ block_15:
     arg0->unkC += arg0->unk0;
     arg0->unk10 += arg0->unk4;
     arg0->unk14 += arg0->unk8;
-    temp_a1_3 = &arg0->unk24;
+    temp_a1_3 = (S6Obj_8012B264 *) &arg0->unk24;
     arg0->unk18 += ((s32) arg0->unkC >> 0xC);
     arg0->unk1C += ((s32) arg0->unk10 >> 0xC);
     arg0->unk20 += ((s32) arg0->unk14 >> 0xC);
@@ -123,7 +123,7 @@ block_15:
     {
         arg0->unk30 = (s32) ((arg0->unk28 << arg0->unk34) - 1);
     }
-    temp_v0_3 = (temp_a1_3->unkC * 0xC) + temp_a1_3->unk8;
+    temp_v0_3 = (Vec3 *) ((temp_a1_3->unkC * 0xC) + temp_a1_3->unk8);
     temp_v0_3->x = arg0->unk18;
     temp_v0_3->y = arg0->unk1C;
     temp_v0_3->z = arg0->unk20;
@@ -135,7 +135,7 @@ block_15:
         {
             list = &D_800A7EF8;
             arg0->unk44 = list->unk10;
-            list->unk10 = (s32) box;
+            list->unk10 = box;
         }
     }
 }
@@ -155,5 +155,5 @@ void func_8012B570(S6Obj_8012B264_2 *arg0)
 
 void func_8012B5E8(S6Obj_8012B5E8 *arg0)
 {
-    func_8007A6BC(arg0->unk2C);
+    func_8007A6BC((void *) arg0->unk2C);
 }

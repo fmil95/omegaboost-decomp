@@ -8,9 +8,9 @@ const u8 D_80017058[12] = { 128, 0, 0, 0, 255, 128, 0, 82, 30, 0, 0, 0 };
 
 s32 D_8009BEE4 = 0x52000000;
 
-void func_800735E0(void *arg0, Vec3 *pos, void *arg2)
+void func_800735E0(void *arg0, Vec3 *pos, const void *arg2)
 {
-    BurstConfig *config = arg2;
+    const BurstConfig *config = arg2;
     Burst *burst = func_8007A104(arg0, sizeof(Burst), func_800743D0, func_80073DEC, 0);
     s32 i;
 
@@ -34,7 +34,7 @@ void func_800735E0(void *arg0, Vec3 *pos, void *arg2)
 
 void func_80073720(void *arg0, Vec3 *pos, void *arg2)
 {
-    BurstConfig *config = arg2;
+    const BurstConfig *config = arg2;
     Burst *burst = func_8007A104(arg0, sizeof(Burst), func_800743D0, func_80073DEC, 0);
     s32 i;
 
@@ -58,7 +58,7 @@ void func_80073720(void *arg0, Vec3 *pos, void *arg2)
 
 void func_80073868(void *arg0, Vec3 *pos, void *arg2)
 {
-    BurstConfig *config = arg2;
+    const BurstConfig *config = arg2;
     Burst *burst = func_8007A104(arg0, sizeof(Burst), func_800743D0, func_80073DEC, 0);
     s32 i;
 
@@ -151,7 +151,7 @@ static __inline__ void startSpark3CB0(BurstSpark *spark, s32 speed)
 
 void func_80073CB0(void *arg0, Vec3 *pos, void *arg2)
 {
-    BurstConfig *config = arg2;
+    const BurstConfig *config = arg2;
     Burst *burst = func_8007A104(arg0, sizeof(Burst), func_8007445C, func_80073DEC, 0);
     s32 i;
 

@@ -34,7 +34,7 @@ static __inline__ void explodeMissile(Missile *obj)
 {
     Vec3 *pos = &obj->motion.pos;
 
-    func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
+    func_80064F04(obj, pos, D_80015A24, 0x34);
     playSoundCycleB(pos, 2, 3);
     obj->dead = 1;
 }

@@ -7,7 +7,7 @@ u8 D_8012159C[12] IN_RODATA = { 128, 0, 0, 0, 255, 128, 0, 82, 15, 0, 0, 0 };
 
 u8 D_801215A8[8] IN_RODATA = { 255, 255, 255, 58, 16, 16, 16, 58 };
 
-u8 D_801215B0[8] IN_RODATA = { 255, 128, 16, 58, 128, 16, 16, 58 };
+s32 D_801215B0[2] IN_RODATA = { 0x3A1080FF, 0x3A101080 };
 
 void func_8012874C(void *arg0, Vec3 *arg1, Vec3 *arg2)
 {
@@ -92,11 +92,11 @@ void func_8012885C(Obj4C *arg0)
 
 void func_801289C4(s32 arg0)
 {
-    s32 temp_s0;
-    s32 temp_s1;
+    void *temp_s0;
+    Vec3 *temp_s1;
 
-    temp_s1 = arg0 + 0x18;
-    temp_s0 = arg0 + 0x24;
-    func_8005911C(D_801215A8, temp_s1, temp_s0, 0x01000100);
+    temp_s1 = (Vec3 *) (arg0 + 0x18);
+    temp_s0 = (void *) (arg0 + 0x24);
+    func_8005911C((s32 *) D_801215A8, temp_s1, temp_s0, 0x01000100);
     func_8005911C(D_801215B0, temp_s1, temp_s0, 0x02000200);
 }

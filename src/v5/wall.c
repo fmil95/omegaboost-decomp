@@ -86,7 +86,7 @@ void func_8012244C(void *arg0, s32 id, s32 z, u32 angle)
     obj->points = func_8007A53C(obj->count * sizeof(Vec3));
     obj->boxes = func_8007A53C(obj->count * sizeof(Glow));
     setRotZ(&obj->mtx, angle);
-    z += D_8009C064->unk3C;
+    z += D_8009C064->pos.z;
     obj->mtx.t[0] = 0;
     obj->mtx.t[1] = 0;
     obj->mtx.t[2] = z;
@@ -142,7 +142,7 @@ void func_80122698(V5Wall *arg0)
         switch ((u8) arg0->boxes[i].unk1)
         {
         case 2:
-            func_800735E0(arg0, (void *) arg0->boxes[i].unk8, (s32) D_80017058);
+            func_800735E0(arg0, (void *) arg0->boxes[i].unk8, D_80017058);
             playSoundNear((void *) arg0->boxes[i].unk8, D_8009C018 + 4);
             if (++D_8009C018 >= 3)
             {
@@ -151,14 +151,14 @@ void func_80122698(V5Wall *arg0)
             break;
         case 1:
             hurtPlayer(0x3C);
-            func_8005C0A4(arg0, &D_8009C064->unk34, (s32) D_80120BFC);
-            playSoundNearA(&D_8009C064->unk34, 3, 0);
+            func_8005C0A4(arg0, &D_8009C064->pos, (s32) D_80120BFC);
+            playSoundNearA(&D_8009C064->pos, 3, 0);
             break;
         }
         linkBox(&arg0->boxes[i]);
     }
     player = D_8009C064;
-    if (arg0->mtx.t[2] + 0x20000 < player->unk3C)
+    if (arg0->mtx.t[2] + 0x20000 < player->pos.z)
     {
         killTask(arg0);
     }
@@ -174,8 +174,8 @@ void func_801228EC(Obj28 *arg0)
 
 void func_80122B44(Obj30_2 *arg0)
 {
-    func_8007A6BC(arg0->unk2C);
-    func_8007A6BC(arg0->unk28);
+    func_8007A6BC((void *) arg0->unk2C);
+    func_8007A6BC((void *) arg0->unk28);
 }
 
 void func_80122B7C(void)

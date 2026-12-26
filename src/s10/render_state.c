@@ -52,7 +52,7 @@ void func_801342A4(S10Obj_801342A4 *arg0)
                 color[0] = v;
                 color[2] = v;
             }
-            DsMix(color);
+            DsMix((DslATV *) color);
         }
         if (--arg0->unk4 < 0)
         {
@@ -79,7 +79,7 @@ void func_801342A4(S10Obj_801342A4 *arg0)
                 color[0] = v;
                 color[2] = v;
             }
-            DsMix(color);
+            DsMix((DslATV *) color);
             {
                 RenderStack *p = &D_800A7CD0;
                 __typeof__(p->states[0]) *slot = &p->states[p->top];

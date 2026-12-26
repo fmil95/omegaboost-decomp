@@ -166,4 +166,35 @@ static __inline__ s32 pull(s32 v, s32 factor)
     return v;
 }
 
+static __inline__ void setGauge(s32 v)
+{
+    Obj24_2 *g = D_8009C054;
+
+    if (g != NULL)
+    {
+        if (g->unk0 < v)
+        {
+            if (g->unk8 == 0)
+            {
+                g->unk8 = 1;
+                g->unkC = 0;
+                g->unk10 = 0;
+                g->unk14 = (s32) (g->unk0 << 0xC);
+            }
+        }
+        else if (g->unk8 == 1)
+        {
+            g->unk8 = 0;
+            g->unkC = 0;
+            g->unk10 = 0;
+            g->unk14 = (s32) (g->unk0 << 0xC);
+        }
+        g->unk0 = v;
+        if (g->unk18 <= 0)
+        {
+            g->unk18 = 7;
+        }
+    }
+}
+
 #endif /* S1_HELPERS_H */

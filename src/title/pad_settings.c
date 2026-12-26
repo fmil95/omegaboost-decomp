@@ -184,7 +184,7 @@ void func_801275D0(TitleObj_801275D0 *arg0)
         func_80127704(arg0);
         break;
     case 2:
-        func_80128064(arg0);
+        func_80128064((TitleBody_8012745C *) arg0);
         break;
     case 3:
         switch (arg0->unk8)

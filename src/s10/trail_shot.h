@@ -30,7 +30,7 @@ typedef struct
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ u8 padC[0xC];
-    /* 0x18 */ u8 *unk18;
+    /* 0x18 */ S10Obj_80121520 *unk18;
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ void *unk20;
     /* 0x24 */ s32 unk24;

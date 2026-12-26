@@ -223,12 +223,12 @@ extern u8 D_80122234[];
 extern u8 D_80122248[];
 extern u8 D_80122200[];
 extern u8 D_8012225C[];
-extern u8 D_801221BC[];
+extern s32 D_801221BC[];
 extern u8 D_801221C4[];
 extern u8 D_801221F4[];
 extern u8 D_80122174[];
 extern Vec3 D_80122274;
-extern u8 D_801221B4[];
+extern s32 D_801221B4[];
 extern u8 D_8012220C[];
 
 void func_80133FE8(void);

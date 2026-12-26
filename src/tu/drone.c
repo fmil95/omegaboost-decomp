@@ -124,10 +124,10 @@ void func_80123810(void *arg0)
     temp_v0->unk1C = 0;
     temp_v0->unk20 = 0;
     temp_v0->unk24 = 0;
-    tmp = D_8009C064->unk34;
+    tmp = D_8009C064->pos.x;
     temp_v0->unk28 = (s32) (D_8012083C.x + tmp);
-    temp_v0->unk2C = (s32) (D_8012083C.y + D_8009C064->unk38);
-    temp_v0->unk30 = (s32) (D_8012083C.z + D_8009C064->unk3C);
+    temp_v0->unk2C = (s32) (D_8012083C.y + D_8009C064->pos.y);
+    temp_v0->unk30 = (s32) (D_8012083C.z + D_8009C064->pos.z);
     temp_v0->unk34 = 0;
     temp_v0->unk38 = 0;
     temp_v0->unk3C = 0;
@@ -148,11 +148,11 @@ void func_80123810(void *arg0)
     temp_v0->unk68 = (&temp_v0->unk28);
     temp_v0->unk6C = 0x2800;
     temp_v0->unk70 = 0;
-    func_8003B7A8((u8 *) temp_v0 + 0x74, (&temp_v0->unk28), 0x6000);
+    func_8003B7A8((u8 *) temp_v0 + 0x74, (Vec3 *) (&temp_v0->unk28), 0x6000);
     var_s1 = D_801207A4;
     for (var_s2 = 0; var_s2 < 6; var_s2++)
     {
-        func_80123D78((s32) temp_v0, var_s1, &temp_v0->unk28, var_s2);
+        func_80123D78(temp_v0, (Vec3 *) var_s1, (Vec3 *) &temp_v0->unk28, var_s2);
         var_s1 += 0xC;
     }
 }
@@ -165,7 +165,7 @@ void func_80123954(TuObj_80123954 *arg0)
 
     if (arg0->unk59 == 2)
     {
-        func_800735E0((s32) arg0, arg0->unk60, D_80120848);
+        func_800735E0(arg0, arg0->unk60, D_80120848);
         playSoundAtB(&arg0->unk28, 1, (s32) (D_8009C018 + 4));
         temp_v0 = (s32) D_8009C018 + 1;
         D_8009C018 = temp_v0;
@@ -319,7 +319,7 @@ void func_80123F20(TuDrone *obj)
     {
         if (obj->glow.unk1 == 2)
         {
-            func_800735E0(obj, obj->glow.unk8, D_80017058);
+            func_800735E0(obj, (Vec3 *) obj->glow.unk8, D_80017058);
             playSoundCycleB(&obj->motion.pos, 1, 4);
             obj->health -= obj->glow.unk6;
         }

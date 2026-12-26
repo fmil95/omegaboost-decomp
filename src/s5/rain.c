@@ -22,7 +22,7 @@ void func_801227C8(Obj40 *arg0)
     {
         temp_a0 = nextRandom();
         temp_a1 = (void *) ((var_a2 * 0x10) + (s32) temp_t2);
-        temp_a1 = &temp_a1->unkC;
+        temp_a1 = (Obj10_2 *) &temp_a1->unkC;
         var_a2 += 1;
         temp_a1->unk8 = 0;
         temp_a1->unkC = 1;

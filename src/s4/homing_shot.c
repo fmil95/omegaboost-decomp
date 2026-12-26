@@ -19,12 +19,12 @@ u8 D_80122AB8[12] IN_RODATA = { 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 void func_80139EC0(void *arg0, Vec3 *arg1, S4Obj_80139EC0 *arg2)
 {
-    s32 temp7;
+    void *temp7;
     s32 temp5;
-    u32 temp1;
+    s32 **temp1;
     s32 temp8;
     u32 temp3;
-    s32 temp4;
+    void *temp4;
     u32 temp2;
     u32 temp6;
     S4Obj_80139EC0_2 *t;
@@ -58,10 +58,10 @@ void func_80139EC0(void *arg0, Vec3 *arg1, S4Obj_80139EC0 *arg2)
     {
         temp_v0->unk28 = arg2->unk4 + 0xC0000000;
     }
-    func_8007897C(&temp_v0->unkC, 0x444444, arg2->unk0, arg2->unk4);
-    temp_v0->unk2C = &D_80122A8C;
+    func_8007897C((Vec3 *) &temp_v0->unkC, 0x444444, arg2->unk0, arg2->unk4);
+    temp_v0->unk2C = (s32 *) &D_80122A8C;
     temp1 = &temp_v0->unk2C;
-    t = temp1;
+    t = (S4Obj_80139EC0_2 *) temp1;
     temp_v0->unk30 = 0xA;
     temp_v0->unk38 = 0;
     temp8 = D_80122A8C.unk4;
@@ -104,11 +104,11 @@ static __inline__ void steerHoming(S4Homing *obj)
 {
     s32 shift = obj->timer;
 
-    obj->motion.accel.x = (((D_8009C064->unk34 - obj->motion.pos.x) << 0xC) >> (shift * 2 - 1)) -
+    obj->motion.accel.x = (((D_8009C064->pos.x - obj->motion.pos.x) << 0xC) >> (shift * 2 - 1)) -
                           (obj->motion.speed.x >> (shift - 1));
-    obj->motion.accel.y = (((D_8009C064->unk38 - obj->motion.pos.y) << 0xC) >> (shift * 2 - 1)) -
+    obj->motion.accel.y = (((D_8009C064->pos.y - obj->motion.pos.y) << 0xC) >> (shift * 2 - 1)) -
                           (obj->motion.speed.y >> (shift - 1));
-    obj->motion.accel.z = (((D_8009C064->unk3C - obj->motion.pos.z) << 0xC) >> (shift * 2 - 1)) -
+    obj->motion.accel.z = (((D_8009C064->pos.z - obj->motion.pos.z) << 0xC) >> (shift * 2 - 1)) -
                           (obj->motion.speed.z >> (shift - 1));
     obj->timer--;
 }
@@ -134,7 +134,7 @@ void func_8013A0CC(S4Homing *obj)
     if (obj->done == 0 && obj->glow.unk1 == 1)
     {
         pos = &obj->motion.pos;
-        func_80064F04(obj, (s32) pos, (s32) D_80015A24, 0x34);
+        func_80064F04(obj, pos, D_80015A24, 0x34);
         playSoundCycleB(pos, 2, 3);
         obj->done = 1;
         obj->life = 0;
@@ -150,8 +150,8 @@ void func_8013A0CC(S4Homing *obj)
                 if (!(obj->glow.unk2 & 2))
                 {
                     list = &D_800A7EF8;
-                    obj->glow.unkC = list->unk10;
-                    list->unk10 = (s32) box;
+                    obj->glow.unkC = (s32) list->unk10;
+                    list->unk10 = box;
                 }
             }
             life = obj->life;

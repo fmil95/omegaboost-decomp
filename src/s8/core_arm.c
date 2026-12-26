@@ -8,7 +8,7 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-u8 D_80120D3C[8] IN_RODATA = { 255, 255, 192, 58, 0, 8, 0, 0 };
+s32 D_80120D3C[2] IN_RODATA = { 0x3AC0FFFF, 0x00000800 };
 
 u8 D_80120D44[20] IN_RODATA = { 128, 128, 64, 36, 153, 0, 0, 0, 0, 2, 0, 0, 90, 0, 0, 0, 1, 0, 0, 0 };
 
@@ -83,7 +83,7 @@ void func_80128438(S8Arm *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3)
     arg0->lock.size = 0x8000;
     arg0->lock.unk18 = -0x424;
     arg0->lock.unk1C = 2;
-    arg0->lock.owner = arg3;
+    arg0->lock.owner = (void *) arg3;
     arg0->lock.unk28 = 0;
     arg0->lock.unk24 = 0;
     arg0->lock.unk2C = 0;
@@ -98,7 +98,7 @@ void func_80128438(S8Arm *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3)
     arg0->matrix.t[0] = 0;
     arg0->matrix.t[1] = 0;
     arg0->matrix.t[2] = 0;
-    arg0->owner = arg3;
+    arg0->owner = (void *) arg3;
     arg0->health = 1;
     arg0->alive = 1;
 }
@@ -139,7 +139,7 @@ void func_80128564(S8Obj_80128564_2 *arg0, Vec3 *arg1, Vec3 *arg2)
             arg0->unk54 = list->unkC;
             list->unkC = (s32) box;
         }
-        temp_a1 = (u8 *) arg0 + 0x64;
+        temp_a1 = (S8Obj_80128564 *) ((u8 *) arg0 + 0x64);
         box2 = temp_a1;
         arg0->unk65 = 0U;
         if (!(arg0->unk66 & 2))
@@ -218,9 +218,9 @@ void func_80128B14(void *arg0)
     obj->motion.speed.x = 0;
     obj->motion.speed.y = 0;
     obj->motion.speed.z = 0;
-    obj->motion.pos.x = D_80120E10.x + player->unk34;
-    obj->motion.pos.y = D_80120E10.y + player->unk38;
-    obj->motion.pos.z = D_80120E10.z + player->unk3C;
+    obj->motion.pos.x = D_80120E10.x + player->pos.x;
+    obj->motion.pos.y = D_80120E10.y + player->pos.y;
+    obj->motion.pos.z = D_80120E10.z + player->pos.z;
     obj->spin.accel.x = 0;
     obj->spin.accel.y = 0;
     obj->spin.accel.z = 0;
@@ -251,7 +251,7 @@ void func_80128B14(void *arg0)
     startSound(&obj->sound, pos, 1, 0);
     setFlag0();
     setFlag1();
-    func_80049080(obj, obj->health, 0);
+    func_80049080((s32) obj, obj->health, 0);
     playSoundB(4, 4);
     countSpawn();
 }
@@ -470,7 +470,7 @@ static __inline__ void aimShot(Vec3 *dir, s32 speed, S8Strider *obj)
 
 static __inline__ s32 getPlayerHeading(S8Strider *obj)
 {
-    return func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z);
+    return func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z);
 }
 
 void func_80129DB0(S8Strider *obj)
@@ -602,11 +602,11 @@ void func_8012A3D8(S8Core *obj)
             spot.y += obj->motion.pos.y;
             spot.z += obj->motion.pos.z;
             playSoundCycleB(&obj->motion.pos, 2, 3);
-            func_80064F04((s32) obj, &spot, (s32) D_80016174, 0x1A);
+            func_80064F04(obj, &spot, D_80016174, 0x1A);
             obj->spin.accel.z += randomSwing();
         }
         obj->spin.accel.y += getTurn(
-            func_8007A858(D_8009C064->unk34 - obj->motion.pos.x, D_8009C064->unk3C - obj->motion.pos.z),
+            func_8007A858(D_8009C064->pos.x - obj->motion.pos.x, D_8009C064->pos.z - obj->motion.pos.z),
             obj->spin.pos.y, 4);
         func_8007897C(&push, 0x4444, obj->spin.pos.x, obj->spin.pos.y);
         obj->motion.accel.x += push.x;
@@ -630,7 +630,7 @@ void func_8012A3D8(S8Core *obj)
             burst.x += obj->motion.pos.x;
             burst.y += obj->motion.pos.y;
             burst.z += obj->motion.pos.z;
-            func_8005E150((s32) obj, pos, D_80120D3C, 0x1E);
+            func_8005E150(obj, pos, D_80120D3C, 0x1E);
             func_8005C0A4(obj, pos, D_80120D44);
             playSoundCycleB(pos, 2, 3);
         }

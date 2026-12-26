@@ -61,8 +61,8 @@ typedef struct
     /* 0x8C */ s32 health;
 } S5Turret; /* size 0x90 */
 
-extern u8 D_80121064[];
-extern u8 D_8012106C[];
+extern s32 D_80121064[];
+extern s32 D_8012106C[];
 extern u8 D_80121058[];
 
 void func_80128B48(void *arg0, Vec3 *arg1, s32 arg2);
