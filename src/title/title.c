@@ -3460,15 +3460,11 @@ void func_8012F8D0(s32 arg0) {
     D_8009C08C = (u8 *) (prim + 1);
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: sw ra is scheduled earlier */
 void func_8012F974(s32 id) {
     Image *images = D_80121148;
+
     func_80036F18(&images[D_80121184[id]], D_801211A4[id], 1, 0x64808080);
 }
-#else
-INCLUDE_ASM("asm/title/nonmatchings/title", func_8012F974);
-#endif
 
 static __inline__ void drawF4(s32 depth, u8 r, u8 g, u8 b, s16 x0, s16 y0, s16 x1, s16 y1, s16 x2, s16 y2, s16 x3, s16 y3) {
     POLY_F4 *prim = (POLY_F4 *) D_8009C08C;

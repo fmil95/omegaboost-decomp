@@ -245,8 +245,6 @@ static __inline__ void placeTank(U2Tank *obj, s32 x, s32 y, s32 z) {
     obj->matrix.t[2] = z;
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: two stores are in another order */
 static __inline__ void setLockKind(Lock *lock, s32 kind) {
     lock->unk38 = kind;
 }
@@ -405,16 +403,18 @@ void func_80122678(void *arg0, Vec3 *pos, s32 kind) {
     obj->turretTimer = 0;
     obj->thrust = 1;
     obj->angle = 0;
-    obj->flicker.index = D_80126E5C[kind];
-    obj->flicker.stopped = 0;
-    obj->flicker.wait = *(D_80120930 + obj->flicker.index);
+    {
+        s32 value = D_80126E5C[kind];
+
+        obj->flicker.index = value;
+        value = D_80120930[value];
+        obj->flicker.stopped = 0;
+        obj->flicker.wait = value;
+    }
     setFlag0();
     setFlag1();
     countSpawn();
 }
-#else
-INCLUDE_ASM("asm/u2/nonmatchings/u2", func_80122678);
-#endif
 
 static __inline__ void applyCurrent(void *out, void *in) {
     gte_ldv0(in);

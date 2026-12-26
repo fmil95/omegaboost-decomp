@@ -1581,8 +1581,6 @@ void func_80127B98(S8Obj_80127B98 *arg0, Vec3 *arg1) {
     }
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: about 4 instructions are in another order or use other registers */
 static __inline__ void randomSpeed(SVECTOR *out, s16 length) {
     s32 rx = -((nextRandom() >> 0x10) << 14);
     s32 ry = nextRandom();
@@ -1611,20 +1609,11 @@ void func_80127C48(void *parent, Vec3 *pos, Vec3 *speed) {
     obj->pos.z = pos->z;
     obj->speed.x = speed->x;
     obj->speed.y = speed->y;
-    {
-        s32 color = D_80120CAC.color;
-        s32 light = D_80120CAC.light;
-        s32 z = speed->z;
-
-        *(s32 *) &obj->color = color;
-        obj->light = light;
-        obj->isNew = 1;
-        obj->speed.z = z;
-    }
+    obj->speed.z = speed->z;
+    *(s32 *) &obj->color = D_80120CAC.color;
+    obj->light = D_80120CAC.light;
+    obj->isNew = 1;
 }
-#else
-INCLUDE_ASM("asm/s8/nonmatchings/s8", func_80127C48);
-#endif
 
 static __inline__ s32 toSparkDepth(s32 z) {
     s32 depth = z >> 5;

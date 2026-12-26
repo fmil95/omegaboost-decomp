@@ -1153,7 +1153,7 @@ void func_8012FC28(void);
 extern char D_8013F258[];
 char *func_80133178(NameEntry *entry);
 s32 func_80131B94(MenuCursor *cursor);
-extern s32 D_80121184[];
+extern const s32 D_80121184[];
 extern s32 D_801211A4[];
 extern Image D_80121148[];
 void func_8012F974(s32 id);

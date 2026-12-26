@@ -194,7 +194,7 @@ const char D_80120C90[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
 SparkForce4 D_80120CA8 IN_RODATA = { 128 };
 
-SparkLook D_80120CAC IN_RODATA = { 0x520080FF, 30 };
+const SparkLook D_80120CAC IN_RODATA = { 0x520080FF, 30 };
 
 CVECTOR D_80120CB4 IN_RODATA = { 0, 0, 0, 82 };
 

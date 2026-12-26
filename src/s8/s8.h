@@ -838,7 +838,7 @@ typedef union {
     s16 speed;
 } SparkForce4;
 extern SparkForce4 D_80120CA8;
-extern SparkLook D_80120CAC;
+extern const SparkLook D_80120CAC;
 void func_80127C48(void *parent, Vec3 *pos, Vec3 *speed);
 typedef struct {
     s32 xy;

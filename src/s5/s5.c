@@ -880,8 +880,6 @@ void func_80124708(S5Obj_80124708 *arg0) {
     }
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: about 2 instructions are in another order or use other registers */
 void func_801249A4(S5Part *obj) {
     S5HitBox *hit;
     S5HitBox *box;
@@ -914,9 +912,9 @@ void func_801249A4(S5Part *obj) {
             Vec3 speed;
 
             damage = obj->lock.unk24 - obj->lock.unk30;
+            obj->alive = 0;
             obj->lock.unk1 = 0;
             D_800A7EE0.unk1C->unk14 -= damage;
-            obj->alive = 0;
             obj->lock.unk28 = 0;
             obj->lock.unk24 = 0;
             obj->lock.unk2C = 0;
@@ -959,9 +957,6 @@ void func_801249A4(S5Part *obj) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/s5/nonmatchings/s5", func_801249A4);
-#endif
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: about 20 instructions are in another order or use other registers */

@@ -411,17 +411,9 @@ void func_80122BFC(U7Bullet *obj) {
     linkBulletGlow(obj);
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: sw ra is scheduled earlier */
 void func_80122D78(U7Bullet *obj) {
-    s32 *table = (s32 *) D_80012FB4;
-    s32 color = table[D_800A7EE0.index];
-
-    func_800493BC(&obj->motion.pos, &obj->last, 0x180, color);
+    func_800493BC(&obj->motion.pos, &obj->last, 0x180, D_80012FB4[D_800A7EE0.index]);
 }
-#else
-INCLUDE_ASM("asm/u7/nonmatchings/u7", func_80122D78);
-#endif
 
 static __inline__ void setFlag0(void) {
     Flags7DC0 *p = (Flags7DC0 *) &D_800A7DC0;
