@@ -69,7 +69,7 @@ MAIN_EXE    := $(BUILD_DIR)/SCUS_944.49
 MAIN_ELF    := $(BUILD_DIR)/scus_944.49.elf
 MAIN_LD     := $(BUILD_DIR)/scus_944.49.ld
 MAIN_C      := $(filter-out $(OVERLAYS:%=src/%/%),$(shell find src -name '*.c' 2>/dev/null))
-MAIN_S      := $(filter-out $(OVERLAYS:%=asm/%/%) asm/nonmatchings/% asm/matchings/%,$(shell find asm -name '*.s' -not -name 'rodata_*' -not -name 'jtbl_*' -not -name '*.bss.s' 2>/dev/null))
+MAIN_S      := $(filter-out $(OVERLAYS:%=asm/%/%) asm/nonmatchings/% asm/matchings/% asm/data/main/%,$(shell find asm -name '*.s' -not -name 'rodata_*' -not -name 'jtbl_*' -not -name '*.bss.s' 2>/dev/null))
 MAIN_BIN    := $(shell find assets -name '*.bin' 2>/dev/null)
 MAIN_O      := $(MAIN_C:%.c=$(BUILD_DIR)/%.c.o) $(MAIN_S:%.s=$(BUILD_DIR)/%.s.o) \
                $(MAIN_BIN:%.bin=$(BUILD_DIR)/%.bin.o)
@@ -94,8 +94,7 @@ $(MAIN_ELF): $(MAIN_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt config/main_ext
 	    -T config/symbol_addrs_ld.txt -T config/main_externs.ld -o $@
 
 # ---- Overlays (all load at 0x80120000) ----
-# (rodata_<offset>.rodata.s pieces are included by the .c files, see config/jump_tables.txt and
-#  config/overlays/jump_tables.txt)
+# (rodata_<offset>.rodata.s pieces are included by the .c files, see config/overlays/jump_tables.txt)
 define OVERLAY_template
 $(1)_C   := $$(shell find src/$(1) -name '*.c' 2>/dev/null)
 $(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/*matchings/*' -not -name 'rodata_*' 2>/dev/null)
@@ -119,7 +118,7 @@ endef
 $(foreach o,$(OVERLAYS),$(eval $(call OVERLAY_template,$(o))))
 
 # Without small data, so that it is one section in the order it is written
-$(BUILD_DIR)/src/bss.c.o: GVALUE := 0
+$(BUILD_DIR)/src/main/globals.c.o: GVALUE := 0
 
 # The CD check at the end of LOGO.BIN was built with an older compiler than the rest of the game
 $(BUILD_DIR)/src/logo/cdcheck.c.o: GCC_VERSION := 2.7.2
@@ -216,5 +215,5 @@ NONMATCHING_C = $(shell grep -rl '^#ifdef NON_MATCHING' src --include='*.c')
 check-nonmatching:
 	@for f in $(NONMATCHING_C); do echo "$$f"; \
 	    case $$f in src/logo/cdcheck.c) v=2.7.2 ;; *) v=$(GCC_VERSION) ;; esac; \
-	    case $$f in src/*/*) g=0 ;; *) g=8 ;; esac; \
+	    case $$f in src/main/*|src/sound.c) g=8 ;; *) g=0 ;; esac; \
 	    $(CPP) $(CPP_FLAGS) -DNON_MATCHING $$f | tools/gcc-$$v/cc1 $(filter-out -G%,$(CC_FLAGS)) -G$$g -o /dev/null || exit 1; done

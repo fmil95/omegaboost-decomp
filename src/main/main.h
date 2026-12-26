@@ -1209,8 +1209,6 @@ typedef struct {
 /* globals */
 
 extern Obj_800A7BF0 D_800A7BF0;
-extern KeyState D_8009C540;
-extern TextStack D_8009C490;
 extern const u8 D_8001458C[];
 /* the stage select, which was made for testing */
 typedef struct {
@@ -1223,7 +1221,6 @@ extern LoadState D_8010A188;
 extern Task D_8010F200; /* the root of the tasks */
 extern Heap D_8010F220;
 extern u8 D_8009BAF8[6];
-extern Obj_8009C148 D_8009C148;
 extern const char D_800167B0[];
 extern FrameList D_800A7F14;
 extern const char D_80016794[];
@@ -1232,7 +1229,6 @@ extern Obj_800A7EB8 D_800A7EB8;
 extern const char D_80018188[];
 extern const char D_80023480[];
 extern char *D_80097C68[];
-extern char D_8009C138[];
 extern char D_8009BB0C[];
 extern CdMusic D_8010F1B8;
 extern const char D_80014678[];
@@ -1323,7 +1319,6 @@ extern const char D_8001461C[];
 extern Obj_800A7ED0 D_800A7ED0;
 extern const char D_800169B8[];
 extern PadState D_8010A120[2];
-extern s8 D_8009C118[];
 extern char D_8009BB00[];
 extern char D_8009BB08[];
 extern s32 D_80097E2C[7];
@@ -2092,7 +2087,6 @@ void func_80043238(void);
 extern char **D_80097E48[]; /* what the stages are called, in each language */
 extern char *D_80096C8C[];
 extern const char D_8001424C[];
-extern char D_8009C580[];
 extern char D_8009BD24[];
 extern char D_8009BD28[];
 /* the camera at the end of a stage */
@@ -2908,7 +2902,6 @@ typedef struct {
     /* 0x39C */ s16 *sines;
 } SineScratch;
 void func_80079270(Vec3 *angle, Vec3 *dir, Vec3 *side);
-extern s32 D_8009C0A0;
 /* a file with several models, chained by their last pointer */
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -3275,7 +3268,6 @@ s32 func_80050448(SpriteShape *shape);
 extern const char D_80017220[];
 extern u8 D_8009BAAC[];
 extern const u8 D_80011D44[];
-extern u8 D_8009C0F0[];
 typedef struct {
     /* 0x000 */ ResultLine lines[9];
     /* 0x120 */ ResultLine total;
@@ -3548,7 +3540,6 @@ typedef struct {
 extern SoundFiles *D_800984E0[];
 extern u8 D_8010A1B8[0x1000];
 extern u8 D_8010B1B8[];
-extern s32 D_8009C098;
 s16 func_8008AE1C(s16 bank, s16 volume);
 typedef struct {
     /* 0x00 */ s32 *style;
@@ -4266,5 +4257,46 @@ typedef struct {
     /* 0x74 */ s32 delay;
     /* 0x78 */ CameraCue *cue;
 } ReplayCamera; /* size 0x7C */
+
+/* used by more than one file */
+extern void *D_80097AA8[];
+extern void *D_80097AC4[];
+extern void *D_80097AE0[];
+extern void *D_80097AFC[];
+extern void *D_80097B18[];
+extern void *D_80097B34[];
+extern void *D_80097B50[];
+extern void *D_80097B6C[];
+extern void *D_80097B88[];
+extern void *D_80097BA4[];
+extern void *D_80097BC0[];
+extern void *D_80097BDC[];
+extern void *D_80097BF8[];
+extern void *D_80097C14[];
+extern void *D_80097C30[];
+extern void *D_80097C4C[];
+extern void *D_80096CA8[];
+extern void *D_80096CC4[];
+extern void *D_80096CE0[];
+extern void *D_80096CFC[];
+extern void *D_80096D18[];
+extern void *D_80096D34[];
+extern void *D_80096D50[];
+extern void *D_80096D6C[];
+extern void *D_80096D88[];
+extern void *D_80096DA4[];
+extern void *D_80096DC0[];
+extern void *D_80096DDC[];
+extern void *D_80096DF8[];
+extern void *D_80096E14[];
+extern void *D_80096E30[];
+extern void *D_80096E4C[];
+extern void *D_80096E68[];
+extern void *D_80096E84[];
+extern void *D_80096EA0[];
+extern void *D_80096B90[];
+void func_8006398C(s32 count, s32 extra, s32 stages);
+int main(void);
+void func_800739AC(void *arg0, Vec3 *pos, void *target, BurstConfig *config);
 
 #endif /* MAIN_H */

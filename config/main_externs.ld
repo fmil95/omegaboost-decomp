@@ -12,6 +12,9 @@ func_80120424 = 0x80120424;
 func_80120490 = 0x80120490;
 func_801205A0 = 0x801205A0;
 
+/* the start of the .bss, for crt0 (a static of src/main/game.c) */
+D_8009C008 = 0x8009C008;
+
 /* past the end of the .bss that crt0 clears */
 D_801164F8 = 0x801164F8;
 D_80116508 = 0x80116508;

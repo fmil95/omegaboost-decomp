@@ -52,11 +52,11 @@ def symbols(path):
 def categories():
     """[(id, display name, source prefix, segments, symbols)]"""
     main = symbols("config/symbol_addrs.txt")
-    out = [("main", "SCUS_944.49", "src/", segments("config/scus_944.49.yaml"), main)]
+    out = [("main", "SCUS_944.49", ("src/", "src/main/"), segments("config/scus_944.49.yaml"), main)]
     names = [os.path.basename(p)[:-5] for p in glob.glob(os.path.join(ROOT, "config/overlays/*.yaml"))]
     for o in sorted(names, key=lambda n: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', n)]):
         syms = dict(main, **symbols(f"config/overlays/{o}.symbol_addrs.txt"))
-        out.append((o, o.upper() + ".BIN", f"src/{o}/", segments(f"config/overlays/{o}.yaml"), syms))
+        out.append((o, o.upper() + ".BIN", (f"src/{o}/",), segments(f"config/overlays/{o}.yaml"), syms))
     return out
 
 
@@ -69,7 +69,7 @@ def scan(files, prefix, segs, syms, strict):
     """{address: (name, matched)} for the functions of one category."""
     found = {}
     for path, text in files.items():
-        if os.path.dirname(path) + "/" != prefix:
+        if os.path.dirname(path) + "/" not in prefix:
             continue
         text = COMMENT_RE.sub("", text)
         names = [(n, True) for n in C_FUNC_RE.findall(text)] + [(n, False) for n in INCLUDE_ASM_RE.findall(text)]

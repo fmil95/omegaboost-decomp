@@ -25,6 +25,7 @@ typedef float f32;
 #define IN_DATA __attribute__((section(".data")))
 /* for .bss defined in C: keeps the variables in the order they are written */
 #define BSS __attribute__((section(".bss")))
+#define SBSS __attribute__((section(".sbss")))
 
 /*
  * The jump table of a function that is still INCLUDE_ASM, in the middle of .rodata written in C. The
