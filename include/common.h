@@ -18,7 +18,7 @@ typedef float f32;
 
 /*
  * .rodata that is still assembly but sits between the jump tables of functions written in C.
- * See config/jump_tables.txt and config/overlays/jump_tables.txt.
+ * See config/overlays/jump_tables.txt.
  */
 #define IN_RODATA __attribute__((section(".rodata")))
 /* for a variable declared const that the game keeps in .data */
