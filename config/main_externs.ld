@@ -32,7 +32,10 @@ D_8011A7DC = 0x8011A7DC;
 D_8011AFA8 = 0x8011AFA8;
 D_8011B654 = 0x8011B654;
 
-/* .bss of the PsyQ libraries, which src/bss.c only reserves */
+/* .bss of the PsyQ libraries */
+D_8009C0E8 = 0x8009C0E8;
+D_8010F230 = 0x8010F230;
+D_80114488 = 0x80114488;
 D_8010F240 = 0x8010F240;
 D_8010F250 = 0x8010F250;
 D_8010F260 = 0x8010F260;

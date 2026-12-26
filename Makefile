@@ -88,8 +88,8 @@ main: $(MAIN_EXE)
 $(MAIN_EXE): $(MAIN_ELF)
 	$(OBJCOPY) -O binary $< $@
 
-$(MAIN_ELF): $(MAIN_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt config/main_externs.ld config/overlay_slot.ld
-	$(LD) $(LD_FLAGS) -Map $(BUILD_DIR)/scus_944.49.map -T config/overlay_slot.ld -T $(MAIN_LD) \
+$(MAIN_ELF): $(MAIN_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt config/main_externs.ld config/sections.ld
+	$(LD) $(LD_FLAGS) -Map $(BUILD_DIR)/scus_944.49.map -T config/sections.ld -T $(MAIN_LD) \
 	    -T config/undefined_syms_auto.txt -T config/undefined_funcs_auto.txt \
 	    -T config/symbol_addrs_ld.txt -T config/main_externs.ld -o $@
 
@@ -118,8 +118,8 @@ $(BUILD_DIR)/$(1).elf: $$($(1)_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt conf
 endef
 $(foreach o,$(OVERLAYS),$(eval $(call OVERLAY_template,$(o))))
 
-# The main EXE's variables: without small data, so that each file is one section in the order it is written
-$(addprefix $(BUILD_DIR)/src/,bss.c.o overlay_slot.c.o): GVALUE := 0
+# Without small data, so that it is one section in the order it is written
+$(BUILD_DIR)/src/bss.c.o: GVALUE := 0
 
 # The CD check at the end of LOGO.BIN was built with an older compiler than the rest of the game
 $(BUILD_DIR)/src/logo/cdcheck.c.o: GCC_VERSION := 2.7.2

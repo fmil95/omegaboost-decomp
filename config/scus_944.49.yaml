@@ -224,6 +224,7 @@ segments:
       - [0x8A4F8, data, psyq_data2]
       - [0x8BAD4, .sdata, main]
       - [0x8C7EC, .sdata, sound]
-      # src/bss.c; the file is padded with zeros after it (see the Makefile)
+      # src/bss.c; config/sections.ld places the rest of the .bss. The file is padded with zeros after it
+      # (see the Makefile)
       - { start: 0x8C808, type: .bss, vram: 0x8009C008, name: bss }
   - [0x111000]

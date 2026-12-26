@@ -2331,6 +2331,78 @@ s32 D_80098A54[8] = { 0, -1, -1, 0, -1, 0, 0, -1 };
 
 s32 D_80098A74[8] = { 0, 0x40000001, 0x80000001, 0x40000000, 1, 0xC0000000, 0x80000000, 0xC0000001 };
 
+/*
+ * Where the overlays are loaded. The word there is the number of the overlay that is in memory, and
+ * the main EXE's file has its own, 4, followed by zeros up to the end of the sector.
+ */
+s32 D_80120000 __attribute__((section(".overlay_slot"))) = 4;
+
+u8 D_8009C0F0[40] BSS = { 0 };
+s8 D_8009C118[32] BSS = { 0 };
+char D_8009C138[16] BSS = { 0 };
+Obj_8009C148 D_8009C148 BSS = { 0 };
+TextStack D_8009C490 BSS = { 0 };
+s32 D_8009C538[2] BSS = { 0 };
+KeyState D_8009C540 BSS = { 0 };
+s32 D_8009C57C BSS = 0;
+char D_8009C580[16] BSS = { 0 };
+PadState D_8009C590[2] BSS = { 0 };
+PadState D_8009C5A0[2] BSS = { 0 };
+Obj20_2 D_8009C5B0 BSS = { 0 };
+SavedReplay D_8009C5D0 BSS = { 0 };
+s32 D_800A20B8[34] BSS = { 0 };
+u8 D_800A2140[22528] BSS = { 0 };
+MainTask D_800A7940 BSS = { 0 };
+PadConfig D_800A7960 BSS = { 0 };
+PadRecord D_800A7980 BSS = { 0 };
+s32 D_800A79A4 BSS = 0;
+Obj_800A79A8 D_800A79A8 BSS = { 0 };
+s32 D_800A7A0C BSS = 0;
+ReplayFlags D_800A7A10 BSS = { 0 };
+s32 D_800A7A1C BSS = 0;
+CameraCues D_800A7A20 BSS = { 0 };
+s32 D_800A7AA4 BSS = 0;
+Obj_800A7AA8 D_800A7AA8 BSS = { 0 };
+SoundState D_800A7C20 BSS = { 0 };
+s32 D_800A7C2C BSS = 0;
+StageSelection D_800A7C30 BSS = { 0 };
+Matrix D_800A7C70[3] BSS = { 0 };
+RenderStack D_800A7CD0 BSS = { 0 };
+s32 D_800A7D14 BSS = 0;
+Obj18 D_800A7D18 BSS = { 0 };
+StageState D_800A7D90 BSS = { 0 };
+s32 D_800A7DB8[2] BSS = { 0 };
+Obj14 D_800A7DC0 BSS = { 0 };
+s32 D_800A7DD4 BSS = 0;
+PadBuffer D_800A7DD8[2] BSS = { 0 };
+s32 D_800A7E1C BSS = 0;
+Obj5C D_800A7E20 BSS = { 0 };
+s32 D_800A7E8C BSS = 0;
+Settings D_800A7E90 BSS = { 0 };
+s32 D_800A7EB4 BSS = 0;
+Obj_800A7EB8 D_800A7EB8 BSS = { 0 };
+Obj20 D_800A7EF8 BSS = { 0 };
+s32 D_800A7F24 BSS = 0;
+FrameBuffer D_800A7F28[2] BSS = { 0 };
+Obj_8010A100 D_8010A048 BSS = { 0 };
+HighScores D_8010A058 BSS = { 0 };
+s32 D_8010A0FC BSS = 0;
+Obj_8010A100 D_8010A100 BSS = { 0 };
+s32 D_8010A110[4] BSS = { 0 };
+PadState D_8010A120[2] BSS = { 0 };
+CameraMotion D_8010A130 BSS = { 0 };
+StageSelect D_8010A178 BSS = { 0 };
+s32 D_8010A184 BSS = 0;
+LoadState D_8010A188 BSS = { 0 };
+u8 D_8010A1B8[0x1000] BSS = { 0 };
+u8 D_8010B1B8[16384] BSS = { 0 };
+CdMusic D_8010F1B8 BSS = { 0 };
+s32 D_8010F1FC BSS = 0;
+Task D_8010F200 BSS = { 0 };
+s32 D_8010F218[2] BSS = { 0 };
+Heap D_8010F220 BSS = { 0 };
+s32 D_8010F22C BSS = 0;
+
 char D_8009B2D4[] = "TEMPS";
 
 char D_8009B2DC[] = "TEMPO";

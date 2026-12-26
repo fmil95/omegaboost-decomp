@@ -21,6 +21,12 @@ u16 D_80099AA4[298] = {
 #include "assets/main/D_80099AA4.inc"
 };
 
+Voice D_801118F8[24] BSS = { 0 };
+BankSlot D_80112288[128] BSS = { 0 };
+Transfer D_80112888[16] BSS = { 0 };
+Song D_80112948[24] BSS = { 0 };
+SoundDriver D_80114448 BSS = { 0 };
+
 u32 *D_8009BFEC = (void *)0x1F8010C0;
 
 u32 *D_8009BFF0 = (void *)0x1F8010C4;
@@ -41,20 +47,21 @@ u8 D_8009C006 = 0;
 
 u8 D_8009C007 = 0;
 
-volatile SpuRegs *D_8009C000;
-u8 *D_8009C0B0;
-u8 *D_8009C0B4;
-u8 *D_8009C0B8;
-u8 *D_8009C0BC;
-u8 *D_8009C0C0;
-u8 *D_8009C0C4;
-u16 *D_8009C0C8;
-SoundBankHeader *D_8009C0CC;
-void (*D_8009C0D0)(void);
-Obj_8009C0D4 *D_8009C0D4;
-ToneRange *D_8009C0D8;
-u8 *D_8009C0DC;
-SongTrack *D_8009C0E0;
+
+static u8 *D_8009C0B0;
+static u8 *D_8009C0B4;
+static u8 *D_8009C0B8;
+static u8 *D_8009C0BC;
+static u8 *D_8009C0C0;
+static u8 *D_8009C0C4;
+static u16 *D_8009C0C8;
+static SoundBankHeader *D_8009C0CC;
+static void (*D_8009C0D0)(void);
+static Obj_8009C0D4 *D_8009C0D4;
+static ToneRange *D_8009C0D8;
+static u8 *D_8009C0DC;
+static SongTrack *D_8009C0E0;
+static s32 D_8009C0E4;
 
 /* plays the next tick of everything that is active, and then writes the keys to the SPU */
 void func_80084704(void) {
