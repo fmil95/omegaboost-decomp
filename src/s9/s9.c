@@ -921,8 +921,6 @@ void func_80126E68(void *arg0, Vec3 *arg1, s32 *arg2) {
 
 
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: about 27 instructions are in another order or use other registers */
 #define turnToAngle(obj, angle, turn, factor) \
     { \
         s32 k = factor; \
@@ -963,6 +961,29 @@ static __inline__ void followMissile(S9Missile *obj) {
         (obj)->motion.accel.y += push.y; \
         (obj)->motion.accel.z += push.z; \
     }
+
+static __inline__ void addSpeed(s32 *pos, s32 speed) {
+    *pos += speed >> 12;
+}
+
+/* updateMotion, with the position moved by a helper */
+static __inline__ void moveMissile(Motion *motion) {
+    Vec3 drag;
+
+    motion->speed.x += motion->accel.x;
+    motion->speed.y += motion->accel.y;
+    motion->speed.z += motion->accel.z;
+    scaleFar(&drag, &motion->speed, 0x199);
+    motion->speed.x -= drag.x;
+    motion->speed.y -= drag.y;
+    motion->speed.z -= drag.z;
+    addSpeed(&motion->pos.x, motion->speed.x);
+    addSpeed(&motion->pos.y, motion->speed.y);
+    addSpeed(&motion->pos.z, motion->speed.z);
+    motion->accel.x = 0;
+    motion->accel.y = 0;
+    motion->accel.z = 0;
+}
 
 void func_801270A4(S9Missile *obj) {
     Vec3 angle;
@@ -1006,11 +1027,7 @@ void func_801270A4(S9Missile *obj) {
         pushMissile(obj, turn, 0x471C7);
     }
     updateSpin(&obj->spin, 0x199);
-    {
-        Motion *motion = &obj->motion;
-
-        updateMotion(motion, 0x199);
-    }
+    moveMissile(&obj->motion);
     if (obj->exploded == 0) {
         if (func_8003B8D8(&obj->motion.pos) == 0) {
             playSoundCycleB(&obj->motion.pos, 2, 3);
@@ -1021,9 +1038,6 @@ void func_801270A4(S9Missile *obj) {
     }
     followMissile(obj);
 }
-#else
-INCLUDE_ASM("asm/s9/nonmatchings/s9", func_801270A4);
-#endif
 
 void func_8012780C(S9Obj_8012780C *arg0) {
     void *temp_s0;
