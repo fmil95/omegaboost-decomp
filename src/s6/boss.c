@@ -46,9 +46,9 @@ static __inline__ void transformPoints(Vec3 *out, void *in, s32 count, Matrix *m
     func_80079BD0(out, in, count);
 }
 
-void func_80133FE8(void)
+void func_80133FE8(void *arg0)
 {
-    func_80135A64();
+    func_80135A64(arg0);
 }
 
 #ifdef NON_MATCHING

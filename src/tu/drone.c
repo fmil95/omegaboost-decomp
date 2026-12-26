@@ -47,7 +47,7 @@ void func_80123514(TuObj_80122264 *arg0)
         {
             arg0->unk10 = 0;
             arg0->unk8 = (s32) (arg0->unk8 + 1);
-            func_80123810();
+            func_80123810(arg0);
             func_801274A0();
             return;
         }

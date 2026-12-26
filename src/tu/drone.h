@@ -63,7 +63,7 @@ extern u8 D_80120834[];
 
 void func_80123514(TuObj_80122264 *arg0);
 void func_80123680(TuObj_80122264 *arg0);
-void func_80123810();
+void func_80123810(void *arg0);
 void func_80123954(TuObj_80123954 *arg0);
 void func_80123A4C(TuObj_80123954 *arg0);
 void func_80123D78(void *arg0, Vec3 *arg1, Vec3 *arg2, s32 arg3);

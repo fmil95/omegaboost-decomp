@@ -231,7 +231,7 @@ extern Vec3 D_80122274;
 extern s32 D_801221B4[];
 extern u8 D_8012220C[];
 
-void func_80133FE8(void);
+void func_80133FE8(void *arg0);
 void func_80134C4C(S6Obj_80134C4C *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801353B8(S6Obj_801353B8 *arg0);
 void func_80135734(S6Obj_80135734 *arg0);
@@ -244,7 +244,7 @@ void func_80137424(S6Carrier *obj);
 void func_80139D74(S6Carrier *obj);
 void func_80135E6C(S6Carrier *obj);
 void func_80134008(S6Segment *obj);
-s32 func_80135A64();
+s32 func_80135A64(void *arg0);
 void func_80134D8C(S6Segment *obj);
 
 #endif /* S6_BOSS_H */
