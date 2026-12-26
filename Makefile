@@ -33,7 +33,7 @@ PSYQ_DIR    ?= include/psyq
 PSYQ_STAMP  := $(PSYQ_DIR)/libgpu.h
 
 # ---- Flags ----
-INCLUDES    := -Iinclude -I$(PSYQ_DIR) -I$(BUILD_DIR)
+INCLUDES    := -Iinclude -Isrc -I$(PSYQ_DIR) -I$(BUILD_DIR)
 CPP_FLAGS   := $(INCLUDES) -nostdinc -undef -Wall -lang-c -fno-builtin \
                -Dmips -D__GNUC__=2 -D__OPTIMIZE__ -D__mips__ -D__mips \
                -Dpsx -D__psx__ -D__psx -D_PSYQ -D__EXTENSIONS__ \
@@ -68,7 +68,7 @@ ovl_bin = $(shell echo $(1) | tr a-z A-Z).BIN
 MAIN_EXE    := $(BUILD_DIR)/SCUS_944.49
 MAIN_ELF    := $(BUILD_DIR)/scus_944.49.elf
 MAIN_LD     := $(BUILD_DIR)/scus_944.49.ld
-MAIN_C      := $(filter-out $(OVERLAYS:%=src/%/%) %.inc.c,$(shell find src -name '*.c' 2>/dev/null))
+MAIN_C      := $(filter-out $(OVERLAYS:%=src/%/%),$(shell find src -name '*.c' 2>/dev/null))
 MAIN_S      := $(filter-out $(OVERLAYS:%=asm/%/%) asm/nonmatchings/% asm/matchings/%,$(shell find asm -name '*.s' -not -name 'rodata_*' -not -name 'jtbl_*' -not -name '*.bss.s' 2>/dev/null))
 MAIN_BIN    := $(shell find assets -name '*.bin' 2>/dev/null)
 MAIN_O      := $(MAIN_C:%.c=$(BUILD_DIR)/%.c.o) $(MAIN_S:%.s=$(BUILD_DIR)/%.s.o) \
@@ -97,7 +97,7 @@ $(MAIN_ELF): $(MAIN_O) $(SPLIT_STAMP) config/symbol_addrs_ld.txt config/main_ext
 # (rodata_<offset>.rodata.s pieces are included by the .c files, see config/jump_tables.txt and
 #  config/overlays/jump_tables.txt)
 define OVERLAY_template
-$(1)_C   := $$(shell find src/$(1) -name '*.c' -not -name '*.inc.c' 2>/dev/null)
+$(1)_C   := $$(shell find src/$(1) -name '*.c' 2>/dev/null)
 $(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/*matchings/*' -not -name 'rodata_*' 2>/dev/null)
 $(1)_O   := $$($(1)_C:%.c=$(BUILD_DIR)/%.c.o) $$($(1)_S:%.s=$(BUILD_DIR)/%.s.o)
 $(1)_BIN := $(BUILD_DIR)/$(call ovl_bin,$(1))
@@ -161,9 +161,9 @@ progress:
 	@python3 tools/progress_site.py summary $(BUILD_DIR)/progress.json
 
 # ---- Compilation ----
-# (objects also depend on the headers next to their source, e.g. src/s2/s2.h)
+# (objects depend on every header, because the overlays share some)
 .SECONDEXPANSION:
-$(BUILD_DIR)/%.c.o: %.c $(wildcard include/*.h include/*.inc) $$(wildcard $$(dir $$*)*.h $$(dir $$*)*.inc.c) | $(PSYQ_STAMP) $(SPLIT_STAMP)
+$(BUILD_DIR)/%.c.o: %.c $(wildcard include/*.h include/*.inc src/*.h src/*/*.h) | $(PSYQ_STAMP) $(SPLIT_STAMP)
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPP_FLAGS) $< | $(CC1) $(CC_FLAGS) $(FIX_SIGNBIT)$(FIX_ALIGN) | $(MASPSX) $(MASPSX_FLAGS) | awk -f tools/cop2_delay.awk $(FILL_DELAY)| $(AS) $(AS_FLAGS) -o $@
 

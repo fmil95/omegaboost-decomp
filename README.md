@@ -127,17 +127,19 @@ make diff OVL=s1 FUNC=func_80126D04   # diff an overlay function
 
 ### Overlay code conventions
 
-- `include/overlay.h`: small shared types and the game's inline helpers: `setMainTask()`, `nextRandom()`, the matrix
+- `src/overlay.h`: small shared types and the game's inline helpers: `setMainTask()`, `nextRandom()`, the matrix
   stack (`pushTranslate()`, `rotateMatrix()`, `popMatrix()`) and `addPrimFast()`.
-- `include/objects.h`: the `Task` header (0x18 bytes) that precedes every game object, `TASK(data)` to
+- `src/objects.h`: the `Task` header (0x18 bytes) that precedes every game object, `TASK(data)` to
   reach it, and object types shared by several overlays. Overlay-specific object types are in that
   overlay's header. Layouts come from how the matched code accesses them, so unknown gaps are `padNN`.
-- `include/inlines.h`: helpers the game inlined everywhere (`playSound()` and friends, `isLinked()`).
+- `src/inlines.h`: helpers the game inlined everywhere (`playSound()` and friends, `isLinked()`).
 - `include/gte.h`: the PsyQ `gte_*` macros the game uses, with real opcodes instead of the
   placeholders that Sony's DMPSX tool patched, so DMPSX isn't needed.
-- `include/main_syms.h`: main EXE functions and globals the overlays use. Types are inferred from
+- `src/main_syms.h`: main EXE functions and globals the overlays use. Types are inferred from
   the assembly and may be wrong even where the code matches.
 - `src/<name>/<name>.h`: that overlay's own globals and function prototypes, also inferred.
+- Headers that a few overlays share are next to the first one that uses them (`src/s4/burst.h`), and are included
+  with that path. `include/` only has what is not the game's code: macros, the GTE and the SDK.
 - `python3 tools/find_dupes.py [MAX_INSNS]` lists unmatched overlay functions grouped by identical
   code, so one match can be reused for every copy.
 
@@ -162,33 +164,30 @@ calls and results. That is strong evidence, not a proof.
 
 ## Data
 
-The game's `.rodata`, `.data`, `.sdata`, `.sbss` and `.bss` are defined in C, in address order:
+The variables and constants are in the `.c` file of the code that owns them (`src/main.c`, `src/sound.c`,
+`src/<name>/<name>.c`), in address order in each section. The compiler puts strings and jump tables where
+their function is, so the `.rodata` around them is written between the functions.
 
-| File | Contents |
-| ---- | -------- |
-| `src/data.c` | main EXE: `.rodata` up to the first jump table, and `.data` |
-| `src/sdata.c` | main EXE: `.sdata` |
-| `src/sound_data.c`, `src/sound_sdata.c` | sound driver: `.data` and `.sdata` |
-| `src/bss.c` | main EXE: `.sbss` and `.bss` |
-| `src/overlay_slot.c` | the word at 0x80120000 in the EXE's file |
-| `src/<name>/data.c` | overlay: `.rodata` up to the first jump table, and `.data` |
-| `src/rodata_*.inc.c`, `src/<name>/rodata_*.inc.c` | `.rodata` between jump tables, included between the functions that own them |
+`src/bss.c` has the small variables of the main EXE without an initial value: the shared ones are in the
+middle of others that belong to parts of `main.c`. `config/sections.ld` places the rest of the `.bss`.
+
+A string that still has a name is one that no C function uses, that an `INCLUDE_ASM` function also needs, or
+that doesn't come out in the original place as a literal.
 
 Types come from the headers, so many are only as good as what the matched code shows; untyped data is
 an array of `u8` or `s32`. Large arrays of plain numbers (models, animations and other tables) are
 not in the repository: `config/assets.txt` lists them and the build takes them from your own files in
 `disks/` (`tools/extract_assets.py`).
 
-What is not C: the PsyQ libraries' data and `.bss` (their addresses are in `config/main_externs.ld`,
-and `src/bss.c` only reserves the space), and the jump tables of functions that are still
+What is not C: the PsyQ libraries' data and `.bss` (their addresses are in `config/main_externs.ld`), and the jump tables of functions that are still
 `INCLUDE_ASM`, which `JTBL()` pulls in as assembly.
 
 `make` also runs `tools/check_data.py`, which checks that each `D_XXXXXXXX` defined in C is at that
 address. The checksums alone would not show it, because the linker scripts assign many addresses.
 
 When a function with a jump table is matched, add the table to `jump_tables.txt` and re-run the
-generator as before, then split the `.inc.c` file around it: what comes before the table stays, what
-comes after goes into a new `rodata_<offset>.inc.c`, and its `JTBL()` line goes.
+generator as before, then remove its `JTBL()` line and move the `.rodata` that comes after the table to
+after the function.
 
 ## Workflow
 

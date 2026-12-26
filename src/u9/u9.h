@@ -3,7 +3,7 @@
 
 #include "overlay.h"
 #include "main_syms.h"
-#include "shot.h"
+#include "s10/shot.h"
 
 /* U9.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 

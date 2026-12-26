@@ -4,7 +4,7 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "stars.h"
-#include "burst.h"
+#include "s4/burst.h"
 
 /* U4.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 

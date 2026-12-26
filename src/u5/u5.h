@@ -4,7 +4,7 @@
 #include "overlay.h"
 #include "main_syms.h"
 #include "stars.h"
-#include "tentacle.h"
+#include "s5/tentacle.h"
 
 /* U5.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 

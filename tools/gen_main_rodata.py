@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Cuts the .rodata of the main EXE where jump tables come from C, as gen_overlay_configs.py does for overlays.
 
-config/jump_tables.txt lists the tables that functions written in C bring along. Everything up to the first
-table is .rodata of src/data.c. The rest has to come out of the C objects in the right order, so it is
-cut into pieces (rodata_<offset>): the game's are src/rodata_<offset>.inc.c, included between the functions,
-and the others are assembly that the .c files include with RODATA().
+config/jump_tables.txt lists the tables that functions written in C bring along. The data between
+them is C too, written between the functions of src/main.c in address order. The pieces of the sound driver
+(rodata_<offset>) are assembly that src/sound.c includes with RODATA().
 
 This rewrites the lines between the "rodata begin" and "rodata end" marks of config/scus_944.49.yaml.
 """

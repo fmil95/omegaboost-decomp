@@ -3,8 +3,8 @@
 
 #include "overlay.h"
 #include "main_syms.h"
-#include "missile.h"
-#include "drones.h"
+#include "s3/missile.h"
+#include "s1/drones.h"
 
 /* S6.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 

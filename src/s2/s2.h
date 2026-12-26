@@ -5,7 +5,7 @@
 #include "main_syms.h"
 #include "screen.h"
 #include "stars.h"
-#include "drones.h"
+#include "s1/drones.h"
 
 /* S2.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 

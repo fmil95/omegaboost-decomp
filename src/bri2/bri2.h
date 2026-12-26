@@ -5,7 +5,7 @@
 #include "main_syms.h"
 #include "pad.h"
 #include "stars.h"
-#include "screen_point.h"
+#include "bri1/screen_point.h"
 
 /* BRI2.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 

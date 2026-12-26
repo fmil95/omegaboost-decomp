@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Give each jump table of a function that is still assembly a file of its own.
 
-The .rodata between the jump tables that come from C is data written in C (src/rodata_<offset>.inc.c),
+The .rodata between the jump tables that come from C is data written in C in src/main.c,
 except for the tables of functions that are still INCLUDE_ASM: those point at labels inside that
 assembly. splat writes them inside asm/data/rodata_<offset>.rodata.s; this copies each one out to
-asm/data/jtbl_<address>.rodata.s, which the .inc.c files include with RODATA().
+asm/data/jtbl_<address>.rodata.s, which main.c includes with JTBL().
 """
 import glob
 import os

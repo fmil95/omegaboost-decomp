@@ -6,7 +6,7 @@
 #include "shot.h"
 #include "sprites.h"
 #include "stars.h"
-#include "tail.h"
+#include "s4/tail.h"
 
 /* S10.BIN globals and functions. Types are inferred from the assembly, not confirmed. */
 
