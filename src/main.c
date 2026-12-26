@@ -6332,32 +6332,28 @@ void func_80036F18(void *arg0, s32 pos, s32 depth, s32 color) {
     D_8009C08C = (u8 *) prim;
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: the corners are made in another order */
 /* draws the outline of a rectangle; pos and size hold two halves each */
 void func_80037080(s32 pos, s32 size, u32 color, s32 depth) {
-    FrameLine *line;
+    FrameLine *line = (FrameLine *) D_8009C08C;
     s32 x = pos & 0xFFFF;
     s32 y = pos & 0xFFFF0000;
     s32 right = x + (size & 0xFFFF);
+    s32 word = y | right;
     s32 bottom = y + (size & 0xFFFF0000);
     u8 *ot;
 
-    line = (FrameLine *) D_8009C08C;
-    line->xy[1] = y | right;
-    line->xy[0] = pos;
-    line->xy[2] = bottom | right;
-    line->xy[3] = bottom | x;
-    line->xy[4] = pos;
-    line->color = color;
-    ot = D_8009C058;
-    line->end = 0x55555555;
-    addPrimFast(ot + depth * 4 + 0x70, line, 7);
+    setWord((s32 *) &line->xy[0], pos);
+    setWord((s32 *) &line->xy[1], word);
+    setWord((s32 *) &line->xy[2], bottom | right);
+    setWord((s32 *) &line->xy[3], bottom | x);
+    setWord((s32 *) &line->xy[4], pos);
+    setWord((s32 *) &line->color, color);
+    ot = D_8009C058 + (depth * 4 + 0x70);
+    word = 0x55555555;
+    setWord((s32 *) &line->end, word);
+    addPrimFast(ot, line, 7);
     D_8009C08C = (u8 *) (line + 1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/main", func_80037080);
-#endif
 
 void func_80037114(void *arg0, s32 uv, s32 size, s32 pos) {
     Obj_80037114 *style = arg0;
