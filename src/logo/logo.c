@@ -87,7 +87,6 @@ static __inline__ void queueTile(PolyG4 *prim) {
 }
 
 void func_80120668(LOGOQuads *obj) {
-    PolyG4 *prim;
     u32 word0;
     u32 word1;
     u32 word2;

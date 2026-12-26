@@ -3463,6 +3463,10 @@ typedef struct {
     /* 0x21C */ s32 angle;
     /* 0x220 */ IntroCamera camera;
 } TitleScreen;
+/* the scratchpad holds a pointer to the sine table */
+typedef struct {
+    /* 0x0 */ s16 *sine;
+} SineTable;
 void func_80036350(TitleScreen *arg0);
 TitleScreen *func_80036054(void *arg0, s32 arg1);
 typedef union {

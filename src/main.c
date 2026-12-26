@@ -5936,8 +5936,10 @@ void func_80035C9C(IntroCamera *arg0) {
     D_800A7D18.unk14 = arg0->turn.pos.z;
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: registers differ and five copies are missing */
+static __inline__ s16 getTableSine(u32 index) {
+    return ((SineTable *) 0x1F80039C)->sine[index];
+}
+
 static __inline__ s32 randomHeight(void) {
     return (nextRandom() >> 16) * 0xD - 0x64000;
 }
@@ -5959,9 +5961,9 @@ static __inline__ void setLetter(TitleLetter *letter, s32 i) {
     letter->y.x = 0;
     letter->y.y = 0;
     letter->y.z = (i << 16) + randomHeight() + 0x30000;
-    angle = nextRandom();
-    letter->x.y = getCosine(angle) * 0x1E000;
-    letter->y.y = getSine(angle) * 0x1E000;
+    angle = nextRandom() >> 19;
+    letter->x.y = getTableSine(angle + 0x800) * 0x1E000;
+    letter->y.y = getTableSine(angle) * 0x1E000;
     letter->targetX = 0;
     letter->targetY = (i << 16) + 0x30000;
     letter->unk20 = i;
@@ -6012,9 +6014,6 @@ TitleScreen *func_80036054(void *arg0, s32 arg1) {
     func_80063D70(title);
     return title;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/main", func_80036054);
-#endif
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: registers differ and three extra copies are made */
