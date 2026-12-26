@@ -3041,392 +3041,6 @@ s32 D_8009BADC = 56;
 
 s32 D_8009BAE0 = 57;
 
-char D_8009BAE4[8] = "%3d%%";
-
-char D_8009BAEC[4] = "%c";
-
-char D_8009BAF0[8] = "(%dpts)";
-
-u8 D_8009BAF8[6] = { 83, 65, 66, 67, 68, 45 };
-
-char D_8009BB00[8] = "%s %s";
-
-char D_8009BB08[4] = "%s";
-
-char D_8009BB0C[4] = "%s ";
-
-char D_8009BB10[] = "(%4d)\n";
-
-char D_8009BB18[] = "(%4d)\n";
-
-char D_8009BB20[] = "(%4d)\n";
-
-char D_8009BB28[] = "(%4d)\n";
-
-char D_8009BB30[] = "(%4d)\n";
-
-char D_8009BB38[] = "(%4d)\n";
-
-char D_8009BB40[] = "(%4d)\n";
-
-char D_8009BB48[] = "(%4d)\n";
-
-char D_8009BB50[8] = "%d:%02d";
-
-char D_8009BB58[8] = "hbk:%d\n";
-
-char D_8009BB60[] = "(%4d)\n";
-
-s32 D_8009BB68[2] = { 0x3AFFFF00, 384 };
-
-char D_8009BB70[] = "(%4d)\n";
-
-char D_8009BB78[] = "(%4d)\n";
-
-char D_8009BB80[8] = "%s %d";
-
-char D_8009BB88[4] = "%c";
-
-char D_8009BB8C[] = "(%4d)\n";
-
-char D_8009BB94[4] = "%d";
-
-char D_8009BB98[4] = "%3d";
-
-char D_8009BB9C[4] = "%8d";
-
-char D_8009BBA0[] = "(%4d)\n";
-
-char D_8009BBA8[] = "(%4d)\n";
-
-char D_8009BBB0[] = "(%4d)\n";
-
-char D_8009BBB8[] = "(%4d)\n";
-
-char D_8009BBC0[] = "(%4d)\n";
-
-char D_8009BBC8[] = "(%4d)\n";
-
-char D_8009BBD0[8] = "%s %08d";
-
-char D_8009BBD8[8] = "%s %c";
-
-char D_8009BBE0[8] = "%s %s";
-
-char D_8009BBE8[8] = "%d:%02d";
-
-char D_8009BBF0[] = "(%4d)\n";
-
-char D_8009BBF8[] = "(%4d)\n";
-
-char D_8009BC00[] = "(%4d)\n";
-
-char D_8009BC08[] = "(%4d)\n";
-
-char D_8009BC10[4] = "C1";
-
-char D_8009BC14[4] = "C2";
-
-char D_8009BC18[4] = "C3";
-
-char D_8009BC1C[4] = "C4";
-
-char D_8009BC20[4] = "C5";
-
-char D_8009BC24[4] = "ONE";
-
-char D_8009BC28[4] = "LIN";
-
-char D_8009BC2C[4] = "C6";
-
-char D_8009BC30[4] = "EPI";
-
-char D_8009BC34[4] = "EVE";
-
-char D_8009BC38[] = "(%4d)\n";
-
-SVec4 D_8009BC40 = { 0, 384, 128, 0 };
-
-char D_8009BC48[] = "(%4d)\n";
-
-char D_8009BC50[8] = "(%dpts)";
-
-char D_8009BC58[8] = "%d%%";
-
-char D_8009BC60[8] = "(%d/%d)";
-
-char D_8009BC68[8] = "%s %c";
-
-char D_8009BC70[8] = "%05d";
-
-char D_8009BC78[] = "(%4d)\n";
-
-char D_8009BC80[] = "(%4d)\n";
-
-char D_8009BC88[] = "(%4d)\n";
-
-char D_8009BC90[] = "(%4d)\n";
-
-char D_8009BC98[] = "(%4d)\n";
-
-char D_8009BCA0[] = "(%4d)\n";
-
-s32 D_8009BCA8 = 0x3A000000;
-
-const char D_8009BCAC[8] = "%x, %d\n";
-
-char D_8009BCB4[] = "(%4d)\n";
-
-char D_8009BCBC[] = "(%4d)\n";
-
-char D_8009BCC4[] = "(%4d)\n";
-
-char D_8009BCCC[] = "(%4d)\n";
-
-char D_8009BCD4[] = "(%4d)\n";
-
-char D_8009BCDC[] = "(%4d)\n";
-
-char D_8009BCE4[] = "(%4d)\n";
-
-char D_8009BCEC[] = "(%4d)\n";
-
-char D_8009BCF4[] = "(%4d)\n";
-
-char D_8009BCFC[] = "(%4d)\n";
-
-char D_8009BD04[] = "(%4d)\n";
-
-s32 D_8009BD0C = 0x3A000000;
-
-char D_8009BD10[] = "(%4d)\n";
-
-s32 D_8009BD18 = 0x3A000000;
-
-char D_8009BD1C[] = "(%4d)\n";
-
-char D_8009BD24[4] = "%s";
-
-char D_8009BD28[8] = "%s %s";
-
-char D_8009BD30[] = "(%4d)\n";
-
-char D_8009BD38[] = "(%4d)\n";
-
-s32 D_8009BD40[2] = { 1200, 1000 };
-
-s32 D_8009BD48[2] = { 0x4C4C554E, 0 };
-
-char D_8009BD50[] = "(%4d)\n";
-
-const char D_8009BD58[8] = "%s:%d";
-
-const char D_8009BD60[4] = "%2d";
-
-char D_8009BD64[] = "(%4d)\n";
-
-char D_8009BD6C[] = "(%4d)\n";
-
-char D_8009BD74[] = "(%4d)\n";
-
-char D_8009BD7C[] = "(%4d)\n";
-
-char D_8009BD84[] = "(%4d)\n";
-
-s32 D_8009BD8C = 0x3A000000;
-
-char D_8009BD90[] = "(%4d)\n";
-
-s32 D_8009BD98 = 0x3A000000;
-
-char D_8009BD9C[] = "(%4d)\n";
-
-s32 D_8009BDA4 = 0x3A000000;
-
-char D_8009BDA8[] = "(%4d)\n";
-
-char D_8009BDB0[] = "(%4d)\n";
-
-s32 D_8009BDB8 = 0x3A000000;
-
-char D_8009BDBC[] = "(%4d)\n";
-
-char D_8009BDC4[] = "(%4d)\n";
-
-TrailStyle D_8009BDCC = { (s32)&D_800153A8, 0, 0 };
-
-TrailStyle D_8009BDD4 = { (s32)&D_800153A8, 0, 0 };
-
-SVec4 D_8009BDDC = { 0, 512, -512, 0 };
-
-char D_8009BDE4[] = "(%4d)\n";
-
-s32 D_8009BDEC = 0x280000C0;
-
-s32 D_8009BDF0 = 0x28C00000;
-
-char D_8009BDF4[] = "(%4d)\n";
-
-TrailStyle D_8009BDFC = { (s32)&D_800154D4, 0, 1 };
-
-TrailStyle D_8009BE04 = { (s32)&D_800154FC, 0, 0 };
-
-char D_8009BE0C[] = "(%4d)\n";
-
-char D_8009BE14[] = "(%4d)\n";
-
-char D_8009BE1C[] = "(%4d)\n";
-
-char D_8009BE24[] = "(%4d)\n";
-
-char D_8009BE2C[] = "(%4d)\n";
-
-char D_8009BE34[] = "(%4d)\n";
-
-char D_8009BE3C[] = "(%4d)\n";
-
-char D_8009BE44[] = "(%4d)\n";
-
-char D_8009BE4C[] = "(%4d)\n";
-
-char D_8009BE54[] = "(%4d)\n";
-
-char D_8009BE5C[] = "(%4d)\n";
-
-char D_8009BE64[] = "(%4d)\n";
-
-char D_8009BE6C[] = "(%4d)\n";
-
-char D_8009BE74[] = "(%4d)\n";
-
-char D_8009BE7C[] = "(%4d)\n";
-
-char D_8009BE84[] = "(%4d)\n";
-
-char D_8009BE8C[] = "(%4d)\n";
-
-char D_8009BE94[] = "(%4d)\n";
-
-char D_8009BE9C[] = "(%4d)\n";
-
-char D_8009BEA4[] = "(%4d)\n";
-
-s32 D_8009BEAC[2] = { (s32)&D_8010A130, 0x00CA4587 };
-
-char D_8009BEB4[] = "(%4d)\n";
-
-char D_8009BEBC[] = "(%4d)\n";
-
-s32 D_8009BEC4 = 0x3A000000;
-
-s32 D_8009BEC8 = 0x3A808080;
-
-s32 D_8009BECC = 0x3AC0C0C0;
-
-char D_8009BED0[] = "(%4d)\n";
-
-s32 D_8009BED8 = 0x3A000000;
-
-char D_8009BEDC[] = "(%4d)\n";
-
-s32 D_8009BEE4 = 0x52000000;
-
-char D_8009BEE8[] = "(%4d)\n";
-
-char D_8009BEF0[] = "(%4d)\n";
-
-s32 D_8009BEF8 = 12372;
-
-s32 D_8009BEFC = 12628;
-
-s32 D_8009BF00 = 12634;
-
-s32 D_8009BF04 = 12890;
-
-s32 D_8009BF08 = 13146;
-
-s32 D_8009BF0C = 13402;
-
-s32 D_8009BF10 = 13658;
-
-s32 D_8009BF14 = 13914;
-
-s32 D_8009BF18 = 14170;
-
-s32 D_8009BF1C = 14426;
-
-s32 D_8009BF20 = 14682;
-
-s32 D_8009BF24 = 12629;
-
-s32 D_8009BF28 = 12885;
-
-s32 D_8009BF2C = 13141;
-
-s32 D_8009BF30 = 13397;
-
-s32 D_8009BF34 = 13653;
-
-s32 D_8009BF38 = 13909;
-
-s32 D_8009BF3C = 14165;
-
-s32 D_8009BF40 = 14421;
-
-s32 D_8009BF44 = 14677;
-
-s32 D_8009BF48 = 13654;
-
-s32 D_8009BF4C = 12880;
-
-s32 D_8009BF50 = 12368;
-
-char D_8009BF54[] = "CARD";
-
-s32 D_8009BF5C = 12359;
-
-char D_8009BF60[] = "gallery";
-
-char D_8009BF68[] = "title";
-
-char D_8009BF70[] = "logo";
-
-char D_8009BF78[4] = " o ";
-
-char D_8009BF7C[4] = "   ";
-
-char D_8009BF80[8] = { 37, 115, 10, 0, 0, 0, 40, 96 }; /* "%s\n" */
-
-const char D_8009BF88[8] = "(%4d)\n";
-
-char D_8009BF90[8] = "ERROR\n";
-
-char D_8009BF98[] = "(%4d)\n";
-
-s32 D_8009BFA0 = -570;
-
-SVec4 D_8009BFA4 = { 0, 0, 4096, 0 };
-
-SVec4 D_8009BFAC = { 0, 4096, 0, 0 };
-
-char D_8009BFB4[] = "(%4d)\n";
-
-char D_8009BFBC[] = "(%4d)\n";
-
-SVec4 D_8009BFC4 = { 0, 0, 30720, 0 };
-
-char D_8009BFCC[] = "(%4d)\n";
-
-s32 D_8009BFD4[1] = { (s32)&D_800233DC };
-
-u8 D_8009BFD8 = 0;
-
-u8 D_8009BFD9 = 1;
-
-char D_8009BFDC[] = "(%4d)\n";
-
-char D_8009BFE4[8] = "(%4d)\n";
-
 s32 D_8009C008; /* the debug pause is on */
 s32 D_8009C00C; /* when the measured part of a frame began */
 s32 D_8009C098;
@@ -3850,10 +3464,10 @@ void func_8002538C(Obj_8009C148 *arg0) {
             } else {
                 func_8003D194(0xC0, row->stage * 16 + top);
                 func_8003D22C(1, 0);
-                func_8003CAE0(D_8009BAE4, row->percent);
+                func_8003CAE0("%3d%%", row->percent);
                 func_8003D22C(1, 0);
                 func_8003D194(0x110, row->stage * 16 + top);
-                func_8003CAE0(D_8009BAEC, func_80025B9C(row->rank) & 0xFF);
+                func_8003CAE0("%c", func_80025B9C(row->rank) & 0xFF);
             }
         }
     }
@@ -3872,7 +3486,7 @@ void func_8002538C(Obj_8009C148 *arg0) {
     } else {
         func_8003D194(0xC0, y);
         func_8003D22C(1, 0);
-        func_8003CAE0(D_8009BAE4, arg0->total.percent);
+        func_8003CAE0("%3d%%", arg0->total.percent);
         func_8003D22C(1, 0);
     }
     func_8003D22C(1, 0);
@@ -3884,10 +3498,12 @@ void func_8002538C(Obj_8009C148 *arg0) {
     func_8003CAE0(func_80025A4C());
     func_8003D1C4(0, 7);
     func_8003D22C(0, 0);
-    func_8003CAE0(D_8009BAF0, arg0->total.unk18 * 100 / 4096);
+    func_8003CAE0("(%dpts)", arg0->total.unk18 * 100 / 4096);
     func_8003D410();
     func_80074B90(0x60000000);
 }
+
+u8 D_8009BAF8[6] = { 83, 65, 66, 67, 68, 45 };
 
 static __inline__ char *getLabel(s32 i, s32 stage) {
     return (char *) D_80097DB8[i][stage];
@@ -3958,14 +3574,32 @@ u8 *func_80025AD8(s32 arg0, s32 arg1) {
     if (arg1 != 0) {
         name = D_80097C68[D_800A7D90.stage];
         value = D_80097DB8[i][D_800A7D90.stage];
-        sprintf(D_8009C118, D_8009BB00, name, value);
+        sprintf(D_8009C118, "%s %s", name, value);
     } else {
         s32 stage = D_800A7D90.stage;
 
-        sprintf(D_8009C118, D_8009BB08, D_80097DB8[i][stage]);
+        sprintf(D_8009C118, "%s", D_80097DB8[i][stage]);
     }
     return D_8009C118;
 }
+
+char D_8009BB0C[4] = "%s ";
+
+char D_8009BB10[] = "(%4d)\n";
+
+char D_8009BB18[] = "(%4d)\n";
+
+char D_8009BB20[] = "(%4d)\n";
+
+char D_8009BB28[] = "(%4d)\n";
+
+char D_8009BB30[] = "(%4d)\n";
+
+char D_8009BB38[] = "(%4d)\n";
+
+char D_8009BB40[] = "(%4d)\n";
+
+char D_8009BB48[] = "(%4d)\n";
 
 s32 func_80025B9C(u32 arg0) {
     s32 ret;
@@ -5579,7 +5213,7 @@ void func_8002A420(void) {
             s32 seconds = D_800A7E90.unk0 % 1800 / 30;
 
             func_8003D194(0x78, 0xA8);
-            func_8003CAE0(D_8009BB50, minutes, seconds);
+            func_8003CAE0("%d:%02d", minutes, seconds);
         }
         func_8003CAE0(D_800122D0, D_800A7C30.unk3C / 1800, D_800A7C30.unk3C % 1800 / 30);
         func_8003D410();
@@ -6387,7 +6021,7 @@ void func_8002CA8C(s32 arg0) {
         D_8009C050 = 0;
         func_80076C28();
         if (D_800A7E90.unkC[2] > 0) {
-            func_8003CAE0(D_8009BB58, D_8009C5B0.unk18);
+            func_8003CAE0("hbk:%d\n", D_8009C5B0.unk18);
         }
         func_8003D0F4();
         waitFrame();
@@ -6400,6 +6034,14 @@ void func_8002CA8C(s32 arg0) {
     func_8007A254();
     func_800769A4();
 }
+
+char D_8009BB60[] = "(%4d)\n";
+
+s32 D_8009BB68[2] = { 0x3AFFFF00, 384 };
+
+char D_8009BB70[] = "(%4d)\n";
+
+char D_8009BB78[] = "(%4d)\n";
 
 void func_8002D1E8(void) {
     void *task;
@@ -8817,75 +8459,6 @@ const char D_800130F4[] IN_RODATA = "(%4d, %4d, %4d)\n";
 
 const char D_80013108[] IN_RODATA = "primitive : %d, %xh\n";
 
-const char D_80013120[12] = "%02d/%02d";
-
-const char D_8001312C[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_8001313C[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80013150[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80013168[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_8001317C[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80013190[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const BracketShape D_800131A8[2][3] = {
-    {
-        { { { 10, -17 }, { 10, -11 }, { 0, -7 }, { 4, -5 } } },
-        { { { 0, -7 }, { 4, -5 }, { 0, 7 }, { 4, 5 } } },
-        { { { 0, 7 }, { 4, 5 }, { 10, 17 }, { 10, 11 } } },
-    },
-    {
-        { { { -10, -17 }, { -10, -11 }, { 0, -7 }, { -4, -5 } } },
-        { { { 0, -7 }, { -4, -5 }, { 0, 7 }, { -4, 5 } } },
-        { { { 0, 7 }, { -4, 5 }, { -10, 17 }, { -10, 11 } } },
-    },
-};
-
-const BracketShape D_80013208[2][3] = {
-    {
-        { { { 7, -12 }, { 7, -9 }, { 0, -5 }, { 3, -4 } } },
-        { { { 0, -5 }, { 3, -4 }, { 0, 5 }, { 3, 4 } } },
-        { { { 0, 5 }, { 3, 4 }, { 7, 12 }, { 7, 9 } } },
-    },
-    {
-        { { { -7, -12 }, { -7, -8 }, { 0, -5 }, { -3, -3 } } },
-        { { { 0, -5 }, { -3, -3 }, { 0, 5 }, { -3, 3 } } },
-        { { { 0, 5 }, { -3, 3 }, { -7, 12 }, { -7, 8 } } },
-    },
-};
-
-const ArrowShape D_80013268 = { {
-    { 0, 0, 192, 0 }, { -38, -38, -153, 0 }, { 38, -38, -153, 0 }, { -38, 38, -153, 0 },
-    { 38, 38, -153, 0 },
-} };
-
-const u8 D_80013290[4][4] = { { 0, 2, 1, 0 }, { 0, 4, 2, 0 }, { 0, 3, 4, 0 }, { 0, 1, 3, 0 } };
-
-const char D_800132A0[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_800132B0[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_800132C4[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_800132DC[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_800132EC[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80013300[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80013318[20] = "0123456789ABCDEF";
-
-const char D_8001332C[20] = "0123456789abcdef";
-
-const char D_80013340[20] = "Print error.\n";
-
-JTBL(jtbl_80013354);
-
-JTBL(jtbl_80013374);
-
 static __inline__ void startBoost(Controls *arg0) {
     arg0->unk128 = 7;
     D_8009C064->unk230 = 1;
@@ -9429,7 +9002,7 @@ void func_80035404(MapCursor *arg0) {
     color = getGlowColor(0x80FFFF, 0x80C0C0, arg0->unk24);
     func_8003D2EC(color);
     func_8003D194(0xA0 - (strlen(D_80096C1C[D_800A7D90.stage]) + countDigits(D_800A7AA8.best.score)) * 5, 0x28);
-    func_8003CAE0(D_8009BB80, D_80096C1C[D_800A7D90.stage], D_800A7AA8.best.score);
+    func_8003CAE0("%s %d", D_80096C1C[D_800A7D90.stage], D_800A7AA8.best.score);
     func_8003D22C(1, 0);
     func_8003D2EC(0x808080);
     func_8003D2EC(color);
@@ -9476,6 +9049,28 @@ void func_80035404(MapCursor *arg0) {
         drawOutline(0xFC, 0xC6, 0x1C, 1, color, 2);
     }
 }
+
+char D_8009BB88[4] = "%c";
+
+char D_8009BB8C[] = "(%4d)\n";
+
+char D_8009BB94[4] = "%d";
+
+char D_8009BB98[4] = "%3d";
+
+char D_8009BB9C[4] = "%8d";
+
+char D_8009BBA0[] = "(%4d)\n";
+
+char D_8009BBA8[] = "(%4d)\n";
+
+char D_8009BBB0[] = "(%4d)\n";
+
+char D_8009BBB8[] = "(%4d)\n";
+
+char D_8009BBC0[] = "(%4d)\n";
+
+char D_8009BBC8[] = "(%4d)\n";
 
 static __inline__ void clearVector(Vec3 *v) {
     v->x = 0;
@@ -10922,7 +10517,7 @@ void func_80038BFC(void) {
     } else {
         func_8003D2EC(0xA07070);
     }
-    func_8003CAE0(D_8009BBD0, D_80096C1C[D_800A7D90.stage], score);
+    func_8003CAE0("%s %08d", D_80096C1C[D_800A7D90.stage], score);
     func_8003D194(0x120 - strlen(D_80096C38[D_800A7D90.stage]) * 8, 0x11);
     func_8003D2EC(0xA07070);
     names = &D_80096C38[D_800A7D90.stage];
@@ -10943,12 +10538,83 @@ void func_80038BFC(void) {
             func_8003CAE0(D_80096C54[progress->stage]);
         }
         func_8003D194(0x108, 0x2D);
-        func_8003CAE0(D_80013120, D_800A7940.unkC, D_800A7940.unkA);
+        func_8003CAE0("%02d/%02d", D_800A7940.unkC, D_800A7940.unkA);
         func_8003D194(0x108, 0x36);
         func_8003CAE0(D_8009BBE8, D_800A7E90.unk0 / 1800, D_800A7E90.unk0 % 1800 / 30);
     }
     func_8003D410();
 }
+
+const char D_8001312C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8001313C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013150[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80013168[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001317C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80013190[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const BracketShape D_800131A8[2][3] = {
+    {
+        { { { 10, -17 }, { 10, -11 }, { 0, -7 }, { 4, -5 } } },
+        { { { 0, -7 }, { 4, -5 }, { 0, 7 }, { 4, 5 } } },
+        { { { 0, 7 }, { 4, 5 }, { 10, 17 }, { 10, 11 } } },
+    },
+    {
+        { { { -10, -17 }, { -10, -11 }, { 0, -7 }, { -4, -5 } } },
+        { { { 0, -7 }, { -4, -5 }, { 0, 7 }, { -4, 5 } } },
+        { { { 0, 7 }, { -4, 5 }, { -10, 17 }, { -10, 11 } } },
+    },
+};
+
+const BracketShape D_80013208[2][3] = {
+    {
+        { { { 7, -12 }, { 7, -9 }, { 0, -5 }, { 3, -4 } } },
+        { { { 0, -5 }, { 3, -4 }, { 0, 5 }, { 3, 4 } } },
+        { { { 0, 5 }, { 3, 4 }, { 7, 12 }, { 7, 9 } } },
+    },
+    {
+        { { { -7, -12 }, { -7, -8 }, { 0, -5 }, { -3, -3 } } },
+        { { { 0, -5 }, { -3, -3 }, { 0, 5 }, { -3, 3 } } },
+        { { { 0, 5 }, { -3, 3 }, { -7, 12 }, { -7, 8 } } },
+    },
+};
+
+const ArrowShape D_80013268 = { {
+    { 0, 0, 192, 0 }, { -38, -38, -153, 0 }, { 38, -38, -153, 0 }, { -38, 38, -153, 0 },
+    { 38, 38, -153, 0 },
+} };
+
+const u8 D_80013290[4][4] = { { 0, 2, 1, 0 }, { 0, 4, 2, 0 }, { 0, 3, 4, 0 }, { 0, 1, 3, 0 } };
+
+const char D_800132A0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800132B0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800132C4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800132DC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800132EC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80013300[] IN_RODATA = "primitive : %d, %xh\n";
+
+char D_8009BBD8[8] = "%s %c";
+
+char D_8009BBE0[8] = "%s %s";
+
+char D_8009BBE8[8] = "%d:%02d";
+
+char D_8009BBF0[] = "(%4d)\n";
+
+char D_8009BBF8[] = "(%4d)\n";
+
+char D_8009BC00[] = "(%4d)\n";
+
+char D_8009BC08[] = "(%4d)\n";
 
 static __inline__ void aimAtPlayer(void) {
     if (D_8009C030->unk3C == NULL) {
@@ -12294,9 +11960,9 @@ void func_8003C91C(u32 value, s32 lower, NumberFormat format) {
     s32 c;
 
     if (lower != 0) {
-        table = D_80013318;
+        table = "0123456789ABCDEF";
     } else {
-        table = D_8001332C;
+        table = "0123456789abcdef";
     }
     fill = ' ';
     if (format.zeros != 0) {
@@ -12332,6 +11998,12 @@ void func_8003C91C(u32 value, s32 lower, NumberFormat format) {
         D_8009C490.draw('0');
     }
 }
+
+const char D_80013340[20] = "Print error.\n";
+
+JTBL(jtbl_80013354);
+
+JTBL(jtbl_80013374);
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the digits are at another place of the stack */
@@ -13261,37 +12933,37 @@ void func_80040474(void *arg0) {
                 func_8003D194(0x100, 0xD0);
                 switch (obj->unk6C) {
                 case 0:
-                    func_8003CAE0(D_8009BC10);
+                    func_8003CAE0("C1");
                     break;
                 case 1:
-                    func_8003CAE0(D_8009BC14);
+                    func_8003CAE0("C2");
                     break;
                 case 2:
-                    func_8003CAE0(D_8009BC18);
+                    func_8003CAE0("C3");
                     break;
                 case 3:
-                    func_8003CAE0(D_8009BC1C);
+                    func_8003CAE0("C4");
                     break;
                 case 4:
-                    func_8003CAE0(D_8009BC20);
+                    func_8003CAE0("C5");
                     break;
                 case 6:
-                    func_8003CAE0(D_8009BC24);
+                    func_8003CAE0("ONE");
                     break;
                 case 7:
-                    func_8003CAE0(D_8009BC28);
+                    func_8003CAE0("LIN");
                     break;
                 case 5:
-                    func_8003CAE0(D_8009BC2C);
+                    func_8003CAE0("C6");
                     break;
                 case 9:
                     func_8003CAE0(D_80097A38[D_800A7DB4]);
                     break;
                 case 10:
-                    func_8003CAE0(D_8009BC30);
+                    func_8003CAE0("EPI");
                     break;
                 case 11:
-                    func_8003CAE0(D_8009BC34);
+                    func_8003CAE0("EVE");
                     break;
                 }
             }
@@ -13352,37 +13024,13 @@ const char D_8001368C[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_800136A0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
-const char D_800136B8[16] = "\\OBBGM3.XA;1";
+char D_8009BC38[] = "(%4d)\n";
 
-const RateRange D_800136C8[21] = {
-    { 3300, 18000 }, { 5700, 18000 }, { 6150, 13050 }, { 7500, 13500 }, { 7050, 10350 }, { 7500, 14400 },
-    { 7500, 12150 }, { 2400, 8100 }, { 7950, 13500 }, { 3150, 5400 }, { 3150, 9000 }, { 3150, 5400 },
-    { 3150, 5400 }, { 1800, 5400 }, { 3150, 9000 }, { 1800, 9000 }, { 3150, 5400 }, { 2760, 9000 },
-    { 1800, 5400 }, { 0 }, { 7200, 14400 },
-};
+SVec4 D_8009BC40 = { 0, 384, 128, 0 };
 
-const RateRange D_80013770[21] = {
-    { 4096, -4096 }, { 4096, 0 }, { 4096, -819 }, { 4096, 1638 }, { 4096, 1228 }, { 4096, 819 },
-    { 4096, 1638 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 },
-    { 0, -4096 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, -4096 }, { 0 },
-    { 4096, 819 },
-};
+char D_8009BC48[] = "(%4d)\n";
 
-const s32 D_80013818[6][2] = { { 32000, 64000 }, { 16000, 32000 }, { 8000, 16000 }, { 4000, 8000 }, { 2000, 4000 }, { 0 } };
-
-const TypeStyle D_80013848 = { 30000, 4, 1, 2, 0x2CFFFF20 };
-
-const TypeStyle D_8001385C = { 30000, 2, 1, 1, 0x2CFFFF20 };
-
-const TypeStyle D_80013870 = { 45, 2, 1, 1, 0x2CC0C0C0 };
-
-const Obj_80073478_2 D_80013884 = { 0x3AFFFF80, 34, 512, 30 };
-
-const TypeStyle D_80013890 = { 30000, 2, 1, 1, 0x2C10FFFF };
-
-const char D_800138A4[16] = "%d:%02d.%02d";
-
-const char D_800138B4[16] = { 11, 0, 0, 0, 16, 16, -128, 98, -124, 3, 0, 0, 45, 0, 0, 0 };
+char D_8009BC50[8] = "(%dpts)";
 
 static __inline__ s32 nextSong(s32 song) {
     u32 i;
@@ -14725,9 +14373,39 @@ void func_80045D80(Obj7F4 *arg0) {
         D_800A7A10.unk8 = 1;
     }
     func_80076CD4();
-    func_800769C0(D_800136B8, 0, 0x901, 0);
+    func_800769C0("\\OBBGM3.XA;1", 0, 0x901, 0);
     func_8003D158();
 }
+
+const RateRange D_800136C8[21] = {
+    { 3300, 18000 }, { 5700, 18000 }, { 6150, 13050 }, { 7500, 13500 }, { 7050, 10350 }, { 7500, 14400 },
+    { 7500, 12150 }, { 2400, 8100 }, { 7950, 13500 }, { 3150, 5400 }, { 3150, 9000 }, { 3150, 5400 },
+    { 3150, 5400 }, { 1800, 5400 }, { 3150, 9000 }, { 1800, 9000 }, { 3150, 5400 }, { 2760, 9000 },
+    { 1800, 5400 }, { 0 }, { 7200, 14400 },
+};
+
+const RateRange D_80013770[21] = {
+    { 4096, -4096 }, { 4096, 0 }, { 4096, -819 }, { 4096, 1638 }, { 4096, 1228 }, { 4096, 819 },
+    { 4096, 1638 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 },
+    { 0, -4096 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, 0 }, { 4096, -4096 }, { 0 },
+    { 4096, 819 },
+};
+
+const s32 D_80013818[6][2] = { { 32000, 64000 }, { 16000, 32000 }, { 8000, 16000 }, { 4000, 8000 }, { 2000, 4000 }, { 0 } };
+
+const TypeStyle D_80013848 = { 30000, 4, 1, 2, 0x2CFFFF20 };
+
+const TypeStyle D_8001385C = { 30000, 2, 1, 1, 0x2CFFFF20 };
+
+const TypeStyle D_80013870 = { 45, 2, 1, 1, 0x2CC0C0C0 };
+
+const Obj_80073478_2 D_80013884 = { 0x3AFFFF80, 34, 512, 30 };
+
+const TypeStyle D_80013890 = { 30000, 2, 1, 1, 0x2C10FFFF };
+
+const char D_800138A4[16] = "%d:%02d.%02d";
+
+const char D_800138B4[16] = { 11, 0, 0, 0, 16, 16, -128, 98, -124, 3, 0, 0, 45, 0, 0, 0 };
 
 static __inline__ void askPause(void) {
     MainTask *task = &D_800A7940;
@@ -15329,11 +15007,11 @@ void func_80046EB8(ResultText *arg0) {
         func_8003D22C(1, 0);
         func_8003D2EC(0xC0C0C0);
         func_8003D194(0xB8, 0x60);
-        func_8003CAE0(D_8009BC58, arg0->accuracy >> 12);
+        func_8003CAE0("%d%%", arg0->accuracy >> 12);
         func_8003D22C(0, 0);
         func_8003D3B8();
         func_8003D2EC(0xC0C0C0);
-        func_8003CAE0(D_8009BC60, D_800A7940.unkC, D_800A7940.unkA);
+        func_8003CAE0("(%d/%d)", D_800A7940.unkC, D_800A7940.unkA);
         func_8003D410();
         func_8003D1C4(0, 8);
         func_8003D2EC(0xC0C0C0);
@@ -15346,7 +15024,7 @@ void func_80046EB8(ResultText *arg0) {
         func_8003D2EC(0xE0E0E0);
         func_8003D194(0xB8, 0x78);
         name = &D_800971B0[D_800A7D90.stage];
-        func_8003CAE0(D_8009BC68, *name, (u8) func_80025B9C(arg0->time));
+        func_8003CAE0("%s %c", *name, (u8) func_80025B9C(arg0->time));
         func_8003D22C(0, 0);
         func_8003D1C4(0, 7);
         func_8003D2EC(0xC0C0C0);
@@ -15358,7 +15036,7 @@ void func_80046EB8(ResultText *arg0) {
         func_8003D22C(1, 0);
         func_8003D2EC(0xE0E0E0);
         func_8003D194(0xB8, 0x90);
-        func_8003CAE0(D_8009BC70, arg0->total);
+        func_8003CAE0("%05d", arg0->total);
         func_8003D410();
     }
     if (D_800A7940.unk1C != 0) {
@@ -15370,6 +15048,66 @@ void func_80046EB8(ResultText *arg0) {
         func_8003D410();
     }
 }
+
+char D_8009BC78[] = "(%4d)\n";
+
+char D_8009BC80[] = "(%4d)\n";
+
+char D_8009BC88[] = "(%4d)\n";
+
+char D_8009BC90[] = "(%4d)\n";
+
+char D_8009BC98[] = "(%4d)\n";
+
+char D_8009BCA0[] = "(%4d)\n";
+
+s32 D_8009BCA8 = 0x3A000000;
+
+const char D_8009BCAC[8] = "%x, %d\n";
+
+char D_8009BCB4[] = "(%4d)\n";
+
+char D_8009BCBC[] = "(%4d)\n";
+
+char D_8009BCC4[] = "(%4d)\n";
+
+char D_8009BCCC[] = "(%4d)\n";
+
+char D_8009BCD4[] = "(%4d)\n";
+
+char D_8009BCDC[] = "(%4d)\n";
+
+char D_8009BCE4[] = "(%4d)\n";
+
+char D_8009BCEC[] = "(%4d)\n";
+
+char D_8009BCF4[] = "(%4d)\n";
+
+char D_8009BCFC[] = "(%4d)\n";
+
+char D_8009BD04[] = "(%4d)\n";
+
+s32 D_8009BD0C = 0x3A000000;
+
+char D_8009BD10[] = "(%4d)\n";
+
+s32 D_8009BD18 = 0x3A000000;
+
+char D_8009BD1C[] = "(%4d)\n";
+
+char D_8009BD24[4] = "%s";
+
+char D_8009BD28[8] = "%s %s";
+
+char D_8009BD30[] = "(%4d)\n";
+
+char D_8009BD38[] = "(%4d)\n";
+
+s32 D_8009BD40[2] = { 1200, 1000 };
+
+s32 D_8009BD48[2] = { 0x4C4C554E, 0 };
+
+char D_8009BD50[] = "(%4d)\n";
 
 void func_80047214(FailMenu *arg0) {
     if (arg0->timer >= 0) {
@@ -21063,11 +20801,11 @@ draw:
         func_8003D22C(2, 0);
         func_8003CAE0(D_80096EF4[D_800A7D90.stage]);
         func_8003D194(0xA0 - (u32) ((strlen(D_80096F10[D_800A7D90.stage]) + 2) * 13) / 2, 0x70);
-        func_8003CAE0(D_8009BD58, D_80096F10[D_800A7D90.stage], left);
+        func_8003CAE0("%s:%d", D_80096F10[D_800A7D90.stage], left);
         func_8003D2EC(0x20E0E0);
         if (arg0->again == 0) {
             func_8003D194(0x93, 0x90);
-            func_8003CAE0(D_8009BD60, arg0->time / 60);
+            func_8003CAE0("%2d", arg0->time / 60);
         }
     } else {
         func_8003D3B8();
@@ -21078,6 +20816,174 @@ draw:
     }
     func_8003D410();
 }
+
+char D_8009BD64[] = "(%4d)\n";
+
+char D_8009BD6C[] = "(%4d)\n";
+
+char D_8009BD74[] = "(%4d)\n";
+
+char D_8009BD7C[] = "(%4d)\n";
+
+char D_8009BD84[] = "(%4d)\n";
+
+s32 D_8009BD8C = 0x3A000000;
+
+char D_8009BD90[] = "(%4d)\n";
+
+s32 D_8009BD98 = 0x3A000000;
+
+char D_8009BD9C[] = "(%4d)\n";
+
+s32 D_8009BDA4 = 0x3A000000;
+
+char D_8009BDA8[] = "(%4d)\n";
+
+char D_8009BDB0[] = "(%4d)\n";
+
+s32 D_8009BDB8 = 0x3A000000;
+
+char D_8009BDBC[] = "(%4d)\n";
+
+char D_8009BDC4[] = "(%4d)\n";
+
+TrailStyle D_8009BDCC = { (s32)&D_800153A8, 0, 0 };
+
+TrailStyle D_8009BDD4 = { (s32)&D_800153A8, 0, 0 };
+
+SVec4 D_8009BDDC = { 0, 512, -512, 0 };
+
+char D_8009BDE4[] = "(%4d)\n";
+
+s32 D_8009BDEC = 0x280000C0;
+
+s32 D_8009BDF0 = 0x28C00000;
+
+char D_8009BDF4[] = "(%4d)\n";
+
+TrailStyle D_8009BDFC = { (s32)&D_800154D4, 0, 1 };
+
+TrailStyle D_8009BE04 = { (s32)&D_800154FC, 0, 0 };
+
+char D_8009BE0C[] = "(%4d)\n";
+
+char D_8009BE14[] = "(%4d)\n";
+
+char D_8009BE1C[] = "(%4d)\n";
+
+char D_8009BE24[] = "(%4d)\n";
+
+char D_8009BE2C[] = "(%4d)\n";
+
+char D_8009BE34[] = "(%4d)\n";
+
+char D_8009BE3C[] = "(%4d)\n";
+
+char D_8009BE44[] = "(%4d)\n";
+
+char D_8009BE4C[] = "(%4d)\n";
+
+char D_8009BE54[] = "(%4d)\n";
+
+char D_8009BE5C[] = "(%4d)\n";
+
+char D_8009BE64[] = "(%4d)\n";
+
+char D_8009BE6C[] = "(%4d)\n";
+
+char D_8009BE74[] = "(%4d)\n";
+
+char D_8009BE7C[] = "(%4d)\n";
+
+char D_8009BE84[] = "(%4d)\n";
+
+char D_8009BE8C[] = "(%4d)\n";
+
+char D_8009BE94[] = "(%4d)\n";
+
+char D_8009BE9C[] = "(%4d)\n";
+
+char D_8009BEA4[] = "(%4d)\n";
+
+s32 D_8009BEAC[2] = { (s32)&D_8010A130, 0x00CA4587 };
+
+char D_8009BEB4[] = "(%4d)\n";
+
+char D_8009BEBC[] = "(%4d)\n";
+
+s32 D_8009BEC4 = 0x3A000000;
+
+s32 D_8009BEC8 = 0x3A808080;
+
+s32 D_8009BECC = 0x3AC0C0C0;
+
+char D_8009BED0[] = "(%4d)\n";
+
+s32 D_8009BED8 = 0x3A000000;
+
+char D_8009BEDC[] = "(%4d)\n";
+
+s32 D_8009BEE4 = 0x52000000;
+
+char D_8009BEE8[] = "(%4d)\n";
+
+char D_8009BEF0[] = "(%4d)\n";
+
+s32 D_8009BEF8 = 12372;
+
+s32 D_8009BEFC = 12628;
+
+s32 D_8009BF00 = 12634;
+
+s32 D_8009BF04 = 12890;
+
+s32 D_8009BF08 = 13146;
+
+s32 D_8009BF0C = 13402;
+
+s32 D_8009BF10 = 13658;
+
+s32 D_8009BF14 = 13914;
+
+s32 D_8009BF18 = 14170;
+
+s32 D_8009BF1C = 14426;
+
+s32 D_8009BF20 = 14682;
+
+s32 D_8009BF24 = 12629;
+
+s32 D_8009BF28 = 12885;
+
+s32 D_8009BF2C = 13141;
+
+s32 D_8009BF30 = 13397;
+
+s32 D_8009BF34 = 13653;
+
+s32 D_8009BF38 = 13909;
+
+s32 D_8009BF3C = 14165;
+
+s32 D_8009BF40 = 14421;
+
+s32 D_8009BF44 = 14677;
+
+s32 D_8009BF48 = 13654;
+
+s32 D_8009BF4C = 12880;
+
+s32 D_8009BF50 = 12368;
+
+char D_8009BF54[] = "CARD";
+
+s32 D_8009BF5C = 12359;
+
+char D_8009BF60[] = "gallery";
+
+char D_8009BF68[] = "title";
+
+char D_8009BF70[] = "logo";
 
 void func_80056A30(Obj_80057418 *arg0) {
     if (isPadPressed(0x1000)) {
@@ -21924,184 +21830,6 @@ const char D_80016754[] IN_RODATA = "(%5d, %5d, %5d)\n";
 const char D_80016768[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_8001677C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_80016794[28] = "lock   : %d, %d, %d, %d\n";
-
-const char D_800167B0[24] = "cursor : %d, %d, %d\n";
-
-const char D_800167C8[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_800167D8[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_800167EC[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016804[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016818[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_8001682C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_80016844[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80016854[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80016868[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016880[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016894[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_800168A8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_800168C0[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_800168D0[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_800168E4[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_800168FC[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016910[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80016924[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_8001693C[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_8001694C[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80016960[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016978[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_8001698C[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_800169A0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_800169B8[32] = "error in SetAddr%x, %x, %x, %x\n";
-
-const char D_800169D8[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_800169E8[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_800169FC[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016A14[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016A28[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80016A3C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_80016A54[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80016A64[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80016A78[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016A90[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016AA4[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80016AB8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_80016AD0[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80016AE0[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80016AF4[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016B0C[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016B20[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80016B34[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_80016B4C[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80016B5C[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80016B70[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016B88[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016B9C[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80016BB0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_80016BC8[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80016BD8[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80016BEC[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016C04[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016C18[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80016C2C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_80016C44[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80016C54[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80016C68[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016C80[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016C94[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80016CA8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_80016CC0[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80016CD0[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80016CE4[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016CFC[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016D10[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80016D24[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_80016D3C[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80016D4C[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80016D60[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016D78[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016D8C[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80016DA0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const Vec3 D_80016DB8 = { 0, 0xFFFD5556, 0 };
-
-const Vec3 D_80016DC4 = { 0, 0x0002AAAA, 0 };
-
-const Vec3 D_80016DD0 = { 0x0002AAAA, 0, 0 };
-
-const Vec3 D_80016DDC = { 0xFFFD5556, 0, 0 };
-
-const Vec3 D_80016DE8 = { 0, 0, 0x0002AAAA };
-
-const Vec3 D_80016DF4 = { 0, 0, 0xFFFD5556 };
-
-const char D_80016E00[16] = "VIEW H : %d\n";
-
-const char D_80016E10[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80016E20[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80016E34[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016E4C[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016E60[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80016E74[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-s32 D_80016E8C IN_RODATA = 0;
 
 void func_800579BC(void *arg0, void *arg1) {
     FadeConfig *config = arg1;
@@ -26187,9 +25915,59 @@ void func_80065C68(Obj_80065C68 *arg0) {
 
 void func_80065CA0(Obj_80065CA0 *arg0) {
     if (arg0 != NULL) {
-        func_8003CAE0(D_80016794, arg0->unk24, arg0->unk30, arg0->unk28, arg0->unk2C);
+        func_8003CAE0("lock   : %d, %d, %d, %d\n", arg0->unk24, arg0->unk30, arg0->unk28, arg0->unk2C);
     }
 }
+
+const char D_800167B0[24] = "cursor : %d, %d, %d\n";
+
+const char D_800167C8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800167D8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800167EC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016804[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016818[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_8001682C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016844[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016854[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016868[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016880[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016894[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800168A8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_800168C0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800168D0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800168E4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800168FC[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016910[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016924[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_8001693C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_8001694C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016960[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016978[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001698C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800169A0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
 void func_80065CE0(void) {
     FrameNode *node;
@@ -26658,12 +26436,120 @@ void func_8006738C(ModelFile *arg0, s32 base) {
         arg0->unk30 += base;
     }
     if (arg0->unk34 != 0) {
-        printf(D_800169B8, arg0, (s32) arg0 - base, arg0->unk34, base);
+        printf("error in SetAddr%x, %x, %x, %x\n", arg0, (s32) arg0 - base, arg0->unk34, base);
     }
     if (arg0->unk38 != 0) {
         arg0->unk38 += base;
     }
 }
+
+const char D_800169D8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800169E8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800169FC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016A14[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016A28[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016A3C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016A54[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016A64[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016A78[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016A90[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016AA4[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016AB8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016AD0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016AE0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016AF4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016B0C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016B20[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016B34[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016B4C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016B5C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016B70[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016B88[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016B9C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016BB0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016BC8[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016BD8[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016BEC[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016C04[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016C18[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016C2C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016C44[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016C54[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016C68[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016C80[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016C94[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016CA8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016CC0[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016CD0[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016CE4[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016CFC[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016D10[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016D24[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80016D3C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016D4C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016D60[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016D78[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016D8C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016DA0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const Vec3 D_80016DB8 = { 0, 0xFFFD5556, 0 };
+
+const Vec3 D_80016DC4 = { 0, 0x0002AAAA, 0 };
+
+const Vec3 D_80016DD0 = { 0x0002AAAA, 0, 0 };
+
+const Vec3 D_80016DDC = { 0xFFFD5556, 0, 0 };
+
+const Vec3 D_80016DE8 = { 0, 0, 0x0002AAAA };
+
+const Vec3 D_80016DF4 = { 0, 0, 0xFFFD5556 };
 
 s32 func_80067430(VertexList *arg0) {
     s32 i;
@@ -29202,7 +29088,7 @@ void func_80071694(void) {
                 D_8009C084 = 0;
             }
         }
-        func_8003CAE0(D_80016E00, D_8009C084);
+        func_8003CAE0("VIEW H : %d\n", D_8009C084);
     } else if (isDown(0x1000)) {
         Motion *turn = &D_8010A130.turn;
 
@@ -29246,6 +29132,20 @@ void func_80071694(void) {
     D_800A7D18.unk14 = turn->pos.z;
     }
 }
+
+const char D_80016E10[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80016E20[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80016E34[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80016E4C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80016E60[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80016E74[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_80016E8C IN_RODATA = 0;
 
 static __inline__ void setCamera(CameraMotion *camera, s32 x, s32 y, s32 z, s32 rx, s32 ry, s32 rz) {
     camera->motion.accel.x = 0;
@@ -31037,15 +30937,19 @@ void func_800758D8(void) {
     for (i = 0; i < 0x28; i++) {
         func_8003D194(i / 23 * 0x70 + 0x18, i % 23 * 8 + 0x18);
         if (i == D_8010A178.cursor) {
-            func_8003CAE0(D_8009BF78);
+            func_8003CAE0(" o ");
         } else {
-            func_8003CAE0(D_8009BF7C);
+            func_8003CAE0("   ");
         }
         func_8003CAE0(D_8009BF80, D_80097F20[i]);
     }
     func_80037178(0, 0xE0, 0xD0, 0);
     func_80074B90(0x60280000);
 }
+
+char D_8009BF80[8] = { 37, 115, 10, 0, 0, 0, 40, 96 }; /* "%s\n" */
+
+const char D_8009BF88[8] = "(%4d)\n";
 
 void func_800759C0(void) {
     D_8010A178.cursor = 0;
@@ -31075,7 +30979,7 @@ void func_800759CC(void) {
     D_8010A188.time++;
     if (D_8010A188.unk18 != 0) {
         if (D_8010A188.index != 0) {
-            func_8003CAE0(D_8009BF90);
+            func_8003CAE0("ERROR\n");
         }
         printf(D_80018118);
     }
@@ -31083,96 +30987,31 @@ void func_800759CC(void) {
 
 JTBL(jtbl_80018170);
 
-const char D_80018188[24] = "retryig XA play [%x]\n";
+char D_8009BF98[] = "(%4d)\n";
 
-const char D_800181A0[36] = "press: data %d / %d time %d:%2d\n";
+s32 D_8009BFA0 = -570;
 
-const char D_800181C4[] IN_RODATA = "(%d, %d, %d)\n";
+SVec4 D_8009BFA4 = { 0, 0, 4096, 0 };
 
-const char D_800181D4[] IN_RODATA = "(%4d, %4d, %4d)\n";
+SVec4 D_8009BFAC = { 0, 4096, 0, 0 };
 
-const char D_800181E8[] IN_RODATA = "primitive : %d, %xh\n";
+char D_8009BFB4[] = "(%4d)\n";
 
-const char D_80018200[] IN_RODATA = "(%5d, %5d, %5d)\n";
+char D_8009BFBC[] = "(%4d)\n";
 
-const char D_80018214[] IN_RODATA = ".%5d, %5d, %5d.\n";
+SVec4 D_8009BFC4 = { 0, 0, 30720, 0 };
 
-const char D_80018228[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+char D_8009BFCC[] = "(%4d)\n";
 
-const char D_80018240[] IN_RODATA = "(%d, %d, %d)\n";
+s32 D_8009BFD4[1] = { (s32)&D_800233DC };
 
-const char D_80018250[] IN_RODATA = "(%4d, %4d, %4d)\n";
+u8 D_8009BFD8 = 0;
 
-const char D_80018264[] IN_RODATA = "primitive : %d, %xh\n";
+u8 D_8009BFD9 = 1;
 
-const char D_8001827C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+char D_8009BFDC[] = "(%4d)\n";
 
-const char D_80018290[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_800182A4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_800182BC[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_800182CC[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_800182E0[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_800182F8[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_8001830C[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80018320[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const s16 D_80018338[10240] = {
-#include "assets/main/D_80018338.inc"
-};
-
-const char D_8001D338[12] = "divide:%d\n";
-
-const char D_8001D344[20] = "remain:%xh(%xh)\n";
-
-const s32 D_8001D358[4097] = {
-#include "assets/main/D_8001D358.inc"
-};
-
-const s32 D_8002135C[2049] = {
-#include "assets/main/D_8002135C.inc"
-};
-
-const char D_80023360[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80023370[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80023384[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_8002339C[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_800233B0[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_800233C4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-s32 D_800233DC[10] IN_RODATA = {
-    0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A001800, 0x3A001000,
-    0x3A000800, 0x3A000000,
-};
-
-const char D_80023404[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80023414[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80023428[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80023440[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80023454[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80023468[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-const char D_80023480[16] = "OmebArchive 1.0";
-
-const char D_80023490[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_800234A0[20] IN_RODATA = "(%4d, %4d, %4d)\n";
+char D_8009BFE4[8] = "(%4d)\n";
 
 static __inline__ void nextStep(void) {
     D_8010A188.state = 0;
@@ -31756,7 +31595,7 @@ void func_80076D90(u8 arg0, u8 *arg1) {
 
 void func_80076E34(u8 arg0, u8 *arg1) {
     if (arg0 == 2 && (arg1[0] & 0xE0) == 0) {
-        printf(D_80018188, arg1[0]);
+        printf("retryig XA play [%x]\n", arg1[0]);
         func_80076D28();
     }
 }
@@ -32149,8 +31988,48 @@ void func_80077A7C(void) {
     s32 minutes = D_800A7980.frames / 1800;
     s32 seconds = D_800A7980.frames / 30 - minutes * 60;
 
-    func_8003CAE0(D_800181A0, D_800A7980.pos, D_800A7980.size, minutes, seconds);
+    func_8003CAE0("press: data %d / %d time %d:%2d\n", D_800A7980.pos, D_800A7980.size, minutes, seconds);
 }
+
+const char D_800181C4[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800181D4[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800181E8[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80018200[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80018214[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80018228[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_80018240[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80018250[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80018264[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8001827C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80018290[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800182A4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const char D_800182BC[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800182CC[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_800182E0[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_800182F8[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_8001830C[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80018320[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+const s16 D_80018338[10240] = {
+#include "assets/main/D_80018338.inc"
+};
 
 static __inline__ void getAxes(Vec3 *front, Vec3 *up, SVec4 *axis, Vec3 *angle) {
     func_80079DA8(front, axis, angle);
@@ -33389,9 +33268,46 @@ static __inline__ s32 getHeapUsed(void) {
 
 /* prints how much of the heap is in use */
 void func_8007A7D8(void) {
-    func_8003CAE0(D_8001D338, countBlocks(D_8010F220.first));
-    func_8003CAE0(D_8001D344, getHeapUsed(), D_8010F220.free);
+    func_8003CAE0("divide:%d\n", countBlocks(D_8010F220.first));
+    func_8003CAE0("remain:%xh(%xh)\n", getHeapUsed(), D_8010F220.free);
 }
+
+const s32 D_8001D358[4097] = {
+#include "assets/main/D_8001D358.inc"
+};
+
+const s32 D_8002135C[2049] = {
+#include "assets/main/D_8002135C.inc"
+};
+
+const char D_80023360[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80023370[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80023384[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_8002339C[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_800233B0[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_800233C4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+
+s32 D_800233DC[10] IN_RODATA = {
+    0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A001800, 0x3A001000,
+    0x3A000800, 0x3A000000,
+};
+
+const char D_80023404[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80023414[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80023428[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80023440[] IN_RODATA = "(%5d, %5d, %5d)\n";
+
+const char D_80023454[] IN_RODATA = ".%5d, %5d, %5d.\n";
+
+const char D_80023468[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
 /* the angle of a vector: its octant, and the angle inside of it from a table */
 s32 func_8007A858(s32 x, s32 y) {
@@ -33841,8 +33757,12 @@ s32 func_8007BDB4(char *name) {
     void *data = func_8007A53C(0x18);
 
     func_8007C1C0(name, data, 0x18);
-    return strcmp(D_80023480, data);
+    return strcmp("OmebArchive 1.0", data);
 }
+
+const char D_80023490[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_800234A0[20] IN_RODATA = "(%4d, %4d, %4d)\n";
 
 s32 func_8007BE00(char *name) {
     s32 *data = func_8007A53C(0x19);
