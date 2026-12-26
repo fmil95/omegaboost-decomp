@@ -1,18 +1,8 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_8001553C[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_8001554C[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80015560[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80015578[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_8001558C[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_800155A0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 const Vec3 D_800155B8 = { 0, 0x0001C71C, 0 };
 
@@ -69,8 +59,6 @@ const char D_800165D4[] IN_RODATA = "(%5d, %5d, %5d)\n";
 const char D_800165E8[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_800165FC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-char D_8009BE0C[] = "(%4d)\n";
 
 char D_8009BE14[] = "(%4d)\n";
 

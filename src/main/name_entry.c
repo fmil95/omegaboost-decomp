@@ -1,18 +1,8 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_80012748[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80012758[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_8001276C[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80012784[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80012798[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_800127AC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 const MapPoint D_800127C4[37] = {
     { 65, 80, 96 }, { 66, 100, 96 }, { 67, 120, 96 }, { 68, 140, 96 }, { 69, 160, 96 }, { 70, 180, 96 },
@@ -25,8 +15,6 @@ const MapPoint D_800127C4[37] = {
 };
 
 const Pair97E20 D_80012980 = { 0xE1000200, 0x62000000, 2 };
-
-char D_8009BB78[] = "(%4d)\n";
 
 /* a spring is kept in a Vec3: x is the force, y the speed and z the position */
 #define springSet(spring, value) \

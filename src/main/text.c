@@ -1,17 +1,10 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
+#include "debug.h"
 
 static TextStack D_8009C490;
 static KeyState D_8009C540;
-
-const char D_800132DC[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_800132EC[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80013300[] IN_RODATA = "primitive : %d, %xh\n";
-
-char D_8009BC00[] = "(%4d)\n";
 
 static __inline__ void startFade(WorldText *obj, s32 state, s32 time) {
     obj->state = state;

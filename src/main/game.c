@@ -1,21 +1,11 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
+#include "debug.h"
+#include "debug_matrix.h"
 
 static s32 D_8009C008; /* the debug pause is on */
 static s32 D_8009C00C; /* when the measured part of a frame began */
-
-const char D_800121F0[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80012200[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80012214[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_8001222C[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80012240[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80012254[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
 const u8 D_8001226C[68] = {
     0, 0, 0, 0, 144, 6, 0, 0, 196, 18, 0, 0, 188, 22, 0, 0, 132, 25, 0, 0, 36, 30, 0, 0, 152, 31, 0, 0,
@@ -50,8 +40,6 @@ const char D_800123B4[16] = "stage clear\n";
 const char D_800123C4[12] = "movie end\n";
 
 const char D_800123D0[16] = "game over\n";
-
-char D_8009BB48[] = "(%4d)\n";
 
 Pair97E20 D_80097E20 = { 0xE1000220, 0x60808080, 0 };
 

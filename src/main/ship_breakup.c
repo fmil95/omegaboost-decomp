@@ -1,18 +1,8 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_80014328[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80014338[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_8001434C[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80014364[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80014378[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_8001438C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 const char D_800143A4[16] = { 9, 0, 0, 0, -64, -64, -64, 98, -96, -116, 0, 0, -120, 0, 0, 0 };
 
@@ -33,8 +23,6 @@ const LevelStats D_80014404[14] = {
 };
 
 const u8 D_8001458C[20] = "123456789ABCDEFGHI";
-
-char D_8009BD38[] = "(%4d)\n";
 
 s32 D_8009BD40[2] = { 1200, 1000 };
 

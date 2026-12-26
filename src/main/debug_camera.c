@@ -1,27 +1,15 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
+#include "debug.h"
+#include "debug_matrix.h"
 
 static s32 D_8009C0A0; /* the debug camera */
-
-const char D_80023360[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80023370[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80023384[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_8002339C[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_800233B0[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_800233C4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
 s32 D_800233DC[10] IN_RODATA = {
     0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A002000, 0x3A001800, 0x3A001000,
     0x3A000800, 0x3A000000,
 };
-
-char D_8009BFCC[] = "(%4d)\n";
 
 s32 D_8009BFD4[1] = { (s32)&D_800233DC };
 

@@ -1,18 +1,8 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_8001312C[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_8001313C[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80013150[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80013168[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_8001317C[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80013190[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 const BracketShape D_800131A8[2][3] = {
     {
@@ -52,8 +42,6 @@ const char D_800132A0[] IN_RODATA = "(%d, %d, %d)\n";
 const char D_800132B0[] IN_RODATA = "(%4d, %4d, %4d)\n";
 
 const char D_800132C4[] IN_RODATA = "primitive : %d, %xh\n";
-
-char D_8009BBF0[] = "(%4d)\n";
 
 char D_8009BBF8[] = "(%4d)\n";
 

@@ -1,14 +1,7 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_800130E4[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_800130F4[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80013108[] IN_RODATA = "primitive : %d, %xh\n";
-
-char D_8009BBC8[] = "(%4d)\n";
+#include "debug.h"
 
 static __inline__ s32 takeBonus(void) {
     if (D_8009C048.unk4 != 0) {

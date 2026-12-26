@@ -3,13 +3,7 @@
 
 s32 D_80120000 IN_RODATA = 27;
 
-const char D_80120004[] IN_RODATA = "(%4d)\n";
-
-const char D_8012000C[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_8012001C[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80120030[] IN_RODATA = "primitive : %d, %xh\n";
+#include "debug.h"
 
 const char D_80120048[] IN_RODATA = "\\MOVIE\\OPEN_ALL.IKI;1";
 

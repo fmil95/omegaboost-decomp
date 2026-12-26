@@ -1,20 +1,8 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_80016718[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80016728[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_8001673C[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016754[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016768[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_8001677C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-char D_8009BE44[] = "(%4d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 char D_8009BE4C[] = "(%4d)\n";
 

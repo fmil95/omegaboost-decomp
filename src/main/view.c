@@ -1,22 +1,10 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_80016E10[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80016E20[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80016E34[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016E4C[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016E60[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80016E74[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 s32 D_80016E8C IN_RODATA = 0;
-
-char D_8009BEB4[] = "(%4d)\n";
 
 #define copyWords(to, from) \
     { \

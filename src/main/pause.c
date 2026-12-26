@@ -1,24 +1,12 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_80012168[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80012178[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_8001218C[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_800121A4[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_800121B8[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_800121CC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 s32 D_800121E4 IN_RODATA = 0xE1000220;
 
 s32 D_800121E8[2] IN_RODATA = { 0x60808080, 1 };
-
-char D_8009BB40[] = "(%4d)\n";
 
 /* the angles after a turn, one that is made after the other */
 static __inline__ void addAngles(s32 *x, s32 *y, s32 *z, Vec3 *angles, Vec3 *turn) {

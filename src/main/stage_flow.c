@@ -1,18 +1,8 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_800145A0[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_800145B0[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_800145C4[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_800145DC[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_800145F0[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80014604[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 const char D_8001461C[24] = "FileStage [%d] start\n";
 
@@ -25,8 +15,6 @@ const TypeStyle D_80014654 = { 75, 4, 1, 2, 0x2C2020FF };
 const char D_80014668[16] = "\\OBBGM2.XA;1";
 
 const char D_80014678[16] = "gameloop exit\n";
-
-char D_8009BD50[] = "(%4d)\n";
 
 static __inline__ s32 getAverage(void) {
     s32 total = 0;

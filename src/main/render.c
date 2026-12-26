@@ -1,24 +1,12 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_80017064[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80017074[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80017088[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_800170A0[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_800170B4[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_800170C8[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 const RECT D_800170E0[2] = { { 0, 0, 320, 224 }, { 0, 224, 320, 224 } };
 
 s32 D_800170F0 IN_RODATA = 0;
-
-char D_8009BEE8[] = "(%4d)\n";
 
 static __inline__ void setProjection(s32 distance) {
     D_8009C084 = distance;

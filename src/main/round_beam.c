@@ -1,18 +1,8 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_80014F2C[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80014F3C[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80014F50[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80014F68[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80014F7C[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80014F90[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 const u32 D_80014FA8[12] = {
     0x00010A02, 0x02020002, 0x040A0302, 0x02000202, 0x0B0A0504, 0x01000202, 0x0B090A00, 0x01020002,
@@ -23,8 +13,6 @@ const u32 D_80014FD8[16] = {
     0x00010A02, 0x02020002, 0x040A0302, 0x02000202, 0x0D0A0E04, 514, 0x0B0D050E, 0x01000202, 0x0D0C0A00,
     0x00020002, 0x0B090D0C, 0x01020002, 0x070B0605, 0x02010202, 0x07080B09, 0x02020102,
 };
-
-char D_8009BD7C[] = "(%4d)\n";
 
 #define BEAM_START_COLOR (((Vec3 *) 0x1F800068)->x)
 #define BEAM_END_COLOR (((Vec3 *) 0x1F80006C)->x)

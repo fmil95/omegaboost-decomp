@@ -1,18 +1,8 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_80013500[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80013510[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80013524[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_8001353C[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80013550[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80013564[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 const SVec4 D_8001357C[20] = {
     { 0, 194, -48, 0 }, { 120, -136, 45, 0 }, { -121, -136, 46, 0 }, { 7, -433, -23, 0 },
@@ -25,8 +15,6 @@ const SVec4 D_8001357C[20] = {
 SVec4 D_8001361C[2] IN_RODATA = { { -7, -256, -537, 0 }, { -64, -768, 192, 0 } };
 
 SVec4 D_8001362C[2] IN_RODATA = { { 0, 640, 0, 0 }, { 0, -1664, 128, 0 } };
-
-char D_8009BC38[] = "(%4d)\n";
 
 SVec4 D_8009BC40 = { 0, 384, 128, 0 };
 

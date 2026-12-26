@@ -1,26 +1,14 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_8001532C[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_8001533C[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80015350[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80015368[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_8001537C[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80015390[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 s32 D_800153A8[5] IN_RODATA = { 0x3A808040, 0x3A606030, 0x3A404010, 0x3A202000, 0x3A000000 };
 
 const s32 D_800153BC[5] = { 0x3AFFFFC0, 0x3AFFFFC0, 0x3AFFFFC0, 0x3A7F7F60, 0x3A000000 };
 
 const s32 D_800153D0[3] = { 128, 0x52808000, 0 };
-
-char D_8009BDC4[] = "(%4d)\n";
 
 TrailStyle D_8009BDCC = { (s32)&D_800153A8, 0, 0 };
 

@@ -1,22 +1,10 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_80014E90[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80014EA0[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80014EB4[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80014ECC[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80014EE0[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80014EF4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 const u32 D_80014F0C[8] = { 0x06080104, 0x03020100, 0x05080004, 0x03020100, 0x07030806, 0x04050203, 0x07020805, 0x04050203 };
-
-char D_8009BD74[] = "(%4d)\n";
 
 #define setMiddle(out, a, b) \
     (out).vx = ((a).vx + (b).vx) / 2; \

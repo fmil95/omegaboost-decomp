@@ -1,27 +1,15 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
+#include "debug.h"
+#include "debug_matrix.h"
 
 static s32 D_8009C090;
-
-const char D_80016EA8[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80016EB8[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80016ECC[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_80016EE4[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_80016EF8[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80016F0C[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
 const s32 D_80016F24[12] = {
     0xFF9C0000, -1, -65535, 65436, 0x0001FFFF, -1, 0x00640000, 0x00010001, 0x0001FFFF, 100, -65535,
     0x00010001,
 };
-
-char D_8009BEBC[] = "(%4d)\n";
 
 s32 D_8009BEC4 = 0x3A000000;
 

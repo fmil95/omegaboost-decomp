@@ -1,14 +1,9 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
+#include "debug.h"
 
 static u8 D_8009C0F0[40];
-
-const char D_80011C8C[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80011C9C[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80011CB0[] IN_RODATA = "primitive : %d, %xh\n";
 
 const char D_80011CC8[] IN_RODATA = "(%d, %d, %d)\n";
 
@@ -35,8 +30,6 @@ const char D_80011D8C[] IN_RODATA = "(%5d, %5d, %5d)\n";
 const char D_80011DA0[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_80011DB4[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-char D_8009BA9C[] = "(%4d)\n";
 
 char D_8009BAA4[] = "(%4d)\n";
 

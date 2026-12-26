@@ -1,14 +1,9 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
+#include "debug.h"
 
 static s32 D_8009C098;
-
-const char D_80017240[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80017250[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80017264[] IN_RODATA = "primitive : %d, %xh\n";
 
 const char D_8001727C[] IN_RODATA = "file read error, [%s]";
 
@@ -423,8 +418,6 @@ const char D_80018118[20] = "file loading error\n";
 const char D_8001812C[20] = "[%s] reading now.\n";
 
 const char D_80018140[24] = "[%s] reading done.\n";
-
-const char D_8009BF88[8] = "(%4d)\n";
 
 char *D_80097FC0[41] = {
     0, (void *)&D_80017308, (void *)&D_80017330, (void *)&D_8001738C, (void *)&D_800173E8,

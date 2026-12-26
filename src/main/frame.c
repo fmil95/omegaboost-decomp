@@ -1,22 +1,10 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_800126BC[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_800126CC[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_800126E0[] IN_RODATA = "primitive : %d, %xh\n";
-
-const char D_800126F8[] IN_RODATA = "(%5d, %5d, %5d)\n";
-
-const char D_8001270C[] IN_RODATA = ".%5d, %5d, %5d.\n";
-
-const char D_80012720[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
+#include "debug.h"
+#include "debug_matrix.h"
 
 const u8 D_80012738[4][4] = { { 0, 1, 4, 5 }, { 2, 0, 6, 4 }, { 3, 2, 7, 6 }, { 1, 3, 5, 7 } };
-
-char D_8009BB70[] = "(%4d)\n";
 
 static __inline__ s32 scaleRandom16(u32 value, u32 count) {
     return value * count;

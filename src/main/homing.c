@@ -1,12 +1,7 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
-
-const char D_80012CC8[] IN_RODATA = "(%d, %d, %d)\n";
-
-const char D_80012CD8[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80012CEC[] IN_RODATA = "primitive : %d, %xh\n";
+#include "debug.h"
 
 s32 D_80012D04[16] IN_RODATA = {
     0x3A10A010, 0x3A10A010, 0x3A10A010, 0x3A10A010, 0x3A10A010, 0x3A10A010, 0x3A10A010, 0x3A10A010,
@@ -88,8 +83,6 @@ const char D_800130A4[] IN_RODATA = "(%5d, %5d, %5d)\n";
 const char D_800130B8[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_800130CC[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-char D_8009BBB0[] = "(%4d)\n";
 
 char D_8009BBB8[] = "(%4d)\n";
 
