@@ -3942,6 +3942,11 @@ typedef struct {
     /* 0x18 */ s32 depth;
     /* 0x1C */ s32 step;
 } StripWork;
+/* what is left of the size of the image, also as one word */
+typedef union {
+    TextPos pos;
+    s32 word;
+} StripLeft;
 typedef struct {
     /* 0x00 */ u_long tag;
     /* 0x04 */ u32 page;

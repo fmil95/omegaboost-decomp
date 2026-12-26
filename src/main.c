@@ -6268,58 +6268,69 @@ s32 func_80036ED0(void) {
     return -1;
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: the scratchpad is written through other registers */
-#define STRIP ((StripWork *) 0x1F800000)
+static __inline__ void setStrip(StripPrim *prim, s32 color, s32 pos, s32 texture, s32 size) {
+    setWord((s32 *) &prim->color, color);
+    setWord((s32 *) &prim->pos, pos);
+    setWord((s32 *) &prim->texture, texture);
+    setWord((s32 *) &prim->size, size);
+}
+
+#define STRIP_LEFT ((StripLeft *) 0x1F800008)
 
 /* draws an image in columns of the width of the texture window */
 void func_80036F18(void *arg0, s32 pos, s32 depth, s32 color) {
     StripImage *image = arg0;
+    StripWork *work = (StripWork *) 0x1F800000;
     s32 offset;
     StripPrim *prim;
     u8 *code;
+    u8 *ot;
 
-    *(s32 *) &STRIP->pos = pos;
-    *(s32 *) &STRIP->left = *(s32 *) &image->width;
-    *(u32 *) &STRIP->texture = image->texture;
-    STRIP->page = image->page;
-    *(u32 *) &STRIP->color = color;
-    code = &STRIP->color.cd;
+    *(s32 *) &work->pos = pos;
+    STRIP_LEFT->word = *(s32 *) &image->width;
+    {
+        s32 texture = image->texture;
+
+        setWord((s32 *) &work->color, color);
+        setWord((s32 *) &work->page, image->page);
+        setWord((s32 *) &work->texture, texture);
+    }
+    code = &work->color.cd;
     if (*code != 0x64 && *code != 0x66) {
         *code = 0x64;
     }
-    STRIP->depth = depth;
-    if (((STRIP->page >> 7) & 3) == 0) {
-        STRIP->step = 0x40;
+    work->depth = depth;
+    if (((work->page >> 7) & 3) == 0) {
+        work->step = 0x40;
     } else {
-        STRIP->step = 0x20;
+        work->step = 0x20;
     }
     offset = depth * 4 + 0x70;
     prim = (StripPrim *) D_8009C08C;
-    STRIP->size.x = 0;
-    STRIP->size.y = image->height;
+    work->size.x = 0;
+    work->size.y = image->height;
     do {
-        if (STRIP->left.x > STRIP->step) {
-            STRIP->size.x = STRIP->step;
+        if (work->left.x > work->step) {
+            work->size.x = work->step;
         } else {
-            STRIP->size.x = STRIP->left.x;
+            work->size.x = work->left.x;
         }
-        prim->page = STRIP->page;
-        prim->color = *(u32 *) &STRIP->color;
-        prim->pos = *(s32 *) &STRIP->pos;
-        prim->texture = *(u32 *) &STRIP->texture;
-        prim->size = *(s32 *) &STRIP->size;
-        addPrimFast(D_8009C058 + offset, prim, 5);
+        {
+            s32 color = *(s32 *) &work->color;
+            s32 page = work->page;
+
+            setStrip(prim, color, *(s32 *) &work->pos, *(s32 *) &work->texture, *(s32 *) &work->size);
+            ot = D_8009C058 + offset;
+            prim->page = page;
+            addPrimFast(ot, prim, 5);
+        }
         prim++;
-        STRIP->pos.x += STRIP->step;
-        STRIP->texture.u += STRIP->step;
-        STRIP->left.x -= STRIP->step;
-    } while (STRIP->left.x > 0);
+        work->pos.x += work->step;
+        work->texture.u += work->step;
+        work->left.x -= work->step;
+    } while (work->left.x > 0);
     D_8009C08C = (u8 *) prim;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/main", func_80036F18);
-#endif
 
 #ifdef NON_MATCHING
 /* Equivalent, but not matching: the corners are made in another order */
