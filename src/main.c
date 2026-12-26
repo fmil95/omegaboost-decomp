@@ -5844,14 +5844,12 @@ void func_80035AA4(void) {
     scores->last = -1;
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: only registers and the place of one address differ */
 /* where a score belongs in the table, or -1 */
-static __inline__ s32 findRank(s32 score) {
+static __inline__ s32 findRank(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        if (score >= D_8010A058.entries[i].result.score) {
+        if (D_800A7BF0.unk14 >= D_8010A058.entries[i].result.score) {
             return i;
         }
     }
@@ -5869,22 +5867,22 @@ static __inline__ s32 getAverageAccuracy(void) {
 }
 
 static __inline__ void moveScores(s32 rank) {
-    HighScores *scores = &D_8010A058;
     s32 i;
     s32 j;
 
     for (i = 9; i > rank; i--) {
-        HighScore *from;
-        HighScore *to;
-
+        HighScores *scores = &D_8010A058;
         for (j = 0; j < 4; j++) {
             scores->entries[i].name[j] = scores->entries[i - 1].name[j];
         }
-        from = &scores->entries[i - 1];
-        to = &scores->entries[i];
-        to->result.unk0 = from->result.unk0;
-        to->result.unk4 = from->result.unk4;
-        to->result.score = from->result.score;
+        {
+            HighScore *to = &scores->entries[i];
+            HighScore *from = &scores->entries[i - 1];
+
+            to->result.unk0 = from->result.unk0;
+            to->result.unk4 = from->result.unk4;
+            to->result.score = from->result.score;
+        }
     }
 }
 
@@ -5903,21 +5901,20 @@ static __inline__ void setHighScore(s32 rank, u8 *name, s32 level, s32 accuracy,
 
 /* puts the score of the game that ended in the table */
 void func_80035B28(u8 *name) {
-    s32 rank = findRank(D_800A7BF0.unk14);
+    s32 rank = findRank();
 
     if (rank >= 0) {
         s32 level;
+        s32 best;
         s32 accuracy;
 
         moveScores(rank);
-        level = D_800A7AA8.best.rank;
+        best = D_800A7AA8.best.rank;
         accuracy = getAverageAccuracy();
+        level = best;
         setHighScore(rank, name, level, accuracy, D_800A7BF0.unk14);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/main", func_80035B28);
-#endif
 
 void func_80035C9C(IntroCamera *arg0) {
     arg0->motion.accel.x += 0xB60;
