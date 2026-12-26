@@ -1,14 +1,9 @@
 #include "common.h"
 #include "main.h"
 #include "helpers.h"
+#include "debug.h"
 
-const char D_80012AAC[] IN_RODATA = " %d, %d)\n";
-
-const char D_80012AB8[] IN_RODATA = "(%4d, %4d, %4d)\n";
-
-const char D_80012ACC[] IN_RODATA = "primitive : %d, %xh\n";
-
-const Obj_80012AE4 D_80012AE4[6][6] = {
+const Obj_80012AE4 D_80012AE4[5][6] = {
     {
         { 0xE100021F, 0x7CBCC000, 0x000A003C }, { 0xE100021F, 0x7CBCC044, 0x000A0032 },
         { 0xE100021F, 0x7CBCC082, 0x000A0025 }, { 0xE100021F, 0x7CBCC0AE, 0x000A0044 },
@@ -34,20 +29,19 @@ const Obj_80012AE4 D_80012AE4[6][6] = {
         { 0xE100021F, 0x7CBCE882, 0x000A0025 }, { 0xE100021F, 0x7CBCE8AE, 0x000A0044 },
         { 0xE100021F, 0x7CBCE800, 0x000A0078 }, { 0xE100021F, 0x7CBCE882, 0x000A0070 },
     },
-    {
-        { 0x2C642528, 0x2C642520, 0x29642520 }, { 10, 0x64342528, 0x3425202C }, { 0x25202C64, 0x0A296434, 0 },
-        { 0x6D697270, 0x76697469, 0x203A2065 }, { 0x202C6425, 0x0A687825, 0 },
-        { 0x64352528, 0x3525202C, 0x25202C64 },
-    },
 };
 
-const char D_80012C94[] IN_RODATA = "5d)\n";
+const char D_80012C4C[] IN_RODATA = "(%d, %d, %d)\n";
+
+const char D_80012C5C[] IN_RODATA = "(%4d, %4d, %4d)\n";
+
+const char D_80012C70[] IN_RODATA = "primitive : %d, %xh\n";
+
+const char D_80012C88[] IN_RODATA = "(%5d, %5d, %5d)\n";
 
 const char D_80012C9C[] IN_RODATA = ".%5d, %5d, %5d.\n";
 
 const char D_80012CB0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
-
-char D_8009BBA0[] = "(%4d)\n";
 
 char D_8009BBA8[] = "(%4d)\n";
 

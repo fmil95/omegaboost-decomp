@@ -2058,7 +2058,7 @@ void func_80076558(void);
 void func_80075C6C(void);
 void func_800759CC(void);
 void func_80074C30(void);
-extern const HighScores D_80012A08;
+extern const HighScore D_80012A08[10];
 void func_80035AA4(void);
 extern const char D_80017230[];
 s32 func_8007512C(void);
@@ -2277,7 +2277,7 @@ typedef struct {
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8;
 } Obj_80012AE4; /* size 0xC */
-extern const Obj_80012AE4 D_80012AE4[6][6];
+extern const Obj_80012AE4 D_80012AE4[5][6];
 s16 func_8008A508(s16 arg0, s32 arg1);
 s16 func_8008A19C(s32 arg0, s32 arg1, s32 arg2);
 s16 func_8008A360();

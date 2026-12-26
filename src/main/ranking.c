@@ -4,14 +4,11 @@
 #include "debug.h"
 #include "debug_matrix.h"
 
-const HighScores D_80012A08 = {
-    {
-        { "YAS", { 9, 2498, 10240 } }, { "TEI", { 8, 2293, 5120 } }, { "YOY", { 7, 2048, 2560 } },
-        { "K  ", { 6, 1884, 1280 } }, { "ISA", { 5, 1679, 640 } }, { "HIR", { 4, 1474, 320 } },
-        { "IKE", { 3, 1269, 160 } }, { "KAN", { 2, 1024, 80 } }, { "MMS", { 1, 860, 40 } },
-        { "KAO", { 0, 655, 20 } },
-    },
-    0x2C642528,
+const HighScore D_80012A08[10] = {
+    { "YAS", { 9, 2498, 10240 } }, { "TEI", { 8, 2293, 5120 } }, { "YOY", { 7, 2048, 2560 } },
+    { "K  ", { 6, 1884, 1280 } }, { "ISA", { 5, 1679, 640 } }, { "HIR", { 4, 1474, 320 } },
+    { "IKE", { 3, 1269, 160 } }, { "KAN", { 2, 1024, 80 } }, { "MMS", { 1, 860, 40 } },
+    { "KAO", { 0, 655, 20 } },
 };
 
 char D_8009BB94[4] = "%d";
@@ -27,11 +24,11 @@ void func_80035AA4(void) {
 
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
-            scores->entries[i].name[j] = D_80012A08.entries[i].name[j];
+            scores->entries[i].name[j] = D_80012A08[i].name[j];
         }
-        scores->entries[i].result.unk0 = D_80012A08.entries[i].result.unk0;
-        scores->entries[i].result.unk4 = D_80012A08.entries[i].result.unk4;
-        scores->entries[i].result.score = D_80012A08.entries[i].result.score;
+        scores->entries[i].result.unk0 = D_80012A08[i].result.unk0;
+        scores->entries[i].result.unk4 = D_80012A08[i].result.unk4;
+        scores->entries[i].result.score = D_80012A08[i].result.score;
     }
     scores->last = -1;
 }
