@@ -151,14 +151,16 @@ void func_801215FC(Bri2Obj_801215FC *obj) {
 
 #include "rodata_148.inc.c"
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: the store of D_8009C08C after the first rectangle comes later */
 static __inline__ void fillRectS(u16 x, u16 y, s16 w, s16 h, s32 color, s32 depth) {
     func_80037080((y << 16) | x, (h << 16) | w, color, depth);
 }
 
 static __inline__ void drawImageAt(Image *image, u16 x, u16 y, s16 w, s16 h) {
     func_80037114(image, (y << 16) | x, (h << 16) | w, image->uvClut);
+}
+
+static __inline__ void setDrawMode(s32 *code) {
+    *code = 0xE1000220;
 }
 
 void func_80121AA0(Bri2Obj_801215FC *obj) {
@@ -179,7 +181,7 @@ void func_80121AA0(Bri2Obj_801215FC *obj) {
         fillRectS(obj->x, 0xF0, obj->width, 1, 0x4CFFFFFF, 1);
         color = 0x3A202020;
         prim = (Bri2Gradient *) D_8009C08C;
-        prim->texturePage = 0xE1000220;
+        setDrawMode(&prim->texturePage);
         prim->color0 = 0x3A000000;
         prim->color1 = 0x3A000000;
         prim->color2 = color;
@@ -194,8 +196,9 @@ void func_80121AA0(Bri2Obj_801215FC *obj) {
         prim->y3 = 0xF0;
         ot = D_8009C058;
         addPrimFast(ot + 0x74, prim, 9);
-        D_8009C08C = (u8 *) (prim + 1);
-        prim[1].texturePage = 0xE1000220;
+        next = prim + 1;
+        D_8009C08C = (u8 *) next;
+        setDrawMode(&next->texturePage);
         prim[1].color0 = 0x3A202020;
         prim[1].color1 = 0x3A202020;
         prim[1].color2 = 0x3A000000;
@@ -225,9 +228,8 @@ void func_80121AA0(Bri2Obj_801215FC *obj) {
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/bri2/nonmatchings/bri2", func_80121AA0);
-#endif
+
+#include "rodata_190.inc.c"
 
 void func_80121CE4(void *arg0) {
     Bri2Obj_801215FC *temp_v0;

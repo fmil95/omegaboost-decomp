@@ -2620,24 +2620,9 @@ void func_8012CB0C(TitleSettings *menu) {
     func_8012F340();
 }
 
-#ifdef NON_MATCHING
-/* Equivalent, but not matching: about 12 instructions are in another order or use other registers */
-static __inline__ s32 getStageIndex2(s32 id) {
-    s32 stage = -1;
-
-    id -= 3;
-    if ((u32) id < 0x15) {
-        stage = id;
-    }
-    return stage;
-}
-
 static __inline__ void selectStage(s32 stage) {
-    StageState *state = &D_800A7D90;
-    StageSelection *selection = &D_800A7C30;
-
-    state->unk4[0] = stage + 3;
-    state->unk4[1] = selection->start.unk28;
+    D_800A7D90.unk4[0] = stage + 3;
+    D_800A7D90.unk4[1] = D_800A7C30.start.unk28;
 }
 
 static __inline__ void setCursor(TitleMenu *obj, s32 cursor) {
@@ -2710,8 +2695,7 @@ void func_8012D2F0(s32 mode, s32 arg1, void *arg2) {
         setCursor(obj, 0);
     }
     if (mode == 3) {
-        s32 id = D_800A7C30.unk0;
-        s32 stage = getStageIndex2(id);
+        s32 stage = getStageIndex();
 
         selectStage(stage);
         func_80129D04((void *) obj->panel);
@@ -2745,9 +2729,8 @@ void func_8012D2F0(s32 mode, s32 arg1, void *arg2) {
     }
     func_801245F8((void *) obj->stars);
 }
-#else
-INCLUDE_ASM("asm/title/nonmatchings/title", func_8012D2F0);
-#endif
+
+#include "rodata_EF8.inc.c"
 
 void func_8012D640(TitleCardCheck *check) {
     switch (check->state) {

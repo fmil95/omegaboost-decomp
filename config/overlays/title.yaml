@@ -57,6 +57,7 @@ segments:
       - [0x118, .rodata, title]
       - [0xB88, .rodata, title]
       - [0xD8C, .rodata, title]
+      - [0xED4, .rodata, title]
       - [0xEFC, .rodata, title]
       - [0xF1C, .rodata, title]
       - [0xFBC, .rodata, title]

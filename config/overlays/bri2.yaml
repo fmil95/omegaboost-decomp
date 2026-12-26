@@ -55,6 +55,7 @@ segments:
     subsegments:
       - [0x0, .rodata, data]
       - [0x120, .rodata, bri2]
+      - [0x170, .rodata, bri2]
       - [0x29C, .rodata, bri2]
       - [0x2B4, .rodata, bri2]
       - [0x5A4, .rodata, bri2]
