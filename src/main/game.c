@@ -534,7 +534,7 @@ static __inline__ s32 isPaused(void)
     s32 paused;
 #ifdef PLATFORM_PC
 
-    psx_playing();
+    psx_playing(D_800A7A10.unk0);
 #endif
 
     if (D_800A7A10.unk4 != 0)
