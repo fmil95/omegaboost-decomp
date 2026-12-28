@@ -246,7 +246,7 @@ void func_80037178(s32 i, s32 x, s32 y, s32 depth)
             max = v2; \
         } \
         limit = size; \
-        if (max <= 0 || min >= limit) \
+        if (max <= SCREEN_LOW(limit) || min >= SCREEN_HIGH(limit)) \
         { \
             goto next; \
         } \
@@ -295,7 +295,7 @@ void func_80037178(s32 i, s32 x, s32 y, s32 depth)
             max = v3; \
         } \
         limit = size; \
-        if (max <= 0 || min >= limit) \
+        if (max <= SCREEN_LOW(limit) || min >= SCREEN_HIGH(limit)) \
         { \
             goto next; \
         } \

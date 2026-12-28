@@ -172,6 +172,7 @@ char D_8009BCFC[] = "(%4d)\n";
             shift = 0x13 - zeros; \
         } \
         gte_ldcontrol((m)->t[0] >> shift, 5); \
+        NOTE_SHIFT(shift) \
         gte_ldcontrol((m)->t[1] >> shift, 6); \
         gte_ldcontrol(z >> shift, 7); \
     }
@@ -297,7 +298,7 @@ static __inline__ void getSineCosine(s32 *sine, s32 *cosine, u32 angle)
         { \
             max = v3; \
         } \
-        if (max <= 0 || min >= limit) \
+        if (max <= SCREEN_LOW(limit) || min >= SCREEN_HIGH(limit)) \
         { \
             skip; \
         } \
@@ -1107,7 +1108,7 @@ void func_8004DBF8(Joint *joint, Obj_8004D030 *parts)
         } \
         size = limit; \
         length = max - min; \
-        if (max <= 0 || min >= size || length >= maxSize) \
+        if (max <= SCREEN_LOW(size) || min >= SCREEN_HIGH(size) || length >= maxSize) \
         { \
             continue; \
         } \
@@ -1156,7 +1157,7 @@ void func_8004DBF8(Joint *joint, Obj_8004D030 *parts)
         } \
         size = limit; \
         length = max - min; \
-        if (max <= 0 || min >= size || length >= maxSize) \
+        if (max <= SCREEN_LOW(size) || min >= SCREEN_HIGH(size) || length >= maxSize) \
         { \
             continue; \
         } \
@@ -1511,14 +1512,14 @@ void func_8004EE5C(Obj_8004EE5C *arg0)
 /* the sides of the screen that a point is out of */
 static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height)
 {
-    s32 outside = (x >> 0x1F) & 2;
+    s32 outside = ((x - SCREEN_LOW(width)) >> 0x1F) & 2;
 
-    outside |= (width < x) << 2;
-    if (y < 0)
+    outside |= (SCREEN_HIGH(width) < x) << 2;
+    if (y < SCREEN_LOW(height))
     {
         outside |= 8;
     }
-    return outside | (height < y) << 4;
+    return outside | (SCREEN_HIGH(height) < y) << 4;
 }
 
 #define checkCorner(corner) \
@@ -1603,7 +1604,7 @@ static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height)
                 high = value; \
             } \
         } \
-        if (high <= 0 || low >= (size)) \
+        if (high <= SCREEN_LOW(size) || low >= SCREEN_HIGH(size)) \
         { \
             goto next; \
         } \
@@ -1952,6 +1953,7 @@ static __inline__ void loadMatrixShifted(Matrix *m, s32 shift)
     gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
     gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
     gte_ldcontrol(m->t[0] >> shift, 5);
+    NOTE_SHIFT(shift)
     gte_ldcontrol(m->t[1] >> shift, 6);
     gte_ldcontrol(m->t[2] >> shift, 7);
 }
@@ -2253,7 +2255,7 @@ loop:
             max = v2; \
         } \
         limit = size; \
-        if (max <= 0 || min >= limit) \
+        if (max <= SCREEN_LOW(limit) || min >= SCREEN_HIGH(limit)) \
         { \
             goto next; \
         } \
@@ -2303,7 +2305,7 @@ loop:
             max = v3; \
         } \
         limit = size; \
-        if (max <= 0 || min >= limit) \
+        if (max <= SCREEN_LOW(limit) || min >= SCREEN_HIGH(limit)) \
         { \
             goto next; \
         } \

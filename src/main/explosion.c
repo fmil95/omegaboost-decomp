@@ -225,7 +225,7 @@ static __inline__ void setPieceShape(s32 size)
         { \
             max = third; \
         } \
-        if (max <= 0 || min >= size) \
+        if (max <= SCREEN_LOW(size) || min >= SCREEN_HIGH(size)) \
         { \
             continue; \
         } \

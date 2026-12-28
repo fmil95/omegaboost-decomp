@@ -159,8 +159,8 @@ void func_80125468(Obj4C_3 *arg0)
     }
     prim = (ModeTile *) D_8009C08C;
     *(s32 *) &prim->r0 = arg0->unk44;
-    *(s32 *) &prim->x0 = 0;
-    *(s32 *) &prim->w = 0xE00140;
+    *(s32 *) &prim->x0 = VIEW_LEFT & 0xFFFF;
+    *(s32 *) &prim->w = VIEW_SIZE;
     prim->tpage = 0xE1000240;
     ot = D_8009C058;
     addPrimFast(ot + 0x8C, prim, 4);

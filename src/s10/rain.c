@@ -110,7 +110,7 @@ static __inline__ void drawStars(Star *stars)
         }
         else
         {
-            if (s->last.vx < 0 || s->last.vx > s->width || s->last.vy < 0 || s->last.vy > s->height)
+            if (s->last.vx < SCREEN_LOW(s->width) || s->last.vx > SCREEN_HIGH(s->width) || s->last.vy < 0 || s->last.vy > s->height)
             {
                 star->hidden = 1;
                 continue;

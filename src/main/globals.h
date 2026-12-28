@@ -83,6 +83,19 @@ typedef struct
     /* 0x164 */ s32 unk164[5];
 } Obj_800A7AA8;
 
+/* the continues of a new game, and the stages where they were used, the last one in the lowest place used */
+#ifdef PLATFORM_PC
+#define CONTINUES_MOST 99
+s32 getContinues(void);
+extern s32 usedContinues[CONTINUES_MOST + 1]; /* the last one is read when none was used */
+#define CONTINUES getContinues()
+#define CONTINUE_STAGES(results) usedContinues
+#else
+#define CONTINUES_MOST 5
+#define CONTINUES 5
+#define CONTINUE_STAGES(results) (results)->unk164
+#endif
+
 /* the stage select, which was made for testing */
 typedef struct
 {

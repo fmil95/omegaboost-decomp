@@ -384,5 +384,5 @@ void func_8007BD14(Obj_8007B7B4 *arg0)
     {
         func_8007BBC8((GridCell *) &arg0[i]);
     }
-    addModeTile(0x62080808, 0, 0xE00140);
+    addModeTile(0x62080808, VIEW_LEFT & 0xFFFF, VIEW_SIZE);
 }

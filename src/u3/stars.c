@@ -94,7 +94,7 @@ static __inline__ void drawStars(SmallStarScratch *s, Star *stars)
         *(s32 *) &prim->r1 = code;
         *(s32 *) &s->last = old;
         gte_stsxy(&s->screen);
-        if (s->screen.vx < 0 || s->screen.vx > s->width || s->screen.vy < 0 || s->screen.vy > s->height)
+        if (s->screen.vx < SCREEN_LOW(s->width) || s->screen.vx > SCREEN_HIGH(s->width) || s->screen.vy < 0 || s->screen.vy > s->height)
         {
             goto hide;
         }
@@ -108,7 +108,7 @@ static __inline__ void drawStars(SmallStarScratch *s, Star *stars)
         }
         else
         {
-            if (s->last.vx < 0 || s->last.vx > s->width || s->last.vy < 0 || s->last.vy > s->height)
+            if (s->last.vx < SCREEN_LOW(s->width) || s->last.vx > SCREEN_HIGH(s->width) || s->last.vy < 0 || s->last.vy > s->height)
             {
             hide:
                 star->hidden = 1;

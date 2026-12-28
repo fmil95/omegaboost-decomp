@@ -2,6 +2,7 @@
 #include "text_effects.h"
 #include "math.h"
 #include "player.h"
+#include "render.h"
 #include "stage_flow.h"
 #include "helpers.h"
 #include "debug.h"
@@ -429,6 +430,7 @@ void func_80048A94(Obj_80049080 *arg0)
     s32 moved;
     s16 last;
     s16 now;
+    HUD_START
 
     if (D_800A7E90.unk4 != 0 || D_800A7D90.unk0 == 0 || D_800A7E90.unk1C != 0)
     {
@@ -539,6 +541,7 @@ void func_80048A94(Obj_80049080 *arg0)
     rest->points[3] = work->corners[2];
     addPrimFast(D_8009C058 + 0x74, rest, 6);
     D_8009C08C = (u8 *) (rest + 1);
+    HUD_TO_RIGHT
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/main/text_effects", func_80048A94);

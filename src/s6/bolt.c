@@ -27,6 +27,12 @@ const char D_80120AA0[] IN_RODATA = "[%5d, %5d, %5d] (%d)\n";
 
 s32 D_80120AB8[2] IN_RODATA = { 0x52FF8080, 0x52FF80FF };
 
+#ifdef PLATFORM_PC
+#define isInWidth(x) ((x) >= VIEW_LEFT && (x) <= VIEW_RIGHT)
+#else
+#define isInWidth(x) ((u16) (x) <= 0x140)
+#endif
+
 static __inline__ void copyVec(Vec3 *p, Vec3 *v)
 {
     p->x = v->x;
@@ -560,8 +566,8 @@ void func_80125F90(TrailStrip *obj)
         prim->mode = s->mode;
         gte_stsxy0(&s->from);
         gte_stsxy1(&s->to);
-        if (!((u16) s->from.vx <= 0x140 && s->from.vy >= 0 && s->from.vy <= 0xE0) &&
-            !((u16) s->to.vx <= 0x140 && s->to.vy >= 0 && s->to.vy <= 0xE0))
+        if (!(isInWidth(s->from.vx) && s->from.vy >= 0 && s->from.vy <= 0xE0) &&
+            !(isInWidth(s->to.vx) && s->to.vy >= 0 && s->to.vy <= 0xE0))
         {
             continue;
         }

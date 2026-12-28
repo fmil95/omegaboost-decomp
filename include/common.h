@@ -17,6 +17,39 @@ typedef float f32;
 #endif
 
 /*
+ * What of the space of the screen, 320 pixels wide, is seen. A wider view (Hor+, only on PC) has as much
+ * more on both sides, viewMargin, and what is placed on the screen stays in the middle.
+ * SCREEN_LOW and SCREEN_HIGH: the ends in the axis that is `size` long (320 or 224).
+ */
+#ifdef PLATFORM_PC
+extern s32 viewMargin;
+/* how far out of the view a thing may be and still be drawn: it was in it half a step before (60 FPS) */
+extern s32 viewExtra;
+#define VIEW_LEFT (-viewMargin)
+#define VIEW_RIGHT (0x140 + viewMargin)
+#define VIEW_HALF (0xA0 + viewMargin + viewExtra)
+#define VIEW_HALF_HIGH (0x70 + viewExtra)
+#define VIEW_SIZE (0xE00000 | (VIEW_RIGHT - VIEW_LEFT))
+#define SCREEN_LOW(size) ((size) == 0x140 ? VIEW_LEFT - viewExtra : -viewExtra)
+#define SCREEN_HIGH(size) ((size) == 0x140 ? VIEW_RIGHT + viewExtra : (size) + viewExtra)
+#else
+#define VIEW_LEFT 0
+#define VIEW_RIGHT 0x140
+#define VIEW_HALF 0xA0
+#define VIEW_HALF_HIGH 0x70
+#define VIEW_SIZE 0xE00140
+#define SCREEN_LOW(size) 0
+#define SCREEN_HIGH(size) (size)
+#endif
+
+/* the matrix that the GTE was just given, and its points, were shifted right by so many bits */
+#ifdef PLATFORM_PC
+#define NOTE_SHIFT(shift) psx_tween_shift(shift);
+#else
+#define NOTE_SHIFT(shift)
+#endif
+
+/*
  * Fixed addresses of the PS1. The PC build has objects of its own in their place
  * (PLATFORM_PC: port/include/game/ob_pc.h of omegaboost-pc).
  */

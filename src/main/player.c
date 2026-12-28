@@ -113,12 +113,12 @@ static __inline__ s32 isSphereHidden(Vec3 *pos, s32 radius)
     shift = getPosShift(x, y, z);
     x >>= shift;
     z >>= shift;
-    if (x * -D_8009C084 + z * 0xA0 < 0)
+    if (x * -D_8009C084 + z * VIEW_HALF < 0)
     {
         return 1;
     }
     y >>= shift;
-    if (y * -D_8009C084 + z * 0x70 < 0)
+    if (y * -D_8009C084 + z * VIEW_HALF_HIGH < 0)
     {
         return 1;
     }
@@ -128,12 +128,12 @@ static __inline__ s32 isSphereHidden(Vec3 *pos, s32 radius)
     shift = getPosShift(x, y, z);
     x >>= shift;
     z >>= shift;
-    if (x * D_8009C084 + z * 0xA0 < 0)
+    if (x * D_8009C084 + z * VIEW_HALF < 0)
     {
         return 1;
     }
     y >>= shift;
-    return y * D_8009C084 + z * 0x70 < 0;
+    return y * D_8009C084 + z * VIEW_HALF_HIGH < 0;
 }
 
 /* gives a matrix to the GTE, shifted right so that the translation fits; returns the shift */
@@ -147,6 +147,7 @@ static __inline__ s32 loadDiscMatrix(Matrix *m)
     gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
     gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
     gte_ldcontrol(m->t[0] >> shift, 5);
+    NOTE_SHIFT(shift)
     gte_ldcontrol(m->t[1] >> shift, 6);
     gte_ldcontrol(m->t[2] >> shift, 7);
     return shift;
@@ -235,7 +236,7 @@ static __inline__ s32 loadDiscMatrix(Matrix *m)
             max = v3; \
         } \
         length = max - min; \
-        if (max <= 0 || min >= (size) || length > limit) \
+        if (max <= SCREEN_LOW(size) || min >= SCREEN_HIGH(size) || length > limit) \
         { \
             reject; \
         } \

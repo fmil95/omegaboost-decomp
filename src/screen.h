@@ -44,7 +44,7 @@
         { \
             max = v3; \
         } \
-        if (max <= 0 || min >= limit) \
+        if (max <= SCREEN_LOW(limit) || min >= SCREEN_HIGH(limit)) \
         { \
             reject; \
         } \

@@ -28,6 +28,7 @@ static __inline__ s32 loadTransFar(Matrix *m)
     s32 shift = getTransShift(m->t[2]);
 
     gte_ldcontrol(m->t[0] >> shift, 5);
+    NOTE_SHIFT(shift)
     gte_ldcontrol(m->t[1] >> shift, 6);
     gte_ldcontrol(m->t[2] >> shift, 7);
     return shift;
@@ -320,7 +321,7 @@ void func_80125F3C(S4Strip *strip, s32 size)
         s->nodes[1].size > 0 && s->nodes[1].isCorner == 0)
     {
         getRange(s, 0, vx, low, high);
-        if (high > 0 && low < s->width)
+        if (high > SCREEN_LOW(s->width) && low < SCREEN_HIGH(s->width))
         {
             getRange(s, 0, vy, low, high);
             if (high > 0 && low < s->height)
@@ -365,7 +366,7 @@ void func_80125F3C(S4Strip *strip, s32 size)
         if (s->nodes[i].size > 0 && s->nodes[i + 1].size > 0)
         {
             getRange(s, i, vx, low, high);
-            if (high > 0 && low < s->width)
+            if (high > SCREEN_LOW(s->width) && low < SCREEN_HIGH(s->width))
             {
                 getRange(s, i, vy, low, high);
                 if (high > 0 && low < s->height)

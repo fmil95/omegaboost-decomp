@@ -9,6 +9,105 @@ const RECT D_800170E0[2] = { { 0, 0, 320, 224 }, { 0, 224, 320, 224 } };
 
 s32 D_800170F0 IN_RODATA = 0;
 
+#ifdef PLATFORM_PC
+s32 viewMargin;
+s32 viewExtra;
+
+/* Hor+: gives the picture its width and its two places in VRAM, below what the PS1 has */
+static void widenView(void)
+{
+    FrameBuffer *frames = D_800A7F28;
+    s32 width = psx_wide_width();
+    s32 i;
+
+    viewMargin = (width - 0x140) / 2;
+    viewExtra = psx_tween_on() ? 0x60 : 0;
+    if (viewMargin == 0)
+    {
+        return;
+    }
+    for (i = 0; i < 2; i++)
+    {
+        RECT *clip = &frames[i].draw.clip;
+        int x, y;
+
+        psx_wide_buffer(i, &x, &y);
+        clip->x = x;
+        clip->y = y;
+        clip->w = width;
+        clip->h = 0xE0;
+        frames[i].draw.ofs[0] = x + viewMargin;
+        frames[i].draw.ofs[1] = y;
+        frames[1 - i].disp.disp = *clip;
+    }
+}
+
+/* moves the primitives that were made since `prims` */
+void moveHud(u8 *prims, s32 x)
+{
+    u32 *packet = (u32 *) prims;
+
+    psx_tween_fixed(prims, D_8009C08C);
+    if (x == 0)
+    {
+        return;
+    }
+    while ((u8 *) packet < D_8009C08C)
+    {
+        s32 words = packet[0] >> 24;
+        s32 i = 1;
+
+        while (i <= words)
+        {
+            u32 code = packet[i] >> 24;
+            s32 textured = (code >> 2) & 1;
+            s32 points = 0;
+            s32 step = 1;
+            s32 k;
+
+            switch (code >> 5)
+            {
+            case 1: /* a polygon: each point after the first has a colour of its own, or not */
+                points = code & 8 ? 4 : 3;
+                step = 1 + textured + ((code >> 4) & 1);
+                break;
+            case 2: /* lines; many end with a mark */
+                step = 1 + ((code >> 4) & 1);
+                points = 2;
+                if (code & 8)
+                {
+                    for (points = 0; packet[i + 1 + points * step] != 0x55555555; points++)
+                    {
+                        if (step == 2 && packet[i + points * step] == 0x55555555)
+                        {
+                            break;
+                        }
+                    }
+                }
+                break;
+            case 3: /* a sprite */
+                points = 1;
+                break;
+            }
+            for (k = 0; k < points; k++)
+            {
+                u32 *xy = &packet[i + 1 + k * step];
+
+                *xy = (*xy & 0xFFFF0000) | ((*xy + x) & 0xFFFF);
+            }
+            if (points == 0)
+            {
+                i++;
+                continue;
+            }
+            /* only a mode comes before another command in a packet */
+            break;
+        }
+        packet += words + 1;
+    }
+}
+#endif
+
 static __inline__ void setProjection(s32 distance)
 {
     D_8009C084 = distance;
@@ -26,6 +125,11 @@ void func_80074484(s32 arg0)
     gte_ldcontrol_r(0, 27);
     gte_ldcontrol_r(0, 28);
     D_8009C068 = 5;
+#ifdef PLATFORM_PC
+    psx_tween_stop();
+    viewMargin = 0;
+    viewExtra = 0;
+#endif
     switch (arg0)
     {
     case 0:
@@ -49,6 +153,9 @@ void func_80074484(s32 arg0)
     case 4:
         func_80074600(&D_800A7F28[0], 0x140, 0xE0);
         func_80074708(&D_800D8FB8, 0x140, 0xE0);
+#ifdef PLATFORM_PC
+        widenView();
+#endif
         break;
     }
 }
@@ -242,12 +349,12 @@ static __inline__ void fillScreen(s32 color, s32 pos, s32 size)
 
 void func_80074B90(s32 color)
 {
-    fillScreen(color, 0, 0xE00140);
+    fillScreen(color, VIEW_LEFT & 0xFFFF, VIEW_SIZE);
 }
 
 void func_80074BE0(s32 color)
 {
-    fillScreen(color, 0, 0x1E00280);
+    fillScreen(color, VIEW_LEFT & 0xFFFF, 0x1E00280);
 }
 
 static __inline__ void setScreenX(FrameBuffer *buffer, s32 x)
@@ -276,6 +383,13 @@ void func_80074C74(void)
     DR_AREA *area = (DR_AREA *) D_8009C08C;
     u8 *ot;
 
+#ifdef PLATFORM_PC
+    if (viewMargin != 0)
+    {
+        SetDrawArea(area, &((FrameBuffer *) D_8009C058)->draw.clip);
+    }
+    else
+#endif
     if (D_8009C058 == (u8 *) D_800A7F28)
     {
         SetDrawArea(area, (RECT *) &D_800170E0[0]);
@@ -303,6 +417,13 @@ void func_80074CFC(s16 x, s16 y, s16 w, s16 h)
     {
         rect.y = y + 0xE0;
     }
+#ifdef PLATFORM_PC
+    if (viewMargin != 0)
+    {
+        rect.x = x + ((FrameBuffer *) D_8009C058)->draw.ofs[0];
+        rect.y = y + ((FrameBuffer *) D_8009C058)->draw.ofs[1];
+    }
+#endif
     area = (DR_AREA *) D_8009C08C;
     SetDrawArea(area, &rect);
     ot = D_8009C058;

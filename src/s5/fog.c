@@ -165,8 +165,8 @@ void func_801328E8(Obj40 *arg0)
     if (arg0->unk38 != 0)
     {
         prim = (ModeTile *) D_8009C08C;
-        *(s32 *) &prim->x0 = 0;
-        *(s32 *) &prim->w = 0xE00140;
+        *(s32 *) &prim->x0 = VIEW_LEFT & 0xFFFF;
+        *(s32 *) &prim->w = VIEW_SIZE;
         prim->tpage = 0xE1000240;
         *(s32 *) &prim->r0 = 0x620B1616;
         ot = D_8009C058;

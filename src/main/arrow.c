@@ -5,6 +5,7 @@
 #include "globals.h"
 #include "math.h"
 #include "model.h"
+#include "render.h"
 #include "results.h"
 #include "turn.h"
 #include "helpers.h"
@@ -895,6 +896,7 @@ void func_8003AEF0(GameState *arg0)
 {
     ArrowScratch *s;
     s32 i;
+    HUD_START
 
     if (D_800A7E90.unkC[1] == 0 || D_800A7D90.unk0 == 0 || D_800A7E90.unk1C != 0)
     {
@@ -1024,6 +1026,7 @@ void func_8003AEF0(GameState *arg0)
         b->offset = D_8009C064->unk168 == 0 ? 0x13 : 0x10;
         drawBrackets(prim, D_80013208) D_8009C08C = (u8 *) prim;
     }
+    HUD_TO_LEFT
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/main/arrow", func_8003AEF0);

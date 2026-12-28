@@ -15,6 +15,12 @@ u32 D_8012095C[15] IN_RODATA = {
 #define gte_ldVZ1(r0) __asm__ volatile("mtc2 %0, $3" : : "r"(r0))
 #endif
 
+#ifdef PLATFORM_PC
+#define isInWidth(x) ((x) >= VIEW_LEFT && (x) <= VIEW_RIGHT)
+#else
+#define isInWidth(x) ((u16) (x) <= 0x140)
+#endif
+
 /* moves the current matrix to a point; the vector goes to the GTE shifted right so that it fits */
 static __inline__ void translateToPoint(Matrix *dst, Vec3 *pos)
 {
@@ -74,6 +80,7 @@ static __inline__ s32 loadFarMatrix(Matrix *m)
     gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
     gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
     gte_ldcontrol(m->t[0] >> shift, 5);
+    NOTE_SHIFT(shift)
     gte_ldcontrol(m->t[1] >> shift, 6);
     gte_ldcontrol(m->t[2] >> shift, 7);
     return shift;
@@ -137,8 +144,8 @@ void func_80129204(NodeTrail *obj)
             prim->mode = mode;
             gte_stsxy0(&s->from);
             gte_stsxy1(&s->to);
-            if (!((u16) s->from.vx <= 0x140 && s->from.vy >= 0 && s->from.vy <= 0xE0) &&
-                !((u16) s->to.vx <= 0x140 && s->to.vy >= 0 && s->to.vy <= 0xE0))
+            if (!(isInWidth(s->from.vx) && s->from.vy >= 0 && s->from.vy <= 0xE0) &&
+                !(isInWidth(s->to.vx) && s->to.vy >= 0 && s->to.vy <= 0xE0))
             {
                 continue;
             }

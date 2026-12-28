@@ -557,8 +557,8 @@ void func_80127520(s32 arg0)
 
     prim = (TILE *) D_8009C08C;
     *(s32 *) &prim->r0 = 0x60000000;
-    *(s32 *) &prim->x0 = 0;
-    *(s32 *) &prim->w = 0xE00140;
+    *(s32 *) &prim->x0 = VIEW_LEFT & 0xFFFF;
+    *(s32 *) &prim->w = VIEW_SIZE;
     ot = D_8009C058 + ((arg0 * 4) + 0x70);
     addPrimFast(ot, prim, 3);
     D_8009C08C = (u8 *) (prim + 1);

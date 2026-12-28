@@ -232,7 +232,7 @@ void func_800758D8(void)
 
     for (i = 0; i < 0x28; i++)
     {
-        func_8003D194(i / 23 * 0x70 + 0x18, i % 23 * 8 + 0x18);
+        func_8003D194(i / 23 * VIEW_HALF_HIGH + 0x18, i % 23 * 8 + 0x18);
         if (i == D_8010A178.cursor)
         {
             func_8003CAE0(" o ");

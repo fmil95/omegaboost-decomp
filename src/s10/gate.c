@@ -207,7 +207,7 @@ static __inline__ void coverScreen(s32 size, s32 color)
     u8 *ot;
 
     tile->color = color | 0x60000000;
-    *(s32 *) &tile->x = 0;
+    *(s32 *) &tile->x = VIEW_LEFT & 0xFFFF;
     *(s32 *) &tile->w = size;
     ot = D_8009C058;
     addPrimFast(ot + 0x78, tile, 3);
@@ -222,7 +222,7 @@ void func_80128140(S10Gate *obj)
     obj->unk94 += 0x16C16C1;
     if (obj->unk90 != 0)
     {
-        coverScreen(0xE00140, 0xFFFFFF);
+        coverScreen(VIEW_SIZE, 0xFFFFFF);
     }
     if (obj->unk8C != 0)
     {

@@ -147,6 +147,7 @@ static __inline__ void loadShifted(Matrix *m)
     gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
     gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
     gte_ldcontrol(m->t[0] >> shift, 5);
+    NOTE_SHIFT(shift)
     gte_ldcontrol(m->t[1] >> shift, 6);
     gte_ldcontrol(m->t[2] >> shift, 7);
 }
@@ -515,6 +516,7 @@ static __inline__ s32 loadFarPosition(Matrix *m)
     s32 shift = getPositionShift(z);
 
     gte_ldcontrol(m->t[0] >> shift, 5);
+    NOTE_SHIFT(shift)
     gte_ldcontrol(m->t[1] >> shift, 6);
     gte_ldcontrol(z >> shift, 7);
     return shift;
@@ -749,7 +751,7 @@ void func_8004B8CC(void *arg0, s32 arg1)
         return;
     }
     pos = *xy;
-    if ((u32) (pos >> 16) <= 0xE0 && (s16) pos >= 0 && (s16) pos <= 0x140)
+    if ((u32) (pos >> 16) <= 0xE0 && (s16) pos >= VIEW_LEFT && (s16) pos <= VIEW_RIGHT)
     {
         TextPos *left = (TextPos *) PSX_SPAD(0x1F800014);
         TextPos *top = (TextPos *) PSX_SPAD(0x1F800016);

@@ -196,7 +196,13 @@ void func_80024CFC(ResultScreen *arg0)
         s32 extra;
 
         keepAccuracy(results->unk160 > 0, arg0->total.unk18);
-        extra = 5 - results->unk14C;
+        extra = CONTINUES - results->unk14C;
+#ifdef PLATFORM_PC
+        if (extra < 0) /* the game was started with more than the setting has now */
+        {
+            extra = 0;
+        }
+#endif
         func_8006398C(arg0->total.unk18, extra, countDone(results));
     }
 }
@@ -286,11 +292,11 @@ static __inline__ s32 getLastRow(void)
     s32 best = -1;
     s32 i;
 
-    for (i = 4; i >= 0; i--)
+    for (i = CONTINUES_MOST - 1; i >= 0; i--)
     {
-        if (D_800A7AA8.unk164[i] >= 0)
+        if (CONTINUE_STAGES(&D_800A7AA8)[i] >= 0)
         {
-            best = D_800A7AA8.unk164[i];
+            best = CONTINUE_STAGES(&D_800A7AA8)[i];
         }
     }
     return best;
@@ -509,8 +515,8 @@ s32 func_800259DC(void)
         return 0;
     }
     i = D_800A7AA8.unk14C;
-    value = D_800A7AA8.unk164[i];
-    if (i < 4 && value == D_800A7AA8.unk164[i + 1])
+    value = CONTINUE_STAGES(&D_800A7AA8)[i];
+    if (i < CONTINUES_MOST - 1 && value == CONTINUE_STAGES(&D_800A7AA8)[i + 1])
     {
         return 1;
     }
@@ -916,7 +922,7 @@ INCLUDE_ASM("asm/nonmatchings/main/results", func_80026380);
 
 /* notes whether a point is out of the screen */
 #define checkPoint(i) \
-    if (s->xy[i].vx < 0 || s->xy[i].vx > s->width || s->xy[i].vy < 0 || s->xy[i].vy > s->height) \
+    if (s->xy[i].vx < SCREEN_LOW(s->width) || s->xy[i].vx > SCREEN_HIGH(s->width) || s->xy[i].vy < 0 || s->xy[i].vy > s->height) \
     { \
         s->hidden[i] = 1; \
     } \
@@ -1190,6 +1196,7 @@ void func_8002709C(Controls *arg0)
 {
     GaugeScratch *s;
     LostPrim *prim;
+    HUD_START
 
     if (D_800A7E90.unkC[0] == 0 || D_800A7D90.unk0 == 0)
     {
@@ -1410,6 +1417,7 @@ void func_8002709C(Controls *arg0)
             addGaugePrim(bar, 5);
         }
     }
+    HUD_TO_LEFT
 }
 
 #define GAUGE_POS(address) (((TextPos *) (address))->x)
@@ -1497,10 +1505,10 @@ static __inline__ void setFadeColor(FadeBand *band)
 
 static __inline__ void setFadeArea(FadeBand *band, s32 y, s32 height)
 {
-    band->xy0 = y << 16;
-    band->xy1 = (y << 16) | 0x140;
-    band->xy2 = (y + height) << 16;
-    band->xy3 = ((y + height) << 16) | 0x140;
+    band->xy0 = (y << 16) | (VIEW_LEFT & 0xFFFF);
+    band->xy1 = (y << 16) | VIEW_RIGHT;
+    band->xy2 = ((y + height) << 16) | (VIEW_LEFT & 0xFFFF);
+    band->xy3 = ((y + height) << 16) | VIEW_RIGHT;
 }
 
 void func_80027C64(s32 *arg0)

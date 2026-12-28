@@ -44,7 +44,7 @@ void func_80072438(Vec3 *arg0)
 
 static __inline__ s32 isPointOnScreen(s32 xy)
 {
-    return (u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140;
+    return (u32) (xy >> 16) < 0xE1 && (s16) xy >= VIEW_LEFT && (s16) xy <= VIEW_RIGHT;
 }
 
 static __inline__ void setFourColors(POLY_G4 *prim, s32 c0, s32 c1, s32 c2, s32 c3)
@@ -133,10 +133,10 @@ void func_80072520(FlarePulse *pulse)
         prim->y2 = point.vy + center.vy;
         prim->x3 = center.vx;
         prim->y3 = center.vy;
-        if (!(xy = *(s32 *) &prim->x0, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)) &&
-            !(xy = *(s32 *) &prim->x1, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)) &&
-            !(xy = *(s32 *) &prim->x2, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)) &&
-            !(xy = *(s32 *) &prim->x3, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= 0 && (s16) xy <= 0x140)))
+        if (!(xy = *(s32 *) &prim->x0, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= VIEW_LEFT && (s16) xy <= VIEW_RIGHT)) &&
+            !(xy = *(s32 *) &prim->x1, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= VIEW_LEFT && (s16) xy <= VIEW_RIGHT)) &&
+            !(xy = *(s32 *) &prim->x2, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= VIEW_LEFT && (s16) xy <= VIEW_RIGHT)) &&
+            !(xy = *(s32 *) &prim->x3, ((u32) (xy >> 16) < 0xE1 && (s16) xy >= VIEW_LEFT && (s16) xy <= VIEW_RIGHT)))
         {
             break;
         }

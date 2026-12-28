@@ -331,6 +331,7 @@ static __inline__ s32 loadShiftedMatrix(Matrix *m)
     gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
     gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
     gte_ldcontrol(m->t[0] >> shift, 5);
+    NOTE_SHIFT(shift)
     gte_ldcontrol(m->t[1] >> shift, 6);
     gte_ldcontrol(m->t[2] >> shift, 7);
     return shift;
@@ -380,20 +381,20 @@ static __inline__ s32 isOutOfView(s32 radius)
         return 1;
     }
     y = D_8009C010->t[1];
-    if ((y - radius) * -D_8009C084 + z * 0x70 < 0)
+    if ((y - radius) * -D_8009C084 + z * VIEW_HALF_HIGH < 0)
     {
         return 1;
     }
-    if ((y + radius) * D_8009C084 + z * 0x70 < 0)
+    if ((y + radius) * D_8009C084 + z * VIEW_HALF_HIGH < 0)
     {
         return 1;
     }
     x = D_8009C010->t[0];
-    if ((x - radius) * -D_8009C084 + z * 0xA0 < 0)
+    if ((x - radius) * -D_8009C084 + z * VIEW_HALF < 0)
     {
         return 1;
     }
-    return (x + radius) * D_8009C084 + z * 0xA0 < 0;
+    return (x + radius) * D_8009C084 + z * VIEW_HALF < 0;
 }
 
 static __inline__ s32 isFarOutOfView(s32 radius)
@@ -406,22 +407,22 @@ static __inline__ s32 isFarOutOfView(s32 radius)
         return 1;
     }
     y = D_8009C010->t[1] - radius;
-    if (y * -D_8009C084 + z * 0x70 < 0)
+    if (y * -D_8009C084 + z * VIEW_HALF_HIGH < 0)
     {
         return 1;
     }
     y += radius * 2;
-    if (y * D_8009C084 + z * 0x70 < 0)
+    if (y * D_8009C084 + z * VIEW_HALF_HIGH < 0)
     {
         return 1;
     }
     x = D_8009C010->t[0] - radius;
-    if (x * -D_8009C084 + z * 0xA0 < 0)
+    if (x * -D_8009C084 + z * VIEW_HALF < 0)
     {
         return 1;
     }
     x += radius * 2;
-    return x * D_8009C084 + z * 0xA0 < 0;
+    return x * D_8009C084 + z * VIEW_HALF < 0;
 }
 
 typedef struct

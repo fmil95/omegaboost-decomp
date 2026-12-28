@@ -674,6 +674,7 @@ s32 func_800799AC(Vec3 *pos, void *out)
     gte_ldcontrol(0, 5);
     gte_ldcontrol(0, 6);
     gte_ldcontrol(0, 7);
+    NOTE_SHIFT(shift)
     gte_ldv0(&work->v);
     gte_rtps();
     gte_stsxy(out);
@@ -853,6 +854,9 @@ void *func_8007A104(void *arg0, s32 size, void (*update)(), void (*draw)(), void
     task->draw = draw;
     task->onDestroy = onDestroy;
     task->dying = 0;
+#ifdef PLATFORM_PC
+    psx_tween_new(task);
+#endif
     return task + 1;
 }
 
@@ -878,11 +882,17 @@ void *func_8007A198(void *arg0, s32 size, void (*update)(), void (*draw)(), void
     task->draw = draw;
     task->onDestroy = onDestroy;
     task->dying = 0;
+#ifdef PLATFORM_PC
+    psx_tween_new(task);
+#endif
     return task + 1;
 }
 
 Task *func_8007A22C(void)
 {
+#ifdef PLATFORM_PC
+    psx_tween_stop();
+#endif
     D_8010F200.next = NULL;
     D_8010F200.children = NULL;
     D_8010F200.update = NULL;
@@ -930,10 +940,20 @@ void func_8007A2E8(void)
     Task *root = &D_8010F200;
     Task **list = &root->children;
 
+#ifdef PLATFORM_PC
+    /* a step of 30 a second: there is a picture between two */
+    if (psx_tween_on() && D_8009C5B0.unk1C == 2)
+    {
+        psx_tween_begin(D_8009C010, D_8009C07C, (void *) PSX_RAM(0x801F7F00));
+    }
+#endif
     if (*list != NULL)
     {
         func_8007A440(list);
     }
+#ifdef PLATFORM_PC
+    psx_tween_end();
+#endif
 }
 
 s32 func_8007A320(void)
@@ -1005,6 +1025,9 @@ void func_8007A440(Task **list)
         data = task + 1;
         if (task->update != NULL && task->draw != NULL)
         {
+#ifdef PLATFORM_PC
+            psx_tween_task(task, task->draw);
+#endif
             task->draw(data);
         }
         children = &task->children;

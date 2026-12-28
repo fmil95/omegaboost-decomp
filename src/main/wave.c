@@ -68,7 +68,7 @@ s32 D_8009BD18 = 0x3A000000;
             max = fourth; \
         } \
         length = max - min; \
-        if (max <= 0 || min >= (limit) || length > longest) \
+        if (max <= SCREEN_LOW(limit) || min >= SCREEN_HIGH(limit) || length > longest) \
         { \
             continue; \
         } \
@@ -426,11 +426,11 @@ static __inline__ s32 isBallOutOfView(BallScratch *s, s32 radius)
     x >>= shift;
     y >>= shift;
     z >>= shift;
-    if (x * -D_8009C084 + z * 0xA0 < 0)
+    if (x * -D_8009C084 + z * VIEW_HALF < 0)
     {
         return 1;
     }
-    if (y * -D_8009C084 + z * 0x70 < 0)
+    if (y * -D_8009C084 + z * VIEW_HALF_HIGH < 0)
     {
         return 1;
     }
@@ -441,11 +441,11 @@ static __inline__ s32 isBallOutOfView(BallScratch *s, s32 radius)
     x >>= shift;
     y >>= shift;
     z >>= shift;
-    if (x * D_8009C084 + z * 0xA0 < 0)
+    if (x * D_8009C084 + z * VIEW_HALF < 0)
     {
         return 1;
     }
-    return y * D_8009C084 + z * 0x70 < 0;
+    return y * D_8009C084 + z * VIEW_HALF_HIGH < 0;
 }
 
 /* turns a matrix around the y axis */
@@ -549,7 +549,7 @@ static __inline__ s32 isBallOutOfView(BallScratch *s, s32 radius)
         { \
             max = v3; \
         } \
-        if (max <= 0 || min >= limit) \
+        if (max <= SCREEN_LOW(limit) || min >= SCREEN_HIGH(limit)) \
         { \
             reject; \
         } \

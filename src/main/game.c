@@ -423,6 +423,9 @@ static __inline__ void waitFrame(void)
     Obj20_2 *clock = &D_8009C5B0;
 
     func_80076E80();
+#ifdef PLATFORM_PC
+    psx_tween_wait();
+#endif
     DrawSync(0);
     clock->unk10 = clock->unk14;
     clock->unk14 = VSync(-1);
@@ -444,6 +447,17 @@ static __inline__ void showFrame(void)
 {
     FrameBuffer *buffer = (FrameBuffer *) D_8009C058;
 
+#ifdef PLATFORM_PC
+    if (psx_tween_on() && D_8009C5B0.unk1C == 2)
+    {
+        FrameBuffer *frames = D_800A7F28;
+
+        addPrims(&buffer->frontOt[3], &buffer->ot[0x3FF], &buffer->ot[0]);
+        psx_tween_show(&buffer->draw, &frames[0].draw, &frames[0].disp, &frames[1].draw, &frames[1].disp, &buffer->frontOt[7]);
+        D_8009C038 = 0;
+        return;
+    }
+#endif
     PutDispEnv(&buffer->disp);
     PutDrawEnv(&buffer->draw);
     addPrims(&buffer->frontOt[3], &buffer->ot[0x3FF], &buffer->ot[0]);
@@ -1214,6 +1228,23 @@ static __inline__ void clearName(BestScore *best)
     best->score = -1;
 }
 
+#ifdef PLATFORM_PC
+s32 usedContinues[CONTINUES_MOST + 1];
+
+/* continues= in omegaboost.ini */
+s32 getContinues(void)
+{
+    static s32 count = -1;
+
+    if (count < 0)
+    {
+        count = psx_setting("continues", 5);
+        count = count < 0 ? 0 : count > CONTINUES_MOST ? CONTINUES_MOST : count;
+    }
+    return count;
+}
+#endif
+
 static __inline__ void clearResults(Obj_800A7AA8 *results)
 {
     s32 i;
@@ -1231,12 +1262,12 @@ static __inline__ void clearResults(Obj_800A7AA8 *results)
         results->stages[i].unk20 = -1;
     }
     results->unk148 = 0;
-    results->unk14C = 5;
+    results->unk14C = CONTINUES;
     clearName(&results->best);
     results->unk160 = 0;
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < CONTINUES_MOST; i++)
     {
-        results->unk164[i] = -1;
+        CONTINUE_STAGES(results)[i] = -1;
     }
 }
 

@@ -3,6 +3,7 @@
 #include "beam.h"
 #include "math.h"
 #include "player.h"
+#include "render.h"
 #include "status.h"
 #include "helpers.h"
 #include "debug.h"
@@ -91,8 +92,17 @@ void func_80061798(Obj_80061798 *arg0)
         }
         if (settings->unkC[0] != 0)
         {
+#ifdef PLATFORM_PC
+            HUD_START
+            func_80061598((ShotGauge *) arg0);
+            HUD_TO_LEFT
+            hudPrims = D_8009C08C;
+            func_80038BFC();
+            HUD_TO_RIGHT
+#else
             func_80061598((ShotGauge *) arg0);
             func_80038BFC();
+#endif
         }
     }
     if (arg0->unk84 != 0)

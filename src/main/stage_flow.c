@@ -101,7 +101,7 @@ static __inline__ void addPlayed(s32 stage)
     Obj_800A7AA8 *results = &D_800A7AA8;
 
     results->unk14C--;
-    results->unk164[results->unk14C] = stage;
+    CONTINUE_STAGES(results)[results->unk14C] = stage;
 }
 
 static __inline__ void endGame(s32 arg0)
@@ -956,8 +956,8 @@ void func_80057AF8(ScreenFade *arg0)
         gte_ldrgb(&arg0->color);
         gte_dpcs();
         tile->tpage = arg0->tpage;
-        *(s32 *) &tile->w = 0xE00140;
-        *(s32 *) &tile->x0 = 0;
+        *(s32 *) &tile->w = VIEW_SIZE;
+        *(s32 *) &tile->x0 = VIEW_LEFT & 0xFFFF;
         gte_strgb(&tile->r0);
         ot = D_8009C058 + (arg0->depth * 4 + 0x70);
         addPrimFast(ot, tile, 4);
@@ -1027,8 +1027,8 @@ void func_80057D64(ScreenFade *arg0)
         gte_ldrgb(&arg0->color);
         gte_dpcs();
         tile->tpage = arg0->tpage;
-        *(s32 *) &tile->w = 0xE00140;
-        *(s32 *) &tile->x0 = 0;
+        *(s32 *) &tile->w = VIEW_SIZE;
+        *(s32 *) &tile->x0 = VIEW_LEFT & 0xFFFF;
         gte_strgb(&tile->r0);
         ot = D_8009C058 + (arg0->depth * 4 + 0x70);
         addPrimFast(ot, tile, 4);

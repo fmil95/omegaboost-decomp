@@ -308,6 +308,7 @@ static __inline__ void setMatrixNear(MATRIX *matrix)
     gte_CR(PACK(matrix->m[2][0], matrix->m[2][1], shift), 3);
     gte_CR(matrix->m[2][2] >> shift, 4);
     gte_CR(matrix->t[0] >> shift, 5);
+    NOTE_SHIFT(shift)
     gte_CR(matrix->t[1] >> shift, 6);
     gte_CR(matrix->t[2] >> shift, 7);
 }
@@ -352,7 +353,7 @@ void func_80065B0C(Vec3 *target, ScreenXY *out)
         return;
     }
     pos = *xy;
-    if ((u32) (pos >> 16) > 0xE0 || (s16) pos < 0 || (s16) pos > 0x140)
+    if ((u32) (pos >> 16) > 0xE0 || (s16) pos < VIEW_LEFT || (s16) pos > VIEW_RIGHT)
     {
         out->word = work->xy;
         return;

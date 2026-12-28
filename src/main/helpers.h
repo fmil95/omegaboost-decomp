@@ -561,11 +561,11 @@ static __inline__ s32 toDepth(s32 z)
             reject; \
         } \
         _v = (s16) (screen); \
-        if (_v < 0) \
+        if (_v < VIEW_LEFT) \
         { \
             reject; \
         } \
-        if (_v > 0x140) \
+        if (_v > VIEW_RIGHT) \
         { \
             reject; \
         } \
@@ -593,6 +593,7 @@ static __inline__ s32 loadFarMatrix(Matrix *m, s32 z)
     gte_ldcontrol(((((s16 *) m)[7] >> shift) << 0x10) | ((((s16 *) m)[6] >> shift) & 0xFFFF), 3);
     gte_ldcontrol(((s16 *) m)[8] >> shift, 4);
     gte_ldcontrol(m->t[0] >> shift, 5);
+    NOTE_SHIFT(shift)
     gte_ldcontrol(m->t[1] >> shift, 6);
     gte_ldcontrol(m->t[2] >> shift, 7);
     return shift;
@@ -784,7 +785,7 @@ static __inline__ s32 times(s32 v, s32 factor)
             max = v2; \
         } \
         limit = size; \
-        if (max <= 0 || min >= limit) \
+        if (max <= SCREEN_LOW(limit) || min >= SCREEN_HIGH(limit)) \
         { \
             goto next; \
         } \
@@ -833,7 +834,7 @@ static __inline__ s32 times(s32 v, s32 factor)
             max = v3; \
         } \
         limit = size; \
-        if (max <= 0 || min >= limit) \
+        if (max <= SCREEN_LOW(limit) || min >= SCREEN_HIGH(limit)) \
         { \
             goto next; \
         } \

@@ -16,11 +16,11 @@ s32 D_8009BDA4 = 0x3A000000;
             reject; \
         } \
         _v = (s16) _p; \
-        if (_v < 0) \
+        if (_v < VIEW_LEFT) \
         { \
             reject; \
         } \
-        if (_v > 0x140) \
+        if (_v > VIEW_RIGHT) \
         { \
             reject; \
         } \
