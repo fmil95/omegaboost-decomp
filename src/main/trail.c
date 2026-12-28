@@ -1610,6 +1610,27 @@ static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height)
         } \
     }
 
+#ifdef PLATFORM_PC
+/* tells the renderer which texels the whole face has (psxpc.h) */
+#define keepImage(prim, corners, count) \
+    { \
+        s32 u0 = (corners)[0].u, v0 = (corners)[0].v, u1 = u0, v1 = v0, i; \
+\
+        for (i = 1; i < (count); i++) \
+        { \
+            u0 = (corners)[i].u < u0 ? (corners)[i].u : u0; \
+            u1 = (corners)[i].u > u1 ? (corners)[i].u : u1; \
+            v0 = (corners)[i].v < v0 ? (corners)[i].v : v0; \
+            v1 = (corners)[i].v > v1 ? (corners)[i].v : v1; \
+        } \
+        (prim)->uv1 |= PSX_PIECE; \
+        (prim)->uv2 = ((prim)->uv2 & 0xFFFF) | u0 << 16 | v0 << 24; \
+        (prim)->uv3 = ((prim)->uv3 & 0xFFFF) | u1 << 16 | v1 << 24; \
+    }
+#else
+#define keepImage(prim, corners, count)
+#endif
+
 /* draws a tile that is near: splits it in four parts until they are small enough */
 static __inline__ GroundQuad *drawNearTile(GroundWork *s, GroundQuad *prim)
 {
@@ -1735,6 +1756,7 @@ split:
             prim->color1 = b->color;
             prim->color2 = c->color;
             prim->color3 = d->color;
+            keepImage(prim, s->corners, 4)
             addPrimFast(D_8009C058 + 0x84, prim, 0xC);
             s->prim = prim + 1;
         }
@@ -2501,6 +2523,7 @@ split:
             gte_stsxy1(&prim->xy1);
             gte_stsxy(&prim->xy2);
             prim->xy3 = WORD(d->screen);
+            keepImage(prim, s->corners, 3)
             addFace(prim, s->depth, 9);
             s->prim = prim;
         }
@@ -2625,6 +2648,7 @@ split:
             }
             gte_stsxy1(&prim->xy3);
             gte_stsxy(&prim->xy1);
+            keepImage(prim, s->corners, 4)
             addFace(prim, s->depth, 9);
             s->prim = prim;
         }
