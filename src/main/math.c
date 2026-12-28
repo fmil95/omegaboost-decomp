@@ -941,8 +941,8 @@ void func_8007A2E8(void)
     Task **list = &root->children;
 
 #ifdef PLATFORM_PC
-    /* a step of 30 a second: there is a picture between two */
-    if (psx_tween_on() && D_8009C5B0.unk1C == 2)
+    /* a step of 30 a second: there is a picture between two, or what is projected gets its exact place */
+    if ((psx_tween_on() || psx_exact_enabled()) && D_8009C5B0.unk1C == 2)
     {
         psx_tween_begin(D_8009C010, D_8009C07C, (void *) PSX_RAM(0x801F7F00));
     }

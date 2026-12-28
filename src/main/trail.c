@@ -1627,8 +1627,27 @@ static __inline__ s32 getOutside(s16 x, s16 y, s32 width, s32 height)
         (prim)->uv2 = ((prim)->uv2 & 0xFFFF) | u0 << 16 | v0 << 24; \
         (prim)->uv3 = ((prim)->uv3 & 0xFFFF) | u1 << 16 | v1 << 24; \
     }
+
+/* the points in the middle of a piece's sides are right on them, for stable geometry */
+#define keepMiddles(m, a, b, c, d) \
+    psx_exact_between(&(m)->left.screen, &(a)->screen, &(c)->screen); \
+    psx_exact_between(&(m)->bottom.screen, &(c)->screen, &(d)->screen); \
+    psx_exact_between(&(m)->right.screen, &(b)->screen, &(d)->screen); \
+    psx_exact_between(&(m)->top.screen, &(a)->screen, &(b)->screen); \
+    psx_exact_between(&(m)->center.screen, &(m)->left.screen, &(m)->right.screen);
+
+#define keepTriMiddles(m, a, b, c) \
+    psx_exact_between(&(m)->right.screen, &(a)->screen, &(c)->screen); \
+    psx_exact_between(&(m)->top.screen, &(b)->screen, &(c)->screen); \
+    psx_exact_between(&(m)->center.screen, &(a)->screen, &(b)->screen);
+
+/* a corner's word was copied into a packet */
+#define keepCorner(xy, corner) psx_exact_copy(&(xy), &(corner)->screen);
 #else
 #define keepImage(prim, corners, count)
+#define keepMiddles(m, a, b, c, d)
+#define keepTriMiddles(m, a, b, c)
+#define keepCorner(xy, corner)
 #endif
 
 /* draws a tile that is near: splits it in four parts until they are small enough */
@@ -1674,6 +1693,7 @@ split:
     pushOutAll(m, vx);
     fadeCorner(&m->left.color, 18);
     pushOutAll(m, vy);
+    keepMiddles(m, piece[0], piece[1], piece[2], piece[3])
     part = 3;
     do
     {
@@ -1756,6 +1776,7 @@ split:
             prim->color1 = b->color;
             prim->color2 = c->color;
             prim->color3 = d->color;
+            keepCorner(prim->xy0, a)
             keepImage(prim, s->corners, 4)
             addPrimFast(D_8009C058 + 0x84, prim, 0xC);
             s->prim = prim + 1;
@@ -2451,6 +2472,7 @@ split:
     checkCorner(m->center);
     checkCorner(m->top);
     checkCorner(m->right);
+    keepTriMiddles(m, piece[0], piece[1], piece[2])
     part = 3;
     do
     {
@@ -2523,6 +2545,8 @@ split:
             gte_stsxy1(&prim->xy1);
             gte_stsxy(&prim->xy2);
             prim->xy3 = WORD(d->screen);
+            keepCorner(prim->xy0, a)
+            keepCorner(prim->xy3, d)
             keepImage(prim, s->corners, 3)
             addFace(prim, s->depth, 9);
             s->prim = prim;
@@ -2571,6 +2595,7 @@ split:
     checkCorner(m->left);
     pushOutAll(m, vx);
     pushOutAll(m, vy);
+    keepMiddles(m, piece[0], piece[1], piece[2], piece[3])
     part = 3;
     do
     {
@@ -2648,6 +2673,7 @@ split:
             }
             gte_stsxy1(&prim->xy3);
             gte_stsxy(&prim->xy1);
+            keepCorner(prim->xy0, a)
             keepImage(prim, s->corners, 4)
             addFace(prim, s->depth, 9);
             s->prim = prim;
